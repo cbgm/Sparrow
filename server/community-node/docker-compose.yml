@@ -106,8 +106,8 @@ services:
       CONTROL_PLANE_URLS: https://control-plane-77-216-143-152.sslip.io
       DIRECTORY_DISCOVERY_PATH: /directory-cache/advertised-control-planes.json
       NODE_REGISTRY_URL: https://control-plane-77-216-143-152.sslip.io
-      CLIENT_ENDPOINT: wss://node-77-216-143-152.sslip.io/v1/circuit
-      MAILBOX_ENDPOINT: https://node-77-216-143-152.sslip.io
+      CLIENT_ENDPOINT: wss://${SERVICE_FQDN_CADDY:?Assign a domain to the caddy service}/v1/circuit
+      MAILBOX_ENDPOINT: https://${SERVICE_FQDN_CADDY:?Assign a domain to the caddy service}
       NODE_OPERATOR: ""
     volumes:
       - node-identity:/data
@@ -125,72 +125,3 @@ services:
     command: ["mkdir -p /var/lib/sparrow/blobs && chown -R 65532:65532 /var/lib/sparrow/blobs"]
     volumes:
       - gateway-blob-data:/var/lib/sparrow/blobs
-
-  gateway:
-    logging: *default-logging
-    <<: *community-service
-    image: sparrow-gateway:local
-    build:
-      context: ../..
-      dockerfile: server/Dockerfile
-      args:
-        SERVICE: gateway
-    environment:
-      PORT: "8094"
-      NODE_IDENTITY_PATH: /data/node.identity
-      BLOB_STORAGE_PATH: /var/lib/sparrow/blobs
-      BLOB_MAXIMUM_BYTES: "134217728"
-      BLOB_MAXIMUM_STORAGE_BYTES: "10737418240"
-      CONTROL_PLANE_URLS: https://control-plane-77-216-143-152.sslip.io
-      ADVERTISED_CONTROL_PLANE_URLS: https://control-plane-77-216-143-152.sslip.io
-      EXCHANGE_RATES_URL: ""
-      LOCAL_CONTROL_PLANE_DOMAIN: control-plane-77-216-143-152.sslip.io
-      MANUAL_CONTROL_PLANE_URLS: ""
-      DIRECTORY_DISCOVERY_PATH: /directory-cache/advertised-control-planes.json
-      RELAY_PRIVATE_DESTINATIONS: "false"
-    volumes:
-      - node-identity:/data
-      - gateway-blob-data:/var/lib/sparrow/blobs
-      - node-directory-cache:/directory-cache:ro
-    depends_on:
-      federation:
-        condition: service_healthy
-      blob-storage-init:
-        condition: service_completed_successfully
-
-  directory-sync:
-    logging: *default-logging
-    image: sparrow-directory-sync:local
-    build:
-      context: ../installer/app
-      dockerfile: directory-sync/Dockerfile
-    restart: unless-stopped
-    read_only: true
-    tmpfs:
-      - /tmp:size=16m,mode=1777
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    environment:
-      CONTROL_PLANE_DIRECTORY_URL: "https://directory-77.216.143.152.sslip.io"
-      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: "MCowBQYDK2VwAyEAtasLInypHOFjEtjXml_e_19FMvMuoZ-3azNTyInQKZY"
-    volumes:
-      - node-directory-cache:/cache/node
-      - control-plane-directory-cache:/cache/control-plane
-
-volumes:
-  caddy-data:
-  caddy-config:
-  node-identity:
-  mailbox-database-data:
-  gateway-blob-data:
-  node-directory-cache:
-    name: sparrow-node-directory-cache
-  control-plane-directory-cache:
-    name: sparrow-control-plane-directory-cache
-
-networks:
-  coolify:
-    external: true
-    name: coolify

@@ -148,7 +148,7 @@ services:
     environment:
       CONTROL_PLANE_DIRECTORY_URL: "https://directory-77.216.143.152.sslip.io"
       CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: "MCowBQYDK2VwAyEAtasLInypHOFjEtjXml_e_19FMvMuoZ-3azNTyInQKZY"
-      SPARROW_REGISTRATION_PLANE_URL: "https://control-plane-77-216-143-152.sslip.io"
+      SPARROW_REGISTRATION_PLANE_URL: "https://${SERVICE_FQDN_CADDY}"
     command:
       - --identity-file
       - /run/control-plane/registry.identity
