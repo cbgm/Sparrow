@@ -146,3 +146,7 @@ services:
     depends_on:
       blob-storage-init:
         condition: service_completed_successfully
+networks:
+  coolify:
+    external: true
+    name: coolify
