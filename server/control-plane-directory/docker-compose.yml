@@ -1,86 +1,118 @@
-name: sparrow-central-directory
-# Container logs are size-limited: they must not keep request metadata indefinitely.
-x-logging: &default-logging
-  driver: json-file
-  options:
-    max-size: "10m"
-    max-file: "3"
-
+name: ${DIRECTORY_PROJECT_NAME:-sparrow-central-directory}
 services:
   directory:
-    logging: *default-logging
-    image: sparrow-central-directory:local
     build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: sparrow-central-directory
-    restart: unless-stopped
-    env_file:
-      - ./private/admin.env
+      context: ${DIRECTORY_BUILD_CONTEXT:-.}
+      dockerfile: ${DIRECTORY_DOCKERFILE:-Dockerfile}
+    image: ${DIRECTORY_IMAGE:-sparrow-central-directory:local}
+    restart: ${DIRECTORY_RESTART_POLICY:-unless-stopped}
+    environment:
+      SPARROW_DIRECTORY_ADMIN_TOKEN: ${SPARROW_DIRECTORY_ADMIN_TOKEN:?Set a 32+ character token}
+    command:
+      - serve
+      - --key-file
+      - ${DIRECTORY_SIGNING_KEY_FILE:-/state/signing.pem}
+      - --database
+      - ${DIRECTORY_DATABASE_FILE:-/state/directory.sqlite}
+      - --public-host
+      - ${DIRECTORY_BIND_ADDRESS:-0.0.0.0}
+      - --public-port
+      - ${DIRECTORY_PORT:-9080}
+      - --admin-port
+      - ${DIRECTORY_ADMIN_PORT:-9081}
     volumes:
-      - directory-state:/state
+      - directory-state:${DIRECTORY_STATE_MOUNT:-/state}
+    expose:
+      - "${DIRECTORY_PORT:-9080}"
     networks:
-      - public-edge
-    # No direct host ports. Public ingress is either this installer's own
-    # optional standalone Caddy or an independently configured shared edge.
-    # The administrator interface binds only to loopback INSIDE this container.
+      - directory-network
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
-  # Phone verification for all Control Planes, only when the operator turns it on. Its own keys in its own volume;
-  # it never sees the Directory signing key, only the certificate the Directory issued for its keys.
+    logging:
+      driver: json-file
+      options:
+        max-size: ${LOG_MAX_SIZE:-10m}
+        max-file: ${LOG_MAX_FILES:-3}
+
   phone-verifier:
-    logging: *default-logging
     profiles: [phone-verification]
-    image: sparrow-central-directory:local
-    container_name: sparrow-phone-verifier
-    restart: unless-stopped
-    env_file:
-      - path: ./private/phone.env
-        required: false
+    image: ${PHONE_VERIFIER_IMAGE:-${DIRECTORY_IMAGE:-sparrow-central-directory:local}}
+    build:
+      context: ${DIRECTORY_BUILD_CONTEXT:-.}
+      dockerfile: ${DIRECTORY_DOCKERFILE:-Dockerfile}
+    restart: ${PHONE_VERIFIER_RESTART_POLICY:-unless-stopped}
     entrypoint: ["python", "-u", "/app/phone_verifier.py"]
-    command: ["serve", "--state", "/phone", "--certificate", "/run/phone-key-certificate.json",
-              "--firebase-admin-file", "/run/firebase-admin.json", "--host", "0.0.0.0"]
+    command:
+      - serve
+      - --state
+      - ${PHONE_VERIFIER_STATE_PATH:-/phone}
+      - --certificate
+      - ${PHONE_KEYS_CERTIFICATE_PATH:-/run/phone-key-certificate.json}
+      - --firebase-admin-file
+      - ${FIREBASE_ADMIN_FILE_PATH:-/run/firebase-admin.json}
+      - --host
+      - ${PHONE_VERIFIER_BIND_ADDRESS:-0.0.0.0}
+      - --port
+      - ${PHONE_VERIFIER_PORT:-9082}
+      - --per-day
+      - ${PHONE_VERIFICATIONS_PER_DAY:-0}
+      - --resends
+      - ${PHONE_VERIFICATION_RESENDS:-1}
     volumes:
-      - phone-verifier-state:/phone
-      - ./private/phone-key-certificate.json:/run/phone-key-certificate.json:ro
-      # The Firebase Admin service account of the app's project: only this container reads it.
-      - ./private/firebase-admin.json:/run/firebase-admin.json:ro
+      - phone-verifier-state:${PHONE_VERIFIER_STATE_MOUNT:-/phone}
+      - ${PHONE_KEYS_CERTIFICATE_HOST_FILE:?Set host path for Directory-certified phone keys}:${PHONE_KEYS_CERTIFICATE_PATH:-/run/phone-key-certificate.json}:ro
+      - ${FIREBASE_ADMIN_HOST_FILE:?Set host path for Firebase Admin service-account JSON}:${FIREBASE_ADMIN_FILE_PATH:-/run/firebase-admin.json}:ro
+    expose:
+      - "${PHONE_VERIFIER_PORT:-9082}"
     networks:
-      - public-edge
+      - directory-network
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: ${LOG_MAX_SIZE:-10m}
+        max-file: ${LOG_MAX_FILES:-3}
+
   directory-caddy:
-    logging: *default-logging
-    profiles: [standalone]
-    image: caddy:2-alpine
-    container_name: sparrow-central-directory-caddy
-    restart: unless-stopped
+    profiles: [standalone-proxy]
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    restart: ${DIRECTORY_CADDY_RESTART_POLICY:-unless-stopped}
+    environment:
+      DIRECTORY_SITE_ADDRESS: ${DIRECTORY_SITE_ADDRESS:-:80}
+      DIRECTORY_CADDY_UPSTREAM: ${DIRECTORY_CADDY_UPSTREAM:-directory:9080}
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+      - "${DIRECTORY_HTTP_BIND_ADDRESS:-0.0.0.0}:${DIRECTORY_HTTP_PORT:-80}:80"
+      - "${DIRECTORY_HTTPS_BIND_ADDRESS:-0.0.0.0}:${DIRECTORY_HTTPS_PORT:-443}:443"
+      - "${DIRECTORY_HTTPS_BIND_ADDRESS:-0.0.0.0}:${DIRECTORY_HTTPS_PORT:-443}:443/udp"
     volumes:
-      - ./private/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${DIRECTORY_CADDYFILE_HOST_PATH:-./Caddyfile.coolify.example}:/etc/caddy/Caddyfile:ro
       - directory-caddy-data:/data
       - directory-caddy-config:/config
     depends_on:
       - directory
     networks:
-      - public-edge
+      - directory-network
+    logging:
+      driver: json-file
+      options:
+        max-size: ${LOG_MAX_SIZE:-10m}
+        max-file: ${LOG_MAX_FILES:-3}
+
 networks:
-  public-edge:
-    external: true
-    name: sparrow-public-edge
+  directory-network:
+    name: ${DIRECTORY_NETWORK_NAME:-sparrow-directory-network}
+
 volumes:
   directory-state:
-    name: sparrow-central-directory-state
+    name: ${DIRECTORY_STATE_VOLUME_NAME:-sparrow-central-directory-state}
   phone-verifier-state:
-    name: sparrow-phone-verifier-state
+    name: ${PHONE_VERIFIER_STATE_VOLUME_NAME:-sparrow-phone-verifier-state}
   directory-caddy-data:
-    name: sparrow-central-directory-caddy-data
+    name: ${DIRECTORY_CADDY_DATA_VOLUME_NAME:-sparrow-central-directory-caddy-data}
   directory-caddy-config:
-    name: sparrow-central-directory-caddy-config
+    name: ${DIRECTORY_CADDY_CONFIG_VOLUME_NAME:-sparrow-central-directory-caddy-config}

@@ -1,13 +1,26 @@
-# Sparrow Independent Control Plane Directory
+# Sparrow Directory — Coolify environment configuration
 
-This operator-managed service is separate from the unified Control Plane + Community Node runtime bundle. Its source is public in this repository; its generated image, private volumes, admin token and installer are not part of the public server release ZIP.
+These files configure the independent Directory service using Compose environment variables. They are templates, not deployment-tested files.
 
-Start the installer window with `Start-SparrowDirectory.cmd` (Windows), `.command` (macOS) or `.sh` (Linux). It shares the HTTPS proxy of the running Sparrow Server on the same IP, or runs its own Caddy when ports 80/443 are free. Started from this source folder, the window first creates your own Directory folder (`Build-SparrowDirectoryInstaller.py --install`) and takes over a Directory that is already running. Sharing ingress makes external Directory availability depend on that proxy; it does not make Directory storage, signing or registration depend on any Control Plane. See `README-INSTALL.md`.
 
-Public API: `GET /health`, `GET /.well-known/sparrow-directory` (public bootstrap metadata), `GET /v1/control-planes` (signed directory), `POST /v1/registrations/challenge`, and `POST /v1/registrations`. Valid DNS/public HTTPS endpoint possession **and** Ed25519 signing-key possession are verified before each new Control Plane is approved automatically. Existing revoked identities are not silently reinstated; endpoint/key changes require a separate authenticated process. Never forward the administrator listener or include administrator credentials in distributed clients.
+## Coolify setup
 
-Phone verification (optional, `phone_verifier.py`) runs as a separate container with its own keys, which the Directory key certifies: `GET /v1/phone-attestations/keys`, `POST /v1/phone-attestations/slots` (a sign-up slot before the SMS), `POST /v1/phone-attestations`. See `README-INSTALL.md`.
+1. Create a Coolify Compose resource from the Sparrow repository, pointing its base directory to `server/control-plane-directory`.
+2. Use `docker-compose.yml` as the Compose file.
+3. Add the variables from `.env.coolify.example` in Coolify's Environment Variables section. Do not copy the example admin token; replace it with a unique random token (minimum 32 characters).
+4. Keep the Directory's signing-key and database paths on the named persistent volume. Do not change or delete `DIRECTORY_STATE_VOLUME_NAME` after initial deployment unless migrating data deliberately.
+5. Route the public Directory domain in Coolify's proxy to container port `9080`. The admin listener is loopback-only inside the container on port `9081`; do not publish or proxy it.
+6. Leave the `standalone-proxy` profile disabled if using Coolify's built-in proxy. It is only for a separate Caddy deployment where ports 80/443 are directly available.
 
-Android pins the first HTTPS-fetched directory signing key **only after** verifying its signed snapshot. A new directory URL must present the already pinned key; no directory signing key needs to be embedded in Android build properties. Local cache preserves previously verified plane candidates during outages. A compromised signing key requires separate secure recovery (not implemented), not URL editing alone.
+## Optional phone verification
 
-The signing key and SQLite database persist in Docker volume `sparrow-central-directory-state` and must never be regenerated on ordinary restart/update. No actual Windows Docker or Android emulator end-to-end verification has been performed for these changes.
+- Configure the Firebase Admin service-account JSON and the Directory-certified phone keys as file mounts. Do not paste the JSON credential contents into ordinary environment variables.
+- Set `PHONE_KEYS_CERTIFICATE_HOST_FILE` and `FIREBASE_ADMIN_HOST_FILE` to the mounted file paths available to the Compose deployment.
+- Enable the `phone-verification` profile only when those files are present and phone verification is configured.
+- The verifier uses port `9082` inside the Compose network. It is not exposed publicly; route through the intended relay path only.
+
+## Notes
+
+- Compose environment variables configure container settings and values. They do not change the service's API behavior or make the admin listener public.
+- The Docker build context must include the Directory `Dockerfile`, `requirements.txt`, and service source files. For Coolify, use the Directory folder as the base directory so `DIRECTORY_BUILD_CONTEXT=.` resolves correctly.
+- YAML syntax was checked, but Docker Compose interpolation/profile behavior and actual deployment have not been verified here.

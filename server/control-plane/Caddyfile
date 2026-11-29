@@ -1,63 +1,44 @@
 (sparrow_control_routes) {
     encode zstd gzip
-
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-Content-Type-Options "nosniff"
         Referrer-Policy "no-referrer"
         -Server
     }
-
     @root path /
-    handle @root {
-        redir /index 308
-    }
-
+    handle @root { redir /index 308 }
     @index path /index
     handle @index {
         root * /srv
         rewrite * /index.html
         file_server
     }
-
-    # Serve only short-lived proof files from a dedicated non-secret directory.
-    # A separate proxy mounts this directory at the same absolute location.
     @directory_registration path_regexp directory_registration ^/\.well-known/sparrow-directory-registration/[A-Za-z0-9_-]{32}$
     handle @directory_registration {
         root * /srv/directory-proofs
         header Cache-Control "no-store"
         file_server
     }
-
     @nodes path /v1/nodes /v1/nodes/*
-    handle @nodes {
-        reverse_proxy node-registry:8090
-    }
-
+    handle @nodes { reverse_proxy ${NODE_REGISTRY_CADDY_UPSTREAM:-node-registry:8090} }
     @registry_health path /health/registry
     handle @registry_health {
         rewrite * /health/ready
-        reverse_proxy node-registry:8090
+        reverse_proxy ${NODE_REGISTRY_CADDY_UPSTREAM:-node-registry:8090}
     }
-
     @presence path /v1/alias-claims /v1/invitation-routes
-    handle @presence {
-        reverse_proxy presence-directory:8091
-    }
-
+    handle @presence { reverse_proxy ${PRESENCE_DIRECTORY_CADDY_UPSTREAM:-presence-directory:8091} }
     @presence_health path /health/presence
     handle @presence_health {
         rewrite * /health/ready
-        reverse_proxy presence-directory:8091
+        reverse_proxy ${PRESENCE_DIRECTORY_CADDY_UPSTREAM:-presence-directory:8091}
     }
-
     respond 404
 }
-
 {$CONTROL_PLANE_SITE_ADDRESS} {
     import sparrow_control_routes
 }
-
 :8080 {
     import sparrow_control_routes
 }
