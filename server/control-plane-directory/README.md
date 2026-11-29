@@ -1,26 +1,28 @@
-# Sparrow Directory — Coolify environment configuration
+# Sparrow Directory — Coolify deployment
 
-These files configure the independent Directory service using Compose environment variables. They are templates, not deployment-tested files.
+The standard Directory deployment requires **no manually added environment variables**. Compose supplies defaults.
 
+## Coolify
 
-## Coolify setup
+1. Create a Docker Compose resource from the Sparrow repository.
+2. Set the base directory to `server/control-plane-directory`.
+3. Set the Compose file to `docker-compose.yml`.
+4. Leave the Environment Variables section empty for a standard deployment.
+5. Deploy.
+6. Configure the Coolify domain to forward HTTPS traffic to the Directory container on port `9080`. Do not expose port `9081`; it is the loopback-only administrator listener.
 
-1. Create a Coolify Compose resource from the Sparrow repository, pointing its base directory to `server/control-plane-directory`.
-2. Use `docker-compose.yml` as the Compose file.
-3. Add the variables from `.env.coolify.example` in Coolify's Environment Variables section. Do not copy the example admin token; replace it with a unique random token (minimum 32 characters).
-4. Keep the Directory's signing-key and database paths on the named persistent volume. Do not change or delete `DIRECTORY_STATE_VOLUME_NAME` after initial deployment unless migrating data deliberately.
-5. Route the public Directory domain in Coolify's proxy to container port `9080`. The admin listener is loopback-only inside the container on port `9081`; do not publish or proxy it.
-6. Leave the `standalone-proxy` profile disabled if using Coolify's built-in proxy. It is only for a separate Caddy deployment where ports 80/443 are directly available.
+The signing key and SQLite database are stored in the persistent volume `sparrow-central-directory-state`. Keep this volume when redeploying.
+
+## Administrator token
+
+If `SPARROW_DIRECTORY_ADMIN_TOKEN` is not supplied, the entrypoint generates a strong random token on first start and stores it in `/state/admin-token` on the persistent volume. The token is not printed into deployment logs. It can be read from inside the container when an administrator operation is needed. The admin HTTP listener remains bound to `127.0.0.1:9081`.
 
 ## Optional phone verification
 
-- Configure the Firebase Admin service-account JSON and the Directory-certified phone keys as file mounts. Do not paste the JSON credential contents into ordinary environment variables.
-- Set `PHONE_KEYS_CERTIFICATE_HOST_FILE` and `FIREBASE_ADMIN_HOST_FILE` to the mounted file paths available to the Compose deployment.
-- Enable the `phone-verification` profile only when those files are present and phone verification is configured.
-- The verifier uses port `9082` inside the Compose network. It is not exposed publicly; route through the intended relay path only.
+Phone verification is not started by default. It requires the Firebase Admin service-account JSON and Directory-certified phone-key certificate as mounted files, plus enabling the Compose `phone-verification` profile. Do not paste credential JSON into environment variables.
 
-## Notes
+## Optional standalone proxy
 
-- Compose environment variables configure container settings and values. They do not change the service's API behavior or make the admin listener public.
-- The Docker build context must include the Directory `Dockerfile`, `requirements.txt`, and service source files. For Coolify, use the Directory folder as the base directory so `DIRECTORY_BUILD_CONTEXT=.` resolves correctly.
-- YAML syntax was checked, but Docker Compose interpolation/profile behavior and actual deployment have not been verified here.
+The `standalone-proxy` profile is not needed when using Coolify's built-in proxy. Leave it disabled.
+
+These files are configuration templates; deployment in Coolify has not been performed or verified.

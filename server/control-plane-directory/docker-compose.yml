@@ -7,7 +7,8 @@ services:
     image: ${DIRECTORY_IMAGE:-sparrow-central-directory:local}
     restart: ${DIRECTORY_RESTART_POLICY:-unless-stopped}
     environment:
-      SPARROW_DIRECTORY_ADMIN_TOKEN: ${SPARROW_DIRECTORY_ADMIN_TOKEN:?Set a 32+ character token}
+      SPARROW_DIRECTORY_ADMIN_TOKEN: ${SPARROW_DIRECTORY_ADMIN_TOKEN:-}
+    entrypoint: ["/app/coolify-entrypoint.sh"]
     command:
       - serve
       - --key-file
