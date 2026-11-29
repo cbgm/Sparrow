@@ -1,4 +1,4 @@
-name: ${CONTROL_PLANE_PROJECT_NAME:-sparrow-control-plane}
+name: sparrow-control-plane
 
 x-sparrow-service: &sparrow-service
   restart: unless-stopped
@@ -7,28 +7,31 @@ x-sparrow-service: &sparrow-service
     dockerfile: server/Dockerfile
   healthcheck:
     test: ["CMD-SHELL", "java -cp '/app/lib/*' com.cbgm.sparrow.server.observability.ReadinessProbe http://127.0.0.1:$${PORT}/health/ready"]
-    interval: ${SERVICE_HEALTH_INTERVAL:-10s}
-    timeout: ${SERVICE_HEALTH_TIMEOUT:-5s}
-    retries: ${SERVICE_HEALTH_RETRIES:-6}
-    start_period: ${SERVICE_HEALTH_START_PERIOD:-20s}
+    interval: 10s
+    timeout: 5s
+    retries: 6
+    start_period: 20s
 
 x-logging: &default-logging
   driver: json-file
   options:
-    max-size: ${LOG_MAX_SIZE:-10m}
-    max-file: ${LOG_MAX_FILES:-3}
+    max-size: "10m"
+    max-file: "3"
 
 services:
   caddy:
     logging: *default-logging
-    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    image: caddy:2-alpine
     restart: unless-stopped
     environment:
-      CONTROL_PLANE_SITE_ADDRESS: ${CONTROL_PLANE_SITE_ADDRESS:-:80}
-      NODE_REGISTRY_CADDY_UPSTREAM: ${NODE_REGISTRY_CADDY_UPSTREAM:-node-registry:8090}
-      PRESENCE_DIRECTORY_CADDY_UPSTREAM: ${PRESENCE_DIRECTORY_CADDY_UPSTREAM:-presence-directory:8091}
-    ports:
-      - "${CONTROL_PLANE_BIND_ADDRESS:-0.0.0.0}:${CONTROL_PLANE_HTTP_PORT:-8390}:80"
+      CONTROL_PLANE_SITE_ADDRESS: ":80"
+      NODE_REGISTRY_CADDY_UPSTREAM: node-registry:8090
+      PRESENCE_DIRECTORY_CADDY_UPSTREAM: presence-directory:8091
+    expose:
+      - "80"
+    networks:
+      - default
+      - coolify
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./index.html:/srv/index.html:ro
@@ -43,56 +46,52 @@ services:
 
   node-registry-database:
     logging: *default-logging
-    image: ${POSTGRES_IMAGE:-postgres:17-alpine}
+    image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${NODE_REGISTRY_DATABASE_NAME:-sparrow_registry}
-      POSTGRES_USER: ${NODE_REGISTRY_DATABASE_USER:-sparrow_registry}
-      POSTGRES_PASSWORD: ${NODE_REGISTRY_DATABASE_PASSWORD:?Set NODE_REGISTRY_DATABASE_PASSWORD}
-    ports:
-      - "${NODE_REGISTRY_DATABASE_BIND_ADDRESS:-127.0.0.1}:${NODE_REGISTRY_DATABASE_PORT:-5537}:5432"
+      POSTGRES_DB: sparrow_registry
+      POSTGRES_USER: sparrow_registry
+      POSTGRES_HOST_AUTH_METHOD: trust
     volumes:
-      - node-registry-database-data:${NODE_REGISTRY_DATABASE_DATA_PATH:-/var/lib/postgresql/data}
+      - node-registry-database-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: ${DATABASE_HEALTH_INTERVAL:-5s}
-      timeout: ${DATABASE_HEALTH_TIMEOUT:-5s}
-      retries: ${DATABASE_HEALTH_RETRIES:-12}
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   node-registry:
     logging: *default-logging
     <<: *sparrow-service
-    image: ${NODE_REGISTRY_IMAGE:-sparrow-node-registry:local}
+    image: sparrow-node-registry:local
     build:
       context: ../..
       dockerfile: server/Dockerfile
       args:
         SERVICE: node-registry
     environment:
-      PORT: ${NODE_REGISTRY_INTERNAL_PORT:-8090}
-      REGISTRY_IDENTITY_PATH: ${REGISTRY_IDENTITY_PATH:-/data/registry.identity}
-      NODE_REGISTRY_DATABASE_URL: jdbc:postgresql://node-registry-database:5432/${NODE_REGISTRY_DATABASE_NAME:-sparrow_registry}
-      PRESENCE_DIRECTORY_URL: ${PRESENCE_DIRECTORY_INTERNAL_URL:-http://presence-directory:8091}
-      NODE_REGISTRY_DATABASE_USER: ${NODE_REGISTRY_DATABASE_USER:-sparrow_registry}
-      NODE_REGISTRY_DATABASE_PASSWORD: ${NODE_REGISTRY_DATABASE_PASSWORD:?Set NODE_REGISTRY_DATABASE_PASSWORD}
-      NODE_REGISTRY_REGISTRATION_RATE_LIMIT_REQUESTS: ${NODE_REGISTRY_REGISTRATION_RATE_LIMIT_REQUESTS:-30}
-      NODE_REGISTRY_REGISTRATION_RATE_LIMIT_WINDOW_MILLISECONDS: ${NODE_REGISTRY_REGISTRATION_RATE_LIMIT_WINDOW_MILLISECONDS:-3600000}
-      NODE_REGISTRY_HEARTBEAT_GRACE_MILLISECONDS: ${NODE_REGISTRY_HEARTBEAT_GRACE_MILLISECONDS:-5000}
-      NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_REQUESTS: ${NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_REQUESTS:-180}
-      NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_WINDOW_MILLISECONDS: ${NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_WINDOW_MILLISECONDS:-60000}
-      NODE_REGISTRY_RATE_LIMIT_MAXIMUM_TRACKED_CLIENTS: ${NODE_REGISTRY_RATE_LIMIT_MAXIMUM_TRACKED_CLIENTS:-100000}
-      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-true}
-    ports:
-      - "${NODE_REGISTRY_DIAGNOSTIC_BIND_ADDRESS:-127.0.0.1}:${NODE_REGISTRY_DIAGNOSTIC_PORT:-8391}:${NODE_REGISTRY_INTERNAL_PORT:-8090}"
+      PORT: "8090"
+      REGISTRY_IDENTITY_PATH: /data/registry.identity
+      NODE_REGISTRY_DATABASE_URL: jdbc:postgresql://node-registry-database:5432/sparrow_registry
+      PRESENCE_DIRECTORY_URL: http://presence-directory:8091
+      NODE_REGISTRY_DATABASE_USER: sparrow_registry
+      NODE_REGISTRY_DATABASE_PASSWORD: ""
+      NODE_REGISTRY_REGISTRATION_RATE_LIMIT_REQUESTS: "30"
+      NODE_REGISTRY_REGISTRATION_RATE_LIMIT_WINDOW_MILLISECONDS: "3600000"
+      NODE_REGISTRY_HEARTBEAT_GRACE_MILLISECONDS: "5000"
+      NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_REQUESTS: "180"
+      NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_WINDOW_MILLISECONDS: "60000"
+      NODE_REGISTRY_RATE_LIMIT_MAXIMUM_TRACKED_CLIENTS: "100000"
+      TRUST_PROXY_HEADERS: "true"
     volumes:
-      - registry-identity:${REGISTRY_IDENTITY_VOLUME_PATH:-/data}
+      - registry-identity:/data
     depends_on:
       node-registry-database:
         condition: service_healthy
 
   presence-redis:
     logging: *default-logging
-    image: ${REDIS_IMAGE:-redis:7.4-alpine}
+    image: redis:7.4-alpine
     restart: unless-stopped
     command:
       - redis-server
@@ -100,38 +99,31 @@ services:
       - "yes"
       - --appendfsync
       - everysec
-      - --requirepass
-      - ${PRESENCE_REDIS_PASSWORD:?Set PRESENCE_REDIS_PASSWORD}
     environment:
-      REDISCLI_AUTH: ${PRESENCE_REDIS_PASSWORD:?Set PRESENCE_REDIS_PASSWORD}
-    ports:
-      - "${PRESENCE_REDIS_BIND_ADDRESS:-127.0.0.1}:${PRESENCE_REDIS_PORT:-6480}:6379"
     volumes:
-      - presence-redis-data:${PRESENCE_REDIS_DATA_PATH:-/data}
+      - presence-redis-data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: ${REDIS_HEALTH_INTERVAL:-5s}
-      timeout: ${REDIS_HEALTH_TIMEOUT:-5s}
-      retries: ${REDIS_HEALTH_RETRIES:-12}
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   presence-directory:
     logging: *default-logging
     <<: *sparrow-service
-    image: ${PRESENCE_DIRECTORY_IMAGE:-sparrow-presence-directory:local}
+    image: sparrow-presence-directory:local
     build:
       context: ../..
       dockerfile: server/Dockerfile
       args:
         SERVICE: presence-directory
     environment:
-      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: ${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-}
-      PORT: ${PRESENCE_DIRECTORY_INTERNAL_PORT:-8091}
-      NODE_REGISTRY_URL: ${NODE_REGISTRY_INTERNAL_URL:-http://node-registry:8090}
-      PRESENCE_REDIS_URL: ${PRESENCE_REDIS_INTERNAL_URL:-redis://presence-redis:6379}
-      PRESENCE_REDIS_PASSWORD: ${PRESENCE_REDIS_PASSWORD:?Set PRESENCE_REDIS_PASSWORD}
-      PRESENCE_TEST_PHONE_ALIASES: ${PRESENCE_TEST_PHONE_ALIASES:-}
-    ports:
-      - "${PRESENCE_DIRECTORY_DIAGNOSTIC_BIND_ADDRESS:-127.0.0.1}:${PRESENCE_DIRECTORY_DIAGNOSTIC_PORT:-8392}:${PRESENCE_DIRECTORY_INTERNAL_PORT:-8091}"
+      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: ""
+      PORT: "8091"
+      NODE_REGISTRY_URL: http://node-registry:8090
+      PRESENCE_REDIS_URL: redis://presence-redis:6379
+      PRESENCE_REDIS_PASSWORD: ""
+      PRESENCE_TEST_PHONE_ALIASES: ""
     depends_on:
       node-registry:
         condition: service_healthy
@@ -144,3 +136,8 @@ volumes:
   registry-identity:
   node-registry-database-data:
   presence-redis-data:
+
+networks:
+  coolify:
+    external: true
+    name: coolify

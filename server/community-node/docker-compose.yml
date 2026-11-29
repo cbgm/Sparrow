@@ -1,4 +1,4 @@
-name: ${COMMUNITY_NODE_PROJECT_NAME:-sparrow-community-node}
+name: sparrow-community-node
 
 x-community-service: &community-service
   restart: unless-stopped
@@ -9,30 +9,33 @@ x-community-service: &community-service
     - "host.docker.internal:host-gateway"
   healthcheck:
     test: ["CMD-SHELL", "java -cp '/app/lib/*' com.cbgm.sparrow.server.observability.ReadinessProbe http://127.0.0.1:$${PORT}/health/ready"]
-    interval: ${SERVICE_HEALTH_INTERVAL:-10s}
-    timeout: ${SERVICE_HEALTH_TIMEOUT:-5s}
-    retries: ${SERVICE_HEALTH_RETRIES:-6}
-    start_period: ${SERVICE_HEALTH_START_PERIOD:-20s}
+    interval: 10s
+    timeout: 5s
+    retries: 6
+    start_period: 20s
 
 x-logging: &default-logging
   driver: json-file
   options:
-    max-size: ${LOG_MAX_SIZE:-10m}
-    max-file: ${LOG_MAX_FILES:-3}
+    max-size: "10m"
+    max-file: "3"
 
 services:
   caddy:
     logging: *default-logging
-    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    image: caddy:2-alpine
     restart: unless-stopped
     environment:
-      COMMUNITY_NODE_SITE_ADDRESS: ${COMMUNITY_NODE_SITE_ADDRESS:-:80}
-      GATEWAY_CADDY_UPSTREAM: ${GATEWAY_CADDY_UPSTREAM:-gateway:8094}
-      FEDERATION_CADDY_UPSTREAM: ${FEDERATION_CADDY_UPSTREAM:-federation:8093}
-      MAILBOX_CADDY_UPSTREAM: ${MAILBOX_CADDY_UPSTREAM:-mailbox:8092}
-      GATEWAY_STREAM_CLOSE_DELAY: ${GATEWAY_STREAM_CLOSE_DELAY:-5m}
-    ports:
-      - "${COMMUNITY_NODE_BIND_ADDRESS:-0.0.0.0}:${COMMUNITY_NODE_HTTP_PORT:-8490}:80"
+      COMMUNITY_NODE_SITE_ADDRESS: ":80"
+      GATEWAY_CADDY_UPSTREAM: gateway:8094
+      FEDERATION_CADDY_UPSTREAM: federation:8093
+      MAILBOX_CADDY_UPSTREAM: mailbox:8092
+      GATEWAY_STREAM_CLOSE_DELAY: 5m
+    expose:
+      - "80"
+    networks:
+      - default
+      - coolify
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./index.html:/srv/index.html:ro
@@ -48,46 +51,42 @@ services:
 
   mailbox-database:
     logging: *default-logging
-    image: ${POSTGRES_IMAGE:-postgres:17-alpine}
+    image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${MAILBOX_DATABASE_NAME:-sparrow_mailbox}
-      POSTGRES_USER: ${MAILBOX_DATABASE_USER:-sparrow_mailbox}
-      POSTGRES_PASSWORD: ${MAILBOX_DATABASE_PASSWORD:?Set MAILBOX_DATABASE_PASSWORD}
-    ports:
-      - "${MAILBOX_DATABASE_BIND_ADDRESS:-127.0.0.1}:${MAILBOX_DATABASE_PORT:-5636}:5432"
+      POSTGRES_DB: sparrow_mailbox
+      POSTGRES_USER: sparrow_mailbox
+      POSTGRES_HOST_AUTH_METHOD: trust
     volumes:
-      - mailbox-database-data:${MAILBOX_DATABASE_DATA_PATH:-/var/lib/postgresql/data}
+      - mailbox-database-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: ${DATABASE_HEALTH_INTERVAL:-5s}
-      timeout: ${DATABASE_HEALTH_TIMEOUT:-5s}
-      retries: ${DATABASE_HEALTH_RETRIES:-12}
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   mailbox:
     logging: *default-logging
     <<: *community-service
-    image: ${MAILBOX_IMAGE:-sparrow-mailbox:local}
+    image: sparrow-mailbox:local
     build:
       context: ../..
       dockerfile: server/Dockerfile
       args:
         SERVICE: mailbox
     environment:
-      PORT: ${MAILBOX_INTERNAL_PORT:-8092}
-      NODE_IDENTITY_PATH: ${NODE_IDENTITY_PATH:-/data/node.identity}
-      MAILBOX_DATABASE_URL: jdbc:postgresql://mailbox-database:5432/${MAILBOX_DATABASE_NAME:-sparrow_mailbox}
-      MAILBOX_DATABASE_USER: ${MAILBOX_DATABASE_USER:-sparrow_mailbox}
-      MAILBOX_DATABASE_PASSWORD: ${MAILBOX_DATABASE_PASSWORD:?Set MAILBOX_DATABASE_PASSWORD}
-      CONTROL_PLANE_URLS: ${CONTROL_PLANE_URLS:-}
-      DIRECTORY_DISCOVERY_PATH: ${DIRECTORY_DISCOVERY_PATH:-/directory-cache/advertised-control-planes.json}
-      MAILBOX_MAXIMUM_MAILBOXES: ${MAILBOX_MAXIMUM_MAILBOXES:-100000}
-      MAILBOX_CREATION_WORK_BITS: ${MAILBOX_CREATION_WORK_BITS:-18}
-    ports:
-      - "${MAILBOX_DIAGNOSTIC_BIND_ADDRESS:-127.0.0.1}:${MAILBOX_DIAGNOSTIC_PORT:-8492}:${MAILBOX_INTERNAL_PORT:-8092}"
+      PORT: "8092"
+      NODE_IDENTITY_PATH: /data/node.identity
+      MAILBOX_DATABASE_URL: jdbc:postgresql://mailbox-database:5432/sparrow_mailbox
+      MAILBOX_DATABASE_USER: sparrow_mailbox
+      MAILBOX_DATABASE_PASSWORD: ""
+      CONTROL_PLANE_URLS: https://control-plane-77-216-143-152.sslip.io
+      DIRECTORY_DISCOVERY_PATH: /directory-cache/advertised-control-planes.json
+      MAILBOX_MAXIMUM_MAILBOXES: "100000"
+      MAILBOX_CREATION_WORK_BITS: "18"
     volumes:
-      - node-identity:${NODE_IDENTITY_VOLUME_PATH:-/data}
-      - node-directory-cache:${DIRECTORY_CACHE_PATH:-/directory-cache}:ro
+      - node-identity:/data
+      - node-directory-cache:/directory-cache:ro
     depends_on:
       mailbox-database:
         condition: service_healthy
@@ -95,68 +94,64 @@ services:
   federation:
     logging: *default-logging
     <<: *community-service
-    image: ${FEDERATION_IMAGE:-sparrow-federation:local}
+    image: sparrow-federation:local
     build:
       context: ../..
       dockerfile: server/Dockerfile
       args:
         SERVICE: federation
     environment:
-      PORT: ${FEDERATION_INTERNAL_PORT:-8093}
-      NODE_IDENTITY_PATH: ${NODE_IDENTITY_PATH:-/data/node.identity}
-      CONTROL_PLANE_URLS: ${CONTROL_PLANE_URLS:-}
-      DIRECTORY_DISCOVERY_PATH: ${DIRECTORY_DISCOVERY_PATH:-/directory-cache/advertised-control-planes.json}
-      NODE_REGISTRY_URL: ${CONTROL_PLANE_URL:?Set CONTROL_PLANE_URL}
-      CLIENT_ENDPOINT: ${CLIENT_ENDPOINT:?Set CLIENT_ENDPOINT}
-      MAILBOX_ENDPOINT: ${MAILBOX_ENDPOINT:?Set MAILBOX_ENDPOINT}
-      NODE_OPERATOR: ${NODE_OPERATOR:-}
-    ports:
-      - "${FEDERATION_DIAGNOSTIC_BIND_ADDRESS:-127.0.0.1}:${FEDERATION_DIAGNOSTIC_PORT:-8493}:${FEDERATION_INTERNAL_PORT:-8093}"
+      PORT: "8093"
+      NODE_IDENTITY_PATH: /data/node.identity
+      CONTROL_PLANE_URLS: https://control-plane-77-216-143-152.sslip.io
+      DIRECTORY_DISCOVERY_PATH: /directory-cache/advertised-control-planes.json
+      NODE_REGISTRY_URL: https://control-plane-77-216-143-152.sslip.io
+      CLIENT_ENDPOINT: wss://node-77-216-143-152.sslip.io/v1/circuit
+      MAILBOX_ENDPOINT: https://node-77-216-143-152.sslip.io
+      NODE_OPERATOR: ""
     volumes:
-      - node-identity:${NODE_IDENTITY_VOLUME_PATH:-/data}
-      - node-directory-cache:${DIRECTORY_CACHE_PATH:-/directory-cache}:ro
+      - node-identity:/data
+      - node-directory-cache:/directory-cache:ro
     depends_on:
       mailbox:
         condition: service_healthy
 
   blob-storage-init:
     logging: *default-logging
-    image: ${INIT_IMAGE:-alpine:3.21}
+    image: alpine:3.21
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-ec"]
-    command: ["mkdir -p ${BLOB_STORAGE_PATH:-/var/lib/sparrow/blobs} && chown -R 65532:65532 ${BLOB_STORAGE_PATH:-/var/lib/sparrow/blobs}"]
+    command: ["mkdir -p /var/lib/sparrow/blobs && chown -R 65532:65532 /var/lib/sparrow/blobs"]
     volumes:
-      - gateway-blob-data:${BLOB_STORAGE_PATH:-/var/lib/sparrow/blobs}
+      - gateway-blob-data:/var/lib/sparrow/blobs
 
   gateway:
     logging: *default-logging
     <<: *community-service
-    image: ${GATEWAY_IMAGE:-sparrow-gateway:local}
+    image: sparrow-gateway:local
     build:
       context: ../..
       dockerfile: server/Dockerfile
       args:
         SERVICE: gateway
     environment:
-      PORT: ${GATEWAY_INTERNAL_PORT:-8094}
-      NODE_IDENTITY_PATH: ${NODE_IDENTITY_PATH:-/data/node.identity}
-      BLOB_STORAGE_PATH: ${BLOB_STORAGE_PATH:-/var/lib/sparrow/blobs}
-      BLOB_MAXIMUM_BYTES: ${BLOB_MAXIMUM_BYTES:-134217728}
-      BLOB_MAXIMUM_STORAGE_BYTES: ${BLOB_MAXIMUM_STORAGE_BYTES:-10737418240}
-      CONTROL_PLANE_URLS: ${CONTROL_PLANE_URLS:-}
-      ADVERTISED_CONTROL_PLANE_URLS: ${ADVERTISED_CONTROL_PLANE_URLS:-}
-      EXCHANGE_RATES_URL: ${EXCHANGE_RATES_URL:-}
-      LOCAL_CONTROL_PLANE_DOMAIN: ${LOCAL_CONTROL_PLANE_DOMAIN:-}
-      MANUAL_CONTROL_PLANE_URLS: ${MANUAL_CONTROL_PLANE_URLS:-}
-      DIRECTORY_DISCOVERY_PATH: ${DIRECTORY_DISCOVERY_PATH:-/directory-cache/advertised-control-planes.json}
-      RELAY_PRIVATE_DESTINATIONS: ${RELAY_PRIVATE_DESTINATIONS:-false}
-    ports:
-      - "${GATEWAY_DIAGNOSTIC_BIND_ADDRESS:-127.0.0.1}:${GATEWAY_DIAGNOSTIC_PORT:-8494}:${GATEWAY_INTERNAL_PORT:-8094}"
+      PORT: "8094"
+      NODE_IDENTITY_PATH: /data/node.identity
+      BLOB_STORAGE_PATH: /var/lib/sparrow/blobs
+      BLOB_MAXIMUM_BYTES: "134217728"
+      BLOB_MAXIMUM_STORAGE_BYTES: "10737418240"
+      CONTROL_PLANE_URLS: https://control-plane-77-216-143-152.sslip.io
+      ADVERTISED_CONTROL_PLANE_URLS: https://control-plane-77-216-143-152.sslip.io
+      EXCHANGE_RATES_URL: ""
+      LOCAL_CONTROL_PLANE_DOMAIN: control-plane-77-216-143-152.sslip.io
+      MANUAL_CONTROL_PLANE_URLS: ""
+      DIRECTORY_DISCOVERY_PATH: /directory-cache/advertised-control-planes.json
+      RELAY_PRIVATE_DESTINATIONS: "false"
     volumes:
-      - node-identity:${NODE_IDENTITY_VOLUME_PATH:-/data}
-      - gateway-blob-data:${BLOB_STORAGE_PATH:-/var/lib/sparrow/blobs}
-      - node-directory-cache:${DIRECTORY_CACHE_PATH:-/directory-cache}:ro
+      - node-identity:/data
+      - gateway-blob-data:/var/lib/sparrow/blobs
+      - node-directory-cache:/directory-cache:ro
     depends_on:
       federation:
         condition: service_healthy
@@ -170,4 +165,9 @@ volumes:
   mailbox-database-data:
   gateway-blob-data:
   node-directory-cache:
-    name: ${COMMUNITY_NODE_DIRECTORY_CACHE_VOLUME:-sparrow-node-directory-cache}
+    name: sparrow-node-directory-cache
+
+networks:
+  coolify:
+    external: true
+    name: coolify

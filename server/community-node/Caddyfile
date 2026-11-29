@@ -16,38 +16,35 @@
     }
     @gateway_ws path /v1/circuit
     handle @gateway_ws {
-        reverse_proxy ${GATEWAY_CADDY_UPSTREAM:-gateway:8094} { stream_close_delay ${GATEWAY_STREAM_CLOSE_DELAY:-5m} }
+        reverse_proxy gateway:8094 { stream_close_delay 5m }
     }
     @gateway_blobs path /v1/blobs /v1/blobs/*
-    handle @gateway_blobs { reverse_proxy ${GATEWAY_CADDY_UPSTREAM:-gateway:8094} }
+    handle @gateway_blobs { reverse_proxy gateway:8094 }
     @gateway_info path /v1/control-planes /v1/relay
-    handle @gateway_info { reverse_proxy ${GATEWAY_CADDY_UPSTREAM:-gateway:8094} }
+    handle @gateway_info { reverse_proxy gateway:8094 }
     @link_preview path /v1/link-preview /v1/link-preview/*
-    handle @link_preview { reverse_proxy ${GATEWAY_CADDY_UPSTREAM:-gateway:8094} }
+    handle @link_preview { reverse_proxy gateway:8094 }
     @exchange_rates path /v1/exchange-rates
-    handle @exchange_rates { reverse_proxy ${GATEWAY_CADDY_UPSTREAM:-gateway:8094} }
+    handle @exchange_rates { reverse_proxy gateway:8094 }
     @gateway_health path /health/gateway
     handle @gateway_health {
         rewrite * /health/ready
-        reverse_proxy ${GATEWAY_CADDY_UPSTREAM:-gateway:8094}
+        reverse_proxy gateway:8094
     }
     @federation_health path /health/federation
     handle @federation_health {
         rewrite * /health/ready
-        reverse_proxy ${FEDERATION_CADDY_UPSTREAM:-federation:8093}
+        reverse_proxy federation:8093
     }
     @mailboxes path /v1/mailboxes /v1/mailboxes/*
-    handle @mailboxes { reverse_proxy ${MAILBOX_CADDY_UPSTREAM:-mailbox:8092} }
+    handle @mailboxes { reverse_proxy mailbox:8092 }
     @mailbox_health path /health/mailbox
     handle @mailbox_health {
         rewrite * /health/ready
-        reverse_proxy ${MAILBOX_CADDY_UPSTREAM:-mailbox:8092}
+        reverse_proxy mailbox:8092
     }
     respond 404
 }
 {$COMMUNITY_NODE_SITE_ADDRESS} {
-    import sparrow_community_routes
-}
-:8080 {
     import sparrow_community_routes
 }
