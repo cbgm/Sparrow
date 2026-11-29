@@ -125,8 +125,3 @@ services:
     command: ["mkdir -p /var/lib/sparrow/blobs && chown -R 65532:65532 /var/lib/sparrow/blobs"]
     volumes:
       - gateway-blob-data:/var/lib/sparrow/blobs
-
-networks:
-  coolify:
-    external: true
-    name: coolify
