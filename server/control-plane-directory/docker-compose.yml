@@ -7,6 +7,7 @@ services:
     image: ${DIRECTORY_IMAGE:-sparrow-central-directory:local}
     restart: ${DIRECTORY_RESTART_POLICY:-unless-stopped}
     environment:
+      SPARROW_SERVICE_ROLE: directory
       SPARROW_DIRECTORY_ADMIN_TOKEN: ${SPARROW_DIRECTORY_ADMIN_TOKEN:-}
     entrypoint: ["/app/coolify-entrypoint.sh"]
     command:
@@ -26,7 +27,17 @@ services:
         source: directory-state
         target: /state
     expose:
-      - "${DIRECTORY_PORT:-9080}"
+      - "9080"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9080/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     networks:
       - directory-network
     security_opt:
@@ -40,21 +51,20 @@ services:
         max-file: ${LOG_MAX_FILES:-3}
 
   phone-verifier:
-    profiles: [phone-verification]
-    image: ${PHONE_VERIFIER_IMAGE:-${DIRECTORY_IMAGE:-sparrow-central-directory:local}}
     build:
       context: ${DIRECTORY_BUILD_CONTEXT:-.}
       dockerfile: ${DIRECTORY_DOCKERFILE:-Dockerfile}
+    image: ${PHONE_VERIFIER_IMAGE:-${DIRECTORY_IMAGE:-sparrow-central-directory:local}}
     restart: ${PHONE_VERIFIER_RESTART_POLICY:-unless-stopped}
-    entrypoint: ["python", "-u", "/app/phone_verifier.py"]
+    environment:
+      SPARROW_SERVICE_ROLE: phone-verifier
+      PHONE_VERIFIER_STATE_PATH: /phone
+      PHONE_DIRECTORY_SIGNING_KEY_FILE: /directory-state/signing.pem
+      FIREBASE_ADMIN_FILE_PATH: /run/firebase-admin.json
+      PHONE_KEYS_CERTIFICATE_PATH: /phone/phone-key-certificate.json
+    entrypoint: ["/app/coolify-entrypoint.sh"]
     command:
       - serve
-      - --state
-      - ${PHONE_VERIFIER_STATE_PATH:-/phone}
-      - --certificate
-      - ${PHONE_KEYS_CERTIFICATE_PATH:-/run/phone-key-certificate.json}
-      - --firebase-admin-file
-      - ${FIREBASE_ADMIN_FILE_PATH:-/run/firebase-admin.json}
       - --host
       - ${PHONE_VERIFIER_BIND_ADDRESS:-0.0.0.0}
       - --port
@@ -67,20 +77,20 @@ services:
       - type: volume
         source: phone-verifier-state
         target: /phone
-      - type: bind
-        source: ${PHONE_KEYS_CERTIFICATE_HOST_FILE:-./private/phone-key-certificate.json}
-        target: /run/phone-key-certificate.json
+      - type: volume
+        source: directory-state
+        target: /directory-state
         read_only: true
-        bind:
-          create_host_path: false
       - type: bind
-        source: ${FIREBASE_ADMIN_HOST_FILE:-./private/firebase-admin.json}
+        source: ./private/firebase-admin.json
         target: /run/firebase-admin.json
-        read_only: true
-        bind:
-          create_host_path: false
+        content: |
+          {}
     expose:
-      - "${PHONE_VERIFIER_PORT:-9082}"
+      - "9082"
+    depends_on:
+      directory:
+        condition: service_healthy
     networks:
       - directory-network
     security_opt:
