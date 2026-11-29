@@ -84,8 +84,7 @@ services:
       - type: bind
         source: ./private/firebase-admin.json
         target: /run/firebase-admin.json
-        content: |
-          {}
+        is_directory: false
     expose:
       - "9082"
     depends_on:

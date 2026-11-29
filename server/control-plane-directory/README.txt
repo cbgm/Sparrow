@@ -25,9 +25,13 @@ Google does not allow an app to create its own Firebase Admin service-account cr
 
 After replacing the files and reloading the Compose configuration in Coolify:
 1. Open the Directory resource > Persistent Storages.
-2. Find the file mount targeting /run/firebase-admin.json for the phone-verifier component.
-3. Edit/upload the Firebase service-account JSON contents there and save.
+2. Find the empty file mount targeting /run/firebase-admin.json under the phone-verifier component.
+3. Open its Content editor, paste the complete Firebase service-account JSON, and save.
 4. Redeploy.
+
+The Compose file declares this as an empty managed file (is_directory: false, with no content).
+Coolify creates the file and exposes its content editor. Do not mark the mount read-only:
+Coolify must be able to save the JSON content. The container only reads the file at runtime.
 
 The phone-verifier container waits until that file contains a valid service-account JSON. Once it is present, key initialization and certification happen automatically. Do not upload the JSON to GitHub.
 
