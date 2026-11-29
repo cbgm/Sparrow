@@ -74,6 +74,7 @@ internal class HttpBlobRemoteDataSource(
             transfers.transfer { route ->
                 for (index in 0 until chunkCount) {
                     if (chunks[index] != null) continue
+                    logger.warn { "BLOB DOWNLOAD URL: $baseUrl/v1/blobs/$blobId/chunks/$index" }
                     val response = route.request(FileTransferRequest("GET", "$baseUrl/v1/blobs/$blobId/chunks/$index", readCapability))
                     if (index == 0 && response.status == HTTP_NOT_FOUND) return@transfer wholeBlob(route, baseUrl, blobId, readCapability, ciphertextByteSize)
                     response.requireSuccess("Blob chunk $index download")
@@ -90,6 +91,7 @@ internal class HttpBlobRemoteDataSource(
         deleteCapability: String
     ) {
         val baseUrl = baseUrl(nodeId)
+        logger.warn { "BLOB DELETE URL: $baseUrl/v1/blobs/$blobId" }
         val response = transfers.transfer { route -> route.request(FileTransferRequest("DELETE", "$baseUrl/v1/blobs/$blobId", deleteCapability)) }
         check(response.isSuccess || response.status == HTTP_NOT_FOUND) { "Blob delete failed with HTTP ${response.status}" }
     }
