@@ -35,7 +35,7 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./index.html:/srv/index.html:ro
-      - ./directory-registration-proofs:/srv/directory-proofs:ro
+      - directory-registration-proofs:/srv/directory-proofs:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:
@@ -99,7 +99,6 @@ services:
       - "yes"
       - --appendfsync
       - everysec
-    environment:
     volumes:
       - presence-redis-data:/data
     healthcheck:
@@ -118,7 +117,7 @@ services:
       args:
         SERVICE: presence-directory
     environment:
-      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: ""
+      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: "MCowBQYDK2VwAyEAtasLInypHOFjEtjXml_e_19FMvMuoZ-3azNTyInQKZY"
       PORT: "8091"
       NODE_REGISTRY_URL: http://node-registry:8090
       PRESENCE_REDIS_URL: redis://presence-redis:6379
@@ -130,12 +129,45 @@ services:
       presence-redis:
         condition: service_healthy
 
+  directory-register:
+    logging: *default-logging
+    image: sparrow-directory-register:local
+    build:
+      context: ../installer/app
+      dockerfile: directory-registration/Dockerfile
+    restart: "no"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CONTROL_PLANE_DIRECTORY_URL: "https://directory-77.216.143.152.sslip.io"
+      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: "MCowBQYDK2VwAyEAtasLInypHOFjEtjXml_e_19FMvMuoZ-3azNTyInQKZY"
+      SPARROW_REGISTRATION_PLANE_URL: "https://control-plane-77-216-143-152.sslip.io"
+    command:
+      - --identity-file
+      - /run/control-plane/registry.identity
+      - --proof-root
+      - /proofs
+    volumes:
+      - registry-identity:/run/control-plane:ro
+      - directory-registration-proofs:/proofs
+    depends_on:
+      caddy:
+        condition: service_started
+      node-registry:
+        condition: service_healthy
+
 volumes:
   caddy-data:
   caddy-config:
   registry-identity:
   node-registry-database-data:
   presence-redis-data:
+  directory-registration-proofs:
 
 networks:
   coolify:

@@ -158,6 +158,27 @@ services:
       blob-storage-init:
         condition: service_completed_successfully
 
+  directory-sync:
+    logging: *default-logging
+    image: sparrow-directory-sync:local
+    build:
+      context: ../installer/app
+      dockerfile: directory-sync/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CONTROL_PLANE_DIRECTORY_URL: "https://directory-77.216.143.152.sslip.io"
+      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: "MCowBQYDK2VwAyEAtasLInypHOFjEtjXml_e_19FMvMuoZ-3azNTyInQKZY"
+    volumes:
+      - node-directory-cache:/cache/node
+      - control-plane-directory-cache:/cache/control-plane
+
 volumes:
   caddy-data:
   caddy-config:
@@ -166,6 +187,8 @@ volumes:
   gateway-blob-data:
   node-directory-cache:
     name: sparrow-node-directory-cache
+  control-plane-directory-cache:
+    name: sparrow-control-plane-directory-cache
 
 networks:
   coolify:
