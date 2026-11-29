@@ -22,7 +22,9 @@ services:
       - --admin-port
       - ${DIRECTORY_ADMIN_PORT:-9081}
     volumes:
-      - directory-state:${DIRECTORY_STATE_MOUNT:-/state}
+      - type: volume
+        source: directory-state
+        target: /state
     expose:
       - "${DIRECTORY_PORT:-9080}"
     networks:
@@ -62,9 +64,21 @@ services:
       - --resends
       - ${PHONE_VERIFICATION_RESENDS:-1}
     volumes:
-      - phone-verifier-state:${PHONE_VERIFIER_STATE_MOUNT:-/phone}
-      - ${PHONE_KEYS_CERTIFICATE_HOST_FILE:?Set host path for Directory-certified phone keys}:${PHONE_KEYS_CERTIFICATE_PATH:-/run/phone-key-certificate.json}:ro
-      - ${FIREBASE_ADMIN_HOST_FILE:?Set host path for Firebase Admin service-account JSON}:${FIREBASE_ADMIN_FILE_PATH:-/run/firebase-admin.json}:ro
+      - type: volume
+        source: phone-verifier-state
+        target: /phone
+      - type: bind
+        source: ${PHONE_KEYS_CERTIFICATE_HOST_FILE:-./private/phone-key-certificate.json}
+        target: /run/phone-key-certificate.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${FIREBASE_ADMIN_HOST_FILE:-./private/firebase-admin.json}
+        target: /run/firebase-admin.json
+        read_only: true
+        bind:
+          create_host_path: false
     expose:
       - "${PHONE_VERIFIER_PORT:-9082}"
     networks:
@@ -91,9 +105,18 @@ services:
       - "${DIRECTORY_HTTPS_BIND_ADDRESS:-0.0.0.0}:${DIRECTORY_HTTPS_PORT:-443}:443"
       - "${DIRECTORY_HTTPS_BIND_ADDRESS:-0.0.0.0}:${DIRECTORY_HTTPS_PORT:-443}:443/udp"
     volumes:
-      - ${DIRECTORY_CADDYFILE_HOST_PATH:-./Caddyfile.coolify.example}:/etc/caddy/Caddyfile:ro
-      - directory-caddy-data:/data
-      - directory-caddy-config:/config
+      - type: bind
+        source: ${DIRECTORY_CADDYFILE_HOST_PATH:-./Caddyfile.coolify.example}
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: volume
+        source: directory-caddy-data
+        target: /data
+      - type: volume
+        source: directory-caddy-config
+        target: /config
     depends_on:
       - directory
     networks:
