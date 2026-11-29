@@ -232,7 +232,7 @@ internal class HttpBlobRemoteDataSource(
                 startsWith("ws://") -> "http://${removePrefix("ws://")}"
                 else -> error("Unsupported gateway WebSocket URL: $this")
             }
-        return httpUrl.substringBefore("/v1/gateway").trimEnd('/')
+        return httpUrl.substringBefore("/v1/gateway").substringBefore("/v1/circuit").trimEnd('/')
     }
 
     private fun FileTransferResponse.requireSuccess(what: String) {
