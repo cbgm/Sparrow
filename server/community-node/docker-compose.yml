@@ -125,3 +125,24 @@ services:
     command: ["mkdir -p /var/lib/sparrow/blobs && chown -R 65532:65532 /var/lib/sparrow/blobs"]
     volumes:
       - gateway-blob-data:/var/lib/sparrow/blobs
+  gateway:
+    logging: *default-logging
+    <<: *community-service
+    image: sparrow-gateway:local
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+      args:
+        SERVICE: gateway
+    environment:
+      PORT: "8094"
+      NODE_IDENTITY_PATH: /data/node.identity
+      CONTROL_PLANE_URLS: https://control-plane-77-216-143-152.sslip.io
+      DIRECTORY_DISCOVERY_PATH: /directory-cache/advertised-control-planes.json
+    volumes:
+      - node-identity:/data
+      - node-directory-cache:/directory-cache:ro
+      - gateway-blob-data:/var/lib/sparrow/blobs
+    depends_on:
+      blob-storage-init:
+        condition: service_completed_successfully
