@@ -5,9 +5,7 @@ import com.cbgm.sparrow.core.crypto.random.SecureRandomGenerator
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.crypto.transport.TransportMessageCipher
 import com.cbgm.sparrow.core.crypto.transport.TransportPayloadCodec
-import com.cbgm.sparrow.feature.transport.data.TransportConfig
 import com.cbgm.sparrow.feature.transport.data.blob.HttpBlobRemoteDataSource
-import com.cbgm.sparrow.feature.transport.data.controlplane.AliasClaimRegistrar
 import com.cbgm.sparrow.feature.transport.data.controlplane.InvitationRouteRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.directory.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.mailbox.DataStoreInvitationMailboxStore
@@ -109,11 +107,9 @@ internal val mailboxModule =
         single<OutgoingWireSender> {
             MailboxOutgoingWireSender(
                 routingIdDataSource = get<RoutingIdLocalDataSource>(),
-                transportConfig = get<TransportConfig>(),
                 mailboxRouteRepository = get(),
                 mailboxRepository = get<MailboxRepository>(),
-                invitationLetters = get<InvitationLetterRepository>(),
-                aliasBinding = get<AliasClaimRegistrar>()
+                invitationLetters = get<InvitationLetterRepository>()
             )
         }
     }

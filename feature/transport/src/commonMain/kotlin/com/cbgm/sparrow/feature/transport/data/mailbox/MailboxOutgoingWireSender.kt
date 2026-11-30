@@ -1,10 +1,9 @@
+
 package com.cbgm.sparrow.feature.transport.data.mailbox
 
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.transport.data.TransportConfig
-import com.cbgm.sparrow.feature.transport.data.controlplane.PhoneAliasBinding
 import com.cbgm.sparrow.feature.transport.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.transport.domain.repository.InvitationLetterRepository
@@ -12,7 +11,6 @@ import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import com.cbgm.sparrow.protocol.transport.OutgoingWireAcceptance
 import com.cbgm.sparrow.protocol.transport.OutgoingWireSender
-import kotlinx.coroutines.TimeoutCancellationException
 
 /**
  * Puts every packet into a mailbox of the recipient, through the circuit ([MailboxRepository] uses it), so no node learns
@@ -22,11 +20,9 @@ import kotlinx.coroutines.TimeoutCancellationException
  */
 internal class MailboxOutgoingWireSender(
     private val routingIdDataSource: RoutingIdLocalDataSource,
-    private val transportConfig: TransportConfig,
     private val mailboxRouteRepository: MailboxRouteRepository,
     private val mailboxRepository: MailboxRepository,
-    private val invitationLetters: InvitationLetterRepository,
-    private val aliasBinding: PhoneAliasBinding
+    private val invitationLetters: InvitationLetterRepository
 ) : OutgoingWireSender {
     private val logger = SparrowLog.withTag("MailboxOutgoingWireSender")
 
@@ -45,13 +41,19 @@ internal class MailboxOutgoingWireSender(
             require(recipientAddress.isNotBlank()) { "Recipient address must not be blank" }
             require(encodedTransportPayload.isNotBlank()) { "Transport payload must not be blank" }
 
-            val senderRoutingId = senderRoutingId(recipientAddress)
+            // The sender is always identified by its device routing ID.
+            // A phone alias is only used to locate the recipient's invitation mailbox.
+            val senderRoutingId = routingIdDataSource.getLocalRoutingId().getOrThrow()
             val envelopeId = IdGenerator.generate()
             val createdAt = SystemClock.nowEpochMilliseconds()
+
             // By contact when it is known: the routing table holds only the phone alias, not the address messages to
             // a verified contact are sent to, so a lookup by that address would never find the route.
             val route =
-                (recipientContactId?.let { mailboxRouteRepository.remoteForContact(it) } ?: mailboxRouteRepository.remoteForRecipientRoutingId(recipientAddress))
+                (
+                    recipientContactId?.let { mailboxRouteRepository.remoteForContact(it) }
+                        ?: mailboxRouteRepository.remoteForRecipientRoutingId(recipientAddress)
+                )
                     .getOrThrow()
                     ?.takeIf { it.expiresAtEpochMilliseconds > createdAt }
 
@@ -63,7 +65,11 @@ internal class MailboxOutgoingWireSender(
                         invitationLetters
                             .send(senderRoutingId, recipientAddress, encodedTransportPayload, envelopeId, createdAt)
                             .getOrThrow()
-                            .also { logger.debug { "Packet put into the recipient's invitation mailbox (no mailbox route of the recipient yet)" } }
+                            .also {
+                                logger.debug {
+                                    "Packet put into the recipient's invitation mailbox (no mailbox route of the recipient yet)"
+                                }
+                            }
 
                     else -> {
                         val envelope =
@@ -74,7 +80,10 @@ internal class MailboxOutgoingWireSender(
                                 mailboxRoute = route,
                                 encryptedPayload = encodedTransportPayload,
                                 createdAtEpochMilliseconds = createdAt,
-                                expiresAtEpochMilliseconds = minOf(createdAt + ENVELOPE_LIFETIME_MILLISECONDS, route.expiresAtEpochMilliseconds)
+                                expiresAtEpochMilliseconds = minOf(
+                                    createdAt + ENVELOPE_LIFETIME_MILLISECONDS,
+                                    route.expiresAtEpochMilliseconds
+                                )
                             )
                         mailboxRepository.deliver(envelope.withoutRoutingIds()).getOrThrow()
                         logger.debug { "Message put into the contact's mailbox" }
@@ -85,21 +94,7 @@ internal class MailboxOutgoingWireSender(
             OutgoingWireAcceptance(expiresAtEpochMilliseconds = expiresAt)
         }
 
-    /** A first invitation to a phone alias names the own phone alias, once a Control Plane bound it to this device. */
-    private suspend fun senderRoutingId(recipientAddress: String): String {
-        if (!recipientAddress.startsWith(BOOTSTRAP_ROUTING_ID_PREFIX)) return routingIdDataSource.getLocalRoutingId().getOrThrow()
-        val alias = routingIdDataSource.getLocalBootstrapRoutingId().getOrThrow()
-        try {
-            aliasBinding.awaitBound(alias, transportConfig.acknowledgementTimeoutMilliseconds)
-        } catch (timeout: TimeoutCancellationException) {
-            logger.warn { "First invite not sent: own phone number is not bound at any Control Plane" }
-            throw IllegalStateException("Own phone number is not bound at any Control Plane yet", timeout)
-        }
-        return alias
-    }
-
     private companion object {
         const val ENVELOPE_LIFETIME_MILLISECONDS = 7L * 24L * 60L * 60L * 1_000L
-        const val BOOTSTRAP_ROUTING_ID_PREFIX = "scphone1_"
     }
 }
