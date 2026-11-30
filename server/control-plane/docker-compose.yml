@@ -123,6 +123,7 @@ services:
       PRESENCE_REDIS_URL: redis://presence-redis:6379
       PRESENCE_REDIS_PASSWORD: ""
       PRESENCE_TEST_PHONE_ALIASES: ""
+      PRESENCE_TEST_PHONE_NUMBERS: ${PRESENCE_TEST_PHONE_NUMBERS:-}
     depends_on:
       node-registry:
         condition: service_healthy
