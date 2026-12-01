@@ -903,96 +903,27 @@ jobs:
 
 
 
-  # Production environment on Coolify: every version tag deploys all three servers. The Control Plane and the
-  # Community Node run this tag's images; the Directory is built from the branch its Coolify resource tracks
-  # (master). Tag the tip of master. Without the Coolify secrets this job does nothing.
-  deploy-production:
-    name: Deploy production environment on Coolify
+  # Production environment on Coolify: the production resources track the branch "production" with Coolify's own
+  # Auto Deploy. Only a version tag moves that branch, so production builds and deploys only on a new tag.
+  move-production-branch:
+    name: Move the production branch to this tag
     needs:
-      - metadata
       - validate
-      - server-artifacts
-    if: >-
-      always() &&
-      github.ref_type == 'tag' &&
-      needs.validate.result == 'success' &&
-      needs.server-artifacts.result == 'success'
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
-    timeout-minutes: 100
-    environment: production
     concurrency:
-      group: coolify-production
+      group: production-branch
       cancel-in-progress: false
 
     steps:
-      - name: Checkout with history
+      - name: Checkout exact commit
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
-      - name: Check Coolify configuration
-        id: configured
-        shell: bash
-        env:
-          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-        run: |
-          if [[ -n "${COOLIFY_URL}" && -n "${COOLIFY_TOKEN}" ]]; then
-            echo "enabled=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "enabled=false" >> "${GITHUB_OUTPUT}"
-            echo "No COOLIFY_URL/COOLIFY_TOKEN in the production environment; nothing is deployed."
-          fi
-
-      - name: Find the branch that holds the tag
-        id: branch
-        if: steps.configured.outputs.enabled == 'true'
+      - name: Point production at the tag
         shell: bash
         run: |
           set -euo pipefail
-          branches="$(git branch -r --contains "${GITHUB_SHA}" --format='%(refname:short)' | sed 's#^origin/##')"
-          branch="$(printf '%s\n' "${branches}" | grep -E '^release/' | sort -V | tail -n 1 || true)"
-          if [[ -z "${branch}" ]] && printf '%s\n' "${branches}" | grep -qx master; then
-            branch=master
-          fi
-          if [[ -z "${branch}" ]]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} is on neither a release/x.y branch nor master."
-            exit 1
-          fi
-          if [[ "$(git rev-parse "origin/${branch}")" != "${GITHUB_SHA}" ]]; then
-            echo "::warning::${branch} has moved past ${GITHUB_REF_NAME}; Compose files and Directory come from its tip."
-          fi
-          echo "name=${branch}" >> "${GITHUB_OUTPUT}"
-          echo "Deploying from ${branch}"
-
-      - name: Deploy Directory
-        if: steps.configured.outputs.enabled == 'true' && vars.COOLIFY_DIRECTORY_UUID != ''
-        env:
-          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-        run: >-
-          python3 .github/scripts/coolify.py deploy --name "Directory"
-          --uuid "${{ vars.COOLIFY_DIRECTORY_UUID }}"
-          --git-branch "${{ steps.branch.outputs.name }}"
-
-      - name: Deploy Control Plane
-        if: steps.configured.outputs.enabled == 'true' && vars.COOLIFY_CONTROL_PLANE_UUID != ''
-        env:
-          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-        run: >-
-          python3 .github/scripts/coolify.py deploy --name "Control Plane"
-          --uuid "${{ vars.COOLIFY_CONTROL_PLANE_UUID }}"
-          --git-branch "${{ steps.branch.outputs.name }}"
-          --image-tag "${{ needs.metadata.outputs.image_tag }}"
-
-      - name: Deploy Community Node
-        if: steps.configured.outputs.enabled == 'true' && vars.COOLIFY_COMMUNITY_NODE_UUID != ''
-        env:
-          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-        run: >-
-          python3 .github/scripts/coolify.py deploy --name "Community Node"
-          --uuid "${{ vars.COOLIFY_COMMUNITY_NODE_UUID }}"
-          --git-branch "${{ steps.branch.outputs.name }}"
-          --image-tag "${{ needs.metadata.outputs.image_tag }}"
+          git push --force origin "${GITHUB_SHA}:refs/heads/production"
+          echo "production now points to ${GITHUB_REF_NAME} (${GITHUB_SHA}); Coolify deploys it."

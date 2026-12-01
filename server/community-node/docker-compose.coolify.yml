@@ -10,7 +10,6 @@ name: sparrow-community-node
 
 x-community-service: &community-service
   restart: unless-stopped
-  pull_policy: always
   read_only: true
   tmpfs:
     - /tmp:size=64m,mode=1777
@@ -89,7 +88,12 @@ services:
   mailbox:
     logging: *default-logging
     <<: *community-service
-    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-mailbox:${SPARROW_IMAGE_TAG:?Set SPARROW_IMAGE_TAG}
+    image: sparrow-mailbox:coolify
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+      args:
+        SERVICE: mailbox
     environment:
       PORT: "8092"
       NODE_IDENTITY_PATH: /data/node.identity
@@ -113,7 +117,12 @@ services:
   federation:
     logging: *default-logging
     <<: *community-service
-    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-federation:${SPARROW_IMAGE_TAG:?Set SPARROW_IMAGE_TAG}
+    image: sparrow-federation:coolify
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+      args:
+        SERVICE: federation
     environment:
       PORT: "8093"
       NODE_IDENTITY_PATH: /data/node.identity
@@ -135,7 +144,12 @@ services:
   gateway:
     logging: *default-logging
     <<: *community-service
-    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-gateway:${SPARROW_IMAGE_TAG:?Set SPARROW_IMAGE_TAG}
+    image: sparrow-gateway:coolify
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+      args:
+        SERVICE: gateway
     environment:
       PORT: "8094"
       NODE_IDENTITY_PATH: /data/node.identity
@@ -154,6 +168,64 @@ services:
     depends_on:
       federation:
         condition: service_healthy
+
+  # The Directory's public key for directory-sync (volume directory-pin).
+  directory-pin:
+    logging: *default-logging
+    image: sparrow-directory-sync:coolify
+    build:
+      context: ../installer/app
+      dockerfile: directory-sync/Dockerfile
+    restart: "no"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CONTROL_PLANE_DIRECTORY_URL: ${CONTROL_PLANE_DIRECTORY_URL:-}
+      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: ${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        # Pins the Directory's public key: the configured one, or on first use the key the Directory presents
+        # over HTTPS, accepted only after its signed Control Plane list verifies with it (like the app does).
+        # A pinned key is never replaced by what the Directory presents later.
+        python -u - <<'PY'
+        import os, sys, time
+        from pathlib import Path
+        from urllib.request import Request, urlopen
+        from control_plane_directory_client import _decode_json, _normalized_directory_url, verify_envelope
+
+        pin = Path("/pin/directory-public-key")
+        url = os.environ.get("CONTROL_PLANE_DIRECTORY_URL", "").strip()
+        configured = os.environ.get("CONTROL_PLANE_DIRECTORY_PUBLIC_KEY", "").strip()
+        if configured:
+            pin.write_text(configured + "\n", encoding="utf-8")
+            sys.exit(print("Directory key: as configured."))
+        if not url:
+            sys.exit(print("No CONTROL_PLANE_DIRECTORY_URL; no Directory is used."))
+        if pin.exists() and pin.read_text(encoding="utf-8").strip():
+            sys.exit(print("Directory key: pinned earlier, kept."))
+        base = _normalized_directory_url(url)
+
+        def get(path):
+            with urlopen(Request(base + path, headers={"Accept": "application/json"}), timeout=10) as response:
+                return _decode_json(response.read(512 * 1024))
+
+        for attempt in range(20):
+            try:
+                key = get("/.well-known/sparrow-directory")["publicKey"]
+                verify_envelope(get("/v1/control-planes"), key, int(time.time() * 1000))
+                pin.write_text(key + "\n", encoding="utf-8")
+                sys.exit(print("Directory key pinned on first use: " + key))
+            except Exception as error:  # noqa: BLE001 - every failure means: try again
+                print(f"Directory not reachable yet ({str(error)[:120]}); trying again.", flush=True)
+                time.sleep(15)
+        print("Directory key not pinned; the next deployment tries again.")
+        PY
+    volumes:
+      - directory-pin:/pin
 
   # Keeps the list of Control Planes from the Directory current. Without CONTROL_PLANE_DIRECTORY_URL it only
   # sleeps. It owns no identity key and no public listener.
@@ -176,16 +248,21 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        if [ -z "$$CONTROL_PLANE_DIRECTORY_URL" ]; then
-          echo "No CONTROL_PLANE_DIRECTORY_URL; using CONTROL_PLANE_URL only."
+        KEY="$${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-$$(cat /pin/directory-public-key 2>/dev/null)}"
+        if [ -z "$$CONTROL_PLANE_DIRECTORY_URL" ] || [ -z "$$KEY" ]; then
+          echo "No Directory (or its key is not pinned yet); using CONTROL_PLANE_URL only."
           exec sleep infinity
         fi
+        export CONTROL_PLANE_DIRECTORY_PUBLIC_KEY="$$KEY"
         exec python -u /app/control_plane_directory_sync.py
     volumes:
       - node-directory-cache:/cache/node
       - node-directory-control-cache:/cache/control-plane
+      - directory-pin:/pin:ro
     depends_on:
       storage-init:
+        condition: service_completed_successfully
+      directory-pin:
         condition: service_completed_successfully
 
 volumes:
@@ -196,3 +273,4 @@ volumes:
   gateway-blob-data:
   node-directory-cache:
   node-directory-control-cache:
+  directory-pin:

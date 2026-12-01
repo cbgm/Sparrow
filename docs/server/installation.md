@@ -8,14 +8,14 @@ A Sparrow network needs three servers. Install them in this order:
 | **Control Plane** | Node registry (signed node directory) and presence directory (alias claims, invitation routes). | one or more |
 | **Community Node** | Mailboxes, circuit relay (gateway), federation, encrypted attachment blobs. | one or more |
 
-Each server can be installed in three ways. All three run the same server images and the same Caddy routes;
+Each server can be installed in three ways. All three run the same server code and the same Caddy routes;
 they differ only in who starts the containers and who owns HTTPS.
 
 | | Installer window | Terminal (SSH) | Coolify |
 |---|---|---|---|
 | Who starts the containers | the installer, on this computer | the installer, without a desktop | Coolify, from the Git repository |
 | HTTPS | the installer's Caddy on ports 80/443 | the installer's Caddy on ports 80/443 | Coolify's proxy on ports 80/443 |
-| Updates | **Updates** card / **Start** | `install` / `update` commands | a new deployment (automatic from GitHub, see below) |
+| Updates | **Updates** card / **Start** | `install` / `update` commands | Coolify Auto Deploy on push / version tag |
 | Compose files | `docker-compose.yml` + overlays | `docker-compose.yml` + overlays | `docker-compose.coolify.yml` |
 | Directory | `Start-SparrowDirectory.*` | `Start-SparrowDirectory.sh install …` | `server/control-plane-directory/docker-compose.coolify.yml` |
 | Control Plane + Community Node | `Start-SparrowServer.*` (Combined) | `Start-SparrowServer.sh install …` | one Coolify resource each |
@@ -71,9 +71,9 @@ desktop").
 
 ## 3. Coolify
 
-Coolify runs the three servers from the Git repository and deploys them automatically from GitHub: the
-**development** environment on every push to `develop` or a branch made from it that really changes a server,
-the **production** environment on every version tag. See [Coolify deployment](coolify-deployment.md).
+Coolify builds the three servers from the Git repository and deploys them with its own Auto Deploy: the
+**development** environment on every push to `develop` that changes a server, the **production** environment on
+every version tag. See [Coolify deployment](coolify-deployment.md).
 
 ## After the installation
 

@@ -8,9 +8,8 @@
 # its overlays. Keep the Caddyfile shared so all three ways serve the same routes.
 name: sparrow-control-plane
 
-x-sparrow-image-service: &sparrow-image-service
+x-sparrow-service: &sparrow-service
   restart: unless-stopped
-  pull_policy: always
   healthcheck:
     test: ["CMD-SHELL", "java -cp '/app/lib/*' com.cbgm.sparrow.server.observability.ReadinessProbe http://127.0.0.1:$${PORT}/health/ready"]
     interval: 10s
@@ -69,8 +68,12 @@ services:
   # keys in registry-identity; they are reused, so nodes and the Directory keep trusting this Control Plane.
   registry-authority-init:
     logging: *default-logging
-    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-node-registry:${SPARROW_IMAGE_TAG:?Set SPARROW_IMAGE_TAG}
-    pull_policy: always
+    image: sparrow-node-registry:coolify
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+      args:
+        SERVICE: node-registry
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-ec"]
@@ -102,8 +105,13 @@ services:
 
   node-registry:
     logging: *default-logging
-    <<: *sparrow-image-service
-    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-node-registry:${SPARROW_IMAGE_TAG:?Set SPARROW_IMAGE_TAG}
+    <<: *sparrow-service
+    image: sparrow-node-registry:coolify
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+      args:
+        SERVICE: node-registry
     environment:
       PORT: "8090"
       REGISTRY_AUTHORITY_IDENTITY_PATH: /authority/registry-authority.identity
@@ -153,12 +161,81 @@ services:
       timeout: 5s
       retries: 12
 
+  # The Directory's public key for presence-directory and directory-register (volume directory-pin).
+  directory-pin:
+    logging: *default-logging
+    image: sparrow-directory-register:coolify
+    build:
+      context: ../installer/app
+      dockerfile: directory-registration/Dockerfile
+    restart: "no"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CONTROL_PLANE_DIRECTORY_URL: ${CONTROL_PLANE_DIRECTORY_URL:-}
+      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: ${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        # Pins the Directory's public key: the configured one, or on first use the key the Directory presents
+        # over HTTPS, accepted only after its signed Control Plane list verifies with it (like the app does).
+        # A pinned key is never replaced by what the Directory presents later.
+        python -u - <<'PY'
+        import os, sys, time
+        from pathlib import Path
+        from urllib.request import Request, urlopen
+        from control_plane_directory_client import _decode_json, _normalized_directory_url, verify_envelope
+
+        pin = Path("/pin/directory-public-key")
+        url = os.environ.get("CONTROL_PLANE_DIRECTORY_URL", "").strip()
+        configured = os.environ.get("CONTROL_PLANE_DIRECTORY_PUBLIC_KEY", "").strip()
+        if configured:
+            pin.write_text(configured + "\n", encoding="utf-8")
+            sys.exit(print("Directory key: as configured."))
+        if not url:
+            sys.exit(print("No CONTROL_PLANE_DIRECTORY_URL; no Directory is used."))
+        if pin.exists() and pin.read_text(encoding="utf-8").strip():
+            sys.exit(print("Directory key: pinned earlier, kept."))
+        base = _normalized_directory_url(url)
+
+        def get(path):
+            with urlopen(Request(base + path, headers={"Accept": "application/json"}), timeout=10) as response:
+                return _decode_json(response.read(512 * 1024))
+
+        for attempt in range(20):
+            try:
+                key = get("/.well-known/sparrow-directory")["publicKey"]
+                verify_envelope(get("/v1/control-planes"), key, int(time.time() * 1000))
+                pin.write_text(key + "\n", encoding="utf-8")
+                sys.exit(print("Directory key pinned on first use: " + key))
+            except Exception as error:  # noqa: BLE001 - every failure means: try again
+                print(f"Directory not reachable yet ({str(error)[:120]}); trying again.", flush=True)
+                time.sleep(15)
+        print("Directory key not pinned; the next deployment tries again.")
+        PY
+    volumes:
+      - directory-pin:/pin
+
   presence-directory:
     logging: *default-logging
-    <<: *sparrow-image-service
-    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-presence-directory:${SPARROW_IMAGE_TAG:?Set SPARROW_IMAGE_TAG}
+    <<: *sparrow-service
+    image: sparrow-presence-directory:coolify
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+      args:
+        SERVICE: presence-directory
+    # Phone aliases need an attestation of the Directory's phone verifier, checked with the pinned key.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        KEY="$${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-$$(cat /pin/directory-public-key 2>/dev/null)}"
+        export CONTROL_PLANE_DIRECTORY_PUBLIC_KEY="$$KEY"
+        exec /app/bin/presence-directory
     environment:
-      # Phone aliases need an attestation of the Directory's phone verifier, checked with this pinned key.
       CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: ${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-}
       PORT: "8091"
       NODE_REGISTRY_URL: http://node-registry:8090
@@ -166,11 +243,15 @@ services:
       PRESENCE_REDIS_PASSWORD: ${SERVICE_PASSWORD_PRESENCEREDIS}
       # Phone aliases (scphone1_...), never numbers: test_phone_numbers.py --print-aliases converts them.
       PRESENCE_TEST_PHONE_ALIASES: ${PRESENCE_TEST_PHONE_ALIASES:-}
+    volumes:
+      - directory-pin:/pin:ro
     depends_on:
       node-registry:
         condition: service_healthy
       presence-redis:
         condition: service_healthy
+      directory-pin:
+        condition: service_completed_successfully
 
   # Registers this Control Plane at the Directory after each deployment. Without CONTROL_PLANE_DIRECTORY_URL it
   # does nothing. It reads the root identity only to sign the registration proof, and owns no other key.
@@ -201,6 +282,12 @@ services:
           echo "No CONTROL_PLANE_DIRECTORY_URL; this Control Plane is not registered at a Directory."
           exit 0
         fi
+        KEY="$${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-$$(cat /pin/directory-public-key 2>/dev/null)}"
+        if [ -z "$$KEY" ]; then
+          echo "The Directory key is not pinned yet; registering with the next deployment."
+          exit 0
+        fi
+        export CONTROL_PLANE_DIRECTORY_PUBLIC_KEY="$$KEY"
         # The public HTTPS route needs a moment after a deployment; try for about five minutes.
         attempt=1
         while [ "$$attempt" -le 20 ]; do
@@ -213,9 +300,12 @@ services:
     volumes:
       - registry-identity:/run/control-plane:ro
       - directory-registration-proofs:/proofs
+      - directory-pin:/pin:ro
     depends_on:
       caddy:
         condition: service_started
+      directory-pin:
+        condition: service_completed_successfully
       registry-authority-init:
         condition: service_completed_successfully
 
@@ -228,3 +318,4 @@ volumes:
   node-registry-database-data:
   presence-redis-data:
   directory-registration-proofs:
+  directory-pin:

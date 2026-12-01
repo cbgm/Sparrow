@@ -3,14 +3,14 @@
 Coolify runs the Directory, the Control Plane and the Community Node from this repository, each as one
 **Docker Compose** resource, and its proxy (Traefik) provides HTTPS. Two environments run side by side:
 
-| Environment | Deploys | Servers run | Git branch of the resources |
-|---|---|---|---|
-| **development** | every push to `develop` or to a branch made from it (not `master`, `release/**`) **that really changes a server** | that push's images `internal-sha-<commit>` | the pushed branch |
-| **production** | every version tag `v*` | that tag's images (`v1.0.0-beta.1`, …) | the `release/x.y` branch holding the tag, else `master` |
+| Environment | Branch of the resources | Deploys (Coolify Auto Deploy) |
+|---|---|---|
+| **develop** | `develop` | every push to `develop` that changes that server (Watch Paths) |
+| **production** | `production` | every version tag `v*`: `release.yml` moves the branch `production` to the tag |
 
-"Really changes" means server code or that server's Coolify files; tests, documentation and app code do not
-count, and only the affected server is redeployed (a gateway change redeploys only the Community Node). In
-development the push deployed last is the one running, per server.
+Coolify builds the servers itself from the branch. Nothing has to be set up in GitHub: Coolify's GitHub App
+delivers the pushes, and the release workflow moves `production` with its own token. To try a feature branch,
+set the develop resource's **Branch** to it and click **Deploy** (set it back to `develop` afterwards).
 
 The files used:
 
@@ -33,8 +33,9 @@ Example: Contabo Cloud VPS with Ubuntu 24.04 and the (fictional) address `203.0.
 4. Firewall (Contabo has none by default; `ufw` on the VPS): allow 22, 80 and 443. Port 8000 is needed only
    until Coolify has its own domain (**Settings → General → Domain**, e.g. `https://coolify.example.com`).
 
-Both environments on one VPS need about 5 to 6 GB of memory (five Java services per environment). An 8 GB VPS
-is enough for the beta; for more load, put development on a second VPS (**Servers → Add**).
+Both environments on one VPS need about 5 to 6 GB of memory while running (five Java services per environment),
+plus about 2 GB while Coolify builds a server. An 8 GB VPS is enough for the beta; for more load, put development
+on a second VPS (**Servers → Add**).
 
 ## 2. Domains
 
@@ -49,25 +50,74 @@ need no DNS, for example:
 
 ## 3. Project, environments and resources
 
-1. **Projects → Add** `Sparrow`. It has the environment `production`; add `development`.
-2. In each environment create three resources: **+ New → Private Repository (with GitHub App)** (or Public
-   Repository), repository `cbgm/Sparrow`, **Build Pack: Docker Compose**, **Base Directory** `/`, **Docker
-   Compose Location** from the table above. Branch: `develop` in development, the current `release/x.y` (or
-   `master`) in production. The workflows change the branch on every deployment anyway.
-3. In each resource: **Advanced → Auto Deploy off.** GitHub deploys only after the images are published; a
-   Coolify auto deployment would start before them.
-4. **Domains**: enter `https://<name>` for the service from the table above, nothing for the other services.
-   Coolify forwards it to port 80 of that Caddy.
+1. **Projects → Add** `Sparrow`. It has the environment `production`; add `develop`.
+2. In each environment create three resources: **+ New → Private Repository (with GitHub App)**, repository
+   `cbgm/Sparrow`, **Build Pack: Docker Compose**, **Base Directory** `/`, **Docker Compose Location** from the
+   table above. Branch: `develop` in develop, `production` in production (the branch exists after the first
+   tag; until then use `master`). The GitHub App is what tells Coolify about pushes; a "Public Repository"
+   resource gets no pushes and never deploys by itself.
+3. Leave **Auto Deploy** on (**Advanced** tab).
+4. In develop, enter the **Watch Paths** (General tab, one path per line), so only a change to that server
+   deploys it. Production needs none: its branch moves only with a tag.
 
-The server images come from GHCR (`ghcr.io/cbgm/sparrow-*`). If the packages are private, log the VPS in once:
-`docker login ghcr.io -u <github-user>` with a token that has `read:packages`.
+    Directory:
+
+    ```text
+    server/control-plane-directory/**
+    ```
+
+    Control Plane:
+
+    ```text
+    server/node-registry/**
+    server/presence-directory/**
+    server/protocol/**
+    server/security/**
+    server/persistence/**
+    server/observability/**
+    server/control-plane/**
+    server/installer/app/**
+    server/Dockerfile
+    gradle/**
+    build-logic/**
+    *.gradle.kts
+    gradle.properties
+    ```
+
+    Community Node:
+
+    ```text
+    server/mailbox/**
+    server/federation/**
+    server/gateway/**
+    server/exchange-rates/**
+    server/link-preview/**
+    server/protocol/**
+    server/security/**
+    server/persistence/**
+    server/observability/**
+    server/community-node/**
+    server/installer/app/**
+    server/Dockerfile
+    gradle/**
+    build-logic/**
+    *.gradle.kts
+    gradle.properties
+    ```
+
+5. **Domains** (General tab, one field per service): enter `https://<name>` for the service from the table
+   above and nothing for the other services. Coolify forwards it to port 80 of that Caddy.
+
+Coolify builds the server images itself from the resource's branch (`server/Dockerfile`, a few minutes per
+deployment); no registry is involved.
 
 ## 4. Environment variables
 
-Coolify lists every variable the Compose file uses. Passwords (`SERVICE_PASSWORD_*`) are generated by Coolify
-once and kept; never enter them. The domain variable `SERVICE_FQDN_CADDY` comes from the domain field.
+**Environment Variables** tab of the resource. Only the addresses are yours to enter; everything else has a
+default. Passwords (`SERVICE_PASSWORD_*`) are generated by Coolify once and kept, and `SERVICE_FQDN_CADDY` comes
+from the domain field; never enter them. The Directory needs no variable at all.
 
-**Directory**
+**Directory** (optional)
 
 | Variable | Value |
 |---|---|
@@ -83,66 +133,44 @@ verification requests fail. Never put this file into Git.
 
 | Variable | Value |
 |---|---|
-| `SPARROW_IMAGE_TAG` | set by the workflows; for a first manual deployment e.g. `v1.0.0-beta.1` |
-| `SPARROW_IMAGE_PREFIX` | only for another registry; default `ghcr.io/cbgm/sparrow` |
-| `CONTROL_PLANE_DIRECTORY_URL` | `https://directory.203-0-113-10.sslip.io` (development: the dev Directory) |
-| `CONTROL_PLANE_DIRECTORY_PUBLIC_KEY` | the Directory's key from its log (`Sparrow Directory public key …`) |
+| `CONTROL_PLANE_DIRECTORY_URL` | `https://directory.203-0-113-10.sslip.io` (develop: the dev Directory) |
+| `CONTROL_PLANE_DIRECTORY_PUBLIC_KEY` | leave empty: pinned on first use (see below); set it only to pin a known key |
 | `PRESENCE_TEST_PHONE_ALIASES` | optional test numbers, as aliases: `python3 server/installer/app/test_phone_numbers.py --numbers=+15550000001 --print-aliases` |
 
 **Community Node**
 
 | Variable | Value |
 |---|---|
-| `SPARROW_IMAGE_TAG` | as for the Control Plane |
 | `CONTROL_PLANE_URL` | `https://control.203-0-113-10.sslip.io` |
 | `CONTROL_PLANE_DIRECTORY_URL` | the Directory URL; empty = only `CONTROL_PLANE_URL` |
-| `CONTROL_PLANE_DIRECTORY_PUBLIC_KEY` | the Directory's key |
+| `CONTROL_PLANE_DIRECTORY_PUBLIC_KEY` | leave empty, as for the Control Plane |
 | `NODE_OPERATOR` | optional operator name; apps never route through two nodes of one operator |
 | `MAILBOX_MAXIMUM_MAILBOXES`, `MAILBOX_CREATION_WORK_BITS`, `BLOB_MAXIMUM_BYTES`, `BLOB_MAXIMUM_STORAGE_BYTES`, `EXCHANGE_RATES_URL` | optional, defaults as in the installer |
 
 ## 5. First deployment, in order
 
-1. **Directory** → Deploy. Its log shows `Sparrow Directory public key (CONTROL_PLANE_DIRECTORY_PUBLIC_KEY):`
-   and the key. Check `https://<directory>/health`.
-2. **Control Plane**: enter the key, Deploy. `directory-register` registers it at the Directory (it tries for
-   about five minutes while HTTPS starts) and exits; check `https://<directory>/v1/control-planes`.
+1. **Directory** → Deploy. `directory-import` takes over the state of an earlier Directory once (see section 9).
+   Check `https://<directory>/health`.
+2. **Control Plane** → Deploy. `directory-pin` pins the Directory's key on first use: it accepts the key the
+   Directory presents over HTTPS only if the Directory's signed Control Plane list verifies with it, the same
+   rule as the app, and never replaces a pinned key later. `directory-register` then registers the Control
+   Plane at the Directory (it tries for about five minutes while HTTPS starts) and exits; check
+   `https://<directory>/v1/control-planes`.
 3. **Community Node** → Deploy. Check `https://<control-plane>/v1/nodes` and `https://<node>/health/federation`.
 4. Build the app with the Directory URL of the environment (`local.properties`).
 
-## 6. Automatic deployments from GitHub
+## 6. How a tag reaches production
 
-**Coolify:** **Settings → Advanced → API Access** on; **Keys & Tokens → API Tokens → Create** with the
-permissions *write* and *deploy*. The UUID of a resource is the last part of its URL in Coolify.
-
-**GitHub:** **Settings → Environments**, create `develop` (for the development environment) and `production`,
-each with:
-
-| Kind | Name | Value |
-|---|---|---|
-| Secret | `COOLIFY_URL` | `https://coolify.example.com` |
-| Secret | `COOLIFY_TOKEN` | the API token |
-| Variable | `COOLIFY_DIRECTORY_UUID` | UUID of that environment's Directory resource |
-| Variable | `COOLIFY_CONTROL_PLANE_UUID` | UUID of its Control Plane resource |
-| Variable | `COOLIFY_COMMUNITY_NODE_UUID` | UUID of its Community Node resource |
-
-For `production` you can add **Required reviewers**, so a tag deploys only after approval.
-
-What then happens:
-
-- **Push** to `develop` or a feature branch that touches the server: `sparrow-server-bundle.yml` publishes the
-  images `internal-sha-<commit>` and then, in the job *Deploy development environment on Coolify*, decides
-  with `.github/scripts/coolify.py changes` which servers really changed. For each it sets the resource's git
-  branch and `SPARROW_IMAGE_TAG`, deploys and waits for Coolify's result.
-- **Tag** `v*`: `release.yml` publishes the tag's images and the GitHub release; the job *Deploy production
-  environment on Coolify* points all three production resources at the branch holding the tag, sets
-  `SPARROW_IMAGE_TAG` to the tag and deploys Directory, Control Plane and Community Node in this order.
-
-Without the secrets both jobs do nothing, so forks and the installer releases are not affected.
+A `v*` tag runs `release.yml`; its job *Move the production branch to this tag* force-moves the branch
+`production` to the tagged commit with the workflow's own GitHub token. Coolify's Auto Deploy sees the push and
+builds and deploys the production resources. Pushes to `master` or `release/x.y` never touch `production`.
+Never push to `production` by hand except for a rollback (section 7).
 
 ## 7. Updates, rollback and backups
 
-A production update is a new tag. To go back, set `SPARROW_IMAGE_TAG` (and the branch) of the resources to
-the previous tag and deploy; a database migration of the newer version is not undone, so back up first.
+A production update is a new tag. To go back, move `production` to the previous tag
+(`git push --force origin v1.0.0-beta.1^{commit}:refs/heads/production`); a database migration of the newer
+version is not undone, so back up first.
 
 Back up the volumes before a production release (Coolify prefixes them with the resource UUID; `docker volume
 ls` shows them): the Directory's `directory-state` (signing key, registrations) and `phone-verifier-state`,
@@ -160,7 +188,8 @@ Directory key, and the Directory and the nodes trust the Control Plane's identit
 
 ## 8. What runs where
 
-- **Directory:** `directory` holds the signing key and the registrations in `directory-state`; no other
+- **Directory:** `directory-import` runs once per deployment and copies an earlier Directory's state only into
+  an empty volume (section 9). `directory` holds the signing key and the registrations in `directory-state`; no other
   container mounts it. `phone-verifier` has its own two private keys in `phone-verifier-state` and publishes
   only its public keys in the shared `phone-public` volume, where `directory` certifies them. The
   administrator interface listens only inside the container: Coolify **Terminal** of `directory`, then
@@ -169,37 +198,36 @@ Directory key, and the Directory and the nodes trust the Control Plane's identit
 - **Control Plane:** `registry-authority-init` creates the root identity once (volume `registry-identity`),
   derives the registry authority (volume `registry-authority`) and exits; `node-registry` mounts only the
   authority and its rotating signing keys, like the release installation. `directory-register` reads the root
-  identity once per deployment to sign the registration proof.
+  identity once per deployment to sign the registration proof. `directory-pin` keeps the pinned Directory key in
+  the volume `directory-pin` for `presence-directory` and `directory-register`.
 - **Community Node:** `mailbox`, `federation` and `gateway` run read-only with all capabilities dropped;
-  `directory-sync` keeps the list of Control Planes from the Directory current.
+  `directory-sync` keeps the list of Control Planes from the Directory current. `directory-pin` pins the
+  Directory key for it, as in the Control Plane, and `storage-init` hands the volumes to the services' user.
 
 ## 9. Moving an earlier Coolify test deployment
 
 The first Coolify test setup used `docker-compose.yml` with built-in values. Change each resource's **Docker
-Compose Location** to the `docker-compose.coolify.yml` above and set the variables. Then:
+Compose Location** to the `docker-compose.coolify.yml` above, set the URL variables (section 4), turn on the Watch
+Paths (section 3) and deploy in the order of section 5.
+Nothing else is needed:
 
-- **Control Plane:** `registry-identity` is reused, so its identity stays. Its database was created without a
-  password; delete the volumes `node-registry-database-data` and `presence-redis-data` once (they hold only
-  node registrations and alias claims, which are renewed).
-- **Community Node:** delete `mailbox-database-data` once for the same reason (mailboxes of test devices are
-  lost; reinstall the test apps).
-- **Directory:** the old volume was named `sparrow-central-directory-state`. Copy it into the new resource's
-  volume before the first start, or the Directory gets a new key and every app and Control Plane has to be set
-  up again:
-
-```bash
-docker run --rm -v sparrow-central-directory-state:/from:ro -v <uuid>_directory-state:/to alpine \
-  sh -c 'cp -a /from/. /to/ && chown -R 10001:10001 /to'
-```
+- **Directory:** `directory-import` takes over the old volume `sparrow-central-directory-state` once (signing
+  key and registrations), so apps and Control Planes keep working. The old volume is marked afterwards, so a
+  second Directory on the same VPS starts with its own key.
+- **Control Plane:** `registry-identity` is reused, so its identity stays.
+- **Databases:** the old ones were created without a password and keep working; they are reachable only inside
+  their stack. To give them the generated password, delete their volumes once (registrations, alias claims and
+  mailboxes of test devices are lost).
 
 ## Troubleshooting
 
 | Message | Cause |
 |---|---|
-| `Set SPARROW_IMAGE_TAG` | the variable is empty; enter a published tag |
+| `Directory key not pinned` | the Directory was not reachable during the deployment; deploy again once it is |
 | `Give the caddy service a domain` | no domain on the `caddy` service |
-| `pull access denied` / `denied` | GHCR packages are private; `docker login ghcr.io` on the VPS |
-| `Directory registration deferred` | the Control Plane's HTTPS is not reachable yet, or wrong Directory URL/key |
+| Build stops with `Killed` / out of memory | the Gradle build needs about 2 GB free; deploy one server at a time or add memory |
+| `Directory registration deferred` | the Control Plane's HTTPS is not reachable yet, or wrong Directory URL |
+| A push to `develop` deploys nothing | the change is outside the Watch Paths (intended), Auto Deploy is off, or the resource is not connected through the GitHub App |
+| A tag did not deploy production | the job *Move the production branch to this tag* failed (see the release run), or the production resources do not track `production` |
 | `Sparrow phone verification: off until …` | no valid Firebase Admin file at `/run/firebase-admin.json` |
 | Phone verification stays off although the file was added | Coolify created a folder at `private/firebase-admin.json`; delete it in **Persistent Storage** and add it again as a file |
-| Workflow: `Setting the git branch failed with HTTP 401/403` | token without *write*, or API access off |

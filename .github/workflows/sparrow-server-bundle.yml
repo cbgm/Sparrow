@@ -6,7 +6,6 @@ on:
       - "**"
     paths:
       - "server/**"
-      - ".github/scripts/coolify.py"
       - "build-logic/**"
       - "gradle/**"
       - "gradle.properties"
@@ -35,8 +34,6 @@ jobs:
     name: Build internal server bundles
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    outputs:
-      image_tag: ${{ steps.images.outputs.image_tag }}
 
     steps:
       - name: Checkout exact commit
@@ -327,84 +324,3 @@ jobs:
             echo "- Windows unified Sparrow server + internal Directory"
             echo "- Linux unified Sparrow server + internal Directory"
           } >> "${GITHUB_STEP_SUMMARY}"
-
-  # Development environment on Coolify: every push to develop or to a branch made from it that really changes a
-  # server redeploys that server, on that branch's images. The push deployed last is the one running.
-  # Production deploys only from version tags (release.yml). Without the Coolify secrets this job does nothing.
-  deploy-development:
-    name: Deploy development environment on Coolify
-    needs: build-internal-server-bundles
-    if: >-
-      github.event_name == 'push' &&
-      github.ref_name != 'master' &&
-      github.ref_name != 'main' &&
-      !startsWith(github.ref_name, 'release/')
-    runs-on: ubuntu-latest
-    timeout-minutes: 100
-    environment: develop
-    concurrency:
-      group: coolify-development
-      cancel-in-progress: false
-
-    steps:
-      - name: Checkout with history
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Check Coolify configuration
-        id: configured
-        shell: bash
-        env:
-          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-        run: |
-          if [[ -n "${COOLIFY_URL}" && -n "${COOLIFY_TOKEN}" ]]; then
-            echo "enabled=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "enabled=false" >> "${GITHUB_OUTPUT}"
-            echo "No COOLIFY_URL/COOLIFY_TOKEN in the develop environment; nothing is deployed."
-          fi
-
-      - name: Decide which servers really changed
-        id: changes
-        if: steps.configured.outputs.enabled == 'true'
-        shell: bash
-        env:
-          BEFORE_SHA: ${{ github.event.before }}
-        run: |
-          set -euo pipefail
-          git fetch --no-tags origin develop:refs/remotes/origin/develop || true
-          python3 .github/scripts/coolify.py changes --base "${BEFORE_SHA}" --head "${GITHUB_SHA}"
-
-      - name: Deploy Control Plane
-        if: steps.changes.outputs.control_plane == 'true' && vars.COOLIFY_CONTROL_PLANE_UUID != ''
-        env:
-          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-        run: >-
-          python3 .github/scripts/coolify.py deploy --name "Control Plane"
-          --uuid "${{ vars.COOLIFY_CONTROL_PLANE_UUID }}"
-          --git-branch "${GITHUB_REF_NAME}"
-          --image-tag "${{ needs.build-internal-server-bundles.outputs.image_tag }}"
-
-      - name: Deploy Community Node
-        if: steps.changes.outputs.community_node == 'true' && vars.COOLIFY_COMMUNITY_NODE_UUID != ''
-        env:
-          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-        run: >-
-          python3 .github/scripts/coolify.py deploy --name "Community Node"
-          --uuid "${{ vars.COOLIFY_COMMUNITY_NODE_UUID }}"
-          --git-branch "${GITHUB_REF_NAME}"
-          --image-tag "${{ needs.build-internal-server-bundles.outputs.image_tag }}"
-
-      - name: Deploy Directory
-        if: steps.changes.outputs.directory == 'true' && vars.COOLIFY_DIRECTORY_UUID != ''
-        env:
-          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-        run: >-
-          python3 .github/scripts/coolify.py deploy --name "Directory"
-          --uuid "${{ vars.COOLIFY_DIRECTORY_UUID }}"
-          --git-branch "${GITHUB_REF_NAME}"

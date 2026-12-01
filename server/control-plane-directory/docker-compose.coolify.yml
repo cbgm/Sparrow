@@ -29,6 +29,30 @@ x-logging: &default-logging
     max-file: "3"
 
 services:
+  # One time: takes over the state of the first Coolify Directory setup, whose volume had the fixed name
+  # sparrow-central-directory-state, so the Directory keeps its key. Only into an empty new volume, and only once
+  # per host: the old volume is marked afterwards, so a second Directory (e.g. production) starts with its own key.
+  directory-import:
+    logging: *default-logging
+    <<: *hardened
+    restart: "no"
+    image: sparrow-central-directory:coolify
+    build:
+      context: .
+      dockerfile: Dockerfile.coolify
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ -s /state/signing.pem ] || [ ! -s /legacy/signing.pem ] || [ -e /legacy/moved-to-coolify ]; then
+          exit 0
+        fi
+        cp -a /legacy/. /state/
+        date -u +%FT%TZ > /legacy/moved-to-coolify
+        echo "Took over the earlier Directory state (signing key and registrations)."
+    volumes:
+      - directory-state:/state
+      - legacy-directory-state:/legacy
+
   directory:
     logging: *default-logging
     <<: *hardened
@@ -42,6 +66,9 @@ services:
       SPARROW_DIRECTORY_ADMIN_TOKEN: ${SERVICE_PASSWORD_64_DIRECTORYADMIN}
     expose:
       - "9080"
+    depends_on:
+      directory-import:
+        condition: service_completed_successfully
     volumes:
       # The signing key and the registrations. Only this container mounts it.
       - directory-state:/state
@@ -93,6 +120,8 @@ services:
 
 volumes:
   directory-state:
+  legacy-directory-state:
+    name: sparrow-central-directory-state
   phone-verifier-state:
   phone-public:
   directory-caddy-data:

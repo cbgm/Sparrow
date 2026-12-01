@@ -290,7 +290,7 @@ and uploads the internal artifacts `sparrow-server-internal-windows` and
 `sparrow-server-internal-linux`. Only these internal artifacts additionally contain the operator-only
 Directory installer under `directory/`.
 
-`.github/workflows/release.yml` (tags `v*`, branches `release/**`) publishes the GitHub release with
+`.github/workflows/release.yml` (tags `v*`) publishes the GitHub release with
 `sparrow-server-<version>-windows.zip`, `sparrow-server-<version>-linux.zip` (both without the
 Directory) and `SHA256SUMS.txt`; **Update to latest release** downloads from there. A successful
 bundle build is **not** a successful GHCR image publication: the server images referenced by
@@ -298,8 +298,8 @@ bundle build is **not** a successful GHCR image publication: the server images r
 CPU architecture. If the GHCR package is private, the operator must have pull authorization. A failed
 pull does not mean that existing Docker volumes should be deleted or that an image update succeeded.
 
-Both workflows can also deploy to Coolify (development: pushes that change a server; production: `v*` tags) when
-the GitHub environments `develop`/`production` hold the Coolify secrets; see `docs/server/coolify-deployment.md`.
+A `v*` tag also moves the branch `production`, which Coolify's production environment deploys; see
+`docs/server/coolify-deployment.md`.
 The Coolify Compose files (`docker-compose.coolify.yml`) are not part of this bundle and the installer never uses them.
 
 ### Windows Docker template error: `function "com" not defined`
