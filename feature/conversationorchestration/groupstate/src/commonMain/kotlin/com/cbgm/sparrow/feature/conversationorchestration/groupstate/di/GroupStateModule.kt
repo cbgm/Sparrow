@@ -34,6 +34,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindPinnableGroupMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindUnpublishedGroupStateUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LoadGroupExpenseMessagesUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LocalizePinnedPollVotersUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.PrepareEmptyGroupPinUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.PrepareGroupAvatarUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.PrepareGroupDescriptionUseCase
@@ -44,6 +45,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.PrepareGroupTitleUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.RequireGroupAdminContextUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.RequireGroupPaymentTransferUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveGroupMemberSigningKeyUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveGroupPinSenderKeyUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveIncomingPinSenderUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SaveGroupAvatarUseCase
@@ -53,6 +55,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SendCurrentGroupAvatarUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SendCurrentGroupDescriptionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SendCurrentGroupTitleUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SharePinnedPollVotersUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.expense.ActivateGroupExpensesWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.expense.CreateGroupExpenseWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.expense.DeleteGroupExpenseWorkflow
@@ -131,6 +134,9 @@ private fun Module.registerUseCases() {
     singleOf(::PrepareGroupPinUseCase)
     singleOf(::PrepareGroupTitleUseCase)
     singleOf(::ResolveGroupPinSenderKeyUseCase)
+    singleOf(::ResolveGroupMemberSigningKeyUseCase)
+    singleOf(::SharePinnedPollVotersUseCase)
+    singleOf(::LocalizePinnedPollVotersUseCase)
     singleOf(::ResolveIncomingPinSenderUseCase)
     singleOf(::SaveGroupAvatarUseCase)
     singleOf(::SaveGroupDescriptionUseCase)

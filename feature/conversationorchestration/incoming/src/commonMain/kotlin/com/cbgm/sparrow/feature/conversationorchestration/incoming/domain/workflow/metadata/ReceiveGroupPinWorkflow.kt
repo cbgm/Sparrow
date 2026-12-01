@@ -6,6 +6,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupPinPacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CheckIncomingGroupStateVersionUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LocalizePinnedPollVotersUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveIncomingPinSenderUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SaveGroupPinUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
@@ -15,6 +16,9 @@ import kotlin.reflect.KClass
 /**
  * VerifySignature -> AuthorizeAdmin -> CheckPinSlot -> [ResolveMessageSender] -> SavePin
  *
+ * ResolveMessageSender also resolves who pinned the message, and maps a pinned poll's voters to this device's
+ * contacts ([LocalizePinnedPollVotersUseCase]).
+ *
  * Older updates are dropped, and an active expense board keeps the pin slot against other messages. SavePin checks
  * both again atomically with the save, because a local pin may be saved while the sender is resolved.
  */
@@ -23,6 +27,7 @@ class ReceiveGroupPinWorkflow internal constructor(
     private val authorizeGroupMetadata: AuthorizeGroupMetadataUseCase,
     private val checkIncomingGroupStateVersion: CheckIncomingGroupStateVersionUseCase,
     private val resolveIncomingPinSender: ResolveIncomingPinSenderUseCase,
+    private val localizePinnedPollVoters: LocalizePinnedPollVotersUseCase,
     private val saveGroupPin: SaveGroupPinUseCase
 ) : WorkflowStateMachine<
         IncomingCommand.ReceiveGroupPin,
@@ -51,7 +56,14 @@ class ReceiveGroupPinWorkflow internal constructor(
                         packet.epoch,
                         packet.messageSenderSigningPublicKey
                     ).getOrThrow()
-                Outcome.SenderResolved(sender.memberContactId, sender.isLocal)
+                val pinner =
+                    resolveIncomingPinSender(packet.groupId, packet.epoch, packet.pinnerSigningPublicKey).getOrThrow()
+                Outcome.SenderResolved(
+                    senderContactId = sender.memberContactId,
+                    isMine = sender.isLocal,
+                    pinnedByContactId = pinner.memberContactId,
+                    isPinnedByMe = pinner.isLocal
+                )
             }
             is Step.SavePin -> savePin(step)
         }
@@ -63,7 +75,7 @@ class ReceiveGroupPinWorkflow internal constructor(
             Outcome.AdminAuthorized -> Transition.Next(Step.CheckPinSlot(step.command))
             Outcome.SlotAvailable -> Transition.Next(Step.ResolveMessageSender(step.command))
             is Outcome.SenderResolved ->
-                Transition.Next(Step.SavePin(outcome.senderContactId, outcome.isMine, step.command))
+                Transition.Next(Step.SavePin(outcome, step.command))
             Outcome.Ignored,
             Outcome.Saved -> Transition.Complete()
         }
@@ -99,12 +111,30 @@ class ReceiveGroupPinWorkflow internal constructor(
                 Outcome.Ignored
             }
             packet.hasPinnedMessage -> Outcome.SlotAvailable
-            else -> Outcome.SenderResolved(senderContactId = null, isMine = false)
+            else ->
+                Outcome.SenderResolved(
+                    senderContactId = null,
+                    isMine = false,
+                    pinnedByContactId = null,
+                    isPinnedByMe = false
+                )
         }
     }
 
     private suspend fun savePin(step: Step.SavePin): Outcome {
-        val pin = packetCodec.toGroupPinState(step.command.packet, step.senderContactId, step.isMine)
+        val packet = step.command.packet
+        val sender = step.sender
+        val pin =
+            localizePinnedPollVoters(
+                packetCodec.toGroupPinState(
+                    packet = packet,
+                    senderContactId = sender.senderContactId,
+                    isMine = sender.isMine,
+                    pinnedByContactId = sender.pinnedByContactId,
+                    isPinnedByMe = sender.isPinnedByMe
+                ),
+                packet.epoch
+            ).getOrThrow()
         val saved = saveGroupPin.received(pin).getOrThrow()
         logger.info {
             "Pin of group ${pin.groupId.take(8)} ${if (saved) "saved" else "not saved: another version is stored"} " +
@@ -133,8 +163,7 @@ class ReceiveGroupPinWorkflow internal constructor(
         ) : Step
 
         data class SavePin(
-            val senderContactId: String?,
-            val isMine: Boolean,
+            val sender: Outcome.SenderResolved,
             override val command: IncomingCommand.ReceiveGroupPin
         ) : Step
     }
@@ -147,9 +176,12 @@ class ReceiveGroupPinWorkflow internal constructor(
         /** The pin names a message whose sender must be resolved. */
         data object SlotAvailable : Outcome
 
+        /** Who wrote the pinned message and who pinned it; both null contacts for the local user or an unknown one. */
         data class SenderResolved(
             val senderContactId: String?,
-            val isMine: Boolean
+            val isMine: Boolean,
+            val pinnedByContactId: String?,
+            val isPinnedByMe: Boolean
         ) : Outcome
 
         data object Ignored : Outcome

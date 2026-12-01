@@ -22,7 +22,13 @@ data class GroupPinUpdatedPacket(
     @Serializable(with = ByteArrayAsBase64Serializer::class)
     val adminSigningPublicKey: ByteArray,
     @Serializable(with = ByteArrayAsBase64Serializer::class)
-    val adminSignature: ByteArray
+    val adminSignature: ByteArray,
+    /**
+     * The group signing key of the admin who pinned the message. Another admin may send the pin again later (to a new
+     * member), so it can differ from [adminSigningPublicKey]; empty in packets of older versions, which mean the signer.
+     */
+    @Serializable(with = ByteArrayAsBase64Serializer::class)
+    val pinnedBySigningPublicKey: ByteArray = byteArrayOf()
 ) : SparrowPacket {
     init {
         require(packetId.isNotBlank()) { "Packet ID must not be blank" }
@@ -47,6 +53,10 @@ data class GroupPinUpdatedPacket(
     val hasPinnedMessage: Boolean
         get() = messageId != null
 
+    /** Who pinned the message; packets of older versions name only their signer. */
+    val pinnerSigningPublicKey: ByteArray
+        get() = pinnedBySigningPublicKey.takeIf(ByteArray::isNotEmpty) ?: adminSigningPublicKey
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is GroupPinUpdatedPacket) return false
@@ -61,7 +71,8 @@ data class GroupPinUpdatedPacket(
             messageContent == other.messageContent &&
             changedAtEpochMilliseconds == other.changedAtEpochMilliseconds &&
             adminSigningPublicKey.contentEquals(other.adminSigningPublicKey) &&
-            adminSignature.contentEquals(other.adminSignature)
+            adminSignature.contentEquals(other.adminSignature) &&
+            pinnedBySigningPublicKey.contentEquals(other.pinnedBySigningPublicKey)
     }
 
     override fun hashCode(): Int {
@@ -76,6 +87,7 @@ data class GroupPinUpdatedPacket(
         result = 31 * result + changedAtEpochMilliseconds.hashCode()
         result = 31 * result + adminSigningPublicKey.contentHashCode()
         result = 31 * result + adminSignature.contentHashCode()
+        result = 31 * result + pinnedBySigningPublicKey.contentHashCode()
         return result
     }
 }

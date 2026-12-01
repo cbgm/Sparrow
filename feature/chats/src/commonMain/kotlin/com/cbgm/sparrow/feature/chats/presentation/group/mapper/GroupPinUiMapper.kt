@@ -10,7 +10,9 @@ internal fun GroupConversationUiState.toGroupPinUi(expenseSummary: ExpenseSummar
     val asMessage = GroupPinUi.Message(
         message = message,
         pinnedAtEpochMilliseconds = pinnedAtEpochMilliseconds,
-        canUnpin = isLocalAdmin && !expensesActive
+        canUnpin = isLocalAdmin && !expensesActive,
+        pinnedByName = pinnedByName,
+        isPinnedByMe = isPinnedByMe
     )
     if (message.activeExpenseBoard == null) return asMessage
     return when (expenseSummary) {

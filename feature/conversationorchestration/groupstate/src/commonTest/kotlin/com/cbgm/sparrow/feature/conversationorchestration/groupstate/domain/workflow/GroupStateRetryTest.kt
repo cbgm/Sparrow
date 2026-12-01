@@ -17,7 +17,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.mode
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupTitlePacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CompletePinnedContentUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateExpenseBoardUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupPinPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupTitlePacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindExpenseBoardClosureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindUnpublishedGroupStateUseCase
@@ -50,6 +49,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Local group state is saved and shown at once as unpublished; only the publishing waits for the group administration
@@ -84,7 +84,7 @@ class GroupStateRetryTest {
         lockHeld.await()
 
         val change = async { engine.run(GroupAdministrationCommand.ChangeTitle(GROUP_ID, "New title")) }
-        withTimeout(5_000) { while (titles.stored.title != "New title") delay(1) }
+        withTimeout(5_000.milliseconds) { while (titles.stored.title != "New title") delay(1.milliseconds) }
         assertTrue(titles.stored.publishPending)
         assertTrue(outbox.enqueued.isEmpty())
 
@@ -238,7 +238,7 @@ class GroupStateRetryTest {
                         pinRepository = pins,
                         findUnpublishedGroupState = findUnpublished,
                         requireGroupAdminContext = admin,
-                        createGroupPinPackets = CreateGroupPinPacketsUseCase(FakePinCodec),
+                        createGroupPinPackets = createGroupPinPackets(),
                         enqueueGroupPackets = enqueue
                     ),
                     CloseGroupExpensesWorkflow(
@@ -248,7 +248,7 @@ class GroupStateRetryTest {
                         findExpenseBoardClosure = FindExpenseBoardClosureUseCase(attachments),
                         createExpenseBoard = CreateExpenseBoardUseCase(),
                         prepareEmptyGroupPin = PrepareEmptyGroupPinUseCase(),
-                        createGroupPinPackets = CreateGroupPinPacketsUseCase(FakePinCodec),
+                        createGroupPinPackets = createGroupPinPackets(),
                         enqueueGroupPackets = enqueue,
                         saveGroupPin = SaveGroupPinUseCase(pins),
                         deleteLocalExpenseReceipts = DeleteLocalExpenseReceiptsUseCase(attachments, FakeAttachmentFiles)

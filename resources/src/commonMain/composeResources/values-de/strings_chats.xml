@@ -252,4 +252,6 @@
     <string name="feature_chats_error_details_resend_failed">Die Gruppendetails konnten nicht erneut gesendet werden.</string>
     <string name="feature_chats_contact_unavailable">Diese Kontaktkarte konnte nicht geladen werden.</string>
     <string name="feature_chats_location_unavailable">Dieser Standort konnte nicht geladen werden.</string>
+    <string name="feature_chats_pinned_by">Angeheftet von %1$s · %2$s</string>
+    <string name="feature_chats_pinned_by_you">Von dir angeheftet · %1$s</string>
 </resources>

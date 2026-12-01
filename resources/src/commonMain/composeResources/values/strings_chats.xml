@@ -252,4 +252,6 @@
     <string name="feature_chats_error_details_resend_failed">The group details could not be sent again.</string>
     <string name="feature_chats_contact_unavailable">This contact card could not be loaded.</string>
     <string name="feature_chats_location_unavailable">This location could not be loaded.</string>
+    <string name="feature_chats_pinned_by">Pinned by %1$s · %2$s</string>
+    <string name="feature_chats_pinned_by_you">Pinned by you · %1$s</string>
 </resources>

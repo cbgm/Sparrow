@@ -29,7 +29,13 @@ data class GroupPinEntity(
     val changedAtEpochMilliseconds: Long,
     /** The local pin version was saved but its packets are not queued for the members yet. */
     @ColumnInfo(defaultValue = "0")
-    val publishPending: Boolean = false
+    val publishPending: Boolean = false,
+    /** The group signing key of the admin who pinned the message; null for pins saved before it was known. */
+    val pinnedBySigningPublicKey: ByteArray? = null,
+    /** The contact who pinned the message; null for the local user or a member this device does not know. */
+    val pinnedByContactId: String? = null,
+    @ColumnInfo(defaultValue = "0")
+    val isPinnedByMe: Boolean = false
 ) {
     init {
         require(groupId.isNotBlank()) { "Group ID must not be blank" }
@@ -63,7 +69,10 @@ data class GroupPinEntity(
             messageContent == other.messageContent &&
             pinnedAtEpochMilliseconds == other.pinnedAtEpochMilliseconds &&
             changedAtEpochMilliseconds == other.changedAtEpochMilliseconds &&
-            publishPending == other.publishPending
+            publishPending == other.publishPending &&
+            pinnedBySigningPublicKey.contentEquals(other.pinnedBySigningPublicKey) &&
+            pinnedByContactId == other.pinnedByContactId &&
+            isPinnedByMe == other.isPinnedByMe
     }
 
     override fun hashCode(): Int {
@@ -77,6 +86,9 @@ data class GroupPinEntity(
         result = 31 * result + (pinnedAtEpochMilliseconds?.hashCode() ?: 0)
         result = 31 * result + changedAtEpochMilliseconds.hashCode()
         result = 31 * result + publishPending.hashCode()
+        result = 31 * result + (pinnedBySigningPublicKey?.contentHashCode() ?: 0)
+        result = 31 * result + (pinnedByContactId?.hashCode() ?: 0)
+        result = 31 * result + isPinnedByMe.hashCode()
         return result
     }
 }

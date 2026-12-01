@@ -252,6 +252,13 @@ object Dimens {
         val sectionIconSize = 22.dp
     }
 
+    object PinnedMessageSheet {
+        val contactAvatarSize = 56.dp
+        val fileIconWidth = 44.dp
+        val fileIconHeight = 52.dp
+        val scrollFadeHeight = 48.dp
+    }
+
     object GroupConversationScreen {
         val topBarAvatarSize = 36.dp
         val avatarSize = 28.dp

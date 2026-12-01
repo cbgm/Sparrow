@@ -5,6 +5,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasourc
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasource.DirectMessageDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasource.GroupMessageDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasource.MessageReactionDataSource
+import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasource.PinnedGroupPollDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.packet.ContentGroupMessagePlaintextCodec
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.packet.ProfileDirectMessagePacketFactory
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.ConversationUnseenCountRepositoryImpl
@@ -12,6 +13,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.data.repositor
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.DirectMessageRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.GroupMessageRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.MessageReactionRepositoryImpl
+import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.PinnedGroupPollRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.DirectMessagePacketFactory
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.GroupMessagePlaintextCodec
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.ConversationUnseenCountRepository
@@ -19,6 +21,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.reposit
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.MessageReactionRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.PinnedGroupPollRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.AcknowledgeIncomingMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckGroupMessageAccessUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckMessageEditableUseCase
@@ -40,7 +43,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindEditableGroupMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupMessagesToFlushUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollHolderUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupRecipientsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindRetryableDirectMessageUseCase
@@ -57,6 +60,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireGroupConversationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireMessageWithoutPaymentUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RestoreWaitingDirectMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveGroupPollUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveQueuedGroupRecipientsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SendDirectOperationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SendReadReceiptUseCase
@@ -111,11 +115,13 @@ private fun Module.registerData() {
     singleOf(::DirectMessageDataSource)
     singleOf(::GroupMessageDataSource)
     singleOf(::MessageReactionDataSource)
+    singleOf(::PinnedGroupPollDataSource)
     singleOf(::ConversationUnseenCountRepositoryImpl) { bind<ConversationUnseenCountRepository>() }
     singleOf(::DirectConversationRepositoryImpl) { bind<DirectConversationRepository>() }
     singleOf(::DirectMessageRepositoryImpl) { bind<DirectMessageRepository>() }
     singleOf(::GroupMessageRepositoryImpl) { bind<GroupMessageRepository>() }
     singleOf(::MessageReactionRepositoryImpl) { bind<MessageReactionRepository>() }
+    singleOf(::PinnedGroupPollRepositoryImpl) { bind<PinnedGroupPollRepository>() }
     singleOf(::ProfileDirectMessagePacketFactory) { bind<DirectMessagePacketFactory>() }
     singleOf(::ContentGroupMessagePlaintextCodec) { bind<GroupMessagePlaintextCodec>() }
 }
@@ -157,7 +163,8 @@ private fun Module.registerUseCases() {
     singleOf(::FindEditableDirectMessageUseCase)
     singleOf(::FindEditableGroupMessageUseCase)
     singleOf(::FindGroupMessagesToFlushUseCase)
-    singleOf(::FindGroupPollMessageUseCase)
+    singleOf(::FindGroupPollHolderUseCase)
+    singleOf(::SaveGroupPollUseCase)
     singleOf(::FindRetryableDirectMessageUseCase)
     singleOf(::FindRetryableGroupRecipientsUseCase)
     singleOf(::FindUndeliveredGroupRecipientsUseCase)

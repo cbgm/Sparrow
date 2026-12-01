@@ -24,15 +24,17 @@ import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
 import com.cbgm.sparrow.feature.safety.domain.model.MessageSafetyAssessment
 import com.cbgm.sparrow.feature.safety.presentation.details.mapper.toMessageSafetyWarningUi
 
+/** The contact's name, else the name the chat was opened with, else [unknownContactName]. */
 internal fun resolveContactName(
     contact: Contact?,
-    fallbackContactName: String
+    fallbackContactName: String,
+    unknownContactName: String
 ): String =
     contact
         ?.displayName
         ?.takeIf(String::isNotBlank)
         ?: fallbackContactName.takeIf(String::isNotBlank)
-        ?: "Unknown contact"
+        ?: unknownContactName
 
 internal fun DirectMessage.toMessageBubbleUi(
     safetyAssessments: Map<String, MessageSafetyAssessment>,
@@ -129,7 +131,8 @@ internal fun toDirectConversationUiState(
     canQueueMessages: Boolean,
     setupMode: DirectIdentitySetupMode,
     localIdentityShared: Boolean = false,
-    safetyAssessments: Map<String, MessageSafetyAssessment>
+    safetyAssessments: Map<String, MessageSafetyAssessment>,
+    unknownContactName: String
 ): DirectConversationUiState {
     val isChatAuthorized = isDirectChatAuthorized(handshake)
     val composerState =
@@ -139,7 +142,7 @@ internal fun toDirectConversationUiState(
             canQueueMessages = canQueueMessages
         )
 
-    val contactName = resolveContactName(contact, fallbackContactName)
+    val contactName = resolveContactName(contact, fallbackContactName, unknownContactName)
     val conversationMessages = conversation?.messages.orEmpty()
     val messagesById = conversationMessages.associateBy(DirectMessage::id)
 

@@ -82,6 +82,11 @@ internal fun toGroupConversationUiState(
         pinnedMessage = pinnedMessage,
         expensesActive = pinnedMessage?.activeExpenseBoard != null,
         pinnedAtEpochMilliseconds = pin?.pinnedAtEpochMilliseconds ?: 0L,
+        pinnedByName =
+            pin?.pinnedByContactId?.let(contactsById::get)?.let { pinner ->
+                pinner.displayNameForChat(pinner.deviceContactLinkStatus == DeviceContactLinkStatus.LINKED)
+            },
+        isPinnedByMe = pin?.isPinnedByMe == true,
         isLocalAdmin = administration.isLocalAdmin,
         messages = conversation.toMessageBubbleUi(
             contactsById = contactsById,
@@ -171,22 +176,19 @@ internal fun GroupMessage.toMessageBubbleUi(
 }
 
 private fun Map<String, Contact>.toPollVoterDisplayNames(): Map<String, String> =
-    mapValues { (_, contact) ->
+    entries.mapNotNull { (contactId, contact) ->
         val isInContacts = contact.deviceContactLinkStatus == DeviceContactLinkStatus.LINKED
-        contact.displayNameForChat(isInContacts)
-    }
+        contact.displayNameForChat(isInContacts)?.let { name -> contactId to name }
+    }.toMap()
 
-internal fun Contact?.displayNameForChat(isInContacts: Boolean): String {
-    if (this == null) return "Unknown contact"
+/** The name a chat shows for a contact, or null when it has none; the screen then shows its "unknown" text. */
+internal fun Contact?.displayNameForChat(isInContacts: Boolean): String? {
+    if (this == null) return null
 
     return if (isInContacts) {
-        displayName?.takeIf(String::isNotBlank)
-            ?: preferredPhoneNumber?.value
-            ?: "Unknown contact"
+        displayName?.takeIf(String::isNotBlank) ?: preferredPhoneNumber?.value
     } else {
-        preferredPhoneNumber?.value
-            ?: displayName?.takeIf(String::isNotBlank)
-            ?: "Unknown contact"
+        preferredPhoneNumber?.value ?: displayName?.takeIf(String::isNotBlank)
     }
 }
 
@@ -285,5 +287,6 @@ private fun Set<String>.toIndicatorDisplayName(contactsById: Map<String, Contact
         .map { contact ->
             val isInContacts = contact.deviceContactLinkStatus == DeviceContactLinkStatus.LINKED
             contact.displayNameForChat(isInContacts)
-        }.filter(String::isNotBlank)
+        }.filterNotNull()
+        .filter(String::isNotBlank)
         .joinToString(", ")

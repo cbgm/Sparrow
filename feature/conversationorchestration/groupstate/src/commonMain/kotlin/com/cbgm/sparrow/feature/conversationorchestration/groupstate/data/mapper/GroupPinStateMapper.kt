@@ -21,7 +21,10 @@ internal fun GroupPinEntity.toGroupPinState(groupMessageContentCodec: GroupMessa
         replyToMessageId = content?.replyToMessageId,
         pinnedAtEpochMilliseconds = pinnedAtEpochMilliseconds,
         changedAtEpochMilliseconds = changedAtEpochMilliseconds,
-        publishPending = publishPending
+        publishPending = publishPending,
+        pinnedBySigningPublicKey = pinnedBySigningPublicKey?.copyOf(),
+        pinnedByContactId = pinnedByContactId,
+        isPinnedByMe = isPinnedByMe
     )
 }
 
@@ -36,7 +39,10 @@ internal fun GroupPinState.toGroupPinEntity(groupMessageContentCodec: GroupMessa
         messageContent = toGroupMessageContent()?.let(groupMessageContentCodec::encode),
         pinnedAtEpochMilliseconds = pinnedAtEpochMilliseconds,
         changedAtEpochMilliseconds = changedAtEpochMilliseconds,
-        publishPending = publishPending
+        publishPending = publishPending,
+        pinnedBySigningPublicKey = pinnedBySigningPublicKey?.copyOf(),
+        pinnedByContactId = pinnedByContactId,
+        isPinnedByMe = isPinnedByMe
     )
 
 /** The pinned snapshot is serialized exactly like a group message. */
@@ -48,7 +54,12 @@ internal fun GroupPinState.toGroupMessageContent(): GroupMessageContent? =
         )
     }
 
-internal fun GroupPinUpdatedPacket.toGroupPinState(senderContactId: String?, isMine: Boolean): GroupPinState {
+internal fun GroupPinUpdatedPacket.toGroupPinState(
+    senderContactId: String?,
+    isMine: Boolean,
+    pinnedByContactId: String?,
+    isPinnedByMe: Boolean
+): GroupPinState {
     val pinnedMessageId = messageId ?: return GroupPinState.unpinned(groupId, changedAtEpochMilliseconds)
     val content = requireNotNull(messageContent)
     return GroupPinState(
@@ -61,6 +72,9 @@ internal fun GroupPinUpdatedPacket.toGroupPinState(senderContactId: String?, isM
         parts = content.parts.map { part -> part.toMessagePart() },
         replyToMessageId = content.replyToMessageId,
         pinnedAtEpochMilliseconds = changedAtEpochMilliseconds,
-        changedAtEpochMilliseconds = changedAtEpochMilliseconds
+        changedAtEpochMilliseconds = changedAtEpochMilliseconds,
+        pinnedBySigningPublicKey = pinnerSigningPublicKey.copyOf(),
+        pinnedByContactId = pinnedByContactId,
+        isPinnedByMe = isPinnedByMe
     )
 }

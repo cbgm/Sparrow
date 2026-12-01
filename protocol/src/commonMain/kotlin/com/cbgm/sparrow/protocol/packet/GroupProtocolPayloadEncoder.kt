@@ -55,7 +55,12 @@ class GroupProtocolPayloadEncoder {
             ByteArrays.withLengthPrefix(packet.messageSenderSigningPublicKey),
             encodeNullableString(encodedMessageContent),
             ByteArrays.encodeLong(packet.changedAtEpochMilliseconds),
-            ByteArrays.withLengthPrefix(packet.adminSigningPublicKey)
+            ByteArrays.withLengthPrefix(packet.adminSigningPublicKey),
+            // Signed only when present, so packets of older versions keep their signed bytes.
+            packet.pinnedBySigningPublicKey
+                .takeIf(ByteArray::isNotEmpty)
+                ?.let(ByteArrays::withLengthPrefix)
+                ?: byteArrayOf()
         )
 
     fun encodeConversationDeleted(packet: GroupConversationDeletedPacket): ByteArray =
