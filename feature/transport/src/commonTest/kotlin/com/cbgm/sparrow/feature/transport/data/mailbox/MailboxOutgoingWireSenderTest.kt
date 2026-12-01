@@ -110,6 +110,17 @@ class MailboxOutgoingWireSenderTest {
         }
 
     @Test
+    fun anInvitationToAKnownContactGoesToTheInvitationMailboxOfItsCurrentDeviceNotToTheContactsOldMailbox() =
+        runTest {
+            world.publish(bob)
+
+            sender(FakeMailboxRouteRepository(ROUTE)).sendWithAcceptance(bob.alias, "encoded-payload", recipientContactId = "contact").getOrThrow()
+
+            assertEquals(bob.route, world.mailboxes.deposited.single().mailboxRoute)
+            assertTrue(mailboxes.delivered.isEmpty())
+        }
+
+    @Test
     fun aFirstInvitationWaitsInTheOutboxWhileTheOwnPhoneAliasIsNotBound() =
         runTest {
             world.publish(bob)

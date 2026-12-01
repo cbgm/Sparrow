@@ -53,18 +53,25 @@ internal class MailboxOutgoingWireSender(
             val senderRoutingId = senderRoutingId(recipientAddress)
             val envelopeId = IdGenerator.generate()
             val createdAt = SystemClock.nowEpochMilliseconds()
-            // By contact when it is known: the routing table holds only the phone alias, not the address messages to
-            // a verified contact are sent to, so a lookup by that address would never find the route.
+            // Invitations and their answers (addressed to a phone alias) always go into the invitation mailbox of the
+            // device the alias belongs to NOW: a contact who installed Sparrow anew no longer reads the mailbox its old
+            // installation gave us, so an invitation put there would never arrive.
+            // Otherwise by contact when it is known: the routing table holds only the phone alias, not the address
+            // messages to a verified contact are sent to, so a lookup by that address would never find the route.
             val route =
-                (recipientContactId?.let { mailboxRouteRepository.remoteForContact(it) } ?: mailboxRouteRepository.remoteForRecipientRoutingId(recipientAddress))
-                    .getOrThrow()
-                    ?.takeIf { it.expiresAtEpochMilliseconds > createdAt }
-                    ?.takeIf { it.isOnCurrentNetwork() }
+                if (recipientAddress.startsWith(BOOTSTRAP_ROUTING_ID_PREFIX)) {
+                    null
+                } else {
+                    (recipientContactId?.let { mailboxRouteRepository.remoteForContact(it) } ?: mailboxRouteRepository.remoteForRecipientRoutingId(recipientAddress))
+                        .getOrThrow()
+                        ?.takeIf { it.expiresAtEpochMilliseconds > createdAt }
+                        ?.takeIf { it.isOnCurrentNetwork() }
+                }
 
             val expiresAt =
                 when (route) {
-                    // Without a mailbox route of the recipient (a first invitation, or before its route arrived), the
-                    // packet goes into the recipient's invitation mailbox, through the circuit like any mailbox.
+                    // An invitation, or no mailbox route of the recipient (before its route arrived): the packet goes
+                    // into the recipient's invitation mailbox, through the circuit like any mailbox.
                     null ->
                         invitationLetters
                             .send(senderRoutingId, recipientAddress, encodedTransportPayload, envelopeId, createdAt)

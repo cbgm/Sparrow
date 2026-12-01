@@ -6,6 +6,7 @@ import com.cbgm.sparrow.feature.contacts.domain.usecase.ReconcileContactTranspor
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactIdByRoutingIdUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.routing.GroupRoutingResolver
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.IncomingPacketDeferredException
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DeferredPacketWait
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.IncomingEnvelopeHandling
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.ParkedEnvelope
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.repository.ParkedEnvelopeRepository
@@ -59,12 +60,7 @@ internal class ParkingIncomingEnvelopeProcessor(
         val contactId =
             resolveContactIdByRoutingId(senderRoutingId).getOrThrow()
                 ?: groupRoutingResolver.resolveContactId(senderRoutingId)
-                ?: run {
-                    logger.warn {
-                        "Incoming envelope ignored: unknown sender $senderRoutingId"
-                    }
-                    return IncomingEnvelopeHandling.UNKNOWN_SENDER
-                }
+                ?: return parkUntilSenderIsKnown(envelopeId, senderRoutingId, encodedTransportPayload)
 
         val keyPair =
             localEncryptionKeyPairSource
@@ -104,6 +100,27 @@ internal class ParkingIncomingEnvelopeProcessor(
         return IncomingEnvelopeHandling.HANDLED
     }
 
+    /**
+     * A device routing ID no contact has: usually a partner who installed Sparrow anew and signs with new keys, whose
+     * envelopes arrive before the user accepted those keys. Left in the mailbox, every wait would answer at once and the
+     * envelope would expire unread; parked, it is processed once the contact has those keys (or expires after the
+     * parking retention). A phone alias is never unknown: an unknown alias becomes an invitation sender.
+     */
+    private suspend fun parkUntilSenderIsKnown(
+        envelopeId: String,
+        senderRoutingId: String,
+        encodedTransportPayload: String
+    ): IncomingEnvelopeHandling {
+        if (!senderRoutingId.startsWith(DEVICE_ROUTING_ID_PREFIX)) {
+            logger.warn { "Incoming envelope $envelopeId ignored: its sender $senderRoutingId is no device" }
+            return IncomingEnvelopeHandling.UNKNOWN_SENDER
+        }
+        val wait = DeferredPacketWait.KnownSender(senderRoutingId)
+        parkedEnvelopes.park(envelopeId, senderRoutingId, encodedTransportPayload, wait).getOrThrow()
+        logger.info { "Incoming envelope $envelopeId parked until its sender ${senderRoutingId.take(18)}… is a known contact" }
+        return IncomingEnvelopeHandling.DEFERRED
+    }
+
     /** The triggering envelope is already handled; a failing replay only delays the parked ones. */
     private suspend fun replayParked() {
         replayParkedEnvelopes { parked: ParkedEnvelope ->
@@ -111,5 +128,9 @@ internal class ParkingIncomingEnvelopeProcessor(
         }.onFailure { error ->
             logger.error(error) { "Parked envelopes could not be replayed" }
         }
+    }
+
+    private companion object {
+        const val DEVICE_ROUTING_ID_PREFIX = "scrouting1_"
     }
 }

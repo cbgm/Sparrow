@@ -129,6 +129,20 @@ Relevant types:
 
 When a packet would replace the key material bound to an existing peer, the incoming workflows (for example `ReceiveContactInviteWorkflow`, `ReceiveGroupInviteWorkflow`, `ReceiveGroupJoinRequestWorkflow`) stage a `PendingRemoteIdentityChange` instead of silently accepting the replacement. This creates an explicit review point.
 
+### Envelopes from the new installation
+
+A partner who installed Sparrow anew sends from a new device routing ID (it derives from the new signing key). Until the
+user approves the review, no contact has that key, so `ParkingIncomingEnvelopeProcessor` parks such an envelope
+(`DeferredPacketWait.KnownSender`) and acknowledges it instead of leaving it in the mailbox, where every wait would
+answer at once and the envelope would expire unread. Once a contact has the key, the parked envelopes are processed
+in the order they arrived; unapproved ones expire after the parking retention.
+
+### Nameless invitation senders
+
+A sender known only by its phone alias is stored as a nameless contact so its invitation can be answered. Contact
+lists (`ObserveContactsUseCase.listed()`: contacts, new group, forwarding) leave such a contact out until it has a name,
+a phone book entry or a completed key exchange, so no "Unknown" contact appears before an invitation was accepted.
+
 ## Recovery inbox
 
 `navigation.presentation.inbox.RecoveryInboxViewModel` observes pending identity changes and exposes the review actions in the application mailbox/inbox experience. `InvitationViewModel` receives the current recovery-request count so the inbox is not automatically closed while identity-review work remains.

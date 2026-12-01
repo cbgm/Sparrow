@@ -37,6 +37,7 @@ class MailboxPendingSynchronizer(
 ) {
     private val logger = SparrowLog.withTag("MailboxPendingSynchronizer")
     private val synchronizing = Mutex()
+    private val letterFailures = mutableMapOf<String, Int>()
 
     suspend fun synchronize(): Result<Int> =
         safeSuspendCall(logFailure = false) {
@@ -129,9 +130,40 @@ class MailboxPendingSynchronizer(
                 IncomingEnvelopeProcessingResult.UnknownSender -> false
             }
         }.getOrElse { error ->
-            logStillPending(envelopeId, error)
+            if (credential.contactId == InvitationMailboxRepository.CONTACT_ID && failedTooOften(envelopeId, error)) {
+                dropFailingLetter(credential, envelopeId, error)
+            } else {
+                logStillPending(envelopeId, error)
+            }
             false
         }
+
+    /**
+     * A letter that fails again and again (not because the network or a circuit is missing) would stay in the
+     * invitation mailbox until it expires; the node keeps only a few letters, so it would block new invitations.
+     */
+    private fun failedTooOften(
+        envelopeId: String,
+        error: Throwable
+    ): Boolean {
+        if (error.isWaitingForRoute() || error is MailboxNodeUnavailableException) return false
+        val failures = (letterFailures[envelopeId] ?: 0) + 1
+        letterFailures[envelopeId] = failures
+        return failures >= MAX_LETTER_FAILURES
+    }
+
+    private suspend fun dropFailingLetter(
+        credential: LocalMailboxCredential,
+        envelopeId: String,
+        error: Throwable
+    ) {
+        mailboxRepository
+            .acknowledge(credential, envelopeId)
+            .onSuccess {
+                letterFailures.remove(envelopeId)
+                logger.error(error) { "Invitation letter $envelopeId dropped after $MAX_LETTER_FAILURES failed attempts" }
+            }.onFailure { failure -> logStillPending(envelopeId, failure) }
+    }
 
     /** Only a retiring mailbox is dropped: a replaced one whose node was installed anew. */
     private suspend fun dropGone(credential: LocalMailboxCredential) {
@@ -181,5 +213,9 @@ class MailboxPendingSynchronizer(
 
             else -> logger.warn(error) { "Mailbox envelope $envelopeId stays pending for the next sync" }
         }
+    }
+
+    private companion object {
+        const val MAX_LETTER_FAILURES = 5
     }
 }

@@ -972,13 +972,23 @@ internal class IdentityExchangeDataSource(
                 check(invitation.inviteChallenge.contentEquals(inviteChallenge)) {
                     "Decline challenge does not match invitation"
                 }
-                check(
-                    invitation.remoteSigningPublicKey.isEmpty() ||
-                        invitation.remoteSigningPublicKey.contentEquals(
-                            remoteSigningPublicKey
-                        )
+                if (invitation.remoteSigningPublicKey.isNotEmpty() &&
+                    !invitation.remoteSigningPublicKey.contentEquals(remoteSigningPublicKey)
                 ) {
-                    "Contact signing identity changed during invitation decline"
+                    // The contact installed Sparrow anew and declined with its new keys. The matching challenge
+                    // proves it answers this invitation, so the invitation ends; the new keys are no proof of the
+                    // contact's identity and are not stored. Retrying could never succeed.
+                    logger.info { "Invitation $exchangeId declined by a new installation of the contact" }
+                    if (invitation.stage != IdentityExchangeStage.CLOSED.name) {
+                        store.upsert(
+                            invitation.copy(
+                                stage = IdentityExchangeStage.CLOSED.name,
+                                updatedAtEpochMilliseconds = receivedAtEpochMilliseconds,
+                                lastError = REMOTE_DECLINED_RESULT_MARKER
+                            )
+                        )
+                    }
+                    return@withLock
                 }
 
                 if (invitation.stage == IdentityExchangeStage.CLOSED.name) {

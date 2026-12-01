@@ -34,7 +34,7 @@ class ContactsViewModel(
 
     val uiState: StateFlow<ContactsUiState> =
         combine(
-            observeContacts(),
+            observeContacts.listed(),
             searchQuery
         ) { contacts, query ->
             contacts.toContactsUiState(query)

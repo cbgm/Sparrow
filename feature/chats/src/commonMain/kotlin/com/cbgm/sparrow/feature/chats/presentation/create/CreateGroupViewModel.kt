@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
-import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.chats.presentation.create.mapper.toCreateGroupConversationUiState
 import com.cbgm.sparrow.feature.chats.presentation.create.model.CreateGroupConversationUiState
 import com.cbgm.sparrow.feature.chats.presentation.create.model.CreateGroupEffect
@@ -82,7 +81,7 @@ class CreateGroupViewModel(
     }
 
     private fun contactsPresentationFlow() =
-        observeContacts()
+        observeContacts.listed()
             .map { contacts -> ContactsPresentation(contacts = contacts.toContactsUi()) }
             .catch { error ->
                 emit(

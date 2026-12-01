@@ -5,10 +5,11 @@ import com.cbgm.sparrow.feature.transport.domain.model.MailboxNodeUnavailableExc
 import com.cbgm.sparrow.feature.transport.domain.rule.isRecoverableConnectivityFailure
 import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 
 /** A 5xx from the node's proxy means the node is down, a missing mailbox that it is gone; anything else is an error. */
-internal fun HttpResponse.checkMailboxStatus(
+internal suspend fun HttpResponse.checkMailboxStatus(
     action: String,
     accepted: Boolean
 ) {
@@ -16,7 +17,8 @@ internal fun HttpResponse.checkMailboxStatus(
         accepted -> Unit
         status in NODE_DOWN -> throw MailboxNodeUnavailableException(IllegalStateException("$action failed with $status"))
         status in MAILBOX_GONE -> throw MailboxGoneException(status.value)
-        else -> error("$action failed with $status")
+        // The node names why it refused (for example MAILBOX_NOT_FOUND or MAILBOX_QUOTA_EXCEEDED); keep it for the log.
+        else -> error("$action failed with $status ${runCatching { bodyAsText().take(MAX_REASON_LENGTH) }.getOrDefault("")}".trim())
     }
 }
 
@@ -30,3 +32,5 @@ internal fun <T> Result<T>.markingNodeUnavailable(): Result<T> =
         ?.takeIf { error -> error is ServerResponseException || error.isRecoverableConnectivityFailure() }
         ?.let { error -> Result.failure(MailboxNodeUnavailableException(error)) }
         ?: this
+
+private const val MAX_REASON_LENGTH = 200

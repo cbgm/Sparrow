@@ -1,6 +1,9 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
+import com.cbgm.sparrow.feature.contacts.domain.model.MailboxContactFacts
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
+import com.cbgm.sparrow.feature.contacts.domain.repository.ContactTransportRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactIdByRoutingIdUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DeferredPacketWait
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DirectPeerAccess
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.IncomingEnvelopeHandling
@@ -45,6 +48,7 @@ class ParkedEnvelopesTest {
     private val identities = FakeIdentities()
     private val blocklist = FakeBlocklist()
     private val parked = FakeParkedEnvelopes()
+    private val contactsByRoutingId = FakeContactRouting()
     private val findEpoch = FindGroupCurrentEpochUseCase(memberships)
     private val checkGroupReady = CheckGroupPacketReadyUseCase(findEpoch)
     private val resolveAccess =
@@ -52,7 +56,12 @@ class ParkedEnvelopesTest {
     private val replay =
         ReplayParkedEnvelopesUseCase(
             parked,
-            CheckDeferredPacketReadyUseCase(findEpoch, WasGroupMembershipDeletedUseCase(memberships), resolveAccess)
+            CheckDeferredPacketReadyUseCase(
+                findEpoch,
+                WasGroupMembershipDeletedUseCase(memberships),
+                resolveAccess,
+                ResolveContactIdByRoutingIdUseCase(contactsByRoutingId)
+            )
         )
     private val processed = mutableListOf<String>()
 
@@ -152,9 +161,26 @@ class ParkedEnvelopesTest {
     }
 
     @Test
+    fun envelopeOfAPartnerWithNewKeysIsReplayedOnceAContactHasThoseKeys() = runBlocking {
+        park("envelope-1", DeferredPacketWait.KnownSender(NEW_DEVICE))
+
+        replayAll()
+        assertTrue(processed.isEmpty())
+
+        contactsByRoutingId.known[NEW_DEVICE] = "contact-1"
+        replayAll()
+        assertEquals(listOf("envelope-1"), processed)
+        assertTrue(parked.envelopes.isEmpty())
+    }
+
+    @Test
     fun waitSurvivesTheRoundTripThroughItsKey() {
         val waits =
-            listOf(DeferredPacketWait.GroupEpoch("group:with:colons", 12), DeferredPacketWait.ContactExchange("c-1"))
+            listOf(
+                DeferredPacketWait.GroupEpoch("group:with:colons", 12),
+                DeferredPacketWait.ContactExchange("c-1"),
+                DeferredPacketWait.KnownSender(NEW_DEVICE)
+            )
         assertEquals(waits, waits.map { DeferredPacketWait.fromKey(it.key) })
         assertNull(DeferredPacketWait.fromKey("unknown:key"))
     }
@@ -195,6 +221,26 @@ class ParkedEnvelopesTest {
         )
 
     /** Ordered like the Room query; parking an envelope again keeps its place and only changes its wait. */
+    private class FakeContactRouting : ContactTransportRepository {
+        val known = mutableMapOf<String, String>()
+
+        override suspend fun resolveContactIdByRoutingId(routingId: String): Result<String?> = Result.success(known[routingId])
+
+        override suspend fun resolveRoutingId(contactId: String): Result<String> = error(NOT_USED)
+
+        override suspend fun resolveBootstrapRoutingId(contactId: String): Result<String> = error(NOT_USED)
+
+        override suspend fun resolveInvitationRoutingId(contactId: String): Result<String> = error(NOT_USED)
+
+        override suspend fun reconcileKnownContacts(): Result<Unit> = error(NOT_USED)
+
+        override suspend fun getMailboxContacts(): Result<List<MailboxContactFacts>> = error(NOT_USED)
+
+        override suspend fun getMutualSigningPublicKey(contactId: String): Result<ByteArray?> = error(NOT_USED)
+
+        override suspend fun getSigningPublicKey(contactId: String): Result<ByteArray?> = error(NOT_USED)
+    }
+
     private class FakeParkedEnvelopes : ParkedEnvelopeRepository {
         val envelopes = mutableListOf<ParkedEnvelope>()
 
@@ -367,5 +413,6 @@ class ParkedEnvelopesTest {
         const val CONTACT_ID = "alice"
         const val ROUTING_ID = "route"
         const val PAYLOAD = "payload"
+        const val NEW_DEVICE = "scrouting1_new-installation"
     }
 }
