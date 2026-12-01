@@ -229,7 +229,8 @@ private fun org.koin.core.module.Module.registerViewModelControllers() {
             getContactSafetyNumber = get<GetContactSafetyNumberUseCase>(),
             observeContacts = get(),
             consumeAvatarEditResult = get(),
-            getGroupLeaveRequirement = get()
+            getGroupLeaveRequirement = get(),
+            observePendingRemoteIdentityChanges = get()
         )
     }
 

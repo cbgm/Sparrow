@@ -8,7 +8,7 @@ Every command has exactly one workflow. Public commands (`ConversationCommand` i
 |---|---|---|---|
 | [Delivery workflows](delivery.md) | 2 | 0 | 2 |
 | [Message workflows](message.md) | 27 | 17 | 10 |
-| [Group state workflows](groupstate.md) | 19 | 12 | 7 |
+| [Group state workflows](groupstate.md) | 20 | 13 | 7 |
 | [Membership workflows](membership.md) | 14 | 9 | 5 |
 | [Direct chat lifecycle workflows](lifecycle.md) | 14 | 3 | 11 |
 | [Incoming packet workflows](incoming.md) | 31 | 0 | 31 |
@@ -38,6 +38,7 @@ Every command has exactly one workflow. Public commands (`ConversationCommand` i
 | `GroupAdministrationCommand.PromoteMember` | [`PromoteGroupMemberWorkflow`](membership.md#promotegroupmemberworkflow) | `membership` | `groupAdministrationLockKey(command.groupId)` |
 | `GroupAdministrationCommand.RemoveAvatar` | [`RemoveGroupAvatarWorkflow`](groupstate.md#removegroupavatarworkflow) | `groupstate` | — |
 | `GroupAdministrationCommand.RemoveMember` | [`RemoveGroupMemberWorkflow`](membership.md#removegroupmemberworkflow) | `membership` | `groupAdministrationLockKey(command.groupId)` |
+| `GroupAdministrationCommand.ResendGroupDetails` | [`ResendGroupDetailsWorkflow`](groupstate.md#resendgroupdetailsworkflow) | `groupstate` | — |
 | `GroupAdministrationCommand.SynchronizeVerification` | [`SynchronizeGroupVerificationWorkflow`](membership.md#synchronizegroupverificationworkflow) | `membership` | `groupVerificationLockKey(command.groupId)` |
 | `GroupAdministrationCommand.TransferAdminAndLeave` | [`TransferGroupAdminAndLeaveWorkflow`](membership.md#transfergroupadminandleaveworkflow) | `membership` | `groupAdministrationLockKey(command.groupId)` |
 | `GroupAdministrationCommand.VerifyMember` | [`VerifyGroupMemberWorkflow`](membership.md#verifygroupmemberworkflow) | `membership` | `groupVerificationLockKey(command.groupId)` |

@@ -15,6 +15,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.mode
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupTitleState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupTitlePacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CompletePinnedContentUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateExpenseBoardUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupPinPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupTitlePacketsUseCase
@@ -217,7 +218,7 @@ class GroupStateRetryTest {
             saveGroupPin = SaveGroupPinUseCase(pins)
         )
 
-    private fun recoveryRunner() = UnpublishedGroupStateRunner(engine, findUnpublished)
+    private fun recoveryRunner() = UnpublishedGroupStateRunner(engine, findUnpublished, CompletePinnedContentUseCase(pins, admin))
 
     private fun workflowEngine(titleCodec: GroupTitlePacketCodec = FakeTitleCodec): WorkflowEngine {
         lateinit var engine: WorkflowEngine

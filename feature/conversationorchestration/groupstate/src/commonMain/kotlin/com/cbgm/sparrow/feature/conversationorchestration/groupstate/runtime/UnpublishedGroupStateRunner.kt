@@ -5,6 +5,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.Workflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.command.GroupStateCommand
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupStateKind
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.UnpublishedGroupState
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CompletePinnedContentUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindUnpublishedGroupStateUseCase
 
 /**
@@ -14,12 +15,18 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
  */
 class UnpublishedGroupStateRunner internal constructor(
     private val engine: WorkflowEngine,
-    private val findUnpublishedGroupState: FindUnpublishedGroupStateUseCase
+    private val findUnpublishedGroupState: FindUnpublishedGroupStateUseCase,
+    private val completePinnedContent: CompletePinnedContentUseCase
 ) {
     private val logger = SparrowLog.withTag("UnpublishedGroupStateRunner")
 
-    suspend fun run(): Result<Unit> =
-        findUnpublishedGroupState().map { states -> states.forEach { state -> publish(state) } }
+    suspend fun run(): Result<Unit> {
+        // Pins that lacked content for later members become unpublished first, so they are sent again below.
+        completePinnedContent()
+            .onSuccess { count -> if (count > 0) logger.info { "Completed $count pinned message(s) for members who joined later" } }
+            .onFailure { error -> logger.warn(error) { "Pinned messages could not be completed" } }
+        return findUnpublishedGroupState().map { states -> states.forEach { state -> publish(state) } }
+    }
 
     /** One failed group does not stop the others. */
     private suspend fun publish(state: UnpublishedGroupState) {

@@ -36,6 +36,9 @@ interface GroupPinDao {
     )
     suspend fun markPublished(groupId: String, changedAtEpochMilliseconds: Long)
 
+    @Query("SELECT * FROM group_pins WHERE messageId IS NOT NULL")
+    suspend fun findPinned(): List<GroupPinEntity>
+
     @Query("SELECT groupId FROM group_pins WHERE publishPending = 1")
     suspend fun findPublishPendingGroupIds(): List<String>
 

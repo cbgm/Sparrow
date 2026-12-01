@@ -23,6 +23,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repo
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitleRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CheckIncomingGroupStateVersionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ClearGroupStateUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CompletePinnedContentUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateExpenseBoardUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupAvatarPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupDescriptionPacketsUseCase
@@ -64,6 +65,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.work
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.metadata.PublishGroupDescriptionWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.metadata.PublishGroupTitleWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.metadata.RemoveGroupAvatarWorkflow
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.metadata.ResendGroupDetailsWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.metadata.SendCurrentGroupMetadataWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.payment.SendGroupPaymentWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.pin.CloseGroupExpensesWorkflow
@@ -118,6 +120,7 @@ private fun Module.registerUseCases() {
     singleOf(::FindExpenseBoardClosureUseCase)
     singleOf(::FindPinnableGroupMessageUseCase)
     singleOf(::FindUnpublishedGroupStateUseCase)
+    singleOf(::CompletePinnedContentUseCase)
     singleOf(::LoadGroupExpenseMessagesUseCase)
     singleOf(::PrepareEmptyGroupPinUseCase)
     singleOf(::PrepareGroupAvatarUseCase)
@@ -141,6 +144,7 @@ private fun Module.registerInternalWorkflows() {
     singleOf(::PublishGroupPinWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::PublishGroupTitleWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::SendCurrentGroupMetadataWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
+    singleOf(::ResendGroupDetailsWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::SendCurrentGroupPinWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
 }
 

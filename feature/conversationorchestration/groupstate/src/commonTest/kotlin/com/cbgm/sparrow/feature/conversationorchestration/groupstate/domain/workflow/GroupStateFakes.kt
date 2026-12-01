@@ -170,6 +170,10 @@ internal class FakePinRepository(
     override suspend fun findPublishPendingGroupIds(): Result<List<String>> =
         Result.success(listOfNotNull(stored?.takeIf { pin -> pin.publishPending }?.groupId))
 
+    override suspend fun findGroupIdsWithIncompleteParts(): Result<List<String>> = Result.success(emptyList())
+
+    override suspend fun completeParts(groupId: String): Result<Boolean> = Result.success(false)
+
     override suspend fun deleteLocal(groupId: String): Result<Unit> = error(NOT_USED)
 }
 

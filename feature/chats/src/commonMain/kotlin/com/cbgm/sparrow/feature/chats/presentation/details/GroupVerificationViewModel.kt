@@ -27,9 +27,11 @@ import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.ConversationOrchestrator
 import com.cbgm.sparrow.feature.conversationorchestration.api.awaitResult
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
+import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePendingRemoteIdentityChangesUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupLeaveRequirementUseCase
 import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_chats_error_details_resend_failed
 import com.cbgm.sparrow.resources.feature_chats_error_group_avatar_remove_failed
 import com.cbgm.sparrow.resources.feature_chats_error_group_avatar_save_failed
 import com.cbgm.sparrow.resources.feature_chats_error_group_description_save_failed
@@ -37,11 +39,14 @@ import com.cbgm.sparrow.resources.feature_chats_error_group_leave_failed
 import com.cbgm.sparrow.resources.feature_chats_error_group_leave_state_failed
 import com.cbgm.sparrow.resources.feature_chats_error_group_name_save_failed
 import com.cbgm.sparrow.resources.feature_chats_error_group_verification_sync_failed
+import com.cbgm.sparrow.resources.feature_chats_error_invitation_resend_failed
 import com.cbgm.sparrow.resources.feature_chats_error_member_promote_failed
 import com.cbgm.sparrow.resources.feature_chats_error_member_remove_failed
 import com.cbgm.sparrow.resources.feature_chats_error_member_verify_failed
 import com.cbgm.sparrow.resources.feature_chats_error_members_add_failed
 import com.cbgm.sparrow.resources.feature_chats_error_safety_number_failed
+import com.cbgm.sparrow.resources.feature_chats_group_details_resent
+import com.cbgm.sparrow.resources.feature_chats_group_invitation_resent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -49,6 +54,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 class GroupVerificationViewModel(
     private val savedStateHandle: SavedStateHandle,
@@ -57,7 +63,8 @@ class GroupVerificationViewModel(
     private val getContactSafetyNumber: GetContactSafetyNumberUseCase,
     observeContacts: ObserveContactsUseCase,
     private val consumeAvatarEditResult: ConsumeAvatarEditResultUseCase,
-    private val getGroupLeaveRequirement: GetGroupLeaveRequirementUseCase
+    private val getGroupLeaveRequirement: GetGroupLeaveRequirementUseCase,
+    observePendingRemoteIdentityChanges: ObservePendingRemoteIdentityChangesUseCase
 ) : BaseViewModel() {
     private val conversationId =
         savedStateHandle.requireRouteArgument<String>(AppRoute.GroupDetails::conversationId.name)
@@ -92,8 +99,9 @@ class GroupVerificationViewModel(
             observeGroupDetailsContext(conversationId),
             avatarActionState,
             titleActionState,
-            descriptionActionState
-        ) { context, avatarAction, titleAction, descriptionAction ->
+            descriptionActionState,
+            observePendingRemoteIdentityChanges()
+        ) { context, avatarAction, titleAction, descriptionAction, identityChanges ->
             val groupState = context.verification
             val administration = context.administration
             val summary =
@@ -109,7 +117,7 @@ class GroupVerificationViewModel(
                     currentMemberContactIds = administration.currentMemberContactIds,
                     promotableContactIds = administration.promotableContactIds,
                     requiresAdminPromotionBeforeLeave = administration.requiresPromotionBeforeLeave
-                )
+                ).withIdentityReviews(identityChanges.mapTo(mutableSetOf()) { change -> change.peerId })
 
             GroupOverviewSnapshot(
                 summary = summary,
@@ -185,6 +193,9 @@ class GroupVerificationViewModel(
             is GroupDetailsUiEvent.VerifyMemberClicked -> selectMember(event.contactId)
             is GroupDetailsUiEvent.RemoveMemberClicked -> requestMemberRemoval(event.contactId)
             is GroupDetailsUiEvent.PromoteMemberClicked -> requestMemberPromotion(event.contactId)
+            is GroupDetailsUiEvent.ResendInvitationClicked -> resendInvitation(event.contactId)
+            is GroupDetailsUiEvent.ResendDetailsClicked -> resendDetails(event.contactId)
+            GroupDetailsUiEvent.IdentityReviewClicked -> navigator.navigateTo(AppRoute.Invitations())
             is GroupDetailsUiEvent.PromoteMemberAndLeaveClicked -> promoteMemberAndLeave(event.contactId)
             GroupDetailsUiEvent.VerifySelectedMemberClicked -> verifySelectedMember()
             GroupDetailsUiEvent.VerificationBackClicked -> dismissVerification()
@@ -467,6 +478,39 @@ class GroupVerificationViewModel(
         }
     }
 
+    /**
+     * Adding a contact whose invitation is still pending sends that invitation again (a new one once it expired), so
+     * a stuck invitation is retried without removing and adding the contact.
+     */
+    private fun resendInvitation(contactId: String) {
+        if (!uiState.value.summary.isLocalAdmin || memberManagementState.value.isUpdating) return
+        memberManagementState.update { state -> state.copy(isUpdating = true, errorMessage = null) }
+        viewModelScope.launch {
+            orchestrator.awaitResult(GroupAdministrationCommand.AddMembers(conversationId, setOf(contactId)))
+                .onSuccess {
+                    memberManagementState.update { state -> state.copy(isUpdating = false) }
+                    SparrowLog.hint(getString(Res.string.feature_chats_group_invitation_resent))
+                }.onFailure { error ->
+                    val text = userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_invitation_resend_failed)
+                    memberManagementState.update { state -> state.copy(isUpdating = false, errorMessage = text) }
+                }
+        }
+    }
+
+    /** The group's current name, description, picture and pinned message go to this member again. */
+    private fun resendDetails(contactId: String) {
+        if (!uiState.value.summary.isLocalAdmin) return
+        viewModelScope.launch {
+            orchestrator.awaitResult(GroupAdministrationCommand.ResendGroupDetails(conversationId, contactId))
+                .onSuccess { SparrowLog.hint(getString(Res.string.feature_chats_group_details_resent)) }
+                .onFailure { error ->
+                    SparrowLog.showError(
+                        userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_details_resend_failed)
+                    )
+                }
+        }
+    }
+
     private fun requestMemberRemoval(contactId: String) {
         if (!uiState.value.summary.isLocalAdmin || memberManagementState.value.isUpdating) {
             return
@@ -696,3 +740,10 @@ class GroupVerificationViewModel(
         const val SELECTED_CONTACT_IDS_KEY = "selectedContactIds"
     }
 }
+
+private fun GroupVerificationSummaryUiState.withIdentityReviews(peerIds: Set<String>): GroupVerificationSummaryUiState =
+    if (peerIds.isEmpty()) {
+        this
+    } else {
+        copy(members = members.map { member -> member.copy(identityReviewPending = member.contactId in peerIds) })
+    }

@@ -28,6 +28,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailb
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxRouteProvisioner
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxRuntime
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.NodeMailboxCapabilityLifecycle
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.StaleMailboxRouteFilter
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingPacketSender
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingPacketTransportPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingRecipientRoutingResolver
@@ -110,7 +111,16 @@ private fun Module.registerOutbox() {
             sendEncodedTransport = get<SendEncodedTransportUseCase>(),
             deliveryStateListener = get(),
             observePendingRemoteIdentityChanges = get(),
-            decoyEnvelopes = get()
+            decoyEnvelopes = get(),
+            staleMailboxRoutes = get()
+        )
+    }
+    single {
+        StaleMailboxRouteFilter(
+            getRouteSigningPublicKey = get(),
+            repository = get(),
+            signatureCrypto = get(),
+            payloadEncoder = get()
         )
     }
     single {

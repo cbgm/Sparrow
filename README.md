@@ -24,7 +24,7 @@
   beta: expect bugs and changes before 1.0, and keep an identity backup so you can restore your keys.
 - **iOS:** the repository contains iOS/Kotlin Multiplatform source sets and an Xcode host, but iOS is **not a
   supported or usable app target yet**; important platform/runtime integrations are still missing.
-- **Servers:** the beta network starts with one Control Plane Directory, one Control Plane and one Community Node.
+- **Servers:** the beta network starts with one Control Plane Directory, one Control Plane and two Community Nodes.
   Until more people run Community Nodes, onion circuits have fewer hops than chosen and the app says so in
   Settings → Network → Onion routing. You can run your own node with the [server bundle](docs/server/runtime-build-deployment.md); all ways to install the servers (installer window, terminal, Coolify) are in [Installing the servers](docs/server/installation.md).
 - **Feedback:** please report bugs and questions as [GitHub issues](https://github.com/cbgm/Sparrow/issues). See [Contributing](CONTRIBUTING.md) for pull requests and [Security](SECURITY.md) for private vulnerability reports.

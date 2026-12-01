@@ -295,6 +295,7 @@ private fun MessageBubbleUi.pinnedPreviewText(fallback: String): String =
         ?.takeIf(String::isNotBlank)
         ?: parts.filterIsInstance<PollUi>().firstOrNull()?.question?.trim()?.takeIf(String::isNotBlank)
         ?: parts.filterIsInstance<FileUi>().firstOrNull()?.fileName?.takeIf(String::isNotBlank)
+        ?: parts.filterIsInstance<ContactUi>().firstOrNull()?.let { contact -> contact.displayName ?: contact.phoneNumber }
         ?: fallback
 
 @Preview

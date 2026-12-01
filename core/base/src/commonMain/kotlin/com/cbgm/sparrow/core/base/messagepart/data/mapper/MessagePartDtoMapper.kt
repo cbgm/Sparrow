@@ -124,12 +124,32 @@ fun MessagePart.toDto(): MessagePartDto {
             durationMilliseconds = durationMilliseconds,
             localFilePath = localFilePath
         )
-        is Location -> (cached as? LocationDto)?.copy(
-            mimeType = LOCATION_MIME_TYPE
-        ) ?: LocationDto(id = id, mimeType = LOCATION_MIME_TYPE, byteSize = 0L)
-        is Contact -> (cached as? ContactDto)?.copy(
-            mimeType = CONTACT_MIME_TYPE
-        ) ?: ContactDto(id = id, mimeType = CONTACT_MIME_TYPE, byteSize = 0L)
+        is Location -> (cached as? LocationDto)?.let { dto ->
+            dto.copy(
+                mimeType = LOCATION_MIME_TYPE,
+                latitude = latitude ?: dto.latitude,
+                longitude = longitude ?: dto.longitude
+            )
+        } ?: LocationDto(
+            id = id,
+            mimeType = LOCATION_MIME_TYPE,
+            byteSize = 0L,
+            latitude = latitude,
+            longitude = longitude
+        )
+        is Contact -> (cached as? ContactDto)?.let { dto ->
+            dto.copy(
+                mimeType = CONTACT_MIME_TYPE,
+                displayName = displayName ?: dto.displayName,
+                phoneNumber = phoneNumber ?: dto.phoneNumber
+            )
+        } ?: ContactDto(
+            id = id,
+            mimeType = CONTACT_MIME_TYPE,
+            byteSize = 0L,
+            displayName = displayName,
+            phoneNumber = phoneNumber
+        )
         is ExpenseBoardClosed -> ExpenseBoardClosedDto(
             id = id,
             boardId = boardId,
@@ -225,10 +245,18 @@ private fun VoiceDto.toVoice(): Voice =
     )
 
 private fun LocationDto.toLocation(): Location =
-    Location(id = id)
+    if (latitude != null && longitude != null && latitude in -90.0..90.0 && longitude in -180.0..180.0) {
+        Location(id = id, latitude = latitude, longitude = longitude)
+    } else {
+        Location(id = id)
+    }
 
 private fun ContactDto.toContact(): Contact =
-    Contact(id = id)
+    Contact(
+        id = id,
+        displayName = displayName?.takeIf(String::isNotBlank),
+        phoneNumber = phoneNumber?.takeIf(String::isNotBlank)
+    )
 
 private fun PollDto.toPoll(): Poll =
     Poll(

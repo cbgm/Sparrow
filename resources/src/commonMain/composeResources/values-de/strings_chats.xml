@@ -242,4 +242,14 @@
     <string name="feature_chats_error_contact_blocked">Du hast diesen Kontakt blockiert.</string>
     <string name="feature_chats_error_not_allowed">Das ist in diesem Chat gerade nicht möglich.</string>
     <string name="feature_chats_error_location_unavailable">Dein aktueller Standort ist nicht verfügbar.</string>
+    <string name="feature_chats_group_resend_invitation_name">Einladung erneut an %1$s senden</string>
+    <string name="feature_chats_group_invitation_resent">Einladung erneut gesendet.</string>
+    <string name="feature_chats_error_invitation_resend_failed">Die Einladung konnte nicht erneut gesendet werden.</string>
+    <string name="feature_chats_group_identity_review_name">Neue Schlüssel von %1$s bestätigen</string>
+    <string name="feature_chats_group_identity_review_status">Neue Schlüssel – tippen, um zu bestätigen, dass es dieselbe Person ist</string>
+    <string name="feature_chats_group_resend_details_name">Gruppenname, Bild und angeheftete Nachricht erneut an %1$s senden</string>
+    <string name="feature_chats_group_details_resent">Gruppendetails erneut gesendet.</string>
+    <string name="feature_chats_error_details_resend_failed">Die Gruppendetails konnten nicht erneut gesendet werden.</string>
+    <string name="feature_chats_contact_unavailable">Diese Kontaktkarte konnte nicht geladen werden.</string>
+    <string name="feature_chats_location_unavailable">Dieser Standort konnte nicht geladen werden.</string>
 </resources>

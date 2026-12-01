@@ -19,7 +19,11 @@ class CheckIncomingGroupStateVersionUseCase(
     suspend fun acceptsPin(groupId: String, changedAtEpochMilliseconds: Long, messageId: String?): Result<Boolean> =
         safeSuspendCall(logFailure = false) {
             val current = pinRepository.find(groupId).getOrThrow()
-            GroupStateVersionPolicy.isNewer(changedAtEpochMilliseconds, current?.changedAtEpochMilliseconds ?: 0L) &&
+            val currentChangedAt = current?.changedAtEpochMilliseconds ?: 0L
+            // The same version naming the same message may complete the stored snapshot (SaveGroupPinUseCase decides).
+            val sameVersionAgain =
+                changedAtEpochMilliseconds == currentChangedAt && messageId != null && messageId == current?.messageId
+            (GroupStateVersionPolicy.isNewer(changedAtEpochMilliseconds, currentChangedAt) || sameVersionAgain) &&
                 !GroupPinSlotPolicy.expensesKeepSlot(current, messageId)
         }
 }

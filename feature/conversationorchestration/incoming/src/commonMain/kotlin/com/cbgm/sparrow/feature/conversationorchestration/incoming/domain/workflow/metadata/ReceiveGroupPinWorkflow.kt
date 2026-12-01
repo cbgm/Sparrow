@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.metadata
 
+import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -28,6 +29,8 @@ class ReceiveGroupPinWorkflow internal constructor(
         ReceiveGroupPinWorkflow.Step,
         ReceiveGroupPinWorkflow.Outcome
     > {
+    private val logger = SparrowLog.withTag("ReceiveGroupPinWorkflow")
+
     override val commandType: KClass<IncomingCommand.ReceiveGroupPin> = IncomingCommand.ReceiveGroupPin::class
 
     override fun firstStep(command: IncomingCommand.ReceiveGroupPin): Step = Step.VerifySignature(command)
@@ -78,6 +81,7 @@ class ReceiveGroupPinWorkflow internal constructor(
         ) {
             Outcome.AdminAuthorized
         } else {
+            logger.info { "Pin of group ${packet.groupId.take(8)} ignored: it belongs to an older group epoch" }
             Outcome.Ignored
         }
     }
@@ -90,7 +94,10 @@ class ReceiveGroupPinWorkflow internal constructor(
                 packet.groupId,
                 packet.changedAtEpochMilliseconds,
                 packet.messageId
-            ).getOrThrow() -> Outcome.Ignored
+            ).getOrThrow() -> {
+                logger.info { "Pin of group ${packet.groupId.take(8)} ignored: a newer pin is stored" }
+                Outcome.Ignored
+            }
             packet.hasPinnedMessage -> Outcome.SlotAvailable
             else -> Outcome.SenderResolved(senderContactId = null, isMine = false)
         }
@@ -98,7 +105,12 @@ class ReceiveGroupPinWorkflow internal constructor(
 
     private suspend fun savePin(step: Step.SavePin): Outcome {
         val pin = packetCodec.toGroupPinState(step.command.packet, step.senderContactId, step.isMine)
-        return if (saveGroupPin.received(pin).getOrThrow()) Outcome.Saved else Outcome.Ignored
+        val saved = saveGroupPin.received(pin).getOrThrow()
+        logger.info {
+            "Pin of group ${pin.groupId.take(8)} ${if (saved) "saved" else "not saved: another version is stored"} " +
+                "(${pin.parts.orEmpty().joinToString { part -> part::class.simpleName.orEmpty() }})"
+        }
+        return if (saved) Outcome.Saved else Outcome.Ignored
     }
 
     sealed interface Step : WorkflowStep {

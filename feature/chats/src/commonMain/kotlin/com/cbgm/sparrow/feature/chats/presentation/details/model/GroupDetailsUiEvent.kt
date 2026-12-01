@@ -17,6 +17,16 @@ sealed interface GroupDetailsUiEvent {
         val contactId: String
     ) : GroupDetailsUiEvent
 
+    data object IdentityReviewClicked : GroupDetailsUiEvent
+
+    data class ResendDetailsClicked(
+        val contactId: String
+    ) : GroupDetailsUiEvent
+
+    data class ResendInvitationClicked(
+        val contactId: String
+    ) : GroupDetailsUiEvent
+
     data class PromoteMemberClicked(
         val contactId: String
     ) : GroupDetailsUiEvent
