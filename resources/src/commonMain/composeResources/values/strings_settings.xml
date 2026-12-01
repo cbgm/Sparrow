@@ -191,4 +191,5 @@
     <string name="feature_settings_circuit_protection_reduced_text">Not all relaying nodes can be reached right now. Until they are back, the nodes in between see more than with all hops; with one hop, that node sees both your address and your mailboxes.</string>
     <string name="feature_settings_circuit_protection_waiting_title">No route right now</string>
     <string name="feature_settings_circuit_protection_waiting_text">Messages wait and go out as soon as a route is up again.</string>
+    <string name="feature_settings_error_control_plane_remove_failed">The Control Plane could not be removed.</string>
 </resources>

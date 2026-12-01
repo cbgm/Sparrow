@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cbgm.sparrow.feature.avatar.presentation.editor.AvatarEditor
 import com.cbgm.sparrow.feature.avatar.presentation.editor.AvatarEditorStrings
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiState
+import com.cbgm.sparrow.feature.identity.presentation.verification.component.PhoneVerificationDialog
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_cancel
 import com.cbgm.sparrow.resources.feature_settings_profile_picture
@@ -36,6 +37,7 @@ fun IdentityOverviewRoute(
         viewModel.refreshBackupStatus()
         onPauseOrDispose { }
     }
+    val phoneToVerify by viewModel.phoneToVerify.collectAsStateWithLifecycle()
     val pictureState = (uiState as? IdentityOverviewUiState.Ready)?.profilePicture
     var showAvatarEditor by remember { mutableStateOf(false) }
 
@@ -49,6 +51,8 @@ fun IdentityOverviewRoute(
             onEditProfilePicture = { showAvatarEditor = true },
             modifier = Modifier
         )
+
+        PhoneVerificationDialog(phoneNumber = phoneToVerify, onResult = viewModel::onPhoneVerification)
 
         if (showAvatarEditor && uiState is IdentityOverviewUiState.Ready) {
             AvatarEditor(

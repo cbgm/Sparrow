@@ -16,6 +16,8 @@
     <string name="feature_identity_private_keys_protected">Your private keys are protected locally</string>
     <string name="feature_identity_key_pattern_hint">This pattern is drawn from your keys.</string>
     <string name="feature_identity_phone_verification_limit">Daily limit of phone verifications reached. Contacts cannot find you by your number until it is verified.</string>
+    <string name="feature_identity_phone_network_unverified">Your number is not verified on this network yet, so contacts cannot find you by it.</string>
+    <string name="feature_identity_phone_network_verify">Verify number</string>
     <string name="feature_identity_public_keys_always_included">Your public encryption and signing keys are always included. Your private keys never leave this device.</string>
     <string name="feature_identity_raw_identity">RAW IDENTITY</string>
     <string name="feature_identity_scan_to_add_you">Let the other person scan this QR directly from your device to verify your identity.</string>
@@ -82,4 +84,6 @@
     <string name="feature_identity_picture_save_failed">Profile picture could not be saved. Please try again.</string>
     <string name="feature_identity_picture_remove_failed">Profile picture could not be removed. Please try again.</string>
     <string name="feature_identity_backup_failed">The identity backup could not be completed. Please try again.</string>
+    <string name="feature_identity_error_share_failed">Your identity could not be prepared for sharing.</string>
+    <string name="feature_identity_error_keys_load_failed">Your identity keys could not be loaded.</string>
 </resources>

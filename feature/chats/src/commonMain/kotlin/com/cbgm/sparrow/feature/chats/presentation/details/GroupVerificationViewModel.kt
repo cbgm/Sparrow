@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.chats.presentation.details
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
@@ -28,6 +29,19 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.awaitResult
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupLeaveRequirementUseCase
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_chats_error_group_avatar_remove_failed
+import com.cbgm.sparrow.resources.feature_chats_error_group_avatar_save_failed
+import com.cbgm.sparrow.resources.feature_chats_error_group_description_save_failed
+import com.cbgm.sparrow.resources.feature_chats_error_group_leave_failed
+import com.cbgm.sparrow.resources.feature_chats_error_group_leave_state_failed
+import com.cbgm.sparrow.resources.feature_chats_error_group_name_save_failed
+import com.cbgm.sparrow.resources.feature_chats_error_group_verification_sync_failed
+import com.cbgm.sparrow.resources.feature_chats_error_member_promote_failed
+import com.cbgm.sparrow.resources.feature_chats_error_member_remove_failed
+import com.cbgm.sparrow.resources.feature_chats_error_member_verify_failed
+import com.cbgm.sparrow.resources.feature_chats_error_members_add_failed
+import com.cbgm.sparrow.resources.feature_chats_error_safety_number_failed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -213,10 +227,9 @@ class GroupVerificationViewModel(
                 ).onSuccess {
                     avatarActionState.value = GroupAvatarActionState()
                 }.onFailure { error ->
-                    SparrowLog.error("GroupVerificationViewModel", "Group operation failed", error)
                     avatarActionState.value =
                         GroupAvatarActionState(
-                            errorMessage = error.message ?: "Group avatar could not be saved"
+                            errorMessage = userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_group_avatar_save_failed)
                         )
                 }
         }
@@ -230,10 +243,9 @@ class GroupVerificationViewModel(
             orchestrator.awaitResult(GroupAdministrationCommand.RemoveAvatar(conversationId))
                 .onSuccess { avatarActionState.value = GroupAvatarActionState() }
                 .onFailure { error ->
-                    SparrowLog.error("GroupVerificationViewModel", "Group operation failed", error)
                     avatarActionState.value =
                         GroupAvatarActionState(
-                            errorMessage = error.message ?: "Group avatar could not be removed"
+                            errorMessage = userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_group_avatar_remove_failed)
                         )
                 }
         }
@@ -250,10 +262,9 @@ class GroupVerificationViewModel(
             orchestrator.awaitResult(GroupAdministrationCommand.ChangeTitle(conversationId, normalizedTitle))
                 .onSuccess { titleActionState.value = GroupTitleActionState() }
                 .onFailure { error ->
-                    SparrowLog.error("GroupVerificationViewModel", "Group operation failed", error)
                     titleActionState.value =
                         GroupTitleActionState(
-                            errorMessage = error.message ?: "Group name could not be saved"
+                            errorMessage = userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_group_name_save_failed)
                         )
                 }
         }
@@ -267,10 +278,9 @@ class GroupVerificationViewModel(
             orchestrator.awaitResult(GroupAdministrationCommand.ChangeDescription(conversationId, description))
                 .onSuccess { descriptionActionState.value = GroupDescriptionActionState() }
                 .onFailure { error ->
-                    SparrowLog.error("GroupVerificationViewModel", "Group operation failed", error)
                     descriptionActionState.value =
                         GroupDescriptionActionState(
-                            errorMessage = error.message ?: "Group description could not be saved"
+                            errorMessage = userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_group_description_save_failed)
                         )
                 }
         }
@@ -289,12 +299,10 @@ class GroupVerificationViewModel(
         viewModelScope.launch {
             orchestrator.awaitResult(GroupAdministrationCommand.SynchronizeVerification(conversationId))
                 .onFailure { error ->
-                    SparrowLog.error("GroupVerificationViewModel", "Group operation failed", error)
                     verificationState.update { state ->
                         state.copy(
                             errorMessage =
-                                error.message
-                                    ?: "Group verification state could not be synchronized"
+                                userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_group_verification_sync_failed)
                         )
                     }
                 }
@@ -349,8 +357,7 @@ class GroupVerificationViewModel(
                                 safetyNumber = "",
                                 isLoadingSafetyNumber = false,
                                 errorMessage =
-                                    error.message
-                                        ?: "Safety number could not be generated"
+                                    userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_safety_number_failed)
                             )
                         }
                     }
@@ -383,13 +390,11 @@ class GroupVerificationViewModel(
             ).onSuccess {
                 clearVerificationSelection()
             }.onFailure { error ->
-                SparrowLog.error("GroupVerificationViewModel", "Group operation failed", error)
                 verificationState.update { state ->
                     state.copy(
                         isVerifying = false,
                         errorMessage =
-                            error.message
-                                ?: "Group member could not be verified"
+                            userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_member_verify_failed)
                     )
                 }
             }
@@ -452,11 +457,10 @@ class GroupVerificationViewModel(
                         )
                     }
                 }.onFailure { error ->
-                    SparrowLog.error("GroupVerificationViewModel", "Group operation failed", error)
                     memberManagementState.update { state ->
                         state.copy(
                             isUpdating = false,
-                            errorMessage = error.message ?: "Group members could not be added"
+                            errorMessage = userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_members_add_failed)
                         )
                     }
                 }
@@ -506,11 +510,10 @@ class GroupVerificationViewModel(
                         )
                     }
                 }.onFailure { error ->
-                    SparrowLog.error("GroupVerificationViewModel", "Group operation failed", error)
                     memberManagementState.update { state ->
                         state.copy(
                             isUpdating = false,
-                            errorMessage = error.message ?: "Group member could not be removed"
+                            errorMessage = userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_member_remove_failed)
                         )
                     }
                 }
@@ -552,11 +555,10 @@ class GroupVerificationViewModel(
                         )
                     }
                 }.onFailure { error ->
-                    SparrowLog.error("GroupVerificationViewModel", "Group operation failed", error)
                     memberManagementState.update { state ->
                         state.copy(
                             isUpdating = false,
-                            errorMessage = error.message ?: "Group member could not be promoted"
+                            errorMessage = userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_member_promote_failed)
                         )
                     }
                 }
@@ -584,7 +586,7 @@ class GroupVerificationViewModel(
                     memberManagementState.update { state ->
                         state.copy(
                             isUpdating = false,
-                            errorMessage = error.message ?: "Group member could not be promoted"
+                            errorMessage = userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_member_promote_failed)
                         )
                     }
                 }
@@ -604,10 +606,9 @@ class GroupVerificationViewModel(
                         }
                     leaveState.value = GroupLeaveUiState(prompt = prompt)
                 }.onFailure { error ->
-                    SparrowLog.error("GroupVerificationViewModel", "Group operation failed", error)
                     leaveState.value =
                         GroupLeaveUiState(
-                            errorMessage = error.message ?: "The group leave state could not be loaded"
+                            errorMessage = userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_group_leave_state_failed)
                         )
                 }
         }
@@ -634,11 +635,10 @@ class GroupVerificationViewModel(
                     leaveState.value = GroupLeaveUiState(isLeaveRequested = true)
                     navigator.popBackStackTo(AppRoute.Main)
                 }.onFailure { error ->
-                    SparrowLog.error("GroupVerificationViewModel", "Group operation failed", error)
                     leaveState.value =
                         GroupLeaveUiState(
                             prompt = GroupLeavePrompt.CONFIRM,
-                            errorMessage = error.message ?: "The group could not be left"
+                            errorMessage = userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_group_leave_failed)
                         )
                 }
         }

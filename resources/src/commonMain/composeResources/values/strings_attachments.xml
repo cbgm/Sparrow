@@ -14,4 +14,9 @@
     <string name="feature_attachments_selected_count">%1$d selected</string>
     <string name="feature_attachments_select">Select</string>
     <string name="feature_attachments_conversation_storage_description">%1$d media · %2$d files</string>
+    <string name="feature_attachments_error_delete_failed">The attachments could not be deleted.</string>
+    <string name="feature_attachments_error_gallery_save_failed">The media could not be saved to your gallery.</string>
+    <string name="feature_attachments_error_location_open_failed">The location could not be opened.</string>
+    <string name="feature_attachments_error_file_open_failed">The file could not be opened.</string>
+    <string name="feature_attachments_error_storage_load_failed">Storage use could not be loaded.</string>
 </resources>

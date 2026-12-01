@@ -74,7 +74,10 @@ object SparrowLog {
         }
     }
 
-    /** A reported failure appears in the global snackbar AND the developer error log. */
+    /**
+     * A failure for developers: Logcat and the developer error log (Settings → Developer), never the user. What the
+     * user sees goes through [showError] in plain, translated words.
+     */
     fun error(tag: String, message: String, throwable: Throwable? = null) {
         withTag(tag).error(throwable) { message }
     }
@@ -85,10 +88,13 @@ object SparrowLog {
      * retried infrastructure failures, not for failures needing user action.
      */
     fun diagnostic(tag: String, message: String, throwable: Throwable? = null) {
-        recordError(tag = tag, message = message, throwable = throwable, showSnackbar = false)
+        recordError(tag = tag, message = message, throwable = throwable)
     }
 
-    /** User-facing error feedback only: no Logcat, developer error record, or source prefix. */
+    /**
+     * The only way an error reaches the user: a plain, translated sentence (never an exception message), shown once
+     * until acknowledged. No Logcat, developer error record, or source prefix.
+     */
     fun showError(message: String) {
         if (message.isNotBlank()) errorQueue.trySend(message.take(MAX_SNACKBAR_LENGTH))
     }
@@ -106,7 +112,6 @@ object SparrowLog {
     /** An error in error-log storage itself cannot be written through the failing sink. */
     fun reportErrorStorageFailure(failure: Throwable) {
         logErrorToPlatform("SparrowLog", "Developer error log storage failed", failure)
-        errorQueue.trySend("SparrowLog: Developer error log storage failed")
     }
 
     fun installErrorSink(sink: SparrowErrorSink) {
@@ -114,7 +119,7 @@ object SparrowLog {
         sinkInstalled.trySend(Unit)
     }
 
-    internal fun recordError(tag: String, message: String, throwable: Throwable?, showSnackbar: Boolean = true) {
+    internal fun recordError(tag: String, message: String, throwable: Throwable?) {
         val resolved = message.ifBlank { throwable?.message?.takeIf(String::isNotBlank) ?: "Unexpected error" }
         val event = PendingError(tag, SystemClock.nowEpochMilliseconds(), resolved, throwable)
         // Logcat uses the full message and the original throwable (including its stack trace).
@@ -124,7 +129,6 @@ object SparrowLog {
             logErrorToPlatform(tag, resolved, throwable)
         } finally {
             pendingErrors.trySend(event)
-            if (showSnackbar) errorQueue.trySend("$tag: ${resolved.take(MAX_SNACKBAR_LENGTH)}")
         }
     }
 

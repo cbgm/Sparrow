@@ -22,6 +22,9 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.command.DirectConv
 import com.cbgm.sparrow.feature.safety.presentation.details.mapper.toMessageSafetyDetails
 import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveWaitingForRouteUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceRecordingActiveUseCase
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_chats_error_identity_share_progress_failed
+import com.cbgm.sparrow.resources.feature_chats_error_location_unavailable
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -64,7 +67,7 @@ class DirectConversationViewModel(
         ChatOpenTrace.event("direct ViewModel constructed")
     }
 
-    private val errors = ConversationErrors("DirectConversationViewModel")
+    private val errors = ConversationErrors("DirectConversationViewModel", viewModelScope)
     private val contextMessageId = MutableStateFlow<String?>(null)
     private val historyCursor = historyController.cursor
     private val conversationContext =
@@ -197,7 +200,8 @@ class DirectConversationViewModel(
 
             is DirectConversationUiEvent.LocationCaptureFailed -> {
                 actionsController.transitionLocationShare(LocationShareEvent.FAILED)
-                errors.report(event.message)
+                SparrowLog.error("DirectConversationViewModel", "Location capture failed: ${event.message}")
+                errors.report(Res.string.feature_chats_error_location_unavailable)
             }
 
             is DirectConversationUiEvent.ShareContact ->
@@ -207,7 +211,7 @@ class DirectConversationViewModel(
                 event.contact
             )
 
-            is DirectConversationUiEvent.AttachmentError -> errors.report(event.message)
+            is DirectConversationUiEvent.AttachmentError -> errors.report(event.text)
             DirectConversationUiEvent.HeaderClicked -> navigator.navigateTo(
                 AppRoute.ContactDetails(
                     conversationId,
@@ -235,11 +239,7 @@ class DirectConversationViewModel(
             DirectConversationUiEvent.ShareIdentityClicked ->
                 identityController.shareIdentity(
                     onSuccess = { navigator.navigateTo(AppRoute.ShareIdentity) },
-                    onFailure = {
-                        errors.report(
-                            it.message ?: "Could not save identity sharing progress"
-                        )
-                    }
+                    onFailure = { errors.report(Res.string.feature_chats_error_identity_share_progress_failed, it) }
                 )
 
             DirectConversationUiEvent.ImportIdentityClicked -> navigator.navigateTo(

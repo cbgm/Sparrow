@@ -51,6 +51,9 @@ import com.cbgm.sparrow.feature.attachments.presentation.model.AttachmentUiState
 import com.cbgm.sparrow.feature.media.device.rememberFileOpener
 import com.cbgm.sparrow.feature.media.presentation.component.MediaThumbnail
 import com.cbgm.sparrow.feature.media.util.toReadableByteSize
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_attachments_error_file_open_failed
+import org.jetbrains.compose.resources.StringResource
 import kotlin.math.roundToLong
 
 @Composable
@@ -58,7 +61,7 @@ fun MessageAttachments(
     attachments: List<MessagePartUi>,
     onAttachmentClick: (String) -> Unit,
     modifier: Modifier = Modifier,
-    onOpenError: (String) -> Unit = {}
+    onOpenError: (StringResource) -> Unit = {}
 ) {
     if (attachments.isEmpty()) return
 
@@ -271,7 +274,7 @@ private fun MessageVisualAttachment(
 @Composable
 private fun MessageFileList(
     attachments: List<FileUi>,
-    onOpenError: (String) -> Unit,
+    onOpenError: (StringResource) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val opener = rememberFileOpener()
@@ -296,7 +299,7 @@ private fun MessageFileList(
                     mimeType = attachment.mimeType
                 ).onFailure { error ->
                     SparrowLog.error("MessageAttachments", "File could not be opened", error)
-                    onOpenError(error.message ?: "File could not be opened")
+                    onOpenError(Res.string.feature_attachments_error_file_open_failed)
                 }
                 pendingFileId = null
             }

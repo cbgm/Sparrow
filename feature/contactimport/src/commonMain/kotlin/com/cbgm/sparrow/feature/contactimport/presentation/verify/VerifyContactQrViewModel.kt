@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.contactimport.presentation.verify
 
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.extensions.toFingerprint
 import com.cbgm.sparrow.core.util.logging.SparrowLog
@@ -9,6 +10,9 @@ import com.cbgm.sparrow.feature.contactimport.presentation.scan.model.ScannedIde
 import com.cbgm.sparrow.feature.contactimport.presentation.verify.model.VerifyContactQrUiEvent
 import com.cbgm.sparrow.feature.contactimport.presentation.verify.model.VerifyContactQrUiState
 import com.cbgm.sparrow.feature.identity.domain.usecase.DecodeSharedIdentityUseCase
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_contactimport_error_qr_invalid
+import com.cbgm.sparrow.resources.feature_contactimport_error_qr_verify_failed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,12 +56,9 @@ class VerifyContactQrViewModel(
                     )
                 }
             }.onFailure { error ->
-                SparrowLog.error("VerifyContactQrViewModel", "QR verification failed", error)
-                _uiState.update {
-                    it.copy(
-                        scannedIdentityPreview = null,
-                        errorMessage = error.message ?: "Invalid identity QR code"
-                    )
+                viewModelScope.launch {
+                    val text = userFacingError("VerifyContactQrViewModel", error, Res.string.feature_contactimport_error_qr_invalid)
+                    _uiState.update { it.copy(scannedIdentityPreview = null, errorMessage = text) }
                 }
             }
     }
@@ -86,12 +87,11 @@ class VerifyContactQrViewModel(
                     )
                 }
             }.onFailure { error ->
-                SparrowLog.error("VerifyContactQrViewModel", "QR verification failed", error)
                 _uiState.update {
                     it.copy(
                         isVerifying = false,
                         isVerified = false,
-                        errorMessage = error.message ?: "Identity QR code could not be verified"
+                        errorMessage = userFacingError("VerifyContactQrViewModel", error, Res.string.feature_contactimport_error_qr_verify_failed)
                     )
                 }
             }

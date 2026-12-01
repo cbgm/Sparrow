@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.navigation.presentation.inbox
 
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.extensions.toFingerprint
 import com.cbgm.sparrow.feature.contacts.domain.usecase.BlockContactUseCase
@@ -13,6 +14,9 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePendingRemoteIden
 import com.cbgm.sparrow.feature.invite.domain.usecase.DeclineInvitationUseCase
 import com.cbgm.sparrow.feature.invite.presentation.model.MailboxReviewRequestUi
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetMembershipHandshakeUseCase
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.app_error_identity_change_approve_failed
+import com.cbgm.sparrow.resources.app_error_identity_invitation_update_failed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -78,7 +82,7 @@ class RecoveryInboxViewModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                _error.value = failure.message ?: "Could not approve identity change"
+                _error.value = userFacingError("RecoveryInboxViewModel", failure, Res.string.app_error_identity_change_approve_failed)
             } finally {
                 _processing.value = null
             }
@@ -127,7 +131,7 @@ class RecoveryInboxViewModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                _error.value = failure.message ?: "Could not update identity invitation"
+                _error.value = userFacingError("RecoveryInboxViewModel", failure, Res.string.app_error_identity_invitation_update_failed)
             } finally {
                 _processing.value = null
             }

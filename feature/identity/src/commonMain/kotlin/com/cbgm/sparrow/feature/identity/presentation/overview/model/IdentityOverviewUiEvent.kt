@@ -8,4 +8,6 @@ sealed interface IdentityOverviewUiEvent {
     data object OpenKeysClicked : IdentityOverviewUiEvent
 
     data object OpenBackupClicked : IdentityOverviewUiEvent
+
+    data object VerifyPhoneClicked : IdentityOverviewUiEvent
 }

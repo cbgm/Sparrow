@@ -9,10 +9,13 @@ import com.cbgm.sparrow.core.util.result.flatMap
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.avatar.domain.model.AvatarEditResult
 import com.cbgm.sparrow.feature.avatar.domain.usecase.ConsumeAvatarEditResultUseCase
+import com.cbgm.sparrow.feature.identity.domain.model.PhoneNumberBindingStatus
+import com.cbgm.sparrow.feature.identity.domain.usecase.ClaimPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityBackupStatusUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalProfilePictureUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneNumberBindingUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneVerificationLimitReachedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RemoveLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.SetLocalProfilePictureUseCase
@@ -22,12 +25,14 @@ import com.cbgm.sparrow.feature.identity.presentation.overview.mapper.toUi
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiEvent
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiState
 import com.cbgm.sparrow.feature.identity.presentation.overview.profile.IdentityProfilePictureUiState
+import com.cbgm.sparrow.feature.identity.presentation.verification.model.PhoneVerificationResultUi
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_identity_overview_load_failed
 import com.cbgm.sparrow.resources.feature_identity_picture_remove_failed
 import com.cbgm.sparrow.resources.feature_identity_picture_save_failed
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
@@ -42,7 +47,9 @@ class IdentityOverviewViewModel(
     private val consumeAvatarEditResult: ConsumeAvatarEditResultUseCase,
     private val setLocalProfilePicture: SetLocalProfilePictureUseCase,
     private val removeLocalProfilePicture: RemoveLocalProfilePictureUseCase,
-    private val observePhoneVerificationLimitReached: ObservePhoneVerificationLimitReachedUseCase
+    private val observePhoneVerificationLimitReached: ObservePhoneVerificationLimitReachedUseCase,
+    private val observePhoneNumberBinding: ObservePhoneNumberBindingUseCase,
+    private val claimPhoneNumber: ClaimPhoneNumberUseCase
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow<IdentityOverviewUiState>(IdentityOverviewUiState.Loading)
     val uiState = _uiState.asStateFlow()
@@ -53,9 +60,16 @@ class IdentityOverviewViewModel(
     private var pictureState = IdentityProfilePictureUiState()
     private var pictureJob: Job? = null
     private var phoneVerificationLimitReached = false
+    private var phoneNeedsVerification = false
+
+    private val _phoneToVerify = MutableStateFlow<String?>(null)
+
+    /** The number the verification dialog verifies while it is open. */
+    val phoneToVerify: StateFlow<String?> = _phoneToVerify.asStateFlow()
 
     init {
         observePhoneVerificationLimit()
+        observePhoneBinding()
         observePicture()
         refreshBackupStatus()
         load()
@@ -71,6 +85,25 @@ class IdentityOverviewViewModel(
             IdentityOverviewUiEvent.ShareIdentityClicked -> navigator.navigateTo(AppRoute.ShareIdentity)
             IdentityOverviewUiEvent.OpenKeysClicked -> navigator.navigateTo(AppRoute.IdentityKeys)
             IdentityOverviewUiEvent.OpenBackupClicked -> navigator.navigateTo(AppRoute.IdentityBackup)
+            IdentityOverviewUiEvent.VerifyPhoneClicked ->
+                (_uiState.value as? IdentityOverviewUiState.Ready)?.let { ready -> _phoneToVerify.value = ready.localPhoneNumber }
+        }
+    }
+
+    /** The verification only keeps its proof in memory; the claim right after takes it to this network's Control Planes. */
+    fun onPhoneVerification(result: PhoneVerificationResultUi) {
+        _phoneToVerify.value = null
+        if (result == PhoneVerificationResultUi.Verified) claimPhoneNumber()
+    }
+
+    private fun observePhoneBinding() {
+        viewModelScope.launch {
+            observePhoneNumberBinding().collect { status ->
+                phoneNeedsVerification = status == PhoneNumberBindingStatus.NEEDS_VERIFICATION
+                _uiState.update { state ->
+                    if (state is IdentityOverviewUiState.Ready) state.copy(phoneNeedsVerification = phoneNeedsVerification) else state
+                }
+            }
         }
     }
 
@@ -169,6 +202,7 @@ class IdentityOverviewViewModel(
                     localPhoneNumber = phone,
                     signingFingerprint = identity.signingPublicKey.toFingerprint(),
                     phoneVerificationLimitReached = phoneVerificationLimitReached,
+                    phoneNeedsVerification = phoneNeedsVerification,
                     backupStatus = backupStatus,
                     profilePicture = pictureState
                 )

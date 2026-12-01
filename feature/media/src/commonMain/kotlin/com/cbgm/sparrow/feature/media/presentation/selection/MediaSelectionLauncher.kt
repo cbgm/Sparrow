@@ -27,12 +27,14 @@ import com.cbgm.sparrow.feature.media.presentation.model.MediaSourceUi
 import com.cbgm.sparrow.feature.media.presentation.model.localFilePaths
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_close
+import com.cbgm.sparrow.resources.feature_media_camera_failed
 import com.cbgm.sparrow.resources.feature_media_choose_gallery
+import com.cbgm.sparrow.resources.feature_media_open_failed
+import com.cbgm.sparrow.resources.feature_media_selection_failed
+import com.cbgm.sparrow.resources.feature_media_selection_limit_reached
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-
-private const val ERROR_LIMIT_REACHED = "No more items can be selected"
 
 interface MediaSelectionLauncher {
     fun launch(source: MediaSourceUi)
@@ -67,7 +69,7 @@ fun rememberMediaSelectionLauncher(
 
     val tryAdd: (List<MediaSelectionUi>) -> Unit = { additions ->
         if (remainingCapacity <= 0) {
-            currentResult.value(MediaSelectionResultUi.Error(ERROR_LIMIT_REACHED))
+            currentResult.value(MediaSelectionResultUi.Error(Res.string.feature_media_selection_limit_reached))
         } else {
             currentResult.value(MediaSelectionResultUi.Selected(currentMedia + additions.take(remainingCapacity)))
         }
@@ -110,7 +112,7 @@ fun rememberMediaSelectionLauncher(
         object : MediaSelectionLauncher {
             override fun launch(source: MediaSourceUi) {
                 if (remainingCapacity <= 0) {
-                    currentResult.value(MediaSelectionResultUi.Error(ERROR_LIMIT_REACHED))
+                    currentResult.value(MediaSelectionResultUi.Error(Res.string.feature_media_selection_limit_reached))
                     return
                 }
 
@@ -195,12 +197,15 @@ private fun rememberSubGalleryLauncher(
                 currentResult.value(MediaSelectionResultUi.Selected((nonGallery + mapped).take(maxItems)))
             }.onFailure { error ->
                 SparrowLog.error("MediaSelectionLauncher", "Selected media could not be stored", error)
-                currentResult.value(MediaSelectionResultUi.Error(error.message ?: "Selected media could not be stored"))
+                currentResult.value(MediaSelectionResultUi.Error(Res.string.feature_media_selection_failed))
             }
         }
     },
     onDismissed = { currentResult.value(MediaSelectionResultUi.Dismissed) },
-    onError = { msg -> currentResult.value(MediaSelectionResultUi.Error(msg)) }
+    onError = { message ->
+        SparrowLog.error("MediaSelectionLauncher", message)
+        currentResult.value(MediaSelectionResultUi.Error(Res.string.feature_media_open_failed))
+    }
 )
 
 @Composable
@@ -225,12 +230,15 @@ private fun rememberSubCameraLauncher(
                 .onSuccess { tryAdd(listOf(it)) }
                 .onFailure { error ->
                     SparrowLog.error("MediaSelectionLauncher", "Camera media could not be stored", error)
-                    currentResult.value(MediaSelectionResultUi.Error(error.message ?: "Camera media could not be stored"))
+                    currentResult.value(MediaSelectionResultUi.Error(Res.string.feature_media_camera_failed))
                 }
         }
     },
     onDismissed = { currentResult.value(MediaSelectionResultUi.Dismissed) },
-    onError = { msg -> currentResult.value(MediaSelectionResultUi.Error(msg)) }
+    onError = { message ->
+        SparrowLog.error("MediaSelectionLauncher", message)
+        currentResult.value(MediaSelectionResultUi.Error(Res.string.feature_media_open_failed))
+    }
 )
 
 @Composable
@@ -254,7 +262,8 @@ private fun ObserveStateFilePickerResults(
                 currentResult.value(MediaSelectionResultUi.Dismissed)
             }
             is FilePickerSessionResultUi.Failed -> {
-                currentResult.value(MediaSelectionResultUi.Error(pickerResult.message))
+                SparrowLog.error("MediaSelectionLauncher", pickerResult.message)
+                currentResult.value(MediaSelectionResultUi.Error(Res.string.feature_media_selection_failed))
             }
         }
     }

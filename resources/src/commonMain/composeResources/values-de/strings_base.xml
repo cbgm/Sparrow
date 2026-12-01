@@ -50,6 +50,7 @@
     <string name="main_title_and_nav_settings">Einstellungen</string>
     <string name="app_connection_offline_hint">Offline. Sparrow verbindet sich automatisch erneut.</string>
     <string name="app_connection_reconnected_hint">Wieder online.</string>
+    <string name="app_phone_network_unverified_hint">Deine Nummer ist in diesem Netzwerk noch nicht verifiziert. Verifiziere sie unter Einstellungen → Profil.</string>
     <string name="core_background_help_xiaomi">Xiaomi beendet Apps im Hintergrund von sich aus: Erlaube Sparrow „Autostart“ und stelle den Energiesparmodus auf „Keine Einschränkungen“.</string>
     <string name="core_background_help_huawei">Dein Handy beendet Apps im Hintergrund von sich aus: Stelle Sparrow unter „App-Start“ auf „Manuell verwalten“ und schalte alle drei Schalter ein.</string>
     <string name="core_background_help_oppo">Dein Handy beendet Apps im Hintergrund von sich aus: Erlaube Sparrow „Autostart“ und unter der Akkunutzung die Aktivität im Hintergrund.</string>
@@ -63,4 +64,6 @@
         <item quantity="one">%1$d Nachricht</item>
         <item quantity="other">%1$d Nachrichten</item>
     </plurals>
+    <string name="app_error_identity_change_approve_failed">Die Identitätsänderung konnte nicht bestätigt werden.</string>
+    <string name="app_error_identity_invitation_update_failed">Die Einladung konnte nicht aktualisiert werden.</string>
 </resources>

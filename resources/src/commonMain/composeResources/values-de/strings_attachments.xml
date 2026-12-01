@@ -14,4 +14,9 @@
     <string name="feature_attachments_selected_count">%1$d ausgewählt</string>
     <string name="feature_attachments_select">Auswählen</string>
     <string name="feature_attachments_conversation_storage_description">%1$d Medien · %2$d Dateien</string>
+    <string name="feature_attachments_error_delete_failed">Die Anhänge konnten nicht gelöscht werden.</string>
+    <string name="feature_attachments_error_gallery_save_failed">Die Medien konnten nicht in deiner Galerie gespeichert werden.</string>
+    <string name="feature_attachments_error_location_open_failed">Der Standort konnte nicht geöffnet werden.</string>
+    <string name="feature_attachments_error_file_open_failed">Die Datei konnte nicht geöffnet werden.</string>
+    <string name="feature_attachments_error_storage_load_failed">Die Speichernutzung konnte nicht geladen werden.</string>
 </resources>

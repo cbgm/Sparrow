@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.chats.presentation.group
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
@@ -27,6 +28,10 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalIdentityNameUseC
 import com.cbgm.sparrow.feature.safety.presentation.details.mapper.toMessageSafetyDetails
 import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveWaitingForRouteUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceRecordingActiveUseCase
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_chats_error_contact_send_failed
+import com.cbgm.sparrow.resources.feature_chats_error_group_load_failed
+import com.cbgm.sparrow.resources.feature_chats_error_location_unavailable
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -66,7 +71,7 @@ class GroupConversationViewModel(
         savedStateHandle.get<String>(AppRoute.GroupConversation::targetMessageId.name)
     private val logger = SparrowLog.withTag("GroupConversationViewModel")
     private val localVoterDisplayName = MutableStateFlow<String?>(null)
-    private val errors = ConversationErrors("GroupConversationViewModel")
+    private val errors = ConversationErrors("GroupConversationViewModel", viewModelScope)
 
     init {
         ChatOpenTrace.event("group ViewModel constructed")
@@ -100,7 +105,7 @@ class GroupConversationViewModel(
             .catch { error ->
                 emit(
                     GroupContextObservation.Failed(
-                        error.message ?: "Group conversation could not be loaded"
+                        userFacingError("GroupConversationViewModel", error, Res.string.feature_chats_error_group_load_failed)
                     )
                 )
             }.stateIn(
@@ -269,17 +274,18 @@ class GroupConversationViewModel(
 
             is GroupConversationUiEvent.LocationCaptureFailed -> {
                 actionsController.transitionLocationShare(LocationShareEvent.FAILED)
-                errors.report(event.message)
+                SparrowLog.error("GroupConversationViewModel", "Location capture failed: ${event.message}")
+                errors.report(Res.string.feature_chats_error_location_unavailable)
             }
 
             is GroupConversationUiEvent.ShareContact ->
                 actionsController.sendAttachmentOnly(
                     part = event.contact.toMessagePart(),
-                    fallbackError = "Contact could not be sent"
+                    fallbackError = Res.string.feature_chats_error_contact_send_failed
                 )
 
             is GroupConversationUiEvent.AddSharedContact -> actionsController.addSharedContact(event.contact)
-            is GroupConversationUiEvent.AttachmentError -> errors.report(event.message)
+            is GroupConversationUiEvent.AttachmentError -> errors.report(event.text)
             GroupConversationUiEvent.HeaderClicked -> navigator.navigateTo(
                 AppRoute.GroupDetails(
                     groupId

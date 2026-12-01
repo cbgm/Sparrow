@@ -2,10 +2,12 @@ package com.cbgm.sparrow.feature.transport.data.mailbox
 
 import com.cbgm.sparrow.feature.transport.data.TransportConfig
 import com.cbgm.sparrow.feature.transport.data.controlplane.PhoneAliasBinding
+import com.cbgm.sparrow.feature.transport.data.directory.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.transport.domain.model.InvalidInvitationLetterException
 import com.cbgm.sparrow.feature.transport.domain.model.InvitationRouteMissingException
+import com.cbgm.sparrow.feature.transport.domain.model.NodeEndpoint
 import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
@@ -58,6 +60,27 @@ class MailboxOutgoingWireSenderTest {
 
             assertTrue(sender(FakeMailboxRouteRepository(ROUTE)).send("recipient-routing-id", "encoded-payload").isFailure)
             assertTrue(world.mailboxes.deposited.isEmpty())
+        }
+
+    @Test
+    fun aRouteOnANodeOutsideTheCurrentNetworkIsReplacedByTheRecipientsInvitationMailbox() =
+        runTest {
+            world.publish(bob)
+
+            sender(FakeMailboxRouteRepository(ROUTE), nodes = listOf(NodeEndpoint("node-of-the-new-network", "wss://new.test/v1/gateway")))
+                .sendWithAcceptance(bob.routingId, "encoded-payload")
+                .getOrThrow()
+
+            assertEquals(bob.route, world.mailboxes.deposited.single().mailboxRoute)
+            assertTrue(mailboxes.delivered.isEmpty())
+        }
+
+    @Test
+    fun withoutANodeDirectoryTheKnownRouteIsKept() =
+        runTest {
+            sender(FakeMailboxRouteRepository(ROUTE), nodes = null).send("recipient-routing-id", "encoded-payload").getOrThrow()
+
+            assertEquals(ROUTE, mailboxes.delivered.single().mailboxRoute)
         }
 
     @Test
@@ -121,7 +144,8 @@ class MailboxOutgoingWireSenderTest {
     private fun sender(
         routes: MailboxRouteRepository = FakeMailboxRouteRepository(route = null),
         binding: PhoneAliasBinding = PhoneAliasBinding { _, _ -> },
-        localRoutingId: Result<String> = Result.success("local-routing-id")
+        localRoutingId: Result<String> = Result.success("local-routing-id"),
+        nodes: List<NodeEndpoint>? = listOf(NodeEndpoint("node-b", "wss://b.test/v1/gateway"))
     ) = MailboxOutgoingWireSender(
         routingIdDataSource =
             object : RoutingIdLocalDataSource {
@@ -133,7 +157,16 @@ class MailboxOutgoingWireSenderTest {
         mailboxRouteRepository = routes,
         mailboxRepository = mailboxes,
         invitationLetters = world.letters(world.device("alice")),
-        aliasBinding = binding
+        aliasBinding = binding,
+        nodeEndpoints =
+            object : NodeEndpointRemoteDataSource {
+                override suspend fun resolve(
+                    localRoutingId: String,
+                    forceRefresh: Boolean
+                ): Result<List<NodeEndpoint>> = Result.success(nodes.orEmpty())
+
+                override suspend fun resolveCached(localRoutingId: String): Result<List<NodeEndpoint>?> = Result.success(nodes)
+            }
     )
 
     private class RecordingMailboxRepository : MailboxRepository {

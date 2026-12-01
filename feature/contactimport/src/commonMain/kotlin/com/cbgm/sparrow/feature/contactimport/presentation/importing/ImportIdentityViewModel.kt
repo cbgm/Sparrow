@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.contactimport.presentation.importing
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.extensions.toFingerprint
@@ -13,6 +14,8 @@ import com.cbgm.sparrow.feature.contactimport.presentation.importing.model.Impor
 import com.cbgm.sparrow.feature.contactimport.presentation.scan.model.ScannedIdentityPreview
 import com.cbgm.sparrow.feature.contacts.domain.model.IdentityImportTrust
 import com.cbgm.sparrow.feature.identity.domain.usecase.DecodeSharedIdentityUseCase
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_contactimport_error_import_failed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -140,14 +143,13 @@ class ImportIdentityViewModel(
                     )
                 }
             }.onFailure { error ->
-                SparrowLog.error("ImportIdentityViewModel", "Could not import identity", error)
                 _uiState.update {
                     it.copy(
                         isImporting = false,
                         importedContactName = null,
                         importedIdentityTrust = null,
                         scanAttempt = it.scanAttempt + 1,
-                        errorMessage = error.message ?: "Identity import failed"
+                        errorMessage = userFacingError("ImportIdentityViewModel", error, Res.string.feature_contactimport_error_import_failed)
                     )
                 }
             }

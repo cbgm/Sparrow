@@ -5,14 +5,15 @@ import com.cbgm.sparrow.feature.transport.data.controlplane.AliasClaimRegistrar
 import com.cbgm.sparrow.feature.transport.data.routing.RoutingIdLocalDataSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Phone aliases go to the Control Planes through the relays. They are claimed at start and again every
  * [ALIAS_CLAIM_INTERVAL_MILLISECONDS], which renews their binding and the invitation mailbox; a claim no Control
- * Plane answered is repeated after [ALIAS_CLAIM_RETRY_MILLISECONDS].
+ * Plane answered is repeated after [ALIAS_CLAIM_RETRY_MILLISECONDS]; a requested claim (after a phone verification)
+ * runs at once.
  */
 internal class AliasClaimSchedule(
     private val aliasClaims: AliasClaimRegistrar,
@@ -28,7 +29,8 @@ internal class AliasClaimSchedule(
                         if (failure is CancellationException) throw failure
                         logger.warn { "Phone alias claim failed: ${failure::class.simpleName}" }
                     }.getOrDefault(emptySet())
-            delay((if (bound.isEmpty()) ALIAS_CLAIM_RETRY_MILLISECONDS else ALIAS_CLAIM_INTERVAL_MILLISECONDS).milliseconds)
+            val wait = if (bound.isEmpty()) ALIAS_CLAIM_RETRY_MILLISECONDS else ALIAS_CLAIM_INTERVAL_MILLISECONDS
+            withTimeoutOrNull(wait.milliseconds) { aliasClaims.awaitClaimRequest() }
         }
     }
 

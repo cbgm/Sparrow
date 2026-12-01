@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.chats.presentation.overview
 
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.ChatOpenTrace
@@ -18,6 +19,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdmin
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupLeaveRequirementUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveWaitingForRouteUseCase
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_chats_error_chat_delete_failed
+import com.cbgm.sparrow.resources.feature_chats_error_group_delete_failed
+import com.cbgm.sparrow.resources.feature_chats_error_group_leave_check_failed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -81,8 +86,7 @@ class OverviewViewModel(
             } else {
                 orchestrator.awaitResult(DirectConversationCommand.DeleteConversation(conversationId))
                     .onFailure { failure ->
-                        logger.error(failure) { "Direct conversation deletion failed" }
-                        error.value = failure.message ?: "Direct conversation deletion failed"
+                        error.value = userFacingError("OverviewViewModel", failure, Res.string.feature_chats_error_chat_delete_failed)
                     }
             }
         }
@@ -91,8 +95,7 @@ class OverviewViewModel(
     private suspend fun deleteGroup(chat: ConversationListItemUi) {
         val requirement = getGroupLeaveRequirement(chat.conversationId)
             .getOrElse { failure ->
-                logger.error(failure) { "Group leave requirement could not be resolved" }
-                error.value = failure.message ?: "Group leave requirement could not be resolved"
+                error.value = userFacingError("OverviewViewModel", failure, Res.string.feature_chats_error_group_leave_check_failed)
                 return
             }
         if (requirement is GroupLeaveRequirement.PromoteAdminFirst) {
@@ -101,8 +104,7 @@ class OverviewViewModel(
         }
         orchestrator.awaitResult(GroupAdministrationCommand.DeleteGroup(chat.conversationId))
             .onFailure { failure ->
-                logger.error(failure) { "Group conversation deletion failed" }
-                error.value = failure.message ?: "Group conversation deletion failed"
+                error.value = userFacingError("OverviewViewModel", failure, Res.string.feature_chats_error_group_delete_failed)
             }
     }
 

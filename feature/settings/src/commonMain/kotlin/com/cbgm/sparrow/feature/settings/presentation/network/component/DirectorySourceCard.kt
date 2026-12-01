@@ -45,7 +45,6 @@ fun DirectorySourceCard(
     directoryUrl: String,
     jsonDirectoryUrl: String,
     directoryError: ControlPlaneDirectoryError?,
-    directoryFailureDetail: String?,
     onEditDirectory: () -> Unit,
     onRemoveDirectory: () -> Unit,
     modifier: Modifier = Modifier,
@@ -92,13 +91,6 @@ fun DirectorySourceCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
-                    directoryFailureDetail?.let { detail ->
-                        Text(
-                            text = detail,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
                 }
             }
             IconButton(onClick = onEditDirectory) {
@@ -151,7 +143,6 @@ private fun DirectorySourceCardPreview() {
             directoryUrl = "https://directory.sparrow.com",
             jsonDirectoryUrl = "",
             directoryError = null,
-            directoryFailureDetail = null,
             onEditDirectory = {},
             onRemoveDirectory = {}
         )

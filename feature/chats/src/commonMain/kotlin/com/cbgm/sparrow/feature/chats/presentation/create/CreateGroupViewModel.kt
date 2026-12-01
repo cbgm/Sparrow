@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.chats.presentation.create
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.chats.presentation.create.mapper.toCreateGroupConversationUiState
@@ -14,6 +15,9 @@ import com.cbgm.sparrow.feature.contacts.presentation.overview.model.ContactUi
 import com.cbgm.sparrow.feature.conversationorchestration.api.ConversationOrchestrator
 import com.cbgm.sparrow.feature.conversationorchestration.api.awaitResult
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_chats_error_contacts_load_failed
+import com.cbgm.sparrow.resources.feature_chats_error_group_create_failed
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -81,11 +85,10 @@ class CreateGroupViewModel(
         observeContacts()
             .map { contacts -> ContactsPresentation(contacts = contacts.toContactsUi()) }
             .catch { error ->
-                SparrowLog.error("CreateGroupViewModel", "Contacts could not be loaded", error)
                 emit(
                     ContactsPresentation(
                         contacts = emptyList(),
-                        errorMessage = error.message ?: "Contacts could not be loaded"
+                        errorMessage = userFacingError("CreateGroupViewModel", error, Res.string.feature_chats_error_contacts_load_failed)
                     )
                 )
             }
@@ -127,10 +130,9 @@ class CreateGroupViewModel(
                     clearForm()
                     _effects.send(CreateGroupEffect.GroupCreated)
                 }.onFailure { error ->
-                    SparrowLog.error("CreateGroupViewModel", "Group could not be created", error)
                     actionState.value =
                         CreateGroupActionState(
-                            errorMessage = error.message ?: "Group could not be created"
+                            errorMessage = userFacingError("CreateGroupViewModel", error, Res.string.feature_chats_error_group_create_failed)
                         )
                 }
         }

@@ -50,6 +50,7 @@
     <string name="main_title_and_nav_settings">Settings</string>
     <string name="app_connection_offline_hint">Offline. Sparrow will reconnect automatically.</string>
     <string name="app_connection_reconnected_hint">Back online.</string>
+    <string name="app_phone_network_unverified_hint">Your number is not verified on this network yet. Verify it in Settings → Profile.</string>
     <string name="core_background_help_xiaomi">Xiaomi stops apps in the background on its own: allow Autostart for Sparrow, and set its Battery saver to No restrictions.</string>
     <string name="core_background_help_huawei">Your phone stops apps in the background on its own: under App launch, set Sparrow to Manage manually and allow all three switches.</string>
     <string name="core_background_help_oppo">Your phone stops apps in the background on its own: allow Auto launch for Sparrow, and under its battery usage allow background activity.</string>
@@ -63,4 +64,6 @@
         <item quantity="one">%1$d message</item>
         <item quantity="other">%1$d messages</item>
     </plurals>
+    <string name="app_error_identity_change_approve_failed">The identity change could not be confirmed.</string>
+    <string name="app_error_identity_invitation_update_failed">The invitation could not be updated.</string>
 </resources>

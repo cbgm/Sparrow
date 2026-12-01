@@ -34,4 +34,5 @@
     <string name="feature_safety_block_confirm_description">This user will be blocked and their direct-chat authorization will be revoked. You can unblock them later in Settings.</string>
     <string name="feature_safety_block_error">The user could not be blocked completely. Please try again.</string>
     <string name="feature_safety_block_this_user_button">Block this user</string>
+    <string name="feature_safety_error_block_failed">The contact could not be blocked.</string>
 </resources>

@@ -50,7 +50,6 @@ fun AddControlPlaneDialog(
     onValueChanged: (String) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    failureDetail: String? = null,
     isLoading: Boolean = false
 ) {
     SparrowAlertDialog(
@@ -95,13 +94,6 @@ fun AddControlPlaneDialog(
                     isSingleLine = true,
                     errorText = error?.let { addErrorText(it) } ?: ""
                 )
-                if (error == ControlPlaneSettingsError.SAVE_FAILED && !failureDetail.isNullOrBlank()) {
-                    Text(
-                        text = failureDetail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
             }
         },
         confirmButton = {

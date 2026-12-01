@@ -2,8 +2,10 @@ package com.cbgm.sparrow.feature.settings.presentation.network
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.settings.domain.model.ControlPlaneSettingsContext
 import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveControlPlaneSettingsContextUseCase
 import com.cbgm.sparrow.feature.settings.presentation.network.mapper.toControlPlaneSettingsUiState
@@ -24,6 +26,8 @@ import com.cbgm.sparrow.feature.transport.domain.usecase.RefreshControlPlaneHeal
 import com.cbgm.sparrow.feature.transport.domain.usecase.RemoveManualControlPlaneUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.SetControlPlaneDirectoryUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.SynchronizeControlPlaneDirectoryUseCase
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_settings_error_control_plane_remove_failed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
@@ -99,7 +103,6 @@ class ControlPlaneSettingsViewModel(
                     directoryUrl = configuration.directoryUrl.orEmpty(),
                     directoryDraft = form.directoryDraft ?: configuration.directoryUrl.orEmpty(),
                     directoryError = action.directoryError,
-                    directoryFailureDetail = action.directoryFailureDetail,
                     isRefreshing = action.isRefreshing,
                     isAdding = action.isAdding,
                     isDirectorySyncing = action.isDirectorySyncing,
@@ -170,7 +173,7 @@ class ControlPlaneSettingsViewModel(
         // behind the mutex without any visible effect.
         if (actionState.value.isAdding) return
         actionState.update {
-            it.copy(isAdding = true, addError = null, directoryFailureDetail = null)
+            it.copy(isAdding = true, addError = null)
         }
         viewModelScope.launch {
             try {
@@ -225,13 +228,14 @@ class ControlPlaneSettingsViewModel(
                         ControlPlaneAddSource.SIGNED_DIRECTORY -> {
                             // The first directory is a *setting*, not a successful HTTP request.
                             // Persist it so offline/unreachable directories can be edited or removed.
-                            // A replacement URL may not change an existing trusted signer unless
-                            // its signed snapshot has actually been verified first.
+                            // Another directory URL is a switch to another network: its Directory has
+                            // another signing key, so the old network's trust is forgotten first,
+                            // exactly as Remove does, and the new Directory is trusted on first use.
                             val previouslyConfigured = configuration.value.directoryUrl
                             val syncResult = if (previouslyConfigured != null &&
                                 previouslyConfigured != candidate
                             ) {
-                                synchronizeControlPlaneDirectory(candidate)
+                                switchNetwork(candidate)
                             } else {
                                 setControlPlaneDirectory(candidate).map { 0 }
                             }
@@ -276,6 +280,21 @@ class ControlPlaneSettingsViewModel(
         }
     }
 
+    /**
+     * Leaves the current network for the Directory at [url]: its list, cache and signing trust go, as with Remove,
+     * then the new Directory is set and synchronized. Mailboxes move to the new network's nodes by themselves; the
+     * phone number has to be verified there again (Settings → Profile asks for it).
+     */
+    private suspend fun switchNetwork(url: String): Result<Int> =
+        safeSuspendCall(logFailure = false) {
+            clearControlPlaneList().getOrThrow()
+            clearControlPlaneListCache().getOrThrow()
+            setControlPlaneDirectory(null).getOrThrow()
+            forgetControlPlaneDirectoryTrust().getOrThrow()
+            setControlPlaneDirectory(url).getOrThrow()
+            synchronizeControlPlaneDirectory(url).getOrThrow()
+        }
+
     private fun clearJsonDirectory() {
         viewModelScope.launch {
             configurationActionMutex.withLock {
@@ -296,9 +315,8 @@ class ControlPlaneSettingsViewModel(
                         refreshControlPlaneHealth()
                     },
                     onFailure = { error ->
-                        SparrowLog.error("ControlPlaneSettingsViewModel", "Could not remove control plane", error)
                         actionState.update { state ->
-                            state.copy(manualRemovalError = error.message ?: "Could not remove Control Plane")
+                            state.copy(manualRemovalError = userFacingError("ControlPlaneSettingsViewModel", error, Res.string.feature_settings_error_control_plane_remove_failed))
                         }
                     }
                 )
@@ -314,15 +332,14 @@ class ControlPlaneSettingsViewModel(
         }
         actionState.update {
             it.copy(
-                addError = ControlPlaneSettingsError.SAVE_FAILED,
-                directoryFailureDetail = error.message?.take(180)
+                addError = ControlPlaneSettingsError.SAVE_FAILED
             )
         }
     }
 
     private suspend fun refreshDirectoryWithoutGlobalError() {
         actionState.update {
-            it.copy(isDirectorySyncing = true, directoryError = null, directoryFailureDetail = null)
+            it.copy(isDirectorySyncing = true, directoryError = null)
         }
         // The directory remains configured even when the endpoint is currently offline.
         val refreshResult = refreshControlPlaneDirectory()
@@ -330,7 +347,6 @@ class ControlPlaneSettingsViewModel(
             it.copy(
                 isDirectorySyncing = false,
                 directoryError = if (refreshResult.isFailure) ControlPlaneDirectoryError.SYNC_FAILED else null,
-                directoryFailureDetail = refreshResult.exceptionOrNull()?.message?.take(180),
                 lastDirectoryCount = refreshResult.getOrNull() ?: it.lastDirectoryCount
             )
         }
@@ -359,7 +375,6 @@ class ControlPlaneSettingsViewModel(
                                                 actionState.update {
                                                     it.copy(
                                                         directoryError = null,
-                                                        directoryFailureDetail = null,
                                                         addError = null,
                                                         lastDirectoryCount = 0
                                                     )
@@ -412,8 +427,7 @@ class ControlPlaneSettingsViewModel(
         actionState.update {
             it.copy(
                 isRefreshing = true,
-                directoryError = null,
-                directoryFailureDetail = null
+                directoryError = null
             )
         }
 
@@ -440,8 +454,7 @@ class ControlPlaneSettingsViewModel(
                 isDirectorySyncing = false,
                 lastDirectoryCount = directoryResult.getOrNull() ?: current.lastDirectoryCount,
                 directoryError =
-                    if (directoryResult.isFailure) ControlPlaneDirectoryError.SYNC_FAILED else null,
-                directoryFailureDetail = directoryResult.exceptionOrNull()?.message?.take(180)
+                    if (directoryResult.isFailure) ControlPlaneDirectoryError.SYNC_FAILED else null
             )
         }
     }
@@ -461,7 +474,6 @@ class ControlPlaneSettingsViewModel(
         val isRefreshing: Boolean = false,
         val isDirectorySyncing: Boolean = false,
         val lastDirectoryCount: Int? = null,
-        val directoryFailureDetail: String? = null,
         val manualRemovalError: String? = null
     )
 

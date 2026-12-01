@@ -5,6 +5,7 @@ import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.ForwardTarget
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionUi
 import com.cbgm.sparrow.feature.safety.presentation.details.model.MessageSafetyWarningUi
+import org.jetbrains.compose.resources.StringResource
 
 sealed interface DirectConversationUiEvent {
     data class MessageTextChanged(
@@ -80,7 +81,7 @@ sealed interface DirectConversationUiEvent {
     ) : DirectConversationUiEvent
 
     data class AttachmentError(
-        val message: String
+        val text: StringResource
     ) : DirectConversationUiEvent
 
     data object HeaderClicked : DirectConversationUiEvent
