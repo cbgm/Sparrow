@@ -34,7 +34,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.readByteArray
-import org.slf4j.LoggerFactory
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.util.concurrent.ConcurrentHashMap
@@ -54,8 +53,6 @@ internal class CircuitRelay(
     private val exitClient: HttpClient = createRelayHttpClient(),
     private val extendTimeoutMilliseconds: Long = EXTEND_TIMEOUT_MILLISECONDS
 ) {
-    val logger = LoggerFactory.getLogger(CircuitRelay::class.java)
-
     /** Serves one link until it closes; every circuit on it ends with it, and so do their onward links. */
     suspend fun handle(link: DefaultWebSocketSession) {
         val circuits = ConcurrentHashMap<Int, CircuitHop>()
@@ -130,22 +127,7 @@ internal class CircuitRelay(
         val request = CircuitHttpRequest.decode(encodedRequest)
         val target = request?.let { destinations.sessionRequest(it.method, it.url) }
         when {
-            request == null -> {
-                logger.warn(
-                    "Refused circuit HTTP request: could not decode request ({} bytes)",
-                    encodedRequest.size
-                )
-                hop.answer(stream, RelayCommand.STREAM_REFUSED, ByteArray(0))
-            }
-
-            target == null -> {
-                logger.warn(
-                    "Refused circuit HTTP request: destination policy rejected {} {}",
-                    request.method,
-                    request.url
-                )
-                hop.answer(stream, RelayCommand.STREAM_REFUSED, ByteArray(0))
-            }
+            request == null || target == null -> hop.answer(stream, RelayCommand.STREAM_REFUSED, ByteArray(0))
             else -> {
                 val response =
                     try {

@@ -26,7 +26,7 @@
   supported or usable app target yet**; important platform/runtime integrations are still missing.
 - **Servers:** the beta network starts with one Control Plane Directory, one Control Plane and one Community Node.
   Until more people run Community Nodes, onion circuits have fewer hops than chosen and the app says so in
-  Settings → Network → Onion routing. You can run your own node with the [server bundle](docs/server/runtime-build-deployment.md).
+  Settings → Network → Onion routing. You can run your own node with the [server bundle](docs/server/runtime-build-deployment.md); all ways to install the servers (installer window, terminal, Coolify) are in [Installing the servers](docs/server/installation.md).
 - **Feedback:** please report bugs and questions as [GitHub issues](https://github.com/cbgm/Sparrow/issues). See [Contributing](CONTRIBUTING.md) for pull requests and [Security](SECURITY.md) for private vulnerability reports.
 
 ## Product video
@@ -190,7 +190,7 @@ On macOS/Linux use the bundled `Start-SparrowServer.sh` / `Start-SparrowServer.c
 
 `server/control-plane-directory` contains the source for the separate, operator-managed signed directory service. It is included in this repository, but its service and installer are deliberately **not** included in the unified `sparrow-server.zip` runtime bundle.
 
-See [Local development](docs/development/local-development.md) and [Server runtime, build and deployment](docs/server/runtime-build-deployment.md).
+On a VPS the servers can also run on Coolify (`docker-compose.coolify.yml` per server), with a development environment deployed from `develop` and a production environment deployed from version tags. See [Installing the servers](docs/server/installation.md), [Coolify deployment](docs/server/coolify-deployment.md), [Local development](docs/development/local-development.md) and [Server runtime, build and deployment](docs/server/runtime-build-deployment.md).
 
 ### 5. Verify the server
 

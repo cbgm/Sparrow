@@ -1,19 +1,25 @@
-
 package com.cbgm.sparrow.feature.transport.data.mailbox
 
+import com.cbgm.sparrow.feature.transport.data.TransportConfig
+import com.cbgm.sparrow.feature.transport.data.controlplane.PhoneAliasBinding
 import com.cbgm.sparrow.feature.transport.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
+import com.cbgm.sparrow.feature.transport.domain.model.InvalidInvitationLetterException
 import com.cbgm.sparrow.feature.transport.domain.model.InvitationRouteMissingException
 import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 class MailboxOutgoingWireSenderTest {
     private val world = InvitationTestWorld()
@@ -23,10 +29,7 @@ class MailboxOutgoingWireSenderTest {
     @Test
     fun aContactWithAMailboxGetsTheEnvelopePutIntoIt() =
         runTest {
-            val acceptance =
-                sender(FakeMailboxRouteRepository(ROUTE))
-                    .sendWithAcceptance("recipient-routing-id", "encoded-payload")
-                    .getOrThrow()
+            val acceptance = sender(FakeMailboxRouteRepository(ROUTE)).sendWithAcceptance("recipient-routing-id", "encoded-payload").getOrThrow()
 
             val delivered = mailboxes.delivered.single()
             assertEquals(ROUTE, delivered.mailboxRoute)
@@ -42,11 +45,7 @@ class MailboxOutgoingWireSenderTest {
     fun theContactsRouteIsFoundByTheContactEvenWhenTheRoutingTableDoesNotKnowTheAddress() =
         runTest {
             sender(FakeMailboxRouteRepository(ROUTE, knowsAddress = false))
-                .sendWithAcceptance(
-                    "scrouting1_contact",
-                    "encoded-payload",
-                    recipientContactId = "contact"
-                )
+                .sendWithAcceptance("scrouting1_contact", "encoded-payload", recipientContactId = "contact")
                 .getOrThrow()
 
             assertEquals(ROUTE, mailboxes.delivered.single().mailboxRoute)
@@ -57,11 +56,7 @@ class MailboxOutgoingWireSenderTest {
         runTest {
             mailboxes.fails = true
 
-            assertTrue(
-                sender(FakeMailboxRouteRepository(ROUTE))
-                    .send("recipient-routing-id", "encoded-payload")
-                    .isFailure
-            )
+            assertTrue(sender(FakeMailboxRouteRepository(ROUTE)).send("recipient-routing-id", "encoded-payload").isFailure)
             assertTrue(world.mailboxes.deposited.isEmpty())
         }
 
@@ -70,10 +65,7 @@ class MailboxOutgoingWireSenderTest {
         runTest {
             world.publish(bob)
 
-            val acceptance =
-                sender()
-                    .sendWithAcceptance(bob.routingId, "encoded-payload")
-                    .getOrThrow()
+            val acceptance = sender().sendWithAcceptance(bob.routingId, "encoded-payload").getOrThrow()
 
             val envelope = world.mailboxes.deposited.single()
             assertEquals(bob.route, envelope.mailboxRoute)
@@ -82,38 +74,35 @@ class MailboxOutgoingWireSenderTest {
         }
 
     @Test
-    fun aFirstInvitationToAPhoneAliasUsesTheSendersDeviceRoutingId() =
+    fun aFirstInvitationIsSentAsTheOwnPhoneAliasOnceItIsBound() =
         runTest {
             world.publish(bob)
+            val waitedFor = mutableListOf<String>()
 
-            sender()
-                .send(bob.alias, "encoded-payload")
-                .getOrThrow()
+            assertTrue(sender(binding = { alias, _ -> waitedFor += alias }).send(bob.alias, "encoded-payload").isSuccess)
 
-            val letter = world.mailboxes.deposited.single()
-            val opened = world.letters(bob).open(letter).getOrThrow()
-
-            assertEquals("scrouting1_alice", opened.senderRoutingId)
-            assertEquals("encoded-payload", opened.payload)
+            assertEquals(listOf("local-bootstrap-routing-id"), waitedFor)
+            // The test sender's alias is not bound to its key in this world, so Bob refuses it: the alias was sent.
+            assertIs<InvalidInvitationLetterException>(world.letters(bob).open(world.mailboxes.deposited.single()).exceptionOrNull())
         }
 
     @Test
-    fun aFirstInvitationDoesNotWaitForTheSendersPhoneAliasToBeBound() =
+    fun aFirstInvitationWaitsInTheOutboxWhileTheOwnPhoneAliasIsNotBound() =
         runTest {
             world.publish(bob)
+            val unbound = PhoneAliasBinding { _, timeout -> withTimeout(timeout.milliseconds) { delay((timeout * 2).milliseconds) } }
 
-            val result = sender().send(bob.alias, "encoded-payload")
+            val failure = sender(binding = unbound).send(bob.alias, "encoded-payload").exceptionOrNull()
 
-            assertTrue(result.isSuccess)
-            assertEquals(1, world.mailboxes.deposited.size)
+            assertIs<IllegalStateException>(failure)
+            assertIs<TimeoutCancellationException>(failure.cause)
+            assertTrue(world.mailboxes.deposited.isEmpty())
         }
 
     @Test
     fun aRecipientWithoutInvitationMailboxFailsTheSend() =
         runTest {
-            assertIs<InvitationRouteMissingException>(
-                sender().send("scrouting1_nobody", "encoded-payload").exceptionOrNull()
-            )
+            assertIs<InvitationRouteMissingException>(sender().send("scrouting1_nobody", "encoded-payload").exceptionOrNull())
             assertTrue(world.mailboxes.deposited.isEmpty())
         }
 
@@ -123,9 +112,7 @@ class MailboxOutgoingWireSenderTest {
             world.publish(bob)
             val expectedError = IllegalStateException("local routing ID unavailable")
 
-            val result =
-                sender(localRoutingId = Result.failure(expectedError))
-                    .send(bob.alias, "encoded-payload")
+            val result = sender(localRoutingId = Result.failure(expectedError)).send(bob.routingId, "encoded-payload")
 
             assertSame(expectedError, result.exceptionOrNull())
             assertTrue(world.mailboxes.deposited.isEmpty())
@@ -133,18 +120,20 @@ class MailboxOutgoingWireSenderTest {
 
     private fun sender(
         routes: MailboxRouteRepository = FakeMailboxRouteRepository(route = null),
-        localRoutingId: Result<String> = Result.success("scrouting1_alice")
+        binding: PhoneAliasBinding = PhoneAliasBinding { _, _ -> },
+        localRoutingId: Result<String> = Result.success("local-routing-id")
     ) = MailboxOutgoingWireSender(
         routingIdDataSource =
             object : RoutingIdLocalDataSource {
                 override suspend fun getLocalRoutingId(): Result<String> = localRoutingId
 
-                override suspend fun getLocalBootstrapRoutingId(): Result<String> =
-                    Result.success("scphone1_alice")
+                override suspend fun getLocalBootstrapRoutingId(): Result<String> = Result.success("local-bootstrap-routing-id")
             },
+        transportConfig = TransportConfig(acknowledgementTimeoutMilliseconds = 2_500L),
         mailboxRouteRepository = routes,
         mailboxRepository = mailboxes,
-        invitationLetters = world.letters(world.device("alice"))
+        invitationLetters = world.letters(world.device("alice")),
+        aliasBinding = binding
     )
 
     private class RecordingMailboxRepository : MailboxRepository {
@@ -197,14 +186,11 @@ class MailboxOutgoingWireSenderTest {
         private val route: MailboxDeliveryRoute?,
         private val knowsAddress: Boolean = true
     ) : MailboxRouteRepository {
-        override suspend fun localForContact(contactId: String) =
-            Result.success<LocalMailboxCredential?>(null)
+        override suspend fun localForContact(contactId: String) = Result.success<LocalMailboxCredential?>(null)
 
-        override suspend fun remoteForRecipientRoutingId(routingId: String) =
-            Result.success(route.takeIf { knowsAddress })
+        override suspend fun remoteForRecipientRoutingId(routingId: String) = Result.success(route.takeIf { knowsAddress })
 
-        override suspend fun remoteForContact(contactId: String) =
-            Result.success(route)
+        override suspend fun remoteForContact(contactId: String) = Result.success(route)
 
         override suspend fun allLocal() = Result.success(emptyList<LocalMailboxCredential>())
 

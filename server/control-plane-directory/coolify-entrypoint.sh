@@ -1,90 +1,93 @@
 #!/bin/sh
+# Entrypoint of the Directory and the phone verifier on Coolify (Dockerfile.coolify). The installer does not use it.
+#
+# The Directory signing key never leaves the directory container. The phone verifier publishes only its two
+# PUBLIC keys in the shared phone-public volume; the directory container certifies them there.
 set -eu
 
-ROLE="${SPARROW_SERVICE_ROLE:-directory}"
+ROLE="${1:-directory}"
+[ "$#" -gt 0 ] && shift
 
-if [ "$ROLE" = "phone-verifier" ]; then
-  PHONE_STATE="${PHONE_VERIFIER_STATE_PATH:-/phone}"
-  DIRECTORY_KEY="${PHONE_DIRECTORY_SIGNING_KEY_FILE:-/directory-state/signing.pem}"
-  FIREBASE_FILE="${FIREBASE_ADMIN_FILE_PATH:-/run/firebase-admin.json}"
-  CERT_FILE="${PHONE_KEYS_CERTIFICATE_PATH:-/phone/phone-key-certificate.json}"
+PUBLIC="/phone-public"
+PHONE_KEYS="$PUBLIC/keys.json"
+PHONE_CERTIFICATE="$PUBLIC/certificate.json"
 
-  mkdir -p "$PHONE_STATE"
+certify_phone_keys() {
+    # Certifies the verifier's public keys whenever they are new or changed.
+    while :; do
+        if [ -s "$PHONE_KEYS" ] && { [ ! -s "$PHONE_CERTIFICATE" ] || [ "$PHONE_KEYS" -nt "$PHONE_CERTIFICATE" ]; }; then
+            if python -u /app/directory_service.py certify-phone-keys --key-file /state/signing.pem \
+                --phone-keys "$(cat "$PHONE_KEYS")" | grep '^{' | tail -n 1 > "$PHONE_CERTIFICATE.pending" \
+                && [ -s "$PHONE_CERTIFICATE.pending" ]; then
+                chmod 0644 "$PHONE_CERTIFICATE.pending"
+                mv -f "$PHONE_CERTIFICATE.pending" "$PHONE_CERTIFICATE"
+                echo "Sparrow Directory: certified the phone verification keys."
+            else
+                rm -f "$PHONE_CERTIFICATE.pending"
+                echo "Sparrow Directory: could not certify the phone verification keys; trying again." >&2
+            fi
+        fi
+        sleep 5
+    done
+}
 
-  # Wait for the operator to add the Firebase service-account file in Coolify.
-  # The verifier remains in a restart-safe waiting state until valid credentials exist.
-  while :; do
-    if [ -s "$FIREBASE_FILE" ] && python - "$FIREBASE_FILE" <<'PY'
-import json, sys
+valid_firebase_file() {
+    [ -f "$1" ] && [ -s "$1" ] && python - "$1" <<'PY'
+import json
+import sys
 from pathlib import Path
+
 try:
     value = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-    valid = (isinstance(value, dict)
-             and value.get("type") == "service_account"
-             and isinstance(value.get("project_id"), str)
-             and isinstance(value.get("private_key"), str)
-             and isinstance(value.get("client_email"), str))
-except Exception:
-    valid = False
+except (OSError, ValueError):
+    raise SystemExit(1)
+fields = ("project_id", "private_key", "client_email")
+valid = isinstance(value, dict) and value.get("type") == "service_account" and all(
+    isinstance(value.get(name), str) and value.get(name) for name in fields)
 raise SystemExit(0 if valid else 1)
 PY
-    then
-      break
+}
+
+case "$ROLE" in
+directory)
+    if [ ! -s /state/signing.pem ]; then
+        echo "Sparrow Directory: creating the signing key."
+        python -u /app/directory_service.py init-key --key-file /state/signing.pem
     fi
-    echo "Sparrow phone verifier: waiting for a valid Firebase service-account JSON file at $FIREBASE_FILE (add it in Coolify File Mounts)."
-    sleep 15
-  done
-
-  # The Directory must have initialized its persistent signing key first.
-  while [ ! -s "$DIRECTORY_KEY" ]; do
-    echo "Sparrow phone verifier: waiting for Directory signing key at $DIRECTORY_KEY."
-    sleep 3
-  done
-
-  # Generate verifier keys only once in the persistent phone volume.
-  python -u /app/phone_verifier.py init-keys --state "$PHONE_STATE"
-  PHONE_KEYS="$(python -u /app/phone_verifier.py show-public-keys --state "$PHONE_STATE")"
-
-  # Reissue the public certificate on each start. The private phone keys and
-  # Directory signing key remain unchanged; only the certificate is refreshed.
-  CERT_TMP="${CERT_FILE}.tmp"
-  python -u /app/directory_service.py certify-phone-keys \
-    --key-file "$DIRECTORY_KEY" \
-    --phone-keys "$PHONE_KEYS" > "$CERT_TMP"
-  chmod 0644 "$CERT_TMP"
-  mv -f "$CERT_TMP" "$CERT_FILE"
-
-  exec python -u /app/phone_verifier.py "$@" \
-    --state "$PHONE_STATE" \
-    --certificate "$CERT_FILE" \
-    --firebase-admin-file "$FIREBASE_FILE"
-fi
-
-if [ "$ROLE" != "directory" ]; then
-  echo "Unknown SPARROW_SERVICE_ROLE: $ROLE" >&2
-  exit 1
-fi
-
-# Initialize the persistent Directory signing key on first deployment only.
-KEY_FILE="${DIRECTORY_SIGNING_KEY_FILE:-/state/signing.pem}"
-if [ ! -s "$KEY_FILE" ]; then
-  echo "Sparrow Directory: initializing signing key at $KEY_FILE"
-  if ! python -u /app/directory_service.py init-key --key-file "$KEY_FILE"; then
-    [ -s "$KEY_FILE" ] || exit 1
-  fi
-fi
-
-# Generate and persist an administrator token if the operator did not supply one.
-if [ -z "${SPARROW_DIRECTORY_ADMIN_TOKEN:-}" ]; then
-  TOKEN_FILE="${DIRECTORY_ADMIN_TOKEN_FILE:-/state/admin-token}"
-  if [ ! -s "$TOKEN_FILE" ]; then
-    umask 077
-    python -c 'import secrets; print(secrets.token_urlsafe(48))' > "$TOKEN_FILE.tmp"
-    mv "$TOKEN_FILE.tmp" "$TOKEN_FILE"
-    echo "Sparrow Directory generated its admin token in persistent state."
-  fi
-  SPARROW_DIRECTORY_ADMIN_TOKEN="$(cat "$TOKEN_FILE")"
-  export SPARROW_DIRECTORY_ADMIN_TOKEN
-fi
-
-exec python -u /app/directory_service.py "$@"
+    if [ -z "${SPARROW_DIRECTORY_ADMIN_TOKEN:-}" ]; then
+        if [ ! -s /state/admin-token ]; then
+            (umask 077 && python -c 'import secrets; print(secrets.token_urlsafe(48))' > /state/admin-token)
+        fi
+        SPARROW_DIRECTORY_ADMIN_TOKEN="$(cat /state/admin-token)"
+        export SPARROW_DIRECTORY_ADMIN_TOKEN
+    fi
+    echo "Sparrow Directory public key (CONTROL_PLANE_DIRECTORY_PUBLIC_KEY):"
+    python -u /app/directory_service.py show-public-key --key-file /state/signing.pem
+    certify_phone_keys &
+    exec python -u /app/directory_service.py serve --key-file /state/signing.pem \
+        --database /state/directory.sqlite --public-host 0.0.0.0 "$@"
+    ;;
+phone-verifier)
+    FIREBASE_FILE="/run/firebase-admin.json"
+    until valid_firebase_file "$FIREBASE_FILE"; do
+        echo "Sparrow phone verification: off until the Firebase Admin service account file is added at $FIREBASE_FILE."
+        sleep 30
+    done
+    python -u /app/phone_verifier.py init-keys --state /phone | grep '^{' | tail -n 1 > "$PHONE_KEYS.pending"
+    if ! cmp -s "$PHONE_KEYS.pending" "$PHONE_KEYS"; then
+        mv -f "$PHONE_KEYS.pending" "$PHONE_KEYS"
+    else
+        rm -f "$PHONE_KEYS.pending"
+    fi
+    until [ -s "$PHONE_CERTIFICATE" ] && [ "$PHONE_CERTIFICATE" -nt "$PHONE_KEYS" ]; do
+        echo "Sparrow phone verification: waiting for the Directory to certify its keys."
+        sleep 3
+    done
+    exec python -u /app/phone_verifier.py serve --state /phone --certificate "$PHONE_CERTIFICATE" \
+        --firebase-admin-file "$FIREBASE_FILE" --host 0.0.0.0 "$@"
+    ;;
+*)
+    echo "Unknown role: $ROLE (directory or phone-verifier)" >&2
+    exit 1
+    ;;
+esac

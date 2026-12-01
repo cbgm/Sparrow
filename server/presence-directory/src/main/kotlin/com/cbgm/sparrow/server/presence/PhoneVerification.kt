@@ -1,4 +1,3 @@
-
 package com.cbgm.sparrow.server.presence
 
 import com.cbgm.sparrow.server.protocol.UnsignedAliasClaim
@@ -20,9 +19,7 @@ internal class PhoneVerification(
         val unverified = AliasClaims(provenAlias = null, testAliases = testAliases, aliases = aliases)
         return when {
             aliases.isEmpty() || attestation == null -> unverified
-            else -> attestations.provenAlias(attestation, claim.routingId)?.let { alias ->
-                unverified.copy(provenAlias = alias)
-            }
+            else -> attestations.provenAlias(attestation, claim.routingId)?.let { alias -> unverified.copy(provenAlias = alias) }
         }
     }
 }
@@ -30,8 +27,7 @@ internal class PhoneVerification(
 internal fun createPhoneVerification(environment: (String) -> String? = System::getenv): PhoneVerification =
     PhoneVerification(
         attestations = PhoneAttestations(directoryPublicKey(environment("CONTROL_PLANE_DIRECTORY_PUBLIC_KEY"))),
-        testAliases = testPhoneAliases(environment("PRESENCE_TEST_PHONE_ALIASES")) +
-            testPhoneNumbers(environment("PRESENCE_TEST_PHONE_NUMBERS"))
+        testAliases = testPhoneAliases(environment("PRESENCE_TEST_PHONE_ALIASES"))
     )
 
 /**
@@ -55,24 +51,13 @@ data class AliasClaims(
     ): Boolean = currentOwner == deviceRoutingId || isProven(alias)
 }
 
-/** Reads comma- or newline-separated operator test aliases (`scphone1_...`). */
+/** Reads the operator's test numbers as phone aliases (`scphone1_...`, comma-separated); never raw numbers. */
 internal fun testPhoneAliases(value: String?): Set<String> =
     value.orEmpty()
-        .split(Regex("[,\\r\\n]"))
+        .split(',')
         .map(String::trim)
         .filter(String::isNotEmpty)
-        .onEach { alias ->
-            require(ClientRoutingIds.isBootstrapRoutingId(alias)) { "Invalid test phone alias" }
-        }
-        .toSet()
-
-/** Converts comma- or newline-separated E.164 test phone numbers into the app's phone aliases. */
-internal fun testPhoneNumbers(value: String?): Set<String> =
-    value.orEmpty()
-        .split(Regex("[,\\r\\n]"))
-        .map(String::trim)
-        .filter(String::isNotEmpty)
-        .map(ClientRoutingIds::fromPhoneNumber)
+        .onEach { alias -> require(ClientRoutingIds.isBootstrapRoutingId(alias)) { "Invalid test phone alias" } }
         .toSet()
 
 /** An alias binding is renewed by every registration and forgotten this long after the last one. */

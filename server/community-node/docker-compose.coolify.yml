@@ -1,0 +1,198 @@
+# Sparrow Community Node on Coolify (Docker Compose build pack).
+#
+# Coolify settings: Base Directory "/", Docker Compose Location "/server/community-node/docker-compose.coolify.yml".
+# Give only the "caddy" service a domain (for example https://node.example.com). Coolify's proxy terminates TLS
+# and forwards plain HTTP to Caddy on port 80. No host ports are published.
+#
+# The installer window and the terminal installation do NOT use this file; they use docker-compose.yml with
+# its overlays. The Caddyfile is shared so all three ways serve the same routes.
+name: sparrow-community-node
+
+x-community-service: &community-service
+  restart: unless-stopped
+  pull_policy: always
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  healthcheck:
+    test: ["CMD-SHELL", "java -cp '/app/lib/*' com.cbgm.sparrow.server.observability.ReadinessProbe http://127.0.0.1:$${PORT}/health/ready"]
+    interval: 10s
+    timeout: 5s
+    retries: 6
+    start_period: 30s
+
+# Container logs are size-limited: they must not keep request metadata indefinitely.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    logging: *default-logging
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      # Coolify's proxy owns TLS; this Caddy only speaks HTTP inside the stack.
+      COMMUNITY_NODE_SITE_ADDRESS: ":80"
+    expose:
+      - "80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./index.html:/srv/index.html:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      mailbox:
+        condition: service_healthy
+      federation:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+
+  mailbox-database:
+    logging: *default-logging
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sparrow_mailbox
+      POSTGRES_USER: sparrow_mailbox
+      # Coolify generates this password once and keeps it.
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_MAILBOXDATABASE}
+    volumes:
+      - mailbox-database-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Docker creates new named volumes as root; the services run as 65532.
+  storage-init:
+    logging: *default-logging
+    image: alpine:3.21
+    restart: "no"
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["chown -R 65532:65532 /data /var/lib/sparrow/blobs /directory-cache /directory-control-cache"]
+    volumes:
+      - node-identity:/data
+      - gateway-blob-data:/var/lib/sparrow/blobs
+      - node-directory-cache:/directory-cache
+      - node-directory-control-cache:/directory-control-cache
+
+  mailbox:
+    logging: *default-logging
+    <<: *community-service
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-mailbox:${SPARROW_IMAGE_TAG:?Set SPARROW_IMAGE_TAG}
+    environment:
+      PORT: "8092"
+      NODE_IDENTITY_PATH: /data/node.identity
+      MAILBOX_DATABASE_URL: jdbc:postgresql://mailbox-database:5432/sparrow_mailbox
+      MAILBOX_DATABASE_USER: sparrow_mailbox
+      MAILBOX_DATABASE_PASSWORD: ${SERVICE_PASSWORD_MAILBOXDATABASE}
+      CONTROL_PLANE_URLS: ${CONTROL_PLANE_URL:?Set CONTROL_PLANE_URL}
+      DIRECTORY_DISCOVERY_PATH: /directory-cache/advertised-control-planes.json
+      MAILBOX_MAXIMUM_MAILBOXES: ${MAILBOX_MAXIMUM_MAILBOXES:-100000}
+      MAILBOX_CREATION_WORK_BITS: ${MAILBOX_CREATION_WORK_BITS:-18}
+      TRUST_PROXY_HEADERS: "true"
+    volumes:
+      - node-identity:/data
+      - node-directory-cache:/directory-cache:ro
+    depends_on:
+      mailbox-database:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+
+  federation:
+    logging: *default-logging
+    <<: *community-service
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-federation:${SPARROW_IMAGE_TAG:?Set SPARROW_IMAGE_TAG}
+    environment:
+      PORT: "8093"
+      NODE_IDENTITY_PATH: /data/node.identity
+      CONTROL_PLANE_URLS: ${CONTROL_PLANE_URL:?Set CONTROL_PLANE_URL}
+      DIRECTORY_DISCOVERY_PATH: /directory-cache/advertised-control-planes.json
+      NODE_REGISTRY_URL: ${CONTROL_PLANE_URL:?Set CONTROL_PLANE_URL}
+      CLIENT_ENDPOINT: wss://${SERVICE_FQDN_CADDY:?Give the caddy service a domain}/v1/gateway
+      MAILBOX_ENDPOINT: https://${SERVICE_FQDN_CADDY:?Give the caddy service a domain}
+      # Who runs this node, signed into its descriptor: apps never route through two nodes of one operator.
+      NODE_OPERATOR: ${NODE_OPERATOR:-}
+      TRUST_PROXY_HEADERS: "true"
+    volumes:
+      - node-identity:/data
+      - node-directory-cache:/directory-cache:ro
+    depends_on:
+      mailbox:
+        condition: service_healthy
+
+  gateway:
+    logging: *default-logging
+    <<: *community-service
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-gateway:${SPARROW_IMAGE_TAG:?Set SPARROW_IMAGE_TAG}
+    environment:
+      PORT: "8094"
+      NODE_IDENTITY_PATH: /data/node.identity
+      BLOB_STORAGE_PATH: /var/lib/sparrow/blobs
+      BLOB_MAXIMUM_BYTES: ${BLOB_MAXIMUM_BYTES:-134217728}
+      BLOB_MAXIMUM_STORAGE_BYTES: ${BLOB_MAXIMUM_STORAGE_BYTES:-10737418240}
+      CONTROL_PLANE_URLS: ${CONTROL_PLANE_URL:?Set CONTROL_PLANE_URL}
+      ADVERTISED_CONTROL_PLANE_URLS: ${CONTROL_PLANE_URL:?Set CONTROL_PLANE_URL}
+      EXCHANGE_RATES_URL: ${EXCHANGE_RATES_URL:-}
+      DIRECTORY_DISCOVERY_PATH: /directory-cache/advertised-control-planes.json
+      RELAY_PRIVATE_DESTINATIONS: "false"
+    volumes:
+      - node-identity:/data
+      - gateway-blob-data:/var/lib/sparrow/blobs
+      - node-directory-cache:/directory-cache:ro
+    depends_on:
+      federation:
+        condition: service_healthy
+
+  # Keeps the list of Control Planes from the Directory current. Without CONTROL_PLANE_DIRECTORY_URL it only
+  # sleeps. It owns no identity key and no public listener.
+  directory-sync:
+    logging: *default-logging
+    image: sparrow-directory-sync:coolify
+    build:
+      context: ../installer/app
+      dockerfile: directory-sync/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    user: "65532:65532"
+    environment:
+      CONTROL_PLANE_DIRECTORY_URL: ${CONTROL_PLANE_DIRECTORY_URL:-}
+      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: ${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ -z "$$CONTROL_PLANE_DIRECTORY_URL" ]; then
+          echo "No CONTROL_PLANE_DIRECTORY_URL; using CONTROL_PLANE_URL only."
+          exec sleep infinity
+        fi
+        exec python -u /app/control_plane_directory_sync.py
+    volumes:
+      - node-directory-cache:/cache/node
+      - node-directory-control-cache:/cache/control-plane
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+
+volumes:
+  caddy-data:
+  caddy-config:
+  node-identity:
+  mailbox-database-data:
+  gateway-blob-data:
+  node-directory-cache:
+  node-directory-control-cache:

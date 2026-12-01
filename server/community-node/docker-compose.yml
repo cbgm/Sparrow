@@ -1,4 +1,4 @@
-name: sparrow-community-node
+name: ${COMMUNITY_NODE_PROJECT_NAME:-sparrow-community-node}
 
 x-community-service: &community-service
   restart: unless-stopped
@@ -14,6 +14,7 @@ x-community-service: &community-service
     retries: 6
     start_period: 20s
 
+# Container logs are size-limited: they must not keep request metadata indefinitely.
 x-logging: &default-logging
   driver: json-file
   options:
@@ -26,16 +27,9 @@ services:
     image: caddy:2-alpine
     restart: unless-stopped
     environment:
-      COMMUNITY_NODE_SITE_ADDRESS: ":80"
-      GATEWAY_CADDY_UPSTREAM: gateway:8094
-      FEDERATION_CADDY_UPSTREAM: federation:8093
-      MAILBOX_CADDY_UPSTREAM: mailbox:8092
-      GATEWAY_STREAM_CLOSE_DELAY: 5m
-    expose:
-      - "80"
-    networks:
-      - default
-      - coolify
+      COMMUNITY_NODE_SITE_ADDRESS: ${COMMUNITY_NODE_SITE_ADDRESS:-:80}
+    ports:
+      - "${COMMUNITY_NODE_BIND_ADDRESS:-0.0.0.0}:${COMMUNITY_NODE_HTTP_PORT:-8490}:80"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./index.html:/srv/index.html:ro
@@ -56,7 +50,9 @@ services:
     environment:
       POSTGRES_DB: sparrow_mailbox
       POSTGRES_USER: sparrow_mailbox
-      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_PASSWORD: ${MAILBOX_DATABASE_PASSWORD:-local-development-password}
+    ports:
+      - "127.0.0.1:${MAILBOX_DATABASE_PORT:-5636}:5432"
     volumes:
       - mailbox-database-data:/var/lib/postgresql/data
     healthcheck:
@@ -75,15 +71,17 @@ services:
       args:
         SERVICE: mailbox
     environment:
-      PORT: "8092"
+      PORT: 8092
       NODE_IDENTITY_PATH: /data/node.identity
       MAILBOX_DATABASE_URL: jdbc:postgresql://mailbox-database:5432/sparrow_mailbox
       MAILBOX_DATABASE_USER: sparrow_mailbox
-      MAILBOX_DATABASE_PASSWORD: ""
-      CONTROL_PLANE_URLS: https://control-plane-77-216-143-152.sslip.io
+      MAILBOX_DATABASE_PASSWORD: ${MAILBOX_DATABASE_PASSWORD:-local-development-password}
+      CONTROL_PLANE_URLS: ${CONTROL_PLANE_URLS:-}
       DIRECTORY_DISCOVERY_PATH: /directory-cache/advertised-control-planes.json
-      MAILBOX_MAXIMUM_MAILBOXES: "100000"
-      MAILBOX_CREATION_WORK_BITS: "18"
+      MAILBOX_MAXIMUM_MAILBOXES: ${MAILBOX_MAXIMUM_MAILBOXES:-100000}
+      MAILBOX_CREATION_WORK_BITS: ${MAILBOX_CREATION_WORK_BITS:-18}
+    ports:
+      - "127.0.0.1:${MAILBOX_DIAGNOSTIC_PORT:-8492}:8092"
     volumes:
       - node-identity:/data
       - node-directory-cache:/directory-cache:ro
@@ -101,14 +99,17 @@ services:
       args:
         SERVICE: federation
     environment:
-      PORT: "8093"
+      PORT: 8093
       NODE_IDENTITY_PATH: /data/node.identity
-      CONTROL_PLANE_URLS: https://control-plane-77-216-143-152.sslip.io
+      CONTROL_PLANE_URLS: ${CONTROL_PLANE_URLS:-}
       DIRECTORY_DISCOVERY_PATH: /directory-cache/advertised-control-planes.json
-      NODE_REGISTRY_URL: https://control-plane-77-216-143-152.sslip.io
-      CLIENT_ENDPOINT: wss://${SERVICE_FQDN_CADDY:?Assign a domain to the caddy service}/v1/circuit
-      MAILBOX_ENDPOINT: https://${SERVICE_FQDN_CADDY:?Assign a domain to the caddy service}
-      NODE_OPERATOR: ""
+      NODE_REGISTRY_URL: ${CONTROL_PLANE_URL:?Set CONTROL_PLANE_URL}
+      CLIENT_ENDPOINT: ${CLIENT_ENDPOINT:?Set CLIENT_ENDPOINT}
+      MAILBOX_ENDPOINT: ${MAILBOX_ENDPOINT:?Set MAILBOX_ENDPOINT}
+      # Who runs this node, signed into its descriptor: apps never route through two nodes of one operator.
+      NODE_OPERATOR: ${NODE_OPERATOR:-}
+    ports:
+      - "127.0.0.1:${FEDERATION_DIAGNOSTIC_PORT:-8493}:8093"
     volumes:
       - node-identity:/data
       - node-directory-cache:/directory-cache:ro
@@ -116,15 +117,21 @@ services:
       mailbox:
         condition: service_healthy
 
+  # Docker creates new named volumes as root. The gateway runs as 65532,
+  # so image-layer chown does not grant write permission to a mounted volume.
+  # Run once before the gateway, without deleting blobs or elevating gateway.
   blob-storage-init:
     logging: *default-logging
     image: alpine:3.21
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-ec"]
+    # Pass the entire shell program as ONE argv element to /bin/sh -ec.
+    # Compose splits a scalar command, which leaves sh running bare `mkdir`.
     command: ["mkdir -p /var/lib/sparrow/blobs && chown -R 65532:65532 /var/lib/sparrow/blobs"]
     volumes:
       - gateway-blob-data:/var/lib/sparrow/blobs
+
   gateway:
     logging: *default-logging
     <<: *community-service
@@ -135,18 +142,36 @@ services:
       args:
         SERVICE: gateway
     environment:
-      PORT: "8094"
+      PORT: 8094
       NODE_IDENTITY_PATH: /data/node.identity
-      CONTROL_PLANE_URLS: https://control-plane-77-216-143-152.sslip.io
+      BLOB_STORAGE_PATH: /var/lib/sparrow/blobs
+      BLOB_MAXIMUM_BYTES: ${BLOB_MAXIMUM_BYTES:-134217728}
+      BLOB_MAXIMUM_STORAGE_BYTES: ${BLOB_MAXIMUM_STORAGE_BYTES:-10737418240}
+      CONTROL_PLANE_URLS: ${CONTROL_PLANE_URLS:-}
+      ADVERTISED_CONTROL_PLANE_URLS: ${ADVERTISED_CONTROL_PLANE_URLS:-}
+      EXCHANGE_RATES_URL: ${EXCHANGE_RATES_URL:-}
+      LOCAL_CONTROL_PLANE_DOMAIN: ${LOCAL_CONTROL_PLANE_DOMAIN:-}
+      MANUAL_CONTROL_PLANE_URLS: ${MANUAL_CONTROL_PLANE_URLS:-}
       DIRECTORY_DISCOVERY_PATH: /directory-cache/advertised-control-planes.json
+      # LAN installations set true: their Control Planes have private addresses.
+      RELAY_PRIVATE_DESTINATIONS: ${RELAY_PRIVATE_DESTINATIONS:-false}
+    ports:
+      - "127.0.0.1:${GATEWAY_DIAGNOSTIC_PORT:-8494}:8094"
     volumes:
       - node-identity:/data
-      - node-directory-cache:/directory-cache:ro
       - gateway-blob-data:/var/lib/sparrow/blobs
+      - node-directory-cache:/directory-cache:ro
     depends_on:
+      federation:
+        condition: service_healthy
       blob-storage-init:
         condition: service_completed_successfully
-networks:
-  coolify:
-    external: true
-    name: coolify
+
+volumes:
+  caddy-data:
+  caddy-config:
+  node-identity:
+  mailbox-database-data:
+  gateway-blob-data:
+  node-directory-cache:
+    name: ${COMMUNITY_NODE_DIRECTORY_CACHE_VOLUME:-sparrow-node-directory-cache}

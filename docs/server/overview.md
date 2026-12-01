@@ -179,4 +179,4 @@ The diagrams show responsibility/usage relationships, not every constructor para
 
 `:server:exchange-rates` serves the exchange rates for group expenses from the gateway (`installExchangeRateRoutes()`, `ExchangeRateCache`): one cached upstream request per day for all clients, configurable with `EXCHANGE_RATES_URL`. See [Community Node](community-node.md#exchange-rates).
 
-For exact Compose topology, installer scripts, update semantics and bundle building, see [Server runtime, build and deployment](runtime-build-deployment.md) and [Coolify Deployment Documentation](coolify-deployment.md).
+For exact Compose topology, installer scripts, update semantics and bundle building, see [Server runtime, build and deployment](runtime-build-deployment.md) [Installing the servers](installation.md) (installer window, terminal, Coolify) and [Coolify deployment](coolify-deployment.md).

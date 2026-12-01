@@ -1,502 +1,205 @@
-# Sparrow – Complete Server Deployment Documentation
+# Coolify deployment
 
-> **Production & Self-Hosting Guide · Coolify Web UI · Terminal SSH & Docker Compose · Built-in Launcher Scripts · 29 November 2026**
+Coolify runs the Directory, the Control Plane and the Community Node from this repository, each as one
+**Docker Compose** resource, and its proxy (Traefik) provides HTTPS. Two environments run side by side:
 
-This document describes how to deploy the Sparrow server infrastructure across three deployment methods:
-1. **Coolify Web UI Deployment** (Cloud / Managed PaaS)
-2. **Terminal SSH & Docker Compose Deployment** (Manual Linux CLI)
-3. **Built-in Sparrow Launcher & Bootstrap Scripts** (Native Script / GUI Tooling)
+| Environment | Deploys | Servers run | Git branch of the resources |
+|---|---|---|---|
+| **development** | every push to `develop` or to a branch made from it (not `master`, `release/**`) **that really changes a server** | that push's images `internal-sha-<commit>` | the pushed branch |
+| **production** | every version tag `v*` | that tag's images (`v1.0.0-beta.1`, …) | the `release/x.y` branch holding the tag, else `master` |
 
----
+"Really changes" means server code or that server's Coolify files; tests, documentation and app code do not
+count, and only the affected server is redeployed (a gateway change redeploys only the Community Node). In
+development the push deployed last is the one running, per server.
 
-## 1. System Architecture & Topology
+The files used:
 
-Sparrow splits server operations into two distinct packages:
-- **Control Plane & Directory (VPS 1):** Manages node registration, signed directory attestations, and phone alias presence.
-- **Community Node (VPS 2):** Handles live onion relay circuits, recipient mailboxes, offline packet queues, and encrypted blob attachment storage.
+| Server | Compose Location | Domain on service |
+|---|---|---|
+| Directory | `/server/control-plane-directory/docker-compose.coolify.yml` | `directory-caddy` |
+| Control Plane | `/server/control-plane/docker-compose.coolify.yml` | `caddy` |
+| Community Node | `/server/community-node/docker-compose.coolify.yml` | `caddy` |
 
-### Public Domain & IP Mapping (Documentation Example)
-The documentation uses example public IP `203.0.113.195` with wildcard DNS via `sslip.io`.
+The installer window and the terminal installation use `docker-compose.yml` and its overlays, not these files;
+the Caddyfiles are shared. See [Installing the servers](installation.md).
 
-| Component | Host / Domain | Public HTTPS Endpoint | Purpose |
-| :--- | :--- | :--- | :--- |
-| **Control Plane** | `control-203-0-113-195.sslip.io` | `https://control-203-0-113-195.sslip.io` | Node registration & presence API |
-| **Directory** | `directory-203-0-113-195.sslip.io` | `https://directory-203-0-113-195.sslip.io` | Directory signing & verification |
-| **Community Node** | `node-203-0-113-195.sslip.io` | `https://node-203-0-113-195.sslip.io` | Gateway circuits, mailboxes, blobs |
+## 1. Install Coolify on the VPS
 
----
+Example: Contabo Cloud VPS with Ubuntu 24.04 and the (fictional) address `203.0.113.10`.
 
-## 2. Repository Structure & Configuration Source
+1. Log in: `ssh root@203.0.113.10`.
+2. Install Coolify: `curl -fsSL https://cdn.coollabs.io/coolify/install.sh | sudo bash`.
+3. Open `http://203.0.113.10:8000`, create the admin account and choose **This Machine** as server.
+4. Firewall (Contabo has none by default; `ufw` on the VPS): allow 22, 80 and 443. Port 8000 is needed only
+   until Coolify has its own domain (**Settings → General → Domain**, e.g. `https://coolify.example.com`).
 
-- **Git Repository:** `cbgm/Sparrow`
-- **Active Branch:** `feature/add_config_coolify` (or `master` / `main`)
+Both environments on one VPS need about 5 to 6 GB of memory (five Java services per environment). An 8 GB VPS
+is enough for the beta; for more load, put development on a second VPS (**Servers → Add**).
 
-### Key Server Files
-```text
-server/
-├── Dockerfile
-├── docker-compose.yml
-├── control-plane/
-│   ├── bootstrap-control-plane.sh
-│   ├── Bootstrap-ControlPlane.ps1
-│   ├── Caddyfile
-│   ├── docker-compose.yml
-│   └── index.html
-├── community-node/
-│   ├── bootstrap-community-node.sh
-│   ├── Bootstrap-CommunityNode.ps1
-│   ├── Caddyfile
-│   ├── docker-compose.yml
-│   └── index.html
-└── installer/
-    ├── Start-SparrowServer.sh
-    ├── Start-SparrowServer.cmd
-    └── app/
-        ├── manager_terminal.py
-        └── manager_window.py
-```
+## 2. Domains
 
----
+Each server needs its own name pointing to the VPS: either your own DNS `A` records or sslip.io names that
+need no DNS, for example:
 
-## METHOD 1: Coolify Web UI Deployment (Cloud PaaS)
+| | production | development |
+|---|---|---|
+| Directory | `directory.203-0-113-10.sslip.io` | `dev-directory.203-0-113-10.sslip.io` |
+| Control Plane | `control.203-0-113-10.sslip.io` | `dev-control.203-0-113-10.sslip.io` |
+| Community Node | `node.203-0-113-10.sslip.io` | `dev-node.203-0-113-10.sslip.io` |
 
-### 1.1 VPS 1 – Control Plane Setup
-1. Open Coolify Dashboard & select **VPS 1**.
-2. Create a new resource from Git Repository (`cbgm/Sparrow`, branch: `feature/add_config_coolify`).
-3. Select Compose file path: `server/control-plane/docker-compose.yml`.
-4. Domain: `control-203-0-113-195.sslip.io`.
-5. Environment Variable:
-   ```env
-   CONTROL_PLANE_DIRECTORY_URL=https://directory-203-0-113-195.sslip.io
-   ```
-6. Set file mounts in Persistent Storage (Is Directory = **OFF**):
-   - `Caddyfile` &rarr; `/etc/caddy/Caddyfile`
-   - `index.html` &rarr; `/srv/index.html`
-7. Set volume mounts for persistent data (`/data`, `/var/lib/postgresql/data`, `/run/control-plane/`).
-8. Deploy.
+## 3. Project, environments and resources
 
-### 1.2 VPS 2 – Community Node Setup
-1. In Coolify, select **VPS 2**.
-2. Create a new application pointing to `server/docker-compose.yml`.
-3. Domain: `node-203-0-113-195.sslip.io`.
-4. Environment Variables:
-   ```env
-   CONTROL_PLANE_URL=https://control-203-0-113-195.sslip.io
-   CLIENT_ENDPOINT=ws://localhost:8094/v1/gateway
-   MAILBOX_ENDPOINT=http://localhost:8092
-   ```
-5. File mounts (Is Directory = **OFF**):
-   - `Caddyfile` &rarr; `/etc/caddy/Caddyfile`
-   - `index.html` &rarr; `/srv/index.html`
-6. Deploy.
+1. **Projects → Add** `Sparrow`. It has the environment `production`; add `development`.
+2. In each environment create three resources: **+ New → Private Repository (with GitHub App)** (or Public
+   Repository), repository `cbgm/Sparrow`, **Build Pack: Docker Compose**, **Base Directory** `/`, **Docker
+   Compose Location** from the table above. Branch: `develop` in development, the current `release/x.y` (or
+   `master`) in production. The workflows change the branch on every deployment anyway.
+3. In each resource: **Advanced → Auto Deploy off.** GitHub deploys only after the images are published; a
+   Coolify auto deployment would start before them.
+4. **Domains**: enter `https://<name>` for the service from the table above, nothing for the other services.
+   Coolify forwards it to port 80 of that Caddy.
 
----
+The server images come from GHCR (`ghcr.io/cbgm/sparrow-*`). If the packages are private, log the VPS in once:
+`docker login ghcr.io -u <github-user>` with a token that has `read:packages`.
 
-## METHOD 2: Terminal SSH & Docker Compose (Manual Linux CLI)
+## 4. Environment variables
 
-This method deploys directly on a standard Linux VPS (Ubuntu 22.04 / 24.04 LTS or Debian 12) using SSH and Docker Compose CLI.
+Coolify lists every variable the Compose file uses. Passwords (`SERVICE_PASSWORD_*`) are generated by Coolify
+once and kept; never enter them. The domain variable `SERVICE_FQDN_CADDY` comes from the domain field.
 
-### 2.1 Prerequisites & Server Preparation
-On both VPS 1 and VPS 2, install Docker and Git:
-```bash
-# Update package index and install dependencies
-sudo apt update && sudo apt install -y curl git ca-certificates gnupg
+**Directory**
 
-# Install Docker Engine & Docker Compose Plugin
-sudo install -m 0755 -d /etc/apt/keyrings
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
-sudo chmod a+r /etc/apt/keyrings/docker.gpg
+| Variable | Value |
+|---|---|
+| `PHONE_VERIFICATIONS_PER_DAY` | daily maximum, default `10` (Firebase's free SMS); `0` = no maximum |
+| `PHONE_VERIFICATION_RESENDS` | how often the app may send the code again, default `1` |
 
-echo \
-  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
-  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
-  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+Phone verification starts once the Firebase Admin service account file of the app's Firebase project is in
+place: **Persistent Storage** of the resource, the file mount `/run/firebase-admin.json` of `phone-verifier`,
+paste the JSON content and redeploy. Until then the verifier logs that it is off and phone
+verification requests fail. Never put this file into Git.
 
-sudo apt update && sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-```
+**Control Plane**
 
----
+| Variable | Value |
+|---|---|
+| `SPARROW_IMAGE_TAG` | set by the workflows; for a first manual deployment e.g. `v1.0.0-beta.1` |
+| `SPARROW_IMAGE_PREFIX` | only for another registry; default `ghcr.io/cbgm/sparrow` |
+| `CONTROL_PLANE_DIRECTORY_URL` | `https://directory.203-0-113-10.sslip.io` (development: the dev Directory) |
+| `CONTROL_PLANE_DIRECTORY_PUBLIC_KEY` | the Directory's key from its log (`Sparrow Directory public key …`) |
+| `PRESENCE_TEST_PHONE_ALIASES` | optional test numbers, as aliases: `python3 server/installer/app/test_phone_numbers.py --numbers=+15550000001 --print-aliases` |
 
-### 2.2 VPS 1 – Control Plane & Directory Deployment via CLI
+**Community Node**
 
-1. **Connect to VPS 1:**
-   ```bash
-   ssh root@203.0.113.195
-   ```
+| Variable | Value |
+|---|---|
+| `SPARROW_IMAGE_TAG` | as for the Control Plane |
+| `CONTROL_PLANE_URL` | `https://control.203-0-113-10.sslip.io` |
+| `CONTROL_PLANE_DIRECTORY_URL` | the Directory URL; empty = only `CONTROL_PLANE_URL` |
+| `CONTROL_PLANE_DIRECTORY_PUBLIC_KEY` | the Directory's key |
+| `NODE_OPERATOR` | optional operator name; apps never route through two nodes of one operator |
+| `MAILBOX_MAXIMUM_MAILBOXES`, `MAILBOX_CREATION_WORK_BITS`, `BLOB_MAXIMUM_BYTES`, `BLOB_MAXIMUM_STORAGE_BYTES`, `EXCHANGE_RATES_URL` | optional, defaults as in the installer |
 
-2. **Clone the Repository:**
-   ```bash
-   mkdir -p /opt/sparrow
-   git clone https://github.com/cbgm/Sparrow.git -b feature/add_config_coolify /opt/sparrow
-   cd /opt/sparrow/server/control-plane
-   ```
+## 5. First deployment, in order
 
-3. **Configure Environment File (`.env`):**
-   Create `.env` inside `/opt/sparrow/server/control-plane/`:
-   ```env
-   CONTROL_PLANE_SITE_ADDRESS=control-203-0-113-195.sslip.io
-   CONTROL_PLANE_DIRECTORY_URL=https://directory-203-0-113-195.sslip.io
-   POSTGRES_DB=node_registry
-   POSTGRES_USER=sparrow_registry
-   POSTGRES_PASSWORD=SecurePassword_Registry_2026
-   ```
+1. **Directory** → Deploy. Its log shows `Sparrow Directory public key (CONTROL_PLANE_DIRECTORY_PUBLIC_KEY):`
+   and the key. Check `https://<directory>/health`.
+2. **Control Plane**: enter the key, Deploy. `directory-register` registers it at the Directory (it tries for
+   about five minutes while HTTPS starts) and exits; check `https://<directory>/v1/control-planes`.
+3. **Community Node** → Deploy. Check `https://<control-plane>/v1/nodes` and `https://<node>/health/federation`.
+4. Build the app with the Directory URL of the environment (`local.properties`).
 
-4. **Set Up Data Directories & Permissions:**
-   ```bash
-   mkdir -p /var/lib/sparrow/control-plane/data
-   mkdir -p /var/lib/sparrow/control-plane/postgres
-   mkdir -p /var/lib/sparrow/control-plane/redis
-   mkdir -p /run/control-plane
+## 6. Automatic deployments from GitHub
 
-   # Ensure writable permissions for identity storage
-   chmod 700 /run/control-plane
-   chown -R 1000:1000 /var/lib/sparrow/control-plane /run/control-plane
-   ```
+**Coolify:** **Settings → Advanced → API Access** on; **Keys & Tokens → API Tokens → Create** with the
+permissions *write* and *deploy*. The UUID of a resource is the last part of its URL in Coolify.
 
-5. **Start Control Plane Stack:**
-   ```bash
-   docker compose up -d
-   ```
+**GitHub:** **Settings → Environments**, create `develop` (for the development environment) and `production`,
+each with:
 
-6. **Verify Running Services:**
-   ```bash
-   docker compose ps
-   docker compose logs -f --tail=50
-   ```
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `COOLIFY_URL` | `https://coolify.example.com` |
+| Secret | `COOLIFY_TOKEN` | the API token |
+| Variable | `COOLIFY_DIRECTORY_UUID` | UUID of that environment's Directory resource |
+| Variable | `COOLIFY_CONTROL_PLANE_UUID` | UUID of its Control Plane resource |
+| Variable | `COOLIFY_COMMUNITY_NODE_UUID` | UUID of its Community Node resource |
 
----
+For `production` you can add **Required reviewers**, so a tag deploys only after approval.
 
-### 2.3 VPS 2 – Community Node Deployment via CLI
+What then happens:
 
-1. **Connect to VPS 2:**
-   ```bash
-   ssh root@203.0.113.195
-   ```
+- **Push** to `develop` or a feature branch that touches the server: `sparrow-server-bundle.yml` publishes the
+  images `internal-sha-<commit>` and then, in the job *Deploy development environment on Coolify*, decides
+  with `.github/scripts/coolify.py changes` which servers really changed. For each it sets the resource's git
+  branch and `SPARROW_IMAGE_TAG`, deploys and waits for Coolify's result.
+- **Tag** `v*`: `release.yml` publishes the tag's images and the GitHub release; the job *Deploy production
+  environment on Coolify* points all three production resources at the branch holding the tag, sets
+  `SPARROW_IMAGE_TAG` to the tag and deploys Directory, Control Plane and Community Node in this order.
 
-2. **Clone Repository & Navigate to Node Folder:**
-   ```bash
-   mkdir -p /opt/sparrow
-   git clone https://github.com/cbgm/Sparrow.git -b feature/add_config_coolify /opt/sparrow
-   cd /opt/sparrow/server
-   ```
+Without the secrets both jobs do nothing, so forks and the installer releases are not affected.
 
-3. **Configure Environment File (`.env`):**
-   Create `/opt/sparrow/server/.env`:
-   ```env
-   COMMUNITY_NODE_SITE_ADDRESS=node-203-0-113-195.sslip.io
-   CONTROL_PLANE_URL=https://control-203-0-113-195.sslip.io
-   CLIENT_ENDPOINT=ws://localhost:8094/v1/gateway
-   MAILBOX_ENDPOINT=http://localhost:8092
-   BLOB_MAXIMUM_BYTES=134217728
-   BLOB_MAXIMUM_STORAGE_BYTES=10737418240
-   RELAY_PRIVATE_DESTINATIONS=true
-   POSTGRES_USER=sparrow_node
-   POSTGRES_PASSWORD=SecurePassword_Node_2026
-   ```
+## 7. Updates, rollback and backups
 
-4. **Set Up Data & Blob Directories:**
-   ```bash
-   mkdir -p /var/lib/sparrow/blobs
-   mkdir -p /var/lib/sparrow/node-data
-   mkdir -p /var/lib/sparrow/mailbox-db
-   mkdir -p /var/lib/sparrow/registry-db
+A production update is a new tag. To go back, set `SPARROW_IMAGE_TAG` (and the branch) of the resources to
+the previous tag and deploy; a database migration of the newer version is not undone, so back up first.
 
-   chmod 700 /var/lib/sparrow/blobs
-   chown -R 1000:1000 /var/lib/sparrow
-   ```
-
-5. **Start Community Node Stack:**
-   ```bash
-   docker compose up -d
-   ```
-
-6. **Monitor Container Logs:**
-   ```bash
-   docker compose logs -f gateway federation mailbox
-   ```
-
----
-
-### 2.4 CLI Operations & Maintenance
-
-- **Restart a single service:**
-  ```bash
-  docker compose restart gateway
-  ```
-- **Update images and pull updates:**
-  ```bash
-  git pull origin feature/add_config_coolify
-  docker compose build --no-cache
-  docker compose up -d --no-deps
-  ```
-- **Backup Data Volumes:**
-  ```bash
-  tar -czvf sparrow-node-backup-$(date +%F).tar.gz /var/lib/sparrow
-  ```
-
----
-
-## METHOD 3: Built-in Sparrow Server Launchers & Installers (Native Tooling)
-
-Sparrow provides built-in interactive bootstrap installers for Linux, macOS, and Windows located in `server/installer/`, `server/control-plane/`, and `server/community-node/`.
-
-### 3.1 Linux / macOS Bash Bootstrap Scripts
-
-#### Step A: Bootstrap Control Plane
-Navigate to `server/control-plane` and run:
-```bash
-cd server/control-plane
-chmod +x bootstrap-control-plane.sh
-./bootstrap-control-plane.sh
-```
-What it does:
-- Validates Docker (24.0+) & Docker Compose (2.24.4+).
-- Interactively asks for node domain/IP or configures `sparrow.conf`.
-- Generates required cryptographic keys and `.env.runtime`.
-- Launches Control Plane Compose stack automatically.
-
-#### Step B: Bootstrap Community Node
-Navigate to `server/community-node` and run:
-```bash
-cd server/community-node
-chmod +x bootstrap-community-node.sh
-./bootstrap-community-node.sh
-```
-What it does:
-- Interactively queries `MODE` (`lan` or `public`).
-- Queries `CONTROL_PLANE_URLS`.
-- Provisions automatic `sslip.io` hostname or accepts custom domain.
-- Generates node identities, setups Caddy reverse proxy, and boots Docker containers.
-
----
-
-### 3.2 Interactive Manager Menu (CLI Terminal & GUI Window)
-
-Sparrow includes an interactive manager app (`server/installer/Start-SparrowServer.sh` or `Start-SparrowServer.cmd`):
+Back up the volumes before a production release (Coolify prefixes them with the resource UUID; `docker volume
+ls` shows them): the Directory's `directory-state` (signing key, registrations) and `phone-verifier-state`,
+the Control Plane's `registry-identity`, `registry-authority`, `node-registry-database-data`,
+`presence-redis-data`, the node's `node-identity`, `mailbox-database-data`, `gateway-blob-data`. For one
+volume:
 
 ```bash
-# Start the interactive installer launcher (Linux / macOS)
-cd server/installer
-./Start-SparrowServer.sh
+docker run --rm -v <uuid>_directory-state:/data:ro -v /root/backups:/backup alpine \
+  tar czf /backup/directory-state-$(date +%F).tar.gz -C /data .
 ```
 
-On desktop environments, this opens a Tk GUI (`manager_window.py`). Over SSH, it automatically falls back to an interactive text terminal menu (`manager_terminal.py`).
+The Directory signing key and the Control Plane's `registry-identity` cannot be recreated: apps pin the
+Directory key, and the Directory and the nodes trust the Control Plane's identity.
 
-#### Menu Options:
-1. **What to install:**
-   - **Combined (Control Plane + Community Node):** Installs full Control Plane and main Community Node. Default choice for standalone server operators.
-   - **Community Node only:** Installs an independent Community Node that connects to an existing Control Plane.
-2. **Configuration Mode:** Choose **Public** (automatic `sslip.io` DNS & HTTPS) or **LAN** (internal IP).
-3. **Operations:**
-   - **Start / Apply Settings:** Pulls latest GHCR service images and starts containers.
-   - **Status & Diagnostics:** Displays health status of all internal microservices.
-   - **Logs:** Streams unified Docker logs.
-   - **Backup & Move:** Safely exports persistent volume state and migrates server installation folders.
+## 8. What runs where
 
----
+- **Directory:** `directory` holds the signing key and the registrations in `directory-state`; no other
+  container mounts it. `phone-verifier` has its own two private keys in `phone-verifier-state` and publishes
+  only its public keys in the shared `phone-public` volume, where `directory` certifies them. The
+  administrator interface listens only inside the container: Coolify **Terminal** of `directory`, then
+  `python /app/directory_admin_cli.py pending`. `directory-caddy` routes the public paths (the same as the
+  installer's route).
+- **Control Plane:** `registry-authority-init` creates the root identity once (volume `registry-identity`),
+  derives the registry authority (volume `registry-authority`) and exits; `node-registry` mounts only the
+  authority and its rotating signing keys, like the release installation. `directory-register` reads the root
+  identity once per deployment to sign the registration proof.
+- **Community Node:** `mailbox`, `federation` and `gateway` run read-only with all capabilities dropped;
+  `directory-sync` keeps the list of Control Planes from the Directory current.
 
-### 3.3 Windows PowerShell Bootstrap Scripts
+## 9. Moving an earlier Coolify test deployment
 
-On Windows Server or Windows Desktop with Docker Desktop installed:
+The first Coolify test setup used `docker-compose.yml` with built-in values. Change each resource's **Docker
+Compose Location** to the `docker-compose.coolify.yml` above and set the variables. Then:
 
-```powershell
-# Run PowerShell Control Plane Bootstrap
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
-.\server\control-plane\Bootstrap-ControlPlane.ps1
+- **Control Plane:** `registry-identity` is reused, so its identity stays. Its database was created without a
+  password; delete the volumes `node-registry-database-data` and `presence-redis-data` once (they hold only
+  node registrations and alias claims, which are renewed).
+- **Community Node:** delete `mailbox-database-data` once for the same reason (mailboxes of test devices are
+  lost; reinstall the test apps).
+- **Directory:** the old volume was named `sparrow-central-directory-state`. Copy it into the new resource's
+  volume before the first start, or the Directory gets a new key and every app and Control Plane has to be set
+  up again:
 
-# Run PowerShell Community Node Bootstrap
-.\server\community-node\Bootstrap-CommunityNode.ps1
-
-# Or launch the unified Windows GUI/CLI installer
-.\server\installer\Start-SparrowServer.cmd
-```
-
----
-
-## 4. Caddy Reverse Proxy Configurations
-
-### 4.1 Control Plane Caddyfile (`server/control-plane/Caddyfile`)
-```caddy
-(sparrow_control_routes) {
-    encode zstd gzip
-    header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains"
-        X-Content-Type-Options "nosniff"
-        Referrer-Policy "no-referrer"
-        -Server
-    }
-
-    @root path /
-    handle @root {
-        redir /index 308
-    }
-
-    @index path /index
-    handle @index {
-        root * /srv
-        rewrite * /index.html
-        file_server
-    }
-
-    @directory_registration path_regexp directory_registration ^/\.well-known/sparrow-directory-registration/[A-Za-z0-9_-]{32}$
-    handle @directory_registration {
-        root * /srv/directory-proofs
-        header Cache-Control "no-store"
-        file_server
-    }
-
-    @nodes path /v1/nodes /v1/nodes/*
-    handle @nodes {
-        reverse_proxy node-registry:8090
-    }
-
-    @registry_health path /health/registry
-    handle @registry_health {
-        rewrite * /health/ready
-        reverse_proxy node-registry:8090
-    }
-
-    @presence path /v1/alias-claims /v1/invitation-routes
-    handle @presence {
-        reverse_proxy presence-directory:8091
-    }
-
-    @presence_health path /health/presence
-    handle @presence_health {
-        rewrite * /health/ready
-        reverse_proxy presence-directory:8091
-    }
-
-    respond 404
-}
-
-{$CONTROL_PLANE_SITE_ADDRESS} {
-    import sparrow_control_routes
-}
-```
-
-### 4.2 Community Node Caddyfile (`server/community-node/Caddyfile`)
-```caddy
-(sparrow_community_routes) {
-    encode zstd gzip
-    header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains"
-        X-Content-Type-Options "nosniff"
-        Referrer-Policy "no-referrer"
-        -Server
-    }
-
-    @root path /
-    handle @root {
-        redir /index 308
-    }
-
-    @index path /index
-    handle @index {
-        root * /srv
-        rewrite * /index.html
-        file_server
-    }
-
-    @gateway_ws path /v1/circuit
-    handle @gateway_ws {
-        reverse_proxy gateway:8094 {
-            stream_close_delay 5m
-        }
-    }
-
-    @gateway_blobs path /v1/blobs /v1/blobs/*
-    handle @gateway_blobs {
-        reverse_proxy gateway:8094
-    }
-
-    @gateway_info path /v1/control-planes /v1/relay
-    handle @gateway_info {
-        reverse_proxy gateway:8094
-    }
-
-    @link_preview path /v1/link-preview /v1/link-preview/*
-    handle @link_preview {
-        reverse_proxy gateway:8094
-    }
-
-    @exchange_rates path /v1/exchange-rates
-    handle @exchange_rates {
-        reverse_proxy gateway:8094
-    }
-
-    @gateway_health path /health/gateway
-    handle @gateway_health {
-        rewrite * /health/ready
-        reverse_proxy gateway:8094
-    }
-
-    @federation_health path /health/federation
-    handle @federation_health {
-        rewrite * /health/ready
-        reverse_proxy federation:8093
-    }
-
-    @mailboxes path /v1/mailboxes /v1/mailboxes/*
-    handle @mailboxes {
-        reverse_proxy mailbox:8092
-    }
-
-    @mailbox_health path /health/mailbox
-    handle @mailbox_health {
-        rewrite * /health/ready
-        reverse_proxy mailbox:8092
-    }
-
-    respond 404
-}
-
-{$COMMUNITY_NODE_SITE_ADDRESS} {
-    import sparrow_community_routes
-}
-```
-
----
-
-## 5. Health Verification & Troubleshooting
-
-### 5.1 Verification Endpoints
-
-#### Control Plane Health (VPS 1)
 ```bash
-curl -i https://control-203-0-113-195.sslip.io/health/registry
-curl -i https://control-203-0-113-195.sslip.io/health/presence
+docker run --rm -v sparrow-central-directory-state:/from:ro -v <uuid>_directory-state:/to alpine \
+  sh -c 'cp -a /from/. /to/ && chown -R 10001:10001 /to'
 ```
-*Expected output:* HTTP 200 OK with body `ready`.
 
-#### Community Node Health (VPS 2)
-```bash
-curl -i https://node-203-0-113-195.sslip.io/health/gateway
-curl -i https://node-203-0-113-195.sslip.io/health/federation
-curl -i https://node-203-0-113-195.sslip.io/health/mailbox
-```
-*Expected output:* HTTP 200 OK with body `ready`.
+## Troubleshooting
 
----
-
-### 5.2 Common Issues & Fixes Matrix
-
-| Issue | Root Cause | Resolution |
-| :--- | :--- | :--- |
-| **Caddyfile Mount Error** | Caddyfile treated as directory instead of single file | In Coolify / Compose, ensure file mount `Is Directory = OFF` targeting `/etc/caddy/Caddyfile`. |
-| **Missing `CLIENT_ENDPOINT`** | Compose defaults not passed into container env | Explicitly supply `CLIENT_ENDPOINT=ws://localhost:8094/v1/gateway` and `MAILBOX_ENDPOINT=http://localhost:8092`. |
-| **Directory `Permission denied`** | Container user unable to write `/run/control-plane/` | Run `chown -R 1000:1000 /run/control-plane` and `chmod 700 /run/control-plane`. |
-| **Directory `verified entries=0`** | No nodes registered with Directory yet | Normal state on initial boot before Community Nodes perform initial heartbeat. |
-| **Circuit Blob Request Refused** | Client retained `/v1/circuit` when building blob URL | Client-side fix in `HttpBlobRemoteDataSource.kt` strips `/v1/circuit` from base URL before appending `/v1/blobs/...`. |
-
----
-
-## 6. Summary Comparison of Deployment Methods
-
-| Feature | Method 1: Coolify Web UI | Method 2: Terminal SSH & Docker | Method 3: Built-in Launchers |
-| :--- | :--- | :--- | :--- |
-| **Interface** | Web Browser Dashboard | Linux SSH Terminal | Interactive Terminal / GUI |
-| **Setup Complexity** | Low (Click & Deploy) | Medium (Manual CLI / `.env`) | Low (Automated Script) |
-| **Domain Management** | Coolify Proxy / SSL | Caddy Auto-HTTPS | Caddy Auto-HTTPS / sslip.io |
-| **Updates** | Git webhook or UI button | `git pull` & `docker compose up` | `Start-SparrowServer` Update card |
-| **Best For** | Cloud VPS / PaaS teams | Advanced DevOps / Custom VPS | Quick self-hosting & local testing |
+| Message | Cause |
+|---|---|
+| `Set SPARROW_IMAGE_TAG` | the variable is empty; enter a published tag |
+| `Give the caddy service a domain` | no domain on the `caddy` service |
+| `pull access denied` / `denied` | GHCR packages are private; `docker login ghcr.io` on the VPS |
+| `Directory registration deferred` | the Control Plane's HTTPS is not reachable yet, or wrong Directory URL/key |
+| `Sparrow phone verification: off until …` | no valid Firebase Admin file at `/run/firebase-admin.json` |
+| Phone verification stays off although the file was added | Coolify created a folder at `private/firebase-admin.json`; delete it in **Persistent Storage** and add it again as a file |
+| Workflow: `Setting the git branch failed with HTTP 401/403` | token without *write*, or API access off |

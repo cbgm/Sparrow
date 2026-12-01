@@ -1,4 +1,4 @@
-name: sparrow-control-plane
+name: ${CONTROL_PLANE_PROJECT_NAME:-sparrow-control-plane}
 
 x-sparrow-service: &sparrow-service
   restart: unless-stopped
@@ -12,6 +12,7 @@ x-sparrow-service: &sparrow-service
     retries: 6
     start_period: 20s
 
+# Container logs are size-limited: they must not keep request metadata indefinitely.
 x-logging: &default-logging
   driver: json-file
   options:
@@ -24,18 +25,13 @@ services:
     image: caddy:2-alpine
     restart: unless-stopped
     environment:
-      CONTROL_PLANE_SITE_ADDRESS: ":80"
-      NODE_REGISTRY_CADDY_UPSTREAM: node-registry:8090
-      PRESENCE_DIRECTORY_CADDY_UPSTREAM: presence-directory:8091
-    expose:
-      - "80"
-    networks:
-      - default
-      - coolify
+      CONTROL_PLANE_SITE_ADDRESS: ${CONTROL_PLANE_SITE_ADDRESS:-:80}
+    ports:
+      - "${CONTROL_PLANE_BIND_ADDRESS:-0.0.0.0}:${CONTROL_PLANE_HTTP_PORT:-8390}:80"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./index.html:/srv/index.html:ro
-      - directory-registration-proofs:/srv/directory-proofs:ro
+      - ./directory-registration-proofs:/srv/directory-proofs:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:
@@ -51,7 +47,9 @@ services:
     environment:
       POSTGRES_DB: sparrow_registry
       POSTGRES_USER: sparrow_registry
-      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_PASSWORD: ${NODE_REGISTRY_DATABASE_PASSWORD:-local-development-password}
+    ports:
+      - "127.0.0.1:${NODE_REGISTRY_DATABASE_PORT:-5537}:5432"
     volumes:
       - node-registry-database-data:/var/lib/postgresql/data
     healthcheck:
@@ -70,19 +68,22 @@ services:
       args:
         SERVICE: node-registry
     environment:
-      PORT: "8090"
+      PORT: 8090
       REGISTRY_IDENTITY_PATH: /data/registry.identity
       NODE_REGISTRY_DATABASE_URL: jdbc:postgresql://node-registry-database:5432/sparrow_registry
+      # The presence directory's alias claim key, signed into the node directory.
       PRESENCE_DIRECTORY_URL: http://presence-directory:8091
       NODE_REGISTRY_DATABASE_USER: sparrow_registry
-      NODE_REGISTRY_DATABASE_PASSWORD: ""
-      NODE_REGISTRY_REGISTRATION_RATE_LIMIT_REQUESTS: "30"
-      NODE_REGISTRY_REGISTRATION_RATE_LIMIT_WINDOW_MILLISECONDS: "3600000"
-      NODE_REGISTRY_HEARTBEAT_GRACE_MILLISECONDS: "5000"
-      NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_REQUESTS: "180"
-      NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_WINDOW_MILLISECONDS: "60000"
-      NODE_REGISTRY_RATE_LIMIT_MAXIMUM_TRACKED_CLIENTS: "100000"
+      NODE_REGISTRY_DATABASE_PASSWORD: ${NODE_REGISTRY_DATABASE_PASSWORD:-local-development-password}
+      NODE_REGISTRY_REGISTRATION_RATE_LIMIT_REQUESTS: ${NODE_REGISTRY_REGISTRATION_RATE_LIMIT_REQUESTS:-30}
+      NODE_REGISTRY_REGISTRATION_RATE_LIMIT_WINDOW_MILLISECONDS: ${NODE_REGISTRY_REGISTRATION_RATE_LIMIT_WINDOW_MILLISECONDS:-3600000}
+      NODE_REGISTRY_HEARTBEAT_GRACE_MILLISECONDS: ${NODE_REGISTRY_HEARTBEAT_GRACE_MILLISECONDS:-5000}
+      NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_REQUESTS: ${NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_REQUESTS:-180}
+      NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_WINDOW_MILLISECONDS: ${NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_WINDOW_MILLISECONDS:-60000}
+      NODE_REGISTRY_RATE_LIMIT_MAXIMUM_TRACKED_CLIENTS: ${NODE_REGISTRY_RATE_LIMIT_MAXIMUM_TRACKED_CLIENTS:-100000}
       TRUST_PROXY_HEADERS: "true"
+    ports:
+      - "127.0.0.1:${NODE_REGISTRY_DIAGNOSTIC_PORT:-8391}:8090"
     volumes:
       - registry-identity:/data
     depends_on:
@@ -99,6 +100,12 @@ services:
       - "yes"
       - --appendfsync
       - everysec
+      - --requirepass
+      - ${PRESENCE_REDIS_PASSWORD:-local-development-password}
+    environment:
+      REDISCLI_AUTH: ${PRESENCE_REDIS_PASSWORD:-local-development-password}
+    ports:
+      - "127.0.0.1:${PRESENCE_REDIS_PORT:-6480}:6379"
     volumes:
       - presence-redis-data:/data
     healthcheck:
@@ -117,51 +124,19 @@ services:
       args:
         SERVICE: presence-directory
     environment:
-      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: "MCowBQYDK2VwAyEAtasLInypHOFjEtjXml_e_19FMvMuoZ-3azNTyInQKZY"
-      PORT: "8091"
+      # Phone aliases need an attestation of the Directory's phone verifier, checked with this pinned key.
+      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: ${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-}
+      PORT: 8091
       NODE_REGISTRY_URL: http://node-registry:8090
       PRESENCE_REDIS_URL: redis://presence-redis:6379
-      PRESENCE_REDIS_PASSWORD: ""
-      PRESENCE_TEST_PHONE_ALIASES: ""
-      PRESENCE_TEST_PHONE_NUMBERS: ${PRESENCE_TEST_PHONE_NUMBERS:-}
+      PRESENCE_REDIS_PASSWORD: ${PRESENCE_REDIS_PASSWORD:-local-development-password}
+      PRESENCE_TEST_PHONE_ALIASES: ${PRESENCE_TEST_PHONE_ALIASES:-}
+    ports:
+      - "127.0.0.1:${PRESENCE_DIRECTORY_DIAGNOSTIC_PORT:-8392}:8091"
     depends_on:
       node-registry:
         condition: service_healthy
       presence-redis:
-        condition: service_healthy
-
-  directory-register:
-    logging: *default-logging
-    image: sparrow-directory-register:local
-    build:
-      context: ../installer/app
-      dockerfile: directory-registration/Dockerfile
-    restart: "no"
-    read_only: true
-    tmpfs:
-      - /tmp:size=16m,mode=1777
-    cap_drop:
-      - ALL
-    cap_add:
-      - DAC_OVERRIDE
-    security_opt:
-      - no-new-privileges:true
-    environment:
-      CONTROL_PLANE_DIRECTORY_URL: "https://directory-77.216.143.152.sslip.io"
-      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: "MCowBQYDK2VwAyEAtasLInypHOFjEtjXml_e_19FMvMuoZ-3azNTyInQKZY"
-      SPARROW_REGISTRATION_PLANE_URL: "https://${SERVICE_FQDN_CADDY}"
-    command:
-      - --identity-file
-      - /run/control-plane/registry.identity
-      - --proof-root
-      - /proofs
-    volumes:
-      - registry-identity:/run/control-plane:ro
-      - directory-registration-proofs:/proofs
-    depends_on:
-      caddy:
-        condition: service_started
-      node-registry:
         condition: service_healthy
 
 volumes:
@@ -170,9 +145,3 @@ volumes:
   registry-identity:
   node-registry-database-data:
   presence-redis-data:
-  directory-registration-proofs:
-
-networks:
-  coolify:
-    external: true
-    name: coolify
