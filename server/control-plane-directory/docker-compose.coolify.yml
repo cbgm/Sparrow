@@ -4,9 +4,10 @@
 # "/server/control-plane-directory/docker-compose.coolify.yml". Give only the "directory-caddy" service a domain (for example
 # https://directory.example.com). Coolify's proxy terminates TLS; no host ports are published.
 #
-# Phone verification is required by default (PHONE_VERIFICATION_REQUIRED=true): the deployment fails unless
-# FIREBASE_ADMIN_JSON holds the Firebase Admin service account JSON of the app's Firebase project and the verifier
-# answers. With PHONE_VERIFICATION_REQUIRED=false phone verification is off.
+# Phone verification is required by default (PHONE_VERIFICATION_REQUIRED=true): it must work, so set
+# FIREBASE_ADMIN_JSON holds the Firebase Admin service account JSON of the app's Firebase project; otherwise
+# phone-verifier stops, the resource shows unhealthy and phone verification requests fail, while the Control Plane
+# list stays available. With PHONE_VERIFICATION_REQUIRED=false phone verification is off.
 #
 # The Directory installer (Start-SparrowDirectory) does NOT use this file; it uses docker-compose.yml.
 name: sparrow-central-directory
@@ -97,10 +98,9 @@ services:
     volumes:
       - directory-caddy-data:/data
       - directory-caddy-config:/config
+    # Not on phone-verifier: a broken phone verification must not take the Control Plane list offline.
     depends_on:
       directory:
-        condition: service_healthy
-      phone-verifier:
         condition: service_healthy
 
 volumes:

@@ -53,8 +53,8 @@ need no DNS, for example:
 1. **Projects → Add** `Sparrow`. It has the environment `production`; add `develop`.
 2. In each environment create three resources: **+ New → Private Repository (with GitHub App)**, repository
    `cbgm/Sparrow`, **Build Pack: Docker Compose**, **Base Directory** `/`, **Docker Compose Location** from the
-   table above. Branch in develop: `development-directory`, `development-control-plane` or
-   `development-community-node`; in production: `production`. They exist after the first push that changes that
+   table above. **Branch** (resource → **Git Source** tab) in develop: `development-directory`,
+   `development-control-plane` or `development-community-node`; in production: `production`. They exist after the first push that changes that
    server and after the first tag; until then use `develop` and `master`. The GitHub App
    is what tells Coolify about pushes; a "Public Repository" resource gets no pushes and never deploys by itself.
 3. Leave **Auto Deploy** on (**Advanced** tab). **Watch Paths** stay empty: the workflow already moves a server's
@@ -78,13 +78,13 @@ from the domain field; never enter them. The Directory needs only `FIREBASE_ADMI
 | `PHONE_VERIFICATIONS_PER_DAY` | daily maximum, default `10` (Firebase's free SMS); `0` = no maximum |
 | `PHONE_VERIFICATION_RESENDS` | how often the app may send the code again, default `1` |
 | `FIREBASE_ADMIN_JSON` | the Firebase Admin service account JSON of the app's Firebase project |
-| `PHONE_VERIFICATION_REQUIRED` | `true` (default): phone verification on, the deployment fails without it working; `false`: phone verification off (`FIREBASE_ADMIN_JSON` is ignored) |
+| `PHONE_VERIFICATION_REQUIRED` | `true` (default): phone verification on and must work (otherwise `phone-verifier` stops, unhealthy); `false`: phone verification off (`FIREBASE_ADMIN_JSON` is ignored) |
 
 Phone verification is required unless `PHONE_VERIFICATION_REQUIRED=false`. Paste the whole JSON file (Firebase console → Project settings → Service accounts →
 Generate new private key) into `FIREBASE_ADMIN_JSON` in the normal view, tick **Is Multiline?** and **Lock**
 (so Coolify never shows it again), and redeploy. Only `phone-verifier` receives it, and it keeps the file only in
-its memory. Without it, or with an invalid one, the verifier stops and the deployment fails, unless
-`PHONE_VERIFICATION_REQUIRED=false`. Never put the file into Git.
+its memory. Without it, or with an invalid one, `phone-verifier` stops and the resource shows unhealthy, unless
+`PHONE_VERIFICATION_REQUIRED=false`; the Directory's Control Plane list stays reachable either way. Never put the file into Git.
 
 **Control Plane**
 
@@ -193,6 +193,7 @@ Nothing else is needed:
 | `Directory key not pinned` | the Directory was not reachable during the deployment; deploy again once it is |
 | `Give the caddy service a domain` | no domain on the `caddy` service |
 | Build stops with `Killed` / out of memory | the Gradle build needs about 2 GB free; deploy one server at a time or add memory |
+| `502 Bad Gateway` on the Directory | `directory-caddy` is not running or the domain sits on another service or port: the domain belongs on `directory-caddy` without a port; see its log and the log of `directory` |
 | `Directory registration deferred` | the Control Plane's HTTPS is not reachable yet, or wrong Directory URL |
 | A push deploys nothing in develop | no server file changed (intended), the run of *Coolify develop* failed, Auto Deploy is off, the resource does not track its `development-*` branch, or they are not connected through the GitHub App |
 | A tag did not deploy production | the job *Move the production branch to this tag* failed (see the release run), or the production resources do not track `production` |
