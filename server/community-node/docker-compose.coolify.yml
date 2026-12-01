@@ -34,7 +34,10 @@ x-logging: &default-logging
 services:
   caddy:
     logging: *default-logging
-    image: caddy:2-alpine
+    image: sparrow-community-node-caddy:coolify
+    build:
+      context: .
+      dockerfile: Dockerfile.coolify-caddy
     restart: unless-stopped
     environment:
       # Coolify's proxy owns TLS; this Caddy only speaks HTTP inside the stack.
@@ -42,8 +45,6 @@ services:
     expose:
       - "80"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./index.html:/srv/index.html:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:

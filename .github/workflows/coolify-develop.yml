@@ -1,0 +1,82 @@
+name: Coolify develop
+
+# Coolify's develop environment: each server's resource tracks its own branch with Coolify's Auto Deploy:
+#   development-directory, development-control-plane, development-community-node.
+# Every push to develop or to a branch made from it moves only the branches of the servers it really changes
+# (server code, Compose files, Caddyfiles, build files; not tests or documentation), so only those servers are
+# rebuilt and deployed. The push moved last is the one running. Production is moved only by tags (release.yml).
+on:
+  push:
+    branches-ignore:
+      - master
+      - main
+      - "release/**"
+      - production
+      - "development-*"
+    paths:
+      - "server/**"
+      - "build-logic/**"
+      - "gradle/**"
+      - "gradle.properties"
+      - "settings.gradle.kts"
+  # Run workflow (Actions tab) on a branch: deploys all three servers of that branch.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coolify-develop
+  cancel-in-progress: false
+
+jobs:
+  move-development-branches:
+    name: Move the development branches of the changed servers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Move the branch of every changed server
+        shell: bash
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin develop:refs/remotes/origin/develop || true
+
+          # The commit this push is compared with: the previous state of this branch, or for a new branch the
+          # point where it left develop. Without either, every server counts as changed.
+          base="${BEFORE_SHA}"
+          if [[ -z "${base}" || "${base}" =~ ^0+$ ]] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            base="$(git merge-base origin/develop "${GITHUB_SHA}" 2>/dev/null || true)"
+          fi
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            changed="server/everything"
+          elif [[ -n "${base}" && "${base}" != "${GITHUB_SHA}" ]]; then
+            changed="$(git diff --name-only "${base}" "${GITHUB_SHA}")"
+          elif [[ -n "${base}" ]]; then
+            changed=""
+          else
+            changed="server/everything"
+          fi
+
+          # Tests and documentation never change a running server.
+          relevant="$(printf '%s\n' "${changed}" | grep -vE '/src/test/|(^|/)test_[^/]*\.py$|\.md$|(^|/)README[^/]*$' || true)"
+          shared='^(server/(protocol|security|persistence|observability)/|server/Dockerfile$|build-logic/|gradle/|gradle\.properties$|settings\.gradle\.kts$|server/everything$)'
+          declare -A patterns=(
+            [directory]='^(server/control-plane-directory/|server/everything$)'
+            [control-plane]="${shared}|^server/(node-registry|presence-directory|control-plane)/|^server/installer/app/"
+            [community-node]="${shared}|^server/(mailbox|federation|gateway|exchange-rates|link-preview|community-node)/|^server/installer/app/"
+          )
+
+          for server in directory control-plane community-node; do
+            if printf '%s\n' "${relevant}" | grep -qE "${patterns[${server}]}"; then
+              git push --force origin "${GITHUB_SHA}:refs/heads/development-${server}"
+              echo "development-${server} -> ${GITHUB_REF_NAME} (${GITHUB_SHA}): Coolify deploys it."
+            else
+              echo "${server}: unchanged, not deployed."
+            fi
+          done

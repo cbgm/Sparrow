@@ -68,11 +68,23 @@ directory)
         --database /state/directory.sqlite --public-host 0.0.0.0 "$@"
     ;;
 phone-verifier)
-    FIREBASE_FILE="/run/firebase-admin.json"
-    until valid_firebase_file "$FIREBASE_FILE"; do
-        echo "Sparrow phone verification: off until the Firebase Admin service account file is added at $FIREBASE_FILE."
-        sleep 30
-    done
+    rm -f /tmp/phone-verification-off
+    if [ "${PHONE_VERIFICATION_REQUIRED:-true}" = "false" ]; then
+        unset FIREBASE_ADMIN_JSON
+        echo "Sparrow phone verification: off (PHONE_VERIFICATION_REQUIRED=false)."
+        touch /tmp/phone-verification-off
+        exec sleep infinity
+    fi
+    # The JSON comes from the variable FIREBASE_ADMIN_JSON and lives only in this container's memory (/tmp).
+    FIREBASE_FILE="/tmp/firebase-admin.json"
+    (umask 077 && printf '%s' "${FIREBASE_ADMIN_JSON:-}" > "$FIREBASE_FILE")
+    unset FIREBASE_ADMIN_JSON
+    if ! valid_firebase_file "$FIREBASE_FILE"; then
+        rm -f "$FIREBASE_FILE"
+        echo "Sparrow phone verification: required, but FIREBASE_ADMIN_JSON is empty or not a Firebase Admin" \
+            "service account JSON. Set it, or set PHONE_VERIFICATION_REQUIRED=false." >&2
+        exit 1
+    fi
     python -u /app/phone_verifier.py init-keys --state /phone | grep '^{' | tail -n 1 > "$PHONE_KEYS.pending"
     if ! cmp -s "$PHONE_KEYS.pending" "$PHONE_KEYS"; then
         mv -f "$PHONE_KEYS.pending" "$PHONE_KEYS"

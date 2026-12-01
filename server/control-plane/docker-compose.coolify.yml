@@ -27,7 +27,10 @@ x-logging: &default-logging
 services:
   caddy:
     logging: *default-logging
-    image: caddy:2-alpine
+    image: sparrow-control-plane-caddy:coolify
+    build:
+      context: .
+      dockerfile: Dockerfile.coolify-caddy
     restart: unless-stopped
     environment:
       # Coolify's proxy owns TLS; this Caddy only speaks HTTP inside the stack.
@@ -35,8 +38,6 @@ services:
     expose:
       - "80"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./index.html:/srv/index.html:ro
       - directory-registration-proofs:/srv/directory-proofs:ro
       - caddy-data:/data
       - caddy-config:/config
@@ -219,6 +220,54 @@ services:
     volumes:
       - directory-pin:/pin
 
+  # Turns the operator's test phone numbers into phone aliases (volume directory-pin). The presence directory gets
+  # only the aliases, never the numbers. Test numbers sign up without SMS and move to the device that registers
+  # them last, so reinstalled test devices keep working.
+  test-phone-aliases:
+    logging: *default-logging
+    image: sparrow-directory-register:coolify
+    build:
+      context: ../installer/app
+      dockerfile: directory-registration/Dockerfile
+    restart: "no"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PRESENCE_TEST_PHONE_NUMBERS: ${PRESENCE_TEST_PHONE_NUMBERS:-}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        # Must match test_phone_numbers.py and ClientRoutingIds.fromPhoneNumber on the server.
+        python -u - <<'PY'
+        import base64, hashlib, os, re, sys
+        from pathlib import Path
+
+        def number(value):
+            value = re.sub(r"[\s\-().\/]", "", value)
+            if value.startswith("00"):
+                value = "+" + value[2:]
+            elif re.fullmatch(r"[1-9][0-9]{7,14}", value):
+                value = "+" + value
+            return value if re.fullmatch(r"\+[1-9][0-9]{1,14}", value) else None
+
+        numbers = []
+        for value in re.split(r"[,;\n]+", os.environ.get("PRESENCE_TEST_PHONE_NUMBERS", "")):
+            if value.strip():
+                parsed = number(value)
+                if parsed is None:
+                    sys.exit(f"Not a phone number with country code (e.g. +15550000001): {value.strip()}")
+                numbers.append(parsed)
+        aliases = ["scphone1_" + base64.urlsafe_b64encode(hashlib.sha256(n.encode()).digest()).decode().rstrip("=")
+                   for n in dict.fromkeys(numbers)]
+        Path("/pin/test-phone-aliases").write_text(",".join(aliases) + "\n", encoding="utf-8")
+        print(f"Test phone numbers: {len(aliases)}")
+        PY
+    volumes:
+      - directory-pin:/pin
+
   presence-directory:
     logging: *default-logging
     <<: *sparrow-service
@@ -234,6 +283,8 @@ services:
       - |
         KEY="$${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-$$(cat /pin/directory-public-key 2>/dev/null)}"
         export CONTROL_PLANE_DIRECTORY_PUBLIC_KEY="$$KEY"
+        TEST="$$(cat /pin/test-phone-aliases 2>/dev/null)"
+        export PRESENCE_TEST_PHONE_ALIASES="$${PRESENCE_TEST_PHONE_ALIASES:+$$PRESENCE_TEST_PHONE_ALIASES,}$$TEST"
         exec /app/bin/presence-directory
     environment:
       CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: ${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-}
@@ -241,7 +292,7 @@ services:
       NODE_REGISTRY_URL: http://node-registry:8090
       PRESENCE_REDIS_URL: redis://presence-redis:6379
       PRESENCE_REDIS_PASSWORD: ${SERVICE_PASSWORD_PRESENCEREDIS}
-      # Phone aliases (scphone1_...), never numbers: test_phone_numbers.py --print-aliases converts them.
+      # Optional extra test aliases (scphone1_...); test numbers go into PRESENCE_TEST_PHONE_NUMBERS instead.
       PRESENCE_TEST_PHONE_ALIASES: ${PRESENCE_TEST_PHONE_ALIASES:-}
     volumes:
       - directory-pin:/pin:ro
@@ -251,6 +302,8 @@ services:
       presence-redis:
         condition: service_healthy
       directory-pin:
+        condition: service_completed_successfully
+      test-phone-aliases:
         condition: service_completed_successfully
 
   # Registers this Control Plane at the Directory after each deployment. Without CONTROL_PLANE_DIRECTORY_URL it
