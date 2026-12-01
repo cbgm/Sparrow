@@ -72,8 +72,8 @@ desktop").
 ## 3. Coolify
 
 Coolify builds the three servers from the Git repository and deploys them with its own Auto Deploy: the
-**development** environment on every push to `develop` that changes a server, the **production** environment on
-every version tag. See [Coolify deployment](coolify-deployment.md).
+**develop** environment on every push to `develop` or a branch made from it that changes a server, the
+**production** environment on every version tag. See [Coolify deployment](coolify-deployment.md).
 
 ## After the installation
 

@@ -57,9 +57,9 @@ separate. A similarly named operation is not enough reason to introduce a generi
 Server services are independent Gradle modules and Docker images. Test the affected service and then run the
 appropriate smoke test. See [Testing](../development/testing.md).
 
-When Coolify is set up (see [Coolify deployment](../server/coolify-deployment.md)), a push to `develop` that changes
-a server redeploys that server in the **development** environment. A version tag moves the branch `production`,
-which deploys the **production** environment.
+When Coolify is set up (see [Coolify deployment](../server/coolify-deployment.md)), a push to `develop` or a feature
+branch moves the `development-*` branch of every server it changes, so Coolify redeploys only those servers in the
+**develop** environment; the push moved last is the one running. A version tag moves the branch `production`, which deploys **production**.
 
 ## Release lines
 

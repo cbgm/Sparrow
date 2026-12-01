@@ -179,6 +179,7 @@ The workflows are checked in under `.github/workflows`:
 | `server-smoke.yml` | pull requests to `develop` touching server/build files | Server smoke test |
 | `server-community-node-smoke.yml` | pull requests to `develop` touching server/build files | Community Node smoke test |
 | `sparrow-server-bundle.yml` | pushes touching server/build files | Server bundle artifacts |
+| `coolify-develop.yml` | pushes (not `master`, `release/**`) changing server files | Moves the `development-*` branch of each changed server, which Coolify's develop environment deploys |
 | `docs.yml` | pushes to `master` touching `docs/**` or `mkdocs.yml` | Documentation site |
 | `release.yml` | `v*` tags | Release build; moves the branch `production`, which Coolify's production environment deploys |
 

@@ -5,12 +5,12 @@ Coolify runs the Directory, the Control Plane and the Community Node from this r
 
 | Environment | Branch of the resources | Deploys (Coolify Auto Deploy) |
 |---|---|---|
-| **develop** | `develop` | every push to `develop` that changes that server (Watch Paths) |
+| **develop** | `development-directory`, `development-control-plane`, `development-community-node` | every push to `develop` or to any branch made from it: `coolify-develop.yml` moves only the branches of the servers it changes |
 | **production** | `production` | every version tag `v*`: `release.yml` moves the branch `production` to the tag |
 
 Coolify builds the servers itself from the branch. Nothing has to be set up in GitHub: Coolify's GitHub App
-delivers the pushes, and the release workflow moves `production` with its own token. To try a feature branch,
-set the develop resource's **Branch** to it and click **Deploy** (set it back to `develop` afterwards).
+delivers the pushes, and the two workflows move these branches with their own token. In develop the push moved
+last is the one running, per server. Never commit to the `development-*` branches or `production` yourself.
 
 The files used:
 
@@ -53,59 +53,13 @@ need no DNS, for example:
 1. **Projects → Add** `Sparrow`. It has the environment `production`; add `develop`.
 2. In each environment create three resources: **+ New → Private Repository (with GitHub App)**, repository
    `cbgm/Sparrow`, **Build Pack: Docker Compose**, **Base Directory** `/`, **Docker Compose Location** from the
-   table above. Branch: `develop` in develop, `production` in production (the branch exists after the first
-   tag; until then use `master`). The GitHub App is what tells Coolify about pushes; a "Public Repository"
-   resource gets no pushes and never deploys by itself.
-3. Leave **Auto Deploy** on (**Advanced** tab).
-4. In develop, enter the **Watch Paths** (General tab, one path per line), so only a change to that server
-   deploys it. Production needs none: its branch moves only with a tag.
-
-    Directory:
-
-    ```text
-    server/control-plane-directory/**
-    ```
-
-    Control Plane:
-
-    ```text
-    server/node-registry/**
-    server/presence-directory/**
-    server/protocol/**
-    server/security/**
-    server/persistence/**
-    server/observability/**
-    server/control-plane/**
-    server/installer/app/**
-    server/Dockerfile
-    gradle/**
-    build-logic/**
-    *.gradle.kts
-    gradle.properties
-    ```
-
-    Community Node:
-
-    ```text
-    server/mailbox/**
-    server/federation/**
-    server/gateway/**
-    server/exchange-rates/**
-    server/link-preview/**
-    server/protocol/**
-    server/security/**
-    server/persistence/**
-    server/observability/**
-    server/community-node/**
-    server/installer/app/**
-    server/Dockerfile
-    gradle/**
-    build-logic/**
-    *.gradle.kts
-    gradle.properties
-    ```
-
-5. **Domains** (General tab, one field per service): enter `https://<name>` for the service from the table
+   table above. Branch in develop: `development-directory`, `development-control-plane` or
+   `development-community-node`; in production: `production`. They exist after the first push that changes that
+   server and after the first tag; until then use `develop` and `master`. The GitHub App
+   is what tells Coolify about pushes; a "Public Repository" resource gets no pushes and never deploys by itself.
+3. Leave **Auto Deploy** on (**Advanced** tab). **Watch Paths** stay empty: the workflow already moves a server's
+   branch only when that server changed, so every move is a real change.
+4. **Domains** (General tab, one field per service): enter `https://<name>` for the service from the table
    above and nothing for the other services. Coolify forwards it to port 80 of that Caddy.
 
 Coolify builds the server images itself from the resource's branch (`server/Dockerfile`, a few minutes per
@@ -159,7 +113,19 @@ verification requests fail. Never put this file into Git.
 3. **Community Node** → Deploy. Check `https://<control-plane>/v1/nodes` and `https://<node>/health/federation`.
 4. Build the app with the Directory URL of the environment (`local.properties`).
 
-## 6. How a tag reaches production
+## 6. How a push reaches develop and a tag reaches production
+
+A push to `develop` or a branch made from it (not `master`, `release/**`) runs `coolify-develop.yml`. It compares
+the push with the branch's previous state (a new branch: with where it left `develop`) and force-moves the
+branch of every server it really changes to the pushed commit; Coolify then deploys only those servers. Tests,
+documentation and app code do not count. What counts:
+
+| Server | Changes that deploy it |
+|---|---|
+| Directory | `server/control-plane-directory/` |
+| Control Plane | `server/node-registry/`, `server/presence-directory/`, `server/control-plane/`, `server/installer/app/` and the shared ones |
+| Community Node | `server/mailbox/`, `server/federation/`, `server/gateway/`, `server/exchange-rates/`, `server/link-preview/`, `server/community-node/`, `server/installer/app/` and the shared ones |
+| shared (Control Plane and Community Node) | `server/protocol/`, `server/security/`, `server/persistence/`, `server/observability/`, `server/Dockerfile`, `build-logic/`, `gradle/`, `gradle.properties`, `settings.gradle.kts` |
 
 A `v*` tag runs `release.yml`; its job *Move the production branch to this tag* force-moves the branch
 `production` to the tagged commit with the workflow's own GitHub token. Coolify's Auto Deploy sees the push and
@@ -207,8 +173,8 @@ Directory key, and the Directory and the nodes trust the Control Plane's identit
 ## 9. Moving an earlier Coolify test deployment
 
 The first Coolify test setup used `docker-compose.yml` with built-in values. Change each resource's **Docker
-Compose Location** to the `docker-compose.coolify.yml` above, set the URL variables (section 4), turn on the Watch
-Paths (section 3) and deploy in the order of section 5.
+Compose Location** to the `docker-compose.coolify.yml` above, set the URL variables (section 4) and the branch as
+in section 3, and deploy in the order of section 5.
 Nothing else is needed:
 
 - **Directory:** `directory-import` takes over the old volume `sparrow-central-directory-state` once (signing
@@ -227,7 +193,7 @@ Nothing else is needed:
 | `Give the caddy service a domain` | no domain on the `caddy` service |
 | Build stops with `Killed` / out of memory | the Gradle build needs about 2 GB free; deploy one server at a time or add memory |
 | `Directory registration deferred` | the Control Plane's HTTPS is not reachable yet, or wrong Directory URL |
-| A push to `develop` deploys nothing | the change is outside the Watch Paths (intended), Auto Deploy is off, or the resource is not connected through the GitHub App |
+| A push deploys nothing in develop | no server file changed (intended), the run of *Coolify develop* failed, Auto Deploy is off, the resource does not track its `development-*` branch, or they are not connected through the GitHub App |
 | A tag did not deploy production | the job *Move the production branch to this tag* failed (see the release run), or the production resources do not track `production` |
 | `Sparrow phone verification: off until …` | no valid Firebase Admin file at `/run/firebase-admin.json` |
 | Phone verification stays off although the file was added | Coolify created a folder at `private/firebase-admin.json`; delete it in **Persistent Storage** and add it again as a file |
