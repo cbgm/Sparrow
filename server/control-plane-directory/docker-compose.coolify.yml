@@ -1,0 +1,128 @@
+# Sparrow Directory on Coolify (Docker Compose build pack). Operator-only: one Directory serves all Control Planes.
+#
+# Coolify settings: Base Directory "/", Docker Compose Location
+# "/server/control-plane-directory/docker-compose.coolify.yml". Give only the "directory-caddy" service a domain (for example
+# https://directory.example.com). Coolify's proxy terminates TLS; no host ports are published.
+#
+# Phone verification starts once a Firebase Admin service account file is added as a file mount at
+# /run/firebase-admin.json of the phone-verifier service; until then it waits and serves nothing.
+#
+# The Directory installer (Start-SparrowDirectory) does NOT use this file; it uses docker-compose.yml.
+name: sparrow-central-directory
+
+x-hardened: &hardened
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:size=16m,mode=1777
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
+# Container logs are size-limited: they must not keep request metadata indefinitely.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # One time: takes over the state of the first Coolify Directory setup, whose volume had the fixed name
+  # sparrow-central-directory-state, so the Directory keeps its key. Only into an empty new volume, and only once
+  # per host: the old volume is marked afterwards, so a second Directory (e.g. production) starts with its own key.
+  directory-import:
+    logging: *default-logging
+    <<: *hardened
+    restart: "no"
+    image: sparrow-central-directory:coolify
+    build:
+      context: .
+      dockerfile: Dockerfile.coolify
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ -s /state/signing.pem ] || [ ! -s /legacy/signing.pem ] || [ -e /legacy/moved-to-coolify ]; then
+          exit 0
+        fi
+        cp -a /legacy/. /state/
+        date -u +%FT%TZ > /legacy/moved-to-coolify
+        echo "Took over the earlier Directory state (signing key and registrations)."
+    volumes:
+      - directory-state:/state
+      - legacy-directory-state:/legacy
+
+  directory:
+    logging: *default-logging
+    <<: *hardened
+    image: sparrow-central-directory:coolify
+    build:
+      context: .
+      dockerfile: Dockerfile.coolify
+    command: ["directory"]
+    environment:
+      # Coolify generates this token once and keeps it. The admin interface listens only inside the container.
+      SPARROW_DIRECTORY_ADMIN_TOKEN: ${SERVICE_PASSWORD_64_DIRECTORYADMIN}
+    expose:
+      - "9080"
+    depends_on:
+      directory-import:
+        condition: service_completed_successfully
+    volumes:
+      # The signing key and the registrations. Only this container mounts it.
+      - directory-state:/state
+      - phone-public:/phone-public
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9080/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  phone-verifier:
+    logging: *default-logging
+    <<: *hardened
+    image: sparrow-central-directory:coolify
+    build:
+      context: .
+      dockerfile: Dockerfile.coolify
+    command: ["phone-verifier"]
+    environment:
+      PHONE_VERIFICATIONS_PER_DAY: ${PHONE_VERIFICATIONS_PER_DAY:-10}
+      PHONE_VERIFICATION_RESENDS: ${PHONE_VERIFICATION_RESENDS:-1}
+    expose:
+      - "9082"
+    volumes:
+      # Its own two private keys; it never sees the Directory signing key.
+      - phone-verifier-state:/phone
+      - phone-public:/phone-public
+      # The Firebase Admin service account of the app's Firebase project: only this container reads it.
+      # Set its content in Coolify (Persistent Storage of this service).
+      - ./private/firebase-admin.json:/run/firebase-admin.json:ro
+    depends_on:
+      directory:
+        condition: service_healthy
+
+  directory-caddy:
+    logging: *default-logging
+    image: caddy:2-alpine
+    restart: unless-stopped
+    expose:
+      - "80"
+    volumes:
+      - ./Caddyfile.coolify:/etc/caddy/Caddyfile:ro
+      - directory-caddy-data:/data
+      - directory-caddy-config:/config
+    depends_on:
+      directory:
+        condition: service_healthy
+
+volumes:
+  directory-state:
+  legacy-directory-state:
+    name: sparrow-central-directory-state
+  phone-verifier-state:
+  phone-public:
+  directory-caddy-data:
+  directory-caddy-config:

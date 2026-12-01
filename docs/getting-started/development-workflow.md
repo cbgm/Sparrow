@@ -57,8 +57,12 @@ separate. A similarly named operation is not enough reason to introduce a generi
 Server services are independent Gradle modules and Docker images. Test the affected service and then run the
 appropriate smoke test. See [Testing](../development/testing.md).
 
+When Coolify is set up (see [Coolify deployment](../server/coolify-deployment.md)), a push to `develop` or a feature
+branch moves the `development-*` branch of every server it changes, so Coolify redeploys only those servers in the
+**develop** environment; the push moved last is the one running. A version tag moves the branch `production`, which deploys **production**.
+
 ## Release lines
 
-Every push to `release/**` runs the release workflow. It detects changed paths and builds only affected
-artifacts. A `v*` tag forces a complete reproducible release build. See
+Pushes to `release/**` start no release build. A `v*` tag runs the release workflow, which makes a complete
+reproducible release build and moves the branch `production`. See
 [Release process](../development/release-process.md).

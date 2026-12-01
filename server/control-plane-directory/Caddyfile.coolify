@@ -1,0 +1,26 @@
+# Routes of the Directory on Coolify. Coolify's proxy owns TLS and forwards plain HTTP to port 80.
+# The same paths as the installer's Directory route (directory_installer.py PUBLIC_PATHS and PHONE_PATHS).
+:80 {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+        -Server
+    }
+
+    @phone_verification path /v1/phone-attestations /v1/phone-attestations/keys /v1/phone-attestations/slots
+    handle @phone_verification {
+        reverse_proxy phone-verifier:9082
+    }
+
+    @directory_public path /health /.well-known/sparrow-directory /v1/control-planes /v1/registrations /v1/registrations/challenge
+    handle @directory_public {
+        reverse_proxy directory:9080
+    }
+
+    handle {
+        respond "Not found" 404
+    }
+}

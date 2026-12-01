@@ -138,6 +138,12 @@ Without arguments the script installs or starts with the automatic hostname, sha
 running Sparrow Server or, if none runs, with its own proxy. On Windows run the same commands with
 `py -3 directory_installer.py ...`.
 
+## On Coolify
+
+`docker-compose.coolify.yml` with `Dockerfile.coolify` and `coolify-entrypoint.sh` runs the same Directory and phone
+verifier on Coolify; the signing key stays in the `directory` container, the verifier only receives the certificate.
+See `docs/server/coolify-deployment.md`. The installer does not use these files.
+
 ## Operator-only packaging
 
 ```bash

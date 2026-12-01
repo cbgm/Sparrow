@@ -46,8 +46,10 @@ When a service grows past about 25 files or its logic gets complex, it gets `dom
    endpoint.
 5. Configuration only through environment variables with safe defaults.
 6. Operations: update the Dockerfile and the compose files that run the service (`server/docker-compose*.yml`,
-   `server/community-node`, `server/control-plane`); Caddy only if the path must be public; link operator-relevant
-   pages from the deployment's `/index`.
+   `server/community-node`, `server/control-plane`), including each server's `docker-compose.coolify.yml`, and the
+   server patterns in `.github/workflows/coolify-develop.yml` (and its table in `docs/server/coolify-deployment.md`)
+   when a server module or folder is added; Caddy only if the
+   path must be public; link operator-relevant pages from the deployment's `/index`.
 7. The installer (`server/installer`) and the start scripts must keep working on Windows, Linux and macOS, and the
    GitHub release flows must not break. The installer stays a simple graphical tool: no terminal, no browser.
 8. Python parts (`server/control-plane-directory`, `server/installer`) keep their existing style and tests.

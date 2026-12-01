@@ -902,3 +902,28 @@ jobs:
             "${prerelease_argument[@]}"
 
 
+
+  # Production environment on Coolify: the production resources track the branch "production" with Coolify's own
+  # Auto Deploy. Only a version tag moves that branch, so production builds and deploys only on a new tag.
+  move-production-branch:
+    name: Move the production branch to this tag
+    needs:
+      - validate
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: production-branch
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Point production at the tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          git push --force origin "${GITHUB_SHA}:refs/heads/production"
+          echo "production now points to ${GITHUB_REF_NAME} (${GITHUB_SHA}); Coolify deploys it."

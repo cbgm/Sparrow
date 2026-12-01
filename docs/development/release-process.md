@@ -142,7 +142,8 @@ git commit -m "Fix release issue"
 git push origin release/0.1
 ```
 
-Each push to `release/**` creates a new release candidate. Test the candidate artifacts before tagging.
+Pushes to `release/**` do not start a release build; `release.yml` runs only for `v*` tags. Test the release branch
+locally (and in the develop environment by deploying that branch, see [Coolify deployment](../server/coolify-deployment.md)) before tagging.
 
 ### 5. Tag the exact tested release commit
 
@@ -166,7 +167,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-The tag must point at the exact release-branch commit whose candidate was tested. A `v*` tag triggers the complete release build described below.
+The tag must point at the exact release-branch commit whose candidate was tested. A `v*` tag triggers the complete release build described below and moves the branch `production` to the tag, so Coolify deploys it to production ([Coolify deployment](../server/coolify-deployment.md)).
 
 ## Release automation present in this source snapshot
 
@@ -178,8 +179,9 @@ The workflows are checked in under `.github/workflows`:
 | `server-smoke.yml` | pull requests to `develop` touching server/build files | Server smoke test |
 | `server-community-node-smoke.yml` | pull requests to `develop` touching server/build files | Community Node smoke test |
 | `sparrow-server-bundle.yml` | pushes touching server/build files | Server bundle artifacts |
+| `coolify-develop.yml` | pushes (not `master`, `release/**`) changing server files | Moves the `development-*` branch of each changed server, which Coolify's develop environment deploys |
 | `docs.yml` | pushes to `master` touching `docs/**` or `mkdocs.yml` | Documentation site |
-| `release.yml` | `v*` tags and `release/**` branches | Release build |
+| `release.yml` | `v*` tags | Release build; moves the branch `production`, which Coolify's production environment deploys |
 
 If a workflow changes, keep this page synchronized with the checked-in workflow files.
 
