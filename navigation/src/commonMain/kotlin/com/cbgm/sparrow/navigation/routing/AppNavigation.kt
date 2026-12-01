@@ -54,7 +54,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.milliseconds
 
-private const val OFFLINE_HINT_DELAY_MILLIS = 5_000L
+// Longer than one circuit rebuild (a 5 s wait plus building): a single dropped circuit is not "offline".
+private const val OFFLINE_HINT_DELAY_MILLIS = 15_000L
 
 private enum class FeedbackKind { ERROR, HINT }
 

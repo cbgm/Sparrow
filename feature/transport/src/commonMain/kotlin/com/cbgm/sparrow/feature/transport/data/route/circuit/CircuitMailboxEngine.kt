@@ -98,6 +98,11 @@ internal class CircuitMailboxEngine(
             }
         } catch (refused: CircuitRequestRefusedException) {
             throw refused
+        } catch (unreachable: CircuitMailboxUnreachableException) {
+            // The mailbox node failed, not the circuit: closing it would take every other request down with it.
+            if (!sendsDirectly) throw unreachable
+            logDirect(request, "the mailbox node did not answer the session node")
+            null
         } catch (failure: Exception) {
             // Only a cancellation of this request itself goes on; one from the circuit is a failed circuit.
             if (failure is CancellationException) currentCoroutineContext().ensureActive()
