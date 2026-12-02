@@ -11,6 +11,7 @@ import com.cbgm.sparrow.feature.transport.domain.model.CircuitHopCount
 import com.cbgm.sparrow.feature.transport.domain.model.CircuitStatus
 import com.cbgm.sparrow.feature.transport.domain.model.ConnectionMode
 import com.cbgm.sparrow.feature.transport.domain.model.DecoyCount
+import com.cbgm.sparrow.feature.transport.domain.model.RouteProtection
 import com.cbgm.sparrow.feature.transport.domain.usecase.CanConnectWhileClosedUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveCircuitCountUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveCircuitFallbackUseCase
@@ -24,10 +25,13 @@ import com.cbgm.sparrow.feature.transport.domain.usecase.SetCircuitFallbackUseCa
 import com.cbgm.sparrow.feature.transport.domain.usecase.SetCircuitHopCountUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.SetConnectionModeUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.SetDecoyCountUseCase
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -49,10 +53,24 @@ class CircuitHopsViewModel(
     private val connectsWhileClosed = canConnectWhileClosed()
     private val draftHopCount = MutableStateFlow<Int?>(null)
 
+    /**
+     * The circuit status as the screen shows it, in step with [RouteProtection]: a drop counts only once the protection
+     * notice says so (it waits a while, like the shield in the chats). Until then the last full connection stays on
+     * screen, so the line below the hops never tells something the notice below the graphic does not yet.
+     */
+    private val shownStatus: Flow<CircuitStatus> =
+        flow {
+            var lastFull: CircuitStatus? = null
+            combine(observeCircuitStatus(), observeRouteProtection(), ::Pair).collect { (status, protection) ->
+                if (status.isFull()) lastFull = status
+                emit(lastFull?.takeIf { protection == RouteProtection.PROTECTED && !status.isFull() } ?: status)
+            }
+        }.distinctUntilChanged()
+
     val uiState: StateFlow<CircuitHopsUiState> =
         combine(
             observeCircuitHopCount(),
-            observeCircuitStatus(),
+            shownStatus,
             draftHopCount,
             observeCircuitFallback(),
             observeCircuitCount()
@@ -141,6 +159,8 @@ class CircuitHopsViewModel(
             is CircuitStatus.Connected ->
                 CircuitUiStatus.Connected(hopCount, requestedHopCount, latencyMilliseconds, circuitsUp, requestedCircuitCount, sessionOperators)
         }
+
+    private fun CircuitStatus.isFull(): Boolean = this is CircuitStatus.Connected && hopCount >= requestedHopCount
 
     /** Each hop adds about the same share of the measured round trip. */
     private fun CircuitUiStatus.Connected.estimateFor(hops: Int): Long = latencyMilliseconds * hops / hopCount
