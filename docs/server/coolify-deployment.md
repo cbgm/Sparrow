@@ -37,6 +37,17 @@ Both environments on one VPS need about 5 to 6 GB of memory while running (five 
 plus about 2 GB while Coolify builds a server. An 8 GB VPS is enough for the beta; for more load, put development
 on a second VPS (**Servers → Add**).
 
+Add swap on every VPS before the first deployment: Contabo images have none, and without it the kernel kills services
+(and Coolify itself) as soon as a build and the running services need more memory than the machine has.
+
+```bash
+fallocate -l 8G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+```
+
+Each Java service is capped at 512 MB of heap (`JAVA_TOOL_OPTIONS` in `server/Dockerfile`; set the variable on a
+service in Coolify to give it more), and the image build keeps Gradle to about 2 GB instead of the project's 7 GB.
+
 ## 2. Domains
 
 Each server needs its own name pointing to the VPS: either your own DNS `A` records or sslip.io names that
