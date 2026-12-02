@@ -34,6 +34,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.readByteArray
+import org.slf4j.LoggerFactory
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.util.concurrent.ConcurrentHashMap
@@ -53,6 +54,8 @@ internal class CircuitRelay(
     private val exitClient: HttpClient = createRelayHttpClient(),
     private val extendTimeoutMilliseconds: Long = EXTEND_TIMEOUT_MILLISECONDS
 ) {
+    private val logger = LoggerFactory.getLogger(CircuitRelay::class.java)
+
     /** Serves one link until it closes; every circuit on it ends with it, and so do their onward links. */
     suspend fun handle(link: DefaultWebSocketSession) {
         val circuits = ConcurrentHashMap<Int, CircuitHop>()
@@ -134,7 +137,9 @@ internal class CircuitRelay(
                         call(request, target.toString())
                     } catch (cancellation: CancellationException) {
                         throw cancellation
-                    } catch (_: Exception) {
+                    } catch (failure: Exception) {
+                        // Only the node it could not reach and why: nothing about the app or the mailbox.
+                        logger.warn("Session request to {} failed: {}", target.host, failure.toString())
                         null
                     }
                 when (response) {

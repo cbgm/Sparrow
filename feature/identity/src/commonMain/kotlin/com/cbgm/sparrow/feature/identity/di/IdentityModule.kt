@@ -36,6 +36,7 @@ import com.cbgm.sparrow.feature.identity.data.repository.LocalIdentityProfileRep
 import com.cbgm.sparrow.feature.identity.data.repository.LocalIdentitySharingRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.LocalProfilePictureRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.PendingRemoteIdentityChangeRepositoryImpl
+import com.cbgm.sparrow.feature.identity.data.repository.PhoneNumberBindingRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.PhoneVerificationSlotRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteIdentityImportRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteIdentityReadRepositoryImpl
@@ -52,6 +53,7 @@ import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityProfileR
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentitySharingRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalProfilePictureRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
+import com.cbgm.sparrow.feature.identity.domain.repository.PhoneNumberBindingRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.PhoneVerificationSlotRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityImportRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityReadRepository
@@ -62,6 +64,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.AcknowledgeQueuedRecover
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyRemoteProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApprovePendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CancelIdentityExchangeUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ClaimPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CloseIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ConfirmPhoneVerificationCodeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CreateIdentityUseCase
@@ -97,6 +100,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentityRead
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentitySharedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePendingRemoteIdentityChangesUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneNumberBindingUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneVerificationLimitReachedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveRemoteIdentitiesUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.PrepareIdentityBackupUseCase
@@ -263,6 +267,9 @@ val identityModule =
             PhoneVerificationSlotRepositoryImpl(slotSource = get(), profileDataSource = get())
         }
         factory { ReservePhoneVerificationSlotUseCase(repository = get()) }
+        single<PhoneNumberBindingRepository> { PhoneNumberBindingRepositoryImpl(bindingSource = get()) }
+        factory { ObservePhoneNumberBindingUseCase(repository = get()) }
+        factory { ClaimPhoneNumberUseCase(repository = get()) }
         viewModel {
             PhoneVerificationViewModel(
                 reserveSlot = get(),
@@ -445,7 +452,9 @@ val identityModule =
                 consumeAvatarEditResult = get(),
                 setLocalProfilePicture = get(),
                 removeLocalProfilePicture = get(),
-                observePhoneVerificationLimitReached = get()
+                observePhoneVerificationLimitReached = get(),
+                observePhoneNumberBinding = get(),
+                claimPhoneNumber = get()
             )
         }
         viewModel {

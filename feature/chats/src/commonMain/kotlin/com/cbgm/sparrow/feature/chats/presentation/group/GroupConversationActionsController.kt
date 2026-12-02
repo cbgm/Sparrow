@@ -11,7 +11,7 @@ import com.cbgm.sparrow.feature.chats.presentation.common.controller.Conversatio
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationMediaController
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationVoiceController
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.SharedContactController
-import com.cbgm.sparrow.feature.chats.presentation.common.controller.sendFailureText
+import com.cbgm.sparrow.feature.chats.presentation.common.controller.failureText
 import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.textOrNull
 import com.cbgm.sparrow.feature.chats.presentation.group.model.GroupConversationUiState
 import com.cbgm.sparrow.feature.conversationorchestration.api.ConversationOrchestrator
@@ -20,9 +20,23 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.command.ForwardMes
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.ForwardTarget
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionUi
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_chats_error_attach_failed
+import com.cbgm.sparrow.resources.feature_chats_error_contact_add_failed
+import com.cbgm.sparrow.resources.feature_chats_error_delete_failed
+import com.cbgm.sparrow.resources.feature_chats_error_edit_failed
+import com.cbgm.sparrow.resources.feature_chats_error_forward_failed
+import com.cbgm.sparrow.resources.feature_chats_error_location_send_failed
+import com.cbgm.sparrow.resources.feature_chats_error_media_prepare_failed
+import com.cbgm.sparrow.resources.feature_chats_error_reaction_failed
+import com.cbgm.sparrow.resources.feature_chats_error_retry_failed
+import com.cbgm.sparrow.resources.feature_chats_error_send_failed
+import com.cbgm.sparrow.resources.feature_chats_error_voice_not_ready
+import com.cbgm.sparrow.resources.feature_chats_error_voice_send_failed
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 
 class GroupConversationActionsController(
     private val orchestrator: ConversationOrchestrator,
@@ -79,7 +93,7 @@ class GroupConversationActionsController(
             val message = lookupForwardMessage(messageId) ?: return@launch
 
             orchestrator.awaitResult(ForwardMessage(parts = message.parts, target = target)).onFailure { error ->
-                errors.report(error.message ?: "Message could not be forwarded")
+                errors.report(Res.string.feature_chats_error_forward_failed, error)
             }
         }
     }
@@ -108,11 +122,11 @@ class GroupConversationActionsController(
                     dispatchSend(
                         parts = parts,
                         clearsComposer = true,
-                        fallbackError = "Message could not be sent"
+                        fallbackError = Res.string.feature_chats_error_send_failed
                     )
                 }
             }
-            .onFailure { errors.report(it.message ?: "Selected media could not be prepared") }
+            .onFailure { errors.report(Res.string.feature_chats_error_media_prepare_failed, it) }
     }
 
     fun sendVoiceMessage() {
@@ -123,10 +137,10 @@ class GroupConversationActionsController(
                         parts = listOf(part),
                         clearsComposer = false,
                         clearsVoice = true,
-                        fallbackError = "Voice message could not be sent"
+                        fallbackError = Res.string.feature_chats_error_voice_send_failed
                     )
                 }.onFailure { error ->
-                    errors.report(error.message ?: "Voice message is not ready to send")
+                    errors.report(Res.string.feature_chats_error_voice_not_ready, error)
                 }
         }
     }
@@ -135,14 +149,14 @@ class GroupConversationActionsController(
         transitionLocationShare(LocationShareEvent.LOCATION_CAPTURED)
         sendAttachmentOnly(
             part = part,
-            fallbackError = "Location could not be sent",
+            fallbackError = Res.string.feature_chats_error_location_send_failed,
             isLocationShare = true
         )
     }
 
     fun sendAttachmentOnly(
         part: MessagePart,
-        fallbackError: String,
+        fallbackError: StringResource,
         isLocationShare: Boolean = false,
         onSuccess: () -> Unit = {}
     ) {
@@ -158,7 +172,7 @@ class GroupConversationActionsController(
     private fun dispatchSend(
         parts: List<MessagePart>,
         clearsComposer: Boolean,
-        fallbackError: String,
+        fallbackError: StringResource,
         clearsVoice: Boolean = false,
         isLocationShare: Boolean = false,
         onSuccess: () -> Unit = {}
@@ -186,7 +200,7 @@ class GroupConversationActionsController(
             try {
                 orchestrator.awaitResult(GroupMessageCommand.SendMessage(groupId, parts, replyTo))
                     .onSuccess { onSuccess() }
-                    .onFailure { error -> errors.report(error.sendFailureText(fallbackError)) }
+                    .onFailure { error -> errors.report(error.failureText(fallbackError), error) }
             } finally {
                 mediaController.deleteLocalCopies(sentMedia)
                 if (clearsVoice) voiceController.deleteSent(parts)
@@ -200,14 +214,28 @@ class GroupConversationActionsController(
         scope.launch {
             sharedContactController.add(contact)
                 .onSuccess { errors.clear() }
-                .onFailure { errors.report(it.message ?: "Contact could not be added") }
+                .onFailure { errors.report(Res.string.feature_chats_error_contact_add_failed, it) }
         }
     }
 
     fun updateMediaSelection(media: List<MediaSelectionUi>) {
         mediaController.select(media)
             .onSuccess { errors.clear() }
-            .onFailure { errors.report(it.message ?: "Selected attachments could not be attached") }
+            .onFailure { errors.report(Res.string.feature_chats_error_attach_failed, it) }
+    }
+
+    /** What is sent leaves the composer right away, not only once it was sent; the media files it needs are returned. */
+    private fun clearForSending(
+        clearsComposer: Boolean,
+        clearsVoice: Boolean
+    ): List<MediaSelectionUi> {
+        if (clearsVoice) voiceController.clearComposer()
+        if (!clearsComposer) {
+            clearReply()
+            return emptyList()
+        }
+        indicatorController.stopLocalIndicator()
+        return composerController.takeForSending()
     }
 
     /** What is sent leaves the composer right away, not only once it was sent; the media files it needs are returned. */
@@ -258,7 +286,7 @@ class GroupConversationActionsController(
             try {
                 orchestrator.awaitResult(GroupMessageCommand.EditMessage(groupId, messageId, text))
                     .onSuccess { clearComposer() }
-                    .onFailure { errors.report(it.message ?: "Message could not be edited") }
+                    .onFailure { errors.report(Res.string.feature_chats_error_edit_failed, it) }
             } finally {
                 composerController.setSending(false)
             }
@@ -266,21 +294,21 @@ class GroupConversationActionsController(
     }
 
     fun toggleReaction(messageId: String, emoji: String) =
-        executeAction("Reaction could not be sent") {
+        executeAction(Res.string.feature_chats_error_reaction_failed) {
             orchestrator.awaitResult(GroupMessageCommand.ToggleReaction(groupId, messageId, emoji))
         }
 
-    fun deleteMessage(messageId: String) = executeAction("Message could not be deleted") {
+    fun deleteMessage(messageId: String) = executeAction(Res.string.feature_chats_error_delete_failed) {
         orchestrator.awaitResult(GroupMessageCommand.DeleteMessage(groupId, messageId))
     }
 
-    fun retryFailedMessage(messageId: String) = executeAction("Message could not be queued again") {
+    fun retryFailedMessage(messageId: String) = executeAction(Res.string.feature_chats_error_retry_failed) {
         orchestrator.awaitResult(GroupMessageCommand.RetryMessage(groupId, messageId))
     }
 
-    private fun executeAction(message: String, action: suspend () -> Result<*>) {
+    private fun executeAction(text: StringResource, action: suspend () -> Result<*>) {
         scope.launch {
-            action().onFailure { errors.report(it.sendFailureText(it.message ?: message)) }
+            action().onFailure { errors.report(it.failureText(text), it) }
         }
     }
 

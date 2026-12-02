@@ -108,3 +108,7 @@ For an installation created by the server installer, the Windows offline snapsho
 
 A Caddy 502 usually means Caddy is running but its upstream container is unavailable/not ready. Check the upstream
 service rather than changing public routes first.
+
+## Session requests that fail
+
+When a gateway, as the last hop of a circuit, cannot reach a mailbox node for the app, it logs `Session request to <host> failed: <reason>` (only the node and the reason, nothing about the app or the mailbox). Look for these in the gateway logs when apps report "the mailbox node did not answer the session node".

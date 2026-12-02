@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.contacts.presentation.details
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
@@ -12,6 +13,9 @@ import com.cbgm.sparrow.feature.contacts.presentation.details.mapper.withVerific
 import com.cbgm.sparrow.feature.contacts.presentation.details.model.ContactDetailsUiEvent
 import com.cbgm.sparrow.feature.contacts.presentation.details.model.ContactDetailsUiState
 import com.cbgm.sparrow.feature.identity.domain.usecase.VerifyRemoteIdentityUseCase
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_contacts_error_contact_load_failed
+import com.cbgm.sparrow.resources.feature_contacts_error_verify_failed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,10 +82,9 @@ class ContactDetailsViewModel(
                 }.onStart {
                     emit(ContactDetailsUiState.Loading)
                 }.catch { error ->
-                    SparrowLog.error("ContactDetailsViewModel", "Could not load contact details", error)
                     emit(
                         ContactDetailsUiState.Error(
-                            message = error.message ?: "Failed to load contact"
+                            message = userFacingError("ContactDetailsViewModel", error, Res.string.feature_contacts_error_contact_load_failed)
                         )
                     )
                 }
@@ -105,10 +108,9 @@ class ContactDetailsViewModel(
                     verificationState.value = VerificationActionState()
                     reloadRevision.update { revision -> revision + 1 }
                 }.onFailure { error ->
-                    SparrowLog.error("ContactDetailsViewModel", "Contact verification failed", error)
                     verificationState.value =
                         VerificationActionState(
-                            errorMessage = error.message ?: "Failed to verify identity"
+                            errorMessage = userFacingError("ContactDetailsViewModel", error, Res.string.feature_contacts_error_verify_failed)
                         )
                 }
         }

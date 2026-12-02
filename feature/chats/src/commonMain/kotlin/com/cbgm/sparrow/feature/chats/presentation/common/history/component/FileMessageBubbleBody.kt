@@ -65,30 +65,7 @@ private fun MessageFileItem(
     onClick: () -> Unit,
     onOpened: () -> Unit
 ) {
-    val attachmentState =
-        rememberLocalFileUiState(
-            part = attachment,
-            load = isOpening
-        )
-    val localFilePath =
-        (attachmentState as? AttachmentUiState.Ready)?.value
-
-    LaunchedEffect(isOpening, localFilePath) {
-        if (!isOpening || localFilePath == null) return@LaunchedEffect
-
-        opener.open(
-            localFilePath = localFilePath,
-            fileName = attachment.fileName,
-            mimeType = attachment.mimeType
-        )
-        onOpened()
-    }
-
-    LaunchedEffect(isOpening, attachmentState) {
-        if (isOpening && attachmentState is AttachmentUiState.Error) {
-            onOpened()
-        }
-    }
+    OpenFileEffect(attachment = attachment, opener = opener, isOpening = isOpening, onOpened = onOpened)
 
     Surface(
         modifier = Modifier.clickable(enabled = !isOpening) { onClick() },
@@ -129,6 +106,40 @@ private fun MessageFileItem(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+    }
+}
+
+/** Loads [attachment] while [isOpening] and opens it with [opener]; [onOpened] ends the opening, also when loading fails. */
+@Composable
+internal fun OpenFileEffect(
+    attachment: FileUi,
+    opener: FileOpener,
+    isOpening: Boolean,
+    onOpened: () -> Unit
+) {
+    val attachmentState =
+        rememberLocalFileUiState(
+            part = attachment,
+            load = isOpening
+        )
+    val localFilePath =
+        (attachmentState as? AttachmentUiState.Ready)?.value
+
+    LaunchedEffect(isOpening, localFilePath) {
+        if (!isOpening || localFilePath == null) return@LaunchedEffect
+
+        opener.open(
+            localFilePath = localFilePath,
+            fileName = attachment.fileName,
+            mimeType = attachment.mimeType
+        )
+        onOpened()
+    }
+
+    LaunchedEffect(isOpening, attachmentState) {
+        if (isOpening && attachmentState is AttachmentUiState.Error) {
+            onOpened()
         }
     }
 }

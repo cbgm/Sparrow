@@ -100,6 +100,8 @@ import com.cbgm.sparrow.resources.feature_chats_group_details_members
 import com.cbgm.sparrow.resources.feature_chats_group_details_title
 import com.cbgm.sparrow.resources.feature_chats_group_details_total
 import com.cbgm.sparrow.resources.feature_chats_group_details_verified
+import com.cbgm.sparrow.resources.feature_chats_group_identity_review_name
+import com.cbgm.sparrow.resources.feature_chats_group_identity_review_status
 import com.cbgm.sparrow.resources.feature_chats_group_leave
 import com.cbgm.sparrow.resources.feature_chats_group_member_admin_verified_participant
 import com.cbgm.sparrow.resources.feature_chats_group_member_invitation_pending
@@ -109,6 +111,8 @@ import com.cbgm.sparrow.resources.feature_chats_group_member_unavailable
 import com.cbgm.sparrow.resources.feature_chats_group_member_unverified
 import com.cbgm.sparrow.resources.feature_chats_group_promote_admin
 import com.cbgm.sparrow.resources.feature_chats_group_remove_member_name
+import com.cbgm.sparrow.resources.feature_chats_group_resend_details_name
+import com.cbgm.sparrow.resources.feature_chats_group_resend_invitation_name
 import com.cbgm.sparrow.resources.feature_chats_group_verification_pending_note
 import com.cbgm.sparrow.resources.feature_chats_group_verify_admin_description
 import com.cbgm.sparrow.resources.feature_chats_group_verify_admin_title
@@ -335,6 +339,11 @@ private fun Content(
                 onPromoteMember = { contactId ->
                     onUiEvent(GroupDetailsUiEvent.PromoteMemberClicked(contactId))
                 },
+                onResendInvitation = { contactId ->
+                    onUiEvent(GroupDetailsUiEvent.ResendInvitationClicked(contactId))
+                },
+                onIdentityReview = { onUiEvent(GroupDetailsUiEvent.IdentityReviewClicked) },
+                onResendDetails = { contactId -> onUiEvent(GroupDetailsUiEvent.ResendDetailsClicked(contactId)) },
                 onEditGroupAvatar = onEditGroupAvatar,
                 onSaveGroupDescription = { description ->
                     onUiEvent(GroupDetailsUiEvent.SaveGroupDescriptionClicked(description))
@@ -675,7 +684,10 @@ private fun Content(
     onPromoteMember: (String) -> Unit,
     onEditGroupAvatar: () -> Unit,
     onSaveGroupDescription: (String) -> Unit,
-    innerPadding: PaddingValues
+    innerPadding: PaddingValues,
+    onResendInvitation: (String) -> Unit = {},
+    onIdentityReview: () -> Unit = {},
+    onResendDetails: (String) -> Unit = {}
 ) {
     val admin = summary.members.firstOrNull(GroupMemberVerificationUiState::isGroupAdmin)
 
@@ -702,6 +714,9 @@ private fun Content(
             onVerifyMember = onVerifyMember,
             onRemoveMember = onRemoveMember,
             onPromoteMember = onPromoteMember,
+            onResendInvitation = onResendInvitation,
+            onIdentityReview = onIdentityReview,
+            onResendDetails = onResendDetails,
             modifier = Modifier.weight(1f, fill = false)
         )
     }
@@ -764,7 +779,10 @@ private fun MemberRow(
     showDivider: Boolean,
     onVerify: () -> Unit,
     onRemove: () -> Unit,
-    onPromote: () -> Unit
+    onPromote: () -> Unit,
+    showResendAction: Boolean = false,
+    onResend: () -> Unit = {},
+    onIdentityReview: () -> Unit = {}
 ) {
     val displayName = member.displayName.takeIf(String::isNotBlank)
         ?: stringResource(Res.string.feature_chats_group_admin)
@@ -772,8 +790,28 @@ private fun MemberRow(
     val removeDescription =
         stringResource(Res.string.feature_chats_group_remove_member_name, displayName)
     val promoteDescription = stringResource(Res.string.feature_chats_group_promote_admin)
+    val resendDescription =
+        if (member.state == GroupMemberVerificationState.INVITATION_PENDING) {
+            stringResource(Res.string.feature_chats_group_resend_invitation_name, displayName)
+        } else {
+            stringResource(Res.string.feature_chats_group_resend_details_name, displayName)
+        }
+    val identityReviewDescription = stringResource(Res.string.feature_chats_group_identity_review_name, displayName)
 
     val actions = buildList {
+        if (showResendAction) {
+            add(
+                SwipeRevealAction(
+                    tone = SwipeActionTone.PRIMARY,
+                    onClick = onResend
+                ) {
+                    Icon(
+                        SparrowIcons.Send,
+                        contentDescription = resendDescription
+                    )
+                }
+            )
+        }
         if (showPromoteAction) {
             add(
                 SwipeRevealAction(
@@ -806,26 +844,47 @@ private fun MemberRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
-                    if (showVerifyAction) {
-                        Modifier.clickable(
-                            onClickLabel = verifyDescription,
-                            role = Role.Button,
-                            onClick = onVerify
-                        )
-                    } else {
-                        Modifier
+                    when {
+                        // New keys wait for the user's confirmation: that comes before verifying.
+                        member.identityReviewPending ->
+                            Modifier.clickable(
+                                onClickLabel = identityReviewDescription,
+                                role = Role.Button,
+                                onClick = onIdentityReview
+                            )
+                        showVerifyAction ->
+                            Modifier.clickable(
+                                onClickLabel = verifyDescription,
+                                role = Role.Button,
+                                onClick = onVerify
+                            )
+                        else -> Modifier
                     }
                 )
                 .padding(vertical = MaterialTheme.spacing.small),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SparrowAvatar(
-                name = displayName,
-                target = member.contactId?.takeIf(String::isNotBlank)
-                    ?.let { AvatarTarget.User(it) },
-                size = Dimens.Avatar.defaultSize,
-                ring = member.avatarRing()
-            )
+            Box {
+                SparrowAvatar(
+                    name = displayName,
+                    target = member.contactId?.takeIf(String::isNotBlank)
+                        ?.let { AvatarTarget.User(it) },
+                    size = Dimens.Avatar.defaultSize,
+                    ring = member.avatarRing()
+                )
+                if (member.identityReviewPending) {
+                    Icon(
+                        SparrowIcons.ShieldAlert,
+                        contentDescription = identityReviewDescription,
+                        tint = MaterialTheme.colorScheme.onError,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(IDENTITY_REVIEW_BADGE_SIZE)
+                            .background(MaterialTheme.colorScheme.error, CircleShape)
+                            .padding(IDENTITY_REVIEW_BADGE_PADDING)
+                    )
+                }
+            }
             Column(modifier = Modifier.weight(1f).padding(start = MaterialTheme.spacing.small)) {
                 Text(
                     text = displayName,
@@ -835,11 +894,21 @@ private fun MemberRow(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = member.verificationStatusText(),
+                    text =
+                        if (member.identityReviewPending) {
+                            stringResource(Res.string.feature_chats_group_identity_review_status)
+                        } else {
+                            member.verificationStatusText()
+                        },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color =
+                        if (member.identityReviewPending) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
                 )
             }
         }
@@ -857,7 +926,8 @@ private fun MemberRow(
 private fun GroupMemberVerificationUiState.avatarRing(): AvatarRing =
     when (state) {
         GroupMemberVerificationState.MUTUALLY_VERIFIED -> AvatarRing.VERIFIED
-        GroupMemberVerificationState.GROUP_ADMIN,
+        // The local admin's own row: verified only when the local user also created the group.
+        GroupMemberVerificationState.GROUP_ADMIN -> if (isLocalCreator) AvatarRing.VERIFIED else AvatarRing.PENDING
         GroupMemberVerificationState.ADMIN_VERIFIED_PARTICIPANT,
         GroupMemberVerificationState.PARTICIPANT_VERIFIED_ADMIN,
         GroupMemberVerificationState.UNVERIFIED,
@@ -918,7 +988,10 @@ private fun MembersCard(
     onRemoveMember: (String) -> Unit,
     onPromoteMember: (String) -> Unit,
     modifier: Modifier = Modifier,
-    onAddMembers: (() -> Unit)? = null
+    onAddMembers: (() -> Unit)? = null,
+    onResendInvitation: (String) -> Unit = {},
+    onIdentityReview: () -> Unit = {},
+    onResendDetails: (String) -> Unit = {}
 ) {
     // Do not add any padding around the member rows: swipe actions extend to the edges.
     Box(modifier = modifier) {
@@ -961,7 +1034,18 @@ private fun MembersCard(
                         showDivider = index < summary.members.lastIndex,
                         onVerify = { member.contactId?.let(onVerifyMember) },
                         onRemove = { member.contactId?.let(onRemoveMember) },
-                        onPromote = { member.contactId?.let(onPromoteMember) }
+                        onPromote = { member.contactId?.let(onPromoteMember) },
+                        showResendAction = summary.canResendInvitation(member),
+                        onResend = {
+                            member.contactId?.let { contactId ->
+                                if (member.state == GroupMemberVerificationState.INVITATION_PENDING) {
+                                    onResendInvitation(contactId)
+                                } else {
+                                    onResendDetails(contactId)
+                                }
+                            }
+                        },
+                        onIdentityReview = onIdentityReview
                     )
                 }
             }
@@ -1025,6 +1109,11 @@ private fun GroupVerificationSummaryUiState.canVerify(member: GroupMemberVerific
 
 private fun GroupVerificationSummaryUiState.canRemove(member: GroupMemberVerificationUiState): Boolean =
     isLocalAdmin && !member.isGroupAdmin && member.contactId != null
+
+/** A pending invitation can be sent again; an active member can get the group's name, picture and pin again. */
+private fun GroupVerificationSummaryUiState.canResendInvitation(member: GroupMemberVerificationUiState): Boolean =
+    isLocalAdmin && member.contactId != null &&
+        (member.state == GroupMemberVerificationState.INVITATION_PENDING || member.isActive)
 
 private fun GroupVerificationSummaryUiState.canPromote(member: GroupMemberVerificationUiState): Boolean =
     isLocalAdmin && member.contactId in promotableContactIds
@@ -1149,3 +1238,6 @@ private fun GroupDetailsScreenPreview() {
         }
     }
 }
+
+private val IDENTITY_REVIEW_BADGE_SIZE = 18.dp
+private val IDENTITY_REVIEW_BADGE_PADDING = 3.dp

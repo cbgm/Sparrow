@@ -1,0 +1,111 @@
+# Sparrow Directory on Coolify (Docker Compose build pack). Operator-only: one Directory serves all Control Planes.
+#
+# Coolify settings: Base Directory "/", Docker Compose Location
+# "/server/control-plane-directory/docker-compose.coolify.yml". Give only the "directory-caddy" service a domain (for example
+# https://directory.example.com). Coolify's proxy terminates TLS; no host ports are published.
+#
+# Phone verification is required by default (PHONE_VERIFICATION_REQUIRED=true): it must work, so set
+# FIREBASE_ADMIN_JSON holds the Firebase Admin service account JSON of the app's Firebase project; otherwise
+# phone-verifier stops, the resource shows unhealthy and phone verification requests fail, while the Control Plane
+# list stays available. With PHONE_VERIFICATION_REQUIRED=false phone verification is off.
+#
+# The Directory installer (Start-SparrowDirectory) does NOT use this file; it uses docker-compose.yml.
+name: sparrow-central-directory
+
+x-hardened: &hardened
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:size=16m,mode=1777
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
+# Container logs are size-limited: they must not keep request metadata indefinitely.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  directory:
+    logging: *default-logging
+    <<: *hardened
+    image: sparrow-central-directory:coolify
+    build:
+      context: .
+      dockerfile: Dockerfile.coolify
+    command: ["directory"]
+    environment:
+      # Coolify generates this token once and keeps it. The admin interface listens only inside the container.
+      SPARROW_DIRECTORY_ADMIN_TOKEN: ${SERVICE_PASSWORD_64_DIRECTORYADMIN}
+    expose:
+      - "9080"
+    volumes:
+      # The signing key and the registrations. Only this container mounts it.
+      - directory-state:/state
+      - phone-public:/phone-public
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9080/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  phone-verifier:
+    logging: *default-logging
+    <<: *hardened
+    image: sparrow-central-directory:coolify
+    build:
+      context: .
+      dockerfile: Dockerfile.coolify
+    command: ["phone-verifier"]
+    environment:
+      PHONE_VERIFICATIONS_PER_DAY: ${PHONE_VERIFICATIONS_PER_DAY:-10}
+      PHONE_VERIFICATION_RESENDS: ${PHONE_VERIFICATION_RESENDS:-1}
+      # The Firebase Admin service account JSON of the app's Firebase project; only this container receives it.
+      FIREBASE_ADMIN_JSON: ${FIREBASE_ADMIN_JSON:-}
+      # true (default): phone verification on; the deployment fails without it working. false: off.
+      PHONE_VERIFICATION_REQUIRED: ${PHONE_VERIFICATION_REQUIRED:-true}
+    expose:
+      - "9082"
+    volumes:
+      # Its own two private keys; it never sees the Directory signing key.
+      - phone-verifier-state:/phone
+      - phone-public:/phone-public
+    healthcheck:
+      test: ["CMD-SHELL", "[ -e /tmp/phone-verification-off ] || python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:9082/v1/phone-attestations/keys', timeout=3)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      directory:
+        condition: service_healthy
+
+  directory-caddy:
+    logging: *default-logging
+    image: sparrow-directory-caddy:coolify
+    build:
+      context: .
+      dockerfile: Dockerfile.coolify-caddy
+    restart: unless-stopped
+    expose:
+      - "80"
+    volumes:
+      - directory-caddy-data:/data
+      - directory-caddy-config:/config
+    # Not on phone-verifier: a broken phone verification must not take the Control Plane list offline.
+    depends_on:
+      directory:
+        condition: service_healthy
+
+volumes:
+  directory-state:
+  phone-verifier-state:
+  phone-public:
+  directory-caddy-data:
+  directory-caddy-config:

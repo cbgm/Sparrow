@@ -1,0 +1,4 @@
+# Caddy of the Directory on Coolify, with its Caddyfile built in: Coolify resolves bind mounts against the
+# repository root, not against the Compose file, so the file cannot be mounted.
+FROM caddy:2-alpine
+COPY Caddyfile.coolify /etc/caddy/Caddyfile

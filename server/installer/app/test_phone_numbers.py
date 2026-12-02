@@ -2,6 +2,9 @@
 """Applies the operator's test phone numbers to the installed Control Plane, then runs the given command.
 
 Usage: test_phone_numbers.py --numbers=+4917012345678,+4917098765432 [--then COMMAND ...]
+       test_phone_numbers.py --numbers=+4917012345678,+4917098765432 --print-aliases
+
+--print-aliases only prints the PRESENCE_TEST_PHONE_ALIASES line, e.g. for a Coolify environment variable.
 
 A real phone number stays with the device that registered it (see the presence directory). Test numbers instead
 move to the device that registers them last, without SMS verification, so reinstalled test devices keep working.
@@ -85,6 +88,9 @@ def main() -> int:
     own = arguments[:arguments.index("--then")] if "--then" in arguments else arguments
     numbers = next((argument.split("=", 1)[1] for argument in own if argument.startswith("--numbers=")), "")
     try:
+        if "--print-aliases" in own:
+            print(f"{KEY}=" + ",".join(alias(number) for number in parse(numbers)))
+            return 0
         apply(parse(numbers))
     except (ValueError, OSError) as error:
         print(f"Sparrow: {error}", file=sys.stderr, flush=True)

@@ -99,6 +99,8 @@ internal class SimulatedRelays(
             return emptyList()
         }
         if ("/v1/mailboxes/" !in url) return listOf(RelayPayload(RelayCommand.STREAM_REFUSED, stream, ByteArray(0)))
+        // A mailbox node the session node cannot reach.
+        if ("unreachable.test" in url) return listOf(RelayPayload(RelayCommand.STREAM_FAILED, stream, ByteArray(0)))
         val type = "text/plain".encodeToByteArray()
         val answer = byteArrayOf(0, 201.toByte(), type.size.toByte()) + type + ByteArray(3_000) { (it % 251).toByte() }
         val parts = streamParts(answer)

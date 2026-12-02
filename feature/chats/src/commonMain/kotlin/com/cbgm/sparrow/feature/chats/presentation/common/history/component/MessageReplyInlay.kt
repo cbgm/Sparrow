@@ -28,6 +28,7 @@ import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageReplyUi
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_attachment
+import com.cbgm.sparrow.resources.feature_chats_group_unknown_member
 import com.cbgm.sparrow.resources.feature_chats_original_message_unavailable
 import com.cbgm.sparrow.resources.feature_chats_you
 import org.jetbrains.compose.resources.stringResource
@@ -122,13 +123,14 @@ private fun rememberReplyPreviewData(reply: MessageReplyUi): Pair<String, String
     val unavailableStr = stringResource(Res.string.feature_chats_original_message_unavailable)
     val youStr = stringResource(Res.string.feature_chats_you)
     val attachmentStr = stringResource(Res.string.feature_chats_attachment)
+    val unknownStr = stringResource(Res.string.feature_chats_group_unknown_member)
 
-    return remember(reply, unavailableStr, youStr, attachmentStr) {
+    return remember(reply, unavailableStr, youStr, attachmentStr, unknownStr) {
         val sender = when {
             !isAvailable -> unavailableStr
             reply.isMine -> youStr
             !reply.senderName.isNullOrBlank() -> reply.senderName
-            else -> unavailableStr
+            else -> unknownStr
         }
         val preview = if (isAvailable) {
             (reply.previewText ?: attachmentStr)

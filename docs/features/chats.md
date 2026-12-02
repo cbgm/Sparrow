@@ -40,7 +40,7 @@ Voting and manual closing are group operations. Expiry is evaluated by `PollPoli
 
 ## Pinned messages
 
-One current group pin is synchronized by `PinGroupMessageWorkflow` / `UnpinGroupMessageWorkflow` (outgoing) and `ReceiveGroupPinWorkflow` (incoming); Chats reads it through `GroupPinReadRepository`. `GroupPinnedMessage` can render ordinary message content and interactive polls. Detached pinned images reuse the generic attachment/blob loading path.
+One current group pin is synchronized by `PinGroupMessageWorkflow` / `UnpinGroupMessageWorkflow` (outgoing) and `ReceiveGroupPinWorkflow` (incoming); Chats reads it through `GroupPinReadRepository`. `GroupPinnedMessage` shows the pin bar and the pin sheet (`PinnedMessageSheet`), which renders every part directly, polls interactive. Detached pinned images reuse the generic attachment/blob loading path.
 
 ## History/forwarding
 

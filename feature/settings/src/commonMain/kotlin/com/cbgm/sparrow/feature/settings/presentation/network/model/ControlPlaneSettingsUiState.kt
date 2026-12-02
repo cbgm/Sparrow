@@ -11,7 +11,6 @@ data class ControlPlaneSettingsUiState(
     val directoryUrl: String = "",
     val directoryDraft: String = "",
     val directoryError: ControlPlaneDirectoryError? = null,
-    val directoryFailureDetail: String? = null,
     val isRefreshing: Boolean = false,
     val isAdding: Boolean = false,
     val isDirectorySyncing: Boolean = false,

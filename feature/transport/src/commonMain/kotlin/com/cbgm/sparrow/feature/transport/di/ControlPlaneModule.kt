@@ -42,6 +42,7 @@ import com.cbgm.sparrow.feature.transport.domain.repository.ControlPlaneStatusRe
 import com.cbgm.sparrow.feature.transport.domain.repository.InvitationMailboxRepository
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
+import com.cbgm.sparrow.protocol.phone.PhoneNumberBindingSource
 import com.cbgm.sparrow.protocol.phone.PhoneVerificationSlotSource
 import io.ktor.client.HttpClient
 import org.koin.core.qualifier.named
@@ -98,7 +99,7 @@ internal val controlPlaneModule =
                 encryptionKeyPairSource = get<LocalEncryptionKeyPairSource>(),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER))
             )
-        }
+        } bind PhoneNumberBindingSource::class
 
         single {
             InvitationRouteRemoteDataSource(

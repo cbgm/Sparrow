@@ -27,8 +27,11 @@ import androidx.navigation.compose.rememberNavController
 import com.cbgm.sparrow.core.ui.navigation.AppNavigator
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockRequiredUseCase
+import com.cbgm.sparrow.feature.identity.domain.model.PhoneNumberBindingStatus
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityKeysUsableUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneNumberBindingUseCase
 import com.cbgm.sparrow.feature.notification.domain.model.NotificationConversationTarget
 import com.cbgm.sparrow.feature.notification.domain.usecase.ResolveNotificationConversationUseCase
 import com.cbgm.sparrow.feature.notification.presentation.navigation.NotificationNavigationController
@@ -45,16 +48,22 @@ import com.cbgm.sparrow.navigation.routing.graph.startupNavGraph
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.app_connection_offline_hint
 import com.cbgm.sparrow.resources.app_connection_reconnected_hint
+import com.cbgm.sparrow.resources.app_phone_network_unverified_hint
 import com.cbgm.sparrow.startup.domain.model.AppConnectionAvailability
 import com.cbgm.sparrow.startup.domain.usecase.ObserveAppConnectionAvailabilityUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.milliseconds
 
-private const val OFFLINE_HINT_DELAY_MILLIS = 5_000L
+// Longer than one circuit rebuild (a 5 s wait plus building): a single dropped circuit is not "offline".
+private const val OFFLINE_HINT_DELAY_MILLIS = 15_000L
+
+// The same error after it was dismissed stays silent this long.
+private const val REPEATED_ERROR_SILENCE_MILLIS = 60_000L
 
 private enum class FeedbackKind { ERROR, HINT }
 
@@ -77,7 +86,8 @@ fun AppNavigation(
     navigator: AppNavigator = koinInject(),
     observeAppConnectionAvailability: ObserveAppConnectionAvailabilityUseCase = koinInject(),
     observeAppLockRequired: ObserveAppLockRequiredUseCase = koinInject(),
-    observeIdentityKeysUsable: ObserveIdentityKeysUsableUseCase = koinInject()
+    observeIdentityKeysUsable: ObserveIdentityKeysUsableUseCase = koinInject(),
+    observePhoneNumberBinding: ObservePhoneNumberBindingUseCase = koinInject()
 ) {
     val navController = rememberNavController()
 
@@ -118,6 +128,14 @@ fun AppNavigation(
         startupComplete = startupComplete,
         observeAppConnectionAvailability = observeAppConnectionAvailability
     )
+
+    // After a switch to another network the number has to be verified there; say so once per app start.
+    val phoneUnverifiedHint = stringResource(Res.string.app_phone_network_unverified_hint)
+    LaunchedEffect(startupComplete) {
+        if (!startupComplete) return@LaunchedEffect
+        observePhoneNumberBinding().first { status -> status == PhoneNumberBindingStatus.NEEDS_VERIFICATION }
+        SparrowLog.hint(phoneUnverifiedHint)
+    }
 
     // A notification opens its chat only once the app is unlocked.
     HandlePendingNotificationNavigation(
@@ -175,14 +193,23 @@ private fun ObserveGlobalFeedback(
 ) {
     LaunchedEffect(host) {
         launch {
+            // An error stays until the user dismisses it; the same text arriving again meanwhile or right after is
+            // not shown a second time.
+            var lastMessage: String? = null
+            var lastDismissedAt = 0L
             SparrowLog.errors.collect { message ->
+                val now = SystemClock.nowEpochMilliseconds()
+                if (message == lastMessage && now - lastDismissedAt < REPEATED_ERROR_SILENCE_MILLIS) return@collect
+                lastMessage = message
                 host.showSnackbar(
                     FeedbackSnackbarVisuals(
                         message = message,
                         kind = FeedbackKind.ERROR,
-                        duration = SnackbarDuration.Long
+                        duration = SnackbarDuration.Indefinite,
+                        withDismissAction = true
                     )
                 )
+                lastDismissedAt = SystemClock.nowEpochMilliseconds()
             }
         }
         launch {

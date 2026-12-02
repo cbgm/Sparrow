@@ -10,5 +10,15 @@ interface GroupPinPacketCodec {
 
     suspend fun verify(packet: GroupPinUpdatedPacket): Result<Unit>
 
-    fun toGroupPinState(packet: GroupPinUpdatedPacket, senderContactId: String?, isMine: Boolean): GroupPinState
+    /**
+     * The pin slot a verified [packet] carries. [senderContactId]/[isMine] name who wrote the pinned message,
+     * [pinnedByContactId]/[isPinnedByMe] who pinned it.
+     */
+    fun toGroupPinState(
+        packet: GroupPinUpdatedPacket,
+        senderContactId: String?,
+        isMine: Boolean,
+        pinnedByContactId: String?,
+        isPinnedByMe: Boolean
+    ): GroupPinState
 }

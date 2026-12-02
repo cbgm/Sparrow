@@ -23,7 +23,7 @@ internal class DataStoreTransportPreferencesLocalDataSource(
 
     override suspend fun setDecoyCount(decoyCount: Int) = setCount(DECOY_COUNT_KEY, decoyCount, DecoyCount.MINIMUM..DecoyCount.MAXIMUM)
 
-    override fun observeSendsDirectly(): Flow<Boolean> = dataStore.observeBoolean(SENDS_DIRECTLY_KEY, defaultValue = true)
+    override fun observeSendsDirectly(): Flow<Boolean> = dataStore.observeBoolean(SENDS_DIRECTLY_KEY, defaultValue = false)
 
     override suspend fun setSendsDirectly(sendsDirectly: Boolean) {
         dataStore.edit { putBoolean(SENDS_DIRECTLY_KEY, sendsDirectly) }

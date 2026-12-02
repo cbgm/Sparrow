@@ -17,6 +17,8 @@ internal class GroupPinDataSource(
 
     suspend fun findPublishPendingGroupIds(): List<String> = groupPinDao.findPublishPendingGroupIds()
 
+    suspend fun findPinned(): List<GroupPinEntity> = groupPinDao.findPinned()
+
     suspend fun delete(groupId: String) {
         groupPinDao.delete(groupId)
     }

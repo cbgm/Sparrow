@@ -9,5 +9,7 @@ data class MembershipVerificationSnapshot(
     val securityOwnerContactId: String?,
     val memberContactId: String?,
     val memberInvitationId: String?,
-    val isMemberLeavePending: Boolean
+    val isMemberLeavePending: Boolean,
+    /** The local user created the group (owner role), as opposed to an admin it was promoted to. */
+    val isSecurityOwner: Boolean = false
 )

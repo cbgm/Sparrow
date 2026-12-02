@@ -259,9 +259,9 @@ internal class InvitationLifecycleDataSource(
                     InvitationResponse.DECLINED -> STATUS_DECLINED
                 }
             if (invitation.status == newStatus) return@safeSuspendCall
-            check(invitation.status == STATUS_PENDING) {
-                "Invitation cannot receive a response from status ${invitation.status}"
-            }
+            // A late answer to an invitation that already ended (failed, expired or answered otherwise) changes
+            // nothing; failing here would repeat it at every start.
+            if (invitation.status != STATUS_PENDING) return@safeSuspendCall
 
             val now = SystemClock.nowEpochMilliseconds()
             val changed =

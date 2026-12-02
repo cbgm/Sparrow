@@ -16,7 +16,10 @@ import com.cbgm.sparrow.resources.feature_chats_route_waiting_description
 import com.cbgm.sparrow.resources.feature_chats_route_waiting_title
 import org.jetbrains.compose.resources.stringResource
 
-/** Shown while messages wait for a circuit through enough hops, because the user switched off sending directly. */
+/**
+ * Shown while messages wait for a circuit through enough hops (sending directly is off, the default). A wait of a
+ * few seconds, such as the circuits being built at startup, does not show it.
+ */
 @Composable
 internal fun RouteWaitingBanner(modifier: Modifier = Modifier) {
     SparrowBanner(

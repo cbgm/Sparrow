@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlin.time.Duration.Companion.milliseconds
@@ -23,7 +24,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * The [RouteProtection], where anything less than protected counts only once it lasted [SETTLE_MILLISECONDS]: a
  * circuit that is rebuilt for a moment changes nothing on screen. One state for the whole app, so the shield in the
  * chats and Onion routing always agree, however late a screen starts watching; a circuit being built keeps the last
- * state.
+ * state. After the user chose another number of hops, what that choice gets shows at once.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class RouteProtectionRepositoryImpl(
@@ -32,25 +33,42 @@ internal class RouteProtectionRepositoryImpl(
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 ) : RouteProtectionRepository {
     override val protection: StateFlow<RouteProtection> =
-        combine(circuits.status, preferences.observeSendsDirectly(), ::protectionOf)
-            .filterNotNull()
-            .distinctUntilChanged()
-            .transformLatest { protection ->
-                if (protection != RouteProtection.PROTECTED) delay(SETTLE_MILLISECONDS.milliseconds)
-                emit(protection)
-            }.stateIn(scope, SharingStarted.Eagerly, RouteProtection.PROTECTED)
+        flow {
+            var shownHopChoice: Int? = null
+            combine(circuits.status, preferences.observeSendsDirectly(), ::protectionOf)
+                .filterNotNull()
+                .distinctUntilChanged()
+                .transformLatest { state ->
+                    // The user chose another number of hops: what that choice gets shows at once, not after a while.
+                    val choiceChanged = shownHopChoice != null && shownHopChoice != state.requestedHopCount
+                    if (state.protection != RouteProtection.PROTECTED && !choiceChanged) delay(SETTLE_MILLISECONDS.milliseconds)
+                    shownHopChoice = state.requestedHopCount
+                    emit(state.protection)
+                }.collect { protection -> emit(protection) }
+        }.stateIn(scope, SharingStarted.Eagerly, RouteProtection.PROTECTED)
+
+    private data class ProtectionState(
+        val protection: RouteProtection,
+        val requestedHopCount: Int
+    )
 
     /** Null while a circuit is being built: that alone changes nothing. */
     private fun protectionOf(
         status: CircuitStatus,
         sendsDirectly: Boolean
-    ): RouteProtection? =
-        when {
-            status is CircuitStatus.Building -> null
-            status is CircuitStatus.Connected && status.hopCount < status.requestedHopCount -> RouteProtection.REDUCED
-            status is CircuitStatus.Unavailable && sendsDirectly -> RouteProtection.DIRECT
-            status is CircuitStatus.Unavailable -> RouteProtection.REDUCED
-            else -> RouteProtection.PROTECTED
+    ): ProtectionState? =
+        when (status) {
+            CircuitStatus.Building -> null
+            is CircuitStatus.Connected ->
+                ProtectionState(
+                    protection = if (status.hopCount < status.requestedHopCount) RouteProtection.REDUCED else RouteProtection.PROTECTED,
+                    requestedHopCount = status.requestedHopCount
+                )
+            is CircuitStatus.Unavailable ->
+                ProtectionState(
+                    protection = if (sendsDirectly) RouteProtection.DIRECT else RouteProtection.REDUCED,
+                    requestedHopCount = status.requestedHopCount
+                )
         }
 
     private companion object {

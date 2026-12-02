@@ -16,6 +16,8 @@
     <string name="feature_identity_private_keys_protected">Deine privaten Schlüssel sind lokal geschützt</string>
     <string name="feature_identity_key_pattern_hint">Dieses Muster entsteht aus deinen Schlüsseln.</string>
     <string name="feature_identity_phone_verification_limit">Tageslimit für Telefonverifizierungen erreicht. Kontakte finden dich erst über deine Nummer, wenn sie verifiziert ist.</string>
+    <string name="feature_identity_phone_network_unverified">Deine Nummer ist in diesem Netzwerk noch nicht verifiziert, deshalb finden dich Kontakte nicht über sie.</string>
+    <string name="feature_identity_phone_network_verify">Nummer verifizieren</string>
     <string name="feature_identity_public_keys_always_included">Deine öffentlichen Verschlüsselungs- und Signaturschlüssel werden immer mitgeteilt. Deine privaten Schlüssel verlassen dieses Gerät niemals.</string>
     <string name="feature_identity_raw_identity">ROHIDENTITÄT</string>
     <string name="feature_identity_scan_to_add_you">Lass die andere Person diesen QR-Code direkt von deinem Gerät scannen, um deine Identität zu verifizieren.</string>
@@ -82,4 +84,6 @@
     <string name="feature_identity_picture_save_failed">Das Profilbild konnte nicht gespeichert werden. Bitte versuche es erneut.</string>
     <string name="feature_identity_picture_remove_failed">Das Profilbild konnte nicht entfernt werden. Bitte versuche es erneut.</string>
     <string name="feature_identity_backup_failed">Die Identitätssicherung konnte nicht abgeschlossen werden. Bitte versuche es erneut.</string>
+    <string name="feature_identity_error_share_failed">Deine Identität konnte nicht zum Teilen vorbereitet werden.</string>
+    <string name="feature_identity_error_keys_load_failed">Deine Identitätsschlüssel konnten nicht geladen werden.</string>
 </resources>

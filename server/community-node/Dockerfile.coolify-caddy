@@ -1,0 +1,5 @@
+# Caddy of this server on Coolify, with its Caddyfile and index page built in: Coolify resolves bind mounts
+# against the repository root, not against the Compose file, so the files cannot be mounted.
+FROM caddy:2-alpine
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY index.html /srv/index.html

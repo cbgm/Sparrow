@@ -53,7 +53,7 @@ existing main node. An empty value uses the default.
 
 ## Offline mailbox
 
-`:server:mailbox` provides durable recipient-selected offline delivery. `MailboxStore` / `PostgresMailboxStore` own mailbox persistence; nothing wakes the owner, whose app waits at its mailboxes through its circuit. Mailbox capability/create/revoke/fetch routes are defined by the mailbox HTTP routing layer. A mailbox created with `invitation = true` is an invitation mailbox: its send capability is handed out by the Presence Directories, so every deposit must carry a proof of work (`MailboxEnvelopeRequest.depositWork`, refused with `DEPOSIT_WORK_REQUIRED` otherwise), and it holds at most 50 envelopes of up to 64 KiB (`InvitationMailboxes`).
+`:server:mailbox` provides durable recipient-selected offline delivery. `MailboxStore` / `PostgresMailboxStore` own mailbox persistence; nothing wakes the owner, whose app waits at its mailboxes through its circuit. Mailbox capability/create/revoke/fetch routes are defined by the mailbox HTTP routing layer. A mailbox created with `invitation = true` is an invitation mailbox: its send capability is handed out by the Presence Directories, so every deposit must carry a proof of work (`MailboxEnvelopeRequest.depositWork`, refused with `DEPOSIT_WORK_REQUIRED` otherwise), and it holds at most 50 envelopes of up to 1 MiB, as large as in any mailbox, since an invitation carries the sender's profile or group picture (`InvitationMailboxes`).
 
 At the client, every envelope arrives through a mailbox and enters the incoming-envelope processing pipeline.
 

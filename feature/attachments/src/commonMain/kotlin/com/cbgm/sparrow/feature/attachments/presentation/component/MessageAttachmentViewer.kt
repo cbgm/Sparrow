@@ -23,6 +23,7 @@ import com.cbgm.sparrow.core.base.messagepart.ui.model.MessagePartUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.VideoUi
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
+import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.attachments.device.rememberLocationOpener
 import com.cbgm.sparrow.feature.attachments.presentation.mapper.toMediaExportItem
 import com.cbgm.sparrow.feature.attachments.presentation.mapper.toMediaItemUi
@@ -30,7 +31,10 @@ import com.cbgm.sparrow.feature.attachments.presentation.model.AttachmentUiState
 import com.cbgm.sparrow.feature.media.device.rememberMediaExporter
 import com.cbgm.sparrow.feature.media.presentation.component.MediaViewer
 import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_attachments_error_gallery_save_failed
+import com.cbgm.sparrow.resources.feature_attachments_error_location_open_failed
 import com.cbgm.sparrow.resources.feature_attachments_media
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -39,7 +43,7 @@ fun MessageAttachmentViewer(
     selectedAttachmentId: String,
     canSaveToCameraRoll: Boolean,
     onDismiss: () -> Unit,
-    onError: (String) -> Unit
+    onError: (StringResource) -> Unit
 ) {
     val selectedAttachment =
         attachments.firstOrNull { attachment ->
@@ -77,7 +81,7 @@ private fun MessageMediaViewer(
     selectedAttachmentId: String,
     canSaveToCameraRoll: Boolean,
     onDismiss: () -> Unit,
-    onError: (String) -> Unit
+    onError: (StringResource) -> Unit
 ) {
     val selectedIndex =
         attachments.indexOfFirst { attachment ->
@@ -108,7 +112,8 @@ private fun MessageMediaViewer(
                     attachment.toMediaExportItem(requireNotNull(localFilePath))
                 }
             ).onFailure { error ->
-                onError(error.message ?: "Could not save media to camera roll")
+                SparrowLog.error("MessageAttachmentViewer", error.message ?: error::class.simpleName.orEmpty(), error)
+                onError(Res.string.feature_attachments_error_gallery_save_failed)
             }
 
         savePending = false
@@ -152,7 +157,7 @@ private fun MessageMediaViewer(
 private fun MessageLocationViewer(
     attachment: LocationUi,
     onDismiss: () -> Unit,
-    onError: (String) -> Unit
+    onError: (StringResource) -> Unit
 ) {
     val locationOpener = rememberLocationOpener()
     val state = rememberLocationUiState(attachment)
@@ -165,7 +170,8 @@ private fun MessageLocationViewer(
         locationOpener
             .open(loadedLocation)
             .onFailure { error ->
-                onError(error.message ?: "Location could not be opened")
+                SparrowLog.error("MessageAttachmentViewer", error.message ?: error::class.simpleName.orEmpty(), error)
+                onError(Res.string.feature_attachments_error_location_open_failed)
             }
 
         onDismiss()

@@ -18,12 +18,15 @@ import com.cbgm.sparrow.feature.chats.presentation.direct.mapper.toDirectConvers
 import com.cbgm.sparrow.feature.chats.presentation.direct.mapper.toDirectReplyPreview
 import com.cbgm.sparrow.feature.chats.presentation.direct.model.DirectConversationUiState
 import com.cbgm.sparrow.feature.safety.domain.usecase.ObserveMessageSafetyAssessmentsUseCase
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.base_unknown_contact
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import org.jetbrains.compose.resources.getString
 import kotlin.time.TimeSource
 
 class DirectConversationStateController(
@@ -77,7 +80,8 @@ class DirectConversationStateController(
                     canQueueMessages = context.canQueueMessages,
                     setupMode = context.setupMode,
                     localIdentityShared = context.localIdentityShared,
-                    safetyAssessments = safetyAssessments
+                    safetyAssessments = safetyAssessments,
+                    unknownContactName = getString(Res.string.base_unknown_contact)
                 )
                 ChatOpenTrace.event("direct UI mapping completed messages=${mapped.messages.size} duration=${mappingStarted.elapsedNow().inWholeMilliseconds}ms loading=${mapped.isLoading}")
                 mapped

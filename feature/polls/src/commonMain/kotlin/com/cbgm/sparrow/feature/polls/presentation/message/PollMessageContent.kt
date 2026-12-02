@@ -29,6 +29,7 @@ import com.cbgm.sparrow.feature.polls.presentation.model.PollVoterUi
 import com.cbgm.sparrow.feature.polls.presentation.voters.PollVotersScreen
 import com.cbgm.sparrow.feature.polls.presentation.voters.model.PollVotersUiState
 import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.base_unknown_contact
 import com.cbgm.sparrow.resources.feature_polls_anonymous
 import com.cbgm.sparrow.resources.feature_polls_close_poll
 import com.cbgm.sparrow.resources.feature_polls_closed
@@ -52,7 +53,7 @@ fun PollMessageContent(
     val isVotersOverlayVisible by viewModel.isVotersOverlayVisible.collectAsStateWithLifecycle()
     val nowEpochMilliseconds = rememberPollNowEpochMilliseconds(part)
     val uiState =
-        part.toPollMessageUiState(nowEpochMilliseconds).copy(
+        part.toPollMessageUiState(nowEpochMilliseconds, stringResource(Res.string.base_unknown_contact)).copy(
             isVotersOverlayVisible = isVotersOverlayVisible
         )
 

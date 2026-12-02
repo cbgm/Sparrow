@@ -4,6 +4,7 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinSlotPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupStateVersionPolicy
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.PinnedPartContentPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinRepository
 
 /**
@@ -28,7 +29,8 @@ class SaveGroupPinUseCase(
         while (true) {
             val current = pinRepository.find(pin.groupId).getOrThrow()
             val currentChangedAt = current?.changedAtEpochMilliseconds ?: 0L
-            if (!GroupStateVersionPolicy.isNewer(pin.changedAtEpochMilliseconds, currentChangedAt)) return false
+            val newer = GroupStateVersionPolicy.isNewer(pin.changedAtEpochMilliseconds, currentChangedAt)
+            if (!newer && !PinnedPartContentPolicy.refreshes(current, pin)) return false
             if (!slotAccepts(current)) return false
             if (pinRepository.saveIfVersion(pin, currentChangedAt).getOrThrow()) return true
         }

@@ -15,6 +15,7 @@ import kotlin.test.assertTrue
 class InvitationMailboxRepositoryImplTest {
     private var now = 0L
     private var nodes: Result<List<NodeEndpoint>> = Result.success(listOf(NODE_A))
+    private var cached: List<NodeEndpoint>? = null
     private val store = MemoryStore()
     private val mailboxes = OpeningMailboxDataSource()
     private val renewal =
@@ -25,6 +26,8 @@ class InvitationMailboxRepositoryImplTest {
                         localRoutingId: String,
                         forceRefresh: Boolean
                     ): Result<List<NodeEndpoint>> = nodes
+
+                    override suspend fun resolveCached(localRoutingId: String): Result<List<NodeEndpoint>?> = Result.success(cached)
                 },
             routingIdDataSource =
                 object : RoutingIdLocalDataSource {
@@ -74,6 +77,21 @@ class InvitationMailboxRepositoryImplTest {
 
             assertTrue(second.deliveryRoute.routeId != first.deliveryRoute.routeId)
             assertEquals("https://node-a-moved.test", second.deliveryRoute.nodeEndpoint)
+        }
+
+    @Test
+    fun aMailboxOnANodeOutsideTheNetworkIsNotReadAndOneOnAMovedNodeIsReadAtItsNewAddress() =
+        runTest {
+            val first = renewal.current().getOrThrow()
+
+            cached = listOf(NODE_A.copy(mailboxAccessEndpoint = "https://node-a-moved.test"))
+            assertEquals(listOf("https://node-a-moved.test"), renewal.receiving().getOrThrow().map { it.accessEndpoint })
+
+            cached = listOf(NODE_A.copy(nodeId = "node-of-another-network"))
+            assertTrue(renewal.receiving().getOrThrow().isEmpty())
+
+            cached = null
+            assertEquals(listOf(first), renewal.receiving().getOrThrow())
         }
 
     @Test

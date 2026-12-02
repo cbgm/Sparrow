@@ -22,9 +22,20 @@ sealed interface DeferredPacketWait {
         override val key: String = "$CONTACT_EXCHANGE_PREFIX$contactId"
     }
 
+    /**
+     * A contact with the device routing ID [routingId] exists. A partner who installed Sparrow anew signs with new
+     * keys: what it sends before the user accepted those keys waits here instead of being lost.
+     */
+    data class KnownSender(
+        val routingId: String
+    ) : DeferredPacketWait {
+        override val key: String = "$KNOWN_SENDER_PREFIX$routingId"
+    }
+
     companion object {
         private const val GROUP_EPOCH_PREFIX = "group-epoch:"
         private const val CONTACT_EXCHANGE_PREFIX = "contact-exchange:"
+        private const val KNOWN_SENDER_PREFIX = "known-sender:"
 
         /** The wait a stored key stands for, or null for a key this build does not know. */
         fun fromKey(key: String): DeferredPacketWait? =
@@ -32,6 +43,8 @@ sealed interface DeferredPacketWait {
                 key.startsWith(GROUP_EPOCH_PREFIX) -> groupEpoch(key.removePrefix(GROUP_EPOCH_PREFIX))
                 key.startsWith(CONTACT_EXCHANGE_PREFIX) ->
                     key.removePrefix(CONTACT_EXCHANGE_PREFIX).takeIf(String::isNotBlank)?.let(::ContactExchange)
+                key.startsWith(KNOWN_SENDER_PREFIX) ->
+                    key.removePrefix(KNOWN_SENDER_PREFIX).takeIf(String::isNotBlank)?.let(::KnownSender)
                 else -> null
             }
 

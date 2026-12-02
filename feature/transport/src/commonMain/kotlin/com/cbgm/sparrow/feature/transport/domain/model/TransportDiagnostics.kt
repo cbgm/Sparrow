@@ -41,6 +41,6 @@ data class TransportDiagnostics(
                     websocketUrl.startsWith("ws://") -> "http://" + websocketUrl.removePrefix("ws://")
                     else -> return null
                 }
-            return httpUrl.substringBefore("/v1/gateway").trimEnd('/')
+            return httpUrl.substringBefore("/v1/gateway").substringBefore("/v1/circuit").trimEnd('/')
         }
 }

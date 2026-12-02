@@ -284,19 +284,23 @@ directories, the proxy's Caddyfile, and the original Docker volumes.
 ## GitHub builds and releases
 
 `.github/workflows/sparrow-server-bundle.yml` (pushes touching `server/**`, or manual
-`workflow_dispatch`) publishes the six server images to GHCR with an internal tag, builds
+`workflow_dispatch`) publishes the five server images to GHCR with an internal tag, builds
 `sparrow-server.zip` with `server/installer/build.py`, checks that the Directory server is not in it,
 and uploads the internal artifacts `sparrow-server-internal-windows` and
 `sparrow-server-internal-linux`. Only these internal artifacts additionally contain the operator-only
 Directory installer under `directory/`.
 
-`.github/workflows/release.yml` (tags `v*`, branches `release/**`) publishes the GitHub release with
+`.github/workflows/release.yml` (tags `v*`) publishes the GitHub release with
 `sparrow-server-<version>-windows.zip`, `sparrow-server-<version>-linux.zip` (both without the
 Directory) and `SHA256SUMS.txt`; **Update to latest release** downloads from there. A successful
 bundle build is **not** a successful GHCR image publication: the server images referenced by
 `SPARROW_IMAGE_PREFIX` / `SPARROW_IMAGE_TAG` must be available from the registry for the chosen Docker
 CPU architecture. If the GHCR package is private, the operator must have pull authorization. A failed
 pull does not mean that existing Docker volumes should be deleted or that an image update succeeded.
+
+A `v*` tag also moves the branch `production`, which Coolify's production environment deploys; see
+`docs/server/coolify-deployment.md`.
+The Coolify Compose files (`docker-compose.coolify.yml`) are not part of this bundle and the installer never uses them.
 
 ### Windows Docker template error: `function "com" not defined`
 

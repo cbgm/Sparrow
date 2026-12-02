@@ -42,6 +42,8 @@ import com.cbgm.sparrow.feature.chats.presentation.overview.OverviewRoute
 import com.cbgm.sparrow.feature.identity.presentation.overview.IdentityOverviewRoute
 import com.cbgm.sparrow.feature.settings.presentation.overview.SettingsRoute
 import com.cbgm.sparrow.navigation.presentation.main.model.MainTab
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_search_title
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -50,7 +52,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun MainScreen(
     invitationCount: Int,
-    isMessageSearchAvailable: Boolean,
     onOpenSearch: () -> Unit,
     onOpenInvitations: () -> Unit,
     modifier: Modifier = Modifier
@@ -84,7 +85,6 @@ fun MainScreen(
                     selectedTab = selectedTab,
                     containerColor = containerColor,
                     invitationCount = invitationCount,
-                    isMessageSearchAvailable = isMessageSearchAvailable,
                     onOpenSearch = onOpenSearch,
                     onOpenInvitations = onOpenInvitations
                 )
@@ -136,7 +136,6 @@ private fun MainTopBar(
     selectedTab: MainTab,
     containerColor: Color,
     invitationCount: Int,
-    isMessageSearchAvailable: Boolean,
     onOpenSearch: () -> Unit,
     onOpenInvitations: () -> Unit
 ) {
@@ -149,17 +148,16 @@ private fun MainTopBar(
         actions = {
             if (selectedTab == MainTab.Chats) {
                 RouteProtectionAction()
-                if (isMessageSearchAvailable) {
-                    IconButton(
-                        onClick = onOpenSearch,
-                        modifier = Modifier
-                    ) {
-                        Icon(
-                            imageVector = SparrowIcons.Search,
-                            contentDescription = null,
-                            modifier = Modifier.size(Dimens.TopBar.iconSize)
-                        )
-                    }
+                // Searches every chat; exact matches work without the on-device semantic model.
+                IconButton(
+                    onClick = onOpenSearch,
+                    modifier = Modifier
+                ) {
+                    Icon(
+                        imageVector = SparrowIcons.Search,
+                        contentDescription = stringResource(Res.string.feature_search_title),
+                        modifier = Modifier.size(Dimens.TopBar.iconSize)
+                    )
                 }
                 IconButton(
                     onClick = onOpenInvitations,
@@ -252,7 +250,6 @@ private fun MainScreenPreview() {
     SparrowTheme {
         MainScreen(
             invitationCount = 0,
-            isMessageSearchAvailable = true,
             onOpenSearch = {},
             onOpenInvitations = {},
             modifier = Modifier.fillMaxSize()

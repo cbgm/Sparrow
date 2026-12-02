@@ -20,6 +20,7 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 | [`PublishGroupDescriptionWorkflow`](#publishgroupdescriptionworkflow) | orchestration (`engine.run`) | `GroupStateCommand.PublishGroupDescription` | `groupAdministrationLockKey(command.groupId)` |
 | [`PublishGroupTitleWorkflow`](#publishgrouptitleworkflow) | orchestration (`engine.run`) | `GroupStateCommand.PublishGroupTitle` | `groupAdministrationLockKey(command.groupId)` |
 | [`RemoveGroupAvatarWorkflow`](#removegroupavatarworkflow) | Chats (`ConversationOrchestrator`) | `GroupAdministrationCommand.RemoveAvatar` | — |
+| [`ResendGroupDetailsWorkflow`](#resendgroupdetailsworkflow) | Chats (`ConversationOrchestrator`) | `GroupAdministrationCommand.ResendGroupDetails` | — |
 | [`SendCurrentGroupMetadataWorkflow`](#sendcurrentgroupmetadataworkflow) | orchestration (`engine.run`) | `GroupStateCommand.SendCurrentGroupMetadata` | `groupAdministrationLockKey(command.groupId)` |
 | [`SendGroupPaymentWorkflow`](#sendgrouppaymentworkflow) | Chats (`ConversationOrchestrator`) | `GroupMessageCommand.SendPaymentTransfer` | `"payment:${command.groupId}"` |
 | [`CloseGroupExpensesWorkflow`](#closegroupexpensesworkflow) | Chats (`ConversationOrchestrator`) | `GroupMessageCommand.CloseExpenses` | `groupAdministrationLockKey(command.groupId)` |
@@ -322,6 +323,28 @@ stateDiagram-v2
     PrepareAvatar --> SaveAvatar : AvatarPrepared
     SaveAvatar --> PublishAvatar : AvatarSaved
     PublishAvatar --> [*] : AvatarPublished
+```
+
+### ResendGroupDetailsWorkflow
+
+- **Kind:** public — Chats submits `GroupAdministrationCommand.ResendGroupDetails`
+- **Source:** `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/workflow/metadata/ResendGroupDetailsWorkflow.kt`
+- **Lock:** none
+- **Uses:** `WorkflowEngine`, `RequireGroupAdminContextUseCase`
+
+```text
+AuthorizeAdmin -> SendDetails.
+
+Sends the group's current name, description, picture and pinned message to one active member again, as when it
+joined. Nothing enters the chat history. Used when a member missed them (for example sent into the mailbox of its
+former installation).
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> AuthorizeAdmin
+    AuthorizeAdmin --> SendDetails : AdminAuthorized
+    SendDetails --> [*] : DetailsSent
 ```
 
 ### SendCurrentGroupMetadataWorkflow

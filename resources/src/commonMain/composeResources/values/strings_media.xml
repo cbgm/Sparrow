@@ -20,4 +20,10 @@
     <string name="feature_media_document_scanner_hint_manual">Line up the document and take a photo</string>
     <string name="feature_media_document_scanner_test_image">Use test image (debug)</string>
     <string name="feature_media_qr_scanner_hint">Point the camera at a QR code</string>
+    <string name="feature_media_selection_limit_reached">No more items can be selected.</string>
+    <string name="feature_media_selection_failed">The selected media could not be added.</string>
+    <string name="feature_media_camera_failed">The photo or video could not be added.</string>
+    <string name="feature_media_scan_failed">The scanned document could not be added.</string>
+    <string name="feature_media_open_failed">This could not be opened. Please try again.</string>
+    <string name="feature_media_error_files_load_failed">Files could not be loaded.</string>
 </resources>

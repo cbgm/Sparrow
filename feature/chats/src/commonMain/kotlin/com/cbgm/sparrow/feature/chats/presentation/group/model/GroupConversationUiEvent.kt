@@ -5,6 +5,7 @@ import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.ForwardTarget
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionUi
 import com.cbgm.sparrow.feature.safety.presentation.details.model.MessageSafetyWarningUi
+import org.jetbrains.compose.resources.StringResource
 
 sealed interface GroupConversationUiEvent {
     data class MessageTextChanged(
@@ -97,7 +98,7 @@ sealed interface GroupConversationUiEvent {
     ) : GroupConversationUiEvent
 
     data class AttachmentError(
-        val message: String
+        val text: StringResource
     ) : GroupConversationUiEvent
 
     data object HeaderClicked : GroupConversationUiEvent

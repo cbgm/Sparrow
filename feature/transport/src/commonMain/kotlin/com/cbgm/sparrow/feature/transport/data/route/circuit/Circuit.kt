@@ -23,6 +23,12 @@ import kotlin.time.Duration.Companion.milliseconds
 /** The session node would not make a request (not a mailbox, too large); the circuit itself is fine. */
 internal class CircuitRequestRefusedException : IllegalStateException("The session node refused the request")
 
+/**
+ * The session node made the request, but the mailbox node did not answer it (unreachable, or slower than the session
+ * node waits). The circuit itself is fine and stays open; only this request failed.
+ */
+internal class CircuitMailboxUnreachableException : IllegalStateException("The mailbox node did not answer the session node")
+
 /** A hop of the circuit could not be built or stopped passing cells on; [nodeId] is left out for a while. */
 internal class CircuitHopFailedException(
     val nodeId: String,
@@ -140,7 +146,7 @@ internal class Circuit(
         return when (part.command) {
             RelayCommand.STREAM_END -> CircuitHttpResponse.decode(answer) ?: error("The session node sent an unreadable answer")
             RelayCommand.STREAM_REFUSED -> throw CircuitRequestRefusedException()
-            RelayCommand.STREAM_FAILED -> error("The mailbox node did not answer the session node")
+            RelayCommand.STREAM_FAILED -> throw CircuitMailboxUnreachableException()
             else -> error("The session node sent an unknown answer: ${part.command}")
         }
     }

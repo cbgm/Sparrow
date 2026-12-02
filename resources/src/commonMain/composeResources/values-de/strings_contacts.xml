@@ -58,4 +58,8 @@
     <string name="feature_contacts_no_contacts_to_block">Es gibt keine weiteren Kontakte zum Blockieren.</string>
     <string name="feature_contacts_unblock_contact">Entsperren</string>
     <string name="feature_contacts_decline_and_block">Ablehnen &amp; blockieren</string>
+    <string name="feature_contacts_error_load_failed">Die Kontakte konnten nicht geladen werden.</string>
+    <string name="feature_contacts_error_phone_block_failed">Die Telefonnummer konnte nicht blockiert werden.</string>
+    <string name="feature_contacts_error_contact_load_failed">Der Kontakt konnte nicht geladen werden.</string>
+    <string name="feature_contacts_error_verify_failed">Die Identität konnte nicht verifiziert werden.</string>
 </resources>

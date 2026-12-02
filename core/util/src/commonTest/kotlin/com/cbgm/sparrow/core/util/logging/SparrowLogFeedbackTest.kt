@@ -12,14 +12,11 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class SparrowLogFeedbackTest {
     @Test
-    fun repeatedErrorsRemainQueuedBeforeTheUiCollects() = runBlocking {
-        SparrowLog.error("FeedbackQueueTest", "first")
-        SparrowLog.error("FeedbackQueueTest", "first")
-        SparrowLog.error("FeedbackQueueTest", "second")
-        assertEquals(
-            listOf("FeedbackQueueTest: first", "FeedbackQueueTest: first", "FeedbackQueueTest: second"),
-            withTimeout(5_000.milliseconds) { SparrowLog.errors.take(3).toList() }
-        )
+    fun loggedErrorsNeverReachTheUserOnlyShownErrorsDo() = runBlocking {
+        SparrowLog.error("FeedbackQueueTest", "java.lang.IllegalStateException: cryptic")
+        SparrowLog.showError("first")
+        SparrowLog.showError("second")
+        assertEquals(listOf("first", "second"), withTimeout(5_000.milliseconds) { SparrowLog.errors.take(2).toList() })
     }
 
     @Test

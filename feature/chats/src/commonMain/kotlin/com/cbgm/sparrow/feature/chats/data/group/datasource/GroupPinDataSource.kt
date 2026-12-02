@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.chats.data.group.datasource
 
+import com.cbgm.sparrow.core.base.messagepart.data.model.MessagePartDto
 import com.cbgm.sparrow.core.base.messagepart.data.model.PollDto
 import com.cbgm.sparrow.data.database.dao.GroupPinDao
 import com.cbgm.sparrow.data.database.entity.GroupPinEntity
@@ -22,9 +23,18 @@ internal class GroupPinDataSource(
         require(groupId.isNotBlank()) { "Group ID must not be blank" }
         require(attachmentId.isNotBlank()) { "Attachment ID must not be blank" }
 
-        val encodedContent = get(groupId)?.messageContent ?: return false
-        val content = groupMessageContentCodec.decode(encodedContent)
-        return content.parts.any { part -> part.id == attachmentId } ||
-            content.parts.filterIsInstance<PollDto>().flatMap(PollDto::images).any { image -> image.id == attachmentId }
+        return pinnedParts(groupId).any { part -> part.id == attachmentId }
+    }
+
+    override suspend fun pinnedPart(
+        groupId: String,
+        attachmentId: String
+    ): MessagePartDto? = pinnedParts(groupId).firstOrNull { part -> part.id == attachmentId }
+
+    /** The pinned message's parts, poll images included. */
+    private suspend fun pinnedParts(groupId: String): List<MessagePartDto> {
+        val encodedContent = get(groupId)?.messageContent ?: return emptyList()
+        val parts = groupMessageContentCodec.decode(encodedContent).parts
+        return parts + parts.filterIsInstance<PollDto>().flatMap(PollDto::images)
     }
 }

@@ -39,6 +39,7 @@ internal object GroupDetailsPreviewData {
                         invitationId = "pending",
                         displayName = "Sam",
                         state = GroupMemberVerificationState.INVITATION_PENDING,
+                        identityReviewPending = true,
                         canVerify = false,
                         contactId = "pending-contact",
                         isGroupAdmin = false,

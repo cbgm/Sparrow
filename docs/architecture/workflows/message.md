@@ -459,22 +459,23 @@ stateDiagram-v2
 - **Kind:** public — Chats submits `GroupMessageCommand.ClosePoll`
 - **Source:** `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/CloseGroupPollWorkflow.kt`
 - **Lock:** none
-- **Uses:** `MessageAttachmentOperationsRepository`, `CheckGroupMessageAccessUseCase`, `FindGroupPollMessageUseCase`, `CheckPollClosePermissionUseCase`, `FindGroupRecipientsUseCase`, `FindGroupPollUseCase`, `EncryptGroupOperationUseCase`, `EnqueueGroupPacketsUseCase`
+- **Uses:** `CheckGroupMessageAccessUseCase`, `FindGroupPollHolderUseCase`, `CheckPollClosePermissionUseCase`, `FindGroupRecipientsUseCase`, `FindGroupPollUseCase`, `SaveGroupPollUseCase`, `EncryptGroupOperationUseCase`, `EnqueueGroupPacketsUseCase`
 
 ```text
-CheckMembership -> FindPollMessage -> CheckClosePermission -> FindRecipients -> FindPoll -> EncryptClose
+CheckMembership -> FindPollHolder -> CheckClosePermission -> FindRecipients -> FindPoll -> EncryptClose
 -> EnqueueClose -> SaveClosedPoll.
 
 Only the poll creator or a group admin may close a poll. The poll is closed locally only after the close is
-queued: a failed send leaves it open, so a retry closes and sends again.
+queued: a failed send leaves it open, so a retry closes and sends again. A poll this device only has in the
+group's pin ([PollHolder.Pin]) is closed there.
 ```
 
 ```mermaid
 stateDiagram-v2
     [*] --> CheckMembership
-    CheckMembership --> FindPollMessage : MembershipActive
+    CheckMembership --> FindPollHolder : MembershipActive
     CheckMembership --> Rejected : MembershipInactive
-    FindPollMessage --> CheckClosePermission : PollMessageFound
+    FindPollHolder --> CheckClosePermission : PollHolderFound
     CheckClosePermission --> FindRecipients : CloseAllowed
     CheckClosePermission --> Rejected : CloseNotAllowed
     FindRecipients --> FindPoll : RecipientsFound
@@ -788,18 +789,21 @@ stateDiagram-v2
 - **Kind:** public — Chats submits `GroupMessageCommand.VotePoll`
 - **Source:** `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt`
 - **Lock:** none
-- **Uses:** `MessageAttachmentOperationsRepository`, `CheckGroupMessageAccessUseCase`, `FindGroupPollMessageUseCase`, `FindGroupRecipientsUseCase`, `FindGroupPollUseCase`, `EncryptGroupOperationUseCase`, `EnqueueGroupPacketsUseCase`
+- **Uses:** `CheckGroupMessageAccessUseCase`, `FindGroupPollHolderUseCase`, `FindGroupRecipientsUseCase`, `FindGroupPollUseCase`, `SaveGroupPollUseCase`, `EncryptGroupOperationUseCase`, `EnqueueGroupPacketsUseCase`
 
 ```text
-CheckMembership -> FindPollMessage -> FindRecipients -> FindPoll -> SaveVote -> EncryptVote -> EnqueueVote.
+CheckMembership -> FindPollHolder -> FindRecipients -> FindPoll -> SaveVote -> EncryptVote -> EnqueueVote.
+
+A member who joined after the poll was pinned has the poll only in the pin ([PollHolder.Pin]): the vote is saved
+there and sent like any other vote, so members with the message apply it to theirs.
 ```
 
 ```mermaid
 stateDiagram-v2
     [*] --> CheckMembership
-    CheckMembership --> FindPollMessage : MembershipActive
+    CheckMembership --> FindPollHolder : MembershipActive
     CheckMembership --> Rejected : MembershipInactive
-    FindPollMessage --> FindRecipients : PollMessageFound
+    FindPollHolder --> FindRecipients : PollHolderFound
     FindRecipients --> FindPoll : RecipientsFound
     FindPoll --> SaveVote : PollFound
     SaveVote --> EncryptVote : VoteSaved

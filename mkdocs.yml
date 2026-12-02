@@ -49,6 +49,8 @@ nav:
       - Project Structure: getting-started/project-structure.md
   - Server & Operations:
       - Overview: server/overview.md
+      - Installing the servers: server/installation.md
+      - Coolify: server/coolify-deployment.md
       - Control Plane: server/control-plane.md
       - Community Node: server/community-node.md
       - Docker & Troubleshooting: server/operations.md

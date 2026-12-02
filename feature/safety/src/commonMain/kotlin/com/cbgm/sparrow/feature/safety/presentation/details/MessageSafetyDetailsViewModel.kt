@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.safety.presentation.details
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
@@ -12,6 +13,8 @@ import com.cbgm.sparrow.feature.safety.presentation.details.model.MessageSafetyD
 import com.cbgm.sparrow.feature.safety.presentation.details.model.MessageSafetyDetailsUiState
 import com.cbgm.sparrow.feature.safety.presentation.details.model.MessageSafetyWarningLevel
 import com.cbgm.sparrow.feature.safety.presentation.details.model.MessageSafetyWarningReason
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_safety_error_block_failed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -90,10 +93,9 @@ class MessageSafetyDetailsViewModel(
                 .onSuccess {
                     blockActionState.value = BlockActionState()
                 }.onFailure { error ->
-                    SparrowLog.error("MessageSafetyDetailsViewModel", "Could not block contact", error)
                     blockActionState.value =
                         BlockActionState(
-                            errorMessage = error.message ?: "Failed to block contact"
+                            errorMessage = userFacingError("MessageSafetyDetailsViewModel", error, Res.string.feature_safety_error_block_failed)
                         )
                 }
         }

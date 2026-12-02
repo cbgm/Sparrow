@@ -113,7 +113,8 @@ internal val mailboxModule =
                 mailboxRouteRepository = get(),
                 mailboxRepository = get<MailboxRepository>(),
                 invitationLetters = get<InvitationLetterRepository>(),
-                aliasBinding = get<AliasClaimRegistrar>()
+                aliasBinding = get<AliasClaimRegistrar>(),
+                nodeEndpoints = get<NodeEndpointRemoteDataSource>()
             )
         }
     }

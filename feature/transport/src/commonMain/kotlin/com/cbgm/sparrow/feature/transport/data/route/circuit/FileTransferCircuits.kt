@@ -133,6 +133,6 @@ private fun String.toHttpBase(): String? =
         startsWith("wss://") -> "https://${removePrefix("wss://")}"
         startsWith("ws://") -> "http://${removePrefix("ws://")}"
         else -> null
-    }?.substringBefore("/v1/circuit")?.trimEnd('/')
+    }?.substringBefore("/v1/gateway")?.substringBefore("/v1/circuit")?.trimEnd('/')
 
 private val HTTP_SUCCESS = 200..299

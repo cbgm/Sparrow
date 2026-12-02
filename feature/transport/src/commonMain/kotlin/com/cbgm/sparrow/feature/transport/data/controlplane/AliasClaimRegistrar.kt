@@ -15,6 +15,8 @@ import com.cbgm.sparrow.feature.transport.domain.repository.InvitationMailboxRep
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
+import com.cbgm.sparrow.protocol.phone.PhoneNumberBinding
+import com.cbgm.sparrow.protocol.phone.PhoneNumberBindingSource
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
@@ -26,7 +28,10 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
@@ -38,7 +43,9 @@ import kotlin.time.Duration.Companion.milliseconds
  * one it takes the presence directory's key from that Control Plane's own signed node directory, checked against its
  * pinned root, so neither a relay nor the gateway can swap in a key. A Control Plane whose root is not pinned yet is
  * skipped until the app has used it. Every claim names the device's invitation mailbox ([InvitationMailboxRepository])
- * with the identity's encryption key, so senders without a mailbox route of this device can still reach it.
+ * with the identity's encryption key, so senders without a mailbox route of this device can still reach it. When the
+ * Control Planes answer but none binds the number (another network, whose phone verifier never saw it), [binding] asks
+ * for a verification on this network.
  */
 internal class AliasClaimRegistrar(
     private val controlPlaneHttpClient: HttpClient,
@@ -56,11 +63,25 @@ internal class AliasClaimRegistrar(
     private val encryptionKeyPairSource: LocalEncryptionKeyPairSource,
     private val json: Json,
     private val now: () -> Long = SystemClock::nowEpochMilliseconds
-) : PhoneAliasBinding {
+) : PhoneAliasBinding,
+    PhoneNumberBindingSource {
     private val logger = SparrowLog.withTag("AliasClaimRegistrar")
 
     /** The aliases at least one Control Plane bound to this device at the latest claim; kept in memory only. */
     private val boundAliases = MutableStateFlow<Set<String>>(emptySet())
+    private val bindingState = MutableStateFlow(PhoneNumberBinding.UNKNOWN)
+    private val claimRequests = Channel<Unit>(Channel.CONFLATED)
+
+    override val binding: StateFlow<PhoneNumberBinding> = bindingState.asStateFlow()
+
+    /** Suspends until a claim is asked for before the next scheduled one ([requestClaim]); a request is never lost. */
+    suspend fun awaitClaimRequest() {
+        claimRequests.receive()
+    }
+
+    override fun requestClaim() {
+        claimRequests.trySend(Unit)
+    }
 
     override suspend fun awaitBound(
         alias: String,
@@ -84,6 +105,13 @@ internal class AliasClaimRegistrar(
             localPhoneNumberSource.clearPhoneVerificationToken()
         }
         val bound = results.filterIsInstance<ClaimOutcome.Bound>()
+        bindingState.value =
+            when {
+                bound.any { result -> result.aliases.isNotEmpty() } -> PhoneNumberBinding.BOUND
+                // Answered, but nobody bound it (or refused its attestation): the number is not proven on this network.
+                results.any { result -> result != ClaimOutcome.Unreachable } -> PhoneNumberBinding.NEEDS_VERIFICATION
+                else -> bindingState.value
+            }
         logger.info {
             "Phone alias bound at ${bound.count { it.aliases.isNotEmpty() }} of ${results.size} Control Planes " +
                 "(${results.count { it == ClaimOutcome.Unreachable }} unreachable or without pinned root)"

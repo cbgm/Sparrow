@@ -11,7 +11,7 @@ data class CircuitHopsUiState(
     /** Round trip expected with [selectedHopCount], from the measured time per hop; null before a measurement. */
     val estimatedLatencyMilliseconds: Long? = null,
     /** Requests go out directly while there is no circuit (true) or wait for one. */
-    val sendsDirectlyWithoutCircuit: Boolean = true,
+    val sendsDirectlyWithoutCircuit: Boolean = false,
     val selectedCircuitCount: Int = 2,
     val minimumCircuitCount: Int = 1,
     val maximumCircuitCount: Int = 3,

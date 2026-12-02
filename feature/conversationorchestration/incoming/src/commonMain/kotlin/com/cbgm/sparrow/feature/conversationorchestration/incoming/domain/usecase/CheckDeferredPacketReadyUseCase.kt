@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactIdByRoutingIdUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DeferredPacketWait
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DirectPeerAccess
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.GroupPacketEpochPolicy
@@ -15,7 +16,8 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.WasGroupMembershipDele
 class CheckDeferredPacketReadyUseCase(
     private val findGroupCurrentEpoch: FindGroupCurrentEpochUseCase,
     private val wasGroupMembershipDeleted: WasGroupMembershipDeletedUseCase,
-    private val resolveDirectPeerAccess: ResolveDirectPeerAccessUseCase
+    private val resolveDirectPeerAccess: ResolveDirectPeerAccessUseCase,
+    private val resolveContactIdByRoutingId: ResolveContactIdByRoutingIdUseCase
 ) {
     suspend operator fun invoke(wait: DeferredPacketWait): Result<Boolean> =
         safeSuspendCall(logFailure = false) {
@@ -25,6 +27,7 @@ class CheckDeferredPacketReadyUseCase(
                         wasGroupMembershipDeleted(wait.groupId).getOrThrow()
                 is DeferredPacketWait.ContactExchange ->
                     resolveDirectPeerAccess(wait.contactId).getOrThrow() != DirectPeerAccess.PENDING
+                is DeferredPacketWait.KnownSender -> resolveContactIdByRoutingId(wait.routingId).getOrThrow() != null
             }
         }
 }

@@ -1,6 +1,8 @@
 package com.cbgm.sparrow.feature.attachments.presentation
 
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.base.messagepart.ui.model.ContactUi
+import com.cbgm.sparrow.core.base.messagepart.ui.model.LocationUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.MessagePartSourceUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.MessagePartUi
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
@@ -46,6 +48,11 @@ class AttachmentViewModel(
 
     fun loadLocation() {
         if (_locationState.value is AttachmentUiState.Ready<*> || locationLoadJob?.isActive == true) return
+        // A pinned message's snapshot carries the coordinates; its message (and blob) may never have arrived here.
+        (part as? LocationUi)?.carriedLocation()?.let { location ->
+            _locationState.value = AttachmentUiState.Ready(location)
+            return
+        }
         locationLoadJob =
             viewModelScope.launch {
                 _locationState.value = AttachmentUiState.Loading
@@ -59,6 +66,10 @@ class AttachmentViewModel(
 
     fun loadContact() {
         if (_contactState.value is AttachmentUiState.Ready<*> || contactLoadJob?.isActive == true) return
+        (part as? ContactUi)?.phoneNumber?.takeIf(String::isNotBlank)?.let { phoneNumber ->
+            _contactState.value = AttachmentUiState.Ready(SharedContact(displayName = part.displayName, phoneNumber = phoneNumber))
+            return
+        }
         contactLoadJob =
             viewModelScope.launch {
                 _contactState.value = AttachmentUiState.Loading
@@ -76,3 +87,9 @@ private fun MessagePartUi.sourceGroupId(): String? =
         MessagePartSourceUi.Message -> null
         is MessagePartSourceUi.GroupPin -> partSource.groupId
     }
+
+private fun LocationUi.carriedLocation(): CurrentLocation? {
+    val lat = latitude ?: return null
+    val lon = longitude ?: return null
+    return runCatching { CurrentLocation(lat, lon) }.getOrNull()
+}
