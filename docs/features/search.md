@@ -10,7 +10,7 @@ The UI exposes these effective states:
 - preparing/downloading/index-building while the local model is being prepared;
 - hybrid search when semantic search is ready.
 
-`SearchMessagesUseCase` always queries exact local search first. If there is room in the result limit, it adds semantic results that are not already represented by the exact result set. If semantic search fails, exact results are still returned.
+`SearchMessagesUseCase` always queries exact local search first. If there is room in the result limit, it adds semantic results that are not already represented by the exact result set. If semantic search fails, exact results are still returned. The search icon on the chats screen is therefore always there and searches every chat (`AppRoute.MessageSearch()`); the one in a chat searches only that chat (`conversationId`).
 
 ## Local embedding model
 

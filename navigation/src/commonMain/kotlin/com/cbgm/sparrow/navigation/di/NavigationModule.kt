@@ -10,7 +10,6 @@ val navigationModule =
         viewModel {
             MainViewModel(
                 observePendingInvitationCount = get(),
-                observeSemanticSearchState = get(),
                 observeRecoveryRequests = get()
             )
         }

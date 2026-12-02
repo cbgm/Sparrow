@@ -80,7 +80,7 @@ internal fun MessageList(
         ChatOpenTrace.event("message list entered composition")
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.any { it.key != "history-loading" } }
             .first { visible -> visible }
-        ChatOpenTrace.event("first message item laid out (not necessarily drawn yet)")
+        ChatOpenTrace.end("first message item laid out (not necessarily drawn yet)")
     }
 
     val messageIds = remember(messages) { messages.map(MessageBubbleUi::id) }
