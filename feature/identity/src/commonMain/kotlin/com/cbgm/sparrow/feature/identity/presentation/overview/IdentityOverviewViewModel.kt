@@ -118,17 +118,6 @@ class IdentityOverviewViewModel(
         }
     }
 
-    private fun observePhoneVerificationLimit() {
-        viewModelScope.launch {
-            observePhoneVerificationLimitReached().collect { reached ->
-                phoneVerificationLimitReached = reached
-                _uiState.update { state ->
-                    if (state is IdentityOverviewUiState.Ready) state.copy(phoneVerificationLimitReached = reached) else state
-                }
-            }
-        }
-    }
-
     private fun observePicture() {
         if (pictureJob?.isActive == true) return
         pictureJob = viewModelScope.launch {

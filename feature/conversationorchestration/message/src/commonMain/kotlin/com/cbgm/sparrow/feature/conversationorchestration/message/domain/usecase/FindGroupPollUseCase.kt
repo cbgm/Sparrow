@@ -35,13 +35,4 @@ class FindGroupPollUseCase(
         safeSuspendCall(logFailure = false) {
             PollPolicy.close(invoke(holder, pollId).getOrThrow(), closedAtEpochMilliseconds)
         }
-
-    /**
-     * The poll as it is once closed at [closedAtEpochMilliseconds] ([PollPolicy.close]); nothing is saved. A poll
-     * that is closed already fails here, before the close is sent.
-     */
-    suspend fun closing(messageId: String, pollId: String, closedAtEpochMilliseconds: Long): Result<Poll> =
-        safeSuspendCall(logFailure = false) {
-            PollPolicy.close(invoke(messageId, pollId).getOrThrow(), closedAtEpochMilliseconds)
-        }
 }

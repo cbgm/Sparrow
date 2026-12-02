@@ -238,20 +238,6 @@ class GroupConversationActionsController(
         return composerController.takeForSending()
     }
 
-    /** What is sent leaves the composer right away, not only once it was sent; the media files it needs are returned. */
-    private fun clearForSending(
-        clearsComposer: Boolean,
-        clearsVoice: Boolean
-    ): List<MediaSelectionUi> {
-        if (clearsVoice) voiceController.clearComposer()
-        if (!clearsComposer) {
-            clearReply()
-            return emptyList()
-        }
-        indicatorController.stopLocalIndicator()
-        return composerController.takeForSending()
-    }
-
     private fun clearComposer() {
         composerController.clear()
         indicatorController.stopLocalIndicator()

@@ -41,3 +41,4 @@ server/community-node/.env.runtime
 server/community-node/release.env
 
 __pycache__/
+Claude outputs/
