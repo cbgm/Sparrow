@@ -38,7 +38,7 @@ import kotlinx.serialization.json.Json
  * Ktor engine for the app's mailbox requests: each is made by the session node at the end of the circuit for its
  * [CircuitKey], so the mailbox node does not see the device's address. While that circuit is rebuilt the request
  * waits up to [ownCircuitWaitMilliseconds] for it rather than crossing to a circuit of another operator. Without a
- * circuit the request goes out directly when the user allows it ([TransportPreferencesLocalDataSource.observeSendsDirectly], the default) and waits for
+ * circuit the request goes out directly when the user allows it under Onion routing ([TransportPreferencesLocalDataSource.observeSendsDirectly], off by default) and waits for
  * a circuit otherwise. A circuit through one hop only counts when sending directly is allowed: its single node sees
  * both the device's address and the mailbox.
  */

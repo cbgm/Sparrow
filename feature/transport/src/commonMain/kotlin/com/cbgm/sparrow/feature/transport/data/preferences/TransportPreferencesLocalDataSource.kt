@@ -31,8 +31,9 @@ internal interface TransportPreferencesLocalDataSource {
     suspend fun setDecoyCount(decoyCount: Int)
 
     /**
-     * Whether a request that should go through the circuit is sent directly while there is none (the default: messages
-     * keep working, but that server sees the device's address), or waits for one.
+     * Whether a request that should go through the circuit is sent directly while there is none (messages keep working,
+     * but that server sees the device's address), or waits for one (the default, so the address is never exposed unless
+     * the user switches it on under Onion routing).
      */
     fun observeSendsDirectly(): Flow<Boolean>
 
