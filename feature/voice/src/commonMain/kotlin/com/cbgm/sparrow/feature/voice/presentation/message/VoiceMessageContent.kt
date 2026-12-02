@@ -13,12 +13,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,8 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextLayoutResult
@@ -67,6 +69,7 @@ import kotlin.math.roundToInt
 @Composable
 fun VoiceMessageContent(
     part: VoiceUi,
+    buttonColor: Color,
     modifier: Modifier = Modifier
 ) {
     val viewModel =
@@ -81,6 +84,7 @@ fun VoiceMessageContent(
         isPlaying = uiState.isPlaying,
         waveform = emptyList(),
         transcript = uiState.transcript,
+        buttonColor = buttonColor,
         transcriptionEnabled = uiState.transcriptionEnabled,
         transcriptionState = uiState.transcriptionState,
         onPlayPauseClick = viewModel::togglePlayback,
@@ -93,6 +97,7 @@ fun VoiceMessageContent(
 
 @Composable
 private fun VoiceMessageContentBody(
+    buttonColor: Color,
     durationMilliseconds: Long,
     playbackPositionMilliseconds: Long,
     isPlaying: Boolean,
@@ -123,11 +128,13 @@ private fun VoiceMessageContentBody(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
         ) {
-            IconButton(
+            FilledIconButton(
                 onClick = onPlayPauseClick,
-                modifier = Modifier
-                    .size(Dimens.MessageInput.sendButtonWidth)
-                    .clip(MaterialTheme.shapes.large)
+                modifier = Modifier.size(Dimens.MessageInput.sendButtonWidth),
+                shape = CircleShape,
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = buttonColor
+                )
             ) {
                 Icon(
                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
@@ -553,6 +560,7 @@ private fun VoiceMessageContentPreview() {
                 byteSize = 0L,
                 durationMilliseconds = 10000L
             ),
+            buttonColor = MaterialTheme.colorScheme.primary,
             modifier = Modifier.fillMaxWidth()
         )
     }

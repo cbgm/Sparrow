@@ -926,7 +926,8 @@ private fun MemberRow(
 private fun GroupMemberVerificationUiState.avatarRing(): AvatarRing =
     when (state) {
         GroupMemberVerificationState.MUTUALLY_VERIFIED -> AvatarRing.VERIFIED
-        GroupMemberVerificationState.GROUP_ADMIN,
+        // The local admin's own row: verified only when the local user also created the group.
+        GroupMemberVerificationState.GROUP_ADMIN -> if (isLocalCreator) AvatarRing.VERIFIED else AvatarRing.PENDING
         GroupMemberVerificationState.ADMIN_VERIFIED_PARTICIPANT,
         GroupMemberVerificationState.PARTICIPANT_VERIFIED_ADMIN,
         GroupMemberVerificationState.UNVERIFIED,

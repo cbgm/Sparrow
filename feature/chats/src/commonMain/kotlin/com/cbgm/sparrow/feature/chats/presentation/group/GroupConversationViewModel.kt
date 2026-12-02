@@ -6,12 +6,14 @@ import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
+import com.cbgm.sparrow.core.util.flow.heldWhile
 import com.cbgm.sparrow.core.util.logging.ChatOpenTrace
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.attachments.presentation.mapper.toMessagePart
 import com.cbgm.sparrow.feature.chats.domain.model.LocationShareEvent
 import com.cbgm.sparrow.feature.chats.domain.model.group.ChatMessageType
 import com.cbgm.sparrow.feature.chats.domain.model.group.GroupChatContext
+import com.cbgm.sparrow.feature.chats.domain.usecase.ObserveMailboxSyncUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupChatContextUseCase
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationComposerController
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationErrors
@@ -52,6 +54,7 @@ class GroupConversationViewModel(
     savedStateHandle: SavedStateHandle,
     observeChatContext: ObserveGroupChatContextUseCase,
     observeExpenseSummary: ObserveExpenseSummaryUseCase,
+    observeMailboxSync: ObserveMailboxSyncUseCase,
     observeVoiceRecordingActive: ObserveVoiceRecordingActiveUseCase,
     getLocalIdentityName: GetLocalIdentityNameUseCase,
     private val historyController: ConversationHistoryController,
@@ -159,10 +162,14 @@ class GroupConversationViewModel(
                 initialValue = ExpenseSummaryLoadUi.Loading
             )
 
+    /**
+     * The pin bar. While the mailboxes are read, pins and expense boards changed while the app was closed arrive one
+     * after another; they are held back, so only the newest shows instead of switching through all of them.
+     */
     val pinState: StateFlow<GroupPinUi?> =
         combine(conversationState, expenseSummary) { conversation, summary ->
             conversation.toGroupPinUi(summary)
-        }.stateIn(
+        }.heldWhile(observeMailboxSync()).stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = null

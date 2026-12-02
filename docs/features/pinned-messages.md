@@ -23,6 +23,10 @@ Read side (`:feature:chats`):
 
 Tapping the pin bar opens `PinnedMessageSheet`, a bottom sheet. Its header says who pinned the message and when ("Pinned by Chris · 1 Dec, 17:40", "Pinned by you · …", or only the time when the pinner is unknown), a divider separates it from the content. The content is shown directly on the sheet, never as a chat bubble, and without the author of the original message: pictures and videos in a two-column grid (after four tiles the last says how many more), files as rows, voice messages with their player, a contact as avatar, name and number, a location as map preview with coordinates, a poll with its options, the text last and selectable. Each part does its own action when tapped (viewer, open file, play, add contact, maps, vote), so it works from the pin alone. There is no "Show in chat", since a member who joined later has no message to jump to. Content taller than the screen scrolls below the fixed header and fades out at the bottom. Unpinning stays on the bar (the X, admins only).
 
+## Catch-up without switching
+
+A pin or expense board changed several times while the app was closed arrives as several updates when the mailboxes are read. `GroupConversationViewModel.pinState` holds them back while the mailbox sync runs (`heldWhile`, `ObserveMailboxSyncUseCase` → `MailboxSyncSource`, set by `MailboxPendingSynchronizer` through `MailboxSyncStateDataSource`), so the bar shows only the newest instead of switching through all of them.
+
 ## Who pinned
 
 `GroupPinUpdatedPacket.pinnedBySigningPublicKey` names the admin who pinned the message by their group signing key; another admin may send the pin again later (to a new member), so it can differ from the signer. Older packets lack it and mean their signer (`pinnerSigningPublicKey`); it is part of the signed payload only when present, so their signatures stay valid. `ReceiveGroupPinWorkflow` resolves it like the message sender and stores `GroupPinEntity.pinnedByContactId` / `isPinnedByMe` (and the key, to send it on).

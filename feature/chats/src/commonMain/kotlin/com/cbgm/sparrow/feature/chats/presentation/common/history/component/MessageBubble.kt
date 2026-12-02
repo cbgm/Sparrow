@@ -56,6 +56,7 @@ import com.cbgm.sparrow.core.ui.component.DeliveryDotsState
 import com.cbgm.sparrow.core.ui.component.SparrowDeliveryDots
 import com.cbgm.sparrow.core.ui.component.SparrowOverlayAnchor
 import com.cbgm.sparrow.core.ui.component.captureSparrowOverlayAnchor
+import com.cbgm.sparrow.core.ui.helper.darker
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -393,7 +394,7 @@ private fun BubbleContent(
                 onReplyPreviewClick = onReplyPreviewClick,
                 onLongPress = onLongPress
             ) {
-                VoiceMessageContent(part = part)
+                VoiceMessageContent(part = part, buttonColor = state.bubbleColor.darker(0.98f))
             }
         }
 

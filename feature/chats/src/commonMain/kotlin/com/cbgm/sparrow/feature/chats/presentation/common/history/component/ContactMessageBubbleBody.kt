@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.chats.presentation.common.history.component
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,12 +72,7 @@ private fun Content(
         modifier =
             Modifier
                 .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .border(
-                    Dimens.Base.borderStrokeWidth,
-                    MaterialTheme.colorScheme.outlineVariant,
-                    MaterialTheme.shapes.medium
-                )
+                .background(Color.Transparent)
                 .clickable(enabled = contact != null) {
                     contact?.let(onContactClick)
                 }
@@ -121,7 +116,10 @@ private fun LoadingContent() {
 private fun ContactContent(
     contact: SharedContact
 ) {
-    Column(modifier = Modifier.width(Dimens.MessageBubble.staticBubbleSize)) {
+    Column(
+        modifier = Modifier
+            .width(Dimens.MessageBubble.staticBubbleSize)
+    ) {
         FakeContactPreview(
             contact = contact,
             modifier = Modifier.aspectRatio(CONTACT_PREVIEW_ASPECT_RATIO)

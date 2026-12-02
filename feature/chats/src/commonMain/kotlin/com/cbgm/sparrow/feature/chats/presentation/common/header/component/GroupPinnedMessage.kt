@@ -43,6 +43,7 @@ import com.cbgm.sparrow.core.base.messagepart.ui.model.LocationUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.PollUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.TextUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.VoiceUi
+import com.cbgm.sparrow.core.ui.helper.darker
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -335,7 +336,11 @@ private fun PinnedMessageParts(
         PinnedFiles(files = files)
     }
     parts.filterIsInstance<VoiceUi>().forEach { voice ->
-        VoiceMessageContent(part = voice, modifier = Modifier.fillMaxWidth())
+        VoiceMessageContent(
+            part = voice,
+            modifier = Modifier.fillMaxWidth(),
+            buttonColor = MaterialTheme.colorScheme.background.darker(0.98f)
+        )
     }
     parts.filterIsInstance<ContactUi>().forEach { contact ->
         PinnedContact(contact = contact, onContactClick = onContactClick)

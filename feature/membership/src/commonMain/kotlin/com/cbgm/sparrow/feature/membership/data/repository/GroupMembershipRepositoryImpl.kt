@@ -15,6 +15,7 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupReadyAcknowledge
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.mapper.toDomain
 import com.cbgm.sparrow.feature.membership.data.model.GROUP_LEFT_ROLE
+import com.cbgm.sparrow.feature.membership.data.model.GROUP_OWNER_ROLE
 import com.cbgm.sparrow.feature.membership.data.model.GroupLeaveRequirementDto
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
@@ -474,7 +475,8 @@ internal class GroupMembershipRepositoryImpl(
                 securityOwnerContactId = securityState?.ownerContactId,
                 memberContactId = member?.contactId,
                 memberInvitationId = member?.sourceInvitationId,
-                isMemberLeavePending = member?.status == GroupMembershipStatus.LEAVE_REQUESTED.name
+                isMemberLeavePending = member?.status == GroupMembershipStatus.LEAVE_REQUESTED.name,
+                isSecurityOwner = securityState?.localRole == GROUP_OWNER_ROLE
             )
         }
 

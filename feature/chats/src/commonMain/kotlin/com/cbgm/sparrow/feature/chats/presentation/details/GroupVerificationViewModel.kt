@@ -108,6 +108,7 @@ class GroupVerificationViewModel(
                 buildGroupVerificationSummary(
                     isLocalAdmin = administration.isLocalAdmin || groupState.context.isLocalAdmin,
                     isLocalMemberActive = groupState.context.isLocalMemberActive,
+                    isLocalCreator = groupState.context.isLocalCreator,
                     ownerContactId = groupState.context.ownerContactId,
                     ownerDisplayName = groupState.ownerDisplayName,
                     ownInvitationId = groupState.context.ownInvitationId,

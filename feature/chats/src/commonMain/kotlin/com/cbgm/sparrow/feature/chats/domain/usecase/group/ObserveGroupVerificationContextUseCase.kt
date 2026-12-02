@@ -33,7 +33,8 @@ class ObserveGroupVerificationContextUseCase(
                     membership.securityOwnerContactId ?: membership.memberContactId
                 },
                 ownInvitationId = if (isLocalAdmin) null else membership.memberInvitationId,
-                isLeavePending = !isLocalAdmin && membership.isMemberLeavePending
+                isLeavePending = !isLocalAdmin && membership.isMemberLeavePending,
+                isLocalCreator = isLocalAdmin && membership.isSecurityOwner
             )
         }
 }
