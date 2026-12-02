@@ -41,7 +41,16 @@ class DirectSendingPolicyTest {
             advanceTimeBy(3_001.milliseconds)
             circuits.status.value = CONNECTED
 
-            assertEquals(listOf(true, false), seen)
+            assertEquals(listOf(false, true, false), seen)
+        }
+
+    @Test
+    fun theFirstValueComesAtOnceSoNoScreenWaitsForIt() =
+        runTest {
+            val seen = mutableListOf<Boolean>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { policy.observeWaiting().toList(seen) }
+
+            assertEquals(listOf(false), seen)
         }
 
     private class FakeCircuits : CircuitPort {

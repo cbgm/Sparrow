@@ -29,9 +29,13 @@ internal class DirectSendingPolicy(
         combine(circuits.status, preferences.observeSendsDirectly()) { status, sendsDirectly -> !sendsDirectly && !status.protects() }
             .distinctUntilChanged()
             .transformLatest { waiting ->
-                if (waiting) delay(waitingGraceMilliseconds.milliseconds)
-                emit(waiting)
-            }
+                // "Not waiting" goes out at once, so a screen that combines this never waits for its first value.
+                emit(false)
+                if (waiting) {
+                    delay(waitingGraceMilliseconds.milliseconds)
+                    emit(true)
+                }
+            }.distinctUntilChanged()
 
     override suspend fun sendsDirectly(): Boolean = preferences.observeSendsDirectly().first()
 

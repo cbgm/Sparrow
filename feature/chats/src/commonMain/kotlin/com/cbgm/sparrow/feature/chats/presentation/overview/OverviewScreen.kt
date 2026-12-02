@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Reply
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -25,11 +24,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -69,9 +63,7 @@ import com.cbgm.sparrow.resources.feature_chats_no_conversations_yet
 import com.cbgm.sparrow.resources.feature_chats_no_messages_yet
 import com.cbgm.sparrow.resources.feature_chats_voice_message
 import com.cbgm.sparrow.resources.feature_polls_label
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun OverviewScreen(
@@ -98,27 +90,9 @@ private fun Content(
     innerPadding: PaddingValues,
     modifier: Modifier = Modifier
 ) {
-    // Short Room startup loads should not flash a spinner immediately after the
-    // native splash. This only delays the indicator, never data or navigation.
-    var showLoadingIndicator by remember { mutableStateOf(false) }
-    LaunchedEffect(uiState.isLoading) {
-        showLoadingIndicator = false
-        if (uiState.isLoading) {
-            delay(400L.milliseconds)
-            showLoadingIndicator = true
-        }
-    }
-
     when {
-        uiState.isLoading ->
-            Box(
-                modifier = modifier.fillMaxSize().padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                if (showLoadingIndicator) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
-                }
-            }
+        // The chats load from the local database in a moment: nothing shows until they are there, never a spinner.
+        uiState.isLoading -> Box(modifier = modifier.fillMaxSize().padding(innerPadding))
 
         uiState.conversations.isEmpty() ->
             Box(modifier = modifier.fillMaxSize().padding(innerPadding)) {
