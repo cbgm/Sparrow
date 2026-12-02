@@ -1,0 +1,374 @@
+# Sparrow Control Plane on Coolify (Docker Compose build pack).
+#
+# Coolify settings: Base Directory "/", Docker Compose Location "/server/control-plane/docker-compose.coolify.yml".
+# Give only the "caddy" service a domain (for example https://control.example.com). Coolify's proxy terminates
+# TLS and forwards plain HTTP to Caddy on port 80. No host ports are published.
+#
+# The installer window and the terminal installation do NOT use this file; they use docker-compose.yml with
+# its overlays. Keep the Caddyfile shared so all three ways serve the same routes.
+name: sparrow-control-plane
+
+x-sparrow-service: &sparrow-service
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD-SHELL", "java -cp '/app/lib/*' com.cbgm.sparrow.server.observability.ReadinessProbe http://127.0.0.1:$${PORT}/health/ready"]
+    interval: 10s
+    timeout: 5s
+    retries: 6
+    start_period: 30s
+
+# Container logs are size-limited: they must not keep request metadata indefinitely.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    logging: *default-logging
+    image: sparrow-control-plane-caddy:coolify
+    build:
+      context: .
+      dockerfile: Dockerfile.coolify-caddy
+    restart: unless-stopped
+    environment:
+      # Coolify's proxy owns TLS; this Caddy only speaks HTTP inside the stack.
+      CONTROL_PLANE_SITE_ADDRESS: ":80"
+    expose:
+      - "80"
+    volumes:
+      - directory-registration-proofs:/srv/directory-proofs:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      node-registry:
+        condition: service_healthy
+      presence-directory:
+        condition: service_healthy
+
+  node-registry-database:
+    logging: *default-logging
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sparrow_registry
+      POSTGRES_USER: sparrow_registry
+      # Coolify generates this password once and keeps it.
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_REGISTRYDATABASE}
+    volumes:
+      - node-registry-database-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Creates the registry root identity once, derives the registry authority from it and hands the running
+  # registry only the authority, like the release installation does. An earlier Coolify deployment kept all
+  # keys in registry-identity; they are reused, so nodes and the Directory keep trusting this Control Plane.
+  registry-authority-init:
+    logging: *default-logging
+    image: sparrow-node-registry:coolify
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+      args:
+        SERVICE: node-registry
+    restart: "no"
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cd /app
+        if [ ! -s /identity/registry.identity ]; then
+          java -cp '/app/lib/*' com.cbgm.sparrow.server.security.NodeRequestSignatureCli \
+            /identity/registry.identity GET /bootstrap >/dev/null
+        fi
+        if [ ! -s /authority/registry-authority.identity ] || [ ! -s /authority/registry-authority-certificate.json ]; then
+          if [ -s /identity/registry-authority.identity ] && [ -s /identity/registry-authority-certificate.json ]; then
+            cp /identity/registry-authority.identity /identity/registry-authority-certificate.json /authority/
+          else
+            rm -f /authority/registry-authority.identity /authority/registry-authority-certificate.json
+            java -cp '/app/lib/*' com.cbgm.sparrow.server.registry.RegistryAuthorityProvisioningCli \
+              /identity/registry.identity \
+              /authority/registry-authority.identity \
+              /authority/registry-authority-certificate.json
+          fi
+        fi
+        chown -R 65532:65532 /identity /authority /signing
+        chmod 700 /identity /authority /signing
+        chmod 600 /identity/registry.identity /authority/registry-authority.identity
+    volumes:
+      - registry-identity:/identity
+      - registry-authority:/authority
+      - registry-signing:/signing
+
+  node-registry:
+    logging: *default-logging
+    <<: *sparrow-service
+    image: sparrow-node-registry:coolify
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+      args:
+        SERVICE: node-registry
+    environment:
+      PORT: "8090"
+      REGISTRY_AUTHORITY_IDENTITY_PATH: /authority/registry-authority.identity
+      REGISTRY_AUTHORITY_CERTIFICATE_PATH: /authority/registry-authority-certificate.json
+      REGISTRY_SIGNING_IDENTITY_DIRECTORY: /data/signing
+      NODE_REGISTRY_DATABASE_URL: jdbc:postgresql://node-registry-database:5432/sparrow_registry
+      # The presence directory's alias claim key, signed into the node directory.
+      PRESENCE_DIRECTORY_URL: http://presence-directory:8091
+      NODE_REGISTRY_DATABASE_USER: sparrow_registry
+      NODE_REGISTRY_DATABASE_PASSWORD: ${SERVICE_PASSWORD_REGISTRYDATABASE}
+      NODE_REGISTRY_REGISTRATION_RATE_LIMIT_REQUESTS: ${NODE_REGISTRY_REGISTRATION_RATE_LIMIT_REQUESTS:-30}
+      NODE_REGISTRY_REGISTRATION_RATE_LIMIT_WINDOW_MILLISECONDS: ${NODE_REGISTRY_REGISTRATION_RATE_LIMIT_WINDOW_MILLISECONDS:-3600000}
+      NODE_REGISTRY_HEARTBEAT_GRACE_MILLISECONDS: ${NODE_REGISTRY_HEARTBEAT_GRACE_MILLISECONDS:-5000}
+      NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_REQUESTS: ${NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_REQUESTS:-180}
+      NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_WINDOW_MILLISECONDS: ${NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_WINDOW_MILLISECONDS:-60000}
+      NODE_REGISTRY_RATE_LIMIT_MAXIMUM_TRACKED_CLIENTS: ${NODE_REGISTRY_RATE_LIMIT_MAXIMUM_TRACKED_CLIENTS:-100000}
+      TRUST_PROXY_HEADERS: "true"
+    volumes:
+      # Only the authority and the rotating signing keys; the root identity stays out of the running registry.
+      - registry-authority:/authority:ro
+      - registry-signing:/data/signing
+    depends_on:
+      node-registry-database:
+        condition: service_healthy
+      registry-authority-init:
+        condition: service_completed_successfully
+
+  presence-redis:
+    logging: *default-logging
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --requirepass
+      - ${SERVICE_PASSWORD_PRESENCEREDIS}
+    environment:
+      REDISCLI_AUTH: ${SERVICE_PASSWORD_PRESENCEREDIS}
+    volumes:
+      - presence-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # The Directory's public key for presence-directory and directory-register (volume directory-pin).
+  directory-pin:
+    logging: *default-logging
+    image: sparrow-directory-register:coolify
+    build:
+      context: ../installer/app
+      dockerfile: directory-registration/Dockerfile
+    restart: "no"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CONTROL_PLANE_DIRECTORY_URL: ${CONTROL_PLANE_DIRECTORY_URL:-}
+      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: ${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        # Pins the Directory's public key: the configured one, or on first use the key the Directory presents
+        # over HTTPS, accepted only after its signed Control Plane list verifies with it (like the app does).
+        # A pinned key is never replaced by what the Directory presents later.
+        python -u - <<'PY'
+        import os, sys, time
+        from pathlib import Path
+        from urllib.request import Request, urlopen
+        from control_plane_directory_client import _decode_json, _normalized_directory_url, verify_envelope
+
+        pin = Path("/pin/directory-public-key")
+        url = os.environ.get("CONTROL_PLANE_DIRECTORY_URL", "").strip()
+        configured = os.environ.get("CONTROL_PLANE_DIRECTORY_PUBLIC_KEY", "").strip()
+        if configured:
+            pin.write_text(configured + "\n", encoding="utf-8")
+            sys.exit(print("Directory key: as configured."))
+        if not url:
+            sys.exit(print("No CONTROL_PLANE_DIRECTORY_URL; no Directory is used."))
+        if pin.exists() and pin.read_text(encoding="utf-8").strip():
+            sys.exit(print("Directory key: pinned earlier, kept."))
+        base = _normalized_directory_url(url)
+
+        def get(path):
+            with urlopen(Request(base + path, headers={"Accept": "application/json"}), timeout=10) as response:
+                return _decode_json(response.read(512 * 1024))
+
+        for attempt in range(20):
+            try:
+                key = get("/.well-known/sparrow-directory")["publicKey"]
+                verify_envelope(get("/v1/control-planes"), key, int(time.time() * 1000))
+                pin.write_text(key + "\n", encoding="utf-8")
+                sys.exit(print("Directory key pinned on first use: " + key))
+            except Exception as error:  # noqa: BLE001 - every failure means: try again
+                print(f"Directory not reachable yet ({str(error)[:120]}); trying again.", flush=True)
+                time.sleep(15)
+        print("Directory key not pinned; the next deployment tries again.")
+        PY
+    volumes:
+      - directory-pin:/pin
+
+  # Turns the operator's test phone numbers into phone aliases (volume directory-pin). The presence directory gets
+  # only the aliases, never the numbers. Test numbers sign up without SMS and move to the device that registers
+  # them last, so reinstalled test devices keep working.
+  test-phone-aliases:
+    logging: *default-logging
+    image: sparrow-directory-register:coolify
+    build:
+      context: ../installer/app
+      dockerfile: directory-registration/Dockerfile
+    restart: "no"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PRESENCE_TEST_PHONE_NUMBERS: ${PRESENCE_TEST_PHONE_NUMBERS:-}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        # Must match test_phone_numbers.py and ClientRoutingIds.fromPhoneNumber on the server.
+        python -u - <<'PY'
+        import base64, hashlib, os, re, sys
+        from pathlib import Path
+
+        def number(value):
+            value = re.sub(r"[\s\-().\/]", "", value)
+            if value.startswith("00"):
+                value = "+" + value[2:]
+            elif re.fullmatch(r"[1-9][0-9]{7,14}", value):
+                value = "+" + value
+            return value if re.fullmatch(r"\+[1-9][0-9]{1,14}", value) else None
+
+        numbers = []
+        for value in re.split(r"[,;\n]+", os.environ.get("PRESENCE_TEST_PHONE_NUMBERS", "")):
+            if value.strip():
+                parsed = number(value)
+                if parsed is None:
+                    sys.exit(f"Not a phone number with country code (e.g. +15550000001): {value.strip()}")
+                numbers.append(parsed)
+        aliases = ["scphone1_" + base64.urlsafe_b64encode(hashlib.sha256(n.encode()).digest()).decode().rstrip("=")
+                   for n in dict.fromkeys(numbers)]
+        Path("/pin/test-phone-aliases").write_text(",".join(aliases) + "\n", encoding="utf-8")
+        print(f"Test phone numbers: {len(aliases)}")
+        PY
+    volumes:
+      - directory-pin:/pin
+
+  presence-directory:
+    logging: *default-logging
+    <<: *sparrow-service
+    image: sparrow-presence-directory:coolify
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+      args:
+        SERVICE: presence-directory
+    # Phone aliases need an attestation of the Directory's phone verifier, checked with the pinned key.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        KEY="$${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-$$(cat /pin/directory-public-key 2>/dev/null)}"
+        export CONTROL_PLANE_DIRECTORY_PUBLIC_KEY="$$KEY"
+        TEST="$$(cat /pin/test-phone-aliases 2>/dev/null)"
+        export PRESENCE_TEST_PHONE_ALIASES="$${PRESENCE_TEST_PHONE_ALIASES:+$$PRESENCE_TEST_PHONE_ALIASES,}$$TEST"
+        exec /app/bin/presence-directory
+    environment:
+      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: ${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-}
+      PORT: "8091"
+      NODE_REGISTRY_URL: http://node-registry:8090
+      PRESENCE_REDIS_URL: redis://presence-redis:6379
+      PRESENCE_REDIS_PASSWORD: ${SERVICE_PASSWORD_PRESENCEREDIS}
+      # Optional extra test aliases (scphone1_...); test numbers go into PRESENCE_TEST_PHONE_NUMBERS instead.
+      PRESENCE_TEST_PHONE_ALIASES: ${PRESENCE_TEST_PHONE_ALIASES:-}
+    volumes:
+      - directory-pin:/pin:ro
+    depends_on:
+      node-registry:
+        condition: service_healthy
+      presence-redis:
+        condition: service_healthy
+      directory-pin:
+        condition: service_completed_successfully
+      test-phone-aliases:
+        condition: service_completed_successfully
+
+  # Registers this Control Plane at the Directory after each deployment. Without CONTROL_PLANE_DIRECTORY_URL it
+  # does nothing. It reads the root identity only to sign the registration proof, and owns no other key.
+  directory-register:
+    logging: *default-logging
+    image: sparrow-directory-register:coolify
+    build:
+      context: ../installer/app
+      dockerfile: directory-registration/Dockerfile
+    restart: "no"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop:
+      - ALL
+    cap_add:
+      - DAC_OVERRIDE
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CONTROL_PLANE_DIRECTORY_URL: ${CONTROL_PLANE_DIRECTORY_URL:-}
+      CONTROL_PLANE_DIRECTORY_PUBLIC_KEY: ${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-}
+      SPARROW_REGISTRATION_PLANE_URL: https://${SERVICE_FQDN_CADDY:?Give the caddy service a domain}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ -z "$$CONTROL_PLANE_DIRECTORY_URL" ]; then
+          echo "No CONTROL_PLANE_DIRECTORY_URL; this Control Plane is not registered at a Directory."
+          exit 0
+        fi
+        KEY="$${CONTROL_PLANE_DIRECTORY_PUBLIC_KEY:-$$(cat /pin/directory-public-key 2>/dev/null)}"
+        if [ -z "$$KEY" ]; then
+          echo "The Directory key is not pinned yet; registering with the next deployment."
+          exit 0
+        fi
+        export CONTROL_PLANE_DIRECTORY_PUBLIC_KEY="$$KEY"
+        # The public HTTPS route needs a moment after a deployment; try for about five minutes.
+        attempt=1
+        while [ "$$attempt" -le 20 ]; do
+          python -u /app/control_plane_directory_registration.py \
+            --identity-file /run/control-plane/registry.identity --proof-root /proofs && exit 0
+          attempt=$$((attempt + 1))
+          sleep 15
+        done
+        exit 1
+    volumes:
+      - registry-identity:/run/control-plane:ro
+      - directory-registration-proofs:/proofs
+      - directory-pin:/pin:ro
+    depends_on:
+      caddy:
+        condition: service_started
+      directory-pin:
+        condition: service_completed_successfully
+      registry-authority-init:
+        condition: service_completed_successfully
+
+volumes:
+  caddy-data:
+  caddy-config:
+  registry-identity:
+  registry-authority:
+  registry-signing:
+  node-registry-database-data:
+  presence-redis-data:
+  directory-registration-proofs:
+  directory-pin:

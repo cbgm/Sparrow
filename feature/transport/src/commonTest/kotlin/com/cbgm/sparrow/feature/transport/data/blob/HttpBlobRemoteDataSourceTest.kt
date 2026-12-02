@@ -84,7 +84,18 @@ class HttpBlobRemoteDataSourceTest {
         assertTrue(HttpBlobRemoteDataSource.paddedSize(300_000) % (64 * 1_024) == 0L)
     }
 
-    private fun gateway(transfers: FileTransfers = CountingTransfers(node)) =
+    @Test
+    fun aBlobEndpointWithCircuitWebSocketUrlResolvesCorrectBaseUrl() =
+        runTest {
+            val gateway = gateway(websocketUrl = "wss://node-a.test/v1/circuit")
+            val stored = gateway.upload(upload())
+            assertEquals("node-a", stored.nodeId)
+        }
+
+    private fun gateway(
+        transfers: FileTransfers = CountingTransfers(node),
+        websocketUrl: String = "wss://node-a.test/v1/gateway"
+    ) =
         HttpBlobRemoteDataSource(
             transfers = transfers,
             json = Json,
@@ -95,7 +106,7 @@ class HttpBlobRemoteDataSourceTest {
                     override suspend fun resolve(
                         localRoutingId: String,
                         forceRefresh: Boolean
-                    ) = Result.success(listOf(NodeEndpoint("node-a", "wss://node-a.test/v1/gateway")))
+                    ) = Result.success(listOf(NodeEndpoint("node-a", websocketUrl)))
                 },
             routingIdDataSource =
                 object : RoutingIdLocalDataSource {

@@ -16,6 +16,7 @@ import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionResultUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSourceUi
 import com.cbgm.sparrow.feature.media.presentation.selection.rememberMediaSelectionLauncher
+import org.jetbrains.compose.resources.StringResource
 
 @Composable
 fun ComposerContent(
@@ -37,7 +38,7 @@ fun ComposerContent(
     onCloseExpensesClick: (() -> Unit)? = null,
     onAddExpenseClick: (() -> Unit)? = null,
     isExpensesActive: Boolean = false,
-    onAttachmentError: (String) -> Unit,
+    onAttachmentError: (StringResource) -> Unit,
     onVoiceSendClick: () -> Unit
 ) {
     val currentLocationLauncher =
@@ -57,7 +58,7 @@ fun ComposerContent(
             onResult = { result ->
                 when (result) {
                     is MediaSelectionResultUi.Selected -> onMediaSelected(result.media)
-                    is MediaSelectionResultUi.Error -> onAttachmentError(result.message)
+                    is MediaSelectionResultUi.Error -> onAttachmentError(result.text)
                     MediaSelectionResultUi.Dismissed -> Unit
                 }
             },

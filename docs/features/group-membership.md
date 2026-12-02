@@ -72,9 +72,23 @@ sequenceDiagram
 
 `CreateGroupWorkflow` (`CreateConversation -> InitializeSecurity -> InitializeVerification -> InviteMember` for every contact) invites each contact with its own `AddMembers`. Once the group, its epoch and its group key exist, a failing invitation does not fail the creation: it is logged, the other contacts are still invited, and the result is `GroupCreated(groupId, failedContactIds)`, so a retry does not create a second group; the admin can add the failed contacts again.
 
+A member whose new keys (for example after installing Sparrow anew) wait for the user's confirmation shows a red shield on its avatar in the group details and "New keys – tap to confirm"; tapping the row opens Invitations, where the review is (`GroupDetailsUiEvent.IdentityReviewClicked`).
+
+Swiping an active member offers the same button for the group details (`GroupAdministrationCommand.ResendGroupDetails`, `ResendGroupDetailsWorkflow`): name, description, picture and pinned message go to that member again, as when it joined, without entering the chat history.
+
+A pinned message travels as a snapshot of its parts, because a member who joined later never received the message itself. When the pin packet is created (`EncryptedGroupPinPacketCodec`), the snapshot is completed from the stored message (`MessagePartContentSource`, `completePinnedContent`): pictures, videos, files and voice messages carry their blob reference, contact cards and locations their content itself (`ContactDto.displayName`/`phoneNumber`, `LocationDto.latitude`/`longitude`), even when a blob reference exists, since the blob may be gone at its node by the time a member joins. A card or location that still cannot be loaded says so instead of loading forever. A member without the message downloads a pinned blob with that reference (`AttachmentContentDataSource`, `GroupPinnedAttachmentSource.pinnedPart`).
+
+Pins sent before this lacked that content. At every start an admin's device completes such pins (`CompletePinnedContentUseCase`, `GroupPinRepository.completeParts`) and sends them again under the same version; a member replaces its stored snapshot with the same version of the same message (`PinnedPartContentPolicy.refreshes`). Nobody has to do anything.
+
+An admin can send a pending invitation again from the group details: swiping a pending member offers **Send again** (`GroupDetailsUiEvent.ResendInvitationClicked`). It runs `AddMembers` for that contact, which sends the queued invitation again, or a new one once it expired, without removing and adding the contact.
+
+The handshake packets (`GroupInvitePacket`, `GroupInviteReceivedPacket`, `GroupJoinRequestPacket`, `GroupInviteDeclinedPacket`) go to the phone alias, into the invitation mailbox of the device that holds the number now, inside a letter sealed to that device's key. They are not encrypted to the key stored for the contact: after a reinstall that key belongs to the old installation, which would leave the invitation unreadable. A changed key becomes an identity review when the member joins.
+
 A rotation welcome (any welcome after the first) keeps the conversation's unseen count and visibility, so a group the user hid stays hidden, and sets the title only while no admin title version is stored (`GroupMetadataDao.upsertTitleValueIfUnversioned`): the welcome title carries no version and must not roll back a newer title. The first welcome shows the conversation and sets the title as before.
 
 A member may verify every admin of the current epoch (`ResolveGroupVerificationRoleUseCase` collects the admin member keys), also one promoted after the member's last welcome, consistent with the receipt (`requireCurrentRemoteAdmin`) and the verification snapshot.
+
+In the group details the local user's own row shows the verified ring only when the user is an admin **and** created the group (`GroupVerificationContext.isLocalCreator`: local admin and `MembershipVerificationSnapshot.isSecurityOwner`, the security owner role); an admin who was promoted later shows the pending ring for themselves. Other members show the verified ring once verification is mutual.
 
 The detailed steps depend on which side is owner/member and whether identity review is required, but Group cryptographic activation always remains a Membership concern.
 

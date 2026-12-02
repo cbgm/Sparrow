@@ -29,6 +29,8 @@ internal fun GroupPinEntity.toDomain(
                 senderContactId = senderContactId,
                 parts = content.parts.map { part -> part.toMessagePart() }
             ),
-        pinnedAtEpochMilliseconds = requireNotNull(pinnedAtEpochMilliseconds)
+        pinnedAtEpochMilliseconds = requireNotNull(pinnedAtEpochMilliseconds),
+        pinnedByContactId = pinnedByContactId,
+        isPinnedByMe = isPinnedByMe
     )
 }

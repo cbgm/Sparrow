@@ -5,10 +5,12 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.transport.data.TransportConfig
 import com.cbgm.sparrow.feature.transport.data.controlplane.PhoneAliasBinding
+import com.cbgm.sparrow.feature.transport.data.directory.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.transport.domain.repository.InvitationLetterRepository
 import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
+import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import com.cbgm.sparrow.protocol.transport.OutgoingWireAcceptance
 import com.cbgm.sparrow.protocol.transport.OutgoingWireSender
@@ -17,8 +19,10 @@ import kotlinx.coroutines.TimeoutCancellationException
 /**
  * Puts every packet into a mailbox of the recipient, through the circuit ([MailboxRepository] uses it), so no node learns
  * who writes to whom: into the recipient's mailbox for this device when its route is known, otherwise into the
- * recipient's invitation mailbox ([InvitationLetterRepository]). A mailbox that cannot be reached fails the send, and the outbox
- * retries it.
+ * recipient's invitation mailbox ([InvitationLetterRepository]). A route whose node is not in the current signed node
+ * directory (the recipient's mailbox stayed on a network this device left, or the node is gone) is not used: the packet goes
+ * into the invitation mailbox the recipient registered on the current network. A mailbox that cannot be reached fails the
+ * send, and the outbox retries it.
  */
 internal class MailboxOutgoingWireSender(
     private val routingIdDataSource: RoutingIdLocalDataSource,
@@ -26,7 +30,8 @@ internal class MailboxOutgoingWireSender(
     private val mailboxRouteRepository: MailboxRouteRepository,
     private val mailboxRepository: MailboxRepository,
     private val invitationLetters: InvitationLetterRepository,
-    private val aliasBinding: PhoneAliasBinding
+    private val aliasBinding: PhoneAliasBinding,
+    private val nodeEndpoints: NodeEndpointRemoteDataSource
 ) : OutgoingWireSender {
     private val logger = SparrowLog.withTag("MailboxOutgoingWireSender")
 
@@ -48,17 +53,25 @@ internal class MailboxOutgoingWireSender(
             val senderRoutingId = senderRoutingId(recipientAddress)
             val envelopeId = IdGenerator.generate()
             val createdAt = SystemClock.nowEpochMilliseconds()
-            // By contact when it is known: the routing table holds only the phone alias, not the address messages to
-            // a verified contact are sent to, so a lookup by that address would never find the route.
+            // Invitations and their answers (addressed to a phone alias) always go into the invitation mailbox of the
+            // device the alias belongs to NOW: a contact who installed Sparrow anew no longer reads the mailbox its old
+            // installation gave us, so an invitation put there would never arrive.
+            // Otherwise by contact when it is known: the routing table holds only the phone alias, not the address
+            // messages to a verified contact are sent to, so a lookup by that address would never find the route.
             val route =
-                (recipientContactId?.let { mailboxRouteRepository.remoteForContact(it) } ?: mailboxRouteRepository.remoteForRecipientRoutingId(recipientAddress))
-                    .getOrThrow()
-                    ?.takeIf { it.expiresAtEpochMilliseconds > createdAt }
+                if (recipientAddress.startsWith(BOOTSTRAP_ROUTING_ID_PREFIX)) {
+                    null
+                } else {
+                    (recipientContactId?.let { mailboxRouteRepository.remoteForContact(it) } ?: mailboxRouteRepository.remoteForRecipientRoutingId(recipientAddress))
+                        .getOrThrow()
+                        ?.takeIf { it.expiresAtEpochMilliseconds > createdAt }
+                        ?.takeIf { it.isOnCurrentNetwork() }
+                }
 
             val expiresAt =
                 when (route) {
-                    // Without a mailbox route of the recipient (a first invitation, or before its route arrived), the
-                    // packet goes into the recipient's invitation mailbox, through the circuit like any mailbox.
+                    // An invitation, or no mailbox route of the recipient (before its route arrived): the packet goes
+                    // into the recipient's invitation mailbox, through the circuit like any mailbox.
                     null ->
                         invitationLetters
                             .send(senderRoutingId, recipientAddress, encodedTransportPayload, envelopeId, createdAt)
@@ -84,6 +97,17 @@ internal class MailboxOutgoingWireSender(
 
             OutgoingWireAcceptance(expiresAtEpochMilliseconds = expiresAt)
         }
+
+    /**
+     * Whether the route's node is in the signed node directory this device uses now. Without a directory (offline) the
+     * route is kept: an unreachable node is not a left one.
+     */
+    private suspend fun MailboxDeliveryRoute.isOnCurrentNetwork(): Boolean {
+        val nodes = nodeEndpoints.resolveCached(routingIdDataSource.getLocalRoutingId().getOrThrow()).getOrNull() ?: return true
+        return nodes.any { node -> node.nodeId == nodeId }.also { onNetwork ->
+            if (!onNetwork) logger.info { "The recipient's mailbox is on a node outside the current network; using its invitation mailbox" }
+        }
+    }
 
     /** A first invitation to a phone alias names the own phone alias, once a Control Plane bound it to this device. */
     private suspend fun senderRoutingId(recipientAddress: String): String {

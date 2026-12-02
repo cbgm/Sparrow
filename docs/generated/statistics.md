@@ -14,10 +14,10 @@ Generated automatically by `./gradlew architectureReport`.
 | Maximum direct dependencies | 41 |
 | Maximum direct dependents | 38 |
 | Distinct source sets | 8 |
-| Kotlin files | 2814 |
-| Production Kotlin files | 2581 |
-| Test Kotlin files | 233 |
-| Resource files | 94 |
+| Kotlin files | 2857 |
+| Production Kotlin files | 2618 |
+| Test Kotlin files | 239 |
+| Resource files | 88 |
 
 ## Modules by group
 
@@ -40,10 +40,10 @@ Generated automatically by `./gradlew architectureReport`.
 | Source set | Modules |
 |---|---:|
 | `androidDeviceTest` | 10 |
-| `androidHostTest` | 3 |
-| `androidMain` | 28 |
+| `androidHostTest` | 1 |
+| `androidMain` | 27 |
 | `commonMain` | 44 |
-| `commonTest` | 35 |
-| `iosMain` | 15 |
+| `commonTest` | 31 |
+| `iosMain` | 14 |
 | `main` | 13 |
 | `test` | 10 |

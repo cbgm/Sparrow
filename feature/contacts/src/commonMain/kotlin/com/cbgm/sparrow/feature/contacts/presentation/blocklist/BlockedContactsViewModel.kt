@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.contacts.presentation.blocklist
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.contacts.domain.usecase.BlockContactUseCase
@@ -12,6 +13,8 @@ import com.cbgm.sparrow.feature.contacts.presentation.blocklist.model.BlockedCon
 import com.cbgm.sparrow.feature.contacts.presentation.blocklist.model.BlockedContactsUiState
 import com.cbgm.sparrow.feature.contacts.presentation.overview.mapper.toContactUi
 import com.cbgm.sparrow.feature.contacts.presentation.overview.model.ContactUi
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_contacts_error_phone_block_failed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -145,10 +148,9 @@ class BlockedContactsViewModel(
                 .onSuccess {
                     clearAddContactForm()
                 }.onFailure { error ->
-                    SparrowLog.error("BlockedContactsViewModel", "Phone number could not be blocked", error)
                     actionState.update {
                         it.copy(
-                            phoneNumberError = error.message ?: "Phone number could not be blocked"
+                            phoneNumberError = userFacingError("BlockedContactsViewModel", error, Res.string.feature_contacts_error_phone_block_failed)
                         )
                     }
                 }

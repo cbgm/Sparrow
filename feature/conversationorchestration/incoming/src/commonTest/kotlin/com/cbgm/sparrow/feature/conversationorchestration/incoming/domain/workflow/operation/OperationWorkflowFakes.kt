@@ -4,6 +4,7 @@ import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
+import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
@@ -11,11 +12,13 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.repository.ParkedMessageOperationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.ConversationInfo
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.GroupRecipientState
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.PollHolder
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UnreadIncomingMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.MessageReactionRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.PinnedGroupPollRepository
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
@@ -464,4 +467,22 @@ internal class FakeGroupMembershipRepository(
     ): Result<GroupLocalMembershipEnd> = error(NOT_USED)
 
     override suspend fun delete(groupId: String, context: GroupMembershipContext): Result<Long> = error(NOT_USED)
+}
+
+/** The pin of one group, holding at most one poll; for devices that never received the pinned message. */
+internal class FakePinnedGroupPollRepository : PinnedGroupPollRepository {
+    var pin: PollHolder.Pin? = null
+    var poll: Poll? = null
+
+    override suspend fun findHolder(groupId: String, messageId: String): Result<PollHolder.Pin?> =
+        Result.success(pin?.takeIf { holder -> holder.groupId == groupId && holder.messageId == messageId })
+
+    override suspend fun findPoll(groupId: String, messageId: String, pollId: String): Result<Poll?> =
+        Result.success(poll?.takeIf { findHolder(groupId, messageId).getOrThrow() != null && it.id == pollId })
+
+    override suspend fun savePoll(groupId: String, messageId: String, poll: Poll): Result<Boolean> {
+        if (findHolder(groupId, messageId).getOrThrow() == null) return Result.success(false)
+        this.poll = poll
+        return Result.success(true)
+    }
 }

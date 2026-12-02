@@ -10,9 +10,9 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/conversationorchestration/delivery` |
 | Build file | `feature/conversationorchestration/delivery/build.gradle.kts` |
-| Kotlin files | 54 |
-| Production Kotlin files | 44 |
-| Test Kotlin files | 10 |
+| Kotlin files | 57 |
+| Production Kotlin files | 46 |
+| Test Kotlin files | 11 |
 | Resource files | 0 |
 | Direct dependencies | 11 |
 | Direct dependents | 2 |

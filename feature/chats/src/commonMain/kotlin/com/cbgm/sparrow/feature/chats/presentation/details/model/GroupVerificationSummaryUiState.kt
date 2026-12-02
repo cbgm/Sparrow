@@ -17,7 +17,11 @@ data class GroupMemberVerificationUiState(
     val isGroupAdmin: Boolean,
     val isActive: Boolean,
     val state: GroupMemberVerificationState,
-    val canVerify: Boolean
+    val canVerify: Boolean,
+    /** The member presented new keys (for example after installing Sparrow anew) that the user has not confirmed yet. */
+    val identityReviewPending: Boolean = false,
+    /** The local user's own row as admin and creator of the group: shown as verified. */
+    val isLocalCreator: Boolean = false
 ) {
     val stableKey: String
         get() =

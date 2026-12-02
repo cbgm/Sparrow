@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.di
 import com.cbgm.sparrow.feature.conversationorchestration.api.observer.ConversationIndicatorObserver
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.datasource.DirectDeliveryDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.datasource.GroupRecipientDeliveryDataSource
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.datasource.MailboxSyncStateDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.datasource.MessageConversationDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.repository.DirectMessageDeliveryRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.repository.GroupRecipientDeliveryRepositoryImpl
@@ -28,6 +29,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailb
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxRouteProvisioner
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxRuntime
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.NodeMailboxCapabilityLifecycle
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.StaleMailboxRouteFilter
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingPacketSender
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingPacketTransportPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingRecipientRoutingResolver
@@ -43,6 +45,7 @@ import com.cbgm.sparrow.feature.transport.domain.port.DirectSendingPort
 import com.cbgm.sparrow.feature.transport.domain.rule.RoutingIdGenerator
 import com.cbgm.sparrow.protocol.handler.TypedProtocolPacketHandler
 import com.cbgm.sparrow.protocol.mailbox.MailboxCapabilityLifecycle
+import com.cbgm.sparrow.protocol.mailbox.MailboxSyncSource
 import com.cbgm.sparrow.protocol.outbox.OutboxDeliveryStateListener
 import com.cbgm.sparrow.protocol.outbox.OutboxProcessor
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
@@ -110,7 +113,16 @@ private fun Module.registerOutbox() {
             sendEncodedTransport = get<SendEncodedTransportUseCase>(),
             deliveryStateListener = get(),
             observePendingRemoteIdentityChanges = get(),
-            decoyEnvelopes = get()
+            decoyEnvelopes = get(),
+            staleMailboxRoutes = get()
+        )
+    }
+    single {
+        StaleMailboxRouteFilter(
+            getRouteSigningPublicKey = get(),
+            repository = get(),
+            signatureCrypto = get(),
+            payloadEncoder = get()
         )
     }
     single {
@@ -139,6 +151,7 @@ private fun Module.registerMailbox() {
         NodeMailboxCapabilityLifecycle(repository = get(), mailboxRepository = get())
     }
     singleOf(::MailboxCredentialFactory)
+    singleOf(::MailboxSyncStateDataSource) { bind<MailboxSyncSource>() }
     singleOf(::MailboxPendingSynchronizer)
     single {
         MailboxArrivalListener(mailboxRepository = get(), mailboxRouteRepository = get(), pendingSynchronizer = get(), invitationMailbox = get())

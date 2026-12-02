@@ -34,4 +34,5 @@
     <string name="feature_safety_block_confirm_description">Dieser Nutzer wird blockiert und seine Berechtigung für Direktchats wird widerrufen. Du kannst ihn später in den Einstellungen wieder entsperren.</string>
     <string name="feature_safety_block_error">Der Nutzer konnte nicht vollständig blockiert werden. Bitte versuche es erneut.</string>
     <string name="feature_safety_block_this_user_button">Diesen Nutzer blockieren</string>
+    <string name="feature_safety_error_block_failed">Der Kontakt konnte nicht blockiert werden.</string>
 </resources>

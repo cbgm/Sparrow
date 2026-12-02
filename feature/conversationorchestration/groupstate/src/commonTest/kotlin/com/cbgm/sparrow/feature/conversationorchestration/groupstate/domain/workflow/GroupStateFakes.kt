@@ -21,6 +21,12 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repo
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupDescriptionRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitleRepository
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupPinPacketsUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveGroupMemberSigningKeyUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SharePinnedPollVotersUseCase
+import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
+import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityReadRepository
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
@@ -37,6 +43,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupTransportRoutingMem
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipVerificationSnapshot
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
+import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupPinSenderSigningKeyUseCase
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.outbox.OutboxStatus
@@ -170,6 +177,10 @@ internal class FakePinRepository(
     override suspend fun findPublishPendingGroupIds(): Result<List<String>> =
         Result.success(listOfNotNull(stored?.takeIf { pin -> pin.publishPending }?.groupId))
 
+    override suspend fun findGroupIdsWithIncompleteParts(): Result<List<String>> = Result.success(emptyList())
+
+    override suspend fun completeParts(groupId: String): Result<Boolean> = Result.success(false)
+
     override suspend fun deleteLocal(groupId: String): Result<Unit> = error(NOT_USED)
 }
 
@@ -247,9 +258,36 @@ internal object FakePinCodec : GroupPinPacketCodec {
 
     override suspend fun verify(packet: GroupPinUpdatedPacket): Result<Unit> = error(NOT_USED)
 
-    override fun toGroupPinState(packet: GroupPinUpdatedPacket, senderContactId: String?, isMine: Boolean): GroupPinState =
-        error(NOT_USED)
+    override fun toGroupPinState(
+        packet: GroupPinUpdatedPacket,
+        senderContactId: String?,
+        isMine: Boolean,
+        pinnedByContactId: String?,
+        isPinnedByMe: Boolean
+    ): GroupPinState = error(NOT_USED)
 }
+
+/** No contact has a pinned identity. */
+internal object NoRemoteIdentities : RemoteIdentityReadRepository {
+    override suspend fun get(peerId: String): Result<RemotePeerIdentity?> = Result.success(null)
+
+    override suspend fun findPeerIdBySigningPublicKey(signingPublicKey: ByteArray): Result<String?> = Result.success(null)
+
+    override fun observeAll(): Flow<List<RemotePeerIdentity>> = flowOf(emptyList())
+}
+
+/** Pin packets of the tests carry no polls, so sharing poll voters never resolves a key. */
+internal fun createGroupPinPackets(codec: GroupPinPacketCodec = FakePinCodec): CreateGroupPinPacketsUseCase =
+    CreateGroupPinPacketsUseCase(
+        codec,
+        SharePinnedPollVotersUseCase(
+            FakeAttachmentOperations(),
+            ResolveGroupMemberSigningKeyUseCase(
+                GetGroupPinSenderSigningKeyUseCase(FakeGroupMembershipRepository()),
+                GetRemoteIdentityUseCase(NoRemoteIdentities)
+            )
+        )
+    )
 
 /** Message parts of the group: only board closures are stored, and there are no expenses with receipts. */
 internal class FakeAttachmentOperations : MessageAttachmentOperationsRepository {

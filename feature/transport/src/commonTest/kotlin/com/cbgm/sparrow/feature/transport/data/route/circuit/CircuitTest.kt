@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CircuitTest {
@@ -68,6 +69,22 @@ class CircuitTest {
             assertFailsWith<CircuitRequestRefusedException> {
                 circuit.request(CircuitHttpRequest("GET", "https://box.test/v1/routes/x", null, null, ByteArray(0)))
             }
+            circuit.ping()
+            relays.stop()
+        }
+
+    @Test
+    fun anUnreachableMailboxNodeLeavesTheCircuitUsable() =
+        runTest {
+            val relays = SimulatedRelays(this, cipher)
+            val circuit = Circuit(relays.session, cipher, now = { 0L })
+            circuit.create(hop("a", 1))
+            backgroundScope.launch { circuit.readAnswers() }
+
+            assertFailsWith<CircuitMailboxUnreachableException> {
+                circuit.request(CircuitHttpRequest("GET", "https://unreachable.test/v1/mailboxes/x/envelopes", "t", null, ByteArray(0)))
+            }
+            assertFalse(circuit.isClosed)
             circuit.ping()
             relays.stop()
         }

@@ -3,6 +3,8 @@ package com.cbgm.sparrow.feature.attachments.data.datasource
 import com.cbgm.sparrow.core.base.blob.data.model.EncryptedBlobReferenceDto
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toMessagePart
 import com.cbgm.sparrow.core.base.messagepart.data.model.MessagePartDto
+import com.cbgm.sparrow.core.base.messagepart.domain.model.Contact
+import com.cbgm.sparrow.core.base.messagepart.domain.model.Location
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.data.database.dao.MessageAttachmentDao
@@ -18,8 +20,12 @@ import com.cbgm.sparrow.feature.attachments.data.mapper.toEntity
 import com.cbgm.sparrow.feature.attachments.data.mapper.toMessageBlobEntityOrNull
 import com.cbgm.sparrow.feature.attachments.data.mapper.toMessagePartEntity
 import com.cbgm.sparrow.feature.attachments.data.model.AttachmentMessageContextDto
+import com.cbgm.sparrow.feature.attachments.util.ContactAttachmentPayload
+import com.cbgm.sparrow.feature.attachments.util.LocationAttachmentPayload
 import com.cbgm.sparrow.protocol.attachment.MessageAttachmentPartSource
 import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
+import com.cbgm.sparrow.protocol.attachment.MessagePartContentSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -27,6 +33,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 
 internal class MessageAttachmentDataSource(
     private val attachmentDao: MessageAttachmentDao,
@@ -34,8 +41,26 @@ internal class MessageAttachmentDataSource(
     private val fileDataSource: MessageAttachmentFileDataSource,
     private val blobTransferDataSource: BlobTransferDataSource,
     private val localAttachmentDataSource: LocalAttachmentDataSource
-) : MessageAttachmentPartSource {
+) : MessageAttachmentPartSource,
+    MessagePartContentSource {
     private val logger = SparrowLog.withTag("MessageAttachmentDataSource")
+
+    // Cache files of pinned parts whose message never arrived here; downloaded again after a restart.
+    private val pinnedFileNames = ConcurrentHashMap<String, String>()
+
+    override suspend fun contact(partId: String): Contact? =
+        runCatching { ContactAttachmentPayload.decode(loadBytes(partId)) }
+            .onFailure { error -> if (error is CancellationException) throw error }
+            .getOrNull()
+            ?.let { card -> Contact(id = partId, displayName = card.displayName, phoneNumber = card.phoneNumber) }
+
+    override suspend fun parts(messageId: String): List<MessagePartDto> = messageParts(messageId)
+
+    override suspend fun location(partId: String): Location? =
+        runCatching { LocationAttachmentPayload.decode(loadBytes(partId)) }
+            .onFailure { error -> if (error is CancellationException) throw error }
+            .getOrNull()
+            ?.let { point -> Location(id = partId, latitude = point.latitude, longitude = point.longitude) }
 
     suspend fun persistOutgoing(
         messageId: String,
@@ -129,6 +154,24 @@ internal class MessageAttachmentDataSource(
             resolveLocalFilePath = fileDataSource::resolveCacheFilePath
         )
     }
+
+    /** Whether the part's blob is stored, that is, its message arrived on this device. */
+    suspend fun hasBlob(partId: String): Boolean =
+        withContext(Dispatchers.IO) { attachmentDao.findBlobByPartId(partId) != null }
+
+    /**
+     * The bytes of a pinned part whose message never arrived on this device (the member joined after it was pinned),
+     * downloaded once with the blob reference the pin carries and kept in the cache directory.
+     */
+    suspend fun loadPinnedBytes(partId: String, blob: EncryptedBlobReferenceDto): ByteArray =
+        withContext(Dispatchers.IO) {
+            pinnedFileNames[partId]?.let(fileDataSource::read)?.let { bytes -> return@withContext bytes }
+            val bytes = blobTransferDataSource.download(blob)
+            pinnedFileNames[partId] = fileDataSource.write(bytes)
+            bytes
+        }
+
+    fun resolvePinnedFilePath(partId: String): String? = pinnedFileNames[partId]?.let(fileDataSource::resolveCacheFilePath)
 
     suspend fun loadDetachedBytes(partId: String): ByteArray =
         withContext(Dispatchers.IO) {

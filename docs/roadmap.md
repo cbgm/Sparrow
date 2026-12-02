@@ -11,7 +11,7 @@ Android currently has the core Sparrow experience plus the newer separated Invit
 - stabilize current Direct/Group and attachment behavior with regression/integration tests;
 - continue improving attachment UX/performance and large-media transfer robustness;
 - improve semantic-search index lifecycle and message-safety evaluation coverage;
-- publish the first official pre-release package through the existing `v*` workflow;
+- stabilize the 1.0 beta (`1.0.0-beta.1`, the first public release) towards 1.0, with fixes on `release/1.0.0`;
 - harden server operations/backup/upgrade paths;
 - continue security review/protocol hardening;
 - improve release smoke tests for minified Android builds and real multi-node deployment.

@@ -5,9 +5,9 @@
 ```text
 feature/*
    -> pull request into develop
-   -> release/0.6 for beta, RC, and final stabilization
+   -> release/1.0.0 for beta, RC, and final stabilization
    -> merge finalized release into master and develop
-   -> v0.6.0[-prerelease] tags build GitHub releases
+   -> v1.0.0[-prerelease] tags build GitHub releases
 ```
 
 Keep `master` stable. Branch bug fixes from the line being fixed and merge release-specific fixes

@@ -12,6 +12,22 @@ import kotlin.test.assertTrue
 
 class GroupVerificationSummaryTest {
     @Test
+    fun ownRowIsMarkedAsCreatorOnlyForTheAdminWhoCreatedTheGroup() {
+        fun ownRow(isLocalCreator: Boolean) =
+            buildGroupVerificationSummary(
+                isLocalAdmin = true,
+                isLocalCreator = isLocalCreator,
+                ownerContactId = null,
+                ownerDisplayName = "Admin",
+                ownInvitationId = null,
+                rows = emptyList()
+            ).members.first()
+
+        assertTrue(ownRow(isLocalCreator = true).isLocalCreator)
+        assertFalse(ownRow(isLocalCreator = false).isLocalCreator)
+    }
+
+    @Test
     fun adminCanChooseAnyActiveUnverifiedParticipant() {
         val summary =
             buildGroupVerificationSummary(

@@ -7,6 +7,7 @@ import com.cbgm.sparrow.core.base.messagepart.ui.model.FileUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.ImageUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.MessagePartUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.VideoUi
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
@@ -16,6 +17,8 @@ import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveLocalAttachmen
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementTab
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementUiEvent
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementUiState
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_attachments_error_delete_failed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -160,11 +163,10 @@ class AttachmentManagementViewModel(
                         )
                     }
                 }.onFailure { error ->
-                    SparrowLog.error("AttachmentManagementViewModel", "Could not delete attachments", error)
                     localState.update { state ->
                         state.copy(
                             isDeleting = false,
-                            deleteError = error.message ?: "Could not delete attachments"
+                            deleteError = userFacingError("AttachmentManagementViewModel", error, Res.string.feature_attachments_error_delete_failed)
                         )
                     }
                 }

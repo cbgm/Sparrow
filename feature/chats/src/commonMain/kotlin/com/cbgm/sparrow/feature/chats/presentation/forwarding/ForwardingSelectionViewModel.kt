@@ -29,7 +29,7 @@ class ForwardingSelectionViewModel(
     val uiState: StateFlow<ForwardingSelectionUiState> =
         combine(
             observeConversationContext(),
-            observeContacts(),
+            observeContacts.listed(),
             searchQuery
         ) { conversationContext, contacts, query ->
             toForwardingSelectionUiState(

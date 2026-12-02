@@ -11,6 +11,12 @@ sealed interface GroupAdministrationCommand : ConversationCommand {
         val contactIds: Set<String>
     ) : GroupAdministrationCommand
 
+    /** Sends the current name, description, picture and pinned message to one active member again. */
+    data class ResendGroupDetails(
+        val groupId: String,
+        val contactId: String
+    ) : GroupAdministrationCommand
+
     data class RemoveMember(
         val groupId: String,
         val contactId: String

@@ -6,9 +6,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.mode
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupPinPacketCodec
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 
-/** Signs one pin packet per recipient. */
+/** Signs one pin packet per recipient; a pinned poll carries its current votes ([SharePinnedPollVotersUseCase]). */
 class CreateGroupPinPacketsUseCase(
-    private val pinPacketCodec: GroupPinPacketCodec
+    private val pinPacketCodec: GroupPinPacketCodec,
+    private val sharePinnedPollVoters: SharePinnedPollVotersUseCase
 ) {
     suspend operator fun invoke(
         pin: GroupPinState,
@@ -16,6 +17,7 @@ class CreateGroupPinPacketsUseCase(
         recipients: Set<String> = context.recipientContactIds
     ): Result<Map<String, GroupPinUpdatedPacket>> =
         safeSuspendCall(logFailure = false) {
-            recipients.associateWith { pinPacketCodec.create(pin, context).getOrThrow() }
+            val shared = sharePinnedPollVoters(pin).getOrThrow()
+            recipients.associateWith { pinPacketCodec.create(shared, context).getOrThrow() }
         }
 }

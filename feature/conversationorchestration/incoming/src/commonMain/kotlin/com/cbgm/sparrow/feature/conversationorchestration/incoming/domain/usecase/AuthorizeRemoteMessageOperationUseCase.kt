@@ -5,6 +5,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.comman
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectInvalid
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectUnless
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.OperationConversation
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.PollHolder
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckMessageEditableUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckPollClosePermissionUseCase
@@ -60,12 +61,12 @@ class AuthorizeRemoteMessageOperationUseCase(
         }
 
     suspend fun requirePollCloser(
-        target: StoredMessage,
+        poll: PollHolder,
         command: IncomingCommand.ApplyRemoteMessageOperation
     ): Result<Unit> =
         safeSuspendCall(logFailure = false) {
             rejectUnless(
-                checkPollClosePermission(command.conversationId, target, command.senderContactId).getOrThrow()
+                checkPollClosePermission(command.conversationId, poll, command.senderContactId).getOrThrow()
             ) {
                 "Only the poll creator or a group admin can close the poll"
             }

@@ -40,6 +40,7 @@ import com.cbgm.sparrow.feature.attachments.presentation.model.AttachmentUiState
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.fake_location_map
 import com.cbgm.sparrow.resources.feature_chats_location
+import com.cbgm.sparrow.resources.feature_chats_location_unavailable
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -54,6 +55,7 @@ internal fun LocationMessageBubbleBody(
 
     Content(
         location = location,
+        failed = attachmentState is AttachmentUiState.Error,
         onClick = { onAttachmentClick(locationPart.id) }
     )
 }
@@ -61,6 +63,7 @@ internal fun LocationMessageBubbleBody(
 @Composable
 private fun Content(
     location: CurrentLocation?,
+    failed: Boolean,
     onClick: () -> Unit
 ) {
     Box(
@@ -72,11 +75,22 @@ private fun Content(
                 }
     ) {
         if (location == null) {
-            LoadingContent()
+            if (failed) UnavailableContent() else LoadingContent()
         } else {
             LocationContent(location = location)
         }
     }
+}
+
+/** The content could not be loaded (for example a pinned message whose attachment is gone): say so, no endless spinner. */
+@Composable
+private fun UnavailableContent() {
+    Text(
+        text = stringResource(Res.string.feature_chats_location_unavailable),
+        modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.large),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 @Composable

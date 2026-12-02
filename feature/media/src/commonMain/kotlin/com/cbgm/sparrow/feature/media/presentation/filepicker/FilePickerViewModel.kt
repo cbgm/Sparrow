@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.media.presentation.filepicker
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
@@ -23,11 +24,15 @@ import com.cbgm.sparrow.feature.media.presentation.filepicker.model.FilePickerUi
 import com.cbgm.sparrow.feature.media.presentation.mapper.toUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionUi
 import com.cbgm.sparrow.feature.media.presentation.model.localFilePaths
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_media_error_files_load_failed
+import com.cbgm.sparrow.resources.feature_media_open_failed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 class FilePickerViewModel(
     savedStateHandle: SavedStateHandle,
@@ -84,7 +89,10 @@ class FilePickerViewModel(
     private fun handleFileAccessError(message: String) {
         SparrowLog.error("FilePickerViewModel", message)
         sessions.reportError(sessionId, message)
-        _uiState.update { state -> state.copy(errorMessage = message, isLoading = false) }
+        viewModelScope.launch {
+            val text = getString(Res.string.feature_media_open_failed)
+            _uiState.update { state -> state.copy(errorMessage = text, isLoading = false) }
+        }
     }
 
     private fun handleFileAccessReturned(rootReference: String?) {
@@ -97,7 +105,7 @@ class FilePickerViewModel(
             _uiState.update { state -> state.copy(isLoading = true, errorMessage = null) }
             setRoot(rootReference)
                 .onSuccess { refreshAccessAndOpenRoot() }
-                .onFailure(::showError)
+                .onFailure { showError(it) }
         }
     }
 
@@ -117,7 +125,7 @@ class FilePickerViewModel(
             _uiState.update { state -> state.copy(requiresFileAccess = false, isLoading = true, errorMessage = null) }
             getRoot()
                 .onSuccess(::openRoot)
-                .onFailure(::showError)
+                .onFailure { showError(it) }
         }
     }
 
@@ -184,7 +192,7 @@ class FilePickerViewModel(
                     }
                     publishEntries()
                 }
-                .onFailure(::showError)
+                .onFailure { showError(it) }
         }
     }
 
@@ -275,9 +283,8 @@ class FilePickerViewModel(
         _uiState.update { state -> state.copy(isLoading = true, errorMessage = null) }
     }
 
-    private fun showError(error: Throwable) {
-        SparrowLog.error("FilePickerViewModel", "Files could not be loaded", error)
-        val message = error.message ?: "Files could not be loaded"
+    private suspend fun showError(error: Throwable) {
+        val message = userFacingError("FilePickerViewModel", error, Res.string.feature_media_error_files_load_failed)
         sessions.reportError(sessionId, message)
         _uiState.update { state -> state.copy(isLoading = false, isConfirming = false, errorMessage = message) }
     }

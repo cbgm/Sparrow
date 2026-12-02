@@ -1,11 +1,14 @@
 package com.cbgm.sparrow.feature.identity.presentation.share
 
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.identity.domain.usecase.CreateSharedIdentityUseCase
 import com.cbgm.sparrow.feature.identity.presentation.share.model.ShareIdentityUiEvent
 import com.cbgm.sparrow.feature.identity.presentation.share.model.ShareIdentityUiState
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_identity_error_share_failed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,12 +62,11 @@ class ShareIdentityViewModel(
                         )
                     }
                 }.onFailure { error ->
-                    SparrowLog.error("ShareIdentityViewModel", "Could not create shared identity", error)
                     _uiState.update { current ->
                         current.copy(
                             isGenerating = false,
                             encodedIdentity = null,
-                            errorMessage = error.message ?: "Failed to create shared identity"
+                            errorMessage = userFacingError("ShareIdentityViewModel", error, Res.string.feature_identity_error_share_failed)
                         )
                     }
                 }

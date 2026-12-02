@@ -36,6 +36,26 @@ interface GroupPinDao {
     )
     suspend fun markPublished(groupId: String, changedAtEpochMilliseconds: Long)
 
+    /**
+     * Replaces the pinned message's content (a poll's votes) only while the pin still holds [messageId] at version
+     * [changedAtEpochMilliseconds]. Returns the number of updated rows.
+     */
+    @Query(
+        """
+        UPDATE group_pins SET messageContent = :messageContent
+        WHERE groupId = :groupId AND messageId = :messageId AND changedAtEpochMilliseconds = :changedAtEpochMilliseconds
+        """
+    )
+    suspend fun replaceMessageContentIfVersion(
+        groupId: String,
+        messageId: String,
+        changedAtEpochMilliseconds: Long,
+        messageContent: String
+    ): Int
+
+    @Query("SELECT * FROM group_pins WHERE messageId IS NOT NULL")
+    suspend fun findPinned(): List<GroupPinEntity>
+
     @Query("SELECT groupId FROM group_pins WHERE publishPending = 1")
     suspend fun findPublishPendingGroupIds(): List<String>
 

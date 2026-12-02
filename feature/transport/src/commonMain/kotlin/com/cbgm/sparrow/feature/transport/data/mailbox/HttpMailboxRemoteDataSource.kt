@@ -16,9 +16,13 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -146,22 +150,52 @@ internal class HttpMailboxRemoteDataSource internal constructor(
         response.checkMailboxStatus("Mailbox delivery", accepted = response.status == HttpStatusCode.Accepted)
     }
 
-    /** One wait per circuit, each naming only that circuit's mailboxes, so no session node sees them all. */
+    /**
+     * One wait per circuit, each naming only that circuit's mailboxes, so no session node sees them all. The first wait
+     * that reports envelopes answers at once and ends the others: a circuit whose session node does not reach the
+     * mailbox node (its wait runs into a timeout) never holds back what another reports. Fails only when every wait failed.
+     */
     override suspend fun ready(
         accessEndpoint: String,
         credentials: List<LocalMailboxCredential>
     ): Result<Set<String>> =
         runCatching {
+            val onCircuits = credentials.groupBy { credential -> circuitSlot(credential.contactId) }.values
+            val outcomes = Channel<Result<List<String>>>(onCircuits.size)
             coroutineScope {
-                credentials
-                    .groupBy { credential -> circuitSlot(credential.contactId) }
-                    .values
-                    .map { onCircuit -> async { wait(accessEndpoint, onCircuit) } }
-                    .awaitAll()
-                    .flatten()
-                    .toSet()
+                val waits = onCircuits.map { onCircuit -> launch { outcomes.send(waitOutcome(accessEndpoint, onCircuit)) } }
+                firstReady(outcomes, onCircuits.size).also { waits.forEach(Job::cancel) }
             }
         }.markingNodeUnavailable()
+
+    private suspend fun waitOutcome(
+        accessEndpoint: String,
+        credentials: List<LocalMailboxCredential>
+    ): Result<List<String>> =
+        try {
+            Result.success(wait(accessEndpoint, credentials))
+        } catch (failure: Exception) {
+            // Only this wait's own cancellation ends it; one from a closed circuit is a failed wait.
+            if (failure is CancellationException) currentCoroutineContext().ensureActive()
+            Result.failure(failure)
+        }
+
+    private suspend fun firstReady(
+        outcomes: Channel<Result<List<String>>>,
+        count: Int
+    ): Set<String> {
+        var failure: Throwable? = null
+        var answered = 0
+        repeat(count) {
+            outcomes.receive()
+                .onSuccess { ready ->
+                    answered++
+                    if (ready.isNotEmpty()) return ready.toSet()
+                }.onFailure { error -> failure = error }
+        }
+        failure?.takeIf { answered == 0 }?.let { throw it }
+        return emptySet()
+    }
 
     private suspend fun wait(
         accessEndpoint: String,

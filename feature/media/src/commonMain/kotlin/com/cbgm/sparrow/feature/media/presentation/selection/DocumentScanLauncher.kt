@@ -11,6 +11,9 @@ import com.cbgm.sparrow.feature.media.domain.model.CameraScanResult
 import com.cbgm.sparrow.feature.media.domain.usecase.PrepareMediaSelectionUseCase
 import com.cbgm.sparrow.feature.media.presentation.mapper.toUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionResultUi
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_media_open_failed
+import com.cbgm.sparrow.resources.feature_media_scan_failed
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -38,12 +41,15 @@ fun rememberDocumentScanLauncher(
                             currentResult.value(MediaSelectionResultUi.Selected(listOf(selection)))
                         }.onFailure { error ->
                             SparrowLog.error(TAG, STORE_FAILED, error)
-                            currentResult.value(MediaSelectionResultUi.Error(error.message ?: STORE_FAILED))
+                            currentResult.value(MediaSelectionResultUi.Error(Res.string.feature_media_scan_failed))
                         }
                 }
             },
             onDismissed = { currentResult.value(MediaSelectionResultUi.Dismissed) },
-            onError = { message -> currentResult.value(MediaSelectionResultUi.Error(message)) }
+            onError = { message ->
+                SparrowLog.error(TAG, message)
+                currentResult.value(MediaSelectionResultUi.Error(Res.string.feature_media_open_failed))
+            }
         )
     val mode =
         remember(maxImageDimension, maxImageBytes) {

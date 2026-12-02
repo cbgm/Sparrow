@@ -34,7 +34,8 @@ import com.cbgm.sparrow.feature.chats.presentation.common.composer.model.Indicat
 import com.cbgm.sparrow.feature.chats.presentation.common.composer.model.MessageComposerUiState
 import com.cbgm.sparrow.feature.chats.presentation.common.header.HeaderContent
 import com.cbgm.sparrow.feature.chats.presentation.common.header.component.GroupPinnedMessageBar
-import com.cbgm.sparrow.feature.chats.presentation.common.header.component.GroupPinnedMessageContent
+import com.cbgm.sparrow.feature.chats.presentation.common.header.component.PinnedMessageSheet
+import com.cbgm.sparrow.feature.chats.presentation.common.header.component.PinnedMessageSheetUi
 import com.cbgm.sparrow.feature.chats.presentation.common.header.component.StatusHint
 import com.cbgm.sparrow.feature.chats.presentation.common.header.component.subtitle
 import com.cbgm.sparrow.feature.chats.presentation.common.header.mapper.toHeaderUi
@@ -351,38 +352,39 @@ fun GroupConversationScreen(
         )
     }
 
-    GroupPinnedMessageOverlay(
-        visible = showPinnedMessage,
-        message = uiState.pinnedMessage,
-        onDismissRequest = { showPinnedMessage = false },
-        onAttachmentClick = { _, attachmentId ->
-            uiState.pinnedMessage?.let { message ->
-                attachmentSelection =
-                    AttachmentSelection(
-                        message = message,
-                        attachmentId = attachmentId
+    uiState.pinnedMessage?.takeIf { showPinnedMessage }?.let { pinnedMessage ->
+        PinnedMessageSheet(
+            pin =
+                PinnedMessageSheetUi(
+                    message = pinnedMessage,
+                    pinnedAtEpochMilliseconds = uiState.pinnedAtEpochMilliseconds,
+                    pinnedByName = uiState.pinnedByName,
+                    isPinnedByMe = uiState.isPinnedByMe
+                ),
+            onDismiss = { showPinnedMessage = false },
+            onAttachmentClick = { attachmentId ->
+                attachmentSelection = AttachmentSelection(message = pinnedMessage, attachmentId = attachmentId)
+            },
+            onContactClick = { contact -> pendingSharedContact = contact },
+            onPollVoteSubmit = { messageId, pollId, selectedOptionIds ->
+                onUiEvent(
+                    GroupConversationUiEvent.PollVoteSubmitted(
+                        messageId = messageId,
+                        pollId = pollId,
+                        selectedOptionIds = selectedOptionIds
                     )
+                )
+            },
+            onPollClose = { messageId, pollId ->
+                onUiEvent(
+                    GroupConversationUiEvent.PollCloseRequested(
+                        messageId = messageId,
+                        pollId = pollId
+                    )
+                )
             }
-        },
-        onContactClick = { contact -> pendingSharedContact = contact },
-        onPollVoteSubmit = { messageId, pollId, selectedOptionIds ->
-            onUiEvent(
-                GroupConversationUiEvent.PollVoteSubmitted(
-                    messageId = messageId,
-                    pollId = pollId,
-                    selectedOptionIds = selectedOptionIds
-                )
-            )
-        },
-        onPollClose = { messageId, pollId ->
-            onUiEvent(
-                GroupConversationUiEvent.PollCloseRequested(
-                    messageId = messageId,
-                    pollId = pollId
-                )
-            )
-        }
-    )
+        )
+    }
 
     pendingSharedContact?.let { contact ->
         AddSharedContactDialog(
@@ -429,38 +431,6 @@ private fun senderAvatarOrNull(message: MessageBubbleUi): (@Composable () -> Uni
     } else {
         { HistorySenderAvatar(message) }
     }
-
-@Composable
-private fun GroupPinnedMessageOverlay(
-    visible: Boolean,
-    message: MessageBubbleUi?,
-    onDismissRequest: () -> Unit,
-    onAttachmentClick: (String, String) -> Unit,
-    onContactClick: (SharedContact) -> Unit,
-    onPollVoteSubmit: (String, String, Set<String>) -> Unit,
-    onPollClose: (String, String) -> Unit
-) {
-    SparrowOverlayHost(
-        visible = visible && message != null,
-        onDismissRequest = onDismissRequest,
-        horizontalPadding = MaterialTheme.spacing.zero,
-        topPadding = MaterialTheme.spacing.times(6)
-    ) { dismissOverlay ->
-        message?.let { pinnedMessage ->
-            GroupPinnedMessageContent(
-                message = pinnedMessage,
-                onBack = dismissOverlay,
-                onAttachmentClick = { attachmentId ->
-                    onAttachmentClick(pinnedMessage.id, attachmentId)
-                },
-                onContactClick = onContactClick,
-                onPollVoteSubmit = onPollVoteSubmit,
-                onPollClose = onPollClose,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-    }
-}
 
 @Composable
 private fun BottomBar(

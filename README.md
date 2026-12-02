@@ -7,6 +7,7 @@
 [![Documentation](https://github.com/cbgm/Sparrow/actions/workflows/docs.yml/badge.svg?branch=master&event=push)](https://cbgm.github.io/Sparrow/)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4.20-7F52FF?logo=kotlin&logoColor=white)
 ![Compose Multiplatform](https://img.shields.io/badge/Compose-Multiplatform-4285F4)
+![Release](https://img.shields.io/badge/Release-1.0.0--beta.1-orange)
 ![Android](https://img.shields.io/badge/Android-API%2029+-3DDC84?logo=android&logoColor=white)
 ![iOS](https://img.shields.io/badge/iOS-Not%20usable%20yet-lightgrey?logo=apple)
 ![Server](https://img.shields.io/badge/Server-Ktor%20%2B%20Docker-blue)
@@ -17,20 +18,16 @@
 
 ## Project status
 
-Sparrow is under active development. **Android is the usable client target.** The repository contains
-iOS/Kotlin Multiplatform source sets and an Xcode host, but iOS is **not a supported or usable app target yet**:
-important platform/runtime integrations are still missing, so feature parity with Android must not be assumed.
+**Sparrow 1.0 beta is the first public release.** Android is the supported client.
 
-A complete release workflow now exists, but **there is currently no official tagged GitHub release with the
-full downloadable package yet**. Until the first `v*` tag is published, build from source or use CI artifacts.
-
-## Demo Video
-
-https://github.com/user-attachments/assets/cb4918f3-c53d-4353-aae0-15d689c7b85f
-
-## New design update
-
-https://github.com/user-attachments/assets/73a1d095-f11c-44ed-91a1-d02b783e4cd4
+- **Android:** `1.0.0-beta.1`, available on the [Releases page](https://github.com/cbgm/Sparrow/releases). It is a
+  beta: expect bugs and changes before 1.0, and keep an identity backup so you can restore your keys.
+- **iOS:** the repository contains iOS/Kotlin Multiplatform source sets and an Xcode host, but iOS is **not a
+  supported or usable app target yet**; important platform/runtime integrations are still missing.
+- **Servers:** the beta network starts with one Control Plane Directory, one Control Plane and two Community Nodes.
+  Until more people run Community Nodes, onion circuits have fewer hops than chosen and the app says so in
+  Settings → Network → Onion routing. You can run your own node with the [server bundle](docs/server/runtime-build-deployment.md); all ways to install the servers (installer window, terminal, Coolify) are in [Installing the servers](docs/server/installation.md).
+- **Feedback:** please report bugs and questions as [GitHub issues](https://github.com/cbgm/Sparrow/issues). See [Contributing](CONTRIBUTING.md) for pull requests and [Security](SECURITY.md) for private vulnerability reports.
 
 ## Product video
 
@@ -193,7 +190,7 @@ On macOS/Linux use the bundled `Start-SparrowServer.sh` / `Start-SparrowServer.c
 
 `server/control-plane-directory` contains the source for the separate, operator-managed signed directory service. It is included in this repository, but its service and installer are deliberately **not** included in the unified `sparrow-server.zip` runtime bundle.
 
-See [Local development](docs/development/local-development.md) and [Server runtime, build and deployment](docs/server/runtime-build-deployment.md).
+On a VPS the servers can also run on Coolify (`docker-compose.coolify.yml` per server), with a development environment deployed from `develop` and a production environment deployed from version tags. See [Installing the servers](docs/server/installation.md), [Coolify deployment](docs/server/coolify-deployment.md), [Local development](docs/development/local-development.md) and [Server runtime, build and deployment](docs/server/runtime-build-deployment.md).
 
 ### 5. Verify the server
 
@@ -300,7 +297,7 @@ Do not manually edit `docs/generated/`.
 
 ## Releases
 
-The release flow keeps `master` stable, integrates ongoing work on `develop`, and uses one `release/0.6` branch for the `v0.6.0` beta, RC and final cycle. Each `v*` tag triggers a full release build; see the [release process](docs/development/release-process.md) for branch, bugfix and hotfix steps.
+The Git branch flow is `develop -> master -> release/x.y.z -> tag` (for the beta: `release/1.0.0`). The workflows in `.github/workflows` build pull requests, the server bundle and the documentation site; a `v*` tag (for the beta: `v1.0.0-beta.1`) triggers the complete release build.
 
 The current **verifiable server packaging path** is `server/installer/build.py`, which creates the single public `dist/sparrow-server.zip`. The independent Control Plane Directory service is maintained in this repository but is not part of that runtime bundle; generated deployment state and credentials must never be included in release assets.
 

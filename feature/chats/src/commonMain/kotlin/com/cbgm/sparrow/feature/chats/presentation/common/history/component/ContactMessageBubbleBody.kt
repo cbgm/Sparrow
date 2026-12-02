@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.chats.presentation.common.history.component
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,7 +42,9 @@ import com.cbgm.sparrow.feature.attachments.presentation.component.rememberConta
 import com.cbgm.sparrow.feature.attachments.presentation.model.AttachmentUiState
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.fake_contact_card
+import com.cbgm.sparrow.resources.feature_chats_contact_unavailable
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ContactMessageBubbleBody(
@@ -55,6 +57,7 @@ internal fun ContactMessageBubbleBody(
 
     Content(
         contact = contact,
+        failed = attachmentState is AttachmentUiState.Error,
         onContactClick = onContactClick
     )
 }
@@ -62,28 +65,35 @@ internal fun ContactMessageBubbleBody(
 @Composable
 private fun Content(
     contact: SharedContact?,
+    failed: Boolean,
     onContactClick: (SharedContact) -> Unit
 ) {
     Box(
         modifier =
             Modifier
                 .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .border(
-                    Dimens.Base.borderStrokeWidth,
-                    MaterialTheme.colorScheme.outlineVariant,
-                    MaterialTheme.shapes.medium
-                )
+                .background(Color.Transparent)
                 .clickable(enabled = contact != null) {
                     contact?.let(onContactClick)
                 }
     ) {
         if (contact == null) {
-            LoadingContent()
+            if (failed) UnavailableContent() else LoadingContent()
         } else {
             ContactContent(contact = contact)
         }
     }
+}
+
+/** The content could not be loaded (for example a pinned message whose attachment is gone): say so, no endless spinner. */
+@Composable
+private fun UnavailableContent() {
+    Text(
+        text = stringResource(Res.string.feature_chats_contact_unavailable),
+        modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.large),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 @Composable
@@ -106,7 +116,10 @@ private fun LoadingContent() {
 private fun ContactContent(
     contact: SharedContact
 ) {
-    Column(modifier = Modifier.width(Dimens.MessageBubble.staticBubbleSize)) {
+    Column(
+        modifier = Modifier
+            .width(Dimens.MessageBubble.staticBubbleSize)
+    ) {
         FakeContactPreview(
             contact = contact,
             modifier = Modifier.aspectRatio(CONTACT_PREVIEW_ASPECT_RATIO)

@@ -65,12 +65,18 @@ data class VoiceUi(
 
 data class LocationUi(
     override val id: String,
-    override val source: MessagePartSourceUi = MessagePartSourceUi.Message
+    override val source: MessagePartSourceUi = MessagePartSourceUi.Message,
+    /** Set when the coordinates came with the part (a pinned message's snapshot); otherwise loaded by [id]. */
+    val latitude: Double? = null,
+    val longitude: Double? = null
 ) : MessagePartUi
 
 data class ContactUi(
     override val id: String,
-    override val source: MessagePartSourceUi = MessagePartSourceUi.Message
+    override val source: MessagePartSourceUi = MessagePartSourceUi.Message,
+    /** Set when the card came with the part (a pinned message's snapshot); otherwise it is loaded by [id]. */
+    val displayName: String? = null,
+    val phoneNumber: String? = null
 ) : MessagePartUi
 
 data class PollUi(

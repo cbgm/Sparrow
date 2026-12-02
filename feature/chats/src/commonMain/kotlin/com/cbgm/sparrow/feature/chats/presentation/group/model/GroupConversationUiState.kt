@@ -10,6 +10,9 @@ data class GroupConversationUiState(
     val messages: List<MessageBubbleUi> = emptyList(),
     val pinnedMessage: MessageBubbleUi? = null,
     val pinnedAtEpochMilliseconds: Long = 0L,
+    /** Who pinned the message; null when it was the local user ([isPinnedByMe]) or a member this device does not know. */
+    val pinnedByName: String? = null,
+    val isPinnedByMe: Boolean = false,
     val expensesActive: Boolean = false,
     val isLocalAdmin: Boolean = false,
     val isLoading: Boolean = true,

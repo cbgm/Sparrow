@@ -27,4 +27,7 @@
     <string name="feature_contactimport_shared_identity">Geteilte Identität</string>
     <string name="feature_contactimport_signing_key">Signaturschlüssel</string>
     <string name="feature_contactimport_unnamed_sparrow_contact">Unbenannter Sparrow-Kontakt</string>
+    <string name="feature_contactimport_error_import_failed">Der Kontakt konnte nicht importiert werden.</string>
+    <string name="feature_contactimport_error_qr_invalid">Dieser QR-Code ist keine Sparrow-Identität.</string>
+    <string name="feature_contactimport_error_qr_verify_failed">Der QR-Code konnte nicht verifiziert werden.</string>
 </resources>

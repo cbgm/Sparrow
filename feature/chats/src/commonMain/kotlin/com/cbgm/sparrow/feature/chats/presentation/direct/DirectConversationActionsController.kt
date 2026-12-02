@@ -12,7 +12,8 @@ import com.cbgm.sparrow.feature.chats.presentation.common.controller.Conversatio
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationMediaController
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationVoiceController
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.SharedContactController
-import com.cbgm.sparrow.feature.chats.presentation.common.controller.sendFailureText
+import com.cbgm.sparrow.feature.chats.presentation.common.controller.failureText
+import com.cbgm.sparrow.feature.chats.presentation.common.controller.text
 import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.textOrNull
 import com.cbgm.sparrow.feature.chats.presentation.direct.model.DirectConversationUiState
 import com.cbgm.sparrow.feature.conversationorchestration.api.ConversationOrchestrator
@@ -22,9 +23,23 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.command.ForwardMes
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.ForwardTarget
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationResult
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionUi
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_chats_error_attach_failed
+import com.cbgm.sparrow.resources.feature_chats_error_contact_add_failed
+import com.cbgm.sparrow.resources.feature_chats_error_delete_failed
+import com.cbgm.sparrow.resources.feature_chats_error_edit_failed
+import com.cbgm.sparrow.resources.feature_chats_error_forward_failed
+import com.cbgm.sparrow.resources.feature_chats_error_media_prepare_failed
+import com.cbgm.sparrow.resources.feature_chats_error_needs_acceptance
+import com.cbgm.sparrow.resources.feature_chats_error_queue_failed
+import com.cbgm.sparrow.resources.feature_chats_error_reaction_failed
+import com.cbgm.sparrow.resources.feature_chats_error_retry_failed
+import com.cbgm.sparrow.resources.feature_chats_error_send_failed
+import com.cbgm.sparrow.resources.feature_chats_error_voice_not_ready
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 
 class DirectConversationActionsController(
     private val orchestrator: ConversationOrchestrator,
@@ -85,7 +100,7 @@ class DirectConversationActionsController(
                     ?: return@launch
 
             orchestrator.awaitResult(ForwardMessage(parts = message.parts, target = target)).onFailure { error ->
-                errors.report(error.message ?: "Message could not be forwarded")
+                errors.report(Res.string.feature_chats_error_forward_failed, error)
             }
         }
     }
@@ -118,7 +133,7 @@ class DirectConversationActionsController(
                     )
                 }
             }
-            .onFailure { errors.report(it.message ?: "Selected media could not be prepared") }
+            .onFailure { errors.report(Res.string.feature_chats_error_media_prepare_failed, it) }
     }
 
     fun sendVoiceMessage() {
@@ -131,7 +146,7 @@ class DirectConversationActionsController(
                         clearsVoice = true
                     )
                 }.onFailure { error ->
-                    errors.report(error.message ?: "Voice message is not ready to send")
+                    errors.report(Res.string.feature_chats_error_voice_not_ready, error)
                 }
         }
     }
@@ -188,16 +203,19 @@ class DirectConversationActionsController(
                 ).onSuccess { result ->
                     val authorizationFailure = (result as? ConversationResult.DirectMessageQueued)?.authorizationFailure
                     if (authorizationFailure != null) {
-                        errors.report(authorizationFailure.message)
+                        errors.report(
+                            authorizationFailure.reason.text() ?: Res.string.feature_chats_error_needs_acceptance,
+                            authorizationFailure.cause ?: IllegalStateException(authorizationFailure.message)
+                        )
                     }
                 }.onFailure { error ->
                     val fallbackMessage =
                         if (directComposerState == DirectComposerState.READY) {
-                            "Message could not be sent"
+                            Res.string.feature_chats_error_send_failed
                         } else {
-                            "Message could not be queued"
+                            Res.string.feature_chats_error_queue_failed
                         }
-                    errors.report(error.sendFailureText(fallbackMessage))
+                    errors.report(error.failureText(fallbackMessage), error)
                 }
             } finally {
                 mediaController.deleteLocalCopies(sentMedia)
@@ -212,14 +230,14 @@ class DirectConversationActionsController(
         scope.launch {
             sharedContactController.add(contact)
                 .onSuccess { errors.clear() }
-                .onFailure { errors.report(it.message ?: "Contact could not be added") }
+                .onFailure { errors.report(Res.string.feature_chats_error_contact_add_failed, it) }
         }
     }
 
     fun updateMediaSelection(media: List<MediaSelectionUi>) {
         mediaController.select(media)
             .onSuccess { errors.clear() }
-            .onFailure { errors.report(it.message ?: "Selected attachments could not be attached") }
+            .onFailure { errors.report(Res.string.feature_chats_error_attach_failed, it) }
     }
 
     /** What is sent leaves the composer right away, not only once it was sent; the media files it needs are returned. */
@@ -270,7 +288,7 @@ class DirectConversationActionsController(
             try {
                 orchestrator.awaitResult(DirectConversationCommand.EditMessage(conversationId, messageId, text))
                     .onSuccess { clearComposer() }
-                    .onFailure { errors.report(it.message ?: "Message could not be edited") }
+                    .onFailure { errors.report(Res.string.feature_chats_error_edit_failed, it) }
             } finally {
                 composerController.setSending(false)
             }
@@ -278,21 +296,21 @@ class DirectConversationActionsController(
     }
 
     fun toggleReaction(messageId: String, emoji: String) =
-        executeAction("Reaction could not be sent") {
+        executeAction(Res.string.feature_chats_error_reaction_failed) {
             orchestrator.awaitResult(DirectConversationCommand.ToggleReaction(conversationId, messageId, emoji))
         }
 
-    fun deleteMessage(messageId: String) = executeAction("Message could not be deleted") {
+    fun deleteMessage(messageId: String) = executeAction(Res.string.feature_chats_error_delete_failed) {
         orchestrator.awaitResult(DirectConversationCommand.DeleteMessage(conversationId, messageId))
     }
 
-    fun retryFailedMessage(messageId: String) = executeAction("Message could not be queued again") {
+    fun retryFailedMessage(messageId: String) = executeAction(Res.string.feature_chats_error_retry_failed) {
         orchestrator.awaitResult(DirectConversationCommand.RetryMessage(messageId))
     }
 
-    private fun executeAction(message: String, action: suspend () -> Result<*>) {
+    private fun executeAction(text: StringResource, action: suspend () -> Result<*>) {
         scope.launch {
-            action().onFailure { errors.report(it.sendFailureText(it.message ?: message)) }
+            action().onFailure { errors.report(it.failureText(text), it) }
         }
     }
 

@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workfl
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationFailure
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationFailureReason
@@ -10,32 +9,34 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Convers
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.GroupMessageAccess
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.PollHolder
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckGroupMessageAccessUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckPollClosePermissionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EncryptGroupOperationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EnqueueGroupPacketsUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollHolderUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupRecipientsUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveGroupPollUseCase
 import com.cbgm.sparrow.protocol.message.MessageOperation
 import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 import kotlin.reflect.KClass
 
 /**
- * CheckMembership -> FindPollMessage -> CheckClosePermission -> FindRecipients -> FindPoll -> EncryptClose
+ * CheckMembership -> FindPollHolder -> CheckClosePermission -> FindRecipients -> FindPoll -> EncryptClose
  * -> EnqueueClose -> SaveClosedPoll.
  *
  * Only the poll creator or a group admin may close a poll. The poll is closed locally only after the close is
- * queued: a failed send leaves it open, so a retry closes and sends again.
+ * queued: a failed send leaves it open, so a retry closes and sends again. A poll this device only has in the
+ * group's pin ([PollHolder.Pin]) is closed there.
  */
 class CloseGroupPollWorkflow internal constructor(
-    private val attachmentRepository: MessageAttachmentOperationsRepository,
     private val checkGroupMessageAccess: CheckGroupMessageAccessUseCase,
-    private val findGroupPollMessage: FindGroupPollMessageUseCase,
+    private val findGroupPollHolder: FindGroupPollHolderUseCase,
     private val checkPollClosePermission: CheckPollClosePermissionUseCase,
     private val findGroupRecipients: FindGroupRecipientsUseCase,
     private val findGroupPoll: FindGroupPollUseCase,
+    private val saveGroupPoll: SaveGroupPollUseCase,
     private val encryptGroupOperation: EncryptGroupOperationUseCase,
     private val enqueueGroupPackets: EnqueueGroupPacketsUseCase
 ) : ConversationWorkflow<GroupMessageCommand.ClosePoll, CloseGroupPollWorkflow.Step, CloseGroupPollWorkflow.Outcome> {
@@ -51,29 +52,32 @@ class CloseGroupPollWorkflow internal constructor(
                     GroupMessageAccess.Granted -> Outcome.MembershipActive(step.closedAtEpochMilliseconds)
                     is GroupMessageAccess.Denied -> Outcome.MembershipInactive(access.reason)
                 }
-            is Step.FindPollMessage ->
-                Outcome.PollMessageFound(
-                    message = findGroupPollMessage(step.command.groupId, step.command.messageId).getOrThrow(),
+            is Step.FindPollHolder ->
+                Outcome.PollHolderFound(
+                    holder = findGroupPollHolder(step.command.groupId, step.command.messageId).getOrThrow(),
                     closedAtEpochMilliseconds = step.closedAtEpochMilliseconds
                 )
             is Step.CheckClosePermission ->
                 closePermissionChecked(
+                    holder = step.holder,
                     allowed = checkPollClosePermission(
                         groupId = step.command.groupId,
-                        pollMessage = step.message,
+                        poll = step.holder,
                         closerContactId = null
                     ).getOrThrow(),
                     closedAtEpochMilliseconds = step.closedAtEpochMilliseconds
                 )
             is Step.FindRecipients ->
                 Outcome.RecipientsFound(
+                    step.holder,
                     findGroupRecipients(step.command.groupId).getOrThrow(),
                     step.closedAtEpochMilliseconds
                 )
             is Step.FindPoll ->
                 Outcome.PollFound(
+                    holder = step.holder,
                     closedPoll = findGroupPoll.closing(
-                        messageId = step.command.messageId,
+                        holder = step.holder,
                         pollId = step.command.pollId,
                         closedAtEpochMilliseconds = step.closedAtEpochMilliseconds
                     ).getOrThrow(),
@@ -82,6 +86,7 @@ class CloseGroupPollWorkflow internal constructor(
                 )
             is Step.EncryptClose ->
                 Outcome.CloseEncrypted(
+                    holder = step.holder,
                     closedPoll = step.closedPoll,
                     packets = encryptGroupOperation(
                         groupId = step.command.groupId,
@@ -95,10 +100,10 @@ class CloseGroupPollWorkflow internal constructor(
                 )
             is Step.EnqueueClose -> {
                 enqueueGroupPackets(step.packets, recordFailedRecipients = false).getOrThrow()
-                Outcome.CloseEnqueued(step.closedPoll)
+                Outcome.CloseEnqueued(step.holder, step.closedPoll)
             }
             is Step.SaveClosedPoll -> {
-                attachmentRepository.updateMessagePart(step.command.messageId, step.closedPoll).getOrThrow()
+                saveGroupPoll(step.holder, step.closedPoll).getOrThrow()
                 Outcome.ClosedPollSaved
             }
         }
@@ -106,15 +111,15 @@ class CloseGroupPollWorkflow internal constructor(
     override fun transition(step: Step, outcome: Outcome): Transition<Step> =
         when (outcome) {
             is Outcome.MembershipActive ->
-                Transition.Next(Step.FindPollMessage(outcome.closedAtEpochMilliseconds, step.command))
-            is Outcome.PollMessageFound ->
+                Transition.Next(Step.FindPollHolder(outcome.closedAtEpochMilliseconds, step.command))
+            is Outcome.PollHolderFound ->
                 Transition.Next(
-                    Step.CheckClosePermission(outcome.message, outcome.closedAtEpochMilliseconds, step.command)
+                    Step.CheckClosePermission(outcome.holder, outcome.closedAtEpochMilliseconds, step.command)
                 )
             is Outcome.MembershipInactive ->
                 Transition.Reject(ConversationFailure(ConversationFailureReason.NOT_ALLOWED, outcome.reason))
             is Outcome.CloseAllowed ->
-                Transition.Next(Step.FindRecipients(outcome.closedAtEpochMilliseconds, step.command))
+                Transition.Next(Step.FindRecipients(outcome.holder, outcome.closedAtEpochMilliseconds, step.command))
             Outcome.CloseNotAllowed ->
                 Transition.Reject(
                     ConversationFailure(
@@ -123,10 +128,13 @@ class CloseGroupPollWorkflow internal constructor(
                     )
                 )
             is Outcome.RecipientsFound ->
-                Transition.Next(Step.FindPoll(outcome.recipients, outcome.closedAtEpochMilliseconds, step.command))
+                Transition.Next(
+                    Step.FindPoll(outcome.holder, outcome.recipients, outcome.closedAtEpochMilliseconds, step.command)
+                )
             is Outcome.PollFound ->
                 Transition.Next(
                     Step.EncryptClose(
+                        outcome.holder,
                         outcome.closedPoll,
                         outcome.recipients,
                         outcome.closedAtEpochMilliseconds,
@@ -134,13 +142,14 @@ class CloseGroupPollWorkflow internal constructor(
                     )
                 )
             is Outcome.CloseEncrypted ->
-                Transition.Next(Step.EnqueueClose(outcome.closedPoll, outcome.packets, step.command))
-            is Outcome.CloseEnqueued -> Transition.Next(Step.SaveClosedPoll(outcome.closedPoll, step.command))
+                Transition.Next(Step.EnqueueClose(outcome.holder, outcome.closedPoll, outcome.packets, step.command))
+            is Outcome.CloseEnqueued ->
+                Transition.Next(Step.SaveClosedPoll(outcome.holder, outcome.closedPoll, step.command))
             Outcome.ClosedPollSaved -> Transition.Complete()
         }
 
-    private fun closePermissionChecked(allowed: Boolean, closedAtEpochMilliseconds: Long): Outcome =
-        if (allowed) Outcome.CloseAllowed(closedAtEpochMilliseconds) else Outcome.CloseNotAllowed
+    private fun closePermissionChecked(holder: PollHolder, allowed: Boolean, closedAtEpochMilliseconds: Long): Outcome =
+        if (allowed) Outcome.CloseAllowed(holder, closedAtEpochMilliseconds) else Outcome.CloseNotAllowed
 
     sealed interface Step : WorkflowStep {
         val command: GroupMessageCommand.ClosePoll
@@ -150,29 +159,32 @@ class CloseGroupPollWorkflow internal constructor(
             override val command: GroupMessageCommand.ClosePoll
         ) : Step
 
-        data class FindPollMessage(
+        data class FindPollHolder(
             val closedAtEpochMilliseconds: Long,
             override val command: GroupMessageCommand.ClosePoll
         ) : Step
 
         data class CheckClosePermission(
-            val message: StoredMessage,
+            val holder: PollHolder,
             val closedAtEpochMilliseconds: Long,
             override val command: GroupMessageCommand.ClosePoll
         ) : Step
 
         data class FindRecipients(
+            val holder: PollHolder,
             val closedAtEpochMilliseconds: Long,
             override val command: GroupMessageCommand.ClosePoll
         ) : Step
 
         data class FindPoll(
+            val holder: PollHolder,
             val recipients: List<String>,
             val closedAtEpochMilliseconds: Long,
             override val command: GroupMessageCommand.ClosePoll
         ) : Step
 
         data class EncryptClose(
+            val holder: PollHolder,
             val closedPoll: Poll,
             val recipients: List<String>,
             val closedAtEpochMilliseconds: Long,
@@ -180,12 +192,14 @@ class CloseGroupPollWorkflow internal constructor(
         ) : Step
 
         data class EnqueueClose(
+            val holder: PollHolder,
             val closedPoll: Poll,
             val packets: Map<String, GroupChatMessagePacket>,
             override val command: GroupMessageCommand.ClosePoll
         ) : Step
 
         data class SaveClosedPoll(
+            val holder: PollHolder,
             val closedPoll: Poll,
             override val command: GroupMessageCommand.ClosePoll
         ) : Step
@@ -200,34 +214,39 @@ class CloseGroupPollWorkflow internal constructor(
             val reason: String
         ) : Outcome
 
-        data class PollMessageFound(
-            val message: StoredMessage,
+        data class PollHolderFound(
+            val holder: PollHolder,
             val closedAtEpochMilliseconds: Long
         ) : Outcome
 
         data class CloseAllowed(
+            val holder: PollHolder,
             val closedAtEpochMilliseconds: Long
         ) : Outcome
 
         data object CloseNotAllowed : Outcome
 
         data class RecipientsFound(
+            val holder: PollHolder,
             val recipients: List<String>,
             val closedAtEpochMilliseconds: Long
         ) : Outcome
 
         data class PollFound(
+            val holder: PollHolder,
             val closedPoll: Poll,
             val recipients: List<String>,
             val closedAtEpochMilliseconds: Long
         ) : Outcome
 
         data class CloseEncrypted(
+            val holder: PollHolder,
             val closedPoll: Poll,
             val packets: Map<String, GroupChatMessagePacket>
         ) : Outcome
 
         data class CloseEnqueued(
+            val holder: PollHolder,
             val closedPoll: Poll
         ) : Outcome
 

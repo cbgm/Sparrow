@@ -88,7 +88,8 @@ class DirectChatAuthorizationTest {
             handshake = IdentityHandshakeState.WAITING_FOR_READY,
             canQueueMessages = false,
             setupMode = DirectIdentitySetupMode.MANUAL_IDENTITY_SHARING,
-            safetyAssessments = emptyMap()
+            safetyAssessments = emptyMap(),
+            unknownContactName = "Unknown"
         )
 
         assertTrue(state.isChatAuthorized)
@@ -118,7 +119,8 @@ class DirectChatAuthorizationTest {
                 handshake = IdentityHandshakeState.WAITING_FOR_READY,
                 canQueueMessages = false,
                 setupMode = mode,
-                safetyAssessments = emptyMap()
+                safetyAssessments = emptyMap(),
+                unknownContactName = "Unknown"
             )
             assertEquals(DirectComposerState.READY, state.composerState)
         }
@@ -229,6 +231,7 @@ class DirectChatAuthorizationTest {
             handshake = handshake,
             canQueueMessages = canQueueMessages,
             setupMode = DirectIdentitySetupMode.AUTOMATIC_INVITATION,
-            safetyAssessments = emptyMap()
+            safetyAssessments = emptyMap(),
+            unknownContactName = "Unknown"
         )
 }

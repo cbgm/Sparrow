@@ -4,6 +4,9 @@ FROM eclipse-temurin:21-jre
 
 ARG SERVICE
 ENV SERVICE=${SERVICE}
+# Without a limit every JVM may take a quarter of the machine's memory; several services on one server then run it out
+# of memory. Override in the compose file when a service needs more.
+ENV JAVA_TOOL_OPTIONS="-Xmx512m -XX:MaxMetaspaceSize=192m -XX:+UseSerialGC"
 
 WORKDIR /app
 

@@ -50,13 +50,16 @@ class OutgoingPacketTransportPolicy {
                         allowsEncryptionBeforeMutualIdentity = true
                     )
 
-                // Encrypted when the recipient's key is already known, otherwise plaintext as before: a group can
-                // be offered to a contact without a direct key exchange.
+                // Signed handshake packets to the phone alias. They travel in an invitation letter sealed to the
+                // key of the device that holds the number NOW (the Control Plane names it), so nodes cannot read
+                // them. They are not encrypted to the key stored for the contact: after a reinstall that key belongs
+                // to the old installation, the new one could not decrypt the invitation and it would be dropped.
+                // A changed key then becomes an identity review on the receiving side.
                 is GroupInvitePacket,
                 is GroupInviteReceivedPacket,
                 is GroupJoinRequestPacket,
                 is GroupInviteDeclinedPacket ->
-                    OutgoingTransportRequirement(requiresEncryption = false)
+                    OutgoingTransportRequirement(requiresEncryption = false, forcePlaintext = true)
 
                 is ContactReadyPacket -> {
                     validateContactReadyIdentity(packet, contact)

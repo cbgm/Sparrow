@@ -10,4 +10,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outb
  */
 internal class RetryableWireDeliveryException(
     cause: Throwable
-) : IllegalStateException("TRANSIENT_WIRE: relay acceptance was not confirmed", cause)
+) : IllegalStateException(
+        "TRANSIENT_WIRE: relay acceptance was not confirmed (${cause::class.simpleName}: ${cause.message})",
+        cause
+    )

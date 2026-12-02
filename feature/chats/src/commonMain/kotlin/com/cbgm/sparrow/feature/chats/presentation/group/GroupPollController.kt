@@ -8,6 +8,11 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.awaitResult
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
 import com.cbgm.sparrow.feature.polls.domain.usecase.ClearFinishedPollUseCase
 import com.cbgm.sparrow.feature.polls.domain.usecase.ObserveFinishedPollUseCase
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_chats_error_poll_clear_failed
+import com.cbgm.sparrow.resources.feature_chats_error_poll_close_failed
+import com.cbgm.sparrow.resources.feature_chats_error_poll_send_failed
+import com.cbgm.sparrow.resources.feature_chats_error_poll_vote_failed
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -38,24 +43,24 @@ class GroupPollController(
     fun vote(messageId: String, pollId: String, selectedOptionIds: Set<String>) {
         scope.launch {
             orchestrator.awaitResult(GroupMessageCommand.VotePoll(groupId, messageId, pollId, selectedOptionIds))
-                .onFailure { errors.report(it.message ?: "Poll vote could not be sent") }
+                .onFailure { errors.report(Res.string.feature_chats_error_poll_vote_failed, it) }
         }
     }
 
     fun close(messageId: String, pollId: String) {
         scope.launch {
             orchestrator.awaitResult(GroupMessageCommand.ClosePoll(groupId, messageId, pollId))
-                .onFailure { errors.report(it.message ?: "Poll could not be closed") }
+                .onFailure { errors.report(Res.string.feature_chats_error_poll_close_failed, it) }
         }
     }
 
     private fun sendFinishedPoll(poll: Poll) {
-        actions.sendAttachmentOnly(poll, "Poll could not be sent") {
+        actions.sendAttachmentOnly(poll, Res.string.feature_chats_error_poll_send_failed) {
             media.deleteLocalPaths(
                 poll.images.flatMap { listOfNotNull(it.localFilePath, it.thumbnailFilePath) }
             )
             clearFinishedPoll().onFailure {
-                errors.report(it.message ?: "Poll could not be cleared")
+                errors.report(Res.string.feature_chats_error_poll_clear_failed, it)
             }
         }
     }

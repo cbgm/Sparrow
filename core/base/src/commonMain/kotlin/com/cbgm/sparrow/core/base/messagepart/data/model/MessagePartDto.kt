@@ -222,6 +222,9 @@ data class LocationDto(
     val blob: EncryptedBlobReferenceDto? = null,
     val mimeType: String = LOCATION_MIME_TYPE,
     val byteSize: Long,
+    /** The coordinates themselves, carried along where the blob may be missing (a pinned message's snapshot). */
+    val latitude: Double? = null,
+    val longitude: Double? = null,
     @Transient
     val bytes: ByteArray? = null
 ) : MessagePartDto {
@@ -235,6 +238,8 @@ data class LocationDto(
         if (id != other.id) return false
         if (blob != other.blob) return false
         if (mimeType != other.mimeType) return false
+        if (latitude != other.latitude) return false
+        if (longitude != other.longitude) return false
         if (!bytes.contentEquals(other.bytes)) return false
 
         return true
@@ -245,6 +250,8 @@ data class LocationDto(
         result = 31 * result + id.hashCode()
         result = 31 * result + (blob?.hashCode() ?: 0)
         result = 31 * result + mimeType.hashCode()
+        result = 31 * result + (latitude?.hashCode() ?: 0)
+        result = 31 * result + (longitude?.hashCode() ?: 0)
         result = 31 * result + (bytes?.contentHashCode() ?: 0)
         return result
     }
@@ -257,6 +264,9 @@ data class ContactDto(
     val blob: EncryptedBlobReferenceDto? = null,
     val mimeType: String = CONTACT_MIME_TYPE,
     val byteSize: Long,
+    /** The card itself, carried along where the blob may be missing (a pinned message's snapshot). */
+    val displayName: String? = null,
+    val phoneNumber: String? = null,
     @Transient
     val bytes: ByteArray? = null
 ) : MessagePartDto {
@@ -270,6 +280,8 @@ data class ContactDto(
         if (id != other.id) return false
         if (blob != other.blob) return false
         if (mimeType != other.mimeType) return false
+        if (displayName != other.displayName) return false
+        if (phoneNumber != other.phoneNumber) return false
         if (!bytes.contentEquals(other.bytes)) return false
 
         return true
@@ -280,6 +292,8 @@ data class ContactDto(
         result = 31 * result + id.hashCode()
         result = 31 * result + (blob?.hashCode() ?: 0)
         result = 31 * result + mimeType.hashCode()
+        result = 31 * result + (displayName?.hashCode() ?: 0)
+        result = 31 * result + (phoneNumber?.hashCode() ?: 0)
         result = 31 * result + (bytes?.contentHashCode() ?: 0)
         return result
     }

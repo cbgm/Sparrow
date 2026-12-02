@@ -110,13 +110,17 @@ private fun Voice.toVoiceUi(source: MessagePartSource): VoiceUi =
 private fun Location.toLocationUi(source: MessagePartSource): LocationUi =
     LocationUi(
         id = id,
-        source = source.toMessagePartSourceUi()
+        source = source.toMessagePartSourceUi(),
+        latitude = latitude,
+        longitude = longitude
     )
 
 private fun Contact.toContactUi(source: MessagePartSource): ContactUi =
     ContactUi(
         id = id,
-        source = source.toMessagePartSourceUi()
+        source = source.toMessagePartSourceUi(),
+        displayName = displayName,
+        phoneNumber = phoneNumber
     )
 
 private fun Poll.toPollUi(source: MessagePartSource): PollUi =

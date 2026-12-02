@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.cbgm.sparrow.core.ui.component.FeedbackBubble
 import com.cbgm.sparrow.core.ui.component.SparrowApprovalButton
 import com.cbgm.sparrow.core.ui.component.SparrowDetailRow
+import com.cbgm.sparrow.core.ui.component.SparrowLink
 import com.cbgm.sparrow.core.ui.component.rememberDelayedVisibility
 import com.cbgm.sparrow.core.ui.device.clipboard.rememberClipboardWriter
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
@@ -62,6 +63,8 @@ import com.cbgm.sparrow.resources.feature_identity_backup_warning
 import com.cbgm.sparrow.resources.feature_identity_checking_secure_identity
 import com.cbgm.sparrow.resources.feature_identity_key_pattern_hint
 import com.cbgm.sparrow.resources.feature_identity_own_fingerprint_title
+import com.cbgm.sparrow.resources.feature_identity_phone_network_unverified
+import com.cbgm.sparrow.resources.feature_identity_phone_network_verify
 import com.cbgm.sparrow.resources.feature_identity_phone_verification_limit
 import com.cbgm.sparrow.resources.feature_identity_private_keys_protected
 import com.cbgm.sparrow.resources.feature_identity_share_my_identity
@@ -103,6 +106,8 @@ fun IdentityOverviewScreen(
                         localPhoneNumber = uiState.localPhoneNumber,
                         signingFingerprint = uiState.signingFingerprint,
                         phoneVerificationLimitReached = uiState.phoneVerificationLimitReached,
+                        phoneNeedsVerification = uiState.phoneNeedsVerification,
+                        onVerifyPhone = { onUiEvent(IdentityOverviewUiEvent.VerifyPhoneClicked) },
                         profilePictureState = profilePictureState,
                         onShareIdentity = { onUiEvent(IdentityOverviewUiEvent.ShareIdentityClicked) },
                         onEditProfilePicture = onEditProfilePicture,
@@ -170,6 +175,8 @@ private fun ReadyOverviewContent(
     localPhoneNumber: String,
     signingFingerprint: String,
     phoneVerificationLimitReached: Boolean,
+    phoneNeedsVerification: Boolean,
+    onVerifyPhone: () -> Unit,
     profilePictureState: IdentityProfilePictureUiState?,
     onShareIdentity: () -> Unit,
     onEditProfilePicture: () -> Unit,
@@ -230,6 +237,18 @@ private fun ReadyOverviewContent(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 textAlign = TextAlign.Center
+            )
+        } else if (phoneNeedsVerification) {
+            Spacer(Modifier.height(MaterialTheme.spacing.small))
+            Text(
+                text = stringResource(Res.string.feature_identity_phone_network_unverified),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center
+            )
+            SparrowLink(
+                text = stringResource(Res.string.feature_identity_phone_network_verify),
+                onClick = onVerifyPhone
             )
         }
     }

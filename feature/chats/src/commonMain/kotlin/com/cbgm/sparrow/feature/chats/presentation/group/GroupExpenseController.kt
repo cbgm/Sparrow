@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.chats.presentation.group
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupExpensesUseCase
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationErrors
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationMediaController
+import com.cbgm.sparrow.feature.chats.presentation.common.controller.failureText
 import com.cbgm.sparrow.feature.chats.presentation.group.mapper.toGroupMessageCommand
 import com.cbgm.sparrow.feature.chats.presentation.group.mapper.toPaymentContext
 import com.cbgm.sparrow.feature.conversationorchestration.api.ConversationOrchestrator
@@ -18,6 +19,12 @@ import com.cbgm.sparrow.feature.payment.domain.usecase.ClearPaymentContextUseCas
 import com.cbgm.sparrow.feature.payment.domain.usecase.CompletePaymentRequestUseCase
 import com.cbgm.sparrow.feature.payment.domain.usecase.ObservePaymentRequestsUseCase
 import com.cbgm.sparrow.feature.payment.domain.usecase.PublishPaymentContextUseCase
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_chats_error_expense_send_failed
+import com.cbgm.sparrow.resources.feature_chats_error_expenses_activate_failed
+import com.cbgm.sparrow.resources.feature_chats_error_expenses_clear_failed
+import com.cbgm.sparrow.resources.feature_chats_error_expenses_close_failed
+import com.cbgm.sparrow.resources.feature_chats_error_expenses_load_failed
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.catch
@@ -28,6 +35,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 
 class GroupExpenseController(
     private val orchestrator: ConversationOrchestrator,
@@ -62,7 +70,7 @@ class GroupExpenseController(
                         publishExpenseGroup(groupId, group).getOrThrow()
                     }
                     .catch {
-                        errors.report(it.message ?: "Group expenses could not be loaded")
+                        errors.report(Res.string.feature_chats_error_expenses_load_failed, it)
                         emit(null)
                     }
                     .map { it?.board?.id }
@@ -74,7 +82,7 @@ class GroupExpenseController(
                             observeExpenseOverview(groupId)
                                 .map<_, PaymentContext?> { it.toPaymentContext() }
                                 .catch {
-                                    errors.report(it.message ?: "Group expenses could not be loaded")
+                                    errors.report(Res.string.feature_chats_error_expenses_load_failed, it)
                                     emit(null)
                                 }
                         }
@@ -83,7 +91,7 @@ class GroupExpenseController(
             } finally {
                 clearPaymentContext(groupId)
                 clearExpenseGroup(groupId).onFailure {
-                    errors.report(it.message ?: "Group expenses could not be cleared")
+                    errors.report(Res.string.feature_chats_error_expenses_clear_failed, it)
                 }
             }
         }
@@ -111,16 +119,16 @@ class GroupExpenseController(
                 .collect { request ->
                     orchestrator.awaitResult(request.toGroupMessageCommand())
                         .onSuccess { media.deleteLocalPaths(request.pendingReceiptPaths()) }
-                        .onFailure { errors.report(it.message ?: "Expense could not be sent") }
+                        .onFailure { errors.report(Res.string.feature_chats_error_expense_send_failed, it) }
                 }
         }
     }
 
-    fun activateBoard(currencyCode: String) = execute("Could not activate group expenses") {
+    fun activateBoard(currencyCode: String) = execute(Res.string.feature_chats_error_expenses_activate_failed) {
         orchestrator.awaitResult(GroupMessageCommand.ActivateExpenses(groupId, currencyCode))
     }
 
-    fun closeBoard() = execute("Could not close group expenses") {
+    fun closeBoard() = execute(Res.string.feature_chats_error_expenses_close_failed) {
         orchestrator.awaitResult(GroupMessageCommand.CloseExpenses(groupId))
     }
 
@@ -134,7 +142,7 @@ class GroupExpenseController(
         return listOfNotNull(receipt?.localFilePath)
     }
 
-    private fun execute(fallback: String, action: suspend () -> Result<*>) {
-        scope.launch { action().onFailure { errors.report(it.message ?: fallback) } }
+    private fun execute(fallback: StringResource, action: suspend () -> Result<*>) {
+        scope.launch { action().onFailure { errors.report(it.failureText(fallback), it) } }
     }
 }

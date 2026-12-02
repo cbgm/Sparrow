@@ -9,9 +9,9 @@ Generated automatically by `./gradlew architectureReport`.
 | Modules | 63 |
 | Module groups | 11 |
 | Project dependencies | 330 |
-| Kotlin files | 2814 |
-| Test Kotlin files | 233 |
-| Resource files | 94 |
+| Kotlin files | 2857 |
+| Test Kotlin files | 239 |
+| Resource files | 88 |
 
 ## Module groups
 

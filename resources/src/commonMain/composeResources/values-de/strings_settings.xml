@@ -191,4 +191,5 @@
     <string name="feature_settings_circuit_protection_reduced_text">Gerade sind nicht alle weiterleitenden Knoten erreichbar. Bis sie zurück sind, sehen die Knoten dazwischen mehr als mit allen Hops; bei einem Hop sieht dieser Knoten deine Adresse und deine Postfächer.</string>
     <string name="feature_settings_circuit_protection_waiting_title">Gerade keine Route</string>
     <string name="feature_settings_circuit_protection_waiting_text">Nachrichten warten und gehen raus, sobald wieder eine Route steht.</string>
+    <string name="feature_settings_error_control_plane_remove_failed">Die Control Plane konnte nicht entfernt werden.</string>
 </resources>

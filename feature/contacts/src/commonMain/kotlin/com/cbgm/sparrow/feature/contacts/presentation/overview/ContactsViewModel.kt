@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.contacts.presentation.overview
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ImportDeviceContactsUseCase
@@ -10,6 +11,8 @@ import com.cbgm.sparrow.feature.contacts.presentation.overview.mapper.toContacts
 import com.cbgm.sparrow.feature.contacts.presentation.overview.model.ContactsEffect
 import com.cbgm.sparrow.feature.contacts.presentation.overview.model.ContactsUiEvent
 import com.cbgm.sparrow.feature.contacts.presentation.overview.model.ContactsUiState
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_contacts_error_load_failed
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,13 +34,13 @@ class ContactsViewModel(
 
     val uiState: StateFlow<ContactsUiState> =
         combine(
-            observeContacts(),
+            observeContacts.listed(),
             searchQuery
         ) { contacts, query ->
             contacts.toContactsUiState(query)
         }.catch { error ->
-            reportError(error.message ?: "Failed to load contacts")
-            emit(ContactsUiState.Error(error.message ?: "Failed to load contacts", searchQuery.value))
+            reportError(userFacingError("ContactsViewModel", error, Res.string.feature_contacts_error_load_failed))
+            emit(ContactsUiState.Error(userFacingError("ContactsViewModel", error, Res.string.feature_contacts_error_load_failed), searchQuery.value))
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),

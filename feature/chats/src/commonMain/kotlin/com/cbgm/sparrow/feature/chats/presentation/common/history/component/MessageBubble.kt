@@ -56,6 +56,7 @@ import com.cbgm.sparrow.core.ui.component.DeliveryDotsState
 import com.cbgm.sparrow.core.ui.component.SparrowDeliveryDots
 import com.cbgm.sparrow.core.ui.component.SparrowOverlayAnchor
 import com.cbgm.sparrow.core.ui.component.captureSparrowOverlayAnchor
+import com.cbgm.sparrow.core.ui.helper.darker
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -81,6 +82,7 @@ import com.cbgm.sparrow.feature.voice.presentation.message.VoiceMessageContent
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_delivered
 import com.cbgm.sparrow.resources.feature_chats_failed_tap_to_retry
+import com.cbgm.sparrow.resources.feature_chats_group_unknown_member
 import com.cbgm.sparrow.resources.feature_chats_invalid_message_packet
 import com.cbgm.sparrow.resources.feature_chats_not_encrypted
 import com.cbgm.sparrow.resources.feature_chats_queued
@@ -238,16 +240,14 @@ private fun MessageBubbleContent(
 
 @Composable
 private fun SenderLabel(message: MessageBubbleUi) {
-    if (message.isMine || message.senderName.isNullOrBlank()) return
+    if (message.isMine || message.groupExtension == null) return
+    val senderName = message.senderName?.takeIf(String::isNotBlank)
 
     val senderLabel =
-        if (message.senderIsInContacts) {
-            message.senderName
-        } else {
-            stringResource(
-                Res.string.feature_chats_sender_not_in_contacts,
-                message.senderName
-            )
+        when {
+            senderName == null -> stringResource(Res.string.feature_chats_group_unknown_member)
+            message.senderIsInContacts -> senderName
+            else -> stringResource(Res.string.feature_chats_sender_not_in_contacts, senderName)
         }
 
     Text(
@@ -394,7 +394,7 @@ private fun BubbleContent(
                 onReplyPreviewClick = onReplyPreviewClick,
                 onLongPress = onLongPress
             ) {
-                VoiceMessageContent(part = part)
+                VoiceMessageContent(part = part, buttonColor = state.bubbleColor.darker(0.98f))
             }
         }
 

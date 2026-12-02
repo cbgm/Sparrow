@@ -8,7 +8,7 @@ federated Kotlin/Docker server stack.
     functionality is still missing, so iOS is not currently a supported app target.
 
 !!! info "Release/build source of truth"
-    The current public server packager in this source tree builds one unified `dist/sparrow-server.zip`. CI lives in `.github/workflows`: Android and server checks on pull requests to `develop`, the server bundle on server changes, the documentation site on `master`, and full releases on `v*` tags (see [Release Process](development/release-process.md)).
+    The current public server packager in this source tree builds one unified `dist/sparrow-server.zip`. CI lives in `.github/workflows`: Android and server checks on pull requests to `develop`, the server bundle on server changes, the documentation site on `master`, and releases from `v*` tags, which also deploy Coolify production (see [Release Process](development/release-process.md)).
 
 ## New here? Read these in order
 
@@ -23,7 +23,7 @@ federated Kotlin/Docker server stack.
 9. [Identity recovery](features/identity-recovery.md), [Invitations](features/invitations.md) and [Group membership](features/group-membership.md)
 10. [App lock](features/app-lock.md) and [Settings](features/settings.md)
 11. [Server overview](server/overview.md)
-12. [2026-10-08 release documentation audit](development/release-2026-10-08.md)
+12. [Release process](development/release-process.md) and the [documentation audit](reference/documentation-audit.md)
 
 ## Operator shortcuts
 
@@ -56,7 +56,6 @@ There are two types of architecture docs:
 
 - `docs/generated/` is normally generated from Gradle project structure and dependencies.
 - hand-written pages explain intent and runtime behavior.
-- for this 2026-10-08 package, the generated reference was regenerated directly from `settings.gradle.kts`, module build files and Kotlin sources because Gradle 9.6.1 was unavailable in the isolated audit environment.
 
 When the normal build environment is available, run:
 

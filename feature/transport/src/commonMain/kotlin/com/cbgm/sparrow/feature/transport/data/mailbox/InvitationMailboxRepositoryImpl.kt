@@ -16,7 +16,8 @@ import kotlinx.coroutines.sync.withLock
  * first invitation, or the answers before the device's own route arrived). It lives [LIFETIME_MILLISECONDS]; a week
  * before it expires, or when its node left the signed directory or moved, a new one is opened on the first mailbox
  * node, and the alias claims name the new one from then on. The old one stays readable until it expired; the node
- * deletes it then.
+ * deletes it then. One on a node that left the signed directory (another network, or a removed node) is no longer
+ * read: nobody reaches it any more, and waiting there only fails; one on a node that moved is read at its new address.
  */
 internal class InvitationMailboxRepositoryImpl(
     private val nodeEndpointDataSource: NodeEndpointRemoteDataSource,
@@ -57,7 +58,18 @@ internal class InvitationMailboxRepositoryImpl(
     override suspend fun receiving(): Result<List<LocalMailboxCredential>> =
         safeSuspendCall(logFailure = false) {
             val at = now()
-            store.all().filter { mailbox -> mailbox.deliveryRoute.expiresAtEpochMilliseconds > at }
+            val live = store.all().filter { mailbox -> mailbox.deliveryRoute.expiresAtEpochMilliseconds > at }
+            // Without a cached directory (offline, first start) every live mailbox is kept.
+            val nodes =
+                nodeEndpointDataSource
+                    .resolveCached(routingIdDataSource.getLocalRoutingId().getOrThrow())
+                    .getOrNull()
+                    ?: return@safeSuspendCall live
+            live.mapNotNull { mailbox ->
+                nodes
+                    .firstOrNull { node -> node.nodeId == mailbox.deliveryRoute.nodeId }
+                    ?.let { node -> node.mailboxAccessEndpoint?.let { endpoint -> mailbox.copy(accessEndpoint = endpoint) } ?: mailbox }
+            }
         }
 
     /** [nodes] null: the directory could not be fetched, so only the expiry decides. */

@@ -27,4 +27,7 @@
     <string name="feature_contactimport_shared_identity">Shared identity</string>
     <string name="feature_contactimport_signing_key">Signing key</string>
     <string name="feature_contactimport_unnamed_sparrow_contact">Unnamed Sparrow contact</string>
+    <string name="feature_contactimport_error_import_failed">The contact could not be imported.</string>
+    <string name="feature_contactimport_error_qr_invalid">This QR code is not a Sparrow identity.</string>
+    <string name="feature_contactimport_error_qr_verify_failed">The QR code could not be verified.</string>
 </resources>
