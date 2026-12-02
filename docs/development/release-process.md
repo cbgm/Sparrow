@@ -249,7 +249,14 @@ Configure in GitHub Actions **Variables**:
 ```text
 CONTROL_PLANE_DIRECTORY_URL
 CONTROL_PLANE_RELEASE_DIRECTORY_URL
+FIREBASE_APP_ID
+FIREBASE_API_KEY
+FIREBASE_PROJECT_ID
 ```
+
+The three `FIREBASE_*` values are the app's Firebase project for the phone sign-in (no `google-services.json`; see
+[Installing the servers](../server/installation.md#3-firebase-phone-verification)). Without them the release APK
+builds, but phone verification reports that it is not set up.
 
 The debug/PR workflow reads repository variable `CONTROL_PLANE_DIRECTORY_URL` and writes the local development property `controlPlaneDirectoryUrl=...`. The signed release workflow reads `CONTROL_PLANE_RELEASE_DIRECTORY_URL` and writes `CONTROL_PLANE_RELEASE_DIRECTORY_URL=...` for the BuildKonfig release flavor. Both flavors expose the selected value to common code as `BuildKonfig.CONTROL_PLANE_DIRECTORY_URL`.
 
@@ -262,7 +269,11 @@ KEY_STORE_FILE
 KEY_STORE_PASSWORD
 KEY_ALIAS
 KEY_PASSWORD
+GRADLE_ENCRYPTION_KEY
 ```
+
+`GRADLE_ENCRYPTION_KEY` is optional: it encrypts the Gradle configuration cache that the workflows keep between runs
+(any Base64 AES key, e.g. `openssl rand -base64 16`). Without it the cache is not saved and builds are slower.
 
 `KEY_STORE_FILE` is the Base64-encoded `.jks` file, not a filesystem path or password. Keep the original keystore in
 a secure backup; losing the signing key prevents future APKs from being installed as updates to the same app.
