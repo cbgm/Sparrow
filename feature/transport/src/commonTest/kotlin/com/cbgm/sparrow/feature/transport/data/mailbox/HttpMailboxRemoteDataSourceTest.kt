@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.transport.data.mailbox
 
 import com.cbgm.sparrow.core.crypto.hash.Sha256CryptoHash
+import com.cbgm.sparrow.feature.transport.data.route.circuit.CircuitMailboxUnreachableException
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.transport.domain.model.MailboxGoneException
 import com.cbgm.sparrow.feature.transport.domain.model.MailboxNodeUnavailableException
@@ -57,6 +58,21 @@ class HttpMailboxRemoteDataSourceTest {
             val result = remoteDataSource(HttpStatusCode.BadGateway).deliver(envelope)
 
             assertIs<MailboxNodeUnavailableException>(result.exceptionOrNull())
+        }
+
+    @Test
+    fun aMailboxNodeTheSessionNodeCannotReachIsReportedAsUnavailable() =
+        runTest {
+            val gateway =
+                HttpMailboxRemoteDataSource(
+                    HttpClient(MockEngine { throw CircuitMailboxUnreachableException() }) {
+                        install(ContentNegotiation) { json(createGatewayJson()) }
+                    },
+                    createGatewayJson(),
+                    MailboxCreationWorkSolver(Sha256CryptoHash())
+                )
+
+            assertIs<MailboxNodeUnavailableException>(gateway.pending(credential).exceptionOrNull())
         }
 
     @Test

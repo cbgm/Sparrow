@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.transport.data.mailbox
 
+import com.cbgm.sparrow.feature.transport.data.route.circuit.CircuitMailboxUnreachableException
 import com.cbgm.sparrow.feature.transport.domain.model.MailboxGoneException
 import com.cbgm.sparrow.feature.transport.domain.model.MailboxNodeUnavailableException
 import com.cbgm.sparrow.feature.transport.domain.rule.isRecoverableConnectivityFailure
@@ -27,9 +28,17 @@ internal val MAILBOX_GONE = setOf(HttpStatusCode.NotFound, HttpStatusCode.Gone, 
 
 private val NODE_DOWN = setOf(HttpStatusCode.BadGateway, HttpStatusCode.ServiceUnavailable, HttpStatusCode.GatewayTimeout)
 
+/**
+ * A node that does not answer, directly or to the session node at the end of the circuit, is down for now: an expected
+ * failure that the next sync retries, not an error.
+ */
 internal fun <T> Result<T>.markingNodeUnavailable(): Result<T> =
     exceptionOrNull()
-        ?.takeIf { error -> error is ServerResponseException || error.isRecoverableConnectivityFailure() }
+        ?.takeIf { error ->
+            error is ServerResponseException ||
+                error is CircuitMailboxUnreachableException ||
+                error.isRecoverableConnectivityFailure()
+        }
         ?.let { error -> Result.failure(MailboxNodeUnavailableException(error)) }
         ?: this
 
