@@ -1,8 +1,8 @@
 # Release process
 
-This is the recommended open-source workflow for Sparrow's `v0.6.0` beta, release candidates,
+This is the recommended open-source workflow for Sparrow's `v1.0.0` beta, release candidates,
 final release, and later hotfixes. Keep `master` stable, use `develop` for ongoing work, and keep
-one `release/0.6` branch for the entire 0.6.0 lifecycle. GitHub Actions creates a release build
+one `release/1.0.0` branch for the entire 1.0.0 lifecycle. GitHub Actions creates a release build
 from each pushed `v*` tag.
 
 ## 1. Branch structure
@@ -11,13 +11,14 @@ from each pushed `v*` tag.
 |---|---|
 | `master` | Stable published releases and open-source preparation needed before publication |
 | `develop` | Ongoing feature development and integration |
-| `release/0.6` | All 0.6.0 beta, release-candidate, and final-release preparation |
+| `release/1.0.0` | All 1.0.0 beta, release-candidate, and final-release preparation |
 | `feature/*` | New features; normally merge into `develop` |
 | `bugfix/*` | Normal bug fixes, branched from the line being fixed |
 | `hotfix/*` | Urgent fixes to a published release, branched from `master` |
 
-Use `release/0.6` for `v0.6.0-*` tags. The release workflow also accepts a versioned branch such as
-`release/0.6.0`, but do not create a second release branch for the same release line.
+Use `release/1.0.0` for `v1.0.0-*` tags. The release workflow accepts `release/<major>.<minor>` and
+`release/<major>.<minor>.<patch>` (for example `release/1.0` or `release/1.0.0`); do not create a second release branch
+for the same release line. Earlier lines used `release/1.0.0`.
 
 ## 2. Initial open-source preparation
 
@@ -44,17 +45,17 @@ files.
 ## 3. Create the release branch
 
 Start the release branch at the updated stable `master`, then merge the current development state
-to create the initial 0.6.0 candidate:
+to create the initial 1.0.0 candidate:
 
 ```powershell
 git checkout master
 git pull origin master
 
-git checkout -b release/0.6
-git push -u origin release/0.6
+git checkout -b release/1.0.0
+git push -u origin release/1.0.0
 
 git merge develop --no-ff
-git push origin release/0.6
+git push origin release/1.0.0
 ```
 
 Resolve merge conflicts deliberately and test the resulting tree. Do not merge unfinished
@@ -62,24 +63,24 @@ development into `master`; the release branch is where `develop` is stabilized.
 
 ## 4. Beta and release-candidate cycle
 
-Keep using `release/0.6` for all 0.6.0 releases:
+Keep using `release/1.0.0` for all 1.0.0 releases:
 
 | Stage | Example tag | Purpose |
 |---|---|---|
-| Beta 1 | `v0.6.0-beta.1` | Initial public testing build |
-| Beta 2 | `v0.6.0-beta.2` | Bug fixes and improvements |
-| Beta 3+ | `v0.6.0-beta.3` | Further testing and fixes as needed |
-| Release candidate | `v0.6.0-rc.1` | Final validation and stability checks |
-| Final | `v0.6.0` | Stable public release |
+| Beta 1 | `v1.0.0-beta.1` | Initial public testing build |
+| Beta 2 | `v1.0.0-beta.2` | Bug fixes and improvements |
+| Beta 3+ | `v1.0.0-beta.3` | Further testing and fixes as needed |
+| Release candidate | `v1.0.0-rc.1` | Final validation and stability checks |
+| Final | `v1.0.0` | Stable public release |
 
 After the commit is ready and tested on the release branch, tag that commit and push the tag:
 
 ```powershell
-git checkout release/0.6
-git pull origin release/0.6
+git checkout release/1.0.0
+git pull origin release/1.0.0
 git status
-git tag -a v0.6.0-beta.1 -m "Sparrow v0.6.0 Beta 1"
-git push origin v0.6.0-beta.1
+git tag -a v1.0.0-beta.1 -m "Sparrow v1.0.0 Beta 1"
+git push origin v1.0.0-beta.1
 ```
 
 Use a new tag for every beta or release candidate, changing the version and message as appropriate.
@@ -90,11 +91,11 @@ pre-releases on GitHub.
 
 ## 5. Bug fixes during the release
 
-Branch bug fixes from the release line they are intended to fix. For a 0.6.0 beta:
+Branch bug fixes from the release line they are intended to fix. For a 1.0.0 beta:
 
 ```powershell
-git checkout release/0.6
-git pull origin release/0.6
+git checkout release/1.0.0
+git pull origin release/1.0.0
 git checkout -b bugfix/registration-error
 
 # Implement and test the fix.
@@ -106,13 +107,13 @@ git push -u origin bugfix/registration-error
 Merge the fix into the release line and push it:
 
 ```powershell
-git checkout release/0.6
-git pull origin release/0.6
+git checkout release/1.0.0
+git pull origin release/1.0.0
 git merge bugfix/registration-error --no-ff
-git push origin release/0.6
+git push origin release/1.0.0
 ```
 
-Tag and push the next beta (for example `v0.6.0-beta.2`) from the updated release branch. The
+Tag and push the next beta (for example `v1.0.0-beta.2`) from the updated release branch. The
 new tag, not a separate bugfix tag, identifies the complete build containing the fix.
 
 ### Keep `develop` up to date
@@ -131,14 +132,14 @@ longer needed.
 
 ## 6. Final release
 
-Once the release candidate has passed testing, tag the final commit on `release/0.6`:
+Once the release candidate has passed testing, tag the final commit on `release/1.0.0`:
 
 ```powershell
-git checkout release/0.6
-git pull origin release/0.6
+git checkout release/1.0.0
+git pull origin release/1.0.0
 git status
-git tag -a v0.6.0 -m "Sparrow v0.6.0"
-git push origin v0.6.0
+git tag -a v1.0.0 -m "Sparrow v1.0.0"
+git push origin v1.0.0
 ```
 
 After the tagged release succeeds, merge the finalized release line into both stable and ongoing
@@ -147,20 +148,20 @@ development:
 ```powershell
 git checkout master
 git pull origin master
-git merge release/0.6 --no-ff
+git merge release/1.0.0 --no-ff
 git push origin master
 
 git checkout develop
 git pull origin develop
-git merge release/0.6 --no-ff
+git merge release/1.0.0 --no-ff
 git push origin develop
 ```
 
-Delete `release/0.6` after the release is complete if no further 0.6.x maintenance is planned.
+Delete `release/1.0.0` after the release is complete if no further 1.0.x maintenance is planned.
 
 ## 7. Hotfixes after the final release
 
-For an urgent fix to the published `v0.6.0`, branch from stable `master`:
+For an urgent fix to the published `v1.0.0`, branch from stable `master`:
 
 ```powershell
 git checkout master
@@ -180,8 +181,8 @@ git checkout master
 git pull origin master
 git merge hotfix/critical-security-fix --no-ff
 git push origin master
-git tag -a v0.6.1 -m "Sparrow v0.6.1"
-git push origin v0.6.1
+git tag -a v1.0.1 -m "Sparrow v1.0.1"
+git push origin v1.0.1
 ```
 
 Also merge the fix into `develop`:
@@ -210,7 +211,7 @@ on:
 
 It checks out the tagged commit itself, not `master`. Beta and RC tags (version strings containing
 a hyphen) are published as GitHub pre-releases. Final and patch tags without a suffix are
-published as stable releases. Pushes to `release/0.6` do not themselves create the tagged GitHub
+published as stable releases. Pushes to `release/1.0.0` do not themselves create the tagged GitHub
 release; push a new version tag to build and publish each beta, RC, final, or patch release.
 
 ## 9. Workflow at a glance
@@ -219,22 +220,22 @@ release; push a new version tag to build and publish each beta, RC, final, or pa
 master
   open-source preparation -> stable releases and hotfixes
        │                         ▲
-       └── create release/0.6 ───┘ merge final release
+       └── create release/1.0.0 ─┘ merge final release
                     │
-develop ── merge ──> release/0.6
-                       beta tags -> RC tag -> v0.6.0
+develop ── merge ──> release/1.0.0
+                       beta tags -> RC tag -> v1.0.0
                     │
                     └── merge release fixes back into develop
 
-After v0.6.0:
-hotfix/* from master -> merge to master -> v0.6.1 tag
+After v1.0.0:
+hotfix/* from master -> merge to master -> v1.0.1 tag
                                   └──────> merge fix to develop
 ```
 
 ## Recommendations
 
 1. Keep `master` stable; do not merge unfinished `develop` work into it.
-2. Use one `release/0.6` branch for the complete 0.6.0 beta, RC, and final cycle.
+2. Use one `release/1.0.0` branch for the complete 1.0.0 beta, RC, and final cycle.
 3. Give every beta and RC a new tag; each tag builds the complete release.
 4. Branch bug fixes from the line they are fixing.
 5. Merge release-specific fixes back to `develop`.
@@ -325,41 +326,41 @@ This intentionally avoids manual conflict resolution. `git merge ... -s ours --n
 
 ### 3. Create a new release branch from the updated `master`
 
-For a new `0.1` release line:
+For a new release line, here `1.0.0`:
 
 ```powershell
 git checkout master
 git pull origin master
-git checkout -b release/0.1
-git push -u origin release/0.1
+git checkout -b release/1.0.0
+git push -u origin release/1.0.0
 ```
 
-Every later push to that branch creates or updates release-candidate artifacts according to the changed files below. It does **not** publish the official GitHub Release yet.
+Pushes to that branch build and publish nothing; only a `v*` tag starts the release build (step 5).
 
 If the release branch already exists, do not create it again. Update it from `master` instead:
 
 ```powershell
-git checkout release/0.1
-git pull origin release/0.1
+git checkout release/1.0.0
+git pull origin release/1.0.0
 git merge master -X theirs
-git push origin release/0.1
+git push origin release/1.0.0
 ```
 
-Here `release/0.1` is `ours` and `master` is `theirs`, so conflicting hunks prefer the newly promoted `master` state.
+Here `release/1.0.0` is `ours` and `master` is `theirs`, so conflicting hunks prefer the newly promoted `master` state.
 
 ### 4. Stabilize and test the release branch
 
 Any release-specific fix is committed and pushed on the release branch:
 
 ```powershell
-git checkout release/0.1
-git pull origin release/0.1
+git checkout release/1.0.0
+git pull origin release/1.0.0
 
 # make/fix/test the release changes
 
 git add .
 git commit -m "Fix release issue"
-git push origin release/0.1
+git push origin release/1.0.0
 ```
 
 Pushes to `release/**` do not start a release build; `release.yml` runs only for `v*` tags. Test the release branch
@@ -367,24 +368,24 @@ locally (and in the develop environment by deploying that branch, see [Coolify d
 
 ### 5. Tag the exact tested release commit
 
-For an alpha release:
+For a beta release:
 
 ```powershell
-git checkout release/0.1
-git pull origin release/0.1
+git checkout release/1.0.0
+git pull origin release/1.0.0
 git status
-git tag v0.1.0-alpha.1
-git push origin v0.1.0-alpha.1
+git tag v1.0.0-beta.1
+git push origin v1.0.0-beta.1
 ```
 
 For a stable release, use the stable semantic-version tag instead:
 
 ```powershell
-git checkout release/0.1
-git pull origin release/0.1
+git checkout release/1.0.0
+git pull origin release/1.0.0
 git status
-git tag v0.1.0
-git push origin v0.1.0
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
 The tag must point at the exact release-branch commit whose candidate was tested. A `v*` tag triggers the complete release build described below and moves the branch `production` to the tag, so Coolify deploys it to production ([Coolify deployment](../server/coolify-deployment.md)).

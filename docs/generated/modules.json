@@ -110,8 +110,8 @@
     "group": "core",
     "directory": "core/ui",
     "buildFile": "core/ui/build.gradle.kts",
-    "kotlinSourceFileCount": 70,
-    "productionKotlinFileCount": 68,
+    "kotlinSourceFileCount": 71,
+    "productionKotlinFileCount": 69,
     "testKotlinFileCount": 2,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -155,9 +155,9 @@
     "group": "core",
     "directory": "core/util",
     "buildFile": "core/util/build.gradle.kts",
-    "kotlinSourceFileCount": 34,
-    "productionKotlinFileCount": 32,
-    "testKotlinFileCount": 2,
+    "kotlinSourceFileCount": 36,
+    "productionKotlinFileCount": 33,
+    "testKotlinFileCount": 3,
     "resourceFileCount": 1,
     "sourceSets": [
       "androidMain",
@@ -238,8 +238,7 @@
     "sourceSets": [
       "androidDeviceTest",
       "androidMain",
-      "commonMain",
-      "commonTest"
+      "commonMain"
     ],
     "dependencies": [
       ":core:util",
@@ -447,8 +446,8 @@
     "group": "feature",
     "directory": "feature/chats",
     "buildFile": "feature/chats/build.gradle.kts",
-    "kotlinSourceFileCount": 229,
-    "productionKotlinFileCount": 217,
+    "kotlinSourceFileCount": 234,
+    "productionKotlinFileCount": 222,
     "testKotlinFileCount": 12,
     "resourceFileCount": 1,
     "sourceSets": [
@@ -603,9 +602,9 @@
     "group": "feature",
     "directory": "feature/conversationorchestration/delivery",
     "buildFile": "feature/conversationorchestration/delivery/build.gradle.kts",
-    "kotlinSourceFileCount": 54,
-    "productionKotlinFileCount": 44,
-    "testKotlinFileCount": 10,
+    "kotlinSourceFileCount": 57,
+    "productionKotlinFileCount": 46,
+    "testKotlinFileCount": 11,
     "resourceFileCount": 0,
     "sourceSets": [
       "commonMain",
@@ -658,9 +657,9 @@
     "group": "feature",
     "directory": "feature/conversationorchestration/groupstate",
     "buildFile": "feature/conversationorchestration/groupstate/build.gradle.kts",
-    "kotlinSourceFileCount": 92,
-    "productionKotlinFileCount": 89,
-    "testKotlinFileCount": 3,
+    "kotlinSourceFileCount": 101,
+    "productionKotlinFileCount": 97,
+    "testKotlinFileCount": 4,
     "resourceFileCount": 0,
     "sourceSets": [
       "commonMain",
@@ -791,8 +790,8 @@
     "group": "feature",
     "directory": "feature/conversationorchestration/message",
     "buildFile": "feature/conversationorchestration/message/build.gradle.kts",
-    "kotlinSourceFileCount": 124,
-    "productionKotlinFileCount": 115,
+    "kotlinSourceFileCount": 130,
+    "productionKotlinFileCount": 121,
     "testKotlinFileCount": 9,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -831,8 +830,7 @@
     "sourceSets": [
       "androidHostTest",
       "androidMain",
-      "commonMain",
-      "commonTest"
+      "commonMain"
     ],
     "dependencies": [
       ":core:util",
@@ -857,10 +855,8 @@
     "testKotlinFileCount": 13,
     "resourceFileCount": 0,
     "sourceSets": [
-      "androidMain",
       "commonMain",
-      "commonTest",
-      "iosMain"
+      "commonTest"
     ],
     "dependencies": [
       ":core:base",
@@ -884,9 +880,9 @@
     "group": "feature",
     "directory": "feature/identity",
     "buildFile": "feature/identity/build.gradle.kts",
-    "kotlinSourceFileCount": 237,
-    "productionKotlinFileCount": 223,
-    "testKotlinFileCount": 14,
+    "kotlinSourceFileCount": 247,
+    "productionKotlinFileCount": 232,
+    "testKotlinFileCount": 15,
     "resourceFileCount": 1,
     "sourceSets": [
       "androidDeviceTest",
@@ -933,8 +929,7 @@
     "testKotlinFileCount": 0,
     "resourceFileCount": 0,
     "sourceSets": [
-      "commonMain",
-      "commonTest"
+      "commonMain"
     ],
     "dependencies": [
       ":core:ui",
@@ -1141,7 +1136,6 @@
     "testKotlinFileCount": 1,
     "resourceFileCount": 1,
     "sourceSets": [
-      "androidHostTest",
       "androidMain",
       "commonMain",
       "commonTest",
@@ -1173,7 +1167,6 @@
     "resourceFileCount": 2,
     "sourceSets": [
       "androidDeviceTest",
-      "androidHostTest",
       "androidMain",
       "commonMain",
       "commonTest",
@@ -1202,8 +1195,7 @@
     "testKotlinFileCount": 0,
     "resourceFileCount": 0,
     "sourceSets": [
-      "commonMain",
-      "commonTest"
+      "commonMain"
     ],
     "dependencies": [
       ":core:ui",
@@ -1318,9 +1310,9 @@
     "group": "feature",
     "directory": "feature/transport",
     "buildFile": "feature/transport/build.gradle.kts",
-    "kotlinSourceFileCount": 183,
-    "productionKotlinFileCount": 152,
-    "testKotlinFileCount": 31,
+    "kotlinSourceFileCount": 186,
+    "productionKotlinFileCount": 153,
+    "testKotlinFileCount": 33,
     "resourceFileCount": 1,
     "sourceSets": [
       "androidDeviceTest",
@@ -1427,8 +1419,8 @@
     "group": "protocol",
     "directory": "protocol",
     "buildFile": "protocol/build.gradle.kts",
-    "kotlinSourceFileCount": 105,
-    "productionKotlinFileCount": 84,
+    "kotlinSourceFileCount": 109,
+    "productionKotlinFileCount": 88,
     "testKotlinFileCount": 21,
     "resourceFileCount": 1,
     "sourceSets": [
@@ -1507,7 +1499,7 @@
     "kotlinSourceFileCount": 0,
     "productionKotlinFileCount": 0,
     "testKotlinFileCount": 0,
-    "resourceFileCount": 56,
+    "resourceFileCount": 50,
     "sourceSets": [
       "androidMain",
       "commonMain"

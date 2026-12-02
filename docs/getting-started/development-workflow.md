@@ -5,17 +5,17 @@
 The release branch flow is:
 
 ```text
-feature/* -> PR -> develop -> merge into release/0.6
+feature/* -> PR -> develop -> merge into release/1.0.0
                                   │
                                   ├─ beta / RC tags
-                                  └─ v0.6.0 final tag
+                                  └─ v1.0.0 final tag
                                          │
                                          └─ merge into master and develop
 ```
 
 Keep `master` stable for published releases, and use `develop` for ongoing feature work and integration. Feature work normally targets `develop`. The Android PR workflow runs for PRs into `develop` and builds a debug APK plus quality/tests/device tests.
 
-For 0.6.0, use one `release/0.6` branch throughout beta, RC and final preparation. Start it from
+For 1.0.0, use one `release/1.0.0` branch throughout beta, RC and final preparation. Start it from
 the updated `master`, merge `develop` into it, and merge release-specific fixes back into
 `develop`. Stable releases and post-release hotfixes update `master`; see the complete
 [Release process](../development/release-process.md).

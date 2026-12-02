@@ -10,8 +10,8 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/chats` |
 | Build file | `feature/chats/build.gradle.kts` |
-| Kotlin files | 229 |
-| Production Kotlin files | 217 |
+| Kotlin files | 234 |
+| Production Kotlin files | 222 |
 | Test Kotlin files | 12 |
 | Resource files | 1 |
 | Direct dependencies | 24 |

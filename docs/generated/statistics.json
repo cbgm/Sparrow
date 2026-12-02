@@ -7,10 +7,10 @@
   "maximumDirectDependencyCount": 41,
   "maximumDirectDependentCount": 38,
   "sourceSetCount": 8,
-  "kotlinSourceFileCount": 2814,
-  "productionKotlinFileCount": 2581,
-  "testKotlinFileCount": 233,
-  "resourceFileCount": 94,
+  "kotlinSourceFileCount": 2857,
+  "productionKotlinFileCount": 2618,
+  "testKotlinFileCount": 239,
+  "resourceFileCount": 88,
   "modulesByGroup": {
     "androidApp": 1,
     "core": 5,
@@ -26,11 +26,11 @@
   },
   "modulesBySourceSet": {
     "androidDeviceTest": 10,
-    "androidHostTest": 3,
-    "androidMain": 28,
+    "androidHostTest": 1,
+    "androidMain": 27,
     "commonMain": 44,
-    "commonTest": 35,
-    "iosMain": 15,
+    "commonTest": 31,
+    "iosMain": 14,
     "main": 13,
     "test": 10
   }

@@ -88,6 +88,8 @@ A rotation welcome (any welcome after the first) keeps the conversation's unseen
 
 A member may verify every admin of the current epoch (`ResolveGroupVerificationRoleUseCase` collects the admin member keys), also one promoted after the member's last welcome, consistent with the receipt (`requireCurrentRemoteAdmin`) and the verification snapshot.
 
+In the group details the local user's own row shows the verified ring only when the user is an admin **and** created the group (`GroupVerificationContext.isLocalCreator`: local admin and `MembershipVerificationSnapshot.isSecurityOwner`, the security owner role); an admin who was promoted later shows the pending ring for themselves. Other members show the verified ring once verification is mutual.
+
 The detailed steps depend on which side is owner/member and whether identity review is required, but Group cryptographic activation always remains a Membership concern.
 
 ## Key use cases

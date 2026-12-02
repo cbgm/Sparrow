@@ -19,7 +19,6 @@ Generated automatically by `./gradlew architectureReport`.
 
 ## Source sets
 
-- `androidHostTest`
 - `androidMain`
 - `commonMain`
 - `commonTest`

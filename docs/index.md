@@ -23,7 +23,7 @@ federated Kotlin/Docker server stack.
 9. [Identity recovery](features/identity-recovery.md), [Invitations](features/invitations.md) and [Group membership](features/group-membership.md)
 10. [App lock](features/app-lock.md) and [Settings](features/settings.md)
 11. [Server overview](server/overview.md)
-12. [2026-10-08 release documentation audit](development/release-2026-10-08.md)
+12. [Release process](development/release-process.md) and the [documentation audit](reference/documentation-audit.md)
 
 ## Operator shortcuts
 
@@ -56,7 +56,6 @@ There are two types of architecture docs:
 
 - `docs/generated/` is normally generated from Gradle project structure and dependencies.
 - hand-written pages explain intent and runtime behavior.
-- for this 2026-10-08 package, the generated reference was regenerated directly from `settings.gradle.kts`, module build files and Kotlin sources because Gradle 9.6.1 was unavailable in the isolated audit environment.
 
 When the normal build environment is available, run:
 

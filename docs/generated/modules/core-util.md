@@ -10,9 +10,9 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `core` |
 | Directory | `core/util` |
 | Build file | `core/util/build.gradle.kts` |
-| Kotlin files | 34 |
-| Production Kotlin files | 32 |
-| Test Kotlin files | 2 |
+| Kotlin files | 36 |
+| Production Kotlin files | 33 |
+| Test Kotlin files | 3 |
 | Resource files | 1 |
 | Direct dependencies | 0 |
 | Direct dependents | 38 |

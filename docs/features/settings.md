@@ -19,7 +19,10 @@ Settings aggregates user-facing preferences and developer/operational diagnostic
 
 **Onion routing** sets the hops per circuit (1–5), the number of circuits (1–3), decoy envelopes (0–5) and
 "Send directly without a route"; the screen shows the current route, its round trip and warnings when fewer
-operators than chosen run relaying nodes. **Preferred node** picks automatic or one favourite gateway. Both are
+operators than chosen run relaying nodes. The notice below the onion graphic and the shield in the chats show the
+same route protection (`ObserveRouteProtectionUseCase`); a weaker protection shows only once it lasted 15 seconds, so a
+circuit that is rebuilt for a moment changes nothing, but after the user changed the number of hops the result shows at
+once. The status line below the hops slider follows the notice (`CircuitHopsViewModel`). **Preferred node** picks automatic or one favourite gateway. Both are
 described in [Transport](transport.md#onion-circuits).
 
 ## Privacy & data

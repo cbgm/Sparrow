@@ -2,7 +2,7 @@
 
 ## Is there an official downloadable release?
 
-Not yet. The workflow is ready to create individual assets plus a combined `sparrow-<version>-full.zip`, but no official `v*` tag has been published at the time of this documentation update.
+Yes: Sparrow 1.0 beta (`1.0.0-beta.1`) is the first public release, on the [GitHub Releases page](https://github.com/cbgm/Sparrow/releases). The `v*` tag builds the individual assets plus a combined `sparrow-<version>-full.zip`. It is a beta: keep an identity backup so you can restore your keys.
 
 ## Which client is usable?
 
@@ -46,7 +46,7 @@ No. The current semantic-search and message-safety embedding path uses a local A
 
 ## How are releases built?
 
-For the 0.6.0 cycle, create one `release/0.6` branch from the updated `master`, merge `develop` into it, and push a new `v0.6.0-*` tag for each beta or RC. The `v*` tag triggers the complete GitHub release from that exact commit. Stable patch-release tags can be made from `master`. See [Release process](development/release-process.md).
+For the 1.0.0 cycle, one `release/1.0.0` branch is created from the updated `master`, `develop` is merged into it, and a new `v1.0.0-*` tag is pushed for each beta or RC (`v1.0.0-beta.1`, …). The `v*` tag triggers the complete GitHub release from that exact commit. Stable patch-release tags can be made from `master`. See [Release process](development/release-process.md).
 
 ## Where are generated architecture docs?
 
