@@ -15,11 +15,13 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 class HttpMailboxRemoteDataSourceTest {
     @Test
@@ -133,9 +135,35 @@ class HttpMailboxRemoteDataSourceTest {
 
             val ready = gateway.ready("https://node.test", listOf(credentialFor("box-a"), credentialFor("box-b"))).getOrThrow()
 
-            assertEquals(setOf("box-a", "box-b"), ready)
+            assertTrue(ready.isNotEmpty() && ready.all { it == "box-a" || it == "box-b" })
             assertEquals(2, bodies.size)
             assertEquals(1, bodies.count { "box-a" in it && "box-b" !in it })
+        }
+
+    @Test
+    fun aCircuitWhoseWaitDoesNotAnswerNeverHoldsBackAnother() =
+        runTest {
+            val engine =
+                MockEngine { request ->
+                    val body = (request.body as io.ktor.http.content.TextContent).text
+                    if ("box-a" in body) awaitCancellation()
+                    respond(
+                        content = """{"ready":["box-b"]}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+            val gateway =
+                HttpMailboxRemoteDataSource(
+                    HttpClient(engine) { install(ContentNegotiation) { json(createGatewayJson()) } },
+                    createGatewayJson(),
+                    MailboxCreationWorkSolver(Sha256CryptoHash()),
+                    circuitSlot = { contactId -> if (contactId == "contact-box-a") 0 else 1 }
+                )
+
+            val ready = gateway.ready("https://node.test", listOf(credentialFor("box-a"), credentialFor("box-b"))).getOrThrow()
+
+            assertEquals(setOf("box-b"), ready)
         }
 
     private fun credentialFor(mailboxId: String) =

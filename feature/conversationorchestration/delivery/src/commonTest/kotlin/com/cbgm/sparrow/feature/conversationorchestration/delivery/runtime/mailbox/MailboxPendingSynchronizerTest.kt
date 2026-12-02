@@ -109,6 +109,36 @@ class MailboxPendingSynchronizerTest {
             listening.cancel()
         }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun aNodeThatDoesNotAnswerNeverHoldsBackEnvelopesAtAnotherNode() =
+        runTest {
+            val mailboxRepository =
+                FakeMailboxRepository(
+                    pending = mapOf(REACHABLE to listOf(envelope(PROCESSED))),
+                    readyOnce = setOf("mailbox-$REACHABLE"),
+                    silentNodes = setOf("http://silent")
+                )
+            val routes = FakeMailboxRouteRepository(listOf(credential(UNREACHABLE, "http://silent"), credential(REACHABLE)))
+            val synchronizer =
+                MailboxPendingSynchronizer(
+                    mailboxRepository,
+                    routes,
+                    FakeProcessor,
+                    ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
+                    invitationMailbox(),
+                    FakeLetters,
+                    MailboxSyncStateDataSource()
+                )
+            val listener = MailboxArrivalListener(mailboxRepository, routes, synchronizer, invitationMailbox())
+
+            val listening = backgroundScope.launch { listener.listen() }
+            advanceTimeBy(1_000.milliseconds)
+
+            assertEquals(listOf(PROCESSED), mailboxRepository.acknowledged)
+            listening.cancel()
+        }
+
     @Test
     fun theSenderIsTheMailboxesContactWhateverTheEnvelopeNames() =
         runTest {
@@ -211,7 +241,8 @@ class MailboxPendingSynchronizerTest {
 
     private class FakeMailboxRepository(
         private val pending: Map<String, List<FederatedEnvelope>?>,
-        private var readyOnce: Set<String> = emptySet()
+        private var readyOnce: Set<String> = emptySet(),
+        private val silentNodes: Set<String> = emptySet()
     ) : MailboxRepository {
         val acknowledged = mutableListOf<String>()
         val fetched = mutableListOf<String>()
@@ -253,6 +284,10 @@ class MailboxPendingSynchronizerTest {
             accessEndpoint: String,
             credentials: List<LocalMailboxCredential>
         ): Result<Set<String>> {
+            if (accessEndpoint in silentNodes) {
+                delay(60_000.milliseconds)
+                return Result.failure(IllegalStateException("The mailbox node did not answer"))
+            }
             val ready = readyOnce.also { readyOnce = emptySet() }
             if (ready.isEmpty()) delay(8_000.milliseconds)
             return Result.success(ready)
@@ -317,7 +352,7 @@ class MailboxPendingSynchronizerTest {
                 expiresAtEpochMilliseconds = Long.MAX_VALUE
             )
 
-        fun credential(contactId: String) =
+        fun credential(contactId: String, accessEndpoint: String = "http://mailbox") =
             LocalMailboxCredential(
                 contactId = contactId,
                 deliveryRoute =
@@ -331,7 +366,7 @@ class MailboxPendingSynchronizerTest {
                         expiresAtEpochMilliseconds = Long.MAX_VALUE,
                         identitySignature = byteArrayOf(1)
                     ),
-                accessEndpoint = "http://mailbox",
+                accessEndpoint = accessEndpoint,
                 retrievalCapability = "retrieval-capability"
             )
     }
