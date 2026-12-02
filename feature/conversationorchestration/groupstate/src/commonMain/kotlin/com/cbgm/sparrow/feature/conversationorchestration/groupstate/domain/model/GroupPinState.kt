@@ -5,7 +5,9 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 
 /**
  * The persisted pin slot of one group; [messageId] is null while nothing is pinned. [publishPending] marks a local
- * change that is shown already but not queued for the members yet.
+ * change that is shown already but not queued for the members yet. [pinnedBySigningPublicKey] is the group signing key
+ * of the admin who pinned the message, [pinnedByContactId] the contact it belongs to (null for the local user, see
+ * [isPinnedByMe], or for a member this device does not know).
  */
 data class GroupPinState(
     val groupId: String,
@@ -18,7 +20,10 @@ data class GroupPinState(
     val replyToMessageId: String?,
     val pinnedAtEpochMilliseconds: Long?,
     val changedAtEpochMilliseconds: Long,
-    val publishPending: Boolean = false
+    val publishPending: Boolean = false,
+    val pinnedBySigningPublicKey: ByteArray? = null,
+    val pinnedByContactId: String? = null,
+    val isPinnedByMe: Boolean = false
 ) {
     /** The pinned expense board that is still open, if any. */
     val activeExpenseBoard: ExpenseBoard?
@@ -40,7 +45,10 @@ data class GroupPinState(
             replyToMessageId == other.replyToMessageId &&
             pinnedAtEpochMilliseconds == other.pinnedAtEpochMilliseconds &&
             changedAtEpochMilliseconds == other.changedAtEpochMilliseconds &&
-            publishPending == other.publishPending
+            publishPending == other.publishPending &&
+            pinnedBySigningPublicKey.contentEquals(other.pinnedBySigningPublicKey) &&
+            pinnedByContactId == other.pinnedByContactId &&
+            isPinnedByMe == other.isPinnedByMe
 
     override fun hashCode(): Int = 31 * groupId.hashCode() + changedAtEpochMilliseconds.hashCode()
 

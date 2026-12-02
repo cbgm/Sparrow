@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mail
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactTransportRoutingIdUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.datasource.MailboxSyncStateDataSource
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessingResult
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessor
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
@@ -25,7 +26,8 @@ import kotlinx.coroutines.sync.withLock
  * sender its key does not prove is acknowledged and dropped ([InvitationLetterRepository.open]).
  *
  * An envelope that fails stays in its mailbox and is retried on the next sync; it never stops the envelopes
- * behind it or the other mailboxes. One sync runs at a time, so an envelope is never processed twice at once.
+ * behind it or the other mailboxes. One sync runs at a time, so an envelope is never processed twice at once. While it
+ * runs, [MailboxSyncStateDataSource] says so, so screens can wait for the last of several updates.
  */
 class MailboxPendingSynchronizer(
     private val mailboxRepository: MailboxRepository,
@@ -33,7 +35,8 @@ class MailboxPendingSynchronizer(
     private val incomingEnvelopeProcessor: IncomingEnvelopeProcessor,
     private val resolveContactRoutingId: ResolveContactTransportRoutingIdUseCase,
     private val invitationMailbox: InvitationMailboxRepository,
-    private val invitationLetters: InvitationLetterRepository
+    private val invitationLetters: InvitationLetterRepository,
+    private val syncState: MailboxSyncStateDataSource
 ) {
     private val logger = SparrowLog.withTag("MailboxPendingSynchronizer")
     private val synchronizing = Mutex()
@@ -42,15 +45,20 @@ class MailboxPendingSynchronizer(
     suspend fun synchronize(): Result<Int> =
         safeSuspendCall(logFailure = false) {
             synchronizing.withLock {
-                val credentials = mailboxRouteRepository.receiving().getOrThrow() + invitationMailbox.receiving().getOrThrow()
-                credentials.sumOf { credential -> synchronize(credential) }
+                syncState.whileSynchronizing {
+                    val credentials =
+                        mailboxRouteRepository.receiving().getOrThrow() + invitationMailbox.receiving().getOrThrow()
+                    credentials.sumOf { credential -> synchronize(credential) }
+                }
             }
         }
 
     /** Only [credentials], the mailboxes known to hold envelopes. */
     suspend fun synchronize(credentials: List<LocalMailboxCredential>): Result<Int> =
         safeSuspendCall(logFailure = false) {
-            synchronizing.withLock { credentials.sumOf { credential -> synchronize(credential) } }
+            synchronizing.withLock {
+                syncState.whileSynchronizing { credentials.sumOf { credential -> synchronize(credential) } }
+            }
         }
 
     private suspend fun synchronize(credential: LocalMailboxCredential): Int {

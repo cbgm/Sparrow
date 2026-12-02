@@ -3,7 +3,6 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workfl
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PollPolicy
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationFailure
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationFailureReason
@@ -11,23 +10,30 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Convers
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.GroupMessageAccess
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.PollHolder
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckGroupMessageAccessUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EncryptGroupOperationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EnqueueGroupPacketsUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollHolderUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupRecipientsUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveGroupPollUseCase
 import com.cbgm.sparrow.protocol.message.MessageOperation
 import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 import kotlin.reflect.KClass
 
-/** CheckMembership -> FindPollMessage -> FindRecipients -> FindPoll -> SaveVote -> EncryptVote -> EnqueueVote. */
+/**
+ * CheckMembership -> FindPollHolder -> FindRecipients -> FindPoll -> SaveVote -> EncryptVote -> EnqueueVote.
+ *
+ * A member who joined after the poll was pinned has the poll only in the pin ([PollHolder.Pin]): the vote is saved
+ * there and sent like any other vote, so members with the message apply it to theirs.
+ */
 class VoteGroupPollWorkflow internal constructor(
-    private val attachmentRepository: MessageAttachmentOperationsRepository,
     private val checkGroupMessageAccess: CheckGroupMessageAccessUseCase,
-    private val findGroupPollMessage: FindGroupPollMessageUseCase,
+    private val findGroupPollHolder: FindGroupPollHolderUseCase,
     private val findGroupRecipients: FindGroupRecipientsUseCase,
     private val findGroupPoll: FindGroupPollUseCase,
+    private val saveGroupPoll: SaveGroupPollUseCase,
     private val encryptGroupOperation: EncryptGroupOperationUseCase,
     private val enqueueGroupPackets: EnqueueGroupPacketsUseCase
 ) : ConversationWorkflow<GroupMessageCommand.VotePoll, VoteGroupPollWorkflow.Step, VoteGroupPollWorkflow.Outcome> {
@@ -42,14 +48,14 @@ class VoteGroupPollWorkflow internal constructor(
                     GroupMessageAccess.Granted -> Outcome.MembershipActive
                     is GroupMessageAccess.Denied -> Outcome.MembershipInactive(access.reason)
                 }
-            is Step.FindPollMessage -> {
-                findGroupPollMessage(step.command.groupId, step.command.messageId).getOrThrow()
-                Outcome.PollMessageFound
-            }
-            is Step.FindRecipients -> Outcome.RecipientsFound(findGroupRecipients(step.command.groupId).getOrThrow())
+            is Step.FindPollHolder ->
+                Outcome.PollHolderFound(findGroupPollHolder(step.command.groupId, step.command.messageId).getOrThrow())
+            is Step.FindRecipients ->
+                Outcome.RecipientsFound(step.holder, findGroupRecipients(step.command.groupId).getOrThrow())
             is Step.FindPoll ->
                 Outcome.PollFound(
-                    findGroupPoll(step.command.messageId, step.command.pollId).getOrThrow(),
+                    step.holder,
+                    findGroupPoll(step.holder, step.command.pollId).getOrThrow(),
                     step.recipients
                 )
             is Step.SaveVote -> {
@@ -60,7 +66,7 @@ class VoteGroupPollWorkflow internal constructor(
                         selectedOptionIds = step.command.selectedOptionIds,
                         nowEpochMilliseconds = SystemClock.nowEpochMilliseconds()
                     )
-                attachmentRepository.updateMessagePart(step.command.messageId, voted).getOrThrow()
+                saveGroupPoll(step.holder, voted).getOrThrow()
                 Outcome.VoteSaved(step.recipients)
             }
             is Step.EncryptVote ->
@@ -83,12 +89,14 @@ class VoteGroupPollWorkflow internal constructor(
 
     override fun transition(step: Step, outcome: Outcome): Transition<Step> =
         when (outcome) {
-            Outcome.MembershipActive -> Transition.Next(Step.FindPollMessage(step.command))
+            Outcome.MembershipActive -> Transition.Next(Step.FindPollHolder(step.command))
             is Outcome.MembershipInactive ->
                 Transition.Reject(ConversationFailure(ConversationFailureReason.NOT_ALLOWED, outcome.reason))
-            Outcome.PollMessageFound -> Transition.Next(Step.FindRecipients(step.command))
-            is Outcome.RecipientsFound -> Transition.Next(Step.FindPoll(outcome.recipients, step.command))
-            is Outcome.PollFound -> Transition.Next(Step.SaveVote(outcome.poll, outcome.recipients, step.command))
+            is Outcome.PollHolderFound -> Transition.Next(Step.FindRecipients(outcome.holder, step.command))
+            is Outcome.RecipientsFound ->
+                Transition.Next(Step.FindPoll(outcome.holder, outcome.recipients, step.command))
+            is Outcome.PollFound ->
+                Transition.Next(Step.SaveVote(outcome.holder, outcome.poll, outcome.recipients, step.command))
             is Outcome.VoteSaved -> Transition.Next(Step.EncryptVote(outcome.recipients, step.command))
             is Outcome.VoteEncrypted -> Transition.Next(Step.EnqueueVote(outcome.packets, step.command))
             Outcome.VoteEnqueued -> Transition.Complete()
@@ -101,20 +109,23 @@ class VoteGroupPollWorkflow internal constructor(
             override val command: GroupMessageCommand.VotePoll
         ) : Step
 
-        data class FindPollMessage(
+        data class FindPollHolder(
             override val command: GroupMessageCommand.VotePoll
         ) : Step
 
         data class FindRecipients(
+            val holder: PollHolder,
             override val command: GroupMessageCommand.VotePoll
         ) : Step
 
         data class FindPoll(
+            val holder: PollHolder,
             val recipients: List<String>,
             override val command: GroupMessageCommand.VotePoll
         ) : Step
 
         data class SaveVote(
+            val holder: PollHolder,
             val poll: Poll,
             val recipients: List<String>,
             override val command: GroupMessageCommand.VotePoll
@@ -138,13 +149,17 @@ class VoteGroupPollWorkflow internal constructor(
             val reason: String
         ) : Outcome
 
-        data object PollMessageFound : Outcome
+        data class PollHolderFound(
+            val holder: PollHolder
+        ) : Outcome
 
         data class RecipientsFound(
+            val holder: PollHolder,
             val recipients: List<String>
         ) : Outcome
 
         data class PollFound(
+            val holder: PollHolder,
             val poll: Poll,
             val recipients: List<String>
         ) : Outcome

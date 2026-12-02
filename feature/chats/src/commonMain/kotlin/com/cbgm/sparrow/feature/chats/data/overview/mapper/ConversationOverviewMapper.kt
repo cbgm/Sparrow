@@ -18,7 +18,7 @@ internal fun ConversationSummaryDto.toConversationOverview(): ConversationOvervi
         if (type == ConversationOverviewType.GROUP) {
             conversationTitle.orEmpty()
         } else {
-            contactName?.takeIf(String::isNotBlank) ?: "Unknown contact"
+            contactName.orEmpty()
         }
 
     return ConversationOverview(

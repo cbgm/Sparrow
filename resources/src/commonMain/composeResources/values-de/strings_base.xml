@@ -66,4 +66,5 @@
     </plurals>
     <string name="app_error_identity_change_approve_failed">Die Identitätsänderung konnte nicht bestätigt werden.</string>
     <string name="app_error_identity_invitation_update_failed">Die Einladung konnte nicht aktualisiert werden.</string>
+    <string name="base_unknown_contact">Unbekannter Kontakt</string>
 </resources>

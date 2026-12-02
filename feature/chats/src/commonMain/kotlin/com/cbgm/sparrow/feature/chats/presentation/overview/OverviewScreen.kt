@@ -58,6 +58,7 @@ import com.cbgm.sparrow.feature.chats.presentation.overview.model.LastMessagePre
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.OverviewUiEvent
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.OverviewUiState
 import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.base_unknown_contact
 import com.cbgm.sparrow.resources.feature_attachments_media
 import com.cbgm.sparrow.resources.feature_auto_reply
 import com.cbgm.sparrow.resources.feature_chats_attachment
@@ -252,6 +253,9 @@ private fun ConversationItem(
 ) {
     val hasUnread = conversation.unreadCount > 0
 
+    val unknownContactName = stringResource(Res.string.base_unknown_contact)
+    val contactName =
+        conversation.contactName.takeIf { name -> conversation.isGroup || name.isNotBlank() } ?: unknownContactName
     Column(modifier = modifier.fillMaxWidth()) {
         ListItem(
             modifier =
@@ -260,14 +264,14 @@ private fun ConversationItem(
                     .clickable(onClick = onClick),
             leadingContent = {
                 SparrowAvatar(
-                    name = conversation.contactName,
+                    name = contactName,
                     target = conversation.avatarTarget,
                     ring = conversation.avatarRing
                 )
             },
             headlineContent = {
                 Text(
-                    text = conversation.contactName,
+                    text = contactName,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodyLarge,

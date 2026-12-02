@@ -23,7 +23,8 @@ class PrepareGroupPinUseCase(
     private val messageRepository: GroupMessageRepository,
     private val pinRepository: GroupPinRepository,
     private val attachmentRepository: MessageAttachmentOperationsRepository,
-    private val findPinnableGroupMessage: FindPinnableGroupMessageUseCase
+    private val findPinnableGroupMessage: FindPinnableGroupMessageUseCase,
+    private val resolveGroupMemberSigningKey: ResolveGroupMemberSigningKeyUseCase
 ) {
     suspend operator fun invoke(
         groupId: String,
@@ -71,7 +72,9 @@ class PrepareGroupPinUseCase(
             replyToMessageId = message.replyToMessageId,
             pinnedAtEpochMilliseconds = changedAt,
             changedAtEpochMilliseconds = changedAt,
-            publishPending = true
+            publishPending = true,
+            pinnedBySigningPublicKey = resolveGroupMemberSigningKey(groupId, isMine = true, contactId = null).getOrThrow(),
+            isPinnedByMe = true
         )
     }
 }

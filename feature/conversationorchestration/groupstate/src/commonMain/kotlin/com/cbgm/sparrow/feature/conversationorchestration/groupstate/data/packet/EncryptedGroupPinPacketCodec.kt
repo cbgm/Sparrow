@@ -34,7 +34,9 @@ internal class EncryptedGroupPinPacketCodec(
                     messageContent = pin.completedContent(),
                     changedAtEpochMilliseconds = pin.changedAtEpochMilliseconds,
                     adminSigningPublicKey = context.signingKeyPair.publicKey.copyOf(),
-                    adminSignature = UNSIGNED_PACKET_MARKER
+                    adminSignature = UNSIGNED_PACKET_MARKER,
+                    pinnedBySigningPublicKey =
+                        pin.pinnedBySigningPublicKey?.takeIf { pin.messageId != null }?.copyOf() ?: byteArrayOf()
                 )
             val signature =
                 groupCrypto
@@ -62,9 +64,16 @@ internal class EncryptedGroupPinPacketCodec(
     override fun toGroupPinState(
         packet: GroupPinUpdatedPacket,
         senderContactId: String?,
-        isMine: Boolean
+        isMine: Boolean,
+        pinnedByContactId: String?,
+        isPinnedByMe: Boolean
     ): GroupPinState =
-        packet.toGroupPinState(senderContactId = senderContactId, isMine = isMine)
+        packet.toGroupPinState(
+            senderContactId = senderContactId,
+            isMine = isMine,
+            pinnedByContactId = pinnedByContactId,
+            isPinnedByMe = isPinnedByMe
+        )
 
     private fun encodedPayload(packet: GroupPinUpdatedPacket): ByteArray =
         payloadEncoder.encodePinUpdated(

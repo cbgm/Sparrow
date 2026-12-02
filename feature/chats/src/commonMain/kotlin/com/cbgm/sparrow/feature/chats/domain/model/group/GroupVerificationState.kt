@@ -22,7 +22,9 @@ data class GroupVerificationContext(
     val isLocalAdmin: Boolean,
     val ownerContactId: String?,
     val ownInvitationId: String?,
-    val isLeavePending: Boolean
+    val isLeavePending: Boolean,
+    /** The local user created the group; only then is its own row shown as verified. */
+    val isLocalCreator: Boolean = false
 )
 
 data class GroupVerificationState(

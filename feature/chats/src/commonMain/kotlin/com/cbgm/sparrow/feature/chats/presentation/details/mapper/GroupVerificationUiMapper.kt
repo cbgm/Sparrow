@@ -18,6 +18,7 @@ import com.cbgm.sparrow.feature.contacts.presentation.overview.mapper.toContactG
 internal fun buildGroupVerificationSummary(
     isLocalAdmin: Boolean,
     isLocalMemberActive: Boolean = true,
+    isLocalCreator: Boolean = false,
     ownerContactId: String?,
     ownerDisplayName: String,
     ownInvitationId: String?,
@@ -91,7 +92,8 @@ internal fun buildGroupVerificationSummary(
                     !isLocalAdmin &&
                         ownPair != null &&
                         ownPair.isActive() &&
-                        !ownPair.participantVerifiedAdmin
+                        !ownPair.participantVerifiedAdmin,
+                isLocalCreator = isLocalAdmin && isLocalCreator
             )
         } else {
             null

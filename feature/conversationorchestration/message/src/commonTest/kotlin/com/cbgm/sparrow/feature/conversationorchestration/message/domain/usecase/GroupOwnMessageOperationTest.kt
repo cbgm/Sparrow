@@ -12,9 +12,11 @@ import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContex
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.ConversationInfo
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.GroupRecipientState
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.PollHolder
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UnreadIncomingMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.PinnedGroupPollRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
@@ -29,6 +31,7 @@ import kotlin.test.assertTrue
 class GroupOwnMessageOperationTest {
     private val messages = FakeGroupMessages()
     private val attachments = FakePollAttachments()
+    private val pinnedPolls = FakePinnedPolls()
     private val recipients = FindGroupRecipientsUseCase(messages)
 
     @Test
@@ -61,7 +64,7 @@ class GroupOwnMessageOperationTest {
     @Test
     fun closedPollIsRefusedBeforeTheCloseIsSent() = runBlocking<Unit> {
         attachments.parts = listOf(poll(closedAt = 5L))
-        val error = FindGroupPollUseCase(attachments).closing(MESSAGE_ID, POLL_ID, 9L).exceptionOrNull()
+        val error = FindGroupPollUseCase(attachments, pinnedPolls).closing(PollHolder.Message(queuedMessage()), POLL_ID, 9L).exceptionOrNull()
         assertIs<IllegalArgumentException>(error)
         assertEquals("Poll is already closed", error.message)
     }
@@ -69,9 +72,28 @@ class GroupOwnMessageOperationTest {
     @Test
     fun openPollIsClosedInMemoryOnly() = runBlocking<Unit> {
         attachments.parts = listOf(poll(closedAt = null))
-        val closed = FindGroupPollUseCase(attachments).closing(MESSAGE_ID, POLL_ID, 9L).getOrThrow()
+        val closed = FindGroupPollUseCase(attachments, pinnedPolls).closing(PollHolder.Message(queuedMessage()), POLL_ID, 9L).getOrThrow()
         assertEquals(9L, closed.closedAtEpochMilliseconds)
         assertTrue(attachments.updated.isEmpty())
+    }
+
+    @Test
+    fun pollOfAMessageThisDeviceNeverReceivedIsFoundAndSavedInThePin() = runBlocking<Unit> {
+        pinnedPolls.pin = PollHolder.Pin(GROUP_ID, MESSAGE_ID, isMine = false, senderContactId = "bob")
+        pinnedPolls.poll = poll(closedAt = null)
+
+        val holder = FindGroupPollHolderUseCase(messages, pinnedPolls)(GROUP_ID, MESSAGE_ID).getOrThrow()
+        assertIs<PollHolder.Pin>(holder)
+        val closed = FindGroupPollUseCase(attachments, pinnedPolls).closing(holder, POLL_ID, 9L).getOrThrow()
+        SaveGroupPollUseCase(attachments, pinnedPolls)(holder, closed).getOrThrow()
+
+        assertEquals(9L, pinnedPolls.poll?.closedAtEpochMilliseconds)
+        assertTrue(attachments.updated.isEmpty())
+    }
+
+    @Test
+    fun pollOfAMessageThatIsNeitherStoredNorPinnedIsNotFound() = runBlocking<Unit> {
+        assertTrue(FindGroupPollHolderUseCase(messages, pinnedPolls)(GROUP_ID, MESSAGE_ID).isFailure)
     }
 
     private fun poll(closedAt: Long?) =
@@ -135,7 +157,8 @@ class GroupOwnMessageOperationTest {
         override suspend fun hasMessageWithTransportMode(groupId: String, transportMode: String): Result<Boolean> =
             error(NOT_USED)
 
-        override suspend fun find(messageId: String): Result<StoredMessage?> = error(NOT_USED)
+        override suspend fun find(messageId: String): Result<StoredMessage?> =
+            Result.success(queued.firstOrNull { message -> message.id == messageId })
 
         override suspend fun findText(messageId: String): Result<String?> = error(NOT_USED)
 
@@ -222,5 +245,22 @@ class GroupOwnMessageOperationTest {
         const val GROUP_ID = "group-1"
         const val MESSAGE_ID = "message-1"
         const val POLL_ID = "poll-1"
+    }
+}
+
+private class FakePinnedPolls : PinnedGroupPollRepository {
+    var pin: PollHolder.Pin? = null
+    var poll: Poll? = null
+
+    override suspend fun findHolder(groupId: String, messageId: String): Result<PollHolder.Pin?> =
+        Result.success(pin?.takeIf { holder -> holder.groupId == groupId && holder.messageId == messageId })
+
+    override suspend fun findPoll(groupId: String, messageId: String, pollId: String): Result<Poll?> =
+        Result.success(poll?.takeIf { findHolder(groupId, messageId).getOrThrow() != null && it.id == pollId })
+
+    override suspend fun savePoll(groupId: String, messageId: String, poll: Poll): Result<Boolean> {
+        if (findHolder(groupId, messageId).getOrThrow() == null) return Result.success(false)
+        this.poll = poll
+        return Result.success(true)
     }
 }

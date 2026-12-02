@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox
 
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactTransportRoutingIdUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.datasource.MailboxSyncStateDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxPendingSynchronizerTest.Companion.LETTER
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxPendingSynchronizerTest.Companion.SPOOFED_LETTER
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxPendingSynchronizerTest.Companion.UNCHECKED_LETTER
@@ -43,7 +44,8 @@ class MailboxPendingSynchronizerTest {
                     incomingEnvelopeProcessor = FakeProcessor,
                     resolveContactRoutingId = ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
                     invitationMailbox = invitationMailbox(),
-                    invitationLetters = FakeLetters
+                    invitationLetters = FakeLetters,
+                    syncState = MailboxSyncStateDataSource()
                 )
 
             assertEquals(1, synchronizer.synchronize().getOrThrow())
@@ -69,7 +71,8 @@ class MailboxPendingSynchronizerTest {
                     incomingEnvelopeProcessor = FakeProcessor,
                     resolveContactRoutingId = ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
                     invitationMailbox = invitationMailbox(),
-                    invitationLetters = FakeLetters
+                    invitationLetters = FakeLetters,
+                    syncState = MailboxSyncStateDataSource()
                 )
 
             assertEquals(1, synchronizer.synchronize().getOrThrow())
@@ -93,7 +96,8 @@ class MailboxPendingSynchronizerTest {
                     FakeProcessor,
                     ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
                     invitationMailbox(),
-                    FakeLetters
+                    FakeLetters,
+                    MailboxSyncStateDataSource()
                 )
             val listener = MailboxArrivalListener(mailboxRepository, routes, synchronizer, invitationMailbox())
 
@@ -119,7 +123,8 @@ class MailboxPendingSynchronizerTest {
                     incomingEnvelopeProcessor = FakeProcessor,
                     resolveContactRoutingId = ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
                     invitationMailbox = invitationMailbox(),
-                    invitationLetters = FakeLetters
+                    invitationLetters = FakeLetters,
+                    syncState = MailboxSyncStateDataSource()
                 )
             FakeProcessor.senders.clear()
 
@@ -159,7 +164,8 @@ class MailboxPendingSynchronizerTest {
         incomingEnvelopeProcessor = FakeProcessor,
         resolveContactRoutingId = ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
         invitationMailbox = invitationMailbox(invitations),
-        invitationLetters = FakeLetters
+        invitationLetters = FakeLetters,
+        syncState = MailboxSyncStateDataSource()
     )
 
     /** Holds [invitations]; no node is asked. */

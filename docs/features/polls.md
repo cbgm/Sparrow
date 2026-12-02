@@ -91,7 +91,7 @@ Direct chat explicitly rejects `PollVote` and `PollClose`; poll operations are g
 
 ## Voters and anonymity
 
-`PollMessageUiMapper` resolves voter IDs through `PollUi.voterDisplayNames`. The local vote marker is mapped to the saved local identity name by the group presentation mapping. Unresolved IDs fall back to `Unknown contact` rather than exposing raw IDs.
+`PollMessageUiMapper` resolves voter IDs through `PollUi.voterDisplayNames`. The local vote marker is mapped to the saved local identity name by the group presentation mapping. Unresolved IDs fall back to the "Unknown contact" text (`base_unknown_contact`) rather than exposing raw IDs.
 
 Anonymous polls retain vote counts but do not expose voter lists. Non-anonymous polls can open `PollVotersScreen`, grouped by option.
 
@@ -105,4 +105,4 @@ Anonymous polls retain vote counts but do not expose voter lists. Non-anonymous 
 
 A group pin stores a snapshot of `GroupMessageContent`, so polls can be pinned like other group user messages. `GroupPinnedMessage` renders `PollMessageContent` and forwards poll vote/close events. `GroupPinRepositoryImpl` can locate nested `PollDto.images` when loading a detached pinned image.
 
-When the original message is available in current conversation state, presentation can use the live message so vote totals/closed state are not permanently frozen at the original pin snapshot.
+When the original message is available in current conversation state, presentation can use the live message so vote totals/closed state are not permanently frozen at the original pin snapshot. A member without the message votes on and receives votes for the pinned poll itself; see [Pinned messages](pinned-messages.md#polls).

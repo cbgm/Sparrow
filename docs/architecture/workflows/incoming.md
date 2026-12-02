@@ -659,10 +659,13 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupPin`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/metadata/ReceiveGroupPinWorkflow.kt`
 - **Lock:** none
-- **Uses:** `GroupPinPacketCodec`, `AuthorizeGroupMetadataUseCase`, `CheckIncomingGroupStateVersionUseCase`, `ResolveIncomingPinSenderUseCase`, `SaveGroupPinUseCase`
+- **Uses:** `GroupPinPacketCodec`, `AuthorizeGroupMetadataUseCase`, `CheckIncomingGroupStateVersionUseCase`, `ResolveIncomingPinSenderUseCase`, `LocalizePinnedPollVotersUseCase`, `SaveGroupPinUseCase`
 
 ```text
 VerifySignature -> AuthorizeAdmin -> CheckPinSlot -> [ResolveMessageSender] -> SavePin
+
+ResolveMessageSender also resolves who pinned the message, and maps a pinned poll's voters to this device's
+contacts ([LocalizePinnedPollVotersUseCase]).
 
 Older updates are dropped, and an active expense board keeps the pin slot against other messages. SavePin checks
 both again atomically with the save, because a local pin may be saved while the sender is resolved.
@@ -734,7 +737,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ApplyRemoteMessageOperation`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/operation/ApplyRemoteMessageOperationWorkflow.kt`
 - **Lock:** none
-- **Uses:** `AuthorizeRemoteMessageOperationUseCase`, `DirectMessageRepository`, `GroupMessageRepository`, `MessageAttachmentOperationsRepository`, `MessageReactionRepository`, `DiscardDirectMessagesUseCase`, `DiscardGroupMessagesUseCase`, `FindGroupPollUseCase`, `ParkedMessageOperationRepository`
+- **Uses:** `AuthorizeRemoteMessageOperationUseCase`, `DirectMessageRepository`, `GroupMessageRepository`, `MessageReactionRepository`, `DiscardDirectMessagesUseCase`, `DiscardGroupMessagesUseCase`, `FindGroupPollUseCase`, `FindGroupPollHolderUseCase`, `SaveGroupPollUseCase`, `ParkedMessageOperationRepository`
 
 ```text
 FindTarget, then by operation:
@@ -743,12 +746,14 @@ Delete:    CheckSender -> DeleteMessage
 Reaction:  SaveReaction | RemoveReaction
 PollVote:  FindPoll -> SavePoll
 PollClose: CheckPollCloser -> FindPoll -> SavePoll
-No target: Park
+No target: FindPinnedPoll (poll operations), else Park
 
 [AuthorizeRemoteMessageOperationUseCase] decides who may change which message. Edits keep the text with the
 latest edit time, not the one that arrived last, because live and mailbox copies can overtake each other.
 An operation whose message has not arrived yet, for example an edit that overtook it after a reconnect, is
-parked and applied once the message is stored ([ApplyParkedMessageOperationsWorkflow]).
+parked and applied once the message is stored ([ApplyParkedMessageOperationsWorkflow]). A poll vote or close whose
+message this device never received, because it joined after the poll was pinned, changes the poll in the pin
+instead ([PollHolder.Pin]); the message will never arrive, so parking it would lose it.
 ```
 
 ```mermaid
@@ -760,6 +765,7 @@ stateDiagram-v2
     FindTarget --> FindPoll : TargetFound
     FindTarget --> RemoveReaction : TargetFound
     FindTarget --> SaveReaction : TargetFound
+    FindTarget --> FindPinnedPoll : TargetMissing
     FindTarget --> Park : TargetMissing
     CheckEditable --> ReplaceText : Editable
     ReplaceText --> [*] : Applied
@@ -770,6 +776,9 @@ stateDiagram-v2
     CheckPollCloser --> FindPoll : PollCloserAllowed
     FindPoll --> SavePoll : PollFound
     SavePoll --> [*] : Applied
+    FindPinnedPoll --> CheckPollCloser : PinnedPollFound
+    FindPinnedPoll --> FindPoll : PinnedPollFound
+    FindPinnedPoll --> Park : PinnedPollMissing
     Park --> [*] : Parked
 ```
 

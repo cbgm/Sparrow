@@ -13,7 +13,8 @@ import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_MESSAGE_MEDIA_PREVI
 import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_VOTER_PREVIEW
 import com.cbgm.sparrow.feature.polls.util.PollConstants.MILLISECONDS_PER_MINUTE
 
-fun PollUi.toPollMessageUiState(nowEpochMilliseconds: Long): PollMessageUiState {
+/** [unknownVoterName] names a voter without a known name. */
+fun PollUi.toPollMessageUiState(nowEpochMilliseconds: Long, unknownVoterName: String): PollMessageUiState {
     val media =
         images.map { image ->
             MediaItemUi(
@@ -57,7 +58,7 @@ fun PollUi.toPollMessageUiState(nowEpochMilliseconds: Long): PollMessageUiState 
                     option.voterIds.map { voterId ->
                         PollVoterUi(
                             id = voterId,
-                            displayName = voterDisplayNames[voterId] ?: "Unknown contact"
+                            displayName = voterDisplayNames[voterId] ?: unknownVoterName
                         )
                     }
                 }

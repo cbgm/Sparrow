@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.chats.di
 
 import androidx.lifecycle.SavedStateHandle
+import com.cbgm.sparrow.feature.chats.data.datasource.MailboxSyncDataSource
 import com.cbgm.sparrow.feature.chats.data.datasource.MessageHistoryDataSource
 import com.cbgm.sparrow.feature.chats.data.direct.datasource.DirectConversationDataSource
 import com.cbgm.sparrow.feature.chats.data.direct.repository.DirectConversationReadRepositoryImpl
@@ -15,7 +16,9 @@ import com.cbgm.sparrow.feature.chats.data.group.repository.GroupPinReadReposito
 import com.cbgm.sparrow.feature.chats.data.group.repository.GroupVerificationReadRepositoryImpl
 import com.cbgm.sparrow.feature.chats.data.overview.datasource.ConversationOverviewDataSource
 import com.cbgm.sparrow.feature.chats.data.overview.repository.ConversationOverviewRepositoryImpl
+import com.cbgm.sparrow.feature.chats.data.repository.MailboxSyncRepositoryImpl
 import com.cbgm.sparrow.feature.chats.data.repository.MessageHistoryRepositoryImpl
+import com.cbgm.sparrow.feature.chats.domain.repository.MailboxSyncRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.MessageHistoryRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.direct.DirectConversationReadRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupAvatarReadRepository
@@ -26,6 +29,7 @@ import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupVerificationR
 import com.cbgm.sparrow.feature.chats.domain.repository.overview.ConversationOverviewRepository
 import com.cbgm.sparrow.feature.chats.domain.usecase.FindMessageHistoryCursorUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.LoadOlderMessagesUseCase
+import com.cbgm.sparrow.feature.chats.domain.usecase.ObserveMailboxSyncUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.ObserveMessageDaysUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.contact.EncodeContactForSharingUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.contact.ReconnectContactUseCase
@@ -95,6 +99,9 @@ private fun org.koin.core.module.Module.registerGroupData() {
     singleOf(::GroupAvatarDataSource) { bind<GroupAvatarSource>() }
     singleOf(::GroupDescriptionDataSource)
     singleOf(::GroupPinDataSource) { bind<GroupPinnedAttachmentSource>() }
+    singleOf(::MailboxSyncDataSource)
+    singleOf(::MailboxSyncRepositoryImpl) { bind<MailboxSyncRepository>() }
+    singleOf(::ObserveMailboxSyncUseCase)
 }
 
 private fun org.koin.core.module.Module.registerRepositories() {
@@ -206,6 +213,7 @@ private fun org.koin.core.module.Module.registerViewModelControllers() {
             savedStateHandle = get(),
             observeChatContext = get(),
             observeExpenseSummary = get(),
+            observeMailboxSync = get(),
             observeVoiceRecordingActive = get(),
             getLocalIdentityName = get(),
             historyController = get(),

@@ -3,6 +3,8 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workf
 import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
+import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
+import com.cbgm.sparrow.core.base.messagepart.domain.model.PollOption
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowLocks
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowRegistry
@@ -12,13 +14,16 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.comman
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.OperationConversation
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.AuthorizeRemoteMessageOperationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.FindOperationTargetUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.PollHolder
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckMessageEditableUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckPollClosePermissionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DiscardDirectMessagesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DiscardGroupMessagesUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollHolderUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireMessageWithoutPaymentUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveGroupPollUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministrationUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingMessageRejectedException
 import com.cbgm.sparrow.protocol.message.MessageOperation
@@ -36,6 +41,7 @@ import kotlin.test.assertTrue
 class ParkedMessageOperationsTest {
     private val store = MessageStore()
     private val parked = FakeParkedMessageOperationRepository()
+    private val pinnedPolls = FakePinnedGroupPollRepository()
     private val engine = workflowEngine()
 
     @Test
@@ -46,6 +52,34 @@ class ParkedMessageOperationsTest {
         storeMessage(text = "Fixd typo")
         assertEquals("Fixed typo", store.texts[MESSAGE_ID])
         assertTrue(parked.parked.isEmpty())
+    }
+
+    @Test
+    fun voteOnAPollThisDeviceOnlyHasInThePinIsSavedInThePin() = runBlocking {
+        pinnedPolls.pin = PollHolder.Pin(CONVERSATION_ID, MESSAGE_ID, isMine = false, senderContactId = "bob")
+        pinnedPolls.poll = pinnedPoll()
+
+        receive(operation(MessageOperation.PollVote(MESSAGE_ID, POLL_ID, setOf("yes")), OperationConversation.GROUP, sentAt = 2))
+
+        assertEquals(setOf(SENDER), pinnedPolls.poll?.options?.first { it.id == "yes" }?.voterIds)
+        assertTrue(parked.parked.isEmpty())
+    }
+
+    @Test
+    fun closeOfAPinnedPollByItsCreatorClosesThePinnedPoll() = runBlocking {
+        pinnedPolls.pin = PollHolder.Pin(CONVERSATION_ID, MESSAGE_ID, isMine = false, senderContactId = SENDER)
+        pinnedPolls.poll = pinnedPoll()
+
+        receive(operation(MessageOperation.PollClose(MESSAGE_ID, POLL_ID, 7), OperationConversation.GROUP, sentAt = 7))
+
+        assertEquals(7L, pinnedPolls.poll?.closedAtEpochMilliseconds)
+    }
+
+    @Test
+    fun voteOnAnUnknownPollWaitsForItsMessage() = runBlocking {
+        receive(operation(MessageOperation.PollVote(MESSAGE_ID, POLL_ID, setOf("yes")), OperationConversation.GROUP, sentAt = 2))
+
+        assertEquals(1, parked.parked.size)
     }
 
     @Test
@@ -174,11 +208,12 @@ class ParkedMessageOperationsTest {
                             ),
                         directMessageRepository = direct,
                         groupMessageRepository = group,
-                        attachmentRepository = attachments,
                         reactionRepository = FakeMessageReactionRepository(store),
                         discardDirectMessages = DiscardDirectMessagesUseCase(direct, attachments),
                         discardGroupMessages = DiscardGroupMessagesUseCase(group, attachments),
-                        findGroupPoll = FindGroupPollUseCase(attachments),
+                        findGroupPoll = FindGroupPollUseCase(attachments, pinnedPolls),
+                        findGroupPollHolder = FindGroupPollHolderUseCase(group, pinnedPolls),
+                        saveGroupPoll = SaveGroupPollUseCase(attachments, pinnedPolls),
                         parkedOperations = parked
                     ),
                     ApplyParkedMessageOperationsWorkflow(engine, parked)
@@ -204,6 +239,13 @@ class ParkedMessageOperationsTest {
         sentAtEpochMilliseconds = sentAt
     )
 
+    private fun pinnedPoll() =
+        Poll(
+            id = POLL_ID,
+            question = "Lunch?",
+            options = listOf(PollOption("yes", "Yes"), PollOption("no", "No"))
+        )
+
     private fun message(transportMode: String = DIRECT_TRANSPORT) =
         StoredMessage(
             id = MESSAGE_ID,
@@ -226,5 +268,6 @@ class ParkedMessageOperationsTest {
         const val SENDER = "alice"
         const val DIRECT_TRANSPORT = "E2EE"
         const val EMOJI = "+1"
+        const val POLL_ID = "poll"
     }
 }

@@ -7,7 +7,9 @@ sealed interface GroupPinUi {
     data class Message(
         val message: MessageBubbleUi,
         val pinnedAtEpochMilliseconds: Long,
-        val canUnpin: Boolean
+        val canUnpin: Boolean,
+        val pinnedByName: String? = null,
+        val isPinnedByMe: Boolean = false
     ) : GroupPinUi
 
     data class Expenses(
