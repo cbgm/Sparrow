@@ -69,7 +69,10 @@ Depending on deployment, infrastructure can observe some metadata such as:
 - encrypted attachment/blob sizes and blob-transfer timing.
 
 Phone verification at sign-up uses Firebase phone authentication on Android, so Google/Firebase
-processes the phone number and sends the SMS. Only the operator's test numbers are bound without it.
+processes the phone number and sends the SMS. The app talks to Firebase directly for this, not through the relays, so
+Google also sees the device's IP address and app check data (Play Integrity, or reCAPTCHA for an app not from the Play
+Store) together with the number, once at sign-up. Only the operator's test
+numbers are bound without it.
 
 Before the SMS, the app reserves a sign-up slot at the phone verifier (sealed, through the relays, for a small proof
 of work); the verifier keeps only the day, its count and hashes of open slots, and the slot links nothing to an
