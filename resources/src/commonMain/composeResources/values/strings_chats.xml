@@ -254,4 +254,11 @@
     <string name="feature_chats_location_unavailable">This location could not be loaded.</string>
     <string name="feature_chats_pinned_by">Pinned by %1$s · %2$s</string>
     <string name="feature_chats_pinned_by_you">Pinned by you · %1$s</string>
+    <string name="feature_chats_draft_label">Draft:</string>
+    <string name="feature_chats_draft_picture">Picture</string>
+    <string name="feature_chats_draft_video">Video</string>
+    <string name="feature_chats_draft_file">File</string>
+    <string name="feature_chats_draft_attachments">%1$d attachments</string>
+    <string name="feature_chats_draft_attachment_missing">An attachment of your draft is no longer on this phone and was left out.</string>
+    <string name="feature_chats_draft_attachments_missing">%1$d attachments of your draft are no longer on this phone and were left out.</string>
 </resources>

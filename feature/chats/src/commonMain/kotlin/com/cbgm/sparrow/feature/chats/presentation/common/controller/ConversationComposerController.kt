@@ -1,23 +1,46 @@
 package com.cbgm.sparrow.feature.chats.presentation.common.controller
 
-import androidx.lifecycle.SavedStateHandle
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Text
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.id.IdGenerator
+import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.attachments.presentation.mapper.toMessagePart
 import com.cbgm.sparrow.feature.chats.domain.model.LocationShareEvent
 import com.cbgm.sparrow.feature.chats.domain.model.LocationShareState
 import com.cbgm.sparrow.feature.chats.domain.model.LocationShareStateMachine
+import com.cbgm.sparrow.feature.chats.domain.model.draft.ConversationDraft
+import com.cbgm.sparrow.feature.chats.domain.model.draft.RestoredConversationDraft
+import com.cbgm.sparrow.feature.chats.domain.usecase.draft.GetConversationDraftUseCase
+import com.cbgm.sparrow.feature.chats.domain.usecase.draft.SaveConversationDraftUseCase
+import com.cbgm.sparrow.feature.media.presentation.mapper.toDomain
+import com.cbgm.sparrow.feature.media.presentation.mapper.toUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionUi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
+/**
+ * The text, reply and attachments of one conversation's composer. What is not sent is kept as the conversation's
+ * draft: saved about a second after the last change and at once when the chat or the app is left, and opened again
+ * with the chat. While a message is edited, the draft is parked and comes back afterwards.
+ */
 class ConversationComposerController(
-    private val media: ConversationMediaController
+    private val media: ConversationMediaController,
+    private val getDraft: GetConversationDraftUseCase,
+    private val saveDraft: SaveConversationDraftUseCase,
+    private val applicationScope: ApplicationCoroutineScope
 ) {
-    private lateinit var state: SavedStateHandle
+    private val logger = SparrowLog.withTag("ConversationComposerController")
+    private var conversationId = ""
     private val _messageText = MutableStateFlow("")
     private val _replyToMessageId = MutableStateFlow("")
     private val _editingMessageId = MutableStateFlow("")
@@ -30,11 +53,36 @@ class ConversationComposerController(
     val isSending: StateFlow<Boolean> = _isSending.asStateFlow()
     val locationShareState: StateFlow<LocationShareState> = _locationShareState.asStateFlow()
 
-    internal fun bind(state: SavedStateHandle) {
-        this.state = state
-        _messageText.value = state[MESSAGE_TEXT_KEY] ?: ""
-        _replyToMessageId.value = state[REPLY_TO_MESSAGE_ID_KEY] ?: ""
-        _editingMessageId.value = state[EDITING_MESSAGE_ID_KEY] ?: ""
+    // Saving starts once the stored draft was read, so an unread draft is never overwritten.
+    private var draftRead = false
+    private var parked: ParkedDraft? = null
+
+    // Saves run one after the other in the application scope, so leaving the chat does not cut the last one off.
+    private val saves = Channel<ConversationDraft>(Channel.UNLIMITED)
+
+    /** Opens the conversation's draft and keeps it saved; [onMissingAttachments] hears of attachments left out. */
+    @OptIn(FlowPreview::class)
+    internal fun bind(
+        conversationId: String,
+        scope: CoroutineScope,
+        onMissingAttachments: (Int) -> Unit
+    ) {
+        this.conversationId = conversationId
+        applicationScope.launch {
+            for (draft in saves) saveDraft(draft).onFailure { logger.error(it) { "Could not save the draft" } }
+        }
+        scope.launch {
+            val stored = getDraft(conversationId).getOrElse { failure ->
+                logger.error(failure) { "Could not open the draft" }
+                return@launch
+            }
+            if (stored != null) restore(stored, onMissingAttachments)
+            draftRead = true
+            combine(_messageText, _replyToMessageId, _editingMessageId, media.selected) { _, _, _, _ -> currentDraft() }
+                .drop(1)
+                .debounce(SAVE_DELAY_MILLISECONDS.milliseconds)
+                .collect(::persist)
+        }
     }
 
     fun setSending(sending: Boolean) {
@@ -50,58 +98,62 @@ class ConversationComposerController(
         }
 
     fun textChanged(text: String) {
-        setMessageText(text)
+        _messageText.value = text
     }
 
     fun reply(messageId: String) {
-        setEditingMessageId("")
-        setReplyToMessageId(messageId)
+        _editingMessageId.value = ""
+        _replyToMessageId.value = messageId
     }
 
     fun clearReply() {
-        setReplyToMessageId("")
+        _replyToMessageId.value = ""
     }
 
+    /** The draft is saved and set aside, then the composer holds the message's text. */
     fun edit(messageId: String, text: String) {
-        setReplyToMessageId("")
-        media.discardSelection()
-        setEditingMessageId(messageId)
-        setMessageText(text)
-    }
-
-    fun cancelEdit() {
-        setEditingMessageId("")
-        setMessageText("")
-    }
-
-    fun clear() {
-        setMessageText("")
-        setReplyToMessageId("")
-        setEditingMessageId("")
-        media.discardSelection()
-    }
-
-    /** Empties the composer as soon as a message is sent; the media files are returned, to be deleted once sending is over. */
-    fun takeForSending(): List<MediaSelectionUi> {
-        setMessageText("")
-        setReplyToMessageId("")
-        setEditingMessageId("")
-        return media.releaseSelection()
-    }
-
-    private fun setMessageText(text: String) {
-        _messageText.value = text
-        state[MESSAGE_TEXT_KEY] = text
-    }
-
-    private fun setReplyToMessageId(messageId: String) {
-        _replyToMessageId.value = messageId
-        state[REPLY_TO_MESSAGE_ID_KEY] = messageId
-    }
-
-    private fun setEditingMessageId(messageId: String) {
+        if (_editingMessageId.value.isBlank()) {
+            saveNow()
+            parked = ParkedDraft(_messageText.value, _replyToMessageId.value, media.releaseSelection())
+        }
+        _replyToMessageId.value = ""
         _editingMessageId.value = messageId
-        state[EDITING_MESSAGE_ID_KEY] = messageId
+        _messageText.value = text
+    }
+
+    /** Editing ended, saved or cancelled: the parked draft comes back. */
+    fun finishEdit() {
+        val draft = parked
+        parked = null
+        _editingMessageId.value = ""
+        _messageText.value = draft?.text.orEmpty()
+        _replyToMessageId.value = draft?.replyToMessageId.orEmpty()
+        media.restore(draft?.media.orEmpty())
+    }
+
+    /**
+     * Empties the composer as soon as a message is sent and drops the draft at once (it must not come back after a
+     * crash); the media files are returned, to be deleted once sending is over.
+     */
+    fun takeForSending(): List<MediaSelectionUi> {
+        _messageText.value = ""
+        _replyToMessageId.value = ""
+        _editingMessageId.value = ""
+        parked = null
+        val sent = media.releaseSelection()
+        saveNow()
+        return sent
+    }
+
+    /** Saves the draft right away: the app goes to the background or a message is edited. */
+    fun saveNow() {
+        if (draftRead) persist(currentDraft())
+    }
+
+    /** The chat is closed: the draft is saved a last time. */
+    fun leave() {
+        saveNow()
+        saves.close()
     }
 
     fun transitionLocation(event: LocationShareEvent) {
@@ -127,10 +179,50 @@ class ConversationComposerController(
         }
     }
 
+    // A draft is restored only into an untouched composer.
+    private fun restore(stored: RestoredConversationDraft, onMissingAttachments: (Int) -> Unit) {
+        val untouched =
+            _messageText.value.isEmpty() && _replyToMessageId.value.isEmpty() &&
+                _editingMessageId.value.isEmpty() && media.selected.value.isEmpty()
+        if (!untouched) return
+        _messageText.value = stored.draft.text
+        _replyToMessageId.value = stored.draft.replyToMessageId.orEmpty()
+        media.restore(stored.draft.media.map { it.toUi() })
+        if (stored.missingAttachmentCount > 0) onMissingAttachments(stored.missingAttachmentCount)
+    }
+
+    // While editing, the parked draft is what is kept.
+    private fun currentDraft(): ConversationDraft {
+        val draft = parked
+        return if (_editingMessageId.value.isNotBlank() && draft != null) {
+            ConversationDraft(
+                conversationId = conversationId,
+                text = draft.text,
+                replyToMessageId = draft.replyToMessageId.takeIf(String::isNotBlank),
+                media = draft.media.map { it.toDomain() }
+            )
+        } else {
+            ConversationDraft(
+                conversationId = conversationId,
+                text = _messageText.value,
+                replyToMessageId = _replyToMessageId.value.takeIf(String::isNotBlank),
+                media = media.selected.value.map { it.toDomain() }
+            )
+        }
+    }
+
+    private fun persist(draft: ConversationDraft) {
+        saves.trySend(draft)
+    }
+
+    private data class ParkedDraft(
+        val text: String,
+        val replyToMessageId: String,
+        val media: List<MediaSelectionUi>
+    )
+
     private companion object {
-        const val MESSAGE_TEXT_KEY = "messageText"
-        const val REPLY_TO_MESSAGE_ID_KEY = "replyToMessageId"
-        const val EDITING_MESSAGE_ID_KEY = "editingMessageId"
+        const val SAVE_DELAY_MILLISECONDS = 1_000L
     }
 }
 

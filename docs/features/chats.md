@@ -42,6 +42,18 @@ Voting and manual closing are group operations. Expiry is evaluated by `PollPoli
 
 One current group pin is synchronized by `PinGroupMessageWorkflow` / `UnpinGroupMessageWorkflow` (outgoing) and `ReceiveGroupPinWorkflow` (incoming); Chats reads it through `GroupPinReadRepository`. `GroupPinnedMessage` shows the pin bar and the pin sheet (`PinnedMessageSheet`), which renders every part directly, polls interactive. Detached pinned images reuse the generic attachment/blob loading path.
 
+## Drafts
+
+What is typed in a chat and not sent is kept as the chat's draft, in the database, and survives closing the chat and the app. `ConversationComposerController` opens it with the chat (`GetConversationDraftUseCase`), saves it about a second after the last change and at once when the app goes to the background (`ON_STOP`) or the chat is closed (`SaveConversationDraftUseCase`); saves run one after the other in the application scope, so leaving the chat does not cut the last one off.
+
+- **Content:** the text, the message replied to and the attachments. A reply alone is no draft; an empty composer removes the draft.
+- **Attachments:** a picked picture, video or file is copied into Sparrow's private storage when it is attached (`MediaSelectionFileRepository`), so deleting the original in the gallery or Downloads changes nothing. The draft keeps these copies (`ConversationDraftMediaEntity`). Only if a copy is gone too (app storage cleared) is that attachment left out, for good, and the chat says how many were left out; a missing preview only drops the preview.
+- **Sending** empties the composer and removes the draft at once, so a crash right after sending cannot bring it back.
+- **Editing** a message saves the draft and parks it; it comes back when the edit is saved or cancelled. While editing, the draft is not overwritten.
+- **Chats list:** a chat with a draft shows "Draft:" with what is attached ("File", "3 attachments") and the text instead of the last message (`ConversationOverviewDraft`); the chat keeps its place and time.
+- **Deleting or leaving** a chat removes its draft and the copies (`DeleteConversationDraftUseCase`). The draft is discarded before the chat screen behind closes, and that screen cannot save it again until the chat is opened again.
+- **Clean-up:** once per app start `DeleteUnusedComposerMediaStartupTask` removes drafts of conversations that are gone and the attachment copies nothing uses any more that are older than a week (left after the app was closed while picking or sending). Copies a draft uses always stay.
+
 ## History/forwarding
 
 Forwarding is the `ForwardMessage` command (target: Direct conversation, group conversation or contact), executed by `ForwardMessageWorkflow`, which reuses the Direct/Group send workflows. History pagination (`LoadOlderMessagesUseCase`) is a separate read path, independent from transport delivery.

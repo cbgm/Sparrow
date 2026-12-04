@@ -1,8 +1,11 @@
 package com.cbgm.sparrow.feature.chats.data.overview.mapper
 
+import com.cbgm.sparrow.data.database.entity.ConversationDraftMediaKind
 import com.cbgm.sparrow.data.database.entity.ConversationType
 import com.cbgm.sparrow.data.database.model.ConversationSummaryDto
 import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverview
+import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverviewDraft
+import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverviewDraftAttachment
 import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverviewPreview
 import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverviewType
 import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
@@ -32,6 +35,7 @@ internal fun ConversationSummaryDto.toConversationOverview(): ConversationOvervi
         participantCount = participantCount,
         type = type,
         isMutuallyVerified = isMutuallyVerified,
+        draft = toConversationOverviewDraft(),
         lastMessagePreview =
             when (lastMessageAttachmentType) {
                 null -> null
@@ -49,3 +53,18 @@ internal fun ConversationSummaryDto.toConversationOverview(): ConversationOvervi
             }
     )
 }
+
+private fun ConversationSummaryDto.toConversationOverviewDraft(): ConversationOverviewDraft? =
+    draftText?.let { text ->
+        ConversationOverviewDraft(
+            text = text,
+            attachmentCount = draftMediaCount,
+            firstAttachment =
+                when (ConversationDraftMediaKind.entries.firstOrNull { it.name == draftFirstMediaKind }) {
+                    ConversationDraftMediaKind.IMAGE -> ConversationOverviewDraftAttachment.PICTURE
+                    ConversationDraftMediaKind.VIDEO -> ConversationOverviewDraftAttachment.VIDEO
+                    ConversationDraftMediaKind.FILE -> ConversationOverviewDraftAttachment.FILE
+                    null -> null
+                }
+        )
+    }

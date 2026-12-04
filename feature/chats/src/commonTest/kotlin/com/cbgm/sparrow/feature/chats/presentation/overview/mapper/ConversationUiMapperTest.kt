@@ -1,8 +1,12 @@
 package com.cbgm.sparrow.feature.chats.presentation.overview.mapper
 
 import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverview
+import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverviewDraft
+import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverviewDraftAttachment
 import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverviewPreview
 import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverviewType
+import com.cbgm.sparrow.feature.chats.presentation.overview.model.DraftAttachmentUi
+import com.cbgm.sparrow.feature.chats.presentation.overview.model.DraftPreviewUi
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.LastMessagePreviewUi
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,6 +36,16 @@ class ConversationUiMapperTest {
         val item = conversation(preview = null, timestamp = null).toConversationListItem()
         assertEquals(null, item.lastMessagePreview)
         assertEquals(false, item.hasMessages)
+    }
+
+    @Test
+    fun draftKeepsTheChatsTimeAndShowsItsAttachment() {
+        val item =
+            conversation(preview = null)
+                .copy(draft = ConversationOverviewDraft("Hi", 1, ConversationOverviewDraftAttachment.PICTURE))
+                .toConversationListItem()
+        assertEquals(DraftPreviewUi("Hi", 1, DraftAttachmentUi.PICTURE), item.draft)
+        assertEquals(conversation(preview = null).toConversationListItem().timestamp, item.timestamp)
     }
 
     private fun conversation(

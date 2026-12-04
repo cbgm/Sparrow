@@ -254,8 +254,8 @@ class DirectConversationActionsController(
         return composerController.takeForSending()
     }
 
-    private fun clearComposer() {
-        composerController.clear()
+    private fun finishEdit() {
+        composerController.finishEdit()
         indicatorController.stopLocalIndicator()
     }
 
@@ -276,7 +276,7 @@ class DirectConversationActionsController(
     }
 
     fun cancelEdit() {
-        composerController.cancelEdit()
+        composerController.finishEdit()
         errors.clear()
     }
 
@@ -287,7 +287,7 @@ class DirectConversationActionsController(
             composerController.setSending(true)
             try {
                 orchestrator.awaitResult(DirectConversationCommand.EditMessage(conversationId, messageId, text))
-                    .onSuccess { clearComposer() }
+                    .onSuccess { finishEdit() }
                     .onFailure { errors.report(Res.string.feature_chats_error_edit_failed, it) }
             } finally {
                 composerController.setSending(false)

@@ -11,7 +11,6 @@ class AndroidMediaSelectionFileDataSource(
     private val context: Context
 ) : MediaSelectionFileDataSource {
     private val directory: File get() = File(context.filesDir, "pending-media")
-    private var checkedStaleFiles = false
 
     override suspend fun save(id: String, bytes: ByteArray, previewBytes: ByteArray?): StoredMediaSelectionPathsDto =
         withContext(Dispatchers.IO) {
@@ -19,19 +18,6 @@ class AndroidMediaSelectionFileDataSource(
             val safeId = id.filter { it.isLetterOrDigit() || it == '-' || it == '_' }
             require(safeId.isNotEmpty()) { "Invalid media ID" }
             val folder = directory.apply { check(isDirectory || mkdirs()) { "Cannot create media storage" } }
-            // Once per process: reclaim copies left after a process kill. A generous
-            // retention window avoids deleting drafts still open in another conversation.
-            if (!checkedStaleFiles) {
-                checkedStaleFiles = true
-                val expiry = System.currentTimeMillis() - STALE_FILE_AGE_MS
-                folder.listFiles()?.forEach { old ->
-                    if (old.isFile && old.lastModified() in 1L until expiry &&
-                        (old.name.endsWith(".content") || old.name.endsWith(".preview"))
-                    ) {
-                        old.delete() // Best effort: cleanup must not prevent selecting new media.
-                    }
-                }
-            }
             val original = File(folder, "$safeId.content")
             val preview = previewBytes?.let { File(folder, "$safeId.preview") }
             try {
@@ -56,7 +42,24 @@ class AndroidMediaSelectionFileDataSource(
         if (file.exists()) check(file.delete()) { "Could not delete temporary media" }
     }
 
+    override suspend fun exists(localFilePath: String): Boolean = withContext(Dispatchers.IO) {
+        requirePrivateFile(localFilePath).isFile
+    }
+
+    override suspend fun deleteStale(keepPaths: Set<String>): Unit = withContext(Dispatchers.IO) {
+        val keep = keepPaths.mapTo(mutableSetOf()) { File(it).canonicalPath }
+        val expiry = System.currentTimeMillis() - STALE_FILE_AGE_MS
+        directory.listFiles()?.forEach { old ->
+            if (old.isFile && old.lastModified() in 1L until expiry && old.canonicalPath !in keep &&
+                (old.name.endsWith(".content") || old.name.endsWith(".preview"))
+            ) {
+                old.delete() // Best effort: one file that cannot be deleted must not stop the others.
+            }
+        }
+    }
+
     private companion object {
+        // Copies left after a process kill. Kept files (drafts) never count; the window spares files a screen still uses.
         const val STALE_FILE_AGE_MS = 7L * 24 * 60 * 60 * 1_000
     }
 

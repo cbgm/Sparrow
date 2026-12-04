@@ -9,6 +9,7 @@ import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.avatar.domain.model.AvatarEditResult
 import com.cbgm.sparrow.feature.avatar.domain.usecase.ConsumeAvatarEditResultUseCase
+import com.cbgm.sparrow.feature.chats.domain.usecase.draft.DeleteConversationDraftUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupDetailsContextUseCase
 import com.cbgm.sparrow.feature.chats.presentation.details.mapper.buildGroupVerificationSummary
 import com.cbgm.sparrow.feature.chats.presentation.details.mapper.toGroupAvatarUiState
@@ -64,7 +65,8 @@ class GroupVerificationViewModel(
     observeContacts: ObserveContactsUseCase,
     private val consumeAvatarEditResult: ConsumeAvatarEditResultUseCase,
     private val getGroupLeaveRequirement: GetGroupLeaveRequirementUseCase,
-    observePendingRemoteIdentityChanges: ObservePendingRemoteIdentityChangesUseCase
+    observePendingRemoteIdentityChanges: ObservePendingRemoteIdentityChangesUseCase,
+    private val deleteConversationDraft: DeleteConversationDraftUseCase
 ) : BaseViewModel() {
     private val conversationId =
         savedStateHandle.requireRouteArgument<String>(AppRoute.GroupDetails::conversationId.name)
@@ -677,6 +679,10 @@ class GroupVerificationViewModel(
         viewModelScope.launch {
             orchestrator.awaitResult(GroupAdministrationCommand.LeaveGroup(conversationId))
                 .onSuccess {
+                    // Before the chat screen behind closes, so it cannot save the draft again.
+                    deleteConversationDraft(conversationId).onFailure { failure ->
+                        SparrowLog.error("GroupVerificationViewModel", "Could not delete the draft of a left group", failure)
+                    }
                     leaveState.value = GroupLeaveUiState(isLeaveRequested = true)
                     navigator.popBackStackTo(AppRoute.Main)
                 }.onFailure { error ->

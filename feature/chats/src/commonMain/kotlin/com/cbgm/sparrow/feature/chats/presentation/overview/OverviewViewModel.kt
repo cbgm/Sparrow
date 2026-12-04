@@ -7,6 +7,7 @@ import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.ChatOpenTrace
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.autoreply.domain.usecase.ObserveActiveAutoReplyUseCase
+import com.cbgm.sparrow.feature.chats.domain.usecase.draft.DeleteConversationDraftUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.overview.ObserveConversationOverviewContextUseCase
 import com.cbgm.sparrow.feature.chats.presentation.overview.mapper.toOverviewUiState
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.ConversationListItemUi
@@ -35,7 +36,8 @@ class OverviewViewModel(
     observeActiveAutoReply: ObserveActiveAutoReplyUseCase,
     private val orchestrator: ConversationOrchestrator,
     private val getGroupLeaveRequirement: GetGroupLeaveRequirementUseCase,
-    observeWaitingForRoute: ObserveWaitingForRouteUseCase
+    observeWaitingForRoute: ObserveWaitingForRouteUseCase,
+    private val deleteConversationDraft: DeleteConversationDraftUseCase
 ) : BaseViewModel() {
     private val logger = SparrowLog.withTag("OverviewViewModel")
     private val error = MutableStateFlow<String?>(null)
@@ -85,6 +87,7 @@ class OverviewViewModel(
                 deleteGroup(chat)
             } else {
                 orchestrator.awaitResult(DirectConversationCommand.DeleteConversation(conversationId))
+                    .onSuccess { discardDraft(conversationId) }
                     .onFailure { failure ->
                         error.value = userFacingError("OverviewViewModel", failure, Res.string.feature_chats_error_chat_delete_failed)
                     }
@@ -103,9 +106,15 @@ class OverviewViewModel(
             return
         }
         orchestrator.awaitResult(GroupAdministrationCommand.DeleteGroup(chat.conversationId))
+            .onSuccess { discardDraft(chat.conversationId) }
             .onFailure { failure ->
                 error.value = userFacingError("OverviewViewModel", failure, Res.string.feature_chats_error_group_delete_failed)
             }
+    }
+
+    // The draft goes with the chat; one left behind is no reason to tell the user.
+    private suspend fun discardDraft(conversationId: String) {
+        deleteConversationDraft(conversationId).onFailure { logger.error(it) { "Could not delete the draft of a deleted chat" } }
     }
 
     private fun currentConversation(conversationId: String): ConversationListItemUi? =

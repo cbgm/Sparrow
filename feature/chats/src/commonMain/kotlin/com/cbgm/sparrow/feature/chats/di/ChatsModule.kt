@@ -5,6 +5,8 @@ import com.cbgm.sparrow.feature.chats.data.datasource.MailboxSyncDataSource
 import com.cbgm.sparrow.feature.chats.data.datasource.MessageHistoryDataSource
 import com.cbgm.sparrow.feature.chats.data.direct.datasource.DirectConversationDataSource
 import com.cbgm.sparrow.feature.chats.data.direct.repository.DirectConversationReadRepositoryImpl
+import com.cbgm.sparrow.feature.chats.data.draft.datasource.ConversationDraftDataSource
+import com.cbgm.sparrow.feature.chats.data.draft.repository.ConversationDraftRepositoryImpl
 import com.cbgm.sparrow.feature.chats.data.group.datasource.GroupAvatarDataSource
 import com.cbgm.sparrow.feature.chats.data.group.datasource.GroupConversationHistoryDataSource
 import com.cbgm.sparrow.feature.chats.data.group.datasource.GroupDescriptionDataSource
@@ -21,6 +23,7 @@ import com.cbgm.sparrow.feature.chats.data.repository.MessageHistoryRepositoryIm
 import com.cbgm.sparrow.feature.chats.domain.repository.MailboxSyncRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.MessageHistoryRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.direct.DirectConversationReadRepository
+import com.cbgm.sparrow.feature.chats.domain.repository.draft.ConversationDraftRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupAvatarReadRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupConversationReadRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupDescriptionReadRepository
@@ -36,6 +39,10 @@ import com.cbgm.sparrow.feature.chats.domain.usecase.contact.ReconnectContactUse
 import com.cbgm.sparrow.feature.chats.domain.usecase.direct.ObserveConversationQueueAvailabilityUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.direct.ObserveDirectChatContextUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.direct.ObserveDirectConversationUseCase
+import com.cbgm.sparrow.feature.chats.domain.usecase.draft.DeleteConversationDraftUseCase
+import com.cbgm.sparrow.feature.chats.domain.usecase.draft.DeleteUnusedComposerMediaUseCase
+import com.cbgm.sparrow.feature.chats.domain.usecase.draft.GetConversationDraftUseCase
+import com.cbgm.sparrow.feature.chats.domain.usecase.draft.SaveConversationDraftUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.LoadGroupPinnedAttachmentUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupChatContextUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupConversationUseCase
@@ -131,6 +138,10 @@ private fun org.koin.core.module.Module.registerRepositories() {
     singleOf(::MessageHistoryRepositoryImpl) {
         bind<MessageHistoryRepository>()
     }
+    singleOf(::ConversationDraftDataSource)
+    singleOf(::ConversationDraftRepositoryImpl) {
+        bind<ConversationDraftRepository>()
+    }
 }
 
 private fun org.koin.core.module.Module.registerUseCases() {
@@ -153,6 +164,11 @@ private fun org.koin.core.module.Module.registerUseCases() {
 
     singleOf(::ObserveConversationOverviewsUseCase)
     singleOf(::ObserveConversationOverviewContextUseCase)
+
+    singleOf(::GetConversationDraftUseCase)
+    singleOf(::SaveConversationDraftUseCase)
+    singleOf(::DeleteConversationDraftUseCase)
+    singleOf(::DeleteUnusedComposerMediaUseCase)
 }
 
 @OptIn(KoinExperimentalAPI::class, KoinViewModelScopeApi::class)
@@ -189,7 +205,8 @@ private fun org.koin.core.module.Module.registerViewModelControllers() {
             observeActiveAutoReply = get(),
             orchestrator = get(),
             getGroupLeaveRequirement = get(),
-            observeWaitingForRoute = get()
+            observeWaitingForRoute = get(),
+            deleteConversationDraft = get()
         )
     }
 
@@ -217,7 +234,6 @@ private fun org.koin.core.module.Module.registerViewModelControllers() {
             observeVoiceRecordingActive = get(),
             getLocalIdentityName = get(),
             historyController = get(),
-            mediaController = get(),
             composerController = get(),
             indicatorController = get(),
             stateController = get(),
@@ -238,7 +254,8 @@ private fun org.koin.core.module.Module.registerViewModelControllers() {
             observeContacts = get(),
             consumeAvatarEditResult = get(),
             getGroupLeaveRequirement = get(),
-            observePendingRemoteIdentityChanges = get()
+            observePendingRemoteIdentityChanges = get(),
+            deleteConversationDraft = get()
         )
     }
 
@@ -259,7 +276,6 @@ private fun org.koin.core.module.Module.registerViewModelControllers() {
             orchestrator = get(),
             observeVoiceRecordingActive = get(),
             historyController = get(),
-            mediaController = get(),
             composerController = get(),
             identityController = get(),
             indicatorController = get(),

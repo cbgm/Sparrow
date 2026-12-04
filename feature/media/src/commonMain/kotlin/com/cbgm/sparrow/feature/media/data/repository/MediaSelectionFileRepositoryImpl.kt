@@ -21,4 +21,10 @@ class MediaSelectionFileRepositoryImpl(
 
     override suspend fun delete(localFilePath: String): Result<Unit> =
         safeSuspendCall { dataSource.delete(localFilePath) }
+
+    override suspend fun exists(localFilePath: String): Result<Boolean> =
+        safeSuspendCall { dataSource.exists(localFilePath) }
+
+    override suspend fun deleteStale(keepPaths: Set<String>): Result<Unit> =
+        safeSuspendCall { dataSource.deleteStale(keepPaths) }
 }

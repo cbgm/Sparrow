@@ -8,4 +8,9 @@ interface MediaSelectionFileDataSource {
     suspend fun read(localFilePath: String): ByteArray
 
     suspend fun delete(localFilePath: String)
+
+    suspend fun exists(localFilePath: String): Boolean
+
+    /** Deletes copies left behind for a long time, except [keepPaths]. */
+    suspend fun deleteStale(keepPaths: Set<String>)
 }

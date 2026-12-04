@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.presentation.model
 
 import com.cbgm.sparrow.core.crypto.InitializeCryptoRuntime
+import com.cbgm.sparrow.feature.chats.domain.usecase.draft.DeleteUnusedComposerMediaUseCase
 import com.cbgm.sparrow.feature.contacts.domain.repository.DeviceContactsPermissionRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ImportDeviceContactsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowRegistry
@@ -49,5 +50,6 @@ data class AppInitializationDependencies(
     val controlPlaneDirectorySynchronizer: ControlPlaneDirectoryRepository,
     val observeLocalIdentityReady: ObserveLocalIdentityReadyUseCase,
     val importDeviceContacts: ImportDeviceContactsUseCase,
-    val deviceContactsPermissionChecker: DeviceContactsPermissionRepository
+    val deviceContactsPermissionChecker: DeviceContactsPermissionRepository,
+    val deleteUnusedComposerMedia: DeleteUnusedComposerMediaUseCase
 )

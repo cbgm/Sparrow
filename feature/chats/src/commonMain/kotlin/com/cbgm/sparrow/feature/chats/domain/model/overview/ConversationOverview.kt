@@ -11,8 +11,22 @@ data class ConversationOverview(
     val participantCount: Int,
     val type: ConversationOverviewType,
     val lastMessagePreview: ConversationOverviewPreview? = null,
-    val isMutuallyVerified: Boolean = false
+    val isMutuallyVerified: Boolean = false,
+    /** What was typed and not sent yet; shown instead of the last message, the chat keeps its place. */
+    val draft: ConversationOverviewDraft? = null
 )
+
+data class ConversationOverviewDraft(
+    val text: String,
+    val attachmentCount: Int,
+    val firstAttachment: ConversationOverviewDraftAttachment?
+)
+
+enum class ConversationOverviewDraftAttachment {
+    PICTURE,
+    VIDEO,
+    FILE
+}
 
 enum class ConversationOverviewType {
     DIRECT,

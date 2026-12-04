@@ -646,10 +646,24 @@ interface ChatDao {
               AND contact_public_identities.keyExchangeStatus = 'MUTUAL'
               AND contact_public_identities.verificationStatus = 'VERIFIED'
               AND contact_public_identities.verifiedByContact = 1
-        ) AS isMutuallyVerified
+        ) AS isMutuallyVerified,
+        conversation_drafts.text AS draftText,
+        (
+            SELECT COUNT(*)
+            FROM conversation_draft_media
+            WHERE conversation_draft_media.conversationId = conversations.id
+        ) AS draftMediaCount,
+        (
+            SELECT conversation_draft_media.kind
+            FROM conversation_draft_media
+            WHERE conversation_draft_media.conversationId = conversations.id
+            ORDER BY conversation_draft_media.position ASC
+            LIMIT 1
+        ) AS draftFirstMediaKind
     FROM conversations
     LEFT JOIN contacts ON contacts.id = conversations.contactId
     LEFT JOIN group_metadata ON group_metadata.groupId = conversations.id
+    LEFT JOIN conversation_drafts ON conversation_drafts.conversationId = conversations.id
     WHERE (
         conversations.type = 'GROUP'
         OR conversations.type = 'DIRECT'
