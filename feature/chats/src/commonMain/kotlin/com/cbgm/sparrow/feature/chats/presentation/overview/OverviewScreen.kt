@@ -47,7 +47,6 @@ import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.circle
 import com.cbgm.sparrow.core.ui.theme.divider
 import com.cbgm.sparrow.core.ui.theme.spacing
-import com.cbgm.sparrow.core.ui.theme.warning
 import com.cbgm.sparrow.feature.avatar.domain.model.AvatarTarget
 import com.cbgm.sparrow.feature.avatar.presentation.component.SparrowAvatar
 import com.cbgm.sparrow.feature.chats.presentation.common.history.component.ScrollToBottomButton
@@ -68,6 +67,8 @@ import com.cbgm.sparrow.resources.feature_chats_draft_attachments
 import com.cbgm.sparrow.resources.feature_chats_draft_file
 import com.cbgm.sparrow.resources.feature_chats_draft_label
 import com.cbgm.sparrow.resources.feature_chats_draft_picture
+import com.cbgm.sparrow.resources.feature_chats_draft_poll
+import com.cbgm.sparrow.resources.feature_chats_draft_poll_empty
 import com.cbgm.sparrow.resources.feature_chats_draft_video
 import com.cbgm.sparrow.resources.feature_chats_location
 import com.cbgm.sparrow.resources.feature_chats_no_conversations_hint
@@ -249,10 +250,9 @@ private fun lastMessagePreviewText(conversation: ConversationListItemUi): String
         else -> stringResource(Res.string.feature_chats_no_messages_yet)
     }
 
-/** "Draft:" in the warning color, then what is attached ("File", "3 attachments") and the text. */
+/** What is attached ("File", "3 attachments") and the text. */
 @Composable
-private fun draftPreviewText(draft: DraftPreviewUi): AnnotatedString {
-    val label = stringResource(Res.string.feature_chats_draft_label)
+private fun draftContent(draft: DraftPreviewUi): String {
     val attachment =
         when {
             draft.attachmentCount > 1 -> stringResource(Res.string.feature_chats_draft_attachments, draft.attachmentCount)
@@ -264,10 +264,22 @@ private fun draftPreviewText(draft: DraftPreviewUi): AnnotatedString {
                 }
             else -> null
         }
-    val content = listOfNotNull(attachment, draft.text.trim().takeIf(String::isNotEmpty)).joinToString(" · ")
-    val warning = MaterialTheme.colorScheme.warning
+    return listOfNotNull(attachment, draft.text.trim().takeIf(String::isNotEmpty)).joinToString(" · ")
+}
+
+/** A poll being created: "Poll · question", or that no question is typed yet. */
+@Composable
+private fun pollDraftContent(question: String): String =
+    question.trim().takeIf(String::isNotEmpty)?.let { stringResource(Res.string.feature_chats_draft_poll, it) }
+        ?: stringResource(Res.string.feature_chats_draft_poll_empty)
+
+/** "Draft:" in the primary color, then [content]. */
+@Composable
+private fun draftPreviewText(content: String): AnnotatedString {
+    val label = stringResource(Res.string.feature_chats_draft_label)
+    val accent = MaterialTheme.colorScheme.primary
     return buildAnnotatedString {
-        withStyle(SpanStyle(color = warning, fontWeight = FontWeight.SemiBold)) { append(label) }
+        withStyle(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)) { append(label) }
         append(" ")
         append(content)
     }
@@ -314,8 +326,14 @@ private fun ConversationItem(
                         MaterialTheme.colorScheme.onSurfaceVariant
                     }
                 val draft = conversation.draft
+                val pollDraftQuestion = conversation.pollDraftQuestion
                 Text(
-                    text = if (draft != null) draftPreviewText(draft) else AnnotatedString(lastMessagePreviewText(conversation)),
+                    text =
+                        when {
+                            draft != null -> draftPreviewText(draftContent(draft))
+                            pollDraftQuestion != null -> draftPreviewText(pollDraftContent(pollDraftQuestion))
+                            else -> AnnotatedString(lastMessagePreviewText(conversation))
+                        },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,

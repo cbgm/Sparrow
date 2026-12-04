@@ -77,6 +77,10 @@ val androidDatabaseModule =
         }
 
         single {
+            get<SparrowDatabase>().pollDraftDao()
+        }
+
+        single {
             get<SparrowDatabase>().identityExchangeDao()
         }
 

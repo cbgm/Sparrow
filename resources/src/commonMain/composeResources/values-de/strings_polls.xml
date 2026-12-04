@@ -55,4 +55,13 @@
     </plurals>
     <string name="feature_polls_label">Umfrage</string>
     <string name="feature_polls_send_failed">Die Umfrage konnte nicht gesendet werden. Bitte versuche es erneut.</string>
+    <string name="feature_polls_draft_from">Entwurf vom %1$s</string>
+    <string name="feature_polls_discard_draft">Entwurf verwerfen</string>
+    <string name="feature_polls_discard_draft_title">Umfrage-Entwurf verwerfen?</string>
+    <string name="feature_polls_discard_draft_text">Frage, Antworten und Einstellungen werden entfernt, ebenso die Kopien der Bilder, die Sparrow für diesen Entwurf behalten hat. Die Originale in deiner Galerie bleiben.</string>
+    <string name="feature_polls_discard">Verwerfen</string>
+    <plurals name="feature_polls_draft_pictures_missing">
+        <item quantity="one">%1$d Bild deines Entwurfs ist nicht mehr auf diesem Telefon und wurde weggelassen.</item>
+        <item quantity="other">%1$d Bilder deines Entwurfs sind nicht mehr auf diesem Telefon und wurden weggelassen.</item>
+    </plurals>
 </resources>

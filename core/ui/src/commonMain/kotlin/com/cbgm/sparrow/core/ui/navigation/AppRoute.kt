@@ -113,7 +113,9 @@ sealed interface AppRoute {
     data object AttachmentStorage : AppRoute
 
     @Serializable
-    data object CreatePoll : AppRoute
+    data class CreatePoll(
+        val groupId: String
+    ) : AppRoute
 
     @Serializable
     data class CreateExpense(

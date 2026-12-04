@@ -20,5 +20,7 @@ data class ConversationSummaryDto(
     val draftText: String? = null,
     val draftMediaCount: Int = 0,
     /** [com.cbgm.sparrow.data.database.entity.ConversationDraftMediaKind] name of the first attachment. */
-    val draftFirstMediaKind: String? = null
+    val draftFirstMediaKind: String? = null,
+    /** Null without a poll draft; its question otherwise (empty while none is typed). */
+    val pollDraftQuestion: String? = null
 )

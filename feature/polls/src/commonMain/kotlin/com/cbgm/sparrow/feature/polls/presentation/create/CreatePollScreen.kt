@@ -15,6 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import com.cbgm.sparrow.core.ui.component.SparrowAlertDialog
+import com.cbgm.sparrow.core.ui.component.SparrowDialogAction
 import com.cbgm.sparrow.core.ui.component.SparrowInputField
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
@@ -32,16 +34,24 @@ import com.cbgm.sparrow.feature.polls.presentation.create.model.CreatePollUiStat
 import com.cbgm.sparrow.feature.polls.presentation.create.model.PollOptionEditorUi
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_back
+import com.cbgm.sparrow.resources.base_cancel
 import com.cbgm.sparrow.resources.feature_polls_create
 import com.cbgm.sparrow.resources.feature_polls_create_title
 import com.cbgm.sparrow.resources.feature_polls_description
 import com.cbgm.sparrow.resources.feature_polls_description_placeholder
+import com.cbgm.sparrow.resources.feature_polls_discard
+import com.cbgm.sparrow.resources.feature_polls_discard_draft
+import com.cbgm.sparrow.resources.feature_polls_discard_draft_text
+import com.cbgm.sparrow.resources.feature_polls_discard_draft_title
+import com.cbgm.sparrow.resources.feature_polls_draft_from
+import com.cbgm.sparrow.resources.feature_polls_draft_pictures_missing
 import com.cbgm.sparrow.resources.feature_polls_infos
 import com.cbgm.sparrow.resources.feature_polls_media
 import com.cbgm.sparrow.resources.feature_polls_options
 import com.cbgm.sparrow.resources.feature_polls_question
 import com.cbgm.sparrow.resources.feature_polls_question_placeholder
 import com.cbgm.sparrow.resources.feature_polls_settings
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -58,7 +68,9 @@ fun CreatePollScreen(
             CreatePollTopBar(
                 containerColor = containerColor,
                 canCreate = uiState.canCreate,
+                canDiscard = uiState.canDiscard,
                 onBack = { onUiEvent(CreatePollUiEvent.BackClicked) },
+                onDiscard = { onUiEvent(CreatePollUiEvent.DiscardClicked) },
                 onCreate = { onUiEvent(CreatePollUiEvent.CreateClicked) }
             )
         }
@@ -69,6 +81,15 @@ fun CreatePollScreen(
             contentPadding = innerPadding,
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
         ) {
+            uiState.draftSavedAt?.let { savedAt ->
+                item(key = "draft") {
+                    Text(
+                        text = stringResource(Res.string.feature_polls_draft_from, savedAt),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             item(key = "info") {
                 InfoSection(
                     title = stringResource(Res.string.feature_polls_infos),
@@ -88,6 +109,7 @@ fun CreatePollScreen(
                 MediaSection(
                     title = stringResource(Res.string.feature_polls_media),
                     media = uiState.media,
+                    missingPictureCount = uiState.missingPictureCount,
                     onUiEvent = onUiEvent,
                     onAddMedia = onAddMedia
                 )
@@ -106,13 +128,48 @@ fun CreatePollScreen(
             }
         }
     }
+    DiscardDraftDialog(
+        isVisible = uiState.isDiscardConfirmationVisible,
+        onConfirm = { onUiEvent(CreatePollUiEvent.DiscardConfirmed) },
+        onDismiss = { onUiEvent(CreatePollUiEvent.DiscardDismissed) }
+    )
+}
+
+@Composable
+private fun DiscardDraftDialog(
+    isVisible: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    SparrowAlertDialog(
+        isVisible = isVisible,
+        onDismissRequest = onDismiss,
+        title = stringResource(Res.string.feature_polls_discard_draft_title),
+        text = { Text(stringResource(Res.string.feature_polls_discard_draft_text)) },
+        dismissButton = {
+            SparrowDialogAction(
+                onClick = onDismiss,
+                text = stringResource(Res.string.base_cancel),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        },
+        confirmButton = {
+            SparrowDialogAction(
+                onClick = onConfirm,
+                text = stringResource(Res.string.feature_polls_discard),
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+    )
 }
 
 @Composable
 private fun CreatePollTopBar(
     containerColor: Color,
     canCreate: Boolean,
+    canDiscard: Boolean,
     onBack: () -> Unit,
+    onDiscard: () -> Unit,
     onCreate: () -> Unit
 ) {
     SparrowTopBar(
@@ -131,6 +188,14 @@ private fun CreatePollTopBar(
             }
         },
         actions = {
+            if (canDiscard) {
+                IconButton(onClick = onDiscard) {
+                    Icon(
+                        imageVector = SparrowIcons.Delete,
+                        contentDescription = stringResource(Res.string.feature_polls_discard_draft)
+                    )
+                }
+            }
             IconButton(onClick = onCreate, enabled = canCreate) {
                 Icon(
                     imageVector = SparrowIcons.Check,
@@ -196,10 +261,18 @@ private fun OptionsSection(
 private fun MediaSection(
     title: String,
     media: List<VisualMediaSelectionUi>,
+    missingPictureCount: Int,
     onUiEvent: (CreatePollUiEvent) -> Unit,
     onAddMedia: () -> Unit
 ) {
     PollSection(title = title) {
+        if (missingPictureCount > 0) {
+            Text(
+                text = pluralStringResource(Res.plurals.feature_polls_draft_pictures_missing, missingPictureCount, missingPictureCount),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         PollMediaEditor(
             media = media,
             onAddMedia = onAddMedia,
@@ -247,7 +320,9 @@ private fun CreatePollTopBarPreview() {
         CreatePollTopBar(
             containerColor = MaterialTheme.colorScheme.background,
             canCreate = true,
+            canDiscard = true,
             onBack = {},
+            onDiscard = {},
             onCreate = {}
         )
     }

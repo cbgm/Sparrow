@@ -59,7 +59,8 @@ internal fun ConversationOverview.toConversationListItem(): ConversationListItem
                 ConversationOverviewPreview.EXPENSE -> LastMessagePreviewUi.EXPENSE
                 null -> null
             },
-        draft = draft?.toDraftPreview()
+        draft = draft?.toDraftPreview(),
+        pollDraftQuestion = pollDraftQuestion
     )
 
 private fun ConversationOverviewDraft.toDraftPreview(): DraftPreviewUi =

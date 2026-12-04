@@ -7,6 +7,12 @@ sealed interface CreatePollUiEvent {
 
     data object CreateClicked : CreatePollUiEvent
 
+    data object DiscardClicked : CreatePollUiEvent
+
+    data object DiscardConfirmed : CreatePollUiEvent
+
+    data object DiscardDismissed : CreatePollUiEvent
+
     data class QuestionChanged(
         val value: String
     ) : CreatePollUiEvent

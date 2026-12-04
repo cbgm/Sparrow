@@ -15,7 +15,8 @@ data class ConversationListItemUi(
     val isGroup: Boolean = false,
     val lastMessagePreview: LastMessagePreviewUi? = null,
     val avatarRing: AvatarRing = AvatarRing.NONE,
-    val draft: DraftPreviewUi? = null
+    val draft: DraftPreviewUi? = null,
+    val pollDraftQuestion: String? = null
 )
 
 data class DraftPreviewUi(

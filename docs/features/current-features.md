@@ -207,7 +207,7 @@ Group admins can synchronize current pin state through `PinGroupMessageWorkflow`
 
 ### Persistence
 
-The current Room database is schema **64** and includes durable recovery, chat drafts, parked early message operations, invitation, membership, pin, link-preview, auto-reply, mailbox-route and protocol-outbox failure state. See [Persistence model](../architecture/persistence.md).
+The current Room database is schema **65** and includes durable recovery, chat drafts, parked early message operations, invitation, membership, pin, link-preview, auto-reply, mailbox-route and protocol-outbox failure state. See [Persistence model](../architecture/persistence.md).
 
 
 ## Avatars and profile-picture editing

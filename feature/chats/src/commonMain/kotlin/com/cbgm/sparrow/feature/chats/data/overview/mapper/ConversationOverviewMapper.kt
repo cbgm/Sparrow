@@ -36,6 +36,7 @@ internal fun ConversationSummaryDto.toConversationOverview(): ConversationOvervi
         type = type,
         isMutuallyVerified = isMutuallyVerified,
         draft = toConversationOverviewDraft(),
+        pollDraftQuestion = pollDraftQuestion,
         lastMessagePreview =
             when (lastMessageAttachmentType) {
                 null -> null

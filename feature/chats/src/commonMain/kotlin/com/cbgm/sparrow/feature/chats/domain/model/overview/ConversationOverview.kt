@@ -13,7 +13,9 @@ data class ConversationOverview(
     val lastMessagePreview: ConversationOverviewPreview? = null,
     val isMutuallyVerified: Boolean = false,
     /** What was typed and not sent yet; shown instead of the last message, the chat keeps its place. */
-    val draft: ConversationOverviewDraft? = null
+    val draft: ConversationOverviewDraft? = null,
+    /** The question of a poll being created and not sent yet; empty while none is typed. Shown when there is no draft. */
+    val pollDraftQuestion: String? = null
 )
 
 data class ConversationOverviewDraft(

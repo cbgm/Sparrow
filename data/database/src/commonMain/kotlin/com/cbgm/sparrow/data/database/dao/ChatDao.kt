@@ -659,11 +659,13 @@ interface ChatDao {
             WHERE conversation_draft_media.conversationId = conversations.id
             ORDER BY conversation_draft_media.position ASC
             LIMIT 1
-        ) AS draftFirstMediaKind
+        ) AS draftFirstMediaKind,
+        poll_drafts.question AS pollDraftQuestion
     FROM conversations
     LEFT JOIN contacts ON contacts.id = conversations.contactId
     LEFT JOIN group_metadata ON group_metadata.groupId = conversations.id
     LEFT JOIN conversation_drafts ON conversation_drafts.conversationId = conversations.id
+    LEFT JOIN poll_drafts ON poll_drafts.conversationId = conversations.id
     WHERE (
         conversations.type = 'GROUP'
         OR conversations.type = 'DIRECT'

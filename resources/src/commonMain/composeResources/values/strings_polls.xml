@@ -55,4 +55,13 @@
     </plurals>
     <string name="feature_polls_label">Poll</string>
     <string name="feature_polls_send_failed">Poll could not be sent. Please try again.</string>
+    <string name="feature_polls_draft_from">Draft from %1$s</string>
+    <string name="feature_polls_discard_draft">Discard draft</string>
+    <string name="feature_polls_discard_draft_title">Discard poll draft?</string>
+    <string name="feature_polls_discard_draft_text">The question, options and settings are removed, and so are the copies of the pictures Sparrow kept for this draft. The originals in your gallery stay.</string>
+    <string name="feature_polls_discard">Discard</string>
+    <plurals name="feature_polls_draft_pictures_missing">
+        <item quantity="one">%1$d picture of your draft is no longer on this phone and was left out.</item>
+        <item quantity="other">%1$d pictures of your draft are no longer on this phone and were left out.</item>
+    </plurals>
 </resources>

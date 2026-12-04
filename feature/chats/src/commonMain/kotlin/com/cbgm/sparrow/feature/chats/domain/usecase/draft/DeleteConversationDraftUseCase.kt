@@ -4,16 +4,19 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.chats.domain.repository.draft.ConversationDraftRepository
 import com.cbgm.sparrow.feature.media.domain.model.VisualMediaSelection
 import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
+import com.cbgm.sparrow.feature.polls.domain.usecase.DeletePollDraftUseCase
 
-/** Removes a conversation's draft together with its attachment copies: the chat was deleted or left. */
+/** Removes a conversation's drafts (text and poll) together with their copies: the chat was deleted or left. */
 class DeleteConversationDraftUseCase(
     private val drafts: ConversationDraftRepository,
-    private val mediaFiles: MediaSelectionFileRepository
+    private val mediaFiles: MediaSelectionFileRepository,
+    private val deletePollDraft: DeletePollDraftUseCase
 ) {
     private val logger = SparrowLog.withTag("DeleteConversationDraftUseCase")
 
     suspend operator fun invoke(conversationId: String): Result<Unit> =
         runCatching {
+            deletePollDraft(conversationId).getOrThrow()
             val draft = drafts.find(conversationId).getOrThrow()
             drafts.discard(conversationId).getOrThrow()
             if (draft == null) return@runCatching

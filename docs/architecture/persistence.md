@@ -1,6 +1,6 @@
 # Persistence
 
-The Android client uses Room. The current `SparrowDatabase` schema version is **64**.
+The Android client uses Room. The current `SparrowDatabase` schema version is **65**.
 
 ## Message storage
 
@@ -84,6 +84,8 @@ Since schema 63 (auto-migration) `GroupPinEntity` also stores who pinned the mes
 ## Drafts
 
 Since schema 64 (auto-migration) `ConversationDraftEntity` (`conversation_drafts`, one row per conversation: text, reply, change time) and `ConversationDraftMediaEntity` (`conversation_draft_media`, one row per attachment in order: kind, the private copy's path and preview path, size, type, file name, dimensions) keep what was typed in a chat and not sent yet. `ConversationDraftDao.replace` writes a draft and its attachments in one transaction. There is no foreign key; drafts of conversations that are gone are removed at startup (`deleteWithoutConversation`). The chats list reads the draft with the conversation summary (`draftText`, `draftMediaCount`, `draftFirstMediaKind`). See [Chats](../features/chats.md#drafts).
+
+Since schema 65 (auto-migration) `PollDraftEntity` (`poll_drafts`, one row per group: question, description, settings, change time), `PollDraftOptionEntity` (`poll_draft_options`, options in order) and `PollDraftMediaEntity` (`poll_draft_media`, pictures in order) keep a poll being created; `PollDraftDao.replace` writes them in one transaction, and drafts of groups that are gone are removed at startup. The chats list reads the question with the conversation summary (`pollDraftQuestion`). See [Polls](../features/polls.md#poll-drafts).
 
 ## Identity and recovery
 

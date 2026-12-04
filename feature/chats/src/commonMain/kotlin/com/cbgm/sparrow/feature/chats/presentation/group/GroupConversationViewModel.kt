@@ -305,7 +305,7 @@ class GroupConversationViewModel(
                 )
             )
 
-            GroupConversationUiEvent.CreatePollClicked -> navigator.navigateTo(AppRoute.CreatePoll)
+            GroupConversationUiEvent.CreatePollClicked -> navigator.navigateTo(AppRoute.CreatePoll(groupId))
             is GroupConversationUiEvent.ActivateExpensesClicked ->
                 expenseController.activateBoard(event.currencyCode)
             GroupConversationUiEvent.CloseExpensesClicked -> expenseController.closeBoard()

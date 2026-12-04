@@ -8,6 +8,8 @@ import com.cbgm.sparrow.feature.media.domain.model.MediaSource
 import com.cbgm.sparrow.feature.media.domain.model.StoredMediaSelectionPaths
 import com.cbgm.sparrow.feature.media.domain.model.VisualMediaSelection
 import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
+import com.cbgm.sparrow.feature.polls.domain.model.PollDraft
+import com.cbgm.sparrow.feature.polls.domain.repository.PollDraftRepository
 
 internal class FakeConversationDraftRepository(
     vararg drafts: ConversationDraft
@@ -70,6 +72,43 @@ internal class FakeMediaSelectionFileRepository(
         return Result.success(Unit)
     }
 }
+
+internal class FakePollDraftRepository(
+    vararg drafts: PollDraft
+) : PollDraftRepository {
+    val drafts = drafts.associateBy(PollDraft::groupId).toMutableMap()
+
+    override suspend fun find(groupId: String): Result<PollDraft?> = Result.success(drafts[groupId])
+
+    override suspend fun save(draft: PollDraft): Result<Unit> {
+        drafts[draft.groupId] = draft
+        return Result.success(Unit)
+    }
+
+    override suspend fun delete(groupId: String): Result<Unit> {
+        drafts.remove(groupId)
+        return Result.success(Unit)
+    }
+
+    override suspend fun deleteWithoutGroup(): Result<Unit> = Result.success(Unit)
+
+    override suspend fun findMediaFilePaths(): Result<Set<String>> =
+        Result.success(drafts.values.flatMap { draft -> draft.media.flatMap { listOfNotNull(it.localFilePath, it.thumbnailFilePath) } }.toSet())
+}
+
+internal fun pollDraft(groupId: String, media: List<VisualMediaSelection>) =
+    PollDraft(
+        groupId = groupId,
+        question = "Where do we eat?",
+        description = "",
+        options = emptyList(),
+        media = media,
+        expiryEnabled = false,
+        expiryMinutes = "",
+        allowMultipleSelection = false,
+        allowVoteChange = true,
+        isAnonymous = false
+    )
 
 internal fun picture(id: String, thumbnail: String? = "$id.preview") =
     VisualMediaSelection(

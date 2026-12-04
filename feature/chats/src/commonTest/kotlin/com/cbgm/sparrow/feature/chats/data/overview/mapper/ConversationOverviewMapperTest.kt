@@ -39,6 +39,12 @@ class ConversationOverviewMapperTest {
     @Test
     fun hasNoDraftWithoutDraftRow() {
         assertNull(summary(null).toConversationOverview().draft)
+        assertNull(summary(null).toConversationOverview().pollDraftQuestion)
+    }
+
+    @Test
+    fun mapsPollDraftQuestion() {
+        assertEquals("Where?", summary(null).copy(pollDraftQuestion = "Where?").toConversationOverview().pollDraftQuestion)
     }
 
     @Test
