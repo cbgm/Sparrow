@@ -165,13 +165,13 @@ iOS builds use the same common build-time configuration path once the iOS runtim
 Windows CMD/PowerShell:
 
 ```text
-gradlew.bat :androidApp:assembleDebug
+gradlew.bat :androidApp:assembleWebsiteDebug
 ```
 
 macOS/Linux:
 
 ```bash
-./gradlew :androidApp:assembleDebug
+./gradlew :androidApp:assembleWebsiteDebug
 ```
 
 Or open the project in Android Studio and run `androidApp`.
@@ -230,6 +230,7 @@ feature/conversationorchestration/ api/engine/delivery/message/membership/invite
 feature/membership/               Group membership, welcome/activation, roles/security
 feature/attachments/              encrypted attachment transfer/cache/storage/UI models
 feature/media/                    gallery/camera/file access, media viewers/export
+feature/media/filebrowser/        own file browser (website build only)
 feature/voice/                    recording/playback/transcription
 feature/polls/                    poll creation/message presentation
 feature/expenses/                 group expenses, balances, currency conversion

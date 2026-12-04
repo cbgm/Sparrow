@@ -47,8 +47,12 @@ private val androidApplicationModules: List<Module> =
         androidSettingsModule
     )
 
+/** [buildModules]: what only one build of the app adds (the website build: Sparrow's own file browser). */
 @OptIn(KoinViewModelScopeApi::class)
-fun initializeAndroidDependencyInjection(application: Application) {
+fun initializeAndroidDependencyInjection(
+    application: Application,
+    buildModules: List<Module> = emptyList()
+) {
     applicationKoin =
         startKoin {
             options(viewModelScopeFactory())
@@ -71,7 +75,7 @@ fun initializeAndroidDependencyInjection(application: Application) {
                 )
             }
             workManagerFactory()
-            modules(commonApplicationModules + androidApplicationModules)
+            modules(commonApplicationModules + androidApplicationModules + buildModules)
         }.koin
 }
 

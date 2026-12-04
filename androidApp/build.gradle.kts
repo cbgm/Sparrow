@@ -72,6 +72,21 @@ android {
         }
     }
 
+    // website: the APK on the website and GitHub releases. It includes Sparrow's own file browser
+    // (:feature:media:filebrowser, "All files access"). play: the AAB for Google Play, which allows that permission
+    // only for file managers and the like, so it leaves the module out and chooses files in the system file picker.
+    // Both share one signing key (Play App Signing with the uploaded key).
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("website") {
+            dimension = "distribution"
+            isDefault = true
+        }
+        create("play") {
+            dimension = "distribution"
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -121,6 +136,9 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)
+    implementation(libs.bundles.koin.core)
+
+    "websiteImplementation"(projects.feature.media.filebrowser)
 
     debugImplementation(libs.compose.uiTooling)
 }
