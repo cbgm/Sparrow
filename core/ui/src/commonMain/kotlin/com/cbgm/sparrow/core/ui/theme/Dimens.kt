@@ -15,6 +15,11 @@ object Dimens {
         val screenBleed = 16.dp
     }
 
+    /** The app keeps its phone layout: on wider windows (tablets, unfolded foldables) it stays this wide, centered. */
+    object AppWindow {
+        val maxContentWidth = 600.dp
+    }
+
     object Slider {
         val trackHeight = 8.dp
         val thumbHeight = 24.dp
