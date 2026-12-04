@@ -46,6 +46,7 @@ The current `settings.gradle.kts` declares 58 modules.
 - `:feature:membership` — group membership/security/admin lifecycle.
 - `:feature:attachments` — encrypted attachment/blob transfer/cache/storage.
 - `:feature:media` — gallery/camera/file selection/viewers/export.
+- `:feature:media:filebrowser` — Sparrow's own file browser ("All files access"); only the website build of the app includes it, the Play build uses the system file picker.
 - `:feature:ocr` — on-device text recognition and receipt parsing for expense scanning.
 - `:feature:voice` — voice record/playback/transcription.
 - `:feature:polls` — poll creation and presentation.

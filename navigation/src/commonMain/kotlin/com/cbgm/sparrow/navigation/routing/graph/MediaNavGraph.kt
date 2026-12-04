@@ -1,16 +1,17 @@
 package com.cbgm.sparrow.navigation.routing.graph
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.feature.media.presentation.filepicker.FilePickerRoute
-import com.cbgm.sparrow.navigation.routing.slideInFromRight
-import com.cbgm.sparrow.navigation.routing.slideOutToRight
 
 fun NavGraphBuilder.mediaNavGraph() {
+    // The system file picker opens on top at once, so this screen appears and goes without a slide.
     composable<AppRoute.FilePicker>(
-        enterTransition = { slideInFromRight() },
-        exitTransition = { slideOutToRight() }
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None }
     ) {
         FilePickerRoute()
     }

@@ -46,13 +46,13 @@ DEBUG_SMS_CODE=123456
 Windows:
 
 ```powershell
-.\gradlew.bat :androidApp:assembleDebug
+.\gradlew.bat :androidApp:assembleWebsiteDebug
 ```
 
 macOS/Linux:
 
 ```bash
-./gradlew :androidApp:assembleDebug
+./gradlew :androidApp:assembleWebsiteDebug
 ```
 
 Android Studio can run the `androidApp` target directly.

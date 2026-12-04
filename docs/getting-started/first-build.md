@@ -13,19 +13,19 @@ The URL must return JSON containing `controlPlanes`. It can be served as `text/p
 Windows:
 
 ```text
-gradlew.bat :androidApp:assembleDebug
+gradlew.bat :androidApp:assembleWebsiteDebug
 ```
 
 macOS/Linux:
 
 ```bash
-./gradlew :androidApp:assembleDebug
+./gradlew :androidApp:assembleWebsiteDebug
 ```
 
 The APK is written below:
 
 ```text
-androidApp/build/outputs/apk/debug/
+androidApp/build/outputs/apk/website/debug/
 ```
 
 The Android application ID is `com.cbgm.sparrow`. Firebase is used only for phone verification by SMS at sign-up; there is no `google-services.json`. The app takes its Firebase project from `FIREBASE_APP_ID`, `FIREBASE_API_KEY` and `FIREBASE_PROJECT_ID` in `local.properties` (see [Local development](../development/local-development.md)); without them it still builds, and debug builds offer a **Skip (debug)** button in the verification dialog.

@@ -4,12 +4,12 @@ import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.media.domain.model.CameraCaptureType
 import com.cbgm.sparrow.feature.media.domain.model.CapturedMedia
-import com.cbgm.sparrow.feature.media.domain.model.FileBrowserContent
 import com.cbgm.sparrow.feature.media.domain.model.FileMediaSelection
 import com.cbgm.sparrow.feature.media.domain.model.GalleryMedia
 import com.cbgm.sparrow.feature.media.domain.model.MediaContentType
 import com.cbgm.sparrow.feature.media.domain.model.MediaSelection
 import com.cbgm.sparrow.feature.media.domain.model.MediaSource
+import com.cbgm.sparrow.feature.media.domain.model.PickedFile
 import com.cbgm.sparrow.feature.media.domain.model.VisualMediaSelection
 import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
 
@@ -70,8 +70,8 @@ class PrepareMediaSelectionUseCase(
         )
     }
 
-    suspend fun fromFileBrowserContent(
-        content: FileBrowserContent
+    suspend fun fromPickedFile(
+        content: PickedFile
     ): Result<MediaSelection> = safeSuspendCall(logFailure = false) {
         val id = IdGenerator.generate(prefix = "file")
         val saved = files.save(id, content.bytes, null).getOrThrow()
