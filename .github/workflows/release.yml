@@ -334,7 +334,7 @@ jobs:
         run: |
           set -euo pipefail
           ./gradlew \
-            :androidApp:assembleDebug \
+            :androidApp:assembleWebsiteDebug \
             -PappVersionName="${{ needs.metadata.outputs.version_name }}" \
             -PappVersionCode="${{ needs.metadata.outputs.version_code }}" \
             --build-cache \
@@ -347,7 +347,7 @@ jobs:
         run: |
           set -euo pipefail
           ./gradlew \
-            :androidApp:assembleRelease \
+            :androidApp:assembleWebsiteRelease \
             -Pbuildkonfig.flavor=release \
             -PappVersionName="${{ needs.metadata.outputs.version_name }}" \
             -PappVersionCode="${{ needs.metadata.outputs.version_code }}" \
@@ -356,12 +356,13 @@ jobs:
             --stacktrace \
             --console=plain
 
+      # The AAB is the Play build (system file picker, no "All files access"); the APKs are the website build.
       - name: Build signed release AAB
         shell: bash
         run: |
           set -euo pipefail
           ./gradlew \
-            :androidApp:bundleRelease \
+            :androidApp:bundlePlayRelease \
             -Pbuildkonfig.flavor=release \
             -PappVersionName="${{ needs.metadata.outputs.version_name }}" \
             -PappVersionCode="${{ needs.metadata.outputs.version_code }}" \
@@ -396,19 +397,19 @@ jobs:
           set -euo pipefail
           version="${{ needs.metadata.outputs.artifact_version }}"
 
-          debug_apk="$(find androidApp/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -type f | head -n 1)"
+          debug_apk="$(find androidApp/build/outputs/apk/website/debug -maxdepth 1 -name '*.apk' -type f | head -n 1)"
           if [[ -z "${debug_apk}" ]]; then
             echo "::error::Android debug APK output is missing."
             exit 1
           fi
 
-          release_apk="$(find androidApp/build/outputs/apk/release -maxdepth 1 -name '*.apk' -type f | head -n 1)"
+          release_apk="$(find androidApp/build/outputs/apk/website/release -maxdepth 1 -name '*.apk' -type f | head -n 1)"
           if [[ -z "${release_apk}" ]]; then
             echo "::error::Android release APK output is missing."
             exit 1
           fi
 
-          release_aab="$(find androidApp/build/outputs/bundle/release -maxdepth 1 -name '*.aab' -type f | head -n 1)"
+          release_aab="$(find androidApp/build/outputs/bundle/playRelease -maxdepth 1 -name '*.aab' -type f | head -n 1)"
           if [[ -z "${release_aab}" ]]; then
             echo "::error::Android release AAB output is missing."
             exit 1
@@ -429,12 +430,15 @@ jobs:
           (cd dist/android-release && sha256sum sparrow-*.apk > SHA256SUMS.txt)
           (cd dist/android-aab && sha256sum sparrow-*.aab > SHA256SUMS.txt)
 
-          mapping_file="androidApp/build/outputs/mapping/release/mapping.txt"
-          if [[ ! -s "${mapping_file}" ]]; then
-            echo "::error::R8 mapping output is missing for the minified release build."
-            exit 1
-          fi
-          cp "${mapping_file}" "dist/android-mapping/mapping-${version}.txt"
+          # One mapping per build: the website APK and the Play AAB are minified separately.
+          for flavor in website play; do
+            mapping_file="androidApp/build/outputs/mapping/${flavor}Release/mapping.txt"
+            if [[ ! -s "${mapping_file}" ]]; then
+              echo "::error::R8 mapping output is missing for the minified ${flavor} release build."
+              exit 1
+            fi
+            cp "${mapping_file}" "dist/android-mapping/mapping-${version}-${flavor}.txt"
+          done
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

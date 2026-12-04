@@ -39,7 +39,7 @@ Image and video are distinct concrete types. The older combined `ImageVideo` cha
 - `MessageAttachmentCacheQueue` — incoming cache coordination;
 - storage/management screens and `AttachmentViewModel`.
 
-`:feature:media` owns gallery/camera/file selection, `MediaItemUi`, viewers and export. `:feature:voice` owns recording/playback/transcription while reusing the shared `Voice` part and attachment persistence.
+`:feature:media` owns gallery/camera/file selection, `MediaItemUi`, viewers and export. How files are chosen depends on the app build (see [Release process](../development/release-process.md#android-release-apk)): the website APK includes `:feature:media:filebrowser`, Sparrow's own file browser (`FileBrowserRoute`, `FileBrowserViewModel`, `FileBrowserDataSource`), which needs "All files access"; the Play AAB leaves it out and uses the system file picker (`SystemFilePickerRoute`, `rememberSystemFilePickerLauncher`: the Storage Access Framework on Android, the document picker on iOS), which grants access to exactly the chosen files and needs no permission. `FilePickerRoute` shows the browser when a `FileBrowserProvider` is registered. `SystemFilePickerViewModel` reads the chosen files (`ReadPickedFileUseCase`, `PickedFileDataSource`, at most the session's size limit) and hands them to the caller's file picker session; the session belongs to the ViewModel, so an app lock that covers the screen after the picker returned loses nothing. Both deliver `PickedFile`s, prepared by `PrepareMediaSelectionUseCase.fromPickedFile`. `:feature:voice` owns recording/playback/transcription while reusing the shared `Voice` part and attachment persistence.
 
 ## Persistence
 

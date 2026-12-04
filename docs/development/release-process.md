@@ -478,7 +478,18 @@ The unified manager is designed to pull/update selected Sparrow backend images w
 
 ## Android release APK
 
-The Android application build uses the `androidApp` release configuration. Release signing requires the keystore material described earlier on this page. Release builds use the configured R8/resource-shrinking rules from the Android Gradle build.
+The Android application has two builds (product flavors of the `distribution` dimension):
+
+| Flavor | Artifact | Release task | File selection |
+|---|---|---|---|
+| `website` (default) | APK for the website and GitHub releases | `:androidApp:assembleWebsiteRelease` | Sparrow's own file browser: includes `:feature:media:filebrowser`, which declares `MANAGE_EXTERNAL_STORAGE` ("All files access") |
+| `play` | AAB for Google Play | `:androidApp:bundlePlayRelease` | the system file picker; leaves the module out, so the AAB has neither the browser nor the permission (Google Play allows "All files access" only for file managers, backup and antivirus apps) |
+
+`androidApp` adds the module with `websiteImplementation` and registers its Koin modules from `src/website/kotlin/.../DistributionModules.kt` (`src/play` registers none). `FilePickerRoute` in `:feature:media` shows the browser when a `FileBrowserProvider` is registered, otherwise the system picker. Everything else is the same code. For local work choose the build variant `websiteDebug` in Android Studio.
+
+Both builds are signed with the same key: Play App Signing uses the uploaded copy of the release key (Play Console → Protected with Play → Play Store protection → Play app signing → Change key → Provide a copy of your app signing key, done once with Google's PEPK tool before the first open-testing or production release). So the Play version and the website APK update each other.
+
+The release configuration of `androidApp` is used for both. Release signing requires the keystore material described earlier on this page. Release builds use the configured R8/resource-shrinking rules from the Android Gradle build.
 
 Before publishing, preserve the release signing keystore independently. If obfuscation is enabled for the release variant, archive the generated mapping file privately for stack-trace de-obfuscation rather than publishing it with the app.
 

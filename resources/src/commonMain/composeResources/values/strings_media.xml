@@ -2,17 +2,6 @@
 <resources>
     <string name="feature_media_choose_gallery">Choose from gallery</string>
     <string name="feature_media_file_picker_title">Files</string>
-    <string name="feature_media_file_picker_search">Search files</string>
-    <string name="feature_media_file_picker_sort">Sort files</string>
-    <string name="feature_media_file_picker_sort_name">Name</string>
-    <string name="feature_media_file_picker_sort_size">Size</string>
-    <string name="feature_media_file_picker_sort_type">Type</string>
-    <string name="feature_media_file_picker_selected">Selected: %1$d / %2$d</string>
-    <string name="feature_media_file_picker_add_files">Add files</string>
-    <string name="feature_media_file_picker_already_selected">Already selected</string>
-    <string name="feature_media_file_picker_empty_folder">This folder is empty</string>
-    <string name="feature_media_file_picker_file_access">Allow file access</string>
-    <string name="feature_media_file_picker_file_access_body">Sparrow needs file access to show the folders and files on this device.</string>
     <string name="feature_media_document_scanner_automatic">Auto</string>
     <string name="feature_media_document_scanner_manual">Manual</string>
     <string name="feature_media_document_scanner_hint_automatic">Place the document inside the frame</string>
@@ -26,4 +15,16 @@
     <string name="feature_media_scan_failed">The scanned document could not be added.</string>
     <string name="feature_media_open_failed">This could not be opened. Please try again.</string>
     <string name="feature_media_error_files_load_failed">Files could not be loaded.</string>
+    <string name="feature_media_file_picker_choose">Choose files</string>
+    <string name="feature_media_file_picker_search">Search files</string>
+    <string name="feature_media_file_picker_sort">Sort files</string>
+    <string name="feature_media_file_picker_sort_name">Name</string>
+    <string name="feature_media_file_picker_sort_size">Size</string>
+    <string name="feature_media_file_picker_sort_type">Type</string>
+    <string name="feature_media_file_picker_selected">Selected: %1$d / %2$d</string>
+    <string name="feature_media_file_picker_add_files">Add files</string>
+    <string name="feature_media_file_picker_already_selected">Already selected</string>
+    <string name="feature_media_file_picker_empty_folder">This folder is empty</string>
+    <string name="feature_media_file_picker_file_access">Allow file access</string>
+    <string name="feature_media_file_picker_file_access_body">Sparrow needs file access to show the folders and files on this device.</string>
 </resources>
