@@ -6,11 +6,11 @@ Coolify runs the Directory, the Control Plane and the Community Node from this r
 | Environment | Branch of the resources | Deploys (Coolify Auto Deploy) |
 |---|---|---|
 | **develop** | `development-directory`, `development-control-plane`, `development-community-node` | every push to `develop` or to any branch made from it: `coolify-develop.yml` moves only the branches of the servers it changes |
-| **production** | `production` | every version tag `v*`: `release.yml` moves the branch `production` to the tag |
+| **production** | `production-directory`, `production-control-plane`, `production-community-node` | every version tag `v*`: `release.yml` moves only the branches of the servers it changes |
 
 Coolify builds the servers itself from the branch. Nothing has to be set up in GitHub: Coolify's GitHub App
 delivers the pushes, and the two workflows move these branches with their own token. In develop the push moved
-last is the one running, per server. Never commit to the `development-*` branches or `production` yourself.
+last is the one running, per server. Never commit to the `development-*` or `production-*` branches yourself.
 
 The files used:
 
@@ -65,8 +65,9 @@ need no DNS, for example:
 2. In each environment create three resources: **+ New → Private Repository (with GitHub App)**, repository
    `cbgm/Sparrow`, **Build Pack: Docker Compose**, **Base Directory** `/`, **Docker Compose Location** from the
    table above. **Branch** (resource → **Git Source** tab) in develop: `development-directory`,
-   `development-control-plane` or `development-community-node`; in production: `production`. They exist after the first push that changes that
-   server and after the first tag; until then use `develop` and `master`. The GitHub App
+   `development-control-plane` or `development-community-node`; in production: `production-directory`,
+   `production-control-plane` or `production-community-node`. The development branches exist after the first push that
+   changes that server, the production branches after the first tag; until then use `develop` and `master`. The GitHub App
    is what tells Coolify about pushes; a "Public Repository" resource gets no pushes and never deploys by itself.
 3. Leave **Auto Deploy** on (**Advanced** tab). **Watch Paths** stay empty: the workflow already moves a server's
    branch only when that server changed, so every move is a real change.
@@ -144,16 +145,24 @@ branches to it. What counts:
 | Community Node | `server/mailbox/`, `server/federation/`, `server/gateway/`, `server/exchange-rates/`, `server/link-preview/`, `server/community-node/`, `server/installer/app/` and the shared ones |
 | shared (Control Plane and Community Node) | `server/protocol/`, `server/security/`, `server/persistence/`, `server/observability/`, `server/Dockerfile`, `build-logic/`, `gradle/`, `gradle.properties`, `settings.gradle.kts` |
 
-A `v*` tag runs `release.yml`; its job *Move the production branch to this tag* force-moves the branch
-`production` to the tagged commit with the workflow's own GitHub token. Coolify's Auto Deploy sees the push and
-builds and deploys the production resources. Pushes to `master` or `release/x.y` never touch `production`.
-Never push to `production` by hand except for a rollback (section 7).
+A `v*` tag runs `release.yml`; its job *Move the production branches of the changed servers* compares the tag with
+the commit each `production-*` branch points to and force-moves only the branches of the servers it changes, by the
+same table, with the workflow's own GitHub token. Coolify's Auto Deploy sees those pushes and builds and deploys only
+those servers; a tag that changes no server (only the app, tests or documentation) deploys nothing. Pushes to
+`master` or `release/x.y` never touch production. Never push to the `production-*` branches by hand except for a
+rollback (section 7).
+
+**Moving from the single `production` branch:** the first tag after the split compares with the old `production`
+branch, moves the branches of changed servers and creates the others at the commit that already runs, so nothing is
+rebuilt needlessly. Before that tag, switch the three production resources to their `production-*` branch (Git
+Source tab); a resource whose branch does not exist yet deploys nothing until the tag created it. The old
+`production` branch is no longer moved and can be deleted afterwards.
 
 ## 7. Updates, rollback and backups
 
-A production update is a new tag. To go back, move `production` to the previous tag
-(`git push --force origin v1.0.0-beta.1^{commit}:refs/heads/production`); a database migration of the newer
-version is not undone, so back up first.
+A production update is a new tag. To go back, move the affected server's branch to the previous tag, for example
+`git push --force origin v1.0.0-beta.1^{commit}:refs/heads/production-community-node`; a database migration of the
+newer version is not undone, so back up first.
 
 Back up the volumes before a production release (Coolify prefixes them with the resource UUID; `docker volume
 ls` shows them): the Directory's `directory-state` (signing key, registrations) and `phone-verifier-state`,
@@ -210,7 +219,7 @@ Nothing else is needed:
 | `502 Bad Gateway` on the Directory | `directory-caddy` is not running or the domain sits on another service or port: the domain belongs on `directory-caddy` without a port; see its log and the log of `directory` |
 | `Directory registration deferred` | the Control Plane's HTTPS is not reachable yet, or wrong Directory URL |
 | A push deploys nothing in develop | no server file changed (intended), the run of *Coolify develop* failed, Auto Deploy is off, the resource does not track its `development-*` branch, or they are not connected through the GitHub App |
-| A tag did not deploy production | the job *Move the production branch to this tag* failed (see the release run), or the production resources do not track `production` |
+| A tag did not deploy production | the tag changed no server file (intended; the release run says "unchanged, not deployed"), the job *Move the production branches of the changed servers* failed, or the resource does not track its `production-*` branch |
 | `Not a phone number with country code` | an entry in `PRESENCE_TEST_PHONE_NUMBERS` is not like `+15550000001` |
 | `Sparrow phone verification: required, but FIREBASE_ADMIN_JSON is empty or not …` | paste the whole service account file with **Is Multiline?** ticked, or set `PHONE_VERIFICATION_REQUIRED=false` |
 | `error mounting … not a directory` | an old Compose file with bind mounts; the Coolify files build their Caddyfiles into the image (`Dockerfile.coolify-caddy`) |

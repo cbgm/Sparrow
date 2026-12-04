@@ -917,10 +917,12 @@ jobs:
 
 
 
-  # Production environment on Coolify: the production resources track the branch "production" with Coolify's own
-  # Auto Deploy. Only a version tag moves that branch, so production builds and deploys only on a new tag.
-  move-production-branch:
-    name: Move the production branch to this tag
+  # Production environment on Coolify: each production resource tracks its own branch (production-directory,
+  # production-control-plane, production-community-node) with Coolify's own Auto Deploy. A version tag moves only the
+  # branches of the servers whose files changed since that branch's commit, so a tag without server changes deploys
+  # nothing. The same rules as coolify-develop.yml decide what counts.
+  move-production-branches:
+    name: Move the production branches of the changed servers
     needs:
       - validate
     if: github.ref_type == 'tag'
@@ -933,11 +935,48 @@ jobs:
       - name: Checkout exact commit
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
-      - name: Point production at the tag
+      - name: Move the branch of every changed server
         shell: bash
         run: |
           set -euo pipefail
-          git push --force origin "${GITHUB_SHA}:refs/heads/production"
-          echo "production now points to ${GITHUB_REF_NAME} (${GITHUB_SHA}); Coolify deploys it."
+          git fetch --no-tags origin '+refs/heads/production*:refs/remotes/origin/production*' || true
+
+          shared='^(server/(protocol|security|persistence|observability)/|server/Dockerfile$|build-logic/|gradle/|gradle\.properties$|settings\.gradle\.kts$|server/everything$)'
+          declare -A patterns=(
+            [directory]='^(server/control-plane-directory/|server/everything$)'
+            [control-plane]="${shared}|^server/(node-registry|presence-directory|control-plane)/|^server/installer/app/"
+            [community-node]="${shared}|^server/(mailbox|federation|gateway|exchange-rates|link-preview|community-node)/|^server/installer/app/"
+          )
+
+          for server in directory control-plane community-node; do
+            branch="production-${server}"
+            # What this server runs now: its branch, or before the first split the old single branch "production".
+            base=""
+            for candidate in "origin/${branch}" "origin/production"; do
+              if git rev-parse -q --verify "${candidate}^{commit}" >/dev/null; then
+                base="${candidate}"
+                break
+              fi
+            done
+
+            if [[ -z "${base}" ]]; then
+              changed="server/everything"
+            else
+              changed="$(git diff --name-only "${base}" "${GITHUB_SHA}")"
+            fi
+            # Tests and documentation never change a running server.
+            relevant="$(printf '%s\n' "${changed}" | grep -vE '/src/test/|(^|/)test_[^/]*\.py$|\.md$|(^|/)README[^/]*$' || true)"
+
+            if printf '%s\n' "${relevant}" | grep -qE "${patterns[${server}]}"; then
+              git push --force origin "${GITHUB_SHA}:refs/heads/${branch}"
+              echo "${branch} -> ${GITHUB_REF_NAME} (${GITHUB_SHA}): Coolify deploys it."
+            elif ! git rev-parse -q --verify "origin/${branch}^{commit}" >/dev/null && [[ -n "${base}" ]]; then
+              # First tag after the split: the branch starts where the server already runs, so nothing is rebuilt.
+              git push origin "$(git rev-parse "${base}"):refs/heads/${branch}"
+              echo "${server}: unchanged; ${branch} created at the running commit."
+            else
+              echo "${server}: unchanged, not deployed."
+            fi
+          done

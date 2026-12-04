@@ -399,7 +399,7 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-The tag must point at the exact release-branch commit whose candidate was tested. A `v*` tag triggers the complete release build described below and moves the branch `production` to the tag, so Coolify deploys it to production ([Coolify deployment](../server/coolify-deployment.md)).
+The tag must point at the exact release-branch commit whose candidate was tested. A `v*` tag triggers the complete release build described below and moves the `production-*` branch of every server the tag changes, so Coolify deploys only those servers to production; a tag without server changes deploys nothing ([Coolify deployment](../server/coolify-deployment.md)).
 
 ## Release automation present in this source snapshot
 
@@ -413,7 +413,7 @@ The workflows are checked in under `.github/workflows`:
 | `sparrow-server-bundle.yml` | pushes touching server/build files | Server bundle artifacts |
 | `coolify-develop.yml` | pushes (not `master`, `release/**`) changing server files | Moves the `development-*` branch of each changed server, which Coolify's develop environment deploys |
 | `docs.yml` | pushes to `master` touching `docs/**` or `mkdocs.yml` | Documentation site |
-| `release.yml` | `v*` tags | Release build; moves the branch `production`, which Coolify's production environment deploys |
+| `release.yml` | `v*` tags | Release build; moves the `production-*` branches of the changed servers, which Coolify's production environment deploys |
 
 If a workflow changes, keep this page synchronized with the checked-in workflow files.
 
