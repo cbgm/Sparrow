@@ -21,6 +21,14 @@ object SparrowIcons {
         lineIcon(name = "Close", autoMirror = false, "M6,6 L18,18", "M18,6 L6,18")
     }
 
+    val ChevronLeft: ImageVector by lazy {
+        lineIcon(name = "ChevronLeft", autoMirror = true, "M15,5 L8,12 L15,19")
+    }
+
+    val ChevronRight: ImageVector by lazy {
+        lineIcon(name = "ChevronRight", autoMirror = true, "M9,5 L16,12 L9,19")
+    }
+
     val Search: ImageVector by lazy {
         lineIcon(
             name = "Search",

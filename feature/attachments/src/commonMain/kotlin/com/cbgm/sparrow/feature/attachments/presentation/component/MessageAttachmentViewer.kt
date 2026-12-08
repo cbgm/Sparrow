@@ -6,7 +6,7 @@ import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -139,7 +139,7 @@ private fun MessageMediaViewer(
                         CircularProgressIndicator(
                             modifier = Modifier.size(Dimens.MessageAttachment.loadingIndicatorSize),
                             strokeWidth = Dimens.Base.progressIndicatorStrokeWidth,
-                            color = MaterialTheme.colorScheme.onBackground
+                            color = LocalContentColor.current
                         )
                     } else {
                         Icon(

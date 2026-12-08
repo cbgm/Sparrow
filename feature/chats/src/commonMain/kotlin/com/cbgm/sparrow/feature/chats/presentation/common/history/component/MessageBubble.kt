@@ -571,10 +571,11 @@ private fun MessageBubbleSurface(
                     metadata == null -> content()
                     metadataPlacement == MetadataPlacement.END_OF_TEXT -> TextWithTrailingMetadata(metadata = { metadata(false) }, content = content)
                     metadataPlacement == MetadataPlacement.ON_PICTURE ->
-                        Box {
-                            content()
-                            MetadataPill(modifier = Modifier.align(Alignment.BottomEnd)) { metadata(true) }
-                        }
+                        PictureWithMetadata(
+                            onPicture = { MetadataPill { metadata(true) } },
+                            below = { metadata(false) },
+                            content = content
+                        )
                     hasInnerPadding ->
                         Column {
                             content()
@@ -604,7 +605,7 @@ internal enum class MetadataPlacement {
     /** At the end of the last line of text, or on a line of its own when that line is full. */
     END_OF_TEXT,
 
-    /** In the corner of a photo or video. */
+    /** In the corner of a photo or video, or under it when the pictures are too small to hold it. */
     ON_PICTURE,
 
     /** At the end, under the content. */
@@ -644,6 +645,46 @@ private fun TextWithTrailingMetadata(
 }
 
 private enum class TrailingSlot { METADATA, CONTENT }
+
+/**
+ * The time and delivery sit in the bottom corner of the pictures when the pill fits inside them; small thumbnails
+ * get the row under the pictures instead, so the pill never hangs over the picture's edge.
+ */
+@Composable
+private fun PictureWithMetadata(
+    onPicture: @Composable () -> Unit,
+    below: @Composable () -> Unit,
+    content: @Composable () -> Unit
+) {
+    val gap = MaterialTheme.spacing.micro
+    SubcomposeLayout { constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val body = subcompose(PictureSlot.CONTENT, content).map { measurable -> measurable.measure(loose) }
+        val bodyWidth = body.maxOfOrNull { it.width } ?: 0
+        val bodyHeight = body.maxOfOrNull { it.height } ?: 0
+        val pill = subcompose(PictureSlot.ON_PICTURE, onPicture).map { measurable -> measurable.measure(loose) }
+        val pillWidth = pill.maxOfOrNull { it.width } ?: 0
+        val pillHeight = pill.maxOfOrNull { it.height } ?: 0
+        if (pillWidth <= bodyWidth && pillHeight <= bodyHeight) {
+            layout(bodyWidth, bodyHeight) {
+                body.forEach { placeable -> placeable.place(0, 0) }
+                pill.forEach { placeable -> placeable.place(bodyWidth - placeable.width, bodyHeight - placeable.height) }
+            }
+        } else {
+            val row = subcompose(PictureSlot.BELOW, below).map { measurable -> measurable.measure(loose) }
+            val rowWidth = row.maxOfOrNull { it.width } ?: 0
+            val rowHeight = row.maxOfOrNull { it.height } ?: 0
+            val top = bodyHeight + gap.roundToPx()
+            val width = maxOf(bodyWidth, rowWidth)
+            layout(width, top + rowHeight) {
+                body.forEach { placeable -> placeable.place(0, 0) }
+                row.forEach { placeable -> placeable.place(width - placeable.width, top) }
+            }
+        }
+    }
+}
+
+private enum class PictureSlot { CONTENT, ON_PICTURE, BELOW }
 
 @Composable
 private fun MetadataPill(

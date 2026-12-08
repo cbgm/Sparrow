@@ -26,6 +26,7 @@ fun SparrowTopBar(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     containerColor: Color = MaterialTheme.colorScheme.background,
+    contentColor: Color = MaterialTheme.colorScheme.onBackground,
     windowInsets: WindowInsets = TopAppBarDefaults.windowInsets
 ) {
     TopAppBar(
@@ -35,9 +36,9 @@ fun SparrowTopBar(
             TopAppBarDefaults.topAppBarColors(
                 containerColor = containerColor,
                 scrolledContainerColor = containerColor,
-                titleContentColor = MaterialTheme.colorScheme.onBackground,
-                navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
-                actionIconContentColor = MaterialTheme.colorScheme.onBackground
+                titleContentColor = contentColor,
+                navigationIconContentColor = contentColor,
+                actionIconContentColor = contentColor
             ),
         title = {
             ProvideTextStyle(MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Light)) {

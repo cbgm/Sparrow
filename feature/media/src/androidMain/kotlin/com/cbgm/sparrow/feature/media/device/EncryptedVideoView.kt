@@ -59,12 +59,13 @@ internal class EncryptedVideoView(
 
     override fun surfaceDestroyed(holder: SurfaceHolder) = release()
 
+    // Like VideoView: a touch toggles the controls but is not taken, so the pager around the video still swipes.
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (event.action == MotionEvent.ACTION_UP && prepared) {
+        if (event.action == MotionEvent.ACTION_DOWN && prepared) {
             controller?.let { if (it.isShowing) it.hide() else it.show() }
         }
-        return true
+        return false
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

@@ -30,7 +30,7 @@ The attachment bar supports:
 - a shared contact;
 - current location.
 
-Media can be opened in the message viewer; video playback starts only after user action. Files can be opened after the local/downloaded path is available. Location opens through the platform location handler. Contact sharing reuses the Contacts screen; tapping the received contact can add it to device contacts after confirmation.
+Media can be opened in the message viewer (close with the X at the top; swipe or use the left/right arrows when a message has several pictures or videos); video playback starts only after user action. Files can be opened after the local/downloaded path is available. Location opens through the platform location handler. Contact sharing reuses the Contacts screen; tapping the received contact can add it to device contacts after confirmation.
 
 ## 6. Create/use a Group
 
