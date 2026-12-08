@@ -23,6 +23,7 @@ x-community-service: &community-service
     timeout: 5s
     retries: 6
     start_period: 30s
+    start_interval: 2s
 
 # Container logs are size-limited: they must not keep request metadata indefinitely.
 x-logging: &default-logging
@@ -33,11 +34,10 @@ x-logging: &default-logging
 
 services:
   caddy:
+    stop_grace_period: 3s
     logging: *default-logging
-    image: sparrow-community-node-caddy:coolify
-    build:
-      context: .
-      dockerfile: Dockerfile.coolify-caddy
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-community-node-caddy:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     restart: unless-stopped
     environment:
       # Coolify's proxy owns TLS; this Caddy only speaks HTTP inside the stack.
@@ -74,6 +74,7 @@ services:
 
   # Docker creates new named volumes as root; the services run as 65532.
   storage-init:
+    stop_grace_period: 3s
     logging: *default-logging
     image: alpine:3.21
     restart: "no"
@@ -87,6 +88,7 @@ services:
       - node-directory-control-cache:/directory-control-cache
 
   mailbox:
+    stop_grace_period: 3s
     logging: *default-logging
     <<: *community-service
     # Published by CI: "production" by release.yml, "develop" by coolify-develop.yml (SPARROW_IMAGE_TAG=develop on the
@@ -114,6 +116,7 @@ services:
         condition: service_completed_successfully
 
   federation:
+    stop_grace_period: 3s
     logging: *default-logging
     <<: *community-service
     # Published by CI: "production" by release.yml, "develop" by coolify-develop.yml (SPARROW_IMAGE_TAG=develop on the
@@ -139,6 +142,7 @@ services:
         condition: service_healthy
 
   gateway:
+    stop_grace_period: 3s
     logging: *default-logging
     <<: *community-service
     # Published by CI: "production" by release.yml, "develop" by coolify-develop.yml (SPARROW_IMAGE_TAG=develop on the
@@ -166,11 +170,10 @@ services:
 
   # The Directory's public key for directory-sync (volume directory-pin).
   directory-pin:
+    stop_grace_period: 3s
     logging: *default-logging
-    image: sparrow-directory-sync:coolify
-    build:
-      context: ../installer/app
-      dockerfile: directory-sync/Dockerfile
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-directory-sync:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     restart: "no"
     read_only: true
     cap_drop:
@@ -225,11 +228,10 @@ services:
   # Keeps the list of Control Planes from the Directory current. Without CONTROL_PLANE_DIRECTORY_URL it only
   # sleeps. It owns no identity key and no public listener.
   directory-sync:
+    stop_grace_period: 3s
     logging: *default-logging
-    image: sparrow-directory-sync:coolify
-    build:
-      context: ../installer/app
-      dockerfile: directory-sync/Dockerfile
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-directory-sync:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     restart: unless-stopped
     read_only: true
     cap_drop:

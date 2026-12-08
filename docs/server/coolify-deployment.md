@@ -10,8 +10,8 @@ run side by side:
 | **develop** | `development-directory`, `development-control-plane`, `development-community-node` | every push to `develop` or to any branch made from it: `coolify-develop.yml` moves only the branches of the servers it changes |
 | **production** | `production-directory`, `production-control-plane`, `production-community-node` | every version tag `v*`: `release.yml` moves only the branches of the servers it changes |
 
-Coolify pulls the Java server images CI publishes and builds only small helper images, so a deployment and every
-redeployment after a changed variable take about a minute. Nothing has to be set up in GitHub: Coolify's GitHub App
+Coolify pulls every image CI publishes and builds nothing, so a deployment and every redeployment after a changed
+variable take about a minute and a half. Nothing has to be set up in GitHub: Coolify's GitHub App
 delivers the pushes, and the two workflows move these branches with their own token. In develop the push moved
 last is the one running, per server. Never commit to the `development-*` or `production-*` branches yourself.
 
@@ -58,8 +58,8 @@ Set up the project as in [Installing with Coolify](install-coolify.md), with the
 
 The same as in [Installing with Coolify](install-coolify.md#step-4-the-directory); in develop, the URLs point to the
 develop servers (`CONTROL_PLANE_DIRECTORY_URL=https://dev-directory.…`, `CONTROL_PLANE_URL=https://dev-control.…`),
-and the develop Control Plane and Community Node set `SPARROW_IMAGE_TAG=develop`. Production leaves it unset
-(`production`).
+and the develop Directory, Control Plane and Community Node set `SPARROW_IMAGE_TAG=develop`. Production leaves it
+unset (`production`).
 Debug builds of the app use the develop Directory (`CONTROL_PLANE_DIRECTORY_URL` in `local.properties`), release
 builds the production one (`CONTROL_PLANE_RELEASE_DIRECTORY_URL`). Every variable with its default:
 [Installing the servers](installation.md#settings-of-each-server).
@@ -69,7 +69,8 @@ builds the production one (`CONTROL_PLANE_RELEASE_DIRECTORY_URL`). Every variabl
 A push to `develop` or a branch made from it (not `master`, `release/**`) runs `coolify-develop.yml`. It compares
 the push with the branch's previous state (a new branch: with where it left `develop`). When the Control Plane or the
 Community Node changed, it first builds the five Java server images and publishes them as
-`ghcr.io/<owner>/sparrow-<service>:develop` (and `:develop-<commit>`); then it force-moves the branch of every server
+`ghcr.io/<owner>/sparrow-<service>:develop` (and `:develop-<commit>`), and for any changed server also the helper
+images (Caddy, Python helpers, the Directory; `.github/scripts/publish-helper-images.sh`); then it force-moves the branch of every server
 it really changes to the pushed commit, and Coolify deploys only those servers, pulling the new images. Tests,
 documentation and app code do not count, nor a change to `gradle/libs.versions.toml` that only touches libraries, plugins or versions no server build uses (`.github/scripts/server-relevant-changes.py`, also used by `sparrow-server-bundle.yml` and the server checks in `pr-checks.yml`). **Actions → Coolify develop → Run workflow** on a branch moves all three
 branches to it. What counts:
@@ -83,8 +84,8 @@ branches to it. What counts:
 
 A `v*` tag runs `release.yml`; its job *Move the production branches of the changed servers* compares the tag with
 the commit each `production-*` branch points to and force-moves only the branches of the servers it changes, by the
-same table, with the workflow's own GitHub token. It runs after *Build server images and bundles* and first points the
-image tag `production` to this release's images. Coolify's Auto Deploy sees those pushes and deploys only
+same table, with the workflow's own GitHub token. It runs after *Build server images and bundles*, first points the
+image tag `production` to this release's Java images and publishes the helper images as `production`. Coolify's Auto Deploy sees those pushes and deploys only
 those servers; a tag that changes no server (only the app, tests or documentation) deploys nothing. Pushes to
 `master` or `release/x.y` never touch production. Never push to the `production-*` branches by hand except for a
 rollback (section 5).

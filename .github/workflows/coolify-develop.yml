@@ -5,9 +5,9 @@ name: Coolify develop
 # Every push to develop or to a branch made from it moves only the branches of the servers it really changes
 # (server code, Compose files, Caddyfiles, build files; not tests or documentation), so only those servers are
 # deployed. The push moved last is the one running. Production is moved only by tags (release.yml).
-# Coolify builds no Java server: this workflow first publishes the server images with the tag "develop"
-# (ghcr.io/<owner>/sparrow-<service>:develop), then moves the branches, so a Coolify deployment, and every
-# redeployment after a changed variable, only pulls the images.
+# Coolify builds nothing: this workflow first publishes the images with the tag "develop" (the Java servers as
+# ghcr.io/<owner>/sparrow-<service>:develop, plus Caddy and the Python helpers), then moves the branches, so a
+# Coolify deployment, and every redeployment after a changed variable, only pulls the images.
 on:
   push:
     branches-ignore:
@@ -98,7 +98,9 @@ jobs:
   images:
     name: Publish the server images for develop
     needs: changes
-    if: needs.changes.outputs.control-plane == 'true' || needs.changes.outputs.community-node == 'true'
+    if: >-
+      needs.changes.outputs.directory == 'true' || needs.changes.outputs.control-plane == 'true' ||
+      needs.changes.outputs.community-node == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -130,6 +132,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build the server distributions
+        if: needs.changes.outputs.control-plane == 'true' || needs.changes.outputs.community-node == 'true'
         run: |
           chmod +x gradlew
           ./gradlew \
@@ -140,7 +143,8 @@ jobs:
             :server:gateway:installDist \
             --no-daemon --no-configuration-cache --max-workers=2 --console=plain
 
-      - name: Publish the images as develop
+      - name: Publish the Java images as develop
+        if: needs.changes.outputs.control-plane == 'true' || needs.changes.outputs.community-node == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -163,6 +167,12 @@ jobs:
               "${context}"
             echo "Published ${prefix}-${service}:develop"
           done
+
+      - name: Publish the helper images as develop
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash .github/scripts/publish-helper-images.sh "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sparrow" develop "develop-${GITHUB_SHA}"
 
   move-development-branches:
     name: Move the development branches of the changed servers

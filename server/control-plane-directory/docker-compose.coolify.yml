@@ -32,12 +32,11 @@ x-logging: &default-logging
 
 services:
   directory:
+    stop_grace_period: 3s
     logging: *default-logging
     <<: *hardened
-    image: sparrow-central-directory:coolify
-    build:
-      context: .
-      dockerfile: Dockerfile.coolify
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-central-directory:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     command: ["directory"]
     environment:
       # Coolify generates this token once and keeps it. The admin interface listens only inside the container.
@@ -54,14 +53,14 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+      start_interval: 2s
 
   phone-verifier:
+    stop_grace_period: 3s
     logging: *default-logging
     <<: *hardened
-    image: sparrow-central-directory:coolify
-    build:
-      context: .
-      dockerfile: Dockerfile.coolify
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-central-directory:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     command: ["phone-verifier"]
     environment:
       PHONE_VERIFICATIONS_PER_DAY: ${PHONE_VERIFICATIONS_PER_DAY:-10}
@@ -82,16 +81,16 @@ services:
       timeout: 5s
       retries: 5
       start_period: 20s
+      start_interval: 2s
     depends_on:
       directory:
         condition: service_healthy
 
   directory-caddy:
+    stop_grace_period: 3s
     logging: *default-logging
-    image: sparrow-directory-caddy:coolify
-    build:
-      context: .
-      dockerfile: Dockerfile.coolify-caddy
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-directory-caddy:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     restart: unless-stopped
     expose:
       - "80"

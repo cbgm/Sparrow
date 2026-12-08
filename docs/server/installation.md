@@ -208,8 +208,8 @@ files derive them from the domain.
 `JAVA_TOOL_OPTIONS` (default `-Xmx512m -XX:MaxMetaspaceSize=192m -XX:+UseSerialGC`, from `server/Dockerfile`)
 caps each service's memory. Set it on a single service (Coolify: that service's variables) to give it more.
 
-`SPARROW_IMAGE_PREFIX` / `SPARROW_IMAGE_TAG` (Coolify; default `ghcr.io/cbgm/sparrow` / `production`) choose the
-published server images; the installer keeps the same values in `sparrow.conf` (**Images** in the settings).
+`SPARROW_IMAGE_PREFIX` / `SPARROW_IMAGE_TAG` (Coolify, all three servers; default `ghcr.io/cbgm/sparrow` /
+`production`) choose the published images; the installer keeps the same values in `sparrow.conf` (**Images** in the settings).
 Changing any variable needs only a **Redeploy**, which pulls the images and builds nothing.
 
 More on Firebase costs and limits: `server/control-plane-directory/README-INSTALL.md` ("Phone verification",
