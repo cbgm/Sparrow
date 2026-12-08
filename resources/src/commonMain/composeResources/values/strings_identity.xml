@@ -62,7 +62,6 @@
     <string name="feature_identity_phone_verification_confirm">Verify</string>
     <string name="feature_identity_phone_verification_resend">Send again</string>
     <string name="feature_identity_phone_verification_resend_in">Send again in %1$d s</string>
-    <string name="feature_identity_phone_verification_skip">Skip (debug)</string>
     <string name="feature_identity_phone_verification_send_failed">The code could not be sent. Check the number and try again.</string>
     <string name="feature_identity_phone_verification_wrong_code">The code is not correct.</string>
     <string name="feature_identity_phone_verification_day_full">Today's sign-ups are full, so no SMS was sent. Please try again after %1$s.</string>

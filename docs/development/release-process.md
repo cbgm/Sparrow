@@ -255,7 +255,7 @@ FIREBASE_PROJECT_ID
 ```
 
 The three `FIREBASE_*` values are the app's Firebase project for the phone sign-in (no `google-services.json`; see
-[Installing the servers](../server/installation.md#3-firebase-phone-verification)). Without them the release APK
+the Firebase step of [Installing the servers](../server/installation.md)). Without them the release APK
 builds, but phone verification reports that it is not set up.
 
 The debug/PR workflow reads repository variable `CONTROL_PLANE_DIRECTORY_URL` and writes the local development property `controlPlaneDirectoryUrl=...`. The signed release workflow reads `CONTROL_PLANE_RELEASE_DIRECTORY_URL` and writes `CONTROL_PLANE_RELEASE_DIRECTORY_URL=...` for the BuildKonfig release flavor. Both flavors expose the selected value to common code as `BuildKonfig.CONTROL_PLANE_DIRECTORY_URL`.

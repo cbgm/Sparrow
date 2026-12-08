@@ -353,7 +353,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DismissClicked` | object | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/verification/model/PhoneVerificationUiEvent.kt` |
 | `PhoneVerificationUiEvent` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/verification/model/PhoneVerificationUiEvent.kt` |
 | `ResendClicked` | object | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/verification/model/PhoneVerificationUiEvent.kt` |
-| `SkipClicked` | object | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/verification/model/PhoneVerificationUiEvent.kt` |
 | `PhoneVerificationStageUi` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/verification/model/PhoneVerificationUiState.kt` |
 | `PhoneVerificationUiState` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/verification/model/PhoneVerificationUiState.kt` |
 | `FirebasePhoneVerificationRepository` | class | `androidMain` | `feature/identity/src/androidMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/FirebasePhoneVerificationRepository.kt` |

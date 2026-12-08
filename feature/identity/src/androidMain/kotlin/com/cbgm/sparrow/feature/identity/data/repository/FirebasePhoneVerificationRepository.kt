@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.identity.data.repository
 
 import android.app.Activity
 import android.content.Context
+import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.device.DebugSmsNotifier
 import com.cbgm.sparrow.feature.identity.domain.model.PhoneVerificationStep
@@ -41,6 +42,7 @@ class FirebasePhoneVerificationRepository(
     private val testSmsCode: String?,
     private val debugSms: DebugSmsNotifier
 ) : PhoneVerificationRepository {
+    private val logger = SparrowLog.withTag("PhoneVerification")
     private val auth: FirebaseAuth
         get() = FirebaseAuth.getInstance(firebaseApp())
     private var activity = WeakReference<Activity>(null)
@@ -137,17 +139,23 @@ class FirebasePhoneVerificationRepository(
         val project = checkNotNull(firebaseProject) { "Phone verification is not set up in this build" }
         return synchronized(FirebaseApp::class.java) {
             FirebaseApp.getApps(context).firstOrNull { app -> app.name == FIREBASE_APP_NAME }
-                ?: FirebaseApp.initializeApp(
-                    context,
-                    FirebaseOptions
-                        .Builder()
-                        .setApplicationId(project.appId)
-                        .setApiKey(project.apiKey)
-                        .setProjectId(project.projectId)
-                        .build(),
-                    FIREBASE_APP_NAME
-                )
+                ?: initializeFirebase(project)
         }
+    }
+
+    // The project and app IDs are not secret; they show which Firebase project the requests go to.
+    private fun initializeFirebase(project: FirebaseProject): FirebaseApp {
+        logger.info { "Firebase project ${project.projectId}, app ${project.appId}" }
+        return FirebaseApp.initializeApp(
+            context,
+            FirebaseOptions
+                .Builder()
+                .setApplicationId(project.appId)
+                .setApiKey(project.apiKey)
+                .setProjectId(project.projectId)
+                .build(),
+            FIREBASE_APP_NAME
+        )
     }
 
     private companion object {

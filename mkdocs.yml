@@ -50,7 +50,10 @@ nav:
   - Server & Operations:
       - Overview: server/overview.md
       - Installing the servers: server/installation.md
-      - Coolify: server/coolify-deployment.md
+      - Install with the installer window: server/install-window.md
+      - Install in the terminal: server/install-terminal.md
+      - Install with Coolify: server/install-coolify.md
+      - Coolify environments: server/coolify-deployment.md
       - Control Plane: server/control-plane.md
       - Community Node: server/community-node.md
       - Docker & Troubleshooting: server/operations.md

@@ -62,7 +62,6 @@
     <string name="feature_identity_phone_verification_confirm">Bestätigen</string>
     <string name="feature_identity_phone_verification_resend">Erneut senden</string>
     <string name="feature_identity_phone_verification_resend_in">Erneut senden in %1$d s</string>
-    <string name="feature_identity_phone_verification_skip">Überspringen (Debug)</string>
     <string name="feature_identity_phone_verification_send_failed">Der Code konnte nicht gesendet werden. Prüfe die Nummer und versuche es erneut.</string>
     <string name="feature_identity_phone_verification_wrong_code">Der Code ist nicht korrekt.</string>
     <string name="feature_identity_phone_verification_day_full">Die Anmeldungen für heute sind voll, deshalb wurde keine SMS gesendet. Bitte versuche es nach %1$s erneut.</string>

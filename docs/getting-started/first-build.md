@@ -28,7 +28,7 @@ The APK is written below:
 androidApp/build/outputs/apk/website/debug/
 ```
 
-The Android application ID is `com.cbgm.sparrow`. Firebase is used only for phone verification by SMS at sign-up; there is no `google-services.json`. The app takes its Firebase project from `FIREBASE_APP_ID`, `FIREBASE_API_KEY` and `FIREBASE_PROJECT_ID` in `local.properties` (see [Local development](../development/local-development.md)); without them it still builds, and debug builds offer a **Skip (debug)** button in the verification dialog.
+The Android application ID is `com.cbgm.sparrow`. Firebase is used only for phone verification by SMS at sign-up; there is no `google-services.json`. The app takes its Firebase project from `FIREBASE_APP_ID`, `FIREBASE_API_KEY` and `FIREBASE_PROJECT_ID` in `local.properties` (see [Local development](../development/local-development.md)); without them it still builds, but sign-up cannot verify a phone number.
 
 ## 3. Run checks
 

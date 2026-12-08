@@ -29,8 +29,8 @@ FIREBASE_PROJECT_ID=sparrow-a9048
 
 ### Phone verification in debug builds
 
-Sign-up verifies the phone number once by SMS (Firebase). Debug builds show a **Skip (debug)**
-button in the verification dialog. With `DEBUG_SMS_CODE` set, debug builds use the Firebase test
+Sign-up verifies the phone number once by SMS (Firebase); it cannot be skipped, in debug builds
+neither. With `DEBUG_SMS_CODE` set, debug builds use the Firebase test
 mode: add the number as a test phone number with this code in the Firebase console (Authentication
 → Sign-in method → Phone); the app check is skipped, the code is filled in automatically and also
 shown as a "Sparrow (test SMS)" notification. Release builds ignore both. The resulting one-time

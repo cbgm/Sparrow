@@ -9,7 +9,6 @@ import com.cbgm.sparrow.feature.applock.di.platformAppLockModule
 import com.cbgm.sparrow.feature.attachments.di.androidAttachmentsModule
 import com.cbgm.sparrow.feature.contacts.di.androidContactsModule
 import com.cbgm.sparrow.feature.embedding.di.androidEmbeddingModule
-import com.cbgm.sparrow.feature.identity.di.DEBUG_BUILD_PROPERTY
 import com.cbgm.sparrow.feature.identity.di.DEBUG_SMS_CODE_PROPERTY
 import com.cbgm.sparrow.feature.identity.di.FIREBASE_API_KEY_PROPERTY
 import com.cbgm.sparrow.feature.identity.di.FIREBASE_APP_ID_PROPERTY
@@ -69,14 +68,9 @@ fun initializeAndroidDependencyInjection(
                     FIREBASE_PROJECT_ID_PROPERTY to BuildKonfig.FIREBASE_PROJECT_ID
                 )
             )
-            // Skip and the Firebase test mode exist only in debuggable builds.
+            // The Firebase test mode exists only in debuggable builds.
             if (application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
-                properties(
-                    mapOf(
-                        DEBUG_BUILD_PROPERTY to true,
-                        DEBUG_SMS_CODE_PROPERTY to BuildKonfig.DEBUG_SMS_CODE
-                    )
-                )
+                properties(mapOf(DEBUG_SMS_CODE_PROPERTY to BuildKonfig.DEBUG_SMS_CODE))
             }
             workManagerFactory()
             modules(commonApplicationModules + androidApplicationModules + buildModules)

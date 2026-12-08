@@ -65,7 +65,7 @@ once a Control Plane answered. Every presence directory checks the attestation; 
 or the number. The verification is part of sign-up, not of every connection.
 
 Debug builds: `DEBUG_SMS_CODE` in `local.properties` switches Firebase to test mode for the
-number, and the dialog offers *Skip (debug)*, which continues without a token or slot. See
+number. There is no way to skip the verification, in debug builds neither; testers use Firebase test numbers. See
 [Local development](../development/local-development.md).
 
 iOS has no `PhoneVerificationRepository` implementation yet.

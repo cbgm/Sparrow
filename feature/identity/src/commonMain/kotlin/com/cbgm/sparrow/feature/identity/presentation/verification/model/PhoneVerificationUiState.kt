@@ -11,8 +11,7 @@ data class PhoneVerificationUiState(
     /** How often the code may still be sent again, as the phone verifier allows for this sign-up. */
     val resendsLeft: Int = 0,
     /** With [PhoneVerificationStageUi.DAY_FULL]: when the next day's sign-ups start. */
-    val retryAtEpochMilliseconds: Long = 0,
-    val canSkip: Boolean = false
+    val retryAtEpochMilliseconds: Long = 0
 ) {
     val isVisible: Boolean
         get() = stage != PhoneVerificationStageUi.HIDDEN

@@ -274,8 +274,7 @@ val identityModule =
             PhoneVerificationViewModel(
                 reserveSlot = get(),
                 sendCode = get(),
-                confirmCode = get(),
-                isDebugBuild = getProperty(DEBUG_BUILD_PROPERTY, false)
+                confirmCode = get()
             )
         }
 

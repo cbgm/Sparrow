@@ -73,8 +73,7 @@ Verification happens once, at sign-up (create and restore). `PhoneVerificationDi
 5. if the SMS cannot be sent, the dialog returns to the first step with an error and keeps its slot; a
    wrong code clears the fields.
 
-Cancelling the dialog creates or restores nothing. Debug builds show an additional
-*Skip (debug)* button. Details, including how the result reaches the server, are in
+Cancelling the dialog creates or restores nothing; the verification cannot be skipped. Details, including how the result reaches the server, are in
 [Identity](identity.md#phone-verification-at-sign-up).
 
 ## Key-feature tour

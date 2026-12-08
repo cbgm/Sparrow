@@ -16,10 +16,10 @@ if not exist "%EMU%" (
     exit /b 1
 )
 
-start "User 1" "%EMU%" -avd first -port 5554 -phone-number 15550000001 -no-snapshot-load
+start "User 1" "%EMU%" -avd first -port 5554 -phone-number 16505550101 -no-snapshot-load
 
 timeout /t 5 /nobreak >nul
 
-start "User 2" "%EMU%" -avd second -port 5556 -phone-number 15550000002 -no-snapshot-load
+start "User 2" "%EMU%" -avd second -port 5556 -phone-number 16505550102 -no-snapshot-load
 
 endlocal

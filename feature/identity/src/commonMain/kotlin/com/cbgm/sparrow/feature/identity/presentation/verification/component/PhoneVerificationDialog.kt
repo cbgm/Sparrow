@@ -32,7 +32,6 @@ import com.cbgm.sparrow.resources.feature_identity_phone_verification_request
 import com.cbgm.sparrow.resources.feature_identity_phone_verification_resend
 import com.cbgm.sparrow.resources.feature_identity_phone_verification_resend_in
 import com.cbgm.sparrow.resources.feature_identity_phone_verification_sending
-import com.cbgm.sparrow.resources.feature_identity_phone_verification_skip
 import com.cbgm.sparrow.resources.feature_identity_phone_verification_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -102,13 +101,6 @@ private fun PhoneVerificationDialogContent(
                                 )
                         )
                     else -> PhoneVerificationCodeInput(state = state, onUiEvent = onUiEvent)
-                }
-                if (state.canSkip) {
-                    SparrowLink(
-                        text = stringResource(Res.string.feature_identity_phone_verification_skip),
-                        enabled = state.stage != PhoneVerificationStageUi.CONFIRMING,
-                        onClick = { onUiEvent(PhoneVerificationUiEvent.SkipClicked) }
-                    )
                 }
             }
         },

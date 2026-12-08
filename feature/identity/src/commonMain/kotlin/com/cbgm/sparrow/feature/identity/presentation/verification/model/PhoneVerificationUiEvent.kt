@@ -9,7 +9,5 @@ sealed interface PhoneVerificationUiEvent {
 
     data object ResendClicked : PhoneVerificationUiEvent
 
-    data object SkipClicked : PhoneVerificationUiEvent
-
     data object DismissClicked : PhoneVerificationUiEvent
 }

@@ -38,8 +38,7 @@ import org.jetbrains.compose.resources.getString
 class PhoneVerificationViewModel(
     private val reserveSlot: ReservePhoneVerificationSlotUseCase,
     private val sendCode: SendPhoneVerificationCodeUseCase,
-    private val confirmCode: ConfirmPhoneVerificationCodeUseCase,
-    private val isDebugBuild: Boolean
+    private val confirmCode: ConfirmPhoneVerificationCodeUseCase
 ) : BaseViewModel() {
     private val logger = SparrowLog.withTag("PhoneVerification")
     private val _uiState = MutableStateFlow(PhoneVerificationUiState())
@@ -64,8 +63,7 @@ class PhoneVerificationViewModel(
         _uiState.value =
             PhoneVerificationUiState(
                 stage = PhoneVerificationStageUi.REQUEST,
-                phoneNumber = phoneNumber,
-                canSkip = isDebugBuild
+                phoneNumber = phoneNumber
             )
     }
 
@@ -78,7 +76,6 @@ class PhoneVerificationViewModel(
             is PhoneVerificationUiEvent.CodeChanged -> enterCode(event.value)
             PhoneVerificationUiEvent.ConfirmClicked -> verify()
             PhoneVerificationUiEvent.ResendClicked -> resend()
-            PhoneVerificationUiEvent.SkipClicked -> skip()
             PhoneVerificationUiEvent.DismissClicked -> dismiss()
         }
     }
@@ -143,14 +140,6 @@ class PhoneVerificationViewModel(
             }
     }
 
-    // Debug builds only: continue with the entered number and without a Firebase token.
-    private fun skip() {
-        val state = _uiState.value
-        if (state.canSkip && state.stage != PhoneVerificationStageUi.CONFIRMING) {
-            finish(PhoneVerificationResultUi.Verified)
-        }
-    }
-
     private fun dismiss() {
         if (_uiState.value.stage != PhoneVerificationStageUi.CONFIRMING) {
             finish(PhoneVerificationResultUi.Cancelled)
@@ -167,7 +156,7 @@ class PhoneVerificationViewModel(
                 sendCode(phoneNumber).collect { result ->
                     result.onSuccess(::onStep).onFailure { error ->
                         logger.warn { "Verification code could not be sent: ${error.message}" }
-                        // Back to "Verify", so sending can be retried (or skipped in debug builds).
+                        // Back to "Verify", so sending can be retried.
                         _uiState.update {
                             it.copy(stage = PhoneVerificationStageUi.REQUEST, code = "")
                         }
