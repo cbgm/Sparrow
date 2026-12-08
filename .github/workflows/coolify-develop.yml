@@ -65,6 +65,10 @@ jobs:
 
           # Tests and documentation never change a running server.
           relevant="$(printf '%s\n' "${changed}" | grep -vE '/src/test/|(^|/)test_[^/]*\.py$|\.md$|(^|/)README[^/]*$' || true)"
+          # A version catalog change that only touches app libraries (e.g. SQLCipher) does not change a server.
+          if [[ -n "${base}" && "${changed}" != "server/everything" ]]; then
+            relevant="$(printf '%s\n' "${relevant}" | python3 .github/scripts/server-relevant-changes.py "${base}" "${GITHUB_SHA}")"
+          fi
           shared='^(server/(protocol|security|persistence|observability)/|server/Dockerfile$|build-logic/|gradle/|gradle\.properties$|settings\.gradle\.kts$|server/everything$)'
           declare -A patterns=(
             [directory]='^(server/control-plane-directory/|server/everything$)'

@@ -30,8 +30,45 @@ env:
   JAVA_VERSION: "21"
 
 jobs:
+  server-changes:
+    name: Detect server changes
+    runs-on: ubuntu-latest
+    outputs:
+      server: ${{ steps.detect.outputs.server }}
+    steps:
+      - name: Checkout with history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # The path filter above also fires for version catalog changes that only touch app libraries.
+      - name: Detect server changes
+        id: detect
+        shell: bash
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          base="${BEFORE_SHA}"
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" || -z "${base}" || "${base}" =~ ^0+$ ]] \
+            || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            echo "server=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          relevant="$(git diff --name-only "${base}" "${GITHUB_SHA}" \
+            | python3 .github/scripts/server-relevant-changes.py "${base}" "${GITHUB_SHA}")"
+          pattern='^(server/|build-logic/|gradle/|gradle\.properties$|settings\.gradle\.kts$|\.github/workflows/sparrow-server-bundle\.yml$)'
+          if printf '%s\n' "${relevant}" | grep -qE "${pattern}"; then
+            echo "server=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "server=false" >> "${GITHUB_OUTPUT}"
+            echo "Only app changes: no server bundle is built."
+          fi
+
   build-internal-server-bundles:
     name: Build internal server bundles
+    needs: server-changes
+    if: needs.server-changes.outputs.server == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
 

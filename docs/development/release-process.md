@@ -412,7 +412,7 @@ The workflows are checked in under `.github/workflows`:
 | `server-smoke.yml` | started by `pr-checks.yml` when server/build files changed, manual | Server smoke test |
 | `server-community-node-smoke.yml` | started by `pr-checks.yml` when server/build files changed, manual | Community Node smoke test |
 | `delete-merged-branch.yml` | pull request into `develop` closed | Deletes the merged branch (not `develop`, `master`, `main`, `release/*`, `production*`, `development-*`, forks or unmerged pull requests) |
-| `sparrow-server-bundle.yml` | pushes touching server/build files | Server bundle artifacts |
+| `sparrow-server-bundle.yml` | pushes touching server/build files (a version catalog change counts only if a server uses the changed entry) | Server bundle artifacts |
 | `coolify-develop.yml` | pushes (not `master`, `release/**`) changing server files | Moves the `development-*` branch of each changed server, which Coolify's develop environment deploys |
 | `docs.yml` | pushes to `master` touching `docs/**` or `mkdocs.yml` | Documentation site |
 | `release.yml` | `v*` tags | Release build; moves the `production-*` branches of the changed servers, which Coolify's production environment deploys |
