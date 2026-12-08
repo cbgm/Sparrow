@@ -11,6 +11,7 @@ internal class ControlPlaneConfigurationRepositoryImpl(
     override val activeEndpoint: StateFlow<ControlPlaneEndpoint?> = localDataSource.activeEndpoint
     override val manualBaseUrls: StateFlow<Set<String>> = localDataSource.manualBaseUrls
     override val directoryBaseUrls: StateFlow<Set<String>> = localDataSource.directoryBaseUrls
+    override val vouchedBaseUrls: StateFlow<Set<String>> = localDataSource.vouchedBaseUrls
     override val directoryUrl: StateFlow<String?> = localDataSource.directoryUrl
     override val jsonDirectoryUrl: StateFlow<String?> = localDataSource.jsonDirectoryUrl
     override val jsonDirectoryBaseUrls: StateFlow<Set<String>> = localDataSource.jsonDirectoryBaseUrls

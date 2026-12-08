@@ -29,6 +29,24 @@
         file_server
     }
 
+    # Vouches for other Control Planes and this plane's own address and key, written by the vouch signer.
+    # Without the signer the files do not exist and both paths answer 404.
+    @vouches path /v1/control-plane-vouches
+    handle @vouches {
+        root * /srv/control-plane-vouches
+        rewrite * /control-plane-vouches.json
+        header Cache-Control "no-cache"
+        file_server
+    }
+
+    @own_identity path /v1/control-plane-identity
+    handle @own_identity {
+        root * /srv/control-plane-vouches
+        rewrite * /control-plane-identity.json
+        header Cache-Control "no-cache"
+        file_server
+    }
+
     @nodes path /v1/nodes /v1/nodes/*
     handle @nodes {
         reverse_proxy node-registry:8090

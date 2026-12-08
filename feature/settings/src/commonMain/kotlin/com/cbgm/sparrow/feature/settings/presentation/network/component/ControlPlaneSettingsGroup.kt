@@ -33,6 +33,7 @@ import com.cbgm.sparrow.feature.settings.presentation.network.model.ControlPlane
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_settings_control_plane_remove
 import com.cbgm.sparrow.resources.feature_settings_control_plane_source_manual
+import com.cbgm.sparrow.resources.feature_settings_control_plane_source_vouched
 import com.cbgm.sparrow.resources.feature_settings_control_plane_status_active
 import com.cbgm.sparrow.resources.feature_settings_control_plane_status_available
 import com.cbgm.sparrow.resources.feature_settings_control_plane_status_checking
@@ -115,11 +116,14 @@ fun ControlPlaneSettingsEntry(
                 color = statusColor
             )
             Text(
-                text = if (entry.source == ControlPlaneUiSource.MANUAL) {
-                    stringResource(Res.string.feature_settings_control_plane_source_manual)
-                } else {
-                    stringResource(Res.string.feature_settings_control_planes_discovered)
-                },
+                text =
+                    stringResource(
+                        when (entry.source) {
+                            ControlPlaneUiSource.MANUAL -> Res.string.feature_settings_control_plane_source_manual
+                            ControlPlaneUiSource.VOUCHED -> Res.string.feature_settings_control_plane_source_vouched
+                            else -> Res.string.feature_settings_control_planes_discovered
+                        }
+                    ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

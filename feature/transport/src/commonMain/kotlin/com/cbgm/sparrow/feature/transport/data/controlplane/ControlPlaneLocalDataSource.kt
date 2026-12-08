@@ -17,6 +17,10 @@ internal interface ControlPlaneLocalDataSource {
     val directoryUrl: StateFlow<String?>
     val statuses: StateFlow<List<ControlPlaneEndpointStatus>>
 
+    /** The verified Control Planes that are trusted because trusted Control Planes vouched for them. */
+    val vouchedBaseUrls: StateFlow<Set<String>>
+        get() = MutableStateFlow(emptySet())
+
     /** Explicitly user-subscribed legacy JSON list, never a signed-directory trust source. */
     val jsonDirectoryUrl: StateFlow<String?>
         get() = MutableStateFlow(null)
@@ -71,11 +75,12 @@ internal interface ControlPlaneLocalDataSource {
      * Apply an authenticated snapshot while retaining previously discovered
      * entries that are still inside the directory's stale grace period.
      * Manual Control Planes are managed independently and are never part of
-     * this stale set.
+     * this stale set. [vouchedBaseUrls] marks the entries added by vouches.
      */
     suspend fun replaceVerifiedDirectory(
         rootsByBaseUrl: Map<String, String>,
-        staleBaseUrls: Set<String>
+        staleBaseUrls: Set<String>,
+        vouchedBaseUrls: Set<String> = emptySet()
     ): Result<Unit> = replaceVerifiedDirectory(rootsByBaseUrl)
 
     suspend fun mergeDirectory(baseUrls: List<String>): Result<Unit> = replaceDirectory((directoryBaseUrls.value + baseUrls).toList())

@@ -40,6 +40,22 @@ The directory is an HTTPS origin without a path. `ControlPlaneDirectoryRemoteDat
 
 `SignedControlPlaneDirectoryVerifier` checks the signature over the canonical payload, the timestamps (at most 24 h validity), canonical HTTPS origins and that each `controlPlaneId` is the SHA-256 of its key. `VerifiedControlPlaneDirectoryState` pins the directory key on the first verified snapshot and refuses a different key afterwards, rejects version rollbacks and reinstated revoked IDs, and keeps the last verified snapshot for offline starts. Removing the directory in Settings forgets the pin.
 
+### Vouched Control Planes
+
+A Control Plane can vouch for another one: `control_plane_vouches.py` (service `vouch-signer` on Coolify) signs
+`{protocol, voucherControlPlaneId, subjectBaseUrl, subjectControlPlaneId, subjectPublicKey, issuedAtEpochMilliseconds,
+validUntilEpochMilliseconds}` with the Control Plane's root identity (domain `sparrow-control-plane-vouch-v1\n`,
+canonical JSON like the Directory, valid 30 days, renewed daily) and publishes the list at
+`/v1/control-plane-vouches`. After every Directory refresh, at most once an hour and also while the Directory is
+unreachable, `ControlPlaneDirectorySynchronizer` asks every trusted Control Plane for its vouches
+(`ControlPlaneVouchRemoteDataSource`, through the relays). `ControlPlaneVouchVerifier` checks each vouch against the
+key of the plane that issued it and adds a Control Plane once two different trusted planes vouch for it, repeating
+until nothing changes, so a vouched plane can vouch for the next one. A plane the Directory revoked or an address in
+its list is never taken over. `VerifiedControlPlaneDirectoryState` keeps the vouches with the offline snapshot and
+merges the vouched planes after the Directory's (their `controlPlaneId` pins their node directory like a Directory
+entry); Settings → Network shows them as *Vouched for by trusted Control Planes*. Operator steps:
+[Installing the servers](../server/installation.md#vouching-for-a-control-plane).
+
 An unsigned `{"controlPlanes": ["https://…"]}` list is accepted only as a one-time manual import in Settings (**JSON list**); it is not the signed directory and is not refreshed.
 
 The Settings Add dialog accepts a single Control Plane URL, a signed directory or a JSON list.

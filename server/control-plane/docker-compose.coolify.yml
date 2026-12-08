@@ -39,6 +39,7 @@ services:
       - "80"
     volumes:
       - directory-registration-proofs:/srv/directory-proofs:ro
+      - control-plane-vouches:/srv/control-plane-vouches:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:
@@ -362,6 +363,38 @@ services:
       registry-authority-init:
         condition: service_completed_successfully
 
+  vouch-signer:
+    logging: *default-logging
+    # Signs this Control Plane's vouches for the Control Planes in CONTROL_PLANE_VOUCHES (https://address=key, one
+    # per line) and renews them every day; they are valid for 30 days. Publishes them and this plane's own address
+    # and key for Caddy. It makes no requests and listens on no port: it only reads the root identity and writes two
+    # public files.
+    image: sparrow-directory-register:coolify
+    build:
+      context: ../installer/app
+      dockerfile: directory-registration/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=4m,mode=1777
+    cap_drop:
+      - ALL
+    cap_add:
+      - DAC_OVERRIDE
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CONTROL_PLANE_VOUCHES: ${CONTROL_PLANE_VOUCHES:-}
+      SPARROW_REGISTRATION_PLANE_URL: https://${SERVICE_FQDN_CADDY:?Give the caddy service a domain}
+    entrypoint: ["python", "-u", "/app/control_plane_vouches.py"]
+    command: ["--identity-file", "/run/control-plane/registry.identity", "--output", "/vouches", "--every", "86400"]
+    volumes:
+      - registry-identity:/run/control-plane:ro
+      - control-plane-vouches:/vouches
+    depends_on:
+      registry-authority-init:
+        condition: service_completed_successfully
+
 volumes:
   caddy-data:
   caddy-config:
@@ -371,4 +404,5 @@ volumes:
   node-registry-database-data:
   presence-redis-data:
   directory-registration-proofs:
+  control-plane-vouches:
   directory-pin:

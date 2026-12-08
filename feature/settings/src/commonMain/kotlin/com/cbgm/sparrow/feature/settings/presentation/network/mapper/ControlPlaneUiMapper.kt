@@ -15,11 +15,13 @@ import com.cbgm.sparrow.feature.transport.domain.model.ControlPlaneReachability
  * from a directory. Display one entry in each applicable section; a directory
  * entry never masquerades as a manual entry and manual removal stays available.
  * Omit transient node-advertised hints: they are not signed directory members
- * and they were never added manually by the user.
+ * and they were never added manually by the user. Planes added by vouches of
+ * trusted Control Planes are shown as such.
  */
 internal fun List<ControlPlaneEndpointStatus>.toControlPlaneUiModels(
     manual: Set<String>,
     directory: Set<String>,
+    vouched: Set<String>,
     jsonList: Set<String>
 ): List<ControlPlaneUi> {
     val statusByUrl = associateBy { it.endpoint.baseUrl }
@@ -31,7 +33,8 @@ internal fun List<ControlPlaneEndpointStatus>.toControlPlaneUiModels(
             source = source,
             canRemove = source == ControlPlaneUiSource.MANUAL
         )
-    val discovered = directory.map { entry(it, ControlPlaneUiSource.DIRECTORY) } +
+    val discovered = (directory - vouched).map { entry(it, ControlPlaneUiSource.DIRECTORY) } +
+        (vouched intersect directory).map { entry(it, ControlPlaneUiSource.VOUCHED) } +
         (jsonList - directory).map { entry(it, ControlPlaneUiSource.JSON_LIST) }
     val manuallyAdded = manual.map { entry(it, ControlPlaneUiSource.MANUAL) }
     return (discovered + manuallyAdded).sortedWith(

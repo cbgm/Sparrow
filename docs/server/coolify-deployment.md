@@ -122,7 +122,9 @@ Directory key, and the Directory and the nodes trust the Control Plane's identit
   derives the registry authority (volume `registry-authority`) and exits; `node-registry` mounts only the
   authority and its rotating signing keys, like the release installation. `directory-register` reads the root
   identity once per deployment to sign the registration proof. `directory-pin` keeps the pinned Directory key in
-  the volume `directory-pin` for `presence-directory` and `directory-register`.
+  the volume `directory-pin` for `presence-directory` and `directory-register`. `vouch-signer` reads the root
+  identity (read-only) every day to sign the vouches of `CONTROL_PLANE_VOUCHES` and writes them, with the plane's
+  own address and key, to the volume `control-plane-vouches`, which Caddy serves; it makes no requests.
 - **Community Node:** `mailbox`, `federation` and `gateway` run read-only with all capabilities dropped;
   `directory-sync` keeps the list of Control Planes from the Directory current. `directory-pin` pins the
   Directory key for it, as in the Control Plane, and `storage-init` hands the volumes to the services' user.

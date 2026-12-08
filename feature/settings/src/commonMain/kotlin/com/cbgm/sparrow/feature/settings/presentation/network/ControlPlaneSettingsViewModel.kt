@@ -92,7 +92,12 @@ class ControlPlaneSettingsViewModel(
             actionState
         ) { configuration, form, action ->
             configuration.statuses
-                .toControlPlaneUiModels(configuration.manualBaseUrls, configuration.directoryBaseUrls, configuration.jsonDirectoryBaseUrls)
+                .toControlPlaneUiModels(
+                    manual = configuration.manualBaseUrls,
+                    directory = configuration.directoryBaseUrls,
+                    vouched = configuration.vouchedBaseUrls,
+                    jsonList = configuration.jsonDirectoryBaseUrls
+                )
                 .toControlPlaneSettingsUiState(
                     showAddDialog = form.showAddDialog,
                     isEditingDirectory = action.editingDirectory,

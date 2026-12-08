@@ -150,8 +150,7 @@
     <string name="feature_settings_control_plane_add_support_directory">One control plane directory address.</string>
     <string name="feature_settings_control_plane_add_support_list">One JSON list address.</string>
     <string name="feature_settings_control_plane_source_manual">Manual</string>
-    <string name="feature_settings_control_plane_source_directory">Directory</string>
-    <string name="feature_settings_control_plane_source_manual_and_directory">Manual + directory</string>
+    <string name="feature_settings_control_plane_source_vouched">Vouched for by trusted Control Planes</string>
     <string name="feature_settings_control_planes_summary">%1$d available · %2$d unavailable</string>
     <string name="feature_settings_control_planes_auto_health_brief">Availability is checked automatically.</string>
     <string name="feature_settings_control_planes_auto_health">Availability is checked automatically. Unreachable addresses are de-prioritized and retried in the background.</string>
@@ -179,7 +178,6 @@
     <string name="feature_settings_control_plane_directory_edit">Edit directory</string>
     <string name="feature_settings_control_planes_discovered">Discovered Control Planes</string>
     <string name="feature_settings_control_planes_manually_added">Manually added Control Planes</string>
-    <string name="feature_settings_control_plane_source_node_hint">Node discovery</string>
     <string name="feature_settings_theme">Color scheme</string>
     <string name="feature_settings_theme_system">Like my phone</string>
     <string name="feature_settings_theme_system_description">Switches with your phone's setting</string>

@@ -100,6 +100,12 @@ The Android message database is encrypted with SQLCipher under a Keystore-wrappe
 
 Application-layer message encryption limits what a compromised routing server should learn about message content, but a compromised server can still disrupt availability, delay/drop traffic, serve stale data where signatures/expiry checks allow, or observe metadata. Trust/signature validation must therefore fail closed where required.
 
+A Control Plane's root identity also signs its vouches for other Control Planes. Apps add a vouched Control Plane only
+when two different trusted Control Planes vouch for it, so one stolen root identity alone cannot add a Control Plane;
+an attacker controlling two trusted Control Planes can, until their vouches expire (30 days) or the Directory revokes
+the added plane. Control Planes do not carry operator names, so the app cannot tell whether two vouching planes belong
+to the same operator; operators are asked to vouch from one of their planes only.
+
 ## Build/release compromise
 
 The Android signing keystore and GitHub release secrets are high-value assets. Loss of the signing key prevents normal update continuity; compromise can allow malicious signed releases. Keep the `.jks` backed up offline and restrict GitHub secret/release permissions.

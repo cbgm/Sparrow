@@ -7,8 +7,6 @@ import com.cbgm.sparrow.core.util.time.SystemClock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
-import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 
 /** The directory's authenticated wire format, shared with the independent Python service. */
 @OptIn(kotlinx.serialization.InternalSerializationApi::class)
@@ -53,13 +51,15 @@ internal class SignedControlPlaneDirectoryVerifier(
         require(payloadJson.keys == PAYLOAD_KEYS) { "Unexpected directory payload fields" }
         val envelope = json.decodeFromString<DirectoryEnvelopeDto>(document)
         val payload = envelope.payload
-        val der = decodeCanonicalBase64Url(pinnedPublicKey)
-        val publicKey = rawPublicKey(der)
+        val der = ControlPlaneKeyEncoding.decodeBase64Url(pinnedPublicKey)
+        val publicKey = ControlPlaneKeyEncoding.rawPublicKey(der)
         require(envelope.keyId == hash.sha256(der).toHexString()) {
             "Directory signing key is not the configured trust anchor"
         }
-        val encodedSignature = decodeCanonicalBase64Url(envelope.signature)
-        require(encodedSignature.size == SIGNATURE_LENGTH) { "Invalid directory signature length" }
+        val encodedSignature = ControlPlaneKeyEncoding.decodeBase64Url(envelope.signature)
+        require(encodedSignature.size == ControlPlaneKeyEncoding.SIGNATURE_LENGTH) {
+            "Invalid directory signature length"
+        }
         signatureCrypto.verify(
             payload = SNAPSHOT_DOMAIN + canonicalPayload(payload).encodeToByteArray(),
             signingPublicKey = publicKey,
@@ -79,24 +79,25 @@ internal class SignedControlPlaneDirectoryVerifier(
             "Directory exceeds entry limits"
         }
         require(
-            payload.revokedControlPlaneIds.all(::isIdentity) &&
+            payload.revokedControlPlaneIds.all(ControlPlaneKeyEncoding::isIdentity) &&
                 payload.revokedControlPlaneIds.size == payload.revokedControlPlaneIds.toSet().size
         ) { "Invalid or duplicated revoked identity" }
         val revoked = payload.revokedControlPlaneIds.toSet()
         val identities = mutableSetOf<String>()
         val urls = mutableSetOf<String>()
         payload.controlPlanes.forEach { plane ->
-            require(isIdentity(plane.controlPlaneId) && plane.controlPlaneId !in revoked) {
+            require(ControlPlaneKeyEncoding.isIdentity(plane.controlPlaneId) && plane.controlPlaneId !in revoked) {
                 "Invalid/revoked Control Plane identity"
             }
             require(identities.add(plane.controlPlaneId)) { "Duplicate Control Plane identity" }
-            require(urls.add(plane.baseUrl) && isCanonicalHttpsOrigin(plane.baseUrl)) {
+            require(urls.add(plane.baseUrl) && ControlPlaneKeyEncoding.isCanonicalHttpsOrigin(plane.baseUrl)) {
                 "Invalid/duplicate Control Plane HTTPS origin"
             }
-            require(
-                hash.sha256(decodeCanonicalBase64Url(plane.publicKey).also { rawPublicKey(it) })
-                    .toHexString() == plane.controlPlaneId
-            ) { "Control Plane public key does not match its signed identity" }
+            val planeKey = ControlPlaneKeyEncoding.decodeBase64Url(plane.publicKey)
+            ControlPlaneKeyEncoding.rawPublicKey(planeKey)
+            require(hash.sha256(planeKey).toHexString() == plane.controlPlaneId) {
+                "Control Plane public key does not match its signed identity"
+            }
         }
         return payload
     }
@@ -131,50 +132,6 @@ internal class SignedControlPlaneDirectoryVerifier(
         append('}')
     }
 
-    @OptIn(ExperimentalEncodingApi::class)
-    private fun decodeCanonicalBase64Url(value: String): ByteArray {
-        require(
-            value.isNotEmpty() && value.length <= 512 && value.all {
-                it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it == '-' || it == '_'
-            }
-        ) { "Invalid base64url encoding" }
-        // The Directory Server deliberately sends canonical *unpadded* base64url.
-        // Kotlin's default decoder expects padding for the final quantum, while
-        // Python's server decoder restores it before decoding. Match the wire
-        // protocol without permitting noncanonical, padded or truncated input.
-        require(value.length % 4 != 1) { "Invalid base64url length" }
-        val padded = value + "=".repeat((4 - value.length % 4) % 4)
-        val bytes = Base64.UrlSafe.decode(padded)
-        require(Base64.UrlSafe.encode(bytes).trimEnd('=') == value) { "Noncanonical base64url" }
-        return bytes
-    }
-
-    private fun rawPublicKey(der: ByteArray): ByteArray {
-        require(
-            der.size == ED25519_DER_PREFIX.size + ED25519_RAW_KEY_LENGTH &&
-                der.copyOfRange(0, ED25519_DER_PREFIX.size).contentEquals(ED25519_DER_PREFIX)
-        ) { "Directory/Control Plane key must be X.509 DER Ed25519" }
-        return der.copyOfRange(ED25519_DER_PREFIX.size, der.size)
-    }
-
-    private fun isIdentity(value: String): Boolean =
-        value.length == 64 && value.all { it in '0'..'9' || it in 'a'..'f' }
-
-    private fun isCanonicalHttpsOrigin(value: String): Boolean {
-        if (!value.startsWith("https://") || value.length > 253) return false
-        val host = value.removePrefix("https://")
-        if (host != host.lowercase() || host == "localhost" || host.endsWith(".local") ||
-            host.endsWith(".internal") || host.count { it == '.' } < 1 ||
-            host.all { it == '.' || it in '0'..'9' }
-        ) {
-            return false
-        }
-        return host.split('.').all { label ->
-            label.length in 1..63 && label.first().isLetterOrDigit() && label.last().isLetterOrDigit() &&
-                label.all { it in 'a'..'z' || it in '0'..'9' || it == '-' }
-        }
-    }
-
     private companion object {
         const val PROTOCOL = "sparrow-control-plane-directory-v1"
         val SNAPSHOT_DOMAIN = "sparrow-control-plane-directory-snapshot-v1\n".encodeToByteArray()
@@ -187,9 +144,6 @@ internal class SignedControlPlaneDirectoryVerifier(
             "controlPlanes",
             "revokedControlPlaneIds"
         )
-        val ED25519_DER_PREFIX = byteArrayOf(0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00)
-        const val ED25519_RAW_KEY_LENGTH = 32
-        const val SIGNATURE_LENGTH = 64
         const val MAX_DOCUMENT_BYTES = 512 * 1024
         const val MAX_PLANES = 2048
         const val MAX_REVOKED = 4096
