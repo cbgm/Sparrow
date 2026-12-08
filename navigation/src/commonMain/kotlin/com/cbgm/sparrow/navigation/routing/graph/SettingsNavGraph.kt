@@ -4,6 +4,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.feature.autoreply.presentation.AutoReplySettingsRoute
+import com.cbgm.sparrow.feature.settings.presentation.applock.AppLockSettingsRoute
 import com.cbgm.sparrow.feature.settings.presentation.developer.DeveloperMenuRoute
 import com.cbgm.sparrow.feature.settings.presentation.developer.nodes.DeveloperNodesRoute
 import com.cbgm.sparrow.feature.settings.presentation.disclaimer.DisclaimerRoute
@@ -17,6 +18,13 @@ import com.cbgm.sparrow.navigation.routing.slideInFromRight
 import com.cbgm.sparrow.navigation.routing.slideOutToRight
 
 fun NavGraphBuilder.settingsNavGraph() {
+    composable<AppRoute.AppLockSettings>(
+        enterTransition = { slideInFromRight() },
+        exitTransition = { slideOutToRight() }
+    ) {
+        AppLockSettingsRoute()
+    }
+
     composable<AppRoute.PrivacyPolicy>(
         enterTransition = { slideInFromRight() },
         exitTransition = { slideOutToRight() }

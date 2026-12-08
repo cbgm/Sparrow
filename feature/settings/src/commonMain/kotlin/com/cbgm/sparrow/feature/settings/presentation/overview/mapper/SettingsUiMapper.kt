@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.settings.presentation.overview.mapper
 
 import com.cbgm.sparrow.core.ui.locale.AppLanguage
 import com.cbgm.sparrow.core.ui.theme.AppThemeMode
-import com.cbgm.sparrow.feature.applock.domain.model.AppLockSettings
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingState
 import com.cbgm.sparrow.feature.identity.domain.model.DirectIdentitySetupMode
 import com.cbgm.sparrow.feature.safety.domain.model.MessageSafetyState
@@ -16,7 +15,6 @@ internal fun BuildInfo.toSettingsUiState(
     activeAutoReplyName: String?,
     identitySetupMode: DirectIdentitySetupMode,
     blockUnknownContactInvites: Boolean,
-    appLockSettings: AppLockSettings,
     blockedContactCount: Int,
     localEmbeddingState: LocalEmbeddingState,
     semanticSearchState: SemanticSearchState,
@@ -25,8 +23,7 @@ internal fun BuildInfo.toSettingsUiState(
     isDeveloperModeEnabled: Boolean,
     developerModeTapCount: Int,
     showLanguagePicker: Boolean,
-    showThemeModePicker: Boolean,
-    showAppLockTimeoutPicker: Boolean
+    showThemeModePicker: Boolean
 ): SettingsUiState =
     SettingsUiState(
         currentLanguage = currentLanguage,
@@ -34,9 +31,6 @@ internal fun BuildInfo.toSettingsUiState(
         activeAutoReplyName = activeAutoReplyName,
         directIdentitySetupMode = identitySetupMode,
         blockUnknownContactInvites = blockUnknownContactInvites,
-        appLockEnabled = appLockSettings.enabled,
-        appLockTimeout = appLockSettings.timeout,
-        showAppLockTimeoutPicker = showAppLockTimeoutPicker,
         blockedContactCount = blockedContactCount,
         localEmbeddingState = localEmbeddingState,
         semanticSearchState = semanticSearchState,

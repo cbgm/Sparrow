@@ -1,18 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="feature_applock_title">App lock</string>
-    <string name="feature_applock_subtitle">Require biometrics or your device screen lock when opening Sparrow.</string>
-    <string name="feature_applock_prompt_title">Unlock Sparrow</string>
-    <string name="feature_applock_prompt_reason">Authenticate to open Sparrow.</string>
-    <string name="feature_applock_enable_reason">Authenticate to enable app lock.</string>
-    <string name="feature_applock_disable_reason">Authenticate to disable app lock.</string>
-    <string name="feature_applock_unavailable">Device authentication is unavailable. Set up biometrics or a secure screen lock and try again.</string>
-    <string name="feature_applock_authentication_failed">Authentication failed. Try again.</string>
-    <string name="feature_applock_unlock_sparrow">Unlock Sparrow</string>
+    <string name="feature_applock_subtitle">Set an unlock pattern and an optional pattern to erase app data.</string>
+    <string name="feature_applock_security">Security</string>
+    <string name="feature_applock_unlock_pattern">Unlock pattern</string>
+    <string name="feature_applock_wipe_pattern">Wipe pattern</string>
+    <string name="feature_applock_wipe_pattern_optional">Optional — draws a different pattern to erase app data.</string>
+    <string name="feature_applock_setup_unlock_first">Set an unlock pattern first.</string>
+    <string name="feature_applock_pattern_set_tap_to_remove">Set — tap to draw it and remove</string>
+    <string name="feature_applock_setup_pattern">Set up an unlock pattern</string>
+    <string name="feature_applock_draw_pattern">Draw a pattern using at least four dots.</string>
+    <string name="feature_applock_draw_pattern_again">Draw the same pattern again to confirm.</string>
+    <string name="feature_applock_draw_pattern_to_remove">Draw the current pattern once to remove it.</string>
+    <string name="feature_applock_removal_pattern_mismatch">That is not the current pattern. Try again.</string>
+    <string name="feature_applock_pattern_too_short">Connect at least four dots.</string>
+    <string name="feature_applock_pattern_mismatch">The patterns did not match. Start again.</string>
+    <string name="feature_applock_wipe_pattern_must_differ">Choose a wipe pattern different from the unlock pattern.</string>
+    <string name="feature_applock_pattern_saved_failed">Could not save the pattern. Try again.</string>
+    <string name="feature_applock_pattern_verification_failed">Could not verify the pattern. Try again.</string>
+    <string name="feature_applock_draw_unlock_pattern">Draw your unlock pattern</string>
+    <string name="feature_applock_wiping_data">Erasing app data…</string>
+    <string name="feature_applock_wiped_data">App data erased. Close and reopen Sparrow.</string>
+    <string name="feature_applock_wipe_failed">Could not erase app data. Try again.</string>
+    <string name="feature_applock_action_failed">Could not update app-lock settings. Try again.</string>
+    <string name="feature_applock_timeout_section">Lock behavior</string>
     <string name="feature_applock_timeout">Lock after</string>
+    <string name="feature_applock_wipe_after_failed_attempts">Erase app data after wrong patterns</string>
+    <string name="feature_applock_failed_attempts_off">Off</string>
+    <string name="feature_applock_failed_attempts_three">3 failed attempts</string>
+    <string name="feature_applock_failed_attempts_five">5 failed attempts</string>
+    <string name="feature_applock_failed_attempts_ten">10 failed attempts</string>
     <string name="feature_applock_timeout_immediately">Immediately after leaving the app</string>
     <string name="feature_applock_timeout_one_minute">1 minute in the background</string>
     <string name="feature_applock_timeout_five_minutes">5 minutes in the background</string>
     <string name="feature_applock_timeout_thirty_minutes">30 minutes in the background</string>
     <string name="feature_applock_timeout_on_restart">Only when the app restarts</string>
+    <string name="feature_applock_replaced_device_lock">App lock now uses a pattern instead of your screen lock. It is off until you set a pattern in Settings → App lock.</string>
 </resources>

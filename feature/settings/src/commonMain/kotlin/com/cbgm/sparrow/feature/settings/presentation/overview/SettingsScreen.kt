@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
@@ -27,17 +26,12 @@ import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.cbgm.sparrow.core.ui.component.SparrowDetailRow
@@ -46,10 +40,6 @@ import com.cbgm.sparrow.core.ui.locale.AppLanguage
 import com.cbgm.sparrow.core.ui.theme.AppThemeMode
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
-import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.applock.device.AppLockAuthenticationLauncher
-import com.cbgm.sparrow.feature.applock.device.AppLockAuthenticationResult
-import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModelState
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingState
 import com.cbgm.sparrow.feature.identity.domain.model.DirectIdentitySetupMode
@@ -57,7 +47,6 @@ import com.cbgm.sparrow.feature.safety.domain.model.MessageSafetyState
 import com.cbgm.sparrow.feature.search.domain.model.SemanticSearchState
 import com.cbgm.sparrow.feature.settings.domain.model.BuildInfo
 import com.cbgm.sparrow.feature.settings.presentation.developer.components.SettingsSection
-import com.cbgm.sparrow.feature.settings.presentation.overview.components.AppLockTimeoutDialog
 import com.cbgm.sparrow.feature.settings.presentation.overview.components.LanguagePickerDialog
 import com.cbgm.sparrow.feature.settings.presentation.overview.components.ThemeModePickerDialog
 import com.cbgm.sparrow.feature.settings.presentation.overview.components.themeModeTitle
@@ -67,19 +56,8 @@ import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_developer
 import com.cbgm.sparrow.resources.base_language
 import com.cbgm.sparrow.resources.base_version
-import com.cbgm.sparrow.resources.feature_applock_authentication_failed
-import com.cbgm.sparrow.resources.feature_applock_disable_reason
-import com.cbgm.sparrow.resources.feature_applock_enable_reason
-import com.cbgm.sparrow.resources.feature_applock_prompt_title
 import com.cbgm.sparrow.resources.feature_applock_subtitle
-import com.cbgm.sparrow.resources.feature_applock_timeout
-import com.cbgm.sparrow.resources.feature_applock_timeout_five_minutes
-import com.cbgm.sparrow.resources.feature_applock_timeout_immediately
-import com.cbgm.sparrow.resources.feature_applock_timeout_on_restart
-import com.cbgm.sparrow.resources.feature_applock_timeout_one_minute
-import com.cbgm.sparrow.resources.feature_applock_timeout_thirty_minutes
 import com.cbgm.sparrow.resources.feature_applock_title
-import com.cbgm.sparrow.resources.feature_applock_unavailable
 import com.cbgm.sparrow.resources.feature_attachments_storage
 import com.cbgm.sparrow.resources.feature_attachments_storage_subtitle
 import com.cbgm.sparrow.resources.feature_auto_reply
@@ -145,9 +123,6 @@ fun SettingsScreen(
     val autoReplyName = remember(uiState) { derivedStateOf { uiState.value.activeAutoReplyName } }
     val identityMode = remember(uiState) { derivedStateOf { uiState.value.directIdentitySetupMode } }
     val blockUnknownInvites = remember(uiState) { derivedStateOf { uiState.value.blockUnknownContactInvites } }
-    val appLockEnabled = remember(uiState) { derivedStateOf { uiState.value.appLockEnabled } }
-    val appLockTimeout = remember(uiState) { derivedStateOf { uiState.value.appLockTimeout } }
-    val timeoutPickerVisible = remember(uiState) { derivedStateOf { uiState.value.showAppLockTimeoutPicker } }
     val blockedCount = remember(uiState) { derivedStateOf { uiState.value.blockedContactCount } }
     val semanticEnabled = remember(uiState) { derivedStateOf { uiState.value.localEmbeddingState.semanticSearchEnabled } }
     val semanticState = remember(uiState) { derivedStateOf { uiState.value.semanticSearchState } }
@@ -207,9 +182,7 @@ fun SettingsScreen(
         }
 
         SettingsSection(title = stringResource(Res.string.feature_settings_security)) {
-            AppLockSettingsRow(appLockEnabled, onUiEvent)
-
-            AppLockTimeoutRow(appLockEnabled, appLockTimeout, onUiEvent)
+            AppLockSettingsRow(onUiEvent)
 
             AutomaticSecureSetupRow(identityMode, onUiEvent)
 
@@ -269,7 +242,6 @@ fun SettingsScreen(
 
     SettingsLanguagePicker(pickerVisible, language, onUiEvent)
     SettingsThemeModePicker(themePickerVisible, themeMode, onUiEvent)
-    AppLockTimeoutPicker(timeoutPickerVisible, appLockTimeout, onUiEvent)
 }
 
 @Composable
@@ -305,59 +277,12 @@ private fun AutoReplySettingsRow(name: State<String?>, onUiEvent: (SettingsUiEve
 }
 
 @Composable
-private fun AppLockSettingsRow(
-    enabled: State<Boolean>,
-    onUiEvent: (SettingsUiEvent) -> Unit
-) {
-    var requestId by rememberSaveable { mutableIntStateOf(0) }
-    var pendingEnabled by rememberSaveable { mutableStateOf<Boolean?>(null) }
-
-    val promptTitle = stringResource(Res.string.feature_applock_prompt_title)
-    val enableReason = stringResource(Res.string.feature_applock_enable_reason)
-    val disableReason = stringResource(Res.string.feature_applock_disable_reason)
-    val unavailableMessage = stringResource(Res.string.feature_applock_unavailable)
-    val failedMessage = stringResource(Res.string.feature_applock_authentication_failed)
-
-    AppLockAuthenticationLauncher(
-        requestId = requestId,
-        enabled = pendingEnabled != null,
-        title = promptTitle,
-        reason = if (pendingEnabled == false) disableReason else enableReason,
-        onResult = { result ->
-            when (result) {
-                AppLockAuthenticationResult.Authenticated -> {
-                    pendingEnabled?.let { newValue ->
-                        onUiEvent(SettingsUiEvent.AppLockEnabledChanged(newValue))
-                    }
-                    pendingEnabled = null
-                }
-
-                AppLockAuthenticationResult.Cancelled -> {
-                    pendingEnabled = null
-                }
-
-                AppLockAuthenticationResult.Unavailable -> {
-                    pendingEnabled = null
-                    SparrowLog.hint(unavailableMessage)
-                }
-
-                is AppLockAuthenticationResult.Failed -> {
-                    pendingEnabled = null
-                    SparrowLog.hint(failedMessage)
-                }
-            }
-        }
-    )
-
-    SparrowSwitchRow(
-        icon = Icons.Default.Fingerprint,
+private fun AppLockSettingsRow(onUiEvent: (SettingsUiEvent) -> Unit) {
+    SparrowDetailRow(
+        icon = Icons.Default.Lock,
         title = stringResource(Res.string.feature_applock_title),
         subtitle = stringResource(Res.string.feature_applock_subtitle),
-        checked = enabled.value,
-        onCheckedChange = { newValue ->
-            pendingEnabled = newValue
-            requestId += 1
-        }
+        onClick = { onUiEvent(SettingsUiEvent.AppLockSettingsClicked) }
     )
 }
 
@@ -502,48 +427,6 @@ private fun DeveloperSettingsSection(
         }
     }
 }
-
-@Composable
-private fun AppLockTimeoutRow(
-    enabled: State<Boolean>,
-    timeout: State<AppLockTimeout>,
-    onUiEvent: (SettingsUiEvent) -> Unit
-) {
-    if (enabled.value) {
-        SparrowDetailRow(
-            icon = Icons.Default.Timer,
-            title = stringResource(Res.string.feature_applock_timeout),
-            subtitle = appLockTimeoutLabel(timeout.value),
-            onClick = { onUiEvent(SettingsUiEvent.AppLockTimeoutClicked) }
-        )
-    }
-}
-
-@Composable
-private fun AppLockTimeoutPicker(
-    visible: State<Boolean>,
-    timeout: State<AppLockTimeout>,
-    onUiEvent: (SettingsUiEvent) -> Unit
-) {
-    if (visible.value) {
-        AppLockTimeoutDialog(
-            currentTimeout = timeout.value,
-            label = { appLockTimeoutLabel(it) },
-            onTimeoutSelected = { onUiEvent(SettingsUiEvent.AppLockTimeoutSelected(it)) },
-            onDismiss = { onUiEvent(SettingsUiEvent.AppLockTimeoutPickerDismissed) }
-        )
-    }
-}
-
-@Composable
-private fun appLockTimeoutLabel(timeout: AppLockTimeout): String =
-    when (timeout) {
-        AppLockTimeout.IMMEDIATELY -> stringResource(Res.string.feature_applock_timeout_immediately)
-        AppLockTimeout.ONE_MINUTE -> stringResource(Res.string.feature_applock_timeout_one_minute)
-        AppLockTimeout.FIVE_MINUTES -> stringResource(Res.string.feature_applock_timeout_five_minutes)
-        AppLockTimeout.THIRTY_MINUTES -> stringResource(Res.string.feature_applock_timeout_thirty_minutes)
-        AppLockTimeout.ON_RESTART -> stringResource(Res.string.feature_applock_timeout_on_restart)
-    }
 
 @Composable
 private fun SettingsLanguagePicker(

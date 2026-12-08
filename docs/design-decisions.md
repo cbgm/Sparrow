@@ -56,6 +56,6 @@ Direct and Group workflows/ViewModels/repositories remain separate where members
 
 Packet-producing features enqueue to the durable protocol outbox; messaging/transport runtime processes it later. A screen does not need to stay open for delivery/retry.
 
-## App lock uses platform authentication behind a common contract
+## App lock uses patterns and a platform data-wipe contract
 
-`:feature:applock` keeps enabled state/domain/presentation in common code and delegates device-owner authentication to expect/actual `AppLockAuthenticationLauncher` implementations.
+`:feature:applock` keeps pattern setup, verification, timeout, and lock state in common code. It delegates encryption of its settings and erasing app data to platform implementations (`AppLockSettingsCipher`, `AppDataWipeDataSource`) provided by `platformAppLockModule`.

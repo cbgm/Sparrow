@@ -102,7 +102,7 @@ See [Attachments](attachments.md) and [Voice](voice.md).
 
 ## App lock
 
-`:feature:applock` is wired into Settings and application navigation. It uses persisted enabled state plus platform device-owner authentication through `AppLockAuthenticationLauncher`. Cancelling authentication leaves the app locked and allows a new request.
+`:feature:applock` is wired into Settings and application navigation. A persisted unlock pattern gates the app; an optional distinct wipe pattern and an optional limit of wrong patterns erase the app data. Altered or unreadable settings erase the app data at once.
 
 See [App lock](app-lock.md).
 
@@ -122,7 +122,7 @@ See [Startup architecture](../architecture/startup.md).
 
 ## Settings and diagnostics
 
-- app-lock toggle with device authentication;
+- app lock with an unlock pattern, an optional wipe pattern and an optional limit of wrong patterns;
 - semantic search and message-safety settings;
 - attachment storage/management;
 - privacy policy and data disclaimer (Privacy & data), in English and German;

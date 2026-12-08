@@ -27,5 +27,7 @@ enum class AppLockTimeout(
 
 data class AppLockSettings(
     val enabled: Boolean,
-    val timeout: AppLockTimeout
+    val timeout: AppLockTimeout,
+    val hasWipePattern: Boolean = false,
+    val wipeAfterFailedAttempts: Int? = null
 )

@@ -1,6 +1,5 @@
-package com.cbgm.sparrow.feature.settings.presentation.overview.components
+package com.cbgm.sparrow.feature.settings.presentation.applock.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,51 +20,40 @@ import com.cbgm.sparrow.core.ui.component.SparrowAlertDialog
 import com.cbgm.sparrow.core.ui.component.SparrowDialogAction
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.spacing
-import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_cancel
-import com.cbgm.sparrow.resources.feature_applock_timeout
+import com.cbgm.sparrow.resources.feature_applock_wipe_after_failed_attempts
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun AppLockTimeoutDialog(
-    currentTimeout: AppLockTimeout,
-    label: @Composable (AppLockTimeout) -> String,
-    onTimeoutSelected: (AppLockTimeout) -> Unit,
-    onDismiss: () -> Unit
+fun AppLockFailedAttemptLimitPickerDialog(
+    selected: Int?,
+    onSelected: (Int?) -> Unit,
+    onDismiss: () -> Unit,
+    label: @Composable (Int?) -> String
 ) {
+    val options = listOf<Int?>(null, 3, 5, 10)
     SparrowAlertDialog(
         isVisible = true,
-        title = stringResource(Res.string.feature_applock_timeout),
+        title = stringResource(Res.string.feature_applock_wipe_after_failed_attempts),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.base)) {
-                AppLockTimeout.entries.forEach { timeout ->
-                    val isSelected = timeout == currentTimeout
-
+                options.forEach { attempts ->
+                    val isSelected = attempts == selected
                     Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .background(
-                                    color = if (isSelected) {
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceContainerLow
-                                    },
-                                    shape = MaterialTheme.shapes.small
-                                )
-                                .clickable { onTimeoutSelected(timeout) }
-                                .padding(MaterialTheme.spacing.small),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelected(attempts) }
+                            .padding(MaterialTheme.spacing.small),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = label(timeout),
+                            text = label(attempts),
                             modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                         )
-
                         if (isSelected) {
                             Icon(
                                 imageVector = Icons.Default.Check,

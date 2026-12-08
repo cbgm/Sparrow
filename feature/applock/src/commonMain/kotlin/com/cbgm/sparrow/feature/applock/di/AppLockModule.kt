@@ -1,17 +1,32 @@
 package com.cbgm.sparrow.feature.applock.di
 
-import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsDataSource
+import com.cbgm.sparrow.feature.applock.data.repository.AppDataWipeRepositoryImpl
 import com.cbgm.sparrow.feature.applock.data.repository.AppLockRepositoryImpl
+import com.cbgm.sparrow.feature.applock.data.security.AppLockPatternHasher
+import com.cbgm.sparrow.feature.applock.data.security.Argon2idAppLockPatternHasher
+import com.cbgm.sparrow.feature.applock.data.storage.AppLockSettingsStorage
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockSession
+import com.cbgm.sparrow.feature.applock.domain.repository.AppDataWipeRepository
 import com.cbgm.sparrow.feature.applock.domain.repository.AppLockRepository
+import com.cbgm.sparrow.feature.applock.domain.usecase.KeepAppLockSettingsCurrentUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.LockAppUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockEnabledUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockIntegrityUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockRequiredUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockSettingsUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RecordAppHiddenUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RecordAppVisibleUseCase
-import com.cbgm.sparrow.feature.applock.domain.usecase.SetAppLockEnabledUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockUnlockPatternUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockWipePatternUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.SaveAppLockUnlockPatternUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.SaveAppLockWipePatternUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.SetAppLockTimeoutUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.SetAppLockWipeAfterFailedAttemptsUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.TakeReplacedDeviceLockNoticeUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.UnlockAppUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.UnlockWithPatternUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.VerifyAppLockPatternUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.WipeAppDataUseCase
 import com.cbgm.sparrow.feature.applock.presentation.AppLockViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -19,39 +34,68 @@ import org.koin.dsl.module
 val appLockModule =
     module {
         single {
-            AppLockSettingsDataSource(dataStore = get())
+            AppLockSettingsStorage(dataStore = get(), cipher = get())
         }
+
+        single<AppLockPatternHasher> { Argon2idAppLockPatternHasher() }
 
         single<AppLockRepository> {
-            AppLockRepositoryImpl(dataSource = get())
+            AppLockRepositoryImpl(
+                settingsStorage = get(),
+                patternHasher = get(),
+                secureRandomGenerator = get()
+            )
         }
 
-        factory {
-            ObserveAppLockEnabledUseCase(repository = get())
-        }
-
-        factory {
-            SetAppLockEnabledUseCase(repository = get())
-        }
+        single<AppDataWipeRepository> { AppDataWipeRepositoryImpl(dataSource = get()) }
 
         single { AppLockSession() }
 
         factory { ObserveAppLockRequiredUseCase(repository = get(), session = get()) }
 
+        factory { ObserveAppLockEnabledUseCase(repository = get()) }
+
         factory { ObserveAppLockSettingsUseCase(repository = get()) }
 
         factory { SetAppLockTimeoutUseCase(repository = get()) }
 
+        factory { SetAppLockWipeAfterFailedAttemptsUseCase(repository = get()) }
+
+        factory { SaveAppLockUnlockPatternUseCase(repository = get()) }
+
+        factory { SaveAppLockWipePatternUseCase(repository = get()) }
+
+        factory { RemoveAppLockUnlockPatternUseCase(repository = get()) }
+
+        factory { RemoveAppLockWipePatternUseCase(repository = get()) }
+
+        factory { VerifyAppLockPatternUseCase(repository = get()) }
+
+        factory { UnlockWithPatternUseCase(repository = get(), unlockApp = get()) }
+
+        factory { ObserveAppLockIntegrityUseCase(repository = get()) }
+
+        factory { WipeAppDataUseCase(repository = get()) }
+
+        factory { TakeReplacedDeviceLockNoticeUseCase(repository = get()) }
+
         factory { UnlockAppUseCase(session = get()) }
 
-        factory { RecordAppHiddenUseCase(repository = get(), session = get()) }
+        factory { LockAppUseCase(session = get()) }
+
+        factory { RecordAppHiddenUseCase(session = get()) }
+
+        factory { KeepAppLockSettingsCurrentUseCase(repository = get(), session = get()) }
 
         factory { RecordAppVisibleUseCase(session = get()) }
 
         viewModel {
             AppLockViewModel(
                 observeAppLockRequired = get(),
-                unlockApp = get()
+                observeAppLockIntegrity = get(),
+                unlockWithPattern = get(),
+                unlockApp = get(),
+                wipeAppData = get()
             )
         }
     }
