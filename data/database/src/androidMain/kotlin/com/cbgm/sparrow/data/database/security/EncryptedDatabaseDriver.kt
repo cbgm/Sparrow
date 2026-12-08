@@ -4,6 +4,7 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.execSQL
 import com.cbgm.sparrow.core.util.extensions.toHexString
+import com.cbgm.sparrow.core.util.logging.SparrowLog
 import net.zetetic.database.sqlcipher.driver.SQLCipherDriver
 import java.io.File
 
@@ -19,6 +20,7 @@ import java.io.File
 internal class EncryptedDatabaseDriver(
     private val keyStorage: AndroidDatabaseKeyStorage
 ) : SQLiteDriver {
+    private val logger = SparrowLog.withTag("EncryptedDatabase")
     private val lock = Any()
 
     @Volatile
@@ -37,8 +39,13 @@ internal class EncryptedDatabaseDriver(
         System.loadLibrary(SQLCIPHER_LIBRARY)
         files.finishInterruptedSwap()
 
+        logger.info { "Opening: plaintext=${files.isPlaintext()} encrypted=${files.isEncrypted()}" }
         val key = keyStorage.awaitKey() ?: run {
-            if (files.isEncrypted()) files.deleteAll()
+            if (files.isEncrypted()) {
+                logger.error { "The database key is gone; the unreadable encrypted database is replaced by an empty one" }
+                files.deleteAll()
+            }
+            logger.info { "Creating a new database key" }
             keyStorage.createKey()
         }
         val passphrase = rawKeyPassphrase(key)
@@ -76,6 +83,7 @@ internal class EncryptedDatabaseDriver(
         }
 
         files.swapInEncrypted()
+        logger.info { "Encrypted the plaintext database (schema $version)" }
     }
 
     private fun SQLiteConnection.userVersion(): Long = prepare("PRAGMA user_version").use { statement ->
