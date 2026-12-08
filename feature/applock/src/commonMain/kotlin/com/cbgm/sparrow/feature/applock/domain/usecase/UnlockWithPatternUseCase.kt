@@ -7,6 +7,7 @@ import com.cbgm.sparrow.feature.applock.domain.repository.AppLockRepository
 /**
  * A pattern drawn on the lock screen. The attempt is counted before the pattern is checked and the count is reset
  * after the unlock pattern, so ending the app while the pattern is checked cannot avoid the failed-attempt limit.
+ * The unlock pattern also opens the database key bound to it, before the app is shown.
  */
 class UnlockWithPatternUseCase(
     private val repository: AppLockRepository,
@@ -17,6 +18,7 @@ class UnlockWithPatternUseCase(
             val limitReached = repository.recordAttempt().getOrThrow()
             when (repository.verifyPattern(pattern).getOrThrow()) {
                 AppLockPatternMatch.UNLOCK -> {
+                    repository.unlockProtectedData(pattern).getOrThrow()
                     repository.resetFailedAttempts().getOrThrow()
                     unlockApp()
                     AppLockUnlockResult.UNLOCKED

@@ -12,16 +12,21 @@ import com.cbgm.sparrow.feature.media.domain.model.MediaContentType
 import com.cbgm.sparrow.feature.media.domain.model.MediaExportItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
+import okio.FileSystem
+import okio.Path.Companion.toPath
+import okio.buffer
+import org.koin.compose.koinInject
 
 @Composable
 actual fun rememberMediaExporter(): MediaExporter {
     val context = LocalContext.current
-    return remember(context) { AndroidMediaExporter(context.applicationContext) }
+    val fileSystem = koinInject<FileSystem>()
+    return remember(context, fileSystem) { AndroidMediaExporter(context.applicationContext, fileSystem) }
 }
 
 private class AndroidMediaExporter(
-    private val context: Context
+    private val context: Context,
+    private val fileSystem: FileSystem
 ) : MediaExporter {
     override suspend fun saveToCameraRoll(media: List<MediaExportItem>): Result<Int> =
         runCatching {
@@ -57,7 +62,7 @@ private class AndroidMediaExporter(
             resolver.openOutputStream(uri, "w")?.use { output ->
                 val localFilePath = item.localFilePath
                 if (localFilePath != null) {
-                    File(localFilePath).inputStream().use { input -> input.copyTo(output) }
+                    fileSystem.source(localFilePath.toPath()).buffer().use { input -> input.inputStream().copyTo(output) }
                 } else {
                     output.write(requireNotNull(item.bytes) { "Media export bytes were not available" })
                 }

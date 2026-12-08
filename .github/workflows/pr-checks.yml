@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       app: ${{ steps.filter.outputs.app }}
-      server: ${{ steps.filter.outputs.server }}
+      server: ${{ steps.server.outputs.server }}
     steps:
       - name: Detect changed parts
         id: filter
@@ -36,6 +36,35 @@ jobs:
               - '!**/*.md'
             server:
               - '{server/**,build-logic/**,gradle/**,build.gradle.kts,settings.gradle.kts,gradle.properties,gradlew,gradlew.bat,.github/workflows/server-*.yml,.github/workflows/pr-checks.yml}'
+
+      - name: Checkout with history
+        if: steps.filter.outputs.server == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # The server filter also fires for version catalog changes that only touch app libraries.
+      - name: Detect server changes
+        id: server
+        shell: bash
+        env:
+          SERVER_FILTER: ${{ steps.filter.outputs.server }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "${SERVER_FILTER}" != "true" ]]; then
+            echo "server=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          relevant="$(git diff --name-only "${BASE_SHA}...${HEAD_SHA}" \
+            | python3 .github/scripts/server-relevant-changes.py "${BASE_SHA}" "${HEAD_SHA}")"
+          pattern='^(server/|build-logic/|gradle/|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$|gradlew|\.github/workflows/(server-.*|pr-checks)\.yml$)'
+          if printf '%s\n' "${relevant}" | grep -qE "${pattern}"; then
+            echo "server=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "server=false" >> "${GITHUB_OUTPUT}"
+          fi
 
   android:
     name: Android

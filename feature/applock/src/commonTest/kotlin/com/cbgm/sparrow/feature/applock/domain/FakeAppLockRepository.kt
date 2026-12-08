@@ -43,6 +43,11 @@ internal class FakeAppLockRepository(
 
     override suspend fun takeReplacedDeviceLockNotice(): Result<Boolean> = Result.success(false)
 
+    override suspend fun unlockProtectedData(pattern: List<Int>): Result<Unit> {
+        calls += "unlockProtectedData"
+        return Result.success(Unit)
+    }
+
     override suspend fun setTimeout(timeout: AppLockTimeout): Result<Unit> = error("Not used")
 
     override suspend fun setWipeAfterFailedAttempts(attempts: Int?): Result<Unit> = error("Not used")

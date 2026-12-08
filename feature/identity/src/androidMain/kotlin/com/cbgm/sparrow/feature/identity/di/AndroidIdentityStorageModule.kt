@@ -17,7 +17,8 @@ val androidIdentityStorageModule =
         single<IdentityBackupCodec> { AndroidIdentityBackupCodec() }
         single {
             ProfilePictureFileDataSource(
-                rootDirectory = androidContext().filesDir.absolutePath
+                rootDirectory = androidContext().filesDir.absolutePath,
+                fileSystem = get()
             )
         }
 

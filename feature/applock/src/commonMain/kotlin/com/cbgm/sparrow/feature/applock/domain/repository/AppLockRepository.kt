@@ -40,6 +40,12 @@ interface AppLockRepository {
 
     /** Checks the unlock and the wipe pattern; both are always computed, so the time taken does not tell whether a wipe pattern exists. */
     suspend fun verifyPattern(pattern: List<Int>): Result<AppLockPatternMatch>
+
+    /**
+     * After the unlock pattern matched: opens the database key bound to [pattern], or binds it when the lock is on
+     * and the key is not bound yet (after an update, or when an earlier change was interrupted).
+     */
+    suspend fun unlockProtectedData(pattern: List<Int>): Result<Unit>
 }
 
 class AppLockSettingsTamperedException(

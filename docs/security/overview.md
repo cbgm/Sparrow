@@ -14,6 +14,8 @@ Sparrow separates client cryptography, identity verification and server infrastr
 | Group-key wrapping | `SodiumGroupCrypto` using sealed boxes |
 | Safety number | `SafetyNumberGenerator` using SHA-256 |
 | Android private-key at-rest protection | `AndroidPrivateKeyStorage` using Android Keystore AES-256 + AES-GCM |
+| Android private files at rest | `EncryptedFileSystem`: AES-256-GCM in 64 KiB chunks, per-file key from the database key |
+| Android message database at rest | SQLCipher (AES-256) with a random key wrapped by Android Keystore AES-256-GCM and, with App Lock on, by an Argon2id pattern key (`EncryptedDatabaseDriver`, `AndroidDatabaseKeyStorage`) |
 
 ## Security boundary
 

@@ -48,7 +48,8 @@ val sharedModule =
                 observeLocalIdentityReady = get(),
                 importDeviceContacts = get(),
                 deviceContactsPermissionChecker = get(),
-                deleteUnusedComposerMedia = get()
+                deleteUnusedComposerMedia = get(),
+                encryptStoredFiles = get()
             )
         }
 

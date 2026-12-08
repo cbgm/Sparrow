@@ -58,6 +58,7 @@ class UnlockWithPatternUseCaseTest {
             assertEquals(AppLockUnlockResult.UNLOCKED, useCase(unlockPattern).getOrThrow())
             assertTrue(session.unlocked.value)
             assertEquals(0, repository.attempts)
+            assertEquals(listOf("record", "verify", "unlockProtectedData", "reset"), repository.calls.takeLast(4))
         }
 
     @Test

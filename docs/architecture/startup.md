@@ -45,6 +45,7 @@ Only tasks with `waitForCompletion == true` block startup navigation. `Applicati
 - `StartContactBlockObserverStartupTask`
 - `StartPendingAuthorizationCleanupStartupTask`
 - `DeleteUnusedComposerMediaStartupTask`
+- `EncryptStoredFilesStartupTask`
 - `RecoverInterruptedDirectSendsStartupTask`
 - `PublishUnpublishedGroupStateStartupTask`
 - `StartApprovedIdentityReconnectionObserverStartupTask`

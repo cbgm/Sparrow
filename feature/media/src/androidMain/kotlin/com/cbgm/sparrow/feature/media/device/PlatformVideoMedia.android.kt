@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.feature.media.device
 
 import android.widget.MediaController
-import android.widget.VideoView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +22,8 @@ import coil3.video.VideoFrameDecoder
 import coil3.video.videoFrameMillis
 import com.cbgm.sparrow.core.ui.component.rememberSparrowFallbackPainter
 import com.cbgm.sparrow.feature.media.presentation.model.VisualMediaUi
+import okio.FileSystem
+import org.koin.compose.koinInject
 import java.io.File
 
 @Composable
@@ -69,7 +70,8 @@ private fun VideoView(
     isActive: Boolean,
     modifier: Modifier = Modifier
 ) {
-    var videoView by remember(media.id) { mutableStateOf<VideoView?>(null) }
+    val fileSystem = koinInject<FileSystem>()
+    var videoView by remember(media.id) { mutableStateOf<EncryptedVideoView?>(null) }
     var playbackFailed by remember(media.id, path) { mutableStateOf(false) }
     val currentIsActive by rememberUpdatedState(isActive)
 
@@ -95,20 +97,15 @@ private fun VideoView(
     AndroidView(
         modifier = modifier.fillMaxSize(),
         factory = { viewContext ->
-            VideoView(viewContext).apply {
-                val mediaController = MediaController(viewContext)
-                mediaController.setAnchorView(this)
-                setMediaController(mediaController)
+            EncryptedVideoView(viewContext, fileSystem).apply {
+                setMediaController(MediaController(viewContext))
                 tag = path
-                setVideoPath(path)
-                setOnPreparedListener { player ->
+                onPrepared = { player ->
                     player.isLooping = false
                     if (currentIsActive) start()
                 }
-                setOnErrorListener { _, _, _ ->
-                    playbackFailed = true
-                    true
-                }
+                onError = { playbackFailed = true }
+                setVideoPath(path)
                 videoView = this
             }
         },
@@ -117,7 +114,7 @@ private fun VideoView(
                 view.tag = path
                 view.setVideoPath(path)
             }
-            if (!isActive && view.isPlaying) {
+            if (!isActive && view.isPlaying()) {
                 view.pause()
             }
         }

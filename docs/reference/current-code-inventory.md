@@ -438,6 +438,12 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AppLockRepositoryImplTest` | class | `androidHostTest` | `feature/applock/src/androidHostTest/kotlin/com/cbgm/sparrow/feature/applock/data/repository/AppLockRepositoryImplTest.kt` |
 | `AndroidAppLockSettingsCipher` | class | `androidMain` | `feature/applock/src/androidMain/kotlin/com/cbgm/sparrow/feature/applock/data/storage/AndroidAppLockSettingsCipher.kt` |
 | `IosAppLockSettingsCipher` | class | `iosMain` | `feature/applock/src/iosMain/kotlin/com/cbgm/sparrow/feature/applock/data/storage/IosAppLockSettingsCipher.kt` |
+| `StoredFileRepository` | interface | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/repository/StoredFileRepository.kt` |
+| `StoredFileRepositoryImpl` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/data/repository/StoredFileRepositoryImpl.kt` |
+| `EncryptStoredFilesUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/EncryptStoredFilesUseCase.kt` |
+| `EncryptedVideoView` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/EncryptedVideoView.kt` |
+| `FileHandleMediaDataSource` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/EncryptedVideoView.kt` |
+| `EncryptStoredFilesStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/EncryptStoredFilesStartupTask.kt` |
 | `AndroidAppDataWipeDataSource` | class | `androidMain` | `feature/applock/src/androidMain/kotlin/com/cbgm/sparrow/feature/applock/data/datasource/AndroidAppDataWipeDataSource.kt` |
 | `IosAppDataWipeDataSource` | class | `iosMain` | `feature/applock/src/iosMain/kotlin/com/cbgm/sparrow/feature/applock/data/datasource/IosAppDataWipeDataSource.kt` |
 
@@ -754,6 +760,18 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DatabaseTransactionRunner` | interface | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/transaction/DatabaseTransactionRunner.kt` |
 | `RoomDatabaseTransactionRunner` | class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/transaction/DatabaseTransactionRunner.kt` |
 | `DatabaseConstants` | object | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/util/DatabaseConstants.kt` |
+| `DatabaseKeyProtection` | interface | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/security/DatabaseKeyProtection.kt` |
+| `StoredFileEncryption` | interface | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/security/StoredFileEncryption.kt` |
+| `IosStoredFileEncryption` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/security/IosStoredFileEncryption.kt` |
+| `EncryptedFileSystem` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/security/EncryptedFileSystem.kt` |
+| `AndroidStoredFileEncryption` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/security/AndroidStoredFileEncryption.kt` |
+| `EncryptedFileSystemTest` | class | `androidHostTest` | `data/database/src/androidHostTest/kotlin/com/cbgm/sparrow/data/database/security/EncryptedFileSystemTest.kt` |
+| `IosDatabaseKeyProtection` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/security/IosDatabaseKeyProtection.kt` |
+| `AndroidDatabaseKeyStorage` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/security/AndroidDatabaseKeyStorage.kt` |
+| `DatabaseFiles` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/security/DatabaseFiles.kt` |
+| `EncryptedDatabaseDriver` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/security/EncryptedDatabaseDriver.kt` |
+| `DatabaseFilesTest` | class | `androidHostTest` | `data/database/src/androidHostTest/kotlin/com/cbgm/sparrow/data/database/security/DatabaseFilesTest.kt` |
+| `EncryptedDatabaseDriverTest` | class | `androidDeviceTest` | `data/database/src/androidDeviceTest/kotlin/com/cbgm/sparrow/data/database/security/EncryptedDatabaseDriverTest.kt` |
 | `PendingIdentityReplacementTransactionTest` | class | `androidDeviceTest` | `data/database/src/androidDeviceTest/kotlin/com/cbgm/sparrow/data/database/PendingIdentityReplacementTransactionTest.kt` |
 
 ### `:feature:contactimport`

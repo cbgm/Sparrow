@@ -130,6 +130,7 @@ kotlin {
 
             implementation(libs.koin.android)
             implementation(libs.koin.androidx.workmanager)
+            implementation(libs.okio)
         }
 
         commonTest.dependencies {

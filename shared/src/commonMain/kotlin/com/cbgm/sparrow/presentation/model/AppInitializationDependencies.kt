@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.presentation.model
 
 import com.cbgm.sparrow.core.crypto.InitializeCryptoRuntime
+import com.cbgm.sparrow.feature.applock.domain.usecase.EncryptStoredFilesUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.draft.DeleteUnusedComposerMediaUseCase
 import com.cbgm.sparrow.feature.contacts.domain.repository.DeviceContactsPermissionRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ImportDeviceContactsUseCase
@@ -51,5 +52,6 @@ data class AppInitializationDependencies(
     val observeLocalIdentityReady: ObserveLocalIdentityReadyUseCase,
     val importDeviceContacts: ImportDeviceContactsUseCase,
     val deviceContactsPermissionChecker: DeviceContactsPermissionRepository,
-    val deleteUnusedComposerMedia: DeleteUnusedComposerMediaUseCase
+    val deleteUnusedComposerMedia: DeleteUnusedComposerMediaUseCase,
+    val encryptStoredFiles: EncryptStoredFilesUseCase
 )

@@ -135,7 +135,7 @@ its memory. Without it, or with an invalid one, `phone-verifier` stops and the r
 A push to `develop` or a branch made from it (not `master`, `release/**`) runs `coolify-develop.yml`. It compares
 the push with the branch's previous state (a new branch: with where it left `develop`) and force-moves the
 branch of every server it really changes to the pushed commit; Coolify then deploys only those servers. Tests,
-documentation and app code do not count. **Actions → Coolify develop → Run workflow** on a branch moves all three
+documentation and app code do not count, nor a change to `gradle/libs.versions.toml` that only touches libraries, plugins or versions no server build uses (`.github/scripts/server-relevant-changes.py`, also used by `sparrow-server-bundle.yml` and the server checks in `pr-checks.yml`). **Actions → Coolify develop → Run workflow** on a branch moves all three
 branches to it. What counts:
 
 | Server | Changes that deploy it |
