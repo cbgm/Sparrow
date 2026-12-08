@@ -93,6 +93,9 @@ sealed interface AppRoute {
     data object AutoReplySettings : AppRoute
 
     @Serializable
+    data object AppLockSettings : AppRoute
+
+    @Serializable
     data object ControlPlanes : AppRoute
 
     @Serializable

@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.core.crypto.circuit
 
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
+import com.cbgm.sparrow.core.crypto.constantTimeEquals
 import com.ionspin.kotlin.crypto.aead.AuthenticatedEncryptionWithAssociatedData
 import com.ionspin.kotlin.crypto.box.Box
 import com.ionspin.kotlin.crypto.scalarmult.ScalarMultiplication
@@ -40,7 +41,7 @@ class SodiumCircuitCipher : CircuitCipher {
                 relayPublicKey
             )
         val confirmation = sha256(secret, "auth".encodeToByteArray())
-        if (!constantTimeEquals(confirmation, reply.copyOfRange(KEY_BYTES, REPLY_BYTES))) return null
+        if (!confirmation.constantTimeEquals(reply.copyOfRange(KEY_BYTES, REPLY_BYTES))) return null
         return CircuitHopKeys(
             forward = sha256(secret, "forward".encodeToByteArray()),
             backward = sha256(secret, "backward".encodeToByteArray())
@@ -90,13 +91,6 @@ class SodiumCircuitCipher : CircuitCipher {
 
     private fun sha256(vararg parts: ByteArray): ByteArray =
         SHA256().apply { parts.forEach { part -> update(part) } }.digest()
-
-    private fun constantTimeEquals(
-        first: ByteArray,
-        second: ByteArray
-    ): Boolean =
-        first.size == second.size &&
-            first.indices.fold(0) { difference, index -> difference or (first[index].toInt() xor second[index].toInt()) } == 0
 
     private fun nonce(counter: Long): UByteArray =
         UByteArray(NONCE_BYTES).also { nonce ->

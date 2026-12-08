@@ -117,6 +117,7 @@ android {
 
     buildTypes {
         release {
+            isDebuggable = false
             optimization {
                 enable = true
             }

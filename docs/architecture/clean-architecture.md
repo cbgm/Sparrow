@@ -56,4 +56,4 @@ Reusable components stay in component packages; screen composables use the `Rout
 
 ## Platform code
 
-Platform-specific implementations belong in platform source sets (`androidMain`, `iosMain`) behind common contracts such as `AppLockAuthenticationLauncher`, phone-number hint launchers, device contact writers and media/device services.
+Platform-specific implementations belong in platform source sets (`androidMain`, `iosMain`) behind common contracts such as `AppDataWipeDataSource`, phone-number hint launchers, device contact writers and media/device services.

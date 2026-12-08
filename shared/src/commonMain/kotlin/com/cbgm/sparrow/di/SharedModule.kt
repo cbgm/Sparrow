@@ -103,7 +103,10 @@ val sharedModule =
                 foregroundRuntime = get(),
                 recordAppHidden = get(),
                 recordAppVisible = get(),
-                observeAppLockEnabled = get()
+                observeAppLockEnabled = get(),
+                takeReplacedDeviceLockNotice = get(),
+                lockApp = get(),
+                keepAppLockSettingsCurrent = get()
             )
         }
     }

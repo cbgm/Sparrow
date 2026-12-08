@@ -385,32 +385,60 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 | Declaration | Kind | Source set | Path |
 |---|---|---|---|
-| `AppLockSettingsDataSource` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/data/datasource/AppLockSettingsDataSource.kt` |
+| `AppLockSettingsStorage` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/data/storage/AppLockSettingsStorage.kt` |
 | `AppLockRepositoryImpl` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/data/repository/AppLockRepositoryImpl.kt` |
-| `AppLockAuthenticationResult` | interface | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/device/AppLockAuthenticationLauncher.kt` |
-| `Authenticated` | object | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/device/AppLockAuthenticationLauncher.kt` |
-| `Cancelled` | object | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/device/AppLockAuthenticationLauncher.kt` |
-| `Failed` | data class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/device/AppLockAuthenticationLauncher.kt` |
-| `Unavailable` | object | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/device/AppLockAuthenticationLauncher.kt` |
+| `AppDataWipeRepositoryImpl` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/data/repository/AppDataWipeRepositoryImpl.kt` |
+| `AppDataWipeDataSource` | interface | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/data/datasource/AppDataWipeDataSource.kt` |
+| `AppLockPatternHasher` | fun interface | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/data/security/AppLockPatternHasher.kt` |
+| `Argon2idAppLockPatternHasher` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/data/security/AppLockPatternHasher.kt` |
+| `platformAppLockModule` | expect property | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/di/PlatformAppLockModule.kt` |
+| `AppLockSettingsCipher` | interface | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/data/storage/AppLockSettingsStorage.kt` |
 | `AppLockSession` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/model/AppLockSession.kt` |
+| `AppLockFailedAttemptLimit` | enum class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/model/AppLockFailedAttemptLimit.kt` |
+| `AppLockPattern` | object | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/model/AppLockPattern.kt` |
+| `AppLockUnlockResult` | enum class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/model/AppLockUnlockResult.kt` |
 | `AppLockSettings` | data class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/model/AppLockTimeout.kt` |
 | `AppLockTimeout` | enum class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/model/AppLockTimeout.kt` |
 | `AppLockRepository` | interface | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/repository/AppLockRepository.kt` |
+| `AppLockPatternMatch` | enum class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/repository/AppLockRepository.kt` |
+| `WipePatternMustDifferException` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/repository/AppLockRepository.kt` |
+| `AppLockSettingsTamperedException` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/repository/AppLockRepository.kt` |
+| `AppDataWipeRepository` | interface | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/repository/AppDataWipeRepository.kt` |
 | `ObserveAppLockEnabledUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/ObserveAppLockEnabledUseCase.kt` |
 | `ObserveAppLockRequiredUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/ObserveAppLockRequiredUseCase.kt` |
 | `ObserveAppLockSettingsUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/ObserveAppLockSettingsUseCase.kt` |
 | `RecordAppHiddenUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/RecordAppHiddenUseCase.kt` |
 | `RecordAppVisibleUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/RecordAppVisibleUseCase.kt` |
-| `SetAppLockEnabledUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/SetAppLockEnabledUseCase.kt` |
 | `SetAppLockTimeoutUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/SetAppLockTimeoutUseCase.kt` |
+| `SetAppLockWipeAfterFailedAttemptsUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/SetAppLockWipeAfterFailedAttemptsUseCase.kt` |
+| `SaveAppLockUnlockPatternUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/SaveAppLockUnlockPatternUseCase.kt` |
+| `SaveAppLockWipePatternUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/SaveAppLockWipePatternUseCase.kt` |
+| `RemoveAppLockUnlockPatternUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/RemoveAppLockUnlockPatternUseCase.kt` |
+| `RemoveAppLockWipePatternUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/RemoveAppLockWipePatternUseCase.kt` |
+| `VerifyAppLockPatternUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/VerifyAppLockPatternUseCase.kt` |
+| `UnlockWithPatternUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/UnlockWithPatternUseCase.kt` |
+| `ObserveAppLockIntegrityUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/ObserveAppLockIntegrityUseCase.kt` |
+| `WipeAppDataUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/WipeAppDataUseCase.kt` |
+| `TakeReplacedDeviceLockNoticeUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/TakeReplacedDeviceLockNoticeUseCase.kt` |
+| `KeepAppLockSettingsCurrentUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/KeepAppLockSettingsCurrentUseCase.kt` |
+| `LockAppUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/LockAppUseCase.kt` |
 | `UnlockAppUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/UnlockAppUseCase.kt` |
-| `AppLockPulse` | data class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/presentation/AppLockScreen.kt` |
+| `AppLockPatternGrid` | function | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/presentation/AppLockPatternGrid.kt` |
 | `AppLockViewModel` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/presentation/AppLockViewModel.kt` |
 | `AppLockUiState` | interface | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/presentation/model/AppLockUiState.kt` |
 | `Loading` | object | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/presentation/model/AppLockUiState.kt` |
 | `Locked` | data class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/presentation/model/AppLockUiState.kt` |
+| `Wiping` | object | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/presentation/model/AppLockUiState.kt` |
+| `Wiped` | object | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/presentation/model/AppLockUiState.kt` |
 | `Unlocked` | object | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/presentation/model/AppLockUiState.kt` |
 | `AppLockTimeoutTest` | class | `commonTest` | `feature/applock/src/commonTest/kotlin/com/cbgm/sparrow/feature/applock/domain/AppLockTimeoutTest.kt` |
+| `UnlockWithPatternUseCaseTest` | class | `commonTest` | `feature/applock/src/commonTest/kotlin/com/cbgm/sparrow/feature/applock/domain/UnlockWithPatternUseCaseTest.kt` |
+| `FakeAppLockRepository` | class | `commonTest` | `feature/applock/src/commonTest/kotlin/com/cbgm/sparrow/feature/applock/domain/FakeAppLockRepository.kt` |
+| `AppLockRepositoryImplTest` | class | `androidHostTest` | `feature/applock/src/androidHostTest/kotlin/com/cbgm/sparrow/feature/applock/data/repository/AppLockRepositoryImplTest.kt` |
+| `AndroidAppLockSettingsCipher` | class | `androidMain` | `feature/applock/src/androidMain/kotlin/com/cbgm/sparrow/feature/applock/data/storage/AndroidAppLockSettingsCipher.kt` |
+| `IosAppLockSettingsCipher` | class | `iosMain` | `feature/applock/src/iosMain/kotlin/com/cbgm/sparrow/feature/applock/data/storage/IosAppLockSettingsCipher.kt` |
+| `AndroidAppDataWipeDataSource` | class | `androidMain` | `feature/applock/src/androidMain/kotlin/com/cbgm/sparrow/feature/applock/data/datasource/AndroidAppDataWipeDataSource.kt` |
+| `IosAppDataWipeDataSource` | class | `iosMain` | `feature/applock/src/iosMain/kotlin/com/cbgm/sparrow/feature/applock/data/datasource/IosAppDataWipeDataSource.kt` |
 
 ### `:feature:invite`
 
@@ -5045,6 +5073,10 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GatewayNodeUi` | data class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/network/node/model/PreferredNodeUiState.kt` |
 | `PreferredNodeUiState` | data class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/network/node/model/PreferredNodeUiState.kt` |
 | `SettingsLocalState` | data class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/overview/SettingsViewModel.kt` |
+| `AppLockSettingsRoute` | function | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/applock/AppLockSettingsRoute.kt` |
+| `AppLockSettingsScreen` | function | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/applock/AppLockSettingsScreen.kt` |
+| `AppLockSettingsViewModel` | class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/applock/AppLockSettingsViewModel.kt` |
+| `AppLockSettingsUiState` | data class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/applock/model/AppLockSettingsUiState.kt` |
 | `SettingsViewModel` | class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/overview/SettingsViewModel.kt` |
 | `SettingsEffect` | interface | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/overview/model/SettingsEffect.kt` |
 | `ShowSnackbar` | data class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/overview/model/SettingsEffect.kt` |

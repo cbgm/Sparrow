@@ -234,7 +234,9 @@ object Dimens {
     }
 
     object AppLockScreen {
-        val iconSize = 72.dp
+        val patternGridSize = 280.dp
+        val errorChipAreaHeight = 40.dp
+        val errorChipIconSize = 18.dp
     }
 
     object OverviewScreen {

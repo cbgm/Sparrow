@@ -1,6 +1,14 @@
 package com.cbgm.sparrow.feature.settings.di
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockSettingsUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockUnlockPatternUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockWipePatternUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.SaveAppLockUnlockPatternUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.SaveAppLockWipePatternUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.SetAppLockTimeoutUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.SetAppLockWipeAfterFailedAttemptsUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.VerifyAppLockPatternUseCase
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.settings.data.datasource.DataStoreSettingsLocalDataSource
 import com.cbgm.sparrow.feature.settings.data.datasource.DeveloperErrorLogStorageDataSource
@@ -32,6 +40,7 @@ import com.cbgm.sparrow.feature.settings.domain.usecase.SetAppThemeModeUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.SetBlockUnknownContactInvitesUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.SetDeveloperEnabledUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.SetDirectIdentitySetupModeUseCase
+import com.cbgm.sparrow.feature.settings.presentation.applock.AppLockSettingsViewModel
 import com.cbgm.sparrow.feature.settings.presentation.developer.DeveloperMenuViewModel
 import com.cbgm.sparrow.feature.settings.presentation.developer.nodes.DeveloperNodesViewModel
 import com.cbgm.sparrow.feature.settings.presentation.disclaimer.DisclaimerViewModel
@@ -167,6 +176,19 @@ val settingsModule =
         viewModel { DisclaimerViewModel() }
 
         viewModel {
+            AppLockSettingsViewModel(
+                observeAppLockSettings = get<ObserveAppLockSettingsUseCase>(),
+                setAppLockTimeout = get<SetAppLockTimeoutUseCase>(),
+                setAppLockWipeAfterFailedAttempts = get<SetAppLockWipeAfterFailedAttemptsUseCase>(),
+                saveUnlockPattern = get<SaveAppLockUnlockPatternUseCase>(),
+                saveWipePattern = get<SaveAppLockWipePatternUseCase>(),
+                removeUnlockPattern = get<RemoveAppLockUnlockPatternUseCase>(),
+                removeWipePattern = get<RemoveAppLockWipePatternUseCase>(),
+                verifyPattern = get<VerifyAppLockPatternUseCase>()
+            )
+        }
+
+        viewModel {
             SettingsViewModel(
                 setAppLanguageUseCase = get(),
                 getAppLanguageUseCase = get(),
@@ -178,9 +200,6 @@ val settingsModule =
                 observeSettingsDomainContext = get(),
                 setDirectIdentitySetupMode = get(),
                 setBlockUnknownContactInvites = get(),
-                observeAppLockSettings = get(),
-                setAppLockEnabled = get(),
-                setAppLockTimeout = get(),
                 setSemanticSearchEnabled = get(),
                 setLocalEmbeddingFeatureEnabled = get(),
                 observeVoiceTranscriptionEnabled = get(),

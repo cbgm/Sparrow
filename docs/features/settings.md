@@ -36,9 +36,7 @@ languages together.
 
 ## App lock
 
-`SettingsViewModel` observes `ObserveAppLockEnabledUseCase` and updates through `SetAppLockEnabledUseCase`. `SettingsScreen` authenticates through `AppLockAuthenticationLauncher` before applying a toggle change. Failed/unavailable/cancelled authentication does not silently change the preference.
-
-See [App lock](app-lock.md).
+The Security section opens a dedicated App Lock settings route. An unlock pattern enables the lock; the same screen configures its timeout, an optional, distinct wipe pattern and an optional limit of wrong patterns after which the app data is erased. Removing the unlock pattern also removes the wipe pattern. See [App lock](app-lock.md).
 
 ## Local intelligence
 

@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import com.cbgm.sparrow.BuildKonfig
 import com.cbgm.sparrow.data.database.di.androidDatabaseModule
 import com.cbgm.sparrow.data.datastore.di.androidDataStoreModule
+import com.cbgm.sparrow.feature.applock.di.platformAppLockModule
 import com.cbgm.sparrow.feature.attachments.di.androidAttachmentsModule
 import com.cbgm.sparrow.feature.contacts.di.androidContactsModule
 import com.cbgm.sparrow.feature.embedding.di.androidEmbeddingModule
@@ -34,6 +35,7 @@ private lateinit var applicationKoin: Koin
 private val androidApplicationModules: List<Module> =
     listOf(
         androidDataStoreModule,
+        platformAppLockModule,
         androidEmbeddingModule,
         androidDatabaseModule,
         androidIdentityStorageModule,

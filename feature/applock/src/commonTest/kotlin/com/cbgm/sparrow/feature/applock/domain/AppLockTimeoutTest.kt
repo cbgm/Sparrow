@@ -1,13 +1,11 @@
 package com.cbgm.sparrow.feature.applock.domain
 
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockSession
-import com.cbgm.sparrow.feature.applock.domain.model.AppLockSettings
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockRepository
+import com.cbgm.sparrow.feature.applock.domain.usecase.KeepAppLockSettingsCurrentUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.LockAppUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RecordAppHiddenUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RecordAppVisibleUseCase
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -31,7 +29,7 @@ class AppLockTimeoutTest {
         runTest {
             val session = AppLockSession().apply { unlock() }
             var now = 0L
-            RecordAppHiddenUseCase(repository(AppLockTimeout.FIVE_MINUTES), session) { now }()
+            RecordAppHiddenUseCase(session.with(AppLockTimeout.FIVE_MINUTES)) { now }()
             now = 300_000L
             RecordAppVisibleUseCase(session) { now }()
 
@@ -43,7 +41,7 @@ class AppLockTimeoutTest {
         runTest {
             val session = AppLockSession().apply { unlock() }
             var now = 0L
-            RecordAppHiddenUseCase(repository(AppLockTimeout.FIVE_MINUTES), session) { now }()
+            RecordAppHiddenUseCase(session.with(AppLockTimeout.FIVE_MINUTES)) { now }()
             now = 10_000L
             RecordAppVisibleUseCase(session) { now }()
 
@@ -54,21 +52,46 @@ class AppLockTimeoutTest {
     fun goingToTheBackgroundWhileLockedStartsNoTimer() =
         runTest {
             val session = AppLockSession()
-            RecordAppHiddenUseCase(repository(AppLockTimeout.IMMEDIATELY), session) { 0L }()
+            RecordAppHiddenUseCase(session.with(AppLockTimeout.IMMEDIATELY)) { 0L }()
             session.unlock()
             RecordAppVisibleUseCase(session) { 1_000_000L }()
 
             assertTrue(session.unlocked.value)
         }
 
-    private fun repository(timeout: AppLockTimeout) =
-        object : AppLockRepository {
-            override fun observeEnabled(): Flow<Boolean> = flowOf(true)
+    @Test
+    fun closingTheAppLocksAtOnceEvenOnlyOnRestart() =
+        runTest {
+            val session = AppLockSession()
+            session.unlock()
+            RecordAppHiddenUseCase(session.with(AppLockTimeout.ON_RESTART)) { 0L }()
 
-            override fun observeSettings(): Flow<AppLockSettings> = flowOf(AppLockSettings(enabled = true, timeout = timeout))
+            LockAppUseCase(session)()
+            RecordAppVisibleUseCase(session) { 1L }()
 
-            override suspend fun setEnabled(enabled: Boolean): Result<Unit> = error("Not used")
-
-            override suspend fun setTimeout(timeout: AppLockTimeout): Result<Unit> = error("Not used")
+            assertFalse(session.unlocked.value)
         }
+
+    @Test
+    fun beforeTheSettingsAreKnownTheStrictestTimeoutApplies() =
+        runTest {
+            val session = AppLockSession().apply { unlock() }
+            RecordAppHiddenUseCase(session) { 0L }()
+            RecordAppVisibleUseCase(session) { 3_000L }()
+
+            assertFalse(session.unlocked.value)
+        }
+
+    @Test
+    fun settingsFollowTheStoredOnes() =
+        runTest {
+            val session = AppLockSession().apply { unlock() }
+            KeepAppLockSettingsCurrentUseCase(FakeAppLockRepository(timeout = AppLockTimeout.FIVE_MINUTES), session)()
+            RecordAppHiddenUseCase(session) { 0L }()
+            RecordAppVisibleUseCase(session) { 10_000L }()
+
+            assertTrue(session.unlocked.value)
+        }
+
+    private fun AppLockSession.with(timeout: AppLockTimeout) = apply { updateSettings(enabled = true, timeout = timeout) }
 }
