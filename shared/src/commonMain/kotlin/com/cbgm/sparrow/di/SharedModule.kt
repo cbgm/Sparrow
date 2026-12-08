@@ -47,7 +47,8 @@ val sharedModule =
                 controlPlaneDirectorySynchronizer = get(),
                 observeLocalIdentityReady = get(),
                 importDeviceContacts = get(),
-                deviceContactsPermissionChecker = get()
+                deviceContactsPermissionChecker = get(),
+                deleteUnusedComposerMedia = get()
             )
         }
 

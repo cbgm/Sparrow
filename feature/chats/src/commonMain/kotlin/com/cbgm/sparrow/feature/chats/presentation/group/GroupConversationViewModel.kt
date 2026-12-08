@@ -18,7 +18,6 @@ import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupChatConte
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationComposerController
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationErrors
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationHistoryController
-import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationMediaController
 import com.cbgm.sparrow.feature.chats.presentation.group.mapper.toGroupPinUi
 import com.cbgm.sparrow.feature.chats.presentation.group.model.ExpenseSummaryLoadUi
 import com.cbgm.sparrow.feature.chats.presentation.group.model.GroupConversationUiEvent
@@ -31,6 +30,8 @@ import com.cbgm.sparrow.feature.safety.presentation.details.mapper.toMessageSafe
 import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveWaitingForRouteUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceRecordingActiveUseCase
 import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_chats_draft_attachment_missing
+import com.cbgm.sparrow.resources.feature_chats_draft_attachments_missing
 import com.cbgm.sparrow.resources.feature_chats_error_contact_send_failed
 import com.cbgm.sparrow.resources.feature_chats_error_group_load_failed
 import com.cbgm.sparrow.resources.feature_chats_error_location_unavailable
@@ -58,8 +59,7 @@ class GroupConversationViewModel(
     observeVoiceRecordingActive: ObserveVoiceRecordingActiveUseCase,
     getLocalIdentityName: GetLocalIdentityNameUseCase,
     private val historyController: ConversationHistoryController,
-    private val mediaController: ConversationMediaController,
-    composerController: ConversationComposerController,
+    private val composerController: ConversationComposerController,
     private val indicatorController: GroupIndicatorController,
     stateController: GroupConversationStateController,
     private val actionsController: GroupConversationActionsController,
@@ -118,7 +118,7 @@ class GroupConversationViewModel(
             )
 
     init {
-        composerController.bind(savedStateHandle)
+        composerController.bind(groupId, viewModelScope, ::informMissingDraftAttachments)
         historyController.bind(viewModelScope, groupId)
         indicatorController.bind(
             scope = viewModelScope,
@@ -305,7 +305,7 @@ class GroupConversationViewModel(
                 )
             )
 
-            GroupConversationUiEvent.CreatePollClicked -> navigator.navigateTo(AppRoute.CreatePoll)
+            GroupConversationUiEvent.CreatePollClicked -> navigator.navigateTo(AppRoute.CreatePoll(groupId))
             is GroupConversationUiEvent.ActivateExpensesClicked ->
                 expenseController.activateBoard(event.currencyCode)
             GroupConversationUiEvent.CloseExpensesClicked -> expenseController.closeBoard()
@@ -342,7 +342,18 @@ class GroupConversationViewModel(
 
     fun markConversationRead() = actionsController.markConversationRead()
 
+    private fun informMissingDraftAttachments(count: Int) {
+        if (count == 1) {
+            errors.inform(Res.string.feature_chats_draft_attachment_missing)
+        } else {
+            errors.inform(Res.string.feature_chats_draft_attachments_missing, count)
+        }
+    }
+
+    /** The app goes to the background: the draft is saved at once, the process may end. */
+    fun saveDraft() = composerController.saveNow()
+
     override fun onCleared() {
-        mediaController.discardSelection()
+        composerController.leave()
     }
 }

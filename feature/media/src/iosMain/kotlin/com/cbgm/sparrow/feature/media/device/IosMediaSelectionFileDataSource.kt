@@ -7,18 +7,26 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSData
 import platform.Foundation.NSDate
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileModificationDate
+import platform.Foundation.NSURL
+import platform.Foundation.NSUserDomainMask
 import platform.Foundation.create
 import platform.posix.memcpy
 
 @OptIn(ExperimentalForeignApi::class)
 class IosMediaSelectionFileDataSource : MediaSelectionFileDataSource {
     private val manager get() = NSFileManager.defaultManager
-    private val folder get() = requireNotNull(manager.temporaryDirectory.URLByAppendingPathComponent("sparrow-pending-media"))
-    private var checkedStaleFiles = false
+
+    // Application Support, not the temporary directory: drafts keep their attachments here across app starts.
+    private val folder: NSURL
+        get() {
+            val support = manager.URLsForDirectory(NSApplicationSupportDirectory, NSUserDomainMask).first() as NSURL
+            return requireNotNull(support.URLByAppendingPathComponent("sparrow-pending-media"))
+        }
 
     override suspend fun save(id: String, bytes: ByteArray, previewBytes: ByteArray?): StoredMediaSelectionPathsDto =
         withContext(Dispatchers.Default) {
@@ -27,21 +35,6 @@ class IosMediaSelectionFileDataSource : MediaSelectionFileDataSource {
             require(safeId.isNotEmpty()) { "Invalid media ID" }
             check(manager.createDirectoryAtURL(folder, withIntermediateDirectories = true, attributes = null, error = null)) {
                 "Cannot create media storage"
-            }
-            if (!checkedStaleFiles) {
-                checkedStaleFiles = true
-                val folderPath = requireNotNull(folder.path)
-                manager.contentsOfDirectoryAtPath(folderPath, error = null)
-                    ?.filterIsInstance<String>()
-                    ?.filter { it.endsWith(".content") || it.endsWith(".preview") }
-                    ?.forEach { name ->
-                        val oldPath = "$folderPath/$name"
-                        val modified = manager.attributesOfItemAtPath(oldPath, error = null)
-                            ?.get(NSFileModificationDate) as? NSDate
-                        if (modified != null && modified.timeIntervalSinceNow < -STALE_FILE_AGE_SECONDS) {
-                            manager.removeItemAtPath(oldPath, error = null)
-                        }
-                    }
             }
             val original = requireNotNull(folder.URLByAppendingPathComponent("$safeId.content"))
             val previewUrl = previewBytes?.let { requireNotNull(folder.URLByAppendingPathComponent("$safeId.preview")) }
@@ -81,7 +74,27 @@ class IosMediaSelectionFileDataSource : MediaSelectionFileDataSource {
         }
     }
 
+    override suspend fun exists(localFilePath: String): Boolean = withContext(Dispatchers.Default) {
+        manager.fileExistsAtPath(validate(localFilePath))
+    }
+
+    override suspend fun deleteStale(keepPaths: Set<String>): Unit = withContext(Dispatchers.Default) {
+        val folderPath = requireNotNull(folder.path)
+        manager.contentsOfDirectoryAtPath(folderPath, error = null)
+            ?.filterIsInstance<String>()
+            ?.filter { it.endsWith(".content") || it.endsWith(".preview") }
+            ?.forEach { name ->
+                val oldPath = "$folderPath/$name"
+                val modified = manager.attributesOfItemAtPath(oldPath, error = null)
+                    ?.get(NSFileModificationDate) as? NSDate
+                if (oldPath !in keepPaths && modified != null && modified.timeIntervalSinceNow < -STALE_FILE_AGE_SECONDS) {
+                    manager.removeItemAtPath(oldPath, error = null)
+                }
+            }
+    }
+
     private companion object {
+        // Copies left after a process kill. Kept files (drafts) never count; the window spares files a screen still uses.
         const val STALE_FILE_AGE_SECONDS = 7.0 * 24 * 60 * 60
     }
 

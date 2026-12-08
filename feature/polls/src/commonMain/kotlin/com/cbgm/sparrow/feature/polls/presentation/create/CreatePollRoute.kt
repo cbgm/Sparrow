@@ -2,6 +2,8 @@ package com.cbgm.sparrow.feature.polls.presentation.create
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessageAttachmentPolicy
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSourceUi
@@ -15,6 +17,12 @@ fun CreatePollRoute(
     viewModel: CreatePollViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // The process may end while the app is in the background: the draft is saved right away, not a second later.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        viewModel.saveDraftNow()
+    }
+
     val mediaLauncher =
         rememberMediaSelectionLauncher(
             maxItems = PollConstants.MAX_MEDIA_ITEMS,

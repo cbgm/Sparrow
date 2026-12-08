@@ -26,6 +26,10 @@ class ConversationErrors(
         scope.launch { _messages.value = getString(text) }
     }
 
+    fun inform(text: StringResource, vararg formatArgs: Any) {
+        scope.launch { _messages.value = getString(text, *formatArgs) }
+    }
+
     fun clear() {
         _messages.value = null
     }

@@ -33,6 +33,20 @@ flowchart LR
 
 `CreatePollViewModel` owns editor state in `CreatePollUiState`. It does **not** send a group message directly. It builds the domain `Poll` through `CreatePollMapper.toPoll(...)` and publishes it through `FinishPollUseCase`. `GroupPollController` (in Chats) observes `ObserveFinishedPollUseCase` and sends the finished poll through the existing group message path (`GroupMessageCommand.SendMessage` → `SendGroupMessageWorkflow`). `ClearFinishedPollUseCase` clears the composer handoff after a successful send.
 
+## Poll drafts
+
+A poll being created is kept as the group's poll draft (one per group), in the database, and survives leaving the screen and closing the app. `AppRoute.CreatePoll` names the group (`groupId`). `CreatePollViewModel` opens the draft (`GetPollDraftUseCase`), saves it about a second after the last change and at once when the app goes to the background (`ON_STOP`) or the screen is left (`SavePollDraftUseCase`); writes run one after the other in the application scope.
+
+- **Content:** question, description, options as typed, pictures and all settings. Settings alone are no draft.
+- **Reopened:** every field comes back, with a note when the draft is from. Back keeps the draft without asking.
+- **Discard:** the bin in the top bar (shown only while there is something to discard) asks once (`Discard poll draft?`), then removes the draft and its picture copies (`DeletePollDraftUseCase`) and closes the screen.
+- **Sent:** the draft is removed without its pictures, which now belong to the poll being sent.
+- **Pictures:** the private copies made when they were added stay with the draft. A picture whose copy is gone is left out for good and counted on the screen; a missing preview only drops the preview.
+- **Chats list:** a group shows "Draft: Poll · question" ("Poll · no question yet" while none is typed); a text draft of the same group is shown instead, the poll draft is still kept. The chat keeps its place and time.
+- **Removed with the group:** deleting or leaving the group removes the poll draft too (`DeleteConversationDraftUseCase`), and the startup clean-up drops poll drafts of groups that are gone and keeps their copies (`FindKeptPollDraftMediaUseCase`).
+
+Storage: `PollDraftEntity` (`poll_drafts`), `PollDraftOptionEntity` (`poll_draft_options`) and `PollDraftMediaEntity` (`poll_draft_media`), written in one transaction by `PollDraftDao.replace`; see [Persistence](../architecture/persistence.md#drafts).
+
 Poll media selection is gallery-only and images-only. `CreatePollViewModel.isValidPollMedia(...)` enforces the attachment policy and `MessageAttachmentPolicy.MAX_TOTAL_ATTACHMENT_BYTES`.
 
 ## Expiry input and countdown

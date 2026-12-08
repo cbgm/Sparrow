@@ -29,9 +29,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import com.cbgm.sparrow.core.ui.component.SparrowBanner
 import com.cbgm.sparrow.core.ui.component.SparrowSwipeRevealItem
@@ -48,6 +52,8 @@ import com.cbgm.sparrow.feature.avatar.presentation.component.SparrowAvatar
 import com.cbgm.sparrow.feature.chats.presentation.common.history.component.ScrollToBottomButton
 import com.cbgm.sparrow.feature.chats.presentation.component.RouteWaitingBanner
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.ConversationListItemUi
+import com.cbgm.sparrow.feature.chats.presentation.overview.model.DraftAttachmentUi
+import com.cbgm.sparrow.feature.chats.presentation.overview.model.DraftPreviewUi
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.LastMessagePreviewUi
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.OverviewUiEvent
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.OverviewUiState
@@ -57,6 +63,13 @@ import com.cbgm.sparrow.resources.feature_attachments_media
 import com.cbgm.sparrow.resources.feature_auto_reply
 import com.cbgm.sparrow.resources.feature_chats_attachment
 import com.cbgm.sparrow.resources.feature_chats_contact_card
+import com.cbgm.sparrow.resources.feature_chats_draft_attachments
+import com.cbgm.sparrow.resources.feature_chats_draft_file
+import com.cbgm.sparrow.resources.feature_chats_draft_label
+import com.cbgm.sparrow.resources.feature_chats_draft_picture
+import com.cbgm.sparrow.resources.feature_chats_draft_poll
+import com.cbgm.sparrow.resources.feature_chats_draft_poll_empty
+import com.cbgm.sparrow.resources.feature_chats_draft_video
 import com.cbgm.sparrow.resources.feature_chats_location
 import com.cbgm.sparrow.resources.feature_chats_no_conversations_hint
 import com.cbgm.sparrow.resources.feature_chats_no_conversations_yet
@@ -220,6 +233,59 @@ private fun ActiveAutoReplyBanner(
 }
 
 @Composable
+private fun lastMessagePreviewText(conversation: ConversationListItemUi): String =
+    when {
+        conversation.lastMessagePreview == LastMessagePreviewUi.POLL ->
+            stringResource(Res.string.feature_polls_label)
+        conversation.lastMessage.isNotBlank() -> conversation.lastMessage
+        conversation.lastMessagePreview == LastMessagePreviewUi.MEDIA ->
+            stringResource(Res.string.feature_attachments_media)
+        conversation.lastMessagePreview == LastMessagePreviewUi.LOCATION ->
+            stringResource(Res.string.feature_chats_location)
+        conversation.lastMessagePreview == LastMessagePreviewUi.CONTACT_CARD ->
+            stringResource(Res.string.feature_chats_contact_card)
+        conversation.lastMessagePreview == LastMessagePreviewUi.VOICE ->
+            stringResource(Res.string.feature_chats_voice_message)
+        conversation.hasMessages -> stringResource(Res.string.feature_chats_attachment)
+        else -> stringResource(Res.string.feature_chats_no_messages_yet)
+    }
+
+/** What is attached ("File", "3 attachments") and the text. */
+@Composable
+private fun draftContent(draft: DraftPreviewUi): String {
+    val attachment =
+        when {
+            draft.attachmentCount > 1 -> stringResource(Res.string.feature_chats_draft_attachments, draft.attachmentCount)
+            draft.attachmentCount == 1 ->
+                when (draft.firstAttachment) {
+                    DraftAttachmentUi.PICTURE -> stringResource(Res.string.feature_chats_draft_picture)
+                    DraftAttachmentUi.VIDEO -> stringResource(Res.string.feature_chats_draft_video)
+                    DraftAttachmentUi.FILE, null -> stringResource(Res.string.feature_chats_draft_file)
+                }
+            else -> null
+        }
+    return listOfNotNull(attachment, draft.text.trim().takeIf(String::isNotEmpty)).joinToString(" · ")
+}
+
+/** A poll being created: "Poll · question", or that no question is typed yet. */
+@Composable
+private fun pollDraftContent(question: String): String =
+    question.trim().takeIf(String::isNotEmpty)?.let { stringResource(Res.string.feature_chats_draft_poll, it) }
+        ?: stringResource(Res.string.feature_chats_draft_poll_empty)
+
+/** "Draft:" in the primary color, then [content]. */
+@Composable
+private fun draftPreviewText(content: String): AnnotatedString {
+    val label = stringResource(Res.string.feature_chats_draft_label)
+    val accent = MaterialTheme.colorScheme.primary
+    return buildAnnotatedString {
+        withStyle(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)) { append(label) }
+        append(" ")
+        append(content)
+    }
+}
+
+@Composable
 private fun ConversationItem(
     conversation: ConversationListItemUi,
     onClick: () -> Unit,
@@ -253,32 +319,25 @@ private fun ConversationItem(
                 )
             },
             supportingContent = {
+                val color =
+                    if (hasUnread) {
+                        MaterialTheme.colorScheme.onBackground
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                val draft = conversation.draft
+                val pollDraftQuestion = conversation.pollDraftQuestion
                 Text(
                     text =
                         when {
-                            conversation.lastMessagePreview == LastMessagePreviewUi.POLL ->
-                                stringResource(Res.string.feature_polls_label)
-                            conversation.lastMessage.isNotBlank() -> conversation.lastMessage
-                            conversation.lastMessagePreview == LastMessagePreviewUi.MEDIA ->
-                                stringResource(Res.string.feature_attachments_media)
-                            conversation.lastMessagePreview == LastMessagePreviewUi.LOCATION ->
-                                stringResource(Res.string.feature_chats_location)
-                            conversation.lastMessagePreview == LastMessagePreviewUi.CONTACT_CARD ->
-                                stringResource(Res.string.feature_chats_contact_card)
-                            conversation.lastMessagePreview == LastMessagePreviewUi.VOICE ->
-                                stringResource(Res.string.feature_chats_voice_message)
-                            conversation.hasMessages -> stringResource(Res.string.feature_chats_attachment)
-                            else -> stringResource(Res.string.feature_chats_no_messages_yet)
+                            draft != null -> draftPreviewText(draftContent(draft))
+                            pollDraftQuestion != null -> draftPreviewText(pollDraftContent(pollDraftQuestion))
+                            else -> AnnotatedString(lastMessagePreviewText(conversation))
                         },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,
-                    color =
-                        if (hasUnread) {
-                            MaterialTheme.colorScheme.onBackground
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        }
+                    color = color
                 )
             },
             trailingContent = {

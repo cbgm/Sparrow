@@ -254,4 +254,13 @@
     <string name="feature_chats_location_unavailable">Dieser Standort konnte nicht geladen werden.</string>
     <string name="feature_chats_pinned_by">Angeheftet von %1$s · %2$s</string>
     <string name="feature_chats_pinned_by_you">Von dir angeheftet · %1$s</string>
+    <string name="feature_chats_draft_label">Entwurf:</string>
+    <string name="feature_chats_draft_picture">Bild</string>
+    <string name="feature_chats_draft_video">Video</string>
+    <string name="feature_chats_draft_file">Datei</string>
+    <string name="feature_chats_draft_attachments">%1$d Anhänge</string>
+    <string name="feature_chats_draft_attachment_missing">Ein Anhang deines Entwurfs ist nicht mehr auf diesem Telefon und wurde weggelassen.</string>
+    <string name="feature_chats_draft_attachments_missing">%1$d Anhänge deines Entwurfs sind nicht mehr auf diesem Telefon und wurden weggelassen.</string>
+    <string name="feature_chats_draft_poll">Umfrage · %1$s</string>
+    <string name="feature_chats_draft_poll_empty">Umfrage · noch keine Frage</string>
 </resources>

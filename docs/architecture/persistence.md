@@ -1,6 +1,6 @@
 # Persistence
 
-The Android client uses Room. The current `SparrowDatabase` schema version is **63**.
+The Android client uses Room. The current `SparrowDatabase` schema version is **65**.
 
 ## Message storage
 
@@ -80,6 +80,12 @@ contact or deleted chat that is still to be retried, as for current credentials.
 Group persistence includes `GroupMembershipEntity`, `GroupSecurityStateEntity`, `GroupMemberKeyEntity`, `GroupVerificationPairEntity`, `GroupPinEntity` and `GroupMetadataEntity` (admin-owned title, description and avatar state with change timestamps). Since schema 59 (auto-migration, default `0`) `GroupMetadataEntity.titlePublishPending`, `descriptionPublishPending`, `avatarPublishPending` and `GroupPinEntity.publishPending` mark a local admin change that is saved and shown already but not yet queued for the members. The publish clears the mark only while the stored version is still the one it sent (`GroupMetadataDao.markTitlePublished` and the like, `GroupPinDao.markPublished`); a state received from another admin is stored without the mark, and clearing local state clears it too. `UnpublishedGroupStateRunner` publishes every marked state after a restart. Title, description and pin are saved with a compare-and-set in one transaction (`GroupMetadataDao.replaceTitleIfVersion`, `replaceDescriptionIfVersion`, `GroupPinDao.replaceIfVersion`: the row is written only while it still has the expected version); the avatar, whose image is a file, does the same under a mutex in `GroupAvatarDataSource`. A rotation welcome writes the title only while `titleChangedAtEpochMilliseconds` is 0 (`upsertTitleValueIfUnversioned`) and keeps the conversation's unseen count and visibility (`ChatDao.upsertConversationKeepingLocalState`). No schema change. `ContactProfilePictureEntity` records per contact whether a profile picture exists and when it changed. Since schema 61 (auto-migration) `GroupSecurityStateEntity.epochSignerSigningPublicKey` records the admin who signed the current epoch, so two admins' versions of the same epoch can be told apart. Delivery/read aggregation is per recipient through `MessageRecipientStateEntity`.
 
 Since schema 63 (auto-migration) `GroupPinEntity` also stores who pinned the message: `pinnedBySigningPublicKey` (the admin's group signing key, sent on with the pin), `pinnedByContactId` and `isPinnedByMe` (see [Pinned messages](../features/pinned-messages.md#who-pinned)).
+
+## Drafts
+
+Since schema 64 (auto-migration) `ConversationDraftEntity` (`conversation_drafts`, one row per conversation: text, reply, change time) and `ConversationDraftMediaEntity` (`conversation_draft_media`, one row per attachment in order: kind, the private copy's path and preview path, size, type, file name, dimensions) keep what was typed in a chat and not sent yet. `ConversationDraftDao.replace` writes a draft and its attachments in one transaction. There is no foreign key; drafts of conversations that are gone are removed at startup (`deleteWithoutConversation`). The chats list reads the draft with the conversation summary (`draftText`, `draftMediaCount`, `draftFirstMediaKind`). See [Chats](../features/chats.md#drafts).
+
+Since schema 65 (auto-migration) `PollDraftEntity` (`poll_drafts`, one row per group: question, description, settings, change time), `PollDraftOptionEntity` (`poll_draft_options`, options in order) and `PollDraftMediaEntity` (`poll_draft_media`, pictures in order) keep a poll being created; `PollDraftDao.replace` writes them in one transaction, and drafts of groups that are gone are removed at startup. The chats list reads the question with the conversation summary (`pollDraftQuestion`). See [Polls](../features/polls.md#poll-drafts).
 
 ## Identity and recovery
 

@@ -13,4 +13,9 @@ interface MediaSelectionFileRepository {
     suspend fun read(localFilePath: String): Result<ByteArray>
 
     suspend fun delete(localFilePath: String): Result<Unit>
+
+    suspend fun exists(localFilePath: String): Result<Boolean>
+
+    /** Deletes copies left behind after the app was closed (a week old), except [keepPaths], which drafts still use. */
+    suspend fun deleteStale(keepPaths: Set<String>): Result<Unit>
 }

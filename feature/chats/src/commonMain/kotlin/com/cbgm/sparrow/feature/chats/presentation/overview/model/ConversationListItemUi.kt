@@ -14,8 +14,22 @@ data class ConversationListItemUi(
     val unreadCount: Int = 0,
     val isGroup: Boolean = false,
     val lastMessagePreview: LastMessagePreviewUi? = null,
-    val avatarRing: AvatarRing = AvatarRing.NONE
+    val avatarRing: AvatarRing = AvatarRing.NONE,
+    val draft: DraftPreviewUi? = null,
+    val pollDraftQuestion: String? = null
 )
+
+data class DraftPreviewUi(
+    val text: String,
+    val attachmentCount: Int,
+    val firstAttachment: DraftAttachmentUi?
+)
+
+enum class DraftAttachmentUi {
+    PICTURE,
+    VIDEO,
+    FILE
+}
 
 enum class LastMessagePreviewUi {
     MEDIA,

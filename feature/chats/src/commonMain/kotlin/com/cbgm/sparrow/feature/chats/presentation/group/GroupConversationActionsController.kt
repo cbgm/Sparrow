@@ -238,8 +238,8 @@ class GroupConversationActionsController(
         return composerController.takeForSending()
     }
 
-    private fun clearComposer() {
-        composerController.clear()
+    private fun finishEdit() {
+        composerController.finishEdit()
         indicatorController.stopLocalIndicator()
     }
 
@@ -260,7 +260,7 @@ class GroupConversationActionsController(
     }
 
     fun cancelEdit() {
-        composerController.cancelEdit()
+        composerController.finishEdit()
         errors.clear()
     }
 
@@ -271,7 +271,7 @@ class GroupConversationActionsController(
             composerController.setSending(true)
             try {
                 orchestrator.awaitResult(GroupMessageCommand.EditMessage(groupId, messageId, text))
-                    .onSuccess { clearComposer() }
+                    .onSuccess { finishEdit() }
                     .onFailure { errors.report(Res.string.feature_chats_error_edit_failed, it) }
             } finally {
                 composerController.setSending(false)

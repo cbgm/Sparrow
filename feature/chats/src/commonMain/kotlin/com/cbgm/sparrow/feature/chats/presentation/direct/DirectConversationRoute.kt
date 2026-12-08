@@ -13,7 +13,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cbgm.sparrow.core.ui.component.SparrowOverlayHost
 import com.cbgm.sparrow.core.ui.theme.spacing
@@ -55,6 +57,11 @@ fun DirectConversationRoute(
 
     DisposableEffect(contactId) {
         onDispose(viewModel::stopIndicator)
+    }
+
+    // The process may end while the app is in the background: the draft is saved right away, not a second later.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        viewModel.saveDraft()
     }
 
     val incomingMessageIds =

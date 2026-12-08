@@ -34,10 +34,11 @@ class ConversationMediaController(
         deleteLocalCopies(media.filterNot { it.id in accepted })
     }
 
-    fun discardSelection() {
-        val old = selected.value
-        _selected.value = emptyList()
-        deleteLocalCopies(old)
+    /** Puts back attachments that are already stored (a draft); copies no longer selected are deleted. */
+    fun restore(media: List<MediaSelectionUi>) {
+        val removed = selected.value.filterNot { old -> media.any { it.id == old.id } }
+        _selected.value = media
+        deleteLocalCopies(removed)
     }
 
     /** Empties the selection but keeps the files: a message being sent still needs them. */

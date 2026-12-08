@@ -10,6 +10,7 @@ import com.cbgm.sparrow.data.database.dao.ChatDao
 import com.cbgm.sparrow.data.database.dao.ContactDao
 import com.cbgm.sparrow.data.database.dao.ContactProfilePictureDao
 import com.cbgm.sparrow.data.database.dao.ContactRoutingIdDao
+import com.cbgm.sparrow.data.database.dao.ConversationDraftDao
 import com.cbgm.sparrow.data.database.dao.GroupMembershipDao
 import com.cbgm.sparrow.data.database.dao.GroupMetadataDao
 import com.cbgm.sparrow.data.database.dao.GroupPinDao
@@ -28,6 +29,7 @@ import com.cbgm.sparrow.data.database.dao.MessageSearchDao
 import com.cbgm.sparrow.data.database.dao.ParkedEnvelopeDao
 import com.cbgm.sparrow.data.database.dao.ParkedMessageOperationDao
 import com.cbgm.sparrow.data.database.dao.PendingRemoteIdentityChangeDao
+import com.cbgm.sparrow.data.database.dao.PollDraftDao
 import com.cbgm.sparrow.data.database.dao.ProtocolOutboxDao
 import com.cbgm.sparrow.data.database.dao.RemoteIdentityDao
 import com.cbgm.sparrow.data.database.dao.VoiceTranscriptDao
@@ -40,6 +42,8 @@ import com.cbgm.sparrow.data.database.entity.ContactPhoneNumberEntity
 import com.cbgm.sparrow.data.database.entity.ContactProfilePictureEntity
 import com.cbgm.sparrow.data.database.entity.ContactPublicIdentityEntity
 import com.cbgm.sparrow.data.database.entity.ContactRoutingIdEntity
+import com.cbgm.sparrow.data.database.entity.ConversationDraftEntity
+import com.cbgm.sparrow.data.database.entity.ConversationDraftMediaEntity
 import com.cbgm.sparrow.data.database.entity.ConversationEntity
 import com.cbgm.sparrow.data.database.entity.ConversationParticipantEntity
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
@@ -63,6 +67,9 @@ import com.cbgm.sparrow.data.database.entity.MessageTextEntity
 import com.cbgm.sparrow.data.database.entity.ParkedEnvelopeEntity
 import com.cbgm.sparrow.data.database.entity.ParkedMessageOperationEntity
 import com.cbgm.sparrow.data.database.entity.PendingRemoteIdentityChangeEntity
+import com.cbgm.sparrow.data.database.entity.PollDraftEntity
+import com.cbgm.sparrow.data.database.entity.PollDraftMediaEntity
+import com.cbgm.sparrow.data.database.entity.PollDraftOptionEntity
 import com.cbgm.sparrow.data.database.entity.ProtocolOutboxEntity
 import com.cbgm.sparrow.data.database.entity.ProtocolOutboxFailureEventEntity
 import com.cbgm.sparrow.data.database.entity.RemoteMailboxRouteEntity
@@ -108,9 +115,14 @@ import com.cbgm.sparrow.data.database.migration.IdentityExchangeMigration41To42
         GroupMetadataEntity::class,
         ContactProfilePictureEntity::class,
         ParkedMessageOperationEntity::class,
-        ParkedEnvelopeEntity::class
+        ParkedEnvelopeEntity::class,
+        ConversationDraftEntity::class,
+        ConversationDraftMediaEntity::class,
+        PollDraftEntity::class,
+        PollDraftOptionEntity::class,
+        PollDraftMediaEntity::class
     ],
-    version = 63,
+    version = 65,
     autoMigrations = [
         AutoMigration(from = 26, to = 27),
         AutoMigration(from = 27, to = 28),
@@ -135,7 +147,9 @@ import com.cbgm.sparrow.data.database.migration.IdentityExchangeMigration41To42
         AutoMigration(from = 59, to = 60),
         AutoMigration(from = 60, to = 61),
         AutoMigration(from = 61, to = 62),
-        AutoMigration(from = 62, to = 63)
+        AutoMigration(from = 62, to = 63),
+        AutoMigration(from = 63, to = 64),
+        AutoMigration(from = 64, to = 65)
     ],
     exportSchema = true
 )
@@ -194,4 +208,8 @@ abstract class SparrowDatabase : RoomDatabase() {
     abstract fun groupMetadataDao(): GroupMetadataDao
 
     abstract fun contactProfilePictureDao(): ContactProfilePictureDao
+
+    abstract fun conversationDraftDao(): ConversationDraftDao
+
+    abstract fun pollDraftDao(): PollDraftDao
 }

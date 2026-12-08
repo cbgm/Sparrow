@@ -14,7 +14,13 @@ data class CreatePollUiState(
     val allowVoteChange: Boolean = true,
     val isAnonymous: Boolean = false,
     val canCreate: Boolean = false,
-    val isSending: Boolean = false
+    val isSending: Boolean = false,
+    /** When the restored draft was last changed; null for a new poll. */
+    val draftSavedAt: String? = null,
+    /** Pictures of the restored draft whose copy was gone. */
+    val missingPictureCount: Int = 0,
+    val canDiscard: Boolean = false,
+    val isDiscardConfirmationVisible: Boolean = false
 )
 
 data class PollOptionEditorUi(
