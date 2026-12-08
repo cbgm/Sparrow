@@ -50,6 +50,7 @@ internal class DirectSendingPolicy(
     private fun CircuitStatus.protects(): Boolean = this is CircuitStatus.Connected && hopCount >= CircuitHopCount.PROTECTING
 
     private companion object {
-        const val WAITING_GRACE_MILLISECONDS = 3_000L
+        // Like the route protection: a reconnect after the app was in the background takes longer than a few seconds.
+        const val WAITING_GRACE_MILLISECONDS = 15_000L
     }
 }
