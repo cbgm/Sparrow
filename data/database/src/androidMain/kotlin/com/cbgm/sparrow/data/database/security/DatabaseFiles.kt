@@ -63,11 +63,9 @@ internal class DatabaseFiles(
     private fun shred(file: File) {
         RandomAccessFile(file, "rw").use { output ->
             val zeros = ByteArray(SHRED_CHUNK_SIZE)
-            var remaining = output.length()
-            while (remaining > 0) {
-                val count = minOf(remaining, zeros.size.toLong()).toInt()
-                output.write(zeros, 0, count)
-                remaining -= count
+            val length = output.length()
+            while (output.filePointer < length) {
+                output.write(zeros, 0, minOf(length - output.filePointer, zeros.size.toLong()).toInt())
             }
             output.fd.sync()
         }
