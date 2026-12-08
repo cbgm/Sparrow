@@ -43,7 +43,8 @@ val appLockModule =
             AppLockRepositoryImpl(
                 settingsStorage = get(),
                 patternHasher = get(),
-                secureRandomGenerator = get()
+                secureRandomGenerator = get(),
+                databaseKey = get()
             )
         }
 

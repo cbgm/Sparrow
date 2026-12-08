@@ -753,6 +753,13 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DatabaseTransactionRunner` | interface | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/transaction/DatabaseTransactionRunner.kt` |
 | `RoomDatabaseTransactionRunner` | class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/transaction/DatabaseTransactionRunner.kt` |
 | `DatabaseConstants` | object | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/util/DatabaseConstants.kt` |
+| `DatabaseKeyProtection` | interface | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/security/DatabaseKeyProtection.kt` |
+| `IosDatabaseKeyProtection` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/security/IosDatabaseKeyProtection.kt` |
+| `AndroidDatabaseKeyStorage` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/security/AndroidDatabaseKeyStorage.kt` |
+| `DatabaseFiles` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/security/DatabaseFiles.kt` |
+| `EncryptedDatabaseDriver` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/security/EncryptedDatabaseDriver.kt` |
+| `DatabaseFilesTest` | class | `androidHostTest` | `data/database/src/androidHostTest/kotlin/com/cbgm/sparrow/data/database/security/DatabaseFilesTest.kt` |
+| `EncryptedDatabaseDriverTest` | class | `androidDeviceTest` | `data/database/src/androidDeviceTest/kotlin/com/cbgm/sparrow/data/database/security/EncryptedDatabaseDriverTest.kt` |
 | `PendingIdentityReplacementTransactionTest` | class | `androidDeviceTest` | `data/database/src/androidDeviceTest/kotlin/com/cbgm/sparrow/data/database/PendingIdentityReplacementTransactionTest.kt` |
 
 ### `:feature:contactimport`

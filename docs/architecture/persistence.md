@@ -2,6 +2,19 @@
 
 The Android client uses Room. The current `SparrowDatabase` schema version is **65**.
 
+## Encryption at rest
+
+On Android the whole database file is encrypted with SQLCipher (`net.zetetic:sqlcipher-android`, AES-256, every page): `buildSparrowDatabase` takes the platform driver, and `androidDatabaseModule` passes `EncryptedDatabaseDriver`.
+
+- **Key**: 32 random bytes, used as a SQLCipher raw key (no passphrase derivation, so opening costs nothing extra). `AndroidDatabaseKeyStorage` keeps it only wrapped with AES-256-GCM by a non-exportable Android Keystore key, in `noBackupFilesDir/sparrow.db.key`. Backups exclude every app file anyway.
+- **Bound to the App Lock pattern**: while an unlock pattern is set, the content inside the Keystore layer is the key encrypted again with AES-256-GCM under a pattern key (Argon2id of the pattern with its own salt, `AppLockRepositoryImpl`). After a start the key stays locked: `AndroidDatabaseKeyStorage.awaitKey` blocks the first database open until the lock screen's unlock pattern opens it (`DatabaseKeyProtection.unlock`). Everything that uses the database (startup, the connection service, the check worker) simply waits; messages stay in the server mailboxes until then.
+- **Changing the pattern**: unbind (Keystore only) → save the new verifier → bind to the new pattern. Removing it: unbind → remove the verifier. The key is never bound to a pattern the lock does not know; if a change stops half way, the next unlock binds it (`unlockProtectedData`). An existing lock from an older version is bound the same way at its first unlock.
+- **First open per process** (on Room's background thread): `EncryptedDatabaseDriver` waits for the unlock when the key is bound, finishes a swap a crash interrupted, starts over with an empty database when an encrypted file is left whose key is gone for good (Keystore lost), and encrypts a plaintext database from an older app version.
+- **Upgrading a plaintext database**: `sqlcipher_export` into `sparrow.db.encrypting`, verify it opens with the key and has the same `user_version`, then swap in two renames (`DatabaseFiles`: database → `sparrow.db.plaintext`, encrypted copy → database) and overwrite the old file with zeros before deleting it. A crash at any point either rolls back to the plaintext file or finishes the swap at the next start. Flash storage may still hold old blocks internally; only data written after the upgrade is reliably protected.
+- **Wipe**: `DatabaseKeyProtection.erase` deletes the Keystore key and the wrapped key first, so the database is unreadable from that moment, even if its file survives on the flash storage.
+- **Not covered yet**: attachment and media files (`localFilePath`) and DataStore. Once unlocked, the key stays in memory until the process ends; locking the app again (timeout) does not close the database. iOS has no database yet (`IosDatabaseKeyProtection` has nothing to protect).
+- Device tests (`EncryptedDatabaseDriverTest`) need a phone: they use the native SQLCipher library and the Android Keystore. `DatabaseFilesTest` covers the file swap on the host.
+
 ## Message storage
 
 The current message schema separates message envelope/state, text, typed parts and blob metadata:

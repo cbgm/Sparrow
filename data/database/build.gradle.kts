@@ -14,11 +14,13 @@ kotlin {
             implementation(projects.protocol)
 
             implementation(libs.bundles.coroutines)
-            implementation(libs.bundles.room.runtime)
+            implementation(libs.androidx.room.runtime)
+            implementation(libs.androidx.sqlite)
         }
 
         androidMain.dependencies {
             implementation(libs.koin.android)
+            implementation(libs.sqlcipher.android)
         }
 
         commonTest.dependencies {
@@ -27,6 +29,7 @@ kotlin {
 
         androidDeviceTest.dependencies {
             implementation(libs.bundles.android.device.testing)
+            implementation(libs.androidx.sqlite.bundled)
         }
     }
 }

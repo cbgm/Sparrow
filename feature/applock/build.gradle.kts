@@ -16,6 +16,7 @@ kotlin {
             implementation(projects.core.crypto)
             implementation(projects.core.util)
             implementation(projects.core.ui)
+            implementation(projects.data.database)
             implementation(projects.data.datastore)
 
             implementation(libs.bundles.compose)

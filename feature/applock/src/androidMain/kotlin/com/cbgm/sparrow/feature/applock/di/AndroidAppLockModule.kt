@@ -10,5 +10,7 @@ import org.koin.dsl.module
 actual val platformAppLockModule =
     module {
         single<AppLockSettingsCipher> { AndroidAppLockSettingsCipher() }
-        single<AppDataWipeDataSource> { AndroidAppDataWipeDataSource(context = androidContext(), cipher = get()) }
+        single<AppDataWipeDataSource> {
+            AndroidAppDataWipeDataSource(context = androidContext(), cipher = get(), databaseKey = get())
+        }
     }

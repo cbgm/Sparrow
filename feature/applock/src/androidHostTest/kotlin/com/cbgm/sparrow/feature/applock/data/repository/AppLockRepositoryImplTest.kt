@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.applock.data.repository
 import com.cbgm.sparrow.core.crypto.random.SecureRandomGenerator
 import com.cbgm.sparrow.core.util.extensions.hexToByteArray
 import com.cbgm.sparrow.core.util.extensions.toHexString
+import com.cbgm.sparrow.data.database.security.DatabaseKeyProtection
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.data.datastore.createSparrowDataStore
 import com.cbgm.sparrow.feature.applock.data.security.AppLockPatternHasher
@@ -49,7 +50,8 @@ class AppLockRepositoryImplTest {
             val repository = AppLockRepositoryImpl(
                 settingsStorage = settingsStorage,
                 patternHasher = TestPatternHasher(),
-                secureRandomGenerator = TestSecureRandomGenerator()
+                secureRandomGenerator = TestSecureRandomGenerator(),
+                databaseKey = TestDatabaseKeyProtection()
             )
             val unlockPattern = listOf(0, 1, 2, 5)
             val wipePattern = listOf(6, 3, 4, 7)
@@ -146,7 +148,8 @@ class AppLockRepositoryImplTest {
             val repository = AppLockRepositoryImpl(
                 settingsStorage = AppLockSettingsStorage(store, TestAppLockSettingsCipher()),
                 patternHasher = TestPatternHasher(),
-                secureRandomGenerator = TestSecureRandomGenerator()
+                secureRandomGenerator = TestSecureRandomGenerator(),
+                databaseKey = TestDatabaseKeyProtection()
             )
 
             assertTrue(repository.takeReplacedDeviceLockNotice().getOrThrow())
@@ -160,7 +163,8 @@ class AppLockRepositoryImplTest {
             val repository = AppLockRepositoryImpl(
                 settingsStorage = AppLockSettingsStorage(newTestDataStore(), TestAppLockSettingsCipher()),
                 patternHasher = hasher,
-                secureRandomGenerator = TestSecureRandomGenerator()
+                secureRandomGenerator = TestSecureRandomGenerator(),
+                databaseKey = TestDatabaseKeyProtection()
             )
             repository.saveUnlockPattern(listOf(0, 1, 2, 5)).getOrThrow()
             hasher.calls = 0
@@ -171,6 +175,94 @@ class AppLockRepositoryImplTest {
             assertEquals(AppLockPatternMatch.UNLOCK, repository.verifyPattern(listOf(0, 1, 2, 5)).getOrThrow())
             assertEquals(2, hasher.calls)
         }
+
+    @Test
+    fun unlockPatternBindsTheDatabaseKeyAndOpensItAfterARestart() =
+        runTest {
+            val databaseKey = TestDatabaseKeyProtection()
+            val repository = repositoryWith(databaseKey)
+            val pattern = listOf(0, 1, 2, 5)
+
+            repository.saveUnlockPattern(pattern).getOrThrow()
+            assertEquals(listOf("unbind", "bind"), databaseKey.calls)
+
+            databaseKey.restart()
+            assertFalse(databaseKey.isUnlocked())
+            assertFailsWith<IllegalStateException> {
+                repository.unlockProtectedData(listOf(0, 3, 6, 7)).getOrThrow()
+            }
+            assertFalse(databaseKey.isUnlocked())
+            repository.unlockProtectedData(pattern).getOrThrow()
+            assertTrue(databaseKey.isUnlocked())
+        }
+
+    @Test
+    fun unboundDatabaseKeyIsBoundAtTheNextUnlock() =
+        runTest {
+            val databaseKey = TestDatabaseKeyProtection()
+            val repository = repositoryWith(databaseKey)
+
+            repository.unlockProtectedData(listOf(0, 1, 2, 5)).getOrThrow()
+
+            assertEquals(listOf("bind"), databaseKey.calls)
+        }
+
+    @Test
+    fun removingTheUnlockPatternUnbindsTheDatabaseKeyFirst() =
+        runTest {
+            val databaseKey = TestDatabaseKeyProtection()
+            val repository = repositoryWith(databaseKey)
+            repository.saveUnlockPattern(listOf(0, 1, 2, 5)).getOrThrow()
+            databaseKey.calls.clear()
+
+            repository.removeUnlockPattern().getOrThrow()
+
+            assertEquals(listOf("unbind"), databaseKey.calls)
+            assertEquals(null, databaseKey.patternKeySalt())
+        }
+
+    private fun repositoryWith(databaseKey: TestDatabaseKeyProtection) =
+        AppLockRepositoryImpl(
+            settingsStorage = AppLockSettingsStorage(newTestDataStore(), TestAppLockSettingsCipher()),
+            patternHasher = TestPatternHasher(),
+            secureRandomGenerator = TestSecureRandomGenerator(),
+            databaseKey = databaseKey
+        )
+}
+
+/** Keeps the bound pattern key in memory; [restart] forgets the opened key like a new process. */
+private class TestDatabaseKeyProtection : DatabaseKeyProtection {
+    val calls = mutableListOf<String>()
+    private var salt: ByteArray? = null
+    private var patternKey: ByteArray? = null
+    private var unlocked = true
+
+    fun restart() {
+        unlocked = salt == null
+    }
+
+    override suspend fun patternKeySalt(): ByteArray? = salt
+
+    override suspend fun isUnlocked(): Boolean = unlocked
+
+    override suspend fun unlock(patternKey: ByteArray): Boolean {
+        unlocked = unlocked || patternKey.contentEquals(this.patternKey)
+        return unlocked
+    }
+
+    override suspend fun bindToPattern(patternKey: ByteArray, salt: ByteArray) {
+        calls += "bind"
+        this.patternKey = patternKey
+        this.salt = salt
+    }
+
+    override suspend fun unbindFromPattern() {
+        calls += "unbind"
+        patternKey = null
+        salt = null
+    }
+
+    override suspend fun erase() = Unit
 }
 
 private class TestPatternHasher : AppLockPatternHasher {

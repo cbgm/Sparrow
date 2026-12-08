@@ -15,7 +15,8 @@ Versions below are read from the current `gradle/libs.versions.toml` release sna
 | Coroutines | 1.11.0 |
 | Koin | 4.2.2 |
 | Room | 2.8.5 |
-| bundled SQLite | 2.7.1 |
+| androidx SQLite | 2.7.1 (bundled driver only in device tests) |
+| SQLCipher for Android | 4.21.0 |
 | DataStore | 1.2.1 |
 | Coil | 3.6.3 |
 | Ktor | 3.6.0 |

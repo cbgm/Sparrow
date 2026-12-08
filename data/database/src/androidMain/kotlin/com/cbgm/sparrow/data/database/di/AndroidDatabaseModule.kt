@@ -7,21 +7,40 @@ import com.cbgm.sparrow.data.database.identity.LocalIdentityDataResetter
 import com.cbgm.sparrow.data.database.identity.RoomLocalIdentityDataResetter
 import com.cbgm.sparrow.data.database.mailbox.RoomMailboxRouteRepository
 import com.cbgm.sparrow.data.database.outbox.RoomProtocolOutbox
+import com.cbgm.sparrow.data.database.security.AndroidDatabaseKeyStorage
+import com.cbgm.sparrow.data.database.security.DatabaseKeyProtection
+import com.cbgm.sparrow.data.database.security.EncryptedDatabaseDriver
 import com.cbgm.sparrow.data.database.transaction.DatabaseTransactionRunner
 import com.cbgm.sparrow.data.database.transaction.RoomDatabaseTransactionRunner
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
+import java.io.File
 
 /**
  * Android database dependency graph.
  */
+private const val DATABASE_KEY_FILE_NAME = "sparrow.db.key"
+
 val androidDatabaseModule =
     module {
 
+        single {
+            AndroidDatabaseKeyStorage(
+                wrappedKeyFile = File(androidContext().noBackupFilesDir, DATABASE_KEY_FILE_NAME)
+            )
+        }
+
+        single<DatabaseKeyProtection> {
+            get<AndroidDatabaseKeyStorage>()
+        }
+
         single<SparrowDatabase> {
-            buildSparrowDatabase(builder = createAndroidDatabaseBuilder(context = androidContext()))
+            buildSparrowDatabase(
+                builder = createAndroidDatabaseBuilder(context = androidContext()),
+                driver = EncryptedDatabaseDriver(keyStorage = get())
+            )
         }
 
         single<DatabaseTransactionRunner> {

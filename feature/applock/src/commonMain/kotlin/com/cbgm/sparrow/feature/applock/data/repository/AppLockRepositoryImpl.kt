@@ -6,6 +6,7 @@ import com.cbgm.sparrow.core.util.extensions.hexToByteArray
 import com.cbgm.sparrow.core.util.extensions.toHexString
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.data.database.security.DatabaseKeyProtection
 import com.cbgm.sparrow.feature.applock.data.security.AppLockPatternHasher
 import com.cbgm.sparrow.feature.applock.data.storage.AppLockSettingsStorage
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockFailedAttemptLimit
@@ -21,7 +22,8 @@ import kotlinx.coroutines.flow.combine
 class AppLockRepositoryImpl(
     private val settingsStorage: AppLockSettingsStorage,
     private val patternHasher: AppLockPatternHasher,
-    private val secureRandomGenerator: SecureRandomGenerator
+    private val secureRandomGenerator: SecureRandomGenerator,
+    private val databaseKey: DatabaseKeyProtection
 ) : AppLockRepository {
     private val logger = SparrowLog.withTag("AppLockSettings")
 
@@ -73,9 +75,14 @@ class AppLockRepositoryImpl(
         safeSuspendCall { settingsStorage.takeReplacedDeviceLockFlag() && settingsStorage.getUnlockPattern() == null }
             .onFailure { error -> logger.error(error) { "Could not read the setting of the replaced device lock" } }
 
+    // The database key is never bound to a pattern the lock does not know: unbind, save, bind again. If this stops
+    // half way, the key is only Keystore-protected until the next unlock binds it (unlockProtectedData).
     override suspend fun saveUnlockPattern(pattern: List<Int>): Result<Unit> =
-        safeSuspendCall { settingsStorage.setUnlockPattern(hashPattern(pattern)) }
-            .onFailure { error -> logger.error(error) { "Could not save app-lock unlock pattern" } }
+        safeSuspendCall {
+            databaseKey.unbindFromPattern()
+            settingsStorage.setUnlockPattern(hashPattern(pattern))
+            bindDatabaseKey(pattern)
+        }.onFailure { error -> logger.error(error) { "Could not save app-lock unlock pattern" } }
 
     override suspend fun saveWipePattern(pattern: List<Int>): Result<Unit> =
         safeSuspendCall {
@@ -89,7 +96,10 @@ class AppLockRepositoryImpl(
         }
 
     override suspend fun removeUnlockPattern(): Result<Unit> =
-        safeSuspendCall { settingsStorage.removeUnlockPattern() }
+        safeSuspendCall {
+            databaseKey.unbindFromPattern()
+            settingsStorage.removeUnlockPattern()
+        }
             .onFailure { error -> logger.error(error) { "Could not remove app-lock unlock pattern" } }
 
     override suspend fun removeWipePattern(): Result<Unit> =
@@ -110,9 +120,31 @@ class AppLockRepositoryImpl(
             }
         }.onFailure { error -> logger.error(error) { "Could not verify app-lock pattern" } }
 
-    private suspend fun hashPattern(pattern: List<Int>): String {
+    override suspend fun unlockProtectedData(pattern: List<Int>): Result<Unit> =
+        safeSuspendCall {
+            val salt = databaseKey.patternKeySalt()
+            when {
+                salt == null -> bindDatabaseKey(pattern)
+                databaseKey.isUnlocked() -> Unit
+                else -> check(databaseKey.unlock(patternHasher.derive(pattern.encode(), salt))) {
+                    "The database key does not open with the unlock pattern"
+                }
+            }
+        }.onFailure { error -> logger.error(error) { "Could not open the protected app data" } }
+
+    private suspend fun bindDatabaseKey(pattern: List<Int>) {
+        val salt = newSalt()
+        databaseKey.bindToPattern(patternHasher.derive(pattern.encode(), salt), salt)
+    }
+
+    private suspend fun newSalt(): ByteArray {
         val salt = secureRandomGenerator.generateBytes(AppLockPatternHasher.SALT_SIZE).getOrThrow()
         require(salt.size == AppLockPatternHasher.SALT_SIZE) { "Secure random generator returned an invalid salt length" }
+        return salt
+    }
+
+    private suspend fun hashPattern(pattern: List<Int>): String {
+        val salt = newSalt()
         val verifier = patternHasher.derive(pattern.encode(), salt)
         return "$VERIFIER_PREFIX${salt.toHexString()}:${verifier.toHexString()}"
     }
