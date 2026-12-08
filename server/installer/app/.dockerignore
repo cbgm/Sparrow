@@ -7,5 +7,6 @@
 !directory-sync/
 !directory-sync/Dockerfile
 !control_plane_directory_registration.py
+!control_plane_vouches.py
 !directory-registration/
 !directory-registration/Dockerfile
