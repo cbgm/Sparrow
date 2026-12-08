@@ -203,6 +203,7 @@ repeat step 6 with that VPS's name and the same `CONTROL_PLANE_URL`, `CONTROL_PL
 | `Directory key not pinned` | the Directory was not reachable during the deployment; deploy again once it is |
 | `Give the caddy service a domain` | no domain on the `caddy` service |
 | `pull access denied` / `manifest unknown` for `ghcr.io/…` | the image tag does not exist yet (set `SPARROW_IMAGE_TAG` to a published release version), or the GHCR packages are private (`docker login ghcr.io` on the VPS) |
+| `connection reset by peer` while pulling from `ghcr.io` | the VPS's IPv6 route to GitHub drops; click **Redeploy**. If it keeps happening, let the VPS prefer IPv4: `echo 'precedence ::ffff:0:0/96 100' >> /etc/gai.conf && systemctl restart docker` (restarts all containers once) |
 | `502 Bad Gateway` on the Directory | the domain sits on another service than `directory-caddy` or has a port; see the logs of `directory-caddy` and `directory` |
 | `Directory registration deferred` | the Control Plane's HTTPS is not reachable yet, or the Directory URL is wrong |
 | `Not a phone number with country code` | an entry in `PRESENCE_TEST_PHONE_NUMBERS` is not like `+16505550101` |

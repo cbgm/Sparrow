@@ -33,6 +33,11 @@ An 8 GB VPS with 8 GB of swap is enough for the beta; for more
 load, put development on a second VPS (**Servers → Add**). Each Java service is capped at 512 MB of heap
 (`JAVA_TOOL_OPTIONS` in `server/Dockerfile.runtime`; set the variable on a service in Coolify to give it more).
 
+To keep a redeployment short, every service except the databases and Redis stops within 3 seconds
+(`stop_grace_period: 3s`), and health checks run every 2 seconds while a service starts (`start_interval: 2s`), so
+each one counts as ready as soon as it is. A redeployment takes about a minute and a half, about 40 seconds of it
+Coolify's own preparation.
+
 ## 2. Resources
 
 Set up the project as in [Installing with Coolify](install-coolify.md), with these differences:
@@ -159,6 +164,7 @@ Nothing else is needed:
 | `Directory key not pinned` | the Directory was not reachable during the deployment; deploy again once it is |
 | `Give the caddy service a domain` | no domain on the `caddy` service |
 | `pull access denied` / `manifest unknown` for `ghcr.io/…` | the tag is not published yet (develop: run *Deploy servers* once; production: until the first release that publishes `production`, set `SPARROW_IMAGE_TAG` to the newest release version), or the GHCR packages are private (`docker login ghcr.io` on the VPS) |
+| `connection reset by peer` while pulling from `ghcr.io` | the VPS's IPv6 route to GitHub drops; click **Redeploy**. If it keeps happening, let the VPS prefer IPv4: `echo 'precedence ::ffff:0:0/96 100' >> /etc/gai.conf && systemctl restart docker` (restarts all containers once) |
 | `502 Bad Gateway` on the Directory | `directory-caddy` is not running or the domain sits on another service or port: the domain belongs on `directory-caddy` without a port; see its log and the log of `directory` |
 | `Directory registration deferred` | the Control Plane's HTTPS is not reachable yet, or wrong Directory URL |
 | A push deploys nothing in develop | no server file changed (intended), the run of *Deploy servers* failed, Auto Deploy is off, the resource does not track its `development-*` branch, or they are not connected through the GitHub App |
