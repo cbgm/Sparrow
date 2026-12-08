@@ -1,23 +1,12 @@
 name: Standalone Community Node Smoke Test
 
 on:
-  pull_request:
-    branches: [ "develop" ]
-    paths:
-      - "server/**"
-      - "build-logic/**"
-      - "gradle/**"
-      - "gradle.properties"
-      - "settings.gradle.kts"
-      - ".github/workflows/server-community-node-smoke.yml"
+  # Started by pr-checks.yml when the change needs it; can also be run by hand from the Actions tab.
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: community-node-smoke-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 
 jobs:
   standalone-community-nodes:

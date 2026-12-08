@@ -1,25 +1,12 @@
 name: Server Smoke Test
 
 on:
-  pull_request:
-    branches: [ "develop" ]
-    paths:
-      - "server/**"
-      - "build-logic/**"
-      - "gradle/**"
-      - "build.gradle.kts"
-      - "settings.gradle.kts"
-      - "gradlew"
-      - "gradlew.bat"
-      - ".github/workflows/server-smoke.yml"
+  # Started by pr-checks.yml when the change needs it; can also be run by hand from the Actions tab.
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: server-smoke-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 
 jobs:
   two-node-smoke:

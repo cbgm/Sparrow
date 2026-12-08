@@ -1,0 +1,29 @@
+name: Delete merged branch
+
+# Deletes the branch of a pull request merged into develop. Pull requests into other branches, closed ones that were
+# not merged, forks and the long-lived branches are left alone.
+on:
+  pull_request:
+    types: [closed]
+    branches: [ "develop" ]
+
+permissions:
+  contents: write
+
+jobs:
+  delete:
+    name: Delete the merged branch
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !contains(fromJSON('["develop","master","main"]'), github.event.pull_request.head.ref) &&
+      !startsWith(github.event.pull_request.head.ref, 'release/') &&
+      !startsWith(github.event.pull_request.head.ref, 'production') &&
+      !startsWith(github.event.pull_request.head.ref, 'development-')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/${BRANCH}"

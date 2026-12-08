@@ -407,15 +407,27 @@ The workflows are checked in under `.github/workflows`:
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| `android-pr.yml` | pull requests to `develop`, manual | Android build and checks |
-| `server-smoke.yml` | pull requests to `develop` touching server/build files | Server smoke test |
-| `server-community-node-smoke.yml` | pull requests to `develop` touching server/build files | Community Node smoke test |
+| `pr-checks.yml` | pull requests to `develop` | Detects the changed parts, starts only the needed checks and reports the one required check **All checks passed** |
+| `android-pr.yml` | started by `pr-checks.yml` when app code changed, manual | Android build and checks |
+| `server-smoke.yml` | started by `pr-checks.yml` when server/build files changed, manual | Server smoke test |
+| `server-community-node-smoke.yml` | started by `pr-checks.yml` when server/build files changed, manual | Community Node smoke test |
+| `delete-merged-branch.yml` | pull request into `develop` closed | Deletes the merged branch (not `develop`, `master`, `main`, `release/*`, `production*`, `development-*`, forks or unmerged pull requests) |
 | `sparrow-server-bundle.yml` | pushes touching server/build files | Server bundle artifacts |
 | `coolify-develop.yml` | pushes (not `master`, `release/**`) changing server files | Moves the `development-*` branch of each changed server, which Coolify's develop environment deploys |
 | `docs.yml` | pushes to `master` touching `docs/**` or `mkdocs.yml` | Documentation site |
 | `release.yml` | `v*` tags | Release build; moves the `production-*` branches of the changed servers, which Coolify's production environment deploys |
 
 If a workflow changes, keep this page synchronized with the checked-in workflow files.
+
+### Pull requests into `develop` and auto-merge
+
+`pr-checks.yml` decides from the changed files what has to run: app code (everything except `server/`, `docs/` and Markdown files) runs the Android checks, server and build files run both smoke tests. A check that is not needed is skipped; the final job **All checks passed** runs always and fails only when a started check failed or was cancelled. Only this job is required, so the required check stays the same whatever the change touches.
+
+Repository settings this relies on (set once on GitHub):
+
+- Settings → General → Pull Requests → **Allow auto-merge** on; **Automatically delete head branches** off (`delete-merged-branch.yml` deletes only branches merged into `develop`).
+- Settings → Rules → Rulesets → branch ruleset for `develop`: require a pull request and the status check **All checks passed**.
+- On a pull request into `develop`, **Enable auto-merge** is clicked by hand; GitHub merges once the check is green. Because the merge is the user's, push workflows such as `coolify-develop.yml` run as usual.
 
 ## Current public server bundle
 

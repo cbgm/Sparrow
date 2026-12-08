@@ -41,7 +41,7 @@ The standalone smoke test starts a Control Plane and two Community Nodes, checks
 
 ## CI branch behavior
 
-Normal feature work opens PRs into `develop`. `.github/workflows/android-pr.yml` validates those PRs and uploads its debug APK artifact. Existing server workflows also target the `develop` integration path.
+Normal feature work opens PRs into `develop`. `.github/workflows/pr-checks.yml` validates those PRs: it runs `android-pr.yml` (which uploads the debug APK artifact) when app code changed and the server smoke tests when server files changed, and reports the required check **All checks passed**. Existing server workflows also target the `develop` integration path.
 
 Release packaging is separate and runs on `v*` tags; see [Release process](release-process.md).
 

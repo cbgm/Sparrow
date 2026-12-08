@@ -1,0 +1,68 @@
+name: PR Checks
+
+# The one required check for pull requests into develop is "All checks passed". Which checks run depends on what the
+# change touches; a check that is not needed is skipped and counts as passed, so auto-merge never waits for it.
+on:
+  pull_request:
+    branches: [ "develop" ]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect changed parts
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.filter.outputs.app }}
+      server: ${{ steps.filter.outputs.server }}
+    steps:
+      - name: Detect changed parts
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          predicate-quantifier: every
+          filters: |
+            app:
+              - '**'
+              - '!server/**'
+              - '!docs/**'
+              - '!mkdocs.yml'
+              - '!**/*.md'
+            server:
+              - '{server/**,build-logic/**,gradle/**,build.gradle.kts,settings.gradle.kts,gradle.properties,gradlew,gradlew.bat,.github/workflows/server-*.yml,.github/workflows/pr-checks.yml}'
+
+  android:
+    name: Android
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    uses: ./.github/workflows/android-pr.yml
+
+  server-smoke:
+    name: Server smoke test
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    uses: ./.github/workflows/server-smoke.yml
+
+  community-node-smoke:
+    name: Community node smoke test
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    uses: ./.github/workflows/server-community-node-smoke.yml
+
+  all-checks-passed:
+    name: All checks passed
+    if: always()
+    needs: [changes, android, server-smoke, community-node-smoke]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail when a needed check failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "changes=${{ needs.changes.result }} android=${{ needs.android.result }} server-smoke=${{ needs.server-smoke.result }} community-node-smoke=${{ needs.community-node-smoke.result }}"
+          exit 1

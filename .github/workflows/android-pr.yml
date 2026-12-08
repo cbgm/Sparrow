@@ -1,16 +1,12 @@
 name: Android PR Check
 
 on:
-  pull_request:
-    branches: [ "develop" ]
+  # Started by pr-checks.yml when the change needs it; can also be run by hand from the Actions tab.
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: android-pr-check-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 
 jobs:
   android-build:
