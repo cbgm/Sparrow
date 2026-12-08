@@ -11,7 +11,8 @@ data class ApprovedIdentityReconnection(
     val originalInviteAutoSharesIdentity: Boolean = false,
     val originalInviterEncryptionPublicKey: ByteArray? = null,
     val originalInviterSigningPublicKey: ByteArray? = null,
-    val approvedAtEpochMilliseconds: Long = 0L
+    val approvedAtEpochMilliseconds: Long = 0L,
+    val acceptedOwnInvitation: AcceptedOwnInvitation? = null
 ) {
     fun sameApproval(other: ApprovedIdentityReconnection?): Boolean =
         other?.peerId == peerId && other.approvalId == approvalId
@@ -39,6 +40,19 @@ data class ApprovedIdentityReconnection(
             signingPublicKey = signing,
             autoSharesIdentity = originalInviteAutoSharesIdentity
         )
+    }
+
+    /**
+     * True when the contact's kept acceptance of OUR invitation can complete it: recovery then finishes that invitation
+     * instead of sending a new one.
+     */
+    fun hasAcceptedOwnInvitation(nowEpochMilliseconds: Long): Boolean {
+        val acceptance = acceptedOwnInvitation ?: return false
+        val expiresAt = originalInviteExpiresAtEpochMilliseconds ?: return false
+        return acceptance.inviteChallenge.size == KEY_SIZE && acceptance.responseChallenge.size == KEY_SIZE &&
+            originalInviterEncryptionPublicKey?.size == KEY_SIZE &&
+            originalInviterSigningPublicKey?.size == KEY_SIZE &&
+            expiresAt > nowEpochMilliseconds
     }
 
     /**
@@ -71,6 +85,7 @@ data class ApprovedIdentityReconnection(
         if (!originalInviteChallenge.contentEquals(other.originalInviteChallenge)) return false
         if (!originalInviterEncryptionPublicKey.contentEquals(other.originalInviterEncryptionPublicKey)) return false
         if (!originalInviterSigningPublicKey.contentEquals(other.originalInviterSigningPublicKey)) return false
+        if (acceptedOwnInvitation != other.acceptedOwnInvitation) return false
 
         return true
     }
@@ -85,6 +100,7 @@ data class ApprovedIdentityReconnection(
         result = 31 * result + (originalInviteChallenge?.contentHashCode() ?: 0)
         result = 31 * result + (originalInviterEncryptionPublicKey?.contentHashCode() ?: 0)
         result = 31 * result + (originalInviterSigningPublicKey?.contentHashCode() ?: 0)
+        result = 31 * result + (acceptedOwnInvitation?.hashCode() ?: 0)
         return result
     }
 

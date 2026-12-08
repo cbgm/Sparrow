@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workfl
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.DirectConversationTarget
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.DirectReauthorizationPort
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.PeerDevicePort
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectAuthorizationBlockUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.InspectDirectInvitationUseCase
@@ -129,6 +130,11 @@ internal class FakeDirectConversations : DirectConversationRepository {
 
 internal object NoReauthorization : DirectReauthorizationPort {
     override suspend fun requestReauthorization(contactId: String): Result<Unit> = error(NOT_USED)
+}
+
+/** Every contact still holds its number with the known device. */
+internal object SamePeerDevice : PeerDevicePort {
+    override suspend fun reconnectIfOnNewDevice(contactId: String): Result<Boolean> = Result.success(false)
 }
 
 private class FakeRemoteIdentities(

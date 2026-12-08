@@ -159,6 +159,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `IdentityAcceptanceRequiresReviewException` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/error/IdentityAcceptanceRequiresReviewException.kt` |
 | `InvitationExpiredException` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/error/InvitationExpiredException.kt` |
 | `ApprovedIdentityReconnection` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/ApprovedIdentityReconnection.kt` |
+| `AcceptedOwnInvitation` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/AcceptedOwnInvitation.kt` |
 | `ContactVerificationStatus` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/ContactVerificationStatus.kt` |
 | `DirectIdentitySetupMode` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/DirectIdentitySetupMode.kt` |
 | `IdentityBackup` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/IdentityBackup.kt` |
@@ -959,7 +960,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `LoadOlderMessagesUseCase` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/LoadOlderMessagesUseCase.kt` |
 | `ObserveMessageDaysUseCase` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/ObserveMessageDaysUseCase.kt` |
 | `EncodeContactForSharingUseCase` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/contact/EncodeContactForSharingUseCase.kt` |
-| `ReconnectContactUseCase` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/contact/ReconnectContactUseCase.kt` |
 | `ObserveConversationQueueAvailabilityUseCase` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/direct/ObserveConversationQueueAvailabilityUseCase.kt` |
 | `ObserveDirectChatContextUseCase` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/direct/ObserveDirectChatContextUseCase.kt` |
 | `ObserveDirectConversationUseCase` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/direct/ObserveDirectConversationUseCase.kt` |
@@ -1489,6 +1489,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `OutgoingMessageContentPolicy` | object | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/policy/OutgoingMessageContentPolicy.kt` |
 | `UnsentMessagePolicy` | object | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/policy/UnsentMessagePolicy.kt` |
 | `DirectReauthorizationPort` | interface | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/port/DirectReauthorizationPort.kt` |
+| `PeerDevicePort` | interface | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/port/PeerDevicePort.kt` |
 | `ConversationUnseenCountRepository` | interface | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/repository/ConversationUnseenCountRepository.kt` |
 | `DirectConversationRepository` | interface | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/repository/DirectConversationRepository.kt` |
 | `DirectMessageRepository` | interface | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/repository/DirectMessageRepository.kt` |
@@ -2688,6 +2689,10 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `StartExchange` | data class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/StartDirectInvitationWorkflow.kt` |
 | `Step` | interface | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/StartDirectInvitationWorkflow.kt` |
 | `AcceptApprovedIdentityChangeWorkflow` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/recovery/AcceptApprovedIdentityChangeWorkflow.kt` |
+| `CompleteApprovedAcceptanceWorkflow` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/recovery/CompleteApprovedAcceptanceWorkflow.kt` |
+| `WorkflowPeerDeviceCheck` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/WorkflowPeerDeviceCheck.kt` |
+| `PhoneAliasOwnerSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/transport/PhoneAliasOwnerSource.kt` |
+| `PhoneAliasOwnerDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAliasOwnerDataSource.kt` |
 | `AcceptOriginalInvitation` | data class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/recovery/AcceptApprovedIdentityChangeWorkflow.kt` |
 | `ApprovalValid` | data class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/recovery/AcceptApprovedIdentityChangeWorkflow.kt` |
 | `CheckPinnedIdentity` | data class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/recovery/AcceptApprovedIdentityChangeWorkflow.kt` |

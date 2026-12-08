@@ -201,6 +201,16 @@ class PendingRemoteIdentityChangeRepositoryImplTest {
 
         override suspend fun invalidatePreviousExchanges(peerId: String, now: Long): Int = 0
 
+        override suspend fun invalidatePreviousExchangesExcept(peerId: String, keepExchangeId: String, now: Long): Int = 0
+
+        override suspend fun adoptApprovedRemoteKeys(
+            exchangeId: String,
+            peerId: String,
+            encryptionPublicKey: ByteArray,
+            signingPublicKey: ByteArray,
+            now: Long
+        ): Int = 0
+
         override suspend fun deleteIfInvitationMatches(peerId: String, invitationId: String): Int {
             val oldSize = state.value.size
             state.value = state.value.filterNot { it.peerId == peerId && it.invitationId == invitationId }

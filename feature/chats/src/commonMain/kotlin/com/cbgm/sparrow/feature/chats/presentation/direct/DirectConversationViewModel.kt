@@ -15,9 +15,6 @@ import com.cbgm.sparrow.feature.chats.presentation.common.controller.Conversatio
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationHistoryController
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.DirectIdentityController
 import com.cbgm.sparrow.feature.chats.presentation.direct.model.DirectConversationUiEvent
-import com.cbgm.sparrow.feature.conversationorchestration.api.ConversationOrchestrator
-import com.cbgm.sparrow.feature.conversationorchestration.api.awaitResult
-import com.cbgm.sparrow.feature.conversationorchestration.api.command.DirectConversationCommand
 import com.cbgm.sparrow.feature.safety.presentation.details.mapper.toMessageSafetyDetails
 import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveWaitingForRouteUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceRecordingActiveUseCase
@@ -43,7 +40,6 @@ import kotlinx.coroutines.launch
 class DirectConversationViewModel(
     savedStateHandle: SavedStateHandle,
     observeChatContext: ObserveDirectChatContextUseCase,
-    private val orchestrator: ConversationOrchestrator,
     observeVoiceRecordingActive: ObserveVoiceRecordingActiveUseCase,
     private val historyController: ConversationHistoryController,
     private val composerController: ConversationComposerController,
@@ -270,10 +266,6 @@ class DirectConversationViewModel(
     fun stopIndicator() = indicatorController.stopLocalIndicator()
 
     fun markConversationRead() = actionsController.markConversationRead()
-
-    /** Asks the contact for a fresh invitation while this chat and its history stay. */
-    suspend fun requestReconnect(): Result<Unit> =
-        orchestrator.awaitResult(DirectConversationCommand.ReconnectConversation(contactId)).map { }
 
     private fun informMissingDraftAttachments(count: Int) {
         if (count == 1) {

@@ -11,6 +11,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.Workflow
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowRegistry
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.command.MessageCommand
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.OutgoingMessageContent
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.PeerDevicePort
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.direct.authorization.StoreWaitingDirectMessageWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.direct.authorization.directReleaseLockKey
 import kotlinx.coroutines.CompletableDeferred
@@ -24,6 +25,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * A message to an authorized contact is stored and shown without any lock, so it never waits for an earlier send
@@ -41,7 +43,8 @@ class DirectSendLockTest {
             requireDirectChatAuthorization = authorization.requireDirectChatAuthorization,
             inspectDirectInvitation = authorization.inspectDirectInvitation,
             reauthorization = NoReauthorization,
-            conversationRepository = conversations
+            conversationRepository = conversations,
+            peerDevice = SamePeerDevice
         )
     private val storeWaiting =
         StoreWaitingDirectMessageWorkflow(
@@ -74,8 +77,8 @@ class DirectSendLockTest {
             releaseHeld.await()
 
             val first = async { engine.run(sendCommand("first")) }
-            withTimeout(5_000) { delivery.started.first { it == 1 } }
-            val second = withTimeout(5_000) { engine.run(sendCommand("second")).getOrThrow() }
+            withTimeout(5_000.milliseconds) { delivery.started.first { it == 1 } }
+            val second = withTimeout(5_000.milliseconds) { engine.run(sendCommand("second")).getOrThrow() }
 
             assertEquals(ConversationResult.DirectMessageSent, second)
             assertEquals(listOf("first", "second"), delivery.texts)
@@ -102,7 +105,7 @@ class DirectSendLockTest {
             releaseHeld.await()
 
             val sent = async { engine.run(sendCommand("hello")) }
-            withTimeout(5_000) { conversations.resolved.first { it == 1 } }
+            withTimeout(5_000.milliseconds) { conversations.resolved.first { it == 1 } }
             assertTrue(delivery.texts.isEmpty())
             authorization.approveIdentityChange()
             releaseDone.complete(Unit)
@@ -110,6 +113,47 @@ class DirectSendLockTest {
             assertEquals(ConversationResult.DirectMessageSent, sent.await().getOrThrow())
             assertEquals(listOf("hello"), delivery.texts)
             release.join()
+        }
+
+    @Test
+    fun aContactOnANewDeviceIsInvitedAgainAndTheMessageWaitsForIt() =
+        runBlocking {
+            val onNewDevice =
+                object : PeerDevicePort {
+                    override suspend fun reconnectIfOnNewDevice(contactId: String): Result<Boolean> = Result.success(true)
+                }
+            val workflow =
+                SendDirectMessageWorkflow(
+                    engine = WorkflowEngineHolder.engine,
+                    requireDirectChatAuthorization = authorization.requireDirectChatAuthorization,
+                    inspectDirectInvitation = authorization.inspectDirectInvitation,
+                    reauthorization = NoReauthorization,
+                    conversationRepository = conversations,
+                    peerDevice = onNewDevice
+                )
+            val command = sendCommand("hello")
+            val validated = workflow.perform(SendDirectMessageWorkflow.Step.ValidateContent(command))
+            val content = (validated as SendDirectMessageWorkflow.Outcome.ContentValidated).content
+
+            val authorized = SendDirectMessageWorkflow.Outcome.Authorized(content)
+            assertEquals(
+                Transition.Next(SendDirectMessageWorkflow.Step.CheckPeerDevice(content, command)),
+                workflow.transition(SendDirectMessageWorkflow.Step.CheckAuthorization(content, command), authorized)
+            )
+            val check = SendDirectMessageWorkflow.Step.CheckPeerDevice(content, command)
+            val outcome = workflow.perform(check)
+
+            assertEquals(SendDirectMessageWorkflow.Outcome.PeerOnNewDevice(content), outcome)
+            assertEquals(
+                Transition.Next(
+                    SendDirectMessageWorkflow.Step.ResolveConversation(
+                        content,
+                        SendDirectMessageWorkflow.DeliveryPlan.Queue(),
+                        command
+                    )
+                ),
+                workflow.transition(check, outcome)
+            )
         }
 
     @Test
@@ -139,7 +183,8 @@ class DirectSendLockTest {
                             requireDirectChatAuthorization = authorization.requireDirectChatAuthorization,
                             inspectDirectInvitation = authorization.inspectDirectInvitation,
                             reauthorization = NoReauthorization,
-                            conversationRepository = conversations
+                            conversationRepository = conversations,
+                            peerDevice = SamePeerDevice
                         ),
                         storeWaiting,
                         delivery

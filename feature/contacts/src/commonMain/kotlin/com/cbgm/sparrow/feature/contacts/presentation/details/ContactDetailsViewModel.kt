@@ -6,7 +6,6 @@ import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
-import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactDetailsContextUseCase
 import com.cbgm.sparrow.feature.contacts.presentation.details.mapper.toContactDetailsUiState
 import com.cbgm.sparrow.feature.contacts.presentation.details.mapper.withVerificationState
@@ -66,7 +65,6 @@ class ContactDetailsViewModel(
             ContactDetailsUiEvent.MediaAndFilesClicked ->
                 navigator.navigateTo(AppRoute.AttachmentManagement(conversationId))
             ContactDetailsUiEvent.ShareContactClicked,
-            ContactDetailsUiEvent.ReconnectConfirmed,
             ContactDetailsUiEvent.VerifyIdentityClicked,
             ContactDetailsUiEvent.VerificationBackClicked -> Unit
         }

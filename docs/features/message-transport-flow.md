@@ -44,6 +44,8 @@ release lock, so it is never released with its old text or written back. In grou
 members have is sent right away; only a message nobody has received yet waits for the group send lock, so a running
 flush sends the new text or nothing. See [Locking](../architecture/conversation-orchestration.md#locking).
 
+Before an authorized message goes out, `CheckPeerDevice` checks whether the contact's phone number belongs to a new device now; then the contact is invited again automatically and the message waits (see [Identity recovery](identity-recovery.md#automatic-reconnection-of-an-existing-conversation)).
+
 A queued Direct message is released by `ReleaseWaitingDirectMessagesWorkflow` (via `ActivateAuthorizedConversationWorkflow`) only after orchestration establishes fresh authorization. There is no plaintext fallback.
 
 Retrying a failed Direct message (`RetryDirectMessageWorkflow`) resends its packet when the outbox still has it and otherwise creates a new packet, for example when the outbox insert failed. A send interrupted between storing the message and queuing its packet (the app was closed or crashed) is found at the next app start (`RecoverInterruptedDirectSendsUseCase`) and marked failed, so the user can retry it.

@@ -8,8 +8,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -19,16 +17,10 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cbgm.sparrow.core.ui.component.SparrowOverlayHost
 import com.cbgm.sparrow.core.ui.theme.spacing
-import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.chats.presentation.direct.model.DirectConversationUiEvent
 import com.cbgm.sparrow.feature.chats.presentation.forwarding.ForwardingSelectionRoute
-import com.cbgm.sparrow.resources.Res
-import com.cbgm.sparrow.resources.feature_chats_reconnect_queued
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import kotlin.coroutines.cancellation.CancellationException
 
 @Composable
 fun DirectConversationRoute(
@@ -46,10 +38,6 @@ fun DirectConversationRoute(
     val indicatorState by viewModel.indicatorState.collectAsStateWithLifecycle()
     val historyState by viewModel.historyState.collectAsStateWithLifecycle()
     val waitingForRoute by viewModel.waitingForRoute.collectAsStateWithLifecycle()
-
-    val scope = rememberCoroutineScope()
-    val reconnectSuccessText = stringResource(Res.string.feature_chats_reconnect_queued)
-    var reconnectBusy by remember { mutableStateOf(false) }
 
     LaunchedEffect(contactId) {
         viewModel.markConversationRead()
@@ -88,28 +76,6 @@ fun DirectConversationRoute(
             historyState = historyState,
             waitingForRoute = waitingForRoute,
             onUiEvent = viewModel::onUiEvent,
-            reconnectBusy = reconnectBusy,
-            onReconnectRequested = {
-                if (!reconnectBusy) {
-                    reconnectBusy = true
-                    scope.launch {
-                        try {
-                            viewModel.requestReconnect().fold(
-                                onSuccess = { SparrowLog.hint(reconnectSuccessText) },
-                                onFailure = {
-                                    SparrowLog.error("DirectConversationRoute", "Could not queue a new invitation", it)
-                                }
-                            )
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
-                        } catch (error: Exception) {
-                            SparrowLog.error("DirectConversationRoute", "Could not queue a new invitation", error)
-                        } finally {
-                            reconnectBusy = false
-                        }
-                    }
-                }
-            },
             onForwardMessageRequested = { messageId -> forwardingMessageId = messageId },
             targetMessageId = targetMessageId,
             modifier = Modifier.fillMaxSize()

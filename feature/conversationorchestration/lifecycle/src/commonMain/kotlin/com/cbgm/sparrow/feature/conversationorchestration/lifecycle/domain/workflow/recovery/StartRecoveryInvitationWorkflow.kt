@@ -17,7 +17,10 @@ import kotlin.reflect.KClass
 /**
  * group, owner side:  FindGroupMembership -> ResumeGroupJoin
  * group, member side: FindGroupMembership                      (the offer waits in the inbox)
- * direct:             FindGroupMembership -> EnsureConversation -> AcceptOriginalInvitation | RequestReauthorization
+ * direct:             FindGroupMembership -> EnsureConversation
+ *                     -> CompleteAcceptance | AcceptOriginalInvitation | RequestReauthorization
+ *
+ * CompleteAcceptance: the contact accepted OUR invitation from a new installation; the kept acceptance completes it.
  *
  * A group approval never becomes a direct invitation, even when its membership was withdrawn before this
  * ran. A direct chat shell does not grant transport authorization or release queued messages.
@@ -49,7 +52,15 @@ class StartRecoveryInvitationWorkflow internal constructor(
             }
             is Step.EnsureConversation -> {
                 conversationRepository.getOrCreate(approval.peerId).getOrThrow()
-                originalInvitationChecked(approval.hasOriginalInvitation(SystemClock.nowEpochMilliseconds()))
+                val now = SystemClock.nowEpochMilliseconds()
+                when {
+                    approval.hasAcceptedOwnInvitation(now) -> Outcome.AcceptedOwnInvitation
+                    else -> originalInvitationChecked(approval.hasOriginalInvitation(now))
+                }
+            }
+            is Step.CompleteAcceptance -> {
+                engine.run(LifecycleCommand.CompleteApprovedAcceptance(approval)).getOrThrow()
+                Outcome.Done
             }
             is Step.AcceptOriginalInvitation -> {
                 engine.run(LifecycleCommand.AcceptApprovedIdentityChange(approval)).getOrThrow()
@@ -68,6 +79,7 @@ class StartRecoveryInvitationWorkflow internal constructor(
             Outcome.MemberSideGroupOffer -> Transition.Complete()
             Outcome.WithdrawnGroupMembership -> Transition.Complete()
             Outcome.DirectApproval -> Transition.Next(Step.EnsureConversation(step.command))
+            Outcome.AcceptedOwnInvitation -> Transition.Next(Step.CompleteAcceptance(step.command))
             Outcome.OriginalInvitationValid -> Transition.Next(Step.AcceptOriginalInvitation(step.command))
             Outcome.OriginalInvitationUnusable -> Transition.Next(Step.RequestReauthorization(step.command))
             Outcome.Done -> Transition.Complete()
@@ -112,6 +124,10 @@ class StartRecoveryInvitationWorkflow internal constructor(
             override val command: LifecycleCommand.StartRecoveryInvitation
         ) : Step
 
+        data class CompleteAcceptance(
+            override val command: LifecycleCommand.StartRecoveryInvitation
+        ) : Step
+
         data class RequestReauthorization(
             override val command: LifecycleCommand.StartRecoveryInvitation
         ) : Step
@@ -127,6 +143,8 @@ class StartRecoveryInvitationWorkflow internal constructor(
         data object WithdrawnGroupMembership : Outcome
 
         data object DirectApproval : Outcome
+
+        data object AcceptedOwnInvitation : Outcome
 
         data object OriginalInvitationValid : Outcome
 

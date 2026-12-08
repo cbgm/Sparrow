@@ -15,6 +15,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workf
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct.RevokePeerExchangeWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct.StartDirectInvitationWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.recovery.AcceptApprovedIdentityChangeWorkflow
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.recovery.CompleteApprovedAcceptanceWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.recovery.RecoverAcceptedDirectInvitationWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.recovery.RecoverAuthorizedConversationWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.recovery.StartRecoveryInvitationWorkflow
@@ -29,7 +30,9 @@ import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.Invi
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.InvitationTransportFailureHandler
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.MessagingTransportResultObserver
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.WorkflowDirectReauthorization
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.WorkflowPeerDeviceCheck
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.DirectReauthorizationPort
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.PeerDevicePort
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
@@ -41,6 +44,7 @@ val conversationLifecycleModule =
         registerInternalWorkflows()
         registerPublicWorkflows()
         singleOf(::WorkflowDirectReauthorization) { bind<DirectReauthorizationPort>() }
+        singleOf(::WorkflowPeerDeviceCheck) { bind<PeerDevicePort>() }
         singleOf(::ApprovedIdentityReconnectionObserver)
         singleOf(::ContactBlockObserver)
         singleOf(::IdentityResultObserver)
@@ -61,6 +65,7 @@ private fun Module.registerUseCases() {
 
 private fun Module.registerInternalWorkflows() {
     singleOf(::AcceptApprovedIdentityChangeWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
+    singleOf(::CompleteApprovedAcceptanceWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::HandleContactBlockedWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::HandleDirectInvitationResultWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::HandleIdentityResultWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }

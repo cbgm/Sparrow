@@ -182,12 +182,6 @@
     <string name="feature_chats_pinned_at">Angeheftet %1$s</string>
     <string name="feature_chats_route_waiting_title">Senden wartet</string>
     <string name="feature_chats_route_waiting_description">Es gibt keine Onion-Route über mindestens 2 Knoten, und direktes Senden ist ausgeschaltet. Nachrichten und Änderungen wie Name, Beschreibung oder Bild einer Gruppe gehen raus, sobald es eine gibt. Um trotzdem zu senden, schalte „Ohne Route direkt senden“ unter Einstellungen › Netzwerk › Onion-Routing ein.</string>
-    <string name="feature_chats_reconnect_contact">Kontakt erneut verbinden</string>
-    <string name="feature_chats_reconnect">Neu verbinden</string>
-    <string name="feature_chats_reconnect_warning">Eine neue Einladung an diesen Kontakt senden? Die bisherige Gesprächsautorisierung endet, bis die neue Einladung angenommen wurde. Dein Gespräch und der Verlauf bleiben erhalten. Falls der Kontakt neue Schlüssel hat, erscheint eine Einladung zum Identitätswechsel im Postfach. Du kannst sie annehmen, ablehnen oder den Kontakt blockieren.</string>
-    <string name="feature_chats_reconnect_confirm">Einladung senden</string>
-    <string name="feature_chats_reconnect_cancel">Abbrechen</string>
-    <string name="feature_chats_reconnect_queued">Eine neue Einladung wurde vorgemerkt. Warte vor dem Senden von Nachrichten auf die Annahme.</string>
     <string name="feature_chats_route_protection_ok">Dein Weg ist geschützt</string>
     <string name="feature_chats_route_protection_reduced">Eingeschränkter Schutz</string>
     <string name="feature_chats_route_protection_direct">Direkt gesendet: nicht geschützt</string>

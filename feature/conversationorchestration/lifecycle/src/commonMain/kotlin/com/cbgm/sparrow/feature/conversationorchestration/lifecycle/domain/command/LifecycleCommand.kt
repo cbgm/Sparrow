@@ -73,6 +73,14 @@ sealed interface LifecycleCommand : WorkflowCommand {
     ) : LifecycleCommand
 
     /**
+     * The contact accepted OUR invitation from a new installation and the user approved the new keys: the kept
+     * acceptance completes that invitation, so no second invitation is sent.
+     */
+    data class CompleteApprovedAcceptance(
+        val approval: ApprovedIdentityReconnection
+    ) : LifecycleCommand
+
+    /**
      * Resumes a one-tap identity-change approval in its original invitation flow. A member-side group offer
      * stays in the inbox for ordinary acceptance; an owner-side signed JOIN resumes its membership; direct
      * invitations resume their original challenge while it is still valid.

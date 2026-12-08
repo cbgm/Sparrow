@@ -35,7 +35,6 @@ import com.cbgm.sparrow.resources.feature_chats_manual_identity_incomplete_descr
 import com.cbgm.sparrow.resources.feature_chats_manual_identity_required_description
 import com.cbgm.sparrow.resources.feature_chats_manual_identity_required_title
 import com.cbgm.sparrow.resources.feature_chats_manual_identity_setup_action
-import com.cbgm.sparrow.resources.feature_chats_reconnect
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -57,7 +56,6 @@ internal fun SecurityBanner(
     isChatAuthorized: Boolean,
     onVerifyIdentity: () -> Unit,
     onManualIdentitySetup: () -> Unit,
-    onReconnect: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (securityState == ContactSecurityState.MUTUAL_KEYS_VERIFIED && isChatAuthorized) {
@@ -74,8 +72,7 @@ internal fun SecurityBanner(
         actions = securityActions(
             securityState = securityState,
             onVerifyIdentity = onVerifyIdentity,
-            onManualIdentitySetup = onManualIdentitySetup,
-            onReconnect = onReconnect
+            onManualIdentitySetup = onManualIdentitySetup
         ),
         modifier = modifier.padding(
             horizontal = MaterialTheme.spacing.small,
@@ -88,16 +85,11 @@ internal fun SecurityBanner(
 private fun securityActions(
     securityState: ContactSecurityState,
     onVerifyIdentity: () -> Unit,
-    onManualIdentitySetup: () -> Unit,
-    onReconnect: () -> Unit
+    onManualIdentitySetup: () -> Unit
 ): List<SparrowBannerAction> {
     val setUp = SparrowBannerAction(
         text = stringResource(Res.string.feature_chats_manual_identity_setup_action),
         onClick = onManualIdentitySetup
-    )
-    val reconnect = SparrowBannerAction(
-        text = stringResource(Res.string.feature_chats_reconnect),
-        onClick = onReconnect
     )
     val verify = SparrowBannerAction(
         text = stringResource(Res.string.base_verify),
@@ -107,7 +99,7 @@ private fun securityActions(
     // the other person may have chosen manual identity sharing.
     return when (securityState) {
         ContactSecurityState.NO_REMOTE_PUBLIC_KEYS,
-        ContactSecurityState.ONE_WAY_KEYS -> listOf(setUp, reconnect)
+        ContactSecurityState.ONE_WAY_KEYS -> listOf(setUp)
         ContactSecurityState.LOCAL_IDENTITY_SHARED -> listOf(setUp)
         ContactSecurityState.MUTUAL_KEYS_UNVERIFIED,
         ContactSecurityState.MUTUAL_KEYS_VERIFIED_BY_CONTACT -> listOf(verify)

@@ -14,6 +14,4 @@ sealed interface ContactDetailsUiEvent {
     data object ConfirmVerificationClicked : ContactDetailsUiEvent
 
     data object VerificationBackClicked : ContactDetailsUiEvent
-
-    data object ReconnectConfirmed : ContactDetailsUiEvent
 }

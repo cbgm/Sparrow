@@ -259,14 +259,16 @@ stateDiagram-v2
 - **Kind:** public — Chats submits `DirectConversationCommand.SendMessage`
 - **Source:** `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/direct/SendDirectMessageWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `RequireDirectChatAuthorizationUseCase`, `InspectDirectInvitationUseCase`, `DirectReauthorizationPort`, `DirectConversationRepository`
+- **Uses:** `WorkflowEngine`, `RequireDirectChatAuthorizationUseCase`, `InspectDirectInvitationUseCase`, `DirectReauthorizationPort`, `DirectConversationRepository`, `PeerDevicePort`
 
 ```text
-ValidateContent -> CheckAuthorization -> [InspectInvitation -> RequestReauthorization] -> ResolveConversation
--> DeliverMessage | (QueueMessage [-> DeliverMessage]).
+ValidateContent -> CheckAuthorization -> [CheckPeerDevice | InspectInvitation -> RequestReauthorization]
+-> ResolveConversation -> DeliverMessage | (QueueMessage [-> DeliverMessage]).
 
 An authorized contact gets the message immediately. Without authorization the message waits in
-WAITING_FOR_AUTHORIZATION, and the workflow starts a fresh invitation when none is pending.
+WAITING_FOR_AUTHORIZATION, and the workflow starts a fresh invitation when none is pending. Before an authorized
+message goes out, CheckPeerDevice asks whether the contact's number belongs to a new device now (the contact
+installed Sparrow anew): then a new invitation goes out automatically and the message waits for it.
 
 The workflow takes no lock, so a message is stored and shown at once even while an earlier message to the same
 contact still uploads its attachments. Only QueueMessage ([MessageCommand.StoreWaitingDirectMessage]) holds the
@@ -280,9 +282,11 @@ stateDiagram-v2
     [*] --> ValidateContent
     ValidateContent --> CheckAuthorization : ContentValidated
     CheckAuthorization --> InspectInvitation : AuthorizationMissing
-    CheckAuthorization --> ResolveConversation : Authorized
+    CheckAuthorization --> CheckPeerDevice : Authorized
     CheckAuthorization --> Rejected : ContactBlocked
     CheckAuthorization --> ResolveConversation : IdentityChangePending
+    CheckPeerDevice --> ResolveConversation : PeerOnNewDevice
+    CheckPeerDevice --> ResolveConversation : SamePeerDevice
     InspectInvitation --> ResolveConversation : InvitationPending
     InspectInvitation --> RequestReauthorization : InvitationRetryable
     InspectInvitation --> Rejected : InvitationUnavailable

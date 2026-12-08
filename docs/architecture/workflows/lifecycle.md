@@ -15,6 +15,7 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 | [`RevokePeerExchangeWorkflow`](#revokepeerexchangeworkflow) | orchestration (`engine.run`) | `LifecycleCommand.RevokePeerExchange` | — |
 | [`StartDirectInvitationWorkflow`](#startdirectinvitationworkflow) | orchestration (`engine.run`) | `LifecycleCommand.StartDirectInvitation` | — |
 | [`AcceptApprovedIdentityChangeWorkflow`](#acceptapprovedidentitychangeworkflow) | orchestration (`engine.run`) | `LifecycleCommand.AcceptApprovedIdentityChange` | — |
+| [`CompleteApprovedAcceptanceWorkflow`](#completeapprovedacceptanceworkflow) | orchestration (`engine.run`) | `LifecycleCommand.CompleteApprovedAcceptance` | — |
 | [`RecoverAcceptedDirectInvitationWorkflow`](#recoveraccepteddirectinvitationworkflow) | orchestration (`engine.run`) | `LifecycleCommand.RecoverAcceptedDirectInvitation` | — |
 | [`RecoverAuthorizedConversationWorkflow`](#recoverauthorizedconversationworkflow) | orchestration (`engine.run`) | `LifecycleCommand.RecoverAuthorizedConversation` | — |
 | [`StartRecoveryInvitationWorkflow`](#startrecoveryinvitationworkflow) | orchestration (`engine.run`) | `LifecycleCommand.StartRecoveryInvitation` | — |
@@ -208,6 +209,30 @@ stateDiagram-v2
     InvalidateStaleInvitation --> [*] : StaleInvitationInvalidated
 ```
 
+### CompleteApprovedAcceptanceWorkflow
+
+- **Kind:** internal — started by an observer, dispatcher or another workflow `LifecycleCommand.CompleteApprovedAcceptance`
+- **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/recovery/CompleteApprovedAcceptanceWorkflow.kt`
+- **Lock:** none
+- **Uses:** `WorkflowEngine`, `LocalPublicIdentitySource`, `ReceiveIdentityExchangeAcceptedUseCase`, `HandleInvitationResponseUseCase`
+
+```text
+BuildAcceptance -> ReceiveAcceptance -> ActivateConversation -> MarkInvitationAccepted
+
+The contact answered OUR invitation from a new installation; the user approved the new keys. The kept, signed
+acceptance now completes that same invitation, exactly like an acceptance with the expected keys, so the contact
+gets no second invitation and the messages that waited are released.
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> BuildAcceptance
+    BuildAcceptance --> ReceiveAcceptance : AcceptanceBuilt
+    ReceiveAcceptance --> ActivateConversation : AcceptanceReceived
+    ActivateConversation --> MarkInvitationAccepted : ConversationActivated
+    MarkInvitationAccepted --> [*] : Done
+```
+
 ### RecoverAcceptedDirectInvitationWorkflow
 
 - **Kind:** internal — started by an observer, dispatcher or another workflow `LifecycleCommand.RecoverAcceptedDirectInvitation`
@@ -265,7 +290,10 @@ stateDiagram-v2
 ```text
 group, owner side:  FindGroupMembership -> ResumeGroupJoin
 group, member side: FindGroupMembership                      (the offer waits in the inbox)
-direct:             FindGroupMembership -> EnsureConversation -> AcceptOriginalInvitation | RequestReauthorization
+direct:             FindGroupMembership -> EnsureConversation
+                    -> CompleteAcceptance | AcceptOriginalInvitation | RequestReauthorization
+
+CompleteAcceptance: the contact accepted OUR invitation from a new installation; the kept acceptance completes it.
 
 A group approval never becomes a direct invitation, even when its membership was withdrawn before this
 ran. A direct chat shell does not grant transport authorization or release queued messages.
@@ -279,9 +307,11 @@ stateDiagram-v2
     FindGroupMembership --> ResumeGroupJoin : OwnerSideGroupJoin
     FindGroupMembership --> [*] : WithdrawnGroupMembership
     ResumeGroupJoin --> [*] : Done
+    EnsureConversation --> CompleteAcceptance : AcceptedOwnInvitation
     EnsureConversation --> RequestReauthorization : OriginalInvitationUnusable
     EnsureConversation --> AcceptOriginalInvitation : OriginalInvitationValid
     AcceptOriginalInvitation --> [*] : Done
+    CompleteAcceptance --> [*] : Done
     RequestReauthorization --> [*] : Done
 ```
 

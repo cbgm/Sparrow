@@ -106,8 +106,22 @@ interface PendingRemoteIdentityChangeDao {
         // changes: retain the text, attachments, IDs and historical receipts.
         // Gateway SENT is not proof of delivery to the replaced installation.
         failUnconfirmedMessagesWithQuarantinedPackets(peerId)
-        // Old MUTUAL / WAITING_FOR_READY exchanges must never authorize the new keys.
-        invalidatePreviousExchanges(peerId, now)
+        // Old MUTUAL / WAITING_FOR_READY exchanges must never authorize the new keys. An approved changed-key
+        // ACCEPTANCE answers our own still-open invitation: that one exchange stays and now expects the new keys,
+        // so the acceptance completes it instead of a second invitation.
+        val acceptedOwnInvitation = proposal.acceptedResponseChallenge != null
+        if (acceptedOwnInvitation) {
+            invalidatePreviousExchangesExcept(peerId, invitationId, now)
+            adoptApprovedRemoteKeys(
+                exchangeId = invitationId,
+                peerId = peerId,
+                encryptionPublicKey = proposal.proposedEncryptionPublicKey,
+                signingPublicKey = proposal.proposedSigningPublicKey,
+                now = now
+            )
+        } else {
+            invalidatePreviousExchanges(peerId, now)
+        }
         // This insert and the key cutover share ONE Room transaction. A process death
         // after approval cannot strand the user with changed keys and no invitation.
         saveApprovedReconnection(
@@ -118,15 +132,20 @@ interface PendingRemoteIdentityChangeDao {
                 originalInviteChallenge = proposal.originalInviteChallenge?.copyOf(),
                 originalInviteCreatedAtEpochMilliseconds = proposal.originalInviteCreatedAtEpochMilliseconds,
                 originalInviteExpiresAtEpochMilliseconds = proposal.expiresAtEpochMilliseconds.takeIf {
-                    proposal.originalInviteChallenge != null
+                    proposal.originalInviteChallenge != null || acceptedOwnInvitation
                 },
                 originalInviteAutoSharesIdentity = proposal.originalInviteAutoSharesIdentity,
+                // The approved keys: of the original inviter, or of the contact who accepted our invitation.
                 originalInviterEncryptionPublicKey = proposal.proposedEncryptionPublicKey.copyOf().takeIf {
-                    proposal.originalInviteChallenge != null
+                    proposal.originalInviteChallenge != null || acceptedOwnInvitation
                 },
                 originalInviterSigningPublicKey = proposal.proposedSigningPublicKey.copyOf().takeIf {
-                    proposal.originalInviteChallenge != null
-                }
+                    proposal.originalInviteChallenge != null || acceptedOwnInvitation
+                },
+                acceptedInviteChallenge = proposal.acceptedInviteChallenge?.copyOf(),
+                acceptedResponseChallenge = proposal.acceptedResponseChallenge?.copyOf(),
+                acceptedAtEpochMilliseconds = proposal.acceptedAtEpochMilliseconds,
+                acceptedAutoSharesIdentity = proposal.acceptedAutoSharesIdentity
             )
         )
         check(deleteIfInvitationMatches(peerId, invitationId) == 1) {
@@ -225,6 +244,32 @@ interface PendingRemoteIdentityChangeDao {
     """
     )
     suspend fun invalidatePreviousExchanges(peerId: String, now: Long): Int
+
+    @Query(
+        """
+        UPDATE identity_exchanges
+        SET stage = 'AUTHORIZATION_REVOKED', updatedAtEpochMilliseconds = :now,
+            lastError = NULL
+        WHERE contactId = :peerId AND exchangeId != :keepExchangeId AND stage != 'AUTHORIZATION_REVOKED'
+    """
+    )
+    suspend fun invalidatePreviousExchangesExcept(peerId: String, keepExchangeId: String, now: Long): Int
+
+    @Query(
+        """
+        UPDATE identity_exchanges
+        SET remoteEncryptionPublicKey = :encryptionPublicKey, remoteSigningPublicKey = :signingPublicKey,
+            updatedAtEpochMilliseconds = :now
+        WHERE exchangeId = :exchangeId AND contactId = :peerId
+    """
+    )
+    suspend fun adoptApprovedRemoteKeys(
+        exchangeId: String,
+        peerId: String,
+        encryptionPublicKey: ByteArray,
+        signingPublicKey: ByteArray,
+        now: Long
+    ): Int
 
     @Query("DELETE FROM pending_remote_identity_changes WHERE peerId = :peerId AND invitationId = :invitationId")
     suspend fun deleteIfInvitationMatches(peerId: String, invitationId: String): Int
