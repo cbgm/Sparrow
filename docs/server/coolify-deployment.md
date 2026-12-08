@@ -7,7 +7,7 @@ run side by side:
 
 | Environment | Branch of the resources | Deploys (Coolify Auto Deploy) |
 |---|---|---|
-| **develop** | `development-directory`, `development-control-plane`, `development-community-node` | every push to `develop` or to any branch made from it: `coolify-develop.yml` moves only the branches of the servers it changes |
+| **develop** | `development-directory`, `development-control-plane`, `development-community-node` | every push to `develop` or to any branch made from it: `deploy-servers.yml` moves only the branches of the servers it changes |
 | **production** | `production-directory`, `production-control-plane`, `production-community-node` | every version tag `v*`: `release.yml` moves only the branches of the servers it changes |
 
 Coolify pulls every image CI publishes and builds nothing, so a deployment and every redeployment after a changed
@@ -66,13 +66,13 @@ builds the production one (`CONTROL_PLANE_RELEASE_DIRECTORY_URL`). Every variabl
 
 ## 4. How a push reaches develop and a tag reaches production
 
-A push to `develop` or a branch made from it (not `master`, `release/**`) runs `coolify-develop.yml`. It compares
+A push to `develop` or a branch made from it (not `master`, `release/**`) runs `deploy-servers.yml`. It compares
 the push with the branch's previous state (a new branch: with where it left `develop`). When the Control Plane or the
 Community Node changed, it first builds the five Java server images and publishes them as
 `ghcr.io/<owner>/sparrow-<service>:develop` (and `:develop-<commit>`), and for any changed server also the helper
 images (Caddy, Python helpers, the Directory; `.github/scripts/publish-helper-images.sh`); then it force-moves the branch of every server
 it really changes to the pushed commit, and Coolify deploys only those servers, pulling the new images. Tests,
-documentation and app code do not count, nor a change to `gradle/libs.versions.toml` that only touches libraries, plugins or versions no server build uses (`.github/scripts/server-relevant-changes.py`, also used by `sparrow-server-bundle.yml` and the server checks in `pr-checks.yml`). **Actions → Coolify develop → Run workflow** on a branch moves all three
+documentation and app code do not count, nor a change to `gradle/libs.versions.toml` that only touches libraries, plugins or versions no server build uses (`.github/scripts/server-relevant-changes.py`, also used by `sparrow-server-bundle.yml` and the server checks in `pr-checks.yml`). **Actions → Deploy servers → Run workflow** on a branch moves all three
 branches to it. What counts:
 
 | Server | Changes that deploy it |
@@ -158,10 +158,10 @@ Nothing else is needed:
 |---|---|
 | `Directory key not pinned` | the Directory was not reachable during the deployment; deploy again once it is |
 | `Give the caddy service a domain` | no domain on the `caddy` service |
-| `pull access denied` / `manifest unknown` for `ghcr.io/…` | the tag is not published yet (develop: run *Coolify develop* once; production: until the first release that publishes `production`, set `SPARROW_IMAGE_TAG` to the newest release version), or the GHCR packages are private (`docker login ghcr.io` on the VPS) |
+| `pull access denied` / `manifest unknown` for `ghcr.io/…` | the tag is not published yet (develop: run *Deploy servers* once; production: until the first release that publishes `production`, set `SPARROW_IMAGE_TAG` to the newest release version), or the GHCR packages are private (`docker login ghcr.io` on the VPS) |
 | `502 Bad Gateway` on the Directory | `directory-caddy` is not running or the domain sits on another service or port: the domain belongs on `directory-caddy` without a port; see its log and the log of `directory` |
 | `Directory registration deferred` | the Control Plane's HTTPS is not reachable yet, or wrong Directory URL |
-| A push deploys nothing in develop | no server file changed (intended), the run of *Coolify develop* failed, Auto Deploy is off, the resource does not track its `development-*` branch, or they are not connected through the GitHub App |
+| A push deploys nothing in develop | no server file changed (intended), the run of *Deploy servers* failed, Auto Deploy is off, the resource does not track its `development-*` branch, or they are not connected through the GitHub App |
 | A tag did not deploy production | the tag changed no server file (intended; the release run says "unchanged, not deployed"), the job *Move the production branches of the changed servers* failed, or the resource does not track its `production-*` branch |
 | `Not a phone number with country code` | an entry in `PRESENCE_TEST_PHONE_NUMBERS` is not like `+16505550101` |
 | `Sparrow phone verification: required, but FIREBASE_ADMIN_JSON is empty or not …` | paste the whole service account file with **Is Multiline?** ticked, or set `PHONE_VERIFICATION_REQUIRED=false` |

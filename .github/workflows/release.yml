@@ -920,7 +920,7 @@ jobs:
   # Production environment on Coolify: each production resource tracks its own branch (production-directory,
   # production-control-plane, production-community-node) with Coolify's own Auto Deploy. A version tag moves only the
   # branches of the servers whose files changed since that branch's commit, so a tag without server changes deploys
-  # nothing. The same rules as coolify-develop.yml decide what counts.
+  # nothing. The same rules as deploy-servers.yml decide what counts.
   move-production-branches:
     name: Move the production branches of the changed servers
     needs:

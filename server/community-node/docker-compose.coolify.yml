@@ -91,7 +91,7 @@ services:
     stop_grace_period: 3s
     logging: *default-logging
     <<: *community-service
-    # Published by CI: "production" by release.yml, "develop" by coolify-develop.yml (SPARROW_IMAGE_TAG=develop on the
+    # Published by CI: "production" by release.yml, "develop" by deploy-servers.yml (SPARROW_IMAGE_TAG=develop on the
     # develop resources). A redeployment only pulls the image, it builds nothing.
     image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-mailbox:${SPARROW_IMAGE_TAG:-production}
     pull_policy: always
@@ -119,7 +119,7 @@ services:
     stop_grace_period: 3s
     logging: *default-logging
     <<: *community-service
-    # Published by CI: "production" by release.yml, "develop" by coolify-develop.yml (SPARROW_IMAGE_TAG=develop on the
+    # Published by CI: "production" by release.yml, "develop" by deploy-servers.yml (SPARROW_IMAGE_TAG=develop on the
     # develop resources). A redeployment only pulls the image, it builds nothing.
     image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-federation:${SPARROW_IMAGE_TAG:-production}
     pull_policy: always
@@ -145,7 +145,7 @@ services:
     stop_grace_period: 3s
     logging: *default-logging
     <<: *community-service
-    # Published by CI: "production" by release.yml, "develop" by coolify-develop.yml (SPARROW_IMAGE_TAG=develop on the
+    # Published by CI: "production" by release.yml, "develop" by deploy-servers.yml (SPARROW_IMAGE_TAG=develop on the
     # develop resources). A redeployment only pulls the image, it builds nothing.
     image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-gateway:${SPARROW_IMAGE_TAG:-production}
     pull_policy: always
