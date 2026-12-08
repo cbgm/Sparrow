@@ -57,7 +57,6 @@ the datasource, not the repository.
 - `ControlPlaneDirectorySynchronizer` (signed directory), `ControlPlaneDirectoryRepositoryImpl`
 - `ControlPlaneStatusRepositoryImpl` (status, health probe through `ControlPlaneHealthRemoteDataSource`)
 - `ControlPlaneCandidateVerifier`
-- `ControlPlaneRequestRouter`
 - `NodeControlPlaneDirectoryRemoteDataSource`
 - `NodeControlPlaneDiscoverySynchronizer`
 

@@ -13,7 +13,6 @@ import com.cbgm.sparrow.feature.transport.data.controlplane.ControlPlaneDirector
 import com.cbgm.sparrow.feature.transport.data.controlplane.ControlPlaneDirectorySynchronizer
 import com.cbgm.sparrow.feature.transport.data.controlplane.ControlPlaneHealthRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.controlplane.ControlPlaneLocalDataSource
-import com.cbgm.sparrow.feature.transport.data.controlplane.ControlPlaneRequestRouter
 import com.cbgm.sparrow.feature.transport.data.controlplane.ControlPlaneStatusRepositoryImpl
 import com.cbgm.sparrow.feature.transport.data.controlplane.DataStoreControlPlaneLocalDataSource
 import com.cbgm.sparrow.feature.transport.data.controlplane.HttpNodeControlPlaneDirectoryRemoteDataSource
@@ -122,12 +121,6 @@ internal val controlPlaneModule =
                 relays = NodeDirectoryRelayLoader(get<RelaySelector>(), get<NodeEndpointRemoteDataSource>())
             )
         } bind PhoneVerificationSlotSource::class
-
-        single {
-            ControlPlaneRequestRouter(
-                configuration = get<ControlPlaneLocalDataSource>()
-            )
-        }
 
         single<ControlPlaneStatusRepository> {
             ControlPlaneStatusRepositoryImpl(

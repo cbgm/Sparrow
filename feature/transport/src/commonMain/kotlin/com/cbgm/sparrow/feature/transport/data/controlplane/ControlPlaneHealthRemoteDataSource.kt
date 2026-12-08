@@ -17,7 +17,9 @@ internal class ControlPlaneHealthRemoteDataSource(
         }.getOrDefault(false)
 
     private companion object {
-        val HEALTH_TIMEOUT = 1.seconds
+        // The check goes through two relays like every Control Plane request; a shorter limit marked working
+        // Control Planes unreachable while messages still went through.
+        val HEALTH_TIMEOUT = 10.seconds
         const val MIN_SUCCESS_STATUS = 200
         const val MAX_SUCCESS_STATUS = 299
     }

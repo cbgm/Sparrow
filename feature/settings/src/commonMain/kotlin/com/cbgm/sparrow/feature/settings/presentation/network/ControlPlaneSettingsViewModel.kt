@@ -482,7 +482,9 @@ class ControlPlaneSettingsViewModel(
         const val NEW_URL_KEY = "newUrl"
         const val ADD_SOURCE_KEY = "addSource"
         const val DIRECTORY_DRAFT_KEY = "directoryDraft"
-        const val HEALTH_REFRESH_INTERVAL_MILLISECONDS = 1_000L
+
+        // Each check costs a trip through two relays; the status does not need to be fresher than this.
+        const val HEALTH_REFRESH_INTERVAL_MILLISECONDS = 15_000L
     }
 }
 

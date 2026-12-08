@@ -4416,7 +4416,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ControlPlaneDirectorySynchronizer` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneDirectorySynchronizer.kt` |
 | `ControlPlaneHealthRemoteDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneHealthRemoteDataSource.kt` |
 | `ControlPlaneLocalDataSource` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneLocalDataSource.kt` |
-| `ControlPlaneRequestRouter` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneRequestRouter.kt` |
 | `ControlPlaneStatusRepositoryImpl` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneStatusRepositoryImpl.kt` |
 | `ControlPlaneStatuses` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneStatuses.kt` |
 | `DataStoreControlPlaneLocalDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/DataStoreControlPlaneLocalDataSource.kt` |
@@ -4625,8 +4624,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `TransportDiagnosticsStateTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/connection/TransportDiagnosticsStateTest.kt` |
 | `AliasClaimModelsTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/AliasClaimModelsTest.kt` |
 | `ControlPlaneDirectorySynchronizerTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneDirectorySynchronizerTest.kt` |
-| `ControlPlaneRequestRouterTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneRequestRouterTest.kt` |
-| `FakeControlPlaneConfiguration` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneRequestRouterTest.kt` |
 | `FakeControlPlaneCandidateVerifier` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/NodeControlPlaneDiscoverySynchronizerTest.kt` |
 | `FakeControlPlaneConfiguration` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/NodeControlPlaneDiscoverySynchronizerTest.kt` |
 | `FakeNodeControlPlaneDirectorySource` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/NodeControlPlaneDiscoverySynchronizerTest.kt` |
