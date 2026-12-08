@@ -5,7 +5,6 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -32,7 +31,7 @@ fun AppLockPatternGrid(
     isError: Boolean = false,
     onPatternStarted: () -> Unit = {}
 ) {
-    val selectedDots = remember { mutableStateListOf<Int>() }
+    val selectedDots = remember { mutableStateOf<List<Int>>(emptyList()) }
     val pointerPosition = remember { mutableStateOf<Offset?>(null) }
     val canvasSize = remember { mutableStateOf(IntSize.Zero) }
     val haptic = LocalHapticFeedback.current
@@ -60,9 +59,9 @@ fun AppLockPatternGrid(
                         (center - position).getDistance()
                     } ?: return
                     val distance = (dotCenter(nearest, stepX, stepY) - position).getDistance()
-                    if (distance > minOf(stepX, stepY) * HIT_RADIUS_FRACTION || nearest in selectedDots) return
+                    if (distance > minOf(stepX, stepY) * HIT_RADIUS_FRACTION || nearest in selectedDots.value) return
 
-                    val previous = selectedDots.lastOrNull()
+                    val previous = selectedDots.value.lastOrNull()
                     if (previous != null) {
                         val previousRow = previous / GRID_SIZE
                         val previousColumn = previous % GRID_SIZE
@@ -73,17 +72,19 @@ fun AppLockPatternGrid(
                         if (rowDelta % 2 == 0 && columnDelta % 2 == 0) {
                             val middle = (previousRow + rowDelta / 2) * GRID_SIZE +
                                 previousColumn + columnDelta / 2
-                            if (middle !in selectedDots && middle != nearest) selectedDots.add(middle)
+                            if (middle !in selectedDots.value && middle != nearest) {
+                                selectedDots.value += middle
+                            }
                         }
                     }
-                    selectedDots.add(nearest)
+                    selectedDots.value += nearest
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 }
 
                 detectDragGestures(
                     onDragStart = { start ->
                         onPatternStarted()
-                        selectedDots.clear()
+                        selectedDots.value = emptyList()
                         pointerPosition.value = start
                         addDotAt(start)
                     },
@@ -93,13 +94,13 @@ fun AppLockPatternGrid(
                         addDotAt(change.position)
                     },
                     onDragEnd = {
-                        val completed = selectedDots.toList()
-                        selectedDots.clear()
+                        val completed = selectedDots.value
+                        selectedDots.value = emptyList()
                         pointerPosition.value = null
                         if (completed.isNotEmpty()) onPatternCompleted(completed)
                     },
                     onDragCancel = {
-                        selectedDots.clear()
+                        selectedDots.value = emptyList()
                         pointerPosition.value = null
                     }
                 )
@@ -108,8 +109,8 @@ fun AppLockPatternGrid(
         val stepX = size.width / GRID_SIZE
         val stepY = size.height / GRID_SIZE
         val dotRadius = minOf(stepX, stepY) * DOT_RADIUS_FRACTION
-        val drawing = selectedDots.isNotEmpty()
-        val shownDots = if (drawing) selectedDots else heldPattern
+        val drawing = selectedDots.value.isNotEmpty()
+        val shownDots = if (drawing) selectedDots.value else heldPattern
         val activeColor = if (isError && !drawing) errorColor else primaryColor
 
         shownDots.zipWithNext().forEach { (start, end) ->
@@ -122,7 +123,7 @@ fun AppLockPatternGrid(
             )
         }
         pointerPosition.value?.let { pointer ->
-            selectedDots.lastOrNull()?.let { last ->
+            selectedDots.value.lastOrNull()?.let { last ->
                 drawLine(
                     color = activeColor,
                     start = dotCenter(last, stepX, stepY),
