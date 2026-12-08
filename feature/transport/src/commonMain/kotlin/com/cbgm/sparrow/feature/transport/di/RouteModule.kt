@@ -6,6 +6,7 @@ import com.cbgm.sparrow.feature.transport.data.directory.NodeDirectoryCache
 import com.cbgm.sparrow.feature.transport.data.route.DirectSendingPolicy
 import com.cbgm.sparrow.feature.transport.data.route.RelaySelector
 import com.cbgm.sparrow.feature.transport.data.route.RouteProtectionRepositoryImpl
+import com.cbgm.sparrow.feature.transport.data.route.RouteStateSource
 import com.cbgm.sparrow.feature.transport.data.route.circuit.CircuitRunner
 import com.cbgm.sparrow.feature.transport.data.route.relay.OnionRelayClient
 import com.cbgm.sparrow.feature.transport.domain.port.CircuitPort
@@ -40,7 +41,9 @@ internal val routeModule =
             )
         } bind CircuitPort::class
 
-        single<DirectSendingPort> { DirectSendingPolicy(circuits = get(), preferences = get()) }
+        single { RouteStateSource(circuits = get(), preferences = get()) }
+
+        single<DirectSendingPort> { DirectSendingPolicy(circuits = get(), preferences = get(), routeState = get()) }
 
         single {
             OnionRelayClient(
@@ -51,5 +54,5 @@ internal val routeModule =
             )
         }
 
-        single<RouteProtectionRepository> { RouteProtectionRepositoryImpl(circuits = get(), preferences = get()) }
+        single<RouteProtectionRepository> { RouteProtectionRepositoryImpl(routeState = get()) }
     }

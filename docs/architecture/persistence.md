@@ -1,6 +1,6 @@
 # Persistence
 
-The Android client uses Room. The current `SparrowDatabase` schema version is **65**.
+The Android client uses Room. The current `SparrowDatabase` schema version is **66**.
 
 ## Encryption at rest
 

@@ -180,6 +180,7 @@ VerifyAcceptance -> FindExchange -> ReceiveAcceptance -> ActivateConversation ->
 An acceptance whose exchange was cancelled or replaced locally cannot establish a chat and is acknowledged
 as handled instead of being retried forever. A verified acceptance signed with keys other than the original
 contact's is no proof of that contact's identity: it becomes an identity review and never activates the chat.
+The review keeps the acceptance, so approving the new keys completes this invitation (no second one).
 ```
 
 ```mermaid

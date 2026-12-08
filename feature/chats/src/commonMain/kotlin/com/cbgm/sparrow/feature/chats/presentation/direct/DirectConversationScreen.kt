@@ -7,7 +7,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,8 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.cbgm.sparrow.core.ui.component.FeedbackOverlay
 import com.cbgm.sparrow.core.ui.component.FeedbackOverlayData
-import com.cbgm.sparrow.core.ui.component.SparrowAlertDialog
-import com.cbgm.sparrow.core.ui.component.SparrowDialogAction
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowOverlay
 import com.cbgm.sparrow.core.ui.component.SparrowOverlayHost
@@ -59,10 +56,6 @@ import com.cbgm.sparrow.feature.chats.presentation.direct.model.findMessage
 import com.cbgm.sparrow.feature.contacts.presentation.overview.ContactAttachmentSelectionRoute
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.common_copied
-import com.cbgm.sparrow.resources.feature_chats_reconnect_cancel
-import com.cbgm.sparrow.resources.feature_chats_reconnect_confirm
-import com.cbgm.sparrow.resources.feature_chats_reconnect_contact
-import com.cbgm.sparrow.resources.feature_chats_reconnect_warning
 import com.cbgm.sparrow.resources.feature_chats_start_conversation_with
 import com.cbgm.sparrow.resources.feature_search_title
 import org.jetbrains.compose.resources.stringResource
@@ -79,12 +72,9 @@ fun DirectConversationScreen(
     waitingForRoute: Boolean = false,
     onUiEvent: (DirectConversationUiEvent) -> Unit,
     onForwardMessageRequested: (String) -> Unit,
-    onReconnectRequested: () -> Unit = {},
-    reconnectBusy: Boolean = false,
     targetMessageId: String? = null
 ) {
     var showIdentitySetupDialog by rememberSaveable { mutableStateOf(false) }
-    var showReconnectConfirmation by rememberSaveable { mutableStateOf(false) }
     var viewerMessageId by rememberSaveable { mutableStateOf<String?>(null) }
     var viewerAttachmentId by rememberSaveable { mutableStateOf<String?>(null) }
     var showContactSelection by rememberSaveable { mutableStateOf(false) }
@@ -106,30 +96,6 @@ fun DirectConversationScreen(
         messageContextAnchor?.takeIf { anchor ->
             anchor.messageId == contextState.message?.id
         }
-
-    SparrowAlertDialog(
-        onDismissRequest = { showReconnectConfirmation = false },
-        title = stringResource(Res.string.feature_chats_reconnect_contact),
-        text = { Text(stringResource(Res.string.feature_chats_reconnect_warning)) },
-        confirmButton = {
-            SparrowDialogAction(
-                onClick = {
-                    showReconnectConfirmation = false
-                    onReconnectRequested()
-                },
-                text = stringResource(Res.string.feature_chats_reconnect_confirm),
-                color = MaterialTheme.colorScheme.error
-            )
-        },
-        dismissButton = {
-            SparrowDialogAction(
-                onClick = { showReconnectConfirmation = false },
-                text = stringResource(Res.string.feature_chats_reconnect_cancel),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        isVisible = showReconnectConfirmation
-    )
 
     Box(modifier = modifier.fillMaxSize()) {
         MessageContextHost(
@@ -218,8 +184,7 @@ fun DirectConversationScreen(
                                 identitySetupMode = uiState.identitySetupMode,
                                 isChatAuthorized = uiState.isChatAuthorized,
                                 onVerifyIdentity = { onUiEvent(DirectConversationUiEvent.VerifyIdentityClicked) },
-                                onManualIdentitySetup = { showIdentitySetupDialog = true },
-                                onReconnect = { showReconnectConfirmation = !reconnectBusy }
+                                onManualIdentitySetup = { showIdentitySetupDialog = true }
                             )
                         }
                         if (waitingForRoute) {

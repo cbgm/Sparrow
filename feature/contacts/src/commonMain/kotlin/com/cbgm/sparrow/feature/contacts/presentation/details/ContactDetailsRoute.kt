@@ -36,7 +36,6 @@ fun ContactDetailsRoute(
     openVerification: Boolean,
     qrScanner: @Composable (enabled: Boolean) -> Unit,
     onShareContact: (ContactDetailsContactUi) -> Unit,
-    onReconnect: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ContactDetailsViewModel = koinViewModel()
 ) {
@@ -108,7 +107,6 @@ fun ContactDetailsRoute(
                             ContactDetailsUiEvent.ShareContactClicked -> {
                                 contentState?.contact?.let(onShareContact)
                             }
-                            ContactDetailsUiEvent.ReconnectConfirmed -> onReconnect()
                             ContactDetailsUiEvent.VerifyIdentityClicked ->
                                 content = content.afterVerifyClicked(canVerify = contentState?.canVerify == true)
                             else -> viewModel.onUiEvent(event)

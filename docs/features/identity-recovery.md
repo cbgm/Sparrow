@@ -202,9 +202,11 @@ This workflow (`:feature:conversationorchestration:lifecycle`, step chain `FindG
 - If the original invitation challenge/keys/timestamps are still complete and unexpired, `AcceptApprovedIdentityChangeWorkflow` resumes that exact flow.
 - Otherwise `RequestReauthorizationWorkflow` starts a fresh authorization request.
 
-## Explicit reconnection from an existing conversation
+## Automatic reconnection of an existing conversation
 
-`DirectConversationViewModel` submits `DirectConversationCommand.ReconnectConversation(contactId)`, executed by `ReconnectDirectConversationWorkflow` (`CheckReconnectable -> PreflightRouting -> LoadAuthorization -> [RevokeExchange] -> StartInvitation`). This is the explicit “reconnect contact” path: the existing conversation can survive locally while authorization is renewed.
+There is no reconnect button. Before an authorized Direct message goes out, `SendDirectMessageWorkflow` runs its `CheckPeerDevice` step: `PeerDevicePort` (`WorkflowPeerDeviceCheck` in `:feature:conversationorchestration:lifecycle`) asks the user's Control Planes which device holds the contact's phone alias now (`PhoneAliasOwnerSource` in `:protocol`, implemented by `PhoneAliasOwnerDataSource` in `:feature:transport` with the invitation-route lookup). When it is another device than the contact's known device routing ID (the contact installed Sparrow anew), it runs `DirectConversationCommand.ReconnectConversation(contactId)` (`ReconnectDirectConversationWorkflow`: `CheckReconnectable -> PreflightRouting -> LoadAuthorization -> [RevokeExchange] -> StartInvitation`), and the message waits as `WAITING_FOR_AUTHORIZATION`. Each contact is checked at most every 10 minutes (in memory), because the lookup costs a proof of work and a trip through the relays; a failed lookup sends the message as before. The chat and its history stay.
+
+The new device answers with new keys, so the acceptance becomes an identity review (see below); approving it completes this invitation and releases the waiting message.
 
 ## Outgoing safety gate
 
@@ -213,6 +215,8 @@ Recovery approval does not bypass normal encryption requirements. The outgoing i
 ## Why a second normal invitation is a bug
 
 An approved key replacement is supposed to resume the approved original identity/reconnection workflow. It is **not** supposed to generate an unrelated ordinary invitation after the conversation has already been established. The code therefore carries original invitation challenge/timestamps/key material in `ApprovedIdentityReconnection` and has explicit Group-vs-Direct guards in `StartRecoveryInvitationWorkflow`.
+
+The same holds when the contact **accepted our** invitation with new keys (`ReceiveContactInviteAcceptedWorkflow` → identity review): the review keeps the signed acceptance (`AcceptedOwnInvitation`: invite and response challenge, acceptance time, automatic sharing), and approval copies it into `ApprovedIdentityReconnection`. `replaceConfirmedIdentity` then keeps that one outgoing exchange open (all others are revoked) and sets its expected remote keys to the approved ones. `StartRecoveryInvitationWorkflow` takes `CompleteAcceptance` → `CompleteApprovedAcceptanceWorkflow` (`BuildAcceptance -> ReceiveAcceptance -> ActivateConversation -> MarkInvitationAccepted`), which completes our invitation exactly like an acceptance with the expected keys. Only when that invitation expired before the approval does recovery fall back to `RequestReauthorization`. Schema 66 added the four `accepted…` columns to `pending_remote_identity_changes` and `approved_identity_reconnections` (automatic migration).
 
 ## Local phone number
 

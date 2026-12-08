@@ -20,7 +20,10 @@ class RouteProtectionRepositoryImplTest {
     @Test
     fun aShortDropChangesNothing() =
         runTest {
-            val repository = RouteProtectionRepositoryImpl(circuits, FakeTransportPreferencesRepository(sendsDirectly = false), backgroundScope)
+            val repository = RouteProtectionRepositoryImpl(
+                RouteStateSource(circuits, FakeTransportPreferencesRepository(sendsDirectly = false), backgroundScope),
+                backgroundScope
+            )
             circuits.status.value = connected(hops = 2, requested = 2)
             runCurrent()
             circuits.status.value = CircuitStatus.Unavailable(requestedHopCount = 2)
@@ -32,7 +35,10 @@ class RouteProtectionRepositoryImplTest {
     @Test
     fun moreHopsThanTheNodesAllowShowAtOnce() =
         runTest {
-            val repository = RouteProtectionRepositoryImpl(circuits, FakeTransportPreferencesRepository(sendsDirectly = false), backgroundScope)
+            val repository = RouteProtectionRepositoryImpl(
+                RouteStateSource(circuits, FakeTransportPreferencesRepository(sendsDirectly = false), backgroundScope),
+                backgroundScope
+            )
             circuits.status.value = connected(hops = 2, requested = 2)
             runCurrent()
             circuits.status.value = CircuitStatus.Building

@@ -9,6 +9,7 @@ import com.cbgm.sparrow.feature.transport.data.TransportConfig
 import com.cbgm.sparrow.feature.transport.data.blob.HttpBlobRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.controlplane.AliasClaimRegistrar
 import com.cbgm.sparrow.feature.transport.data.controlplane.InvitationRouteRemoteDataSource
+import com.cbgm.sparrow.feature.transport.data.controlplane.PhoneAliasOwnerDataSource
 import com.cbgm.sparrow.feature.transport.data.directory.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.mailbox.DataStoreInvitationMailboxStore
 import com.cbgm.sparrow.feature.transport.data.mailbox.HttpMailboxRemoteDataSource
@@ -32,6 +33,7 @@ import com.cbgm.sparrow.protocol.attachment.BlobTransferSource
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.transport.OutgoingWireSender
+import com.cbgm.sparrow.protocol.transport.PhoneAliasOwnerSource
 import io.ktor.client.HttpClient
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -51,6 +53,8 @@ internal val mailboxModule =
                 store = get<InvitationMailboxStore>()
             )
         }
+
+        single<PhoneAliasOwnerSource> { PhoneAliasOwnerDataSource(routes = get<InvitationRouteRemoteDataSource>()) }
 
         single<InvitationLetterRepository> {
             InvitationLetterRepositoryImpl(

@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.identity.data.repository
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.ApprovedIdentityReconnectionEntity
 import com.cbgm.sparrow.feature.identity.data.datasource.ApprovedIdentityReconnectionDataSource
+import com.cbgm.sparrow.feature.identity.domain.model.AcceptedOwnInvitation
 import com.cbgm.sparrow.feature.identity.domain.model.ApprovedIdentityReconnection
 import com.cbgm.sparrow.feature.identity.domain.repository.ApprovedIdentityReconnectionRepository
 import kotlinx.coroutines.flow.Flow
@@ -32,5 +33,13 @@ private fun ApprovedIdentityReconnectionEntity.toDomain() = ApprovedIdentityReco
     originalInviteAutoSharesIdentity = originalInviteAutoSharesIdentity,
     originalInviterEncryptionPublicKey = originalInviterEncryptionPublicKey?.copyOf(),
     originalInviterSigningPublicKey = originalInviterSigningPublicKey?.copyOf(),
-    approvedAtEpochMilliseconds = approvedAtEpochMilliseconds
+    approvedAtEpochMilliseconds = approvedAtEpochMilliseconds,
+    acceptedOwnInvitation = acceptedOwnInvitation()
 )
+
+private fun ApprovedIdentityReconnectionEntity.acceptedOwnInvitation(): AcceptedOwnInvitation? {
+    val inviteChallenge = acceptedInviteChallenge ?: return null
+    val responseChallenge = acceptedResponseChallenge ?: return null
+    val acceptedAt = acceptedAtEpochMilliseconds ?: return null
+    return AcceptedOwnInvitation(inviteChallenge, responseChallenge, acceptedAt, acceptedAutoSharesIdentity)
+}

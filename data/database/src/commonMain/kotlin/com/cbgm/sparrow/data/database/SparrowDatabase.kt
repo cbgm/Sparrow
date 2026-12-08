@@ -122,7 +122,7 @@ import com.cbgm.sparrow.data.database.migration.IdentityExchangeMigration41To42
         PollDraftOptionEntity::class,
         PollDraftMediaEntity::class
     ],
-    version = 65,
+    version = 66,
     autoMigrations = [
         AutoMigration(from = 26, to = 27),
         AutoMigration(from = 27, to = 28),
@@ -149,7 +149,8 @@ import com.cbgm.sparrow.data.database.migration.IdentityExchangeMigration41To42
         AutoMigration(from = 61, to = 62),
         AutoMigration(from = 62, to = 63),
         AutoMigration(from = 63, to = 64),
-        AutoMigration(from = 64, to = 65)
+        AutoMigration(from = 64, to = 65),
+        AutoMigration(from = 65, to = 66)
     ],
     exportSchema = true
 )

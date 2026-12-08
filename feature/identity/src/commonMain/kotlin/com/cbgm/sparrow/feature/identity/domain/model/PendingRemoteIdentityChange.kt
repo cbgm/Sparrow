@@ -15,5 +15,6 @@ class PendingRemoteIdentityChange(
     val confirmedPreviousSigningPublicKey: ByteArray? = null,
     val originalInviteChallenge: ByteArray? = null,
     val originalInviteCreatedAtEpochMilliseconds: Long? = null,
-    val originalInviteAutoSharesIdentity: Boolean = false
+    val originalInviteAutoSharesIdentity: Boolean = false,
+    val acceptedOwnInvitation: AcceptedOwnInvitation? = null
 )

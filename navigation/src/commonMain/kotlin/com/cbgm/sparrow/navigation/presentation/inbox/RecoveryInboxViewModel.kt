@@ -3,6 +3,7 @@ package com.cbgm.sparrow.navigation.presentation.inbox
 import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.extensions.toFingerprint
 import com.cbgm.sparrow.feature.contacts.domain.usecase.BlockContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
@@ -23,7 +24,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** Navigation composes an Identity-owned approval use case with Invite's UI-only mailbox rows. */
+/**
+ * Navigation composes an Identity-owned approval use case with Invite's UI-only mailbox rows. A decision runs in the
+ * [applicationScope]: leaving the screen while the spinner shows must not cancel an approval half way.
+ */
 class RecoveryInboxViewModel(
     observeRequests: ObservePendingRemoteIdentityChangesUseCase,
     private val getPeerDisplayName: GetIdentityPeerDisplayNameUseCase,
@@ -33,7 +37,8 @@ class RecoveryInboxViewModel(
     private val declineReplacement: DeclinePendingRemoteIdentityChangeUseCase,
     private val blockContact: BlockContactUseCase,
     private val getMembershipHandshake: GetMembershipHandshakeUseCase,
-    private val declineGroupInvitation: DeclineInvitationUseCase
+    private val declineGroupInvitation: DeclineInvitationUseCase,
+    private val applicationScope: ApplicationCoroutineScope
 ) : BaseViewModel() {
     private val _requests = MutableStateFlow<List<MailboxReviewRequestUi>>(emptyList())
     val requests: StateFlow<List<MailboxReviewRequestUi>> = _requests.asStateFlow()
@@ -67,7 +72,7 @@ class RecoveryInboxViewModel(
 
     fun approve(request: MailboxReviewRequestUi) {
         if (_processing.value != null || _requests.value.none { it == request }) return
-        viewModelScope.launch {
+        applicationScope.launch {
             _processing.value = request.invitationId
             _error.value = null
             try {
@@ -123,7 +128,7 @@ class RecoveryInboxViewModel(
         ) {
             return
         }
-        viewModelScope.launch {
+        applicationScope.launch {
             _processing.value = request.invitationId
             _error.value = null
             try {

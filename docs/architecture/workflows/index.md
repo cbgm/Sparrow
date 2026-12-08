@@ -10,7 +10,7 @@ Every command has exactly one workflow. Public commands (`ConversationCommand` i
 | [Message workflows](message.md) | 27 | 17 | 10 |
 | [Group state workflows](groupstate.md) | 20 | 13 | 7 |
 | [Membership workflows](membership.md) | 14 | 9 | 5 |
-| [Direct chat lifecycle workflows](lifecycle.md) | 14 | 3 | 11 |
+| [Direct chat lifecycle workflows](lifecycle.md) | 15 | 3 | 12 |
 | [Incoming packet workflows](incoming.md) | 31 | 0 | 31 |
 
 ## Public commands (Chats → `ConversationOrchestrator`)
@@ -105,6 +105,7 @@ Every command has exactly one workflow. Public commands (`ConversationCommand` i
 | `IncomingCommand.ReceiveVerificationSnapshotRequest` | [`ReceiveVerificationSnapshotRequestWorkflow`](incoming.md#receiveverificationsnapshotrequestworkflow) | `incoming` | `groupVerificationLockKey(command.packet.groupId)` |
 | `IncomingCommand.RouteIncomingPacket` | [`RouteIncomingPacketWorkflow`](incoming.md#routeincomingpacketworkflow) | `incoming` | — |
 | `LifecycleCommand.AcceptApprovedIdentityChange` | [`AcceptApprovedIdentityChangeWorkflow`](lifecycle.md#acceptapprovedidentitychangeworkflow) | `lifecycle` | — |
+| `LifecycleCommand.CompleteApprovedAcceptance` | [`CompleteApprovedAcceptanceWorkflow`](lifecycle.md#completeapprovedacceptanceworkflow) | `lifecycle` | — |
 | `LifecycleCommand.HandleContactBlocked` | [`HandleContactBlockedWorkflow`](lifecycle.md#handlecontactblockedworkflow) | `lifecycle` | — |
 | `LifecycleCommand.HandleDirectInvitationResult` | [`HandleDirectInvitationResultWorkflow`](lifecycle.md#handledirectinvitationresultworkflow) | `lifecycle` | — |
 | `LifecycleCommand.HandleIdentityResult` | [`HandleIdentityResultWorkflow`](lifecycle.md#handleidentityresultworkflow) | `lifecycle` | — |

@@ -10,6 +10,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecas
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.ApplyPeerProfilePictureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.command.MessageCommand
 import com.cbgm.sparrow.feature.identity.domain.error.IdentityAcceptanceRequiresReviewException
+import com.cbgm.sparrow.feature.identity.domain.model.AcceptedOwnInvitation
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeAcceptance
 import com.cbgm.sparrow.feature.identity.domain.model.PendingRemoteIdentityChange
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeBindingUseCase
@@ -27,6 +28,7 @@ import kotlin.reflect.KClass
  * An acceptance whose exchange was cancelled or replaced locally cannot establish a chat and is acknowledged
  * as handled instead of being retried forever. A verified acceptance signed with keys other than the original
  * contact's is no proof of that contact's identity: it becomes an identity review and never activates the chat.
+ * The review keeps the acceptance, so approving the new keys completes this invitation (no second one).
  */
 @Suppress("LongParameterList")
 class ReceiveContactInviteAcceptedWorkflow internal constructor(
@@ -87,7 +89,15 @@ class ReceiveContactInviteAcceptedWorkflow internal constructor(
                         proposedEncryptionPublicKey = packet.responderEncryptionPublicKey.copyOf(),
                         proposedSigningPublicKey = packet.responderSigningPublicKey.copyOf(),
                         receivedAtEpochMilliseconds = context.receivedAtEpochMilliseconds,
-                        expiresAtEpochMilliseconds = step.invitationExpiresAtEpochMilliseconds
+                        expiresAtEpochMilliseconds = step.invitationExpiresAtEpochMilliseconds,
+                        // Approving the new keys completes this acceptance; no second invitation is sent.
+                        acceptedOwnInvitation =
+                            AcceptedOwnInvitation(
+                                inviteChallenge = packet.inviteChallenge,
+                                responseChallenge = packet.responseChallenge,
+                                acceptedAtEpochMilliseconds = packet.acceptedAtEpochMilliseconds,
+                                autoSharesIdentity = packet.autoSharesIdentity
+                            )
                     ),
                     requireSenderPeer = true
                 ).getOrThrow()
