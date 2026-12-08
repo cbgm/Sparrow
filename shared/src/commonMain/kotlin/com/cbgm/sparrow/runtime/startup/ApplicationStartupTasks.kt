@@ -4,6 +4,7 @@ import com.cbgm.sparrow.feature.settings.domain.usecase.InitAppLanguageUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.InitAppThemeModeUseCase
 import com.cbgm.sparrow.presentation.model.AppInitializationDependencies
 import com.cbgm.sparrow.runtime.startup.task.DeleteUnusedComposerMediaStartupTask
+import com.cbgm.sparrow.runtime.startup.task.EncryptStoredFilesStartupTask
 import com.cbgm.sparrow.runtime.startup.task.InitializeAppLanguageStartupTask
 import com.cbgm.sparrow.runtime.startup.task.InitializeAppThemeStartupTask
 import com.cbgm.sparrow.runtime.startup.task.InitializeCryptoRuntimeStartupTask
@@ -51,6 +52,7 @@ fun createApplicationStartupTasks(
         StartContactBlockObserverStartupTask(initialization),
         StartPendingAuthorizationCleanupStartupTask(initialization),
         DeleteUnusedComposerMediaStartupTask(initialization),
+        EncryptStoredFilesStartupTask(initialization),
         RecoverInterruptedDirectSendsStartupTask(initialization),
         PublishUnpublishedGroupStateStartupTask(initialization),
         StartApprovedIdentityReconnectionObserverStartupTask(initialization),

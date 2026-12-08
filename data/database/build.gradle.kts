@@ -21,6 +21,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.koin.android)
             implementation(libs.sqlcipher.android)
+            implementation(libs.okio)
         }
 
         commonTest.dependencies {

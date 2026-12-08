@@ -94,7 +94,7 @@ Semantic search and message-safety embedding/classification are designed to run 
 
 An unlocked/compromised device can undermine end-to-end security. Android Keystore wrapping protects key-at-rest handling but cannot make a fully compromised runtime trustworthy.
 
-The Android message database is encrypted with SQLCipher under a Keystore-wrapped key, so a copy of the app's files alone (a backup extraction, a dump of the storage chip) does not reveal messages. With an App Lock pattern set, the key is also bound to the pattern and stays locked after every restart until the pattern is drawn, so the Keystore alone is not enough either. Remaining gaps: while Sparrow runs after the first unlock the key is in memory; with the Keystore and the files, the few possible patterns can be tried offline; attachment files are not encrypted yet.
+The Android message database is encrypted with SQLCipher under a Keystore-wrapped key, so a copy of the app's files alone (a backup extraction, a dump of the storage chip) does not reveal messages. With an App Lock pattern set, the key is also bound to the pattern and stays locked after every restart until the pattern is drawn, so the Keystore alone is not enough either. Remaining gaps: while Sparrow runs after the first unlock the key is in memory; with the Keystore and the files, the few possible patterns can be tried offline; files Sparrow hands to another app (opening a file, sharing a payment image) are plain for that app.
 
 ## Server compromise
 

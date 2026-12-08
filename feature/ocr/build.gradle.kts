@@ -17,7 +17,9 @@ kotlin {
 
         androidMain.dependencies {
             implementation(libs.koin.android)
+            implementation(libs.androidx.exifinterface)
             implementation(libs.mlkit.text.recognition)
+            implementation(libs.okio)
         }
 
         commonTest.dependencies {

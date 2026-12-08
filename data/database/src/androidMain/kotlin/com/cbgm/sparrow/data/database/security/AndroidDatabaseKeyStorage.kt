@@ -11,6 +11,7 @@ import java.security.SecureRandom
 import java.util.concurrent.locks.ReentrantLock
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
+import javax.crypto.Mac
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
@@ -45,6 +46,19 @@ internal class AndroidDatabaseKeyStorage(
             }
             key?.copyOf()
         }
+
+    /** The key for Sparrow's private files, derived from the database key; waits like [awaitKey]. */
+    fun awaitFileKey(): ByteArray {
+        val databaseKey = checkNotNull(awaitKey()) { "The database key is not available" }
+        return try {
+            Mac.getInstance(HMAC).run {
+                init(SecretKeySpec(databaseKey, HMAC))
+                doFinal(FILE_KEY_LABEL)
+            }
+        } finally {
+            databaseKey.fill(0)
+        }
+    }
 
     /** Creates a new random database key, replacing any old one, and stores it protected by the Keystore only. */
     fun createKey(): ByteArray =
@@ -219,6 +233,7 @@ internal class AndroidDatabaseKeyStorage(
         const val KEY_ALIAS = "com.cbgm.sparrow.database.key.v1"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val AES = "AES"
+        const val HMAC = "HmacSHA256"
         const val TEMPORARY_SUFFIX = ".tmp"
         const val TYPE_PLAIN: Byte = 0
         const val TYPE_BOUND: Byte = 1
@@ -230,6 +245,7 @@ internal class AndroidDatabaseKeyStorage(
         const val PLAIN_SIZE = 1 + KEY_SIZE
         const val BOUND_SIZE = 1 + SALT_SIZE + IV_SIZE + KEY_SIZE + TAG_SIZE
         val KEYSTORE_ASSOCIATED_DATA = "sparrow.database.key.v1".encodeToByteArray()
+        val FILE_KEY_LABEL = "sparrow.files.v1".encodeToByteArray()
         val PATTERN_ASSOCIATED_DATA = "sparrow.database.key.pattern.v1".encodeToByteArray()
     }
 }

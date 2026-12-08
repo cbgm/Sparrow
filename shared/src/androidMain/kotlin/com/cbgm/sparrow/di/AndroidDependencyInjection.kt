@@ -15,12 +15,14 @@ import com.cbgm.sparrow.feature.identity.di.FIREBASE_API_KEY_PROPERTY
 import com.cbgm.sparrow.feature.identity.di.FIREBASE_APP_ID_PROPERTY
 import com.cbgm.sparrow.feature.identity.di.FIREBASE_PROJECT_ID_PROPERTY
 import com.cbgm.sparrow.feature.identity.di.androidIdentityStorageModule
+import com.cbgm.sparrow.feature.media.device.installEncryptedImageLoader
 import com.cbgm.sparrow.feature.media.di.platformMediaModule
 import com.cbgm.sparrow.feature.membership.di.androidMembershipModule
 import com.cbgm.sparrow.feature.notification.di.notificationAndroidModule
 import com.cbgm.sparrow.feature.ocr.di.platformOcrModule
 import com.cbgm.sparrow.feature.settings.di.androidSettingsModule
 import com.cbgm.sparrow.feature.voice.di.platformVoiceModule
+import okio.FileSystem
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
@@ -79,6 +81,7 @@ fun initializeAndroidDependencyInjection(
             workManagerFactory()
             modules(commonApplicationModules + androidApplicationModules + buildModules)
         }.koin
+    installEncryptedImageLoader(fileSystem = applicationKoin.get<FileSystem>())
 }
 
 internal fun androidApplicationKoin(): Koin {

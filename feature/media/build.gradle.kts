@@ -28,6 +28,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.coil.compose)
             implementation(libs.coil.video)
+            implementation(libs.okio)
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.ktx)
             implementation(libs.androidx.photopicker.compose)

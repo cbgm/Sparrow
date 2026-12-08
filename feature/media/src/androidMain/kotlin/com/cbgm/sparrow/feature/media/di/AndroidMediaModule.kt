@@ -9,7 +9,9 @@ import org.koin.dsl.module
 
 actual val platformMediaModule =
     module {
-        single<MediaSelectionFileDataSource> { AndroidMediaSelectionFileDataSource(androidContext()) }
+        single<MediaSelectionFileDataSource> {
+            AndroidMediaSelectionFileDataSource(context = androidContext(), fileSystem = get())
+        }
         single<PickedFileDataSource> {
             AndroidPickedFileDataSource(context = androidContext())
         }

@@ -5,10 +5,15 @@ import com.cbgm.sparrow.feature.media.data.datasource.MediaSelectionFileDataSour
 import com.cbgm.sparrow.feature.media.data.model.StoredMediaSelectionPathsDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import java.io.File
 
+/** Copies of picked media, written through the app's [fileSystem], so they are stored encrypted. */
 class AndroidMediaSelectionFileDataSource(
-    private val context: Context
+    private val context: Context,
+    private val fileSystem: FileSystem
 ) : MediaSelectionFileDataSource {
     private val directory: File get() = File(context.filesDir, "pending-media")
 
@@ -21,8 +26,8 @@ class AndroidMediaSelectionFileDataSource(
             val original = File(folder, "$safeId.content")
             val preview = previewBytes?.let { File(folder, "$safeId.preview") }
             try {
-                original.writeBytes(bytes)
-                if (preview != null) preview.writeBytes(previewBytes)
+                write(original.toOkioPath(), bytes)
+                if (preview != null) write(preview.toOkioPath(), previewBytes)
             } catch (error: Exception) {
                 original.delete()
                 preview?.delete()
@@ -34,7 +39,7 @@ class AndroidMediaSelectionFileDataSource(
     override suspend fun read(localFilePath: String): ByteArray = withContext(Dispatchers.IO) {
         val file = requirePrivateFile(localFilePath)
         require(file.isFile) { "Selected media is no longer available" }
-        file.readBytes()
+        fileSystem.read(file.toOkioPath()) { readByteArray() }
     }
 
     override suspend fun delete(localFilePath: String) = withContext(Dispatchers.IO) {
@@ -56,6 +61,10 @@ class AndroidMediaSelectionFileDataSource(
                 old.delete() // Best effort: one file that cannot be deleted must not stop the others.
             }
         }
+    }
+
+    private fun write(path: Path, bytes: ByteArray) {
+        fileSystem.write(path) { write(bytes) }
     }
 
     private companion object {

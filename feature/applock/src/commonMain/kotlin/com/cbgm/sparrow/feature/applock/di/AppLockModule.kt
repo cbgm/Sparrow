@@ -2,12 +2,15 @@ package com.cbgm.sparrow.feature.applock.di
 
 import com.cbgm.sparrow.feature.applock.data.repository.AppDataWipeRepositoryImpl
 import com.cbgm.sparrow.feature.applock.data.repository.AppLockRepositoryImpl
+import com.cbgm.sparrow.feature.applock.data.repository.StoredFileRepositoryImpl
 import com.cbgm.sparrow.feature.applock.data.security.AppLockPatternHasher
 import com.cbgm.sparrow.feature.applock.data.security.Argon2idAppLockPatternHasher
 import com.cbgm.sparrow.feature.applock.data.storage.AppLockSettingsStorage
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockSession
 import com.cbgm.sparrow.feature.applock.domain.repository.AppDataWipeRepository
 import com.cbgm.sparrow.feature.applock.domain.repository.AppLockRepository
+import com.cbgm.sparrow.feature.applock.domain.repository.StoredFileRepository
+import com.cbgm.sparrow.feature.applock.domain.usecase.EncryptStoredFilesUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.KeepAppLockSettingsCurrentUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.LockAppUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockEnabledUseCase
@@ -49,6 +52,10 @@ val appLockModule =
         }
 
         single<AppDataWipeRepository> { AppDataWipeRepositoryImpl(dataSource = get()) }
+
+        single<StoredFileRepository> { StoredFileRepositoryImpl(encryption = get()) }
+
+        factory { EncryptStoredFilesUseCase(repository = get()) }
 
         single { AppLockSession() }
 

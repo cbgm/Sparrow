@@ -65,6 +65,8 @@ Poll persistence is special only in composition: `MessagePartPersistenceMapper.f
 
 Incoming blob data is cached locally and the DB stores the resolved local path in `MessageBlobEntity.localFilePath`. Presentation mapping must carry `localFilePath` / `thumbnailFilePath` forward into `ImageUi`, `VideoUi` and `MediaItemUi`; the renderer should not invent a second cache.
 
+On Android every one of these files is stored encrypted: the data sources write and read through the app's `EncryptedFileSystem` (see [Persistence](../architecture/persistence.md#encryption-at-rest)). Anything that reads a stored file must go through that file system: Coil (`installEncryptedImageLoader`), video playback (`EncryptedVideoView`), export to the gallery, OCR and opening a file in another app (a decrypted copy in `cache/opened-files`, deleted after ten minutes). A plain `java.io.File` read returns ciphertext.
+
 Room observations that render media must react to blob-path updates as well as part-row updates. This matters on the receiving side: the message can exist before the blob cache finishes, so a later `localFilePath` update must cause the mapped UI to refresh.
 
 ## Limits

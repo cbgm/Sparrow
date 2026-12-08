@@ -35,7 +35,7 @@ Versions before the pattern lock stored only the timeout in plain text; it is ta
 
 Settings that were altered, added, removed or can no longer be read erase the app data at once, without asking, as soon as the lock screen or the next start notices it. A lost Keystore key counts the same: it cannot be told apart from tampering, and the verifier is unreadable either way. This is a deliberate choice for the strongest protection; on the rare device that loses its Keystore key after an update, the chats on the phone are erased too.
 
-The wipe only happens when Sparrow itself runs. A forensic copy of the phone's files is read without starting the app, so it is not stopped by this; but the message database is encrypted with SQLCipher under a key that needs both this phone's Keystore and the unlock pattern (see [Persistence](../architecture/persistence.md#encryption-at-rest)). After a restart Sparrow fetches no messages until the pattern is drawn. Attachment files are not encrypted yet.
+The wipe only happens when Sparrow itself runs. A forensic copy of the phone's files is read without starting the app, so it is not stopped by this; but the message database is encrypted with SQLCipher under a key that needs both this phone's Keystore and the unlock pattern (see [Persistence](../architecture/persistence.md#encryption-at-rest)). After a restart Sparrow fetches no messages until the pattern is drawn. Attachments, avatars and picked media are encrypted with a key derived from the database key.
 
 ## Erasing app data
 
@@ -46,7 +46,7 @@ The wipe only happens when Sparrow itself runs. A forensic copy of the phone's f
 
 ## Limits
 
-- It protects the app on an unlocked phone against casual access and DataStore editing, not against a rooted or compromised system, runtime instrumentation or a replaced app. The message database key needs the pattern after every restart; while Sparrow runs and was unlocked once, the key is in memory, so a compromised running phone can still read it. A short pattern has few possibilities: someone who can use this phone's Keystore and copies the files can try them all offline. Attachment files are not encrypted yet.
+- It protects the app on an unlocked phone against casual access and DataStore editing, not against a rooted or compromised system, runtime instrumentation or a replaced app. The message database key needs the pattern after every restart; while Sparrow runs and was unlocked once, the key is in memory, so a compromised running phone can still read it. A short pattern has few possibilities: someone who can use this phone's Keystore and copies the files can try them all offline.
 - Media the user saved to the gallery or exported elsewhere is outside the app and stays after a wipe.
 - The wipe does not reach servers: contacts can still send messages, which wait in mailboxes until they expire.
 - Drawing a pattern needs touch; there is no screen-reader alternative and no fingerprint unlock yet.

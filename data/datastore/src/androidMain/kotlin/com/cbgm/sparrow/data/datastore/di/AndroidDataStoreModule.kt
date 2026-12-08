@@ -16,7 +16,8 @@ val androidDataStoreModule =
         single {
             GroupAvatarFileStore(
                 rootDirectory = androidContext().filesDir.absolutePath,
-                cryptoHash = get()
+                cryptoHash = get(),
+                fileSystem = get()
             )
         }
     }

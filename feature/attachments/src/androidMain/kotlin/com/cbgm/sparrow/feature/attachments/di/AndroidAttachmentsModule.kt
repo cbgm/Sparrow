@@ -8,7 +8,8 @@ val androidAttachmentsModule =
     module {
         single {
             MessageAttachmentFileDataSource(
-                rootDirectory = androidContext().filesDir.absolutePath
+                rootDirectory = androidContext().filesDir.absolutePath,
+                fileSystem = get()
             )
         }
     }
