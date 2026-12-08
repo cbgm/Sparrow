@@ -1,0 +1,204 @@
+name: Deploy servers
+
+# Deploys the servers to Coolify on every push to develop or to a branch made from it. Each server's Coolify resource
+# tracks its own branch with Auto Deploy: development-directory, development-control-plane, development-community-node.
+# This workflow finds the servers the push really changes (server code, Compose files, Caddyfiles, build files; not
+# tests or documentation), publishes their images with the tag "develop" (the Java servers as
+# ghcr.io/<owner>/sparrow-<service>:develop, plus Caddy, the Python helpers and the Directory), and then moves only the
+# branches of those servers, so Coolify deploys them and only pulls images. The push moved last is the one running.
+# Version tags deploy through release.yml (production-* branches, image tag "production").
+on:
+  push:
+    branches-ignore:
+      - master
+      - main
+      - "release/**"
+      - production
+      - "development-*"
+    paths:
+      - "server/**"
+      - "build-logic/**"
+      - "gradle/**"
+      - "gradle.properties"
+      - "settings.gradle.kts"
+  # Run workflow (Actions tab) on a branch: deploys all three servers of that branch.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: deploy-servers
+  cancel-in-progress: false
+
+jobs:
+  changes:
+    name: Find the changed servers
+    runs-on: ubuntu-latest
+    outputs:
+      directory: ${{ steps.servers.outputs.directory }}
+      control-plane: ${{ steps.servers.outputs.control-plane }}
+      community-node: ${{ steps.servers.outputs.community-node }}
+    steps:
+      - name: Checkout with history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compare the push with the previous state
+        id: servers
+        shell: bash
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin develop:refs/remotes/origin/develop || true
+
+          # The commit this push is compared with: the previous state of this branch, or for a new branch the
+          # point where it left develop. Without either, every server counts as changed.
+          base="${BEFORE_SHA}"
+          if [[ -z "${base}" || "${base}" =~ ^0+$ ]] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            base="$(git merge-base origin/develop "${GITHUB_SHA}" 2>/dev/null || true)"
+          fi
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            changed="server/everything"
+          elif [[ -n "${base}" && "${base}" != "${GITHUB_SHA}" ]]; then
+            changed="$(git diff --name-only "${base}" "${GITHUB_SHA}")"
+          elif [[ -n "${base}" ]]; then
+            changed=""
+          else
+            changed="server/everything"
+          fi
+
+          # Tests and documentation never change a running server.
+          relevant="$(printf '%s\n' "${changed}" | grep -vE '/src/test/|(^|/)test_[^/]*\.py$|\.md$|(^|/)README[^/]*$' || true)"
+          # A version catalog change that only touches app libraries (e.g. SQLCipher) does not change a server.
+          if [[ -n "${base}" && "${changed}" != "server/everything" ]]; then
+            relevant="$(printf '%s\n' "${relevant}" | python3 .github/scripts/server-relevant-changes.py "${base}" "${GITHUB_SHA}")"
+          fi
+          shared='^(server/(protocol|security|persistence|observability)/|server/Dockerfile$|build-logic/|gradle/|gradle\.properties$|settings\.gradle\.kts$|server/everything$)'
+          declare -A patterns=(
+            [directory]='^(server/control-plane-directory/|server/everything$)'
+            [control-plane]="${shared}|^server/(node-registry|presence-directory|control-plane)/|^server/installer/app/"
+            [community-node]="${shared}|^server/(mailbox|federation|gateway|exchange-rates|link-preview|community-node)/|^server/installer/app/"
+          )
+
+          for server in directory control-plane community-node; do
+            if printf '%s\n' "${relevant}" | grep -qE "${patterns[${server}]}"; then
+              echo "${server}=true" >> "${GITHUB_OUTPUT}"
+              echo "${server}: changed"
+            else
+              echo "${server}=false" >> "${GITHUB_OUTPUT}"
+              echo "${server}: unchanged, not deployed."
+            fi
+          done
+
+  images:
+    name: Publish the server images for develop
+    needs: changes
+    if: >-
+      needs.changes.outputs.directory == 'true' || needs.changes.outputs.control-plane == 'true' ||
+      needs.changes.outputs.community-node == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the server distributions
+        if: needs.changes.outputs.control-plane == 'true' || needs.changes.outputs.community-node == 'true'
+        run: |
+          chmod +x gradlew
+          ./gradlew \
+            :server:node-registry:installDist \
+            :server:presence-directory:installDist \
+            :server:mailbox:installDist \
+            :server:federation:installDist \
+            :server:gateway:installDist \
+            --no-daemon --no-configuration-cache --max-workers=2 --console=plain
+
+      - name: Publish the Java images as develop
+        if: needs.changes.outputs.control-plane == 'true' || needs.changes.outputs.community-node == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sparrow"
+          for service in node-registry presence-directory mailbox federation gateway; do
+            context="${RUNNER_TEMP}/images/${service}"
+            mkdir -p "${context}/app" "${context}/data"
+            cp -a "server/${service}/build/install/${service}/." "${context}/app/"
+            touch "${context}/data/.keep"
+            cp server/Dockerfile.runtime "${context}/Dockerfile"
+            docker buildx build \
+              --platform linux/amd64,linux/arm64 \
+              --build-arg "SERVICE=${service}" \
+              --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+              --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+              --provenance=false \
+              --push \
+              --tag "${prefix}-${service}:develop" \
+              --tag "${prefix}-${service}:develop-${GITHUB_SHA}" \
+              "${context}"
+            echo "Published ${prefix}-${service}:develop"
+          done
+
+      - name: Publish the helper images as develop
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash .github/scripts/publish-helper-images.sh "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sparrow" develop "develop-${GITHUB_SHA}"
+
+  move-development-branches:
+    name: Move the development branches of the changed servers
+    needs: [changes, images]
+    # After the images are published, or without them when only the Directory changed.
+    if: always() && needs.changes.result == 'success' && (needs.images.result == 'success' || needs.images.result == 'skipped')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+
+      - name: Move the branch of every changed server
+        shell: bash
+        env:
+          CHANGED_DIRECTORY: ${{ needs.changes.outputs.directory }}
+          CHANGED_CONTROL_PLANE: ${{ needs.changes.outputs.control-plane }}
+          CHANGED_COMMUNITY_NODE: ${{ needs.changes.outputs.community-node }}
+        run: |
+          set -euo pipefail
+          declare -A changed=(
+            [directory]="${CHANGED_DIRECTORY}"
+            [control-plane]="${CHANGED_CONTROL_PLANE}"
+            [community-node]="${CHANGED_COMMUNITY_NODE}"
+          )
+          for server in directory control-plane community-node; do
+            if [[ "${changed[${server}]}" == "true" ]]; then
+              git push --force origin "${GITHUB_SHA}:refs/heads/development-${server}"
+              echo "development-${server} -> ${GITHUB_REF_NAME} (${GITHUB_SHA}): Coolify deploys it."
+            fi
+          done

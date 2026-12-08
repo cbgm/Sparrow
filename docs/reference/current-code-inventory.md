@@ -4418,6 +4418,14 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ControlPlaneLocalDataSource` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneLocalDataSource.kt` |
 | `ControlPlaneStatusRepositoryImpl` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneStatusRepositoryImpl.kt` |
 | `ControlPlaneStatuses` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneStatuses.kt` |
+| `ControlPlaneKeyEncoding` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneKeyEncoding.kt` |
+| `ControlPlaneVouchRemoteDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouchRemoteDataSource.kt` |
+| `ControlPlaneVouchVerifier` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouches.kt` |
+| `ControlPlaneVouchDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouches.kt` |
+| `ControlPlaneVouchPayloadDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouches.kt` |
+| `ControlPlaneVouchesDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouches.kt` |
+| `TrustedControlPlane` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouches.kt` |
+| `VouchedControlPlane` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouches.kt` |
 | `DataStoreControlPlaneLocalDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/DataStoreControlPlaneLocalDataSource.kt` |
 | `InvitationRouteDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/InvitationRouteModels.kt` |
 | `InvitationRouteLookupDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/InvitationRouteModels.kt` |
@@ -4624,6 +4632,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `TransportDiagnosticsStateTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/connection/TransportDiagnosticsStateTest.kt` |
 | `AliasClaimModelsTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/AliasClaimModelsTest.kt` |
 | `ControlPlaneDirectorySynchronizerTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneDirectorySynchronizerTest.kt` |
+| `ControlPlaneVouchVerifierTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouchVerifierTest.kt` |
 | `FakeControlPlaneCandidateVerifier` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/NodeControlPlaneDiscoverySynchronizerTest.kt` |
 | `FakeControlPlaneConfiguration` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/NodeControlPlaneDiscoverySynchronizerTest.kt` |
 | `FakeNodeControlPlaneDirectorySource` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/NodeControlPlaneDiscoverySynchronizerTest.kt` |

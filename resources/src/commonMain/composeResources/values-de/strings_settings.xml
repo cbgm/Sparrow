@@ -150,8 +150,7 @@
     <string name="feature_settings_control_plane_add_support_directory">Eine Control-Plane Verzeichnis URL.</string>
     <string name="feature_settings_control_plane_add_support_list">Eine JSON-Liste URL.</string>
     <string name="feature_settings_control_plane_source_manual">Manuell</string>
-    <string name="feature_settings_control_plane_source_directory">Verzeichnis</string>
-    <string name="feature_settings_control_plane_source_manual_and_directory">Manuell + Verzeichnis</string>
+    <string name="feature_settings_control_plane_source_vouched">Von vertrauenswürdigen Control Planes verbürgt</string>
     <string name="feature_settings_control_planes_summary">%1$d verfügbar · %2$d nicht erreichbar</string>
     <string name="feature_settings_control_planes_auto_health_brief">Die Verfügbarkeit wird automatisch geprüft.</string>
     <string name="feature_settings_control_planes_auto_health">Die Erreichbarkeit wird automatisch geprüft. Nicht erreichbare Adressen werden nachrangig verwendet und im Hintergrund erneut geprüft.</string>
@@ -179,7 +178,6 @@
     <string name="feature_settings_control_plane_directory_edit">Verzeichnis bearbeiten</string>
     <string name="feature_settings_control_planes_discovered">Gefundene Control Planes</string>
     <string name="feature_settings_control_planes_manually_added">Manuell hinzugefügte Control Planes</string>
-    <string name="feature_settings_control_plane_source_node_hint">Node-Erkennung</string>
     <string name="feature_settings_theme">Farbschema</string>
     <string name="feature_settings_theme_system">Wie mein Handy</string>
     <string name="feature_settings_theme_system_description">Wechselt mit der Einstellung deines Handys</string>

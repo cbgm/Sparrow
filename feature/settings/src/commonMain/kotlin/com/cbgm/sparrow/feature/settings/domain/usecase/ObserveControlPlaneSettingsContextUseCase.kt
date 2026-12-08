@@ -13,14 +13,22 @@ class ObserveControlPlaneSettingsContextUseCase(
     operator fun invoke(): Flow<ControlPlaneSettingsContext> =
         combine(
             combine(statusStore.statuses, configuration.manualBaseUrls, configuration.directoryBaseUrls, ::Triple),
+            configuration.vouchedBaseUrls,
             configuration.directoryUrl,
             configuration.jsonDirectoryUrl,
             configuration.jsonDirectoryBaseUrls
-        ) { (statuses, manualBaseUrls, directoryBaseUrls), directoryUrl, jsonDirectoryUrl, jsonDirectoryBaseUrls ->
+        ) {
+            (statuses, manualBaseUrls, directoryBaseUrls),
+            vouchedBaseUrls,
+            directoryUrl,
+            jsonDirectoryUrl,
+            jsonDirectoryBaseUrls
+            ->
             ControlPlaneSettingsContext(
                 statuses = statuses,
                 manualBaseUrls = manualBaseUrls,
                 directoryBaseUrls = directoryBaseUrls,
+                vouchedBaseUrls = vouchedBaseUrls,
                 directoryUrl = directoryUrl,
                 jsonDirectoryUrl = jsonDirectoryUrl,
                 jsonDirectoryBaseUrls = jsonDirectoryBaseUrls

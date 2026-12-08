@@ -230,6 +230,12 @@ cd ~/Sparrow && git pull && cd ~/sparrow-directory && ./Start-SparrowDirectory.s
 
 Identities, databases and settings are kept.
 
+## Vouching for another operator's Control Plane (optional)
+
+If you know the operator of another Control Plane, you can vouch for it, so apps add it even while the Directory is
+down: text menu → **Settings** → **Vouched Control Planes**, one entry `https://address=key` with the key from their `/v1/control-plane-identity`, then **Start /
+apply settings**. Steps and rules: [Vouching for a Control Plane](installation.md#vouching-for-a-control-plane).
+
 ## More Community Nodes (optional)
 
 - **On this server:**

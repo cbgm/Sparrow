@@ -413,9 +413,9 @@ The workflows are checked in under `.github/workflows`:
 | `server-community-node-smoke.yml` | started by `pr-checks.yml` when server/build files changed, manual | Community Node smoke test |
 | `delete-merged-branch.yml` | pull request into `develop` closed | Deletes the merged branch (not `develop`, `master`, `main`, `release/*`, `production*`, `development-*`, forks or unmerged pull requests) |
 | `sparrow-server-bundle.yml` | pushes touching server/build files (a version catalog change counts only if a server uses the changed entry) | Server bundle artifacts |
-| `coolify-develop.yml` | pushes (not `master`, `release/**`) changing server files | Moves the `development-*` branch of each changed server, which Coolify's develop environment deploys |
+| `deploy-servers.yml` | pushes (not `master`, `release/**`) changing server files | Publishes the server images as `:develop`, then moves the `development-*` branch of each changed server, which Coolify's develop environment deploys |
 | `docs.yml` | pushes to `master` touching `docs/**` or `mkdocs.yml` | Documentation site |
-| `release.yml` | `v*` tags | Release build; moves the `production-*` branches of the changed servers, which Coolify's production environment deploys |
+| `release.yml` | `v*` tags | Release build; points the server image tag `production` to the release and moves the `production-*` branches of the changed servers, which Coolify's production environment deploys |
 
 If a workflow changes, keep this page synchronized with the checked-in workflow files.
 
@@ -427,7 +427,7 @@ Repository settings this relies on (set once on GitHub):
 
 - Settings → General → Pull Requests → **Allow auto-merge** on; **Automatically delete head branches** off (`delete-merged-branch.yml` deletes only branches merged into `develop`).
 - Settings → Rules → Rulesets → branch ruleset for `develop`: require a pull request and the status check **All checks passed**.
-- On a pull request into `develop`, **Enable auto-merge** is clicked by hand; GitHub merges once the check is green. Because the merge is the user's, push workflows such as `coolify-develop.yml` run as usual.
+- On a pull request into `develop`, **Enable auto-merge** is clicked by hand; GitHub merges once the check is green. Because the merge is the user's, push workflows such as `deploy-servers.yml` run as usual.
 
 ## Current public server bundle
 

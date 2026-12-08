@@ -35,6 +35,13 @@ Phone numbers are verified centrally, by the phone verifier next to the Control 
 
 Each phone alias belongs to one device (`AliasClaims`). The Presence Directory keeps only the alias and the device routing ID holding it (Redis key `…:owner`, no phone number, no token); every claim renews it and it is forgotten 30 days after the last one (`ALIAS_BINDING_LIFETIME_MILLISECONDS`). A device keeps an alias it holds without an attestation. A free alias needs one, and an alias held by another device moves only with one. The response `200 {"acceptedAliasIndexes": [...]}` lists the positions of the bound aliases in the claim, so the relay passing it on learns no alias. Without a pinned Directory key no attestation checks out, so only test numbers can be bound. The operator's test numbers (`PRESENCE_TEST_PHONE_ALIASES`, comma-separated phone aliases, set from the installer's **Test phone numbers** field) count as proven for every claim, so they move to the device that claims them last.
 
+## Vouches for other Control Planes
+
+A Control Plane can vouch for Control Planes of other operators (`vouch add` in the `vouch-signer` container or `CONTROL_PLANE_VOUCHES`; the signer runs
+`server/installer/app/control_plane_vouches.py`). It publishes the signed vouches at `/v1/control-plane-vouches` and its
+own address and key at `/v1/control-plane-identity`; apps add a Control Plane that two trusted Control Planes vouch
+for. Steps and rules: [Installing the servers](installation.md#vouching-for-a-control-plane).
+
 ## Control Plane vs. independent directory
 
 Do not confuse a Control Plane with `server/control-plane-directory`.

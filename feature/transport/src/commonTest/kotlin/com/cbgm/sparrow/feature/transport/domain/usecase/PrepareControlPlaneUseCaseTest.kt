@@ -95,6 +95,7 @@ class PrepareControlPlaneUseCaseTest {
         override val activeEndpoint = MutableStateFlow<ControlPlaneEndpoint?>(null)
         override val manualBaseUrls = MutableStateFlow(emptySet<String>())
         override val directoryBaseUrls = MutableStateFlow(emptySet<String>())
+        override val vouchedBaseUrls = MutableStateFlow(emptySet<String>())
         override val directoryUrl = MutableStateFlow<String?>(null)
         override val jsonDirectoryUrl = MutableStateFlow<String?>(null)
         override val jsonDirectoryBaseUrls = MutableStateFlow(emptySet<String>())

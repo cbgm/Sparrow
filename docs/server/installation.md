@@ -47,16 +47,63 @@ The Directory is needed to join the network, not to use it. While it is unreacha
 - **Sign-up and restoring an identity:** both need the phone verifier, which runs at the Directory.
 - **Fresh installs:** a new device has no stored list and finds no Control Plane.
 - **Moving a number to a new device** (new phone, reinstall): that needs a new attestation.
-- **New Control Planes:** they cannot register, so no app learns about them.
+- **New Control Planes** cannot register at the Directory. Apps still add one when two Control Planes they trust
+  vouch for it (see [Vouching for a Control Plane](#vouching-for-a-control-plane)).
 - **Changes to the list** (a Control Plane moved or removed) do not reach the apps.
 
-Control Planes never discover each other, and apps do not take Control Planes from anywhere else: Community
-Nodes advertise their Control Planes at `/v1/control-planes`, but an app with a Directory URL ignores these hints,
-so a node cannot slip an untrusted Control Plane into it. Only the Directory's signed list adds or removes a
-Control Plane.
+Control Planes never discover each other on their own. Community Nodes advertise their Control Planes at
+`/v1/control-planes`, but an app with a Directory URL ignores these hints, so a node cannot slip an untrusted
+Control Plane into it. Only the Directory's signed list and vouches of trusted Control Planes add a Control Plane;
+only the Directory can revoke one.
 
 When the Directory is back, everything continues by itself, as long as it still has its signing key. With a lost
 key every app has to be pointed at a new Directory, which is why its state is the most important backup.
+
+## Vouching for a Control Plane
+
+Operators of Control Planes can vouch for each other's Control Planes. An app adds a Control Plane that is not in the
+Directory's list once **two different Control Planes it already trusts** vouch for it; that Control Plane can then
+vouch for others. So the network can bring in new Control Planes and replace lost ones while the Directory is
+unreachable, without anyone having to trust a Community Node or an unknown server.
+
+1. **The new Control Plane's operator** opens `https://<their-control-plane>/v1/control-plane-identity` (also linked
+   as *Identity* on the Control Plane's `/index` page) and sends the `baseUrl` and the `publicKey` to the operators of
+   two existing Control Planes, for example by mail or chat. The page exists on a Public installation once the
+   Control Plane runs this version.
+2. **Each of these operators checks with them that the key is right** (read the first characters aloud on the phone,
+   like a safety number), then adds it on their own Control Plane. The change takes effect at once, without a
+   redeployment:
+
+    - **Coolify:** open the Control Plane resource → **Terminal** → container `vouch-signer`, and run
+
+        ```
+        vouch add https://control-b.example.com=MCowBQYDK2VwAyEA...
+        ```
+
+    - **Installer:** in a terminal on the server,
+      `docker exec sparrow-vouch-signer-vouch-signer-1 vouch add https://control-b.example.com=MCow...`. The installer
+      window (card *Vouching for other Control Planes*) and the text menu (**Settings** → **Vouched Control Planes**)
+      keep a list too, applied with **Start / apply settings**.
+
+    `vouch list` shows what this Control Plane vouches for, `vouch remove https://control-b.example.com` stops
+    vouching. On Coolify the list can also be set as the variable `CONTROL_PLANE_VOUCHES` (one `https://address=key`
+    per line), which needs a redeployment; both lists count. Vouching needs a Public installation: the installer
+    starts the signer (`public-proxy/vouch-signer.compose.yml`) only there.
+
+3. The Control Plane signs the vouch with its root identity and publishes it at `/v1/control-plane-vouches`; the
+   vouch signer renews it every day, and each vouch is valid for 30 days. Apps ask their trusted Control Planes for
+   vouches at most once an hour and show the added Control Plane in Settings → Network as *Vouched for by trusted
+   Control Planes*.
+4. **To stop vouching**, run `vouch remove` (or remove the entry from the setting). Apps drop the Control Plane once
+   fewer than two valid vouches are left, at the latest 30 days later.
+
+The rules apps follow:
+
+- The two vouches must come from two different trusted Control Planes. Vouch only for Control Planes whose operator
+  you know, and only from one of your Control Planes: two vouches from planes of the same operator are worth no more
+  than one in practice.
+- The Directory stays in charge. A Control Plane it revoked is never added, and an address in its list always keeps
+  the Directory's Control Plane.
 
 ## Recovering the Directory
 
@@ -128,6 +175,7 @@ Its administrator interface listens only inside the container and is never publi
 | `CONTROL_PLANE_DIRECTORY_URL` | – | **Directory Server URL** / `--directory-url` (saved in `sparrow.conf`) | the Directory this Control Plane registers at and whose key it pins |
 | `CONTROL_PLANE_DIRECTORY_PUBLIC_KEY` | pinned on first use (Coolify) | `sparrow.conf`, or built into the bundle | the Directory's public key (unpadded base64url). Coolify pins it on first use only if the Directory's signed list verifies with it; set it only to pin a known key. Never take it from the Directory you want to verify by hand |
 | `PRESENCE_TEST_PHONE_NUMBERS` (Coolify) / `PRESENCE_TEST_PHONE_ALIASES` (installer) | – | **Test phone numbers** | test numbers with country code, comma-separated (`+16505550101,+16505550102`). The Control Plane treats them as proven without a phone attestation: any device that registers such a number holds it, the last one wins. Only their phone aliases are stored. Never enter real users' numbers. Not needed for testing with phone verification on (use Firebase test numbers); see [Phone verification and test numbers](#phone-verification-and-test-numbers) |
+| `CONTROL_PLANE_VOUCHES` | – | **Vouched Control Planes** (`control-plane/sparrow.conf`) | Control Planes this one vouches for, one `https://address=publicKey` per line (see [Vouching for a Control Plane](#vouching-for-a-control-plane)) |
 | `NODE_REGISTRY_REGISTRATION_RATE_LIMIT_REQUESTS` / `…_WINDOW_MILLISECONDS` | `30` per `3600000` (1 h) | `.env.runtime` | node registrations per client and window |
 | `NODE_REGISTRY_HEARTBEAT_RATE_LIMIT_REQUESTS` / `…_WINDOW_MILLISECONDS` | `180` per `60000` (1 min) | `.env.runtime` | node heartbeats per client and window |
 | `NODE_REGISTRY_HEARTBEAT_GRACE_MILLISECONDS` | `5000` (compose) | `.env.runtime` | how late a node's heartbeat may be before it drops out of the node directory |
@@ -159,6 +207,10 @@ files derive them from the domain.
 
 `JAVA_TOOL_OPTIONS` (default `-Xmx512m -XX:MaxMetaspaceSize=192m -XX:+UseSerialGC`, from `server/Dockerfile`)
 caps each service's memory. Set it on a single service (Coolify: that service's variables) to give it more.
+
+`SPARROW_IMAGE_PREFIX` / `SPARROW_IMAGE_TAG` (Coolify, all three servers; default `ghcr.io/cbgm/sparrow` /
+`production`) choose the published images; the installer keeps the same values in `sparrow.conf` (**Images** in the settings).
+Changing any variable needs only a **Redeploy**, which pulls the images and builds nothing.
 
 More on Firebase costs and limits: `server/control-plane-directory/README-INSTALL.md` ("Phone verification",
 "Firebase costs"). See also [Docker & Troubleshooting](operations.md) and [Secrets](secrets.md).

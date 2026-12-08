@@ -1,28 +1,39 @@
 package com.cbgm.sparrow.feature.transport.data.controlplane
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 
-/** Coordinates independent signed and unsigned discovery sources; never treats JSON hints as trust pins. */
+/**
+ * Coordinates independent signed and unsigned discovery sources; never treats JSON hints as trust pins. After the
+ * signed Directory, it asks every trusted Control Plane for its vouches, also while the Directory is unreachable, so
+ * Control Planes vouched for by trusted ones are added ([ControlPlaneVouchVerifier]).
+ */
 internal class ControlPlaneDirectorySynchronizer(
     httpClient: HttpClient,
     private val configuration: ControlPlaneLocalDataSource,
     verifier: SignedControlPlaneDirectoryVerifier,
+    vouchVerifier: ControlPlaneVouchVerifier,
+    private val vouchRemote: ControlPlaneVouchRemoteDataSource,
     dataStore: SparrowDataStore,
     json: Json
 ) {
     private val logger = SparrowLog.withTag("ControlPlaneDirectory")
     private val mutex = Mutex()
     private val remote = ControlPlaneDirectoryRemoteDataSource(httpClient, json)
-    private val verified = VerifiedControlPlaneDirectoryState(configuration, verifier, dataStore, json)
+    private var lastVouchRefresh = 0L
+    private val verified = VerifiedControlPlaneDirectoryState(configuration, verifier, vouchVerifier, dataStore, json)
 
     suspend fun restoreCached(): Result<Int> = mutex.withLock {
         safely {
@@ -34,6 +45,7 @@ internal class ControlPlaneDirectorySynchronizer(
     suspend fun refresh(): Result<Int> = mutex.withLock {
         // A failed signed source must not prevent an independent JSON source from refreshing.
         val signed = configuration.directoryUrl.value?.let { synchronize(it, saveUrl = false) }
+        if (signed != null) refreshVouches()
         val unsigned = configuration.jsonDirectoryUrl.value?.let { importJson(it) }
         when {
             signed?.isFailure == true && unsigned?.isSuccess != true -> signed
@@ -68,6 +80,28 @@ internal class ControlPlaneDirectorySynchronizer(
         return result
     }
 
+    /**
+     * At most once per [VOUCH_REFRESH_INTERVAL_MILLISECONDS], since each costs a trip through the relays per Control
+     * Plane. A Control Plane that does not answer keeps its earlier vouches; vouching never blocks the refresh.
+     */
+    private suspend fun refreshVouches() {
+        val now = SystemClock.nowEpochMilliseconds()
+        if (lastVouchRefresh != 0L && now - lastVouchRefresh < VOUCH_REFRESH_INTERVAL_MILLISECONDS) return
+        lastVouchRefresh = now
+        val result = safely {
+            verified.restore()
+            val published = coroutineScope {
+                verified.trustedPlanes()
+                    .map { plane -> async { plane.controlPlaneId to vouchRemote.fetch(plane.baseUrl).getOrNull() } }
+                    .awaitAll()
+            }
+            verified.acceptVouches(
+                published.mapNotNull { (planeId, vouches) -> vouches?.let { planeId to it } }.toMap()
+            )
+        }
+        result.exceptionOrNull()?.let { error -> logger.debug { "Control Plane vouches not updated: ${error.message}" } }
+    }
+
     private suspend fun importJson(url: String): Result<Int> = safely {
         val addresses = remote.fetchJsonAddresses(url)
         configuration.importManual(addresses).getOrThrow()
@@ -85,5 +119,9 @@ internal class ControlPlaneDirectorySynchronizer(
         val timedOutInside = error is TimeoutCancellationException && currentCoroutineContext().isActive
         if (error is CancellationException && !timedOutInside) throw error
         Result.failure(error)
+    }
+
+    private companion object {
+        const val VOUCH_REFRESH_INTERVAL_MILLISECONDS = 60L * 60L * 1_000L
     }
 }

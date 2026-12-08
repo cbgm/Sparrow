@@ -9,10 +9,14 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-/** Owns the pinned directory identity, anti-rollback state and authenticated offline snapshot. */
+/**
+ * Owns the pinned directory identity, anti-rollback state and authenticated offline snapshot, and the Control Planes
+ * added by vouches of trusted Control Planes ([ControlPlaneVouchVerifier]).
+ */
 internal class VerifiedControlPlaneDirectoryState(
     private val configuration: ControlPlaneLocalDataSource,
     private val verifier: SignedControlPlaneDirectoryVerifier,
+    private val vouchVerifier: ControlPlaneVouchVerifier,
     private val dataStore: SparrowDataStore,
     private val json: Json,
     private val now: () -> Long = SystemClock::nowEpochMilliseconds
@@ -23,14 +27,41 @@ internal class VerifiedControlPlaneDirectoryState(
     private var trustedPublicKey: String? = null
     private var stalePlanesByBaseUrl: Map<String, StaleDirectoryPlaneDto> = emptyMap()
 
+    // The vouches last published by each trusted Control Plane, by its identity; kept for the offline snapshot.
+    private var vouchesByVoucher: Map<String, List<ControlPlaneVouchDto>> = emptyMap()
+    private var vouchedPlanes: List<VouchedControlPlane> = emptyList()
+
     val hasCachedSnapshot: Boolean get() = lastVerified != null
+
+    /** The Control Planes whose vouches count: the Directory's and the vouched ones. */
+    fun trustedPlanes(): List<TrustedControlPlane> =
+        lastVerified?.controlPlanes.orEmpty().map { plane ->
+            TrustedControlPlane(plane.controlPlaneId, plane.baseUrl, plane.publicKey)
+        } + vouchedPlanes.map(VouchedControlPlane::plane)
+
+    /**
+     * Applies what the trusted Control Planes publish now ([published], by identity); a plane that could not be asked
+     * keeps its earlier vouches. Returns how many Control Planes the vouches add.
+     */
+    suspend fun acceptVouches(published: Map<String, List<ControlPlaneVouchDto>>): Int {
+        val payload = lastVerified ?: return 0
+        val trustedIds = trustedPlanes().mapTo(mutableSetOf(), TrustedControlPlane::controlPlaneId)
+        val next = (vouchesByVoucher + published).filterKeys(trustedIds::contains)
+        if (next == vouchesByVoucher) return vouchedPlanes.size
+        vouchesByVoucher = next
+        dataStore.edit { putString(KEY_VOUCHES, json.encodeToString(next)) }
+        applyVouches(payload)
+        return vouchedPlanes.size
+    }
 
     suspend fun restore() {
         if (loaded) return
         val storedKey = dataStore.getString(KEY_TRUSTED_DIRECTORY_PUBLIC_KEY)
         val storedEnvelope = dataStore.getString(KEY_SIGNED_ENVELOPE)
         val storedStalePlanes = dataStore.getString(KEY_STALE_DISCOVERED_PLANES)
+        val storedVouches = dataStore.getString(KEY_VOUCHES)
         loaded = true
+        vouchesByVoucher = decodeVouches(storedVouches)
         // Never replace an existing pin merely because its cached envelope is corrupt.
         trustedPublicKey = storedKey?.takeIf(String::isNotBlank)
         stalePlanesByBaseUrl = decodeStalePlanes(storedStalePlanes)
@@ -61,10 +92,11 @@ internal class VerifiedControlPlaneDirectoryState(
         }
 
         val nextStalePlanes = nextStalePlanes(payload)
-        val mergedRoots = mergedRoots(payload, nextStalePlanes)
+        val nextVouchedPlanes = vouchedPlanes(payload)
         configuration.replaceVerifiedDirectory(
-            rootsByBaseUrl = mergedRoots,
-            staleBaseUrls = nextStalePlanes.keys
+            rootsByBaseUrl = mergedRoots(payload, nextVouchedPlanes, nextStalePlanes),
+            staleBaseUrls = nextStalePlanes.keys,
+            vouchedBaseUrls = nextVouchedPlanes.mapTo(mutableSetOf()) { it.plane.baseUrl }
         ).getOrThrow()
 
         // Save the trusted key only after validating the complete signed snapshot.
@@ -82,6 +114,7 @@ internal class VerifiedControlPlaneDirectoryState(
         }
         trustedPublicKey = download.publicKey
         stalePlanesByBaseUrl = nextStalePlanes
+        vouchedPlanes = nextVouchedPlanes
         lastVerified = payload
         if (saveUrl) configuration.setDirectoryUrl(download.baseUrl).getOrThrow()
         return configuration.directoryBaseUrls.value.size
@@ -95,27 +128,55 @@ internal class VerifiedControlPlaneDirectoryState(
             removeString(KEY_TRUSTED_DIRECTORY_PUBLIC_KEY)
             removeString(KEY_SIGNED_ENVELOPE)
             removeString(KEY_STALE_DISCOVERED_PLANES)
+            removeString(KEY_VOUCHES)
         }
         // Called under the synchronizer mutex: a pending refresh cannot restore removed entries.
         configuration.replaceVerifiedDirectory(emptyMap()).getOrThrow()
         lastVerified = null
         trustedPublicKey = null
         stalePlanesByBaseUrl = emptyMap()
+        vouchesByVoucher = emptyMap()
+        vouchedPlanes = emptyList()
         loaded = true
     }
 
     private suspend fun applyRestored(payload: DirectoryPayloadDto) {
         val retainedStalePlanes = pruneStalePlanes(payload, stalePlanesByBaseUrl)
+        val restoredVouchedPlanes = vouchedPlanes(payload)
         configuration.replaceVerifiedDirectory(
-            rootsByBaseUrl = mergedRoots(payload, retainedStalePlanes),
-            staleBaseUrls = retainedStalePlanes.keys
+            rootsByBaseUrl = mergedRoots(payload, restoredVouchedPlanes, retainedStalePlanes),
+            staleBaseUrls = retainedStalePlanes.keys,
+            vouchedBaseUrls = restoredVouchedPlanes.mapTo(mutableSetOf()) { it.plane.baseUrl }
         ).getOrThrow()
         if (retainedStalePlanes != stalePlanesByBaseUrl) {
             persistStalePlanes(retainedStalePlanes)
         }
         stalePlanesByBaseUrl = retainedStalePlanes
+        vouchedPlanes = restoredVouchedPlanes
         lastVerified = payload
     }
+
+    private suspend fun applyVouches(payload: DirectoryPayloadDto) {
+        val nextVouchedPlanes = vouchedPlanes(payload)
+        if (nextVouchedPlanes == vouchedPlanes) return
+        configuration.replaceVerifiedDirectory(
+            rootsByBaseUrl = mergedRoots(payload, nextVouchedPlanes, stalePlanesByBaseUrl),
+            staleBaseUrls = stalePlanesByBaseUrl.keys,
+            vouchedBaseUrls = nextVouchedPlanes.mapTo(mutableSetOf()) { it.plane.baseUrl }
+        ).getOrThrow()
+        vouchedPlanes = nextVouchedPlanes
+        logger.info { "Control Planes added by vouches: ${nextVouchedPlanes.joinToString { it.plane.baseUrl }}" }
+    }
+
+    private suspend fun vouchedPlanes(payload: DirectoryPayloadDto): List<VouchedControlPlane> =
+        vouchVerifier.vouchedPlanes(
+            directoryPlanes = payload.controlPlanes.map { plane ->
+                TrustedControlPlane(plane.controlPlaneId, plane.baseUrl, plane.publicKey)
+            },
+            revokedControlPlaneIds = payload.revokedControlPlaneIds.toSet(),
+            vouches = vouchesByVoucher.values.flatten(),
+            now = now()
+        )
 
     private fun nextStalePlanes(payload: DirectoryPayloadDto): Map<String, StaleDirectoryPlaneDto> {
         val currentUrls = payload.controlPlanes.mapTo(mutableSetOf(), DirectoryPlaneDto::baseUrl)
@@ -159,11 +220,13 @@ internal class VerifiedControlPlaneDirectoryState(
 
     private fun mergedRoots(
         payload: DirectoryPayloadDto,
+        vouched: List<VouchedControlPlane>,
         stalePlanes: Map<String, StaleDirectoryPlaneDto>
     ): Map<String, String> = buildMap {
-        // Fresh signed entries always come first. Retained stale entries are a
+        // Fresh signed entries always come first, then the vouched ones. Retained stale entries are a
         // fallback only and must not outrank an endpoint from the latest snapshot.
         payload.controlPlanes.forEach { plane -> put(plane.baseUrl, plane.controlPlaneId) }
+        vouched.forEach { entry -> putIfAbsent(entry.plane.baseUrl, entry.plane.controlPlaneId) }
         stalePlanes.values
             .sortedBy(StaleDirectoryPlaneDto::staleSinceEpochMilliseconds)
             .forEach { stale -> putIfAbsent(stale.baseUrl, stale.controlPlaneId) }
@@ -183,6 +246,15 @@ internal class VerifiedControlPlaneDirectoryState(
             logger.warn { "Ignoring invalid stale Control Plane cache: ${error.message}" }
             emptyMap()
         }
+    }
+
+    private fun decodeVouches(encoded: String?): Map<String, List<ControlPlaneVouchDto>> {
+        if (encoded.isNullOrBlank()) return emptyMap()
+        return runCatching { json.decodeFromString<Map<String, List<ControlPlaneVouchDto>>>(encoded) }
+            .getOrElse { error ->
+                logger.warn { "Ignoring invalid cached Control Plane vouches: ${error.message}" }
+                emptyMap()
+            }
     }
 
     private suspend fun persistStalePlanes(stalePlanes: Map<String, StaleDirectoryPlaneDto>) {
@@ -218,6 +290,7 @@ internal class VerifiedControlPlaneDirectoryState(
     private companion object {
         const val KEY_SIGNED_ENVELOPE = "transport.control_plane.signed_directory_envelope_v1"
         const val KEY_STALE_DISCOVERED_PLANES = "transport.control_plane.stale_discovered_planes_v1"
+        const val KEY_VOUCHES = "transport.control_plane.vouches_v1"
         const val DISCOVERED_STALE_GRACE_MILLISECONDS = 24L * 60L * 60L * 1_000L
         val CONTROL_PLANE_ID = Regex("^[0-9a-f]{64}$")
     }

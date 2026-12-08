@@ -16,6 +16,7 @@ x-sparrow-service: &sparrow-service
     timeout: 5s
     retries: 6
     start_period: 30s
+    start_interval: 2s
 
 # Container logs are size-limited: they must not keep request metadata indefinitely.
 x-logging: &default-logging
@@ -26,11 +27,10 @@ x-logging: &default-logging
 
 services:
   caddy:
+    stop_grace_period: 3s
     logging: *default-logging
-    image: sparrow-control-plane-caddy:coolify
-    build:
-      context: .
-      dockerfile: Dockerfile.coolify-caddy
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-control-plane-caddy:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     restart: unless-stopped
     environment:
       # Coolify's proxy owns TLS; this Caddy only speaks HTTP inside the stack.
@@ -39,6 +39,7 @@ services:
       - "80"
     volumes:
       - directory-registration-proofs:/srv/directory-proofs:ro
+      - control-plane-vouches:/srv/control-plane-vouches:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:
@@ -68,13 +69,12 @@ services:
   # registry only the authority, like the release installation does. An earlier Coolify deployment kept all
   # keys in registry-identity; they are reused, so nodes and the Directory keep trusting this Control Plane.
   registry-authority-init:
+    stop_grace_period: 3s
     logging: *default-logging
-    image: sparrow-node-registry:coolify
-    build:
-      context: ../..
-      dockerfile: server/Dockerfile
-      args:
-        SERVICE: node-registry
+    # Published by CI: "production" by release.yml, "develop" by deploy-servers.yml (SPARROW_IMAGE_TAG=develop on the
+    # develop resources). A redeployment only pulls the image, it builds nothing.
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-node-registry:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-ec"]
@@ -105,14 +105,13 @@ services:
       - registry-signing:/signing
 
   node-registry:
+    stop_grace_period: 3s
     logging: *default-logging
     <<: *sparrow-service
-    image: sparrow-node-registry:coolify
-    build:
-      context: ../..
-      dockerfile: server/Dockerfile
-      args:
-        SERVICE: node-registry
+    # Published by CI: "production" by release.yml, "develop" by deploy-servers.yml (SPARROW_IMAGE_TAG=develop on the
+    # develop resources). A redeployment only pulls the image, it builds nothing.
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-node-registry:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     environment:
       PORT: "8090"
       REGISTRY_AUTHORITY_IDENTITY_PATH: /authority/registry-authority.identity
@@ -164,11 +163,10 @@ services:
 
   # The Directory's public key for presence-directory and directory-register (volume directory-pin).
   directory-pin:
+    stop_grace_period: 3s
     logging: *default-logging
-    image: sparrow-directory-register:coolify
-    build:
-      context: ../installer/app
-      dockerfile: directory-registration/Dockerfile
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-directory-register:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     restart: "no"
     read_only: true
     cap_drop:
@@ -224,11 +222,10 @@ services:
   # only the aliases, never the numbers. Test numbers sign up without SMS and move to the device that registers
   # them last, so reinstalled test devices keep working.
   test-phone-aliases:
+    stop_grace_period: 3s
     logging: *default-logging
-    image: sparrow-directory-register:coolify
-    build:
-      context: ../installer/app
-      dockerfile: directory-registration/Dockerfile
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-directory-register:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     restart: "no"
     read_only: true
     cap_drop:
@@ -269,14 +266,13 @@ services:
       - directory-pin:/pin
 
   presence-directory:
+    stop_grace_period: 3s
     logging: *default-logging
     <<: *sparrow-service
-    image: sparrow-presence-directory:coolify
-    build:
-      context: ../..
-      dockerfile: server/Dockerfile
-      args:
-        SERVICE: presence-directory
+    # Published by CI: "production" by release.yml, "develop" by deploy-servers.yml (SPARROW_IMAGE_TAG=develop on the
+    # develop resources). A redeployment only pulls the image, it builds nothing.
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-presence-directory:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     # Phone aliases need an attestation of the Directory's phone verifier, checked with the pinned key.
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -309,11 +305,10 @@ services:
   # Registers this Control Plane at the Directory after each deployment. Without CONTROL_PLANE_DIRECTORY_URL it
   # does nothing. It reads the root identity only to sign the registration proof, and owns no other key.
   directory-register:
+    stop_grace_period: 3s
     logging: *default-logging
-    image: sparrow-directory-register:coolify
-    build:
-      context: ../installer/app
-      dockerfile: directory-registration/Dockerfile
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-directory-register:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     restart: "no"
     read_only: true
     tmpfs:
@@ -362,6 +357,37 @@ services:
       registry-authority-init:
         condition: service_completed_successfully
 
+  vouch-signer:
+    stop_grace_period: 3s
+    logging: *default-logging
+    # Signs this Control Plane's vouches for the Control Planes in CONTROL_PLANE_VOUCHES (https://address=key, one
+    # per line) and renews them every day; they are valid for 30 days. Publishes them and this plane's own address
+    # and key for Caddy. It makes no requests and listens on no port: it only reads the root identity and writes two
+    # public files.
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-directory-register:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=4m,mode=1777
+    cap_drop:
+      - ALL
+    cap_add:
+      - DAC_OVERRIDE
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CONTROL_PLANE_VOUCHES: ${CONTROL_PLANE_VOUCHES:-}
+      SPARROW_REGISTRATION_PLANE_URL: https://${SERVICE_FQDN_CADDY:?Give the caddy service a domain}
+    entrypoint: ["python", "-u", "/app/control_plane_vouches.py"]
+    command: ["--identity-file", "/run/control-plane/registry.identity", "--output", "/vouches", "--every", "86400"]
+    volumes:
+      - registry-identity:/run/control-plane:ro
+      - control-plane-vouches:/vouches
+    depends_on:
+      registry-authority-init:
+        condition: service_completed_successfully
+
 volumes:
   caddy-data:
   caddy-config:
@@ -371,4 +397,5 @@ volumes:
   node-registry-database-data:
   presence-redis-data:
   directory-registration-proofs:
+  control-plane-vouches:
   directory-pin:

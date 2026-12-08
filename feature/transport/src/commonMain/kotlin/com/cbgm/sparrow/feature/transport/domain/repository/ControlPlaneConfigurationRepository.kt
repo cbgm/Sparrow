@@ -9,6 +9,9 @@ interface ControlPlaneConfigurationRepository {
     val activeEndpoint: StateFlow<ControlPlaneEndpoint?>
     val manualBaseUrls: StateFlow<Set<String>>
     val directoryBaseUrls: StateFlow<Set<String>>
+
+    /** Among [directoryBaseUrls], the ones trusted because trusted Control Planes vouched for them. */
+    val vouchedBaseUrls: StateFlow<Set<String>>
     val directoryUrl: StateFlow<String?>
 
     /** Explicitly user-subscribed legacy JSON list, never a signed-directory trust source. */

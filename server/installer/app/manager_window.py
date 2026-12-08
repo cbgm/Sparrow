@@ -98,6 +98,18 @@ class Installer(EngineWindow):
                   "e.g. +15550000001. "
                   "Applied with Start.")
 
+        vouching = Card(parent, "Vouching for other Control Planes", self.fonts)
+        vouching.pack(fill="x", pady=(12, 0))
+        # One Control Plane per line; the setting is stored comma-separated.
+        self.vouch_entry = tk.Text(vouching, height=3, width=28, font=self.fonts["body"], wrap="none",
+                                   relief="solid", borderwidth=1, highlightthickness=0, padx=5, pady=4)
+        self.vouch_entry.insert("1.0", "\n".join(entry.strip() for entry in
+                                                 self.settings["vouchedControlPlanes"].split(",") if entry.strip()))
+        vouching.add(self.vouch_entry, "Vouched Control Planes")
+        vouching.hint("Apps add a Control Plane that two trusted Control Planes vouch for, also while the Directory "
+                      "is down. One per line: https://address=key, from that plane's /v1/control-plane-identity. "
+                      "Check the key with its operator first. Public mode only; applied with Start.")
+
         self.image_prefix = tk.StringVar(value=self.settings["imagePrefix"])
         self.image_tag = tk.StringVar(value=self.settings["imageTag"])
         self.update_fields()
@@ -193,6 +205,8 @@ class Installer(EngineWindow):
             "autoDns": self.auto_dns.get(), "nodeDomain": self.node_domain.get().strip(),
             "controlDomain": self.control_domain.get().strip(), "directoryUrl": self.directory_url.get().strip(),
             "nodeOperator": self.node_operator.get().strip(),
+            "vouchedControlPlanes": ",".join(line.strip() for line in self.vouch_entry.get("1.0", "end").splitlines()
+                                             if line.strip()),
             "testPhoneNumbers": ",".join(line.strip() for line in self.test_phone_entry.get("1.0", "end").splitlines()
                                          if line.strip()),
             "imagePrefix": self.image_prefix.get().strip(), "imageTag": self.image_tag.get().strip(),

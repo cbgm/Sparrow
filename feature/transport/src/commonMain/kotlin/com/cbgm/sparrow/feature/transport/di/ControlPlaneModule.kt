@@ -14,6 +14,8 @@ import com.cbgm.sparrow.feature.transport.data.controlplane.ControlPlaneDirector
 import com.cbgm.sparrow.feature.transport.data.controlplane.ControlPlaneHealthRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.controlplane.ControlPlaneLocalDataSource
 import com.cbgm.sparrow.feature.transport.data.controlplane.ControlPlaneStatusRepositoryImpl
+import com.cbgm.sparrow.feature.transport.data.controlplane.ControlPlaneVouchRemoteDataSource
+import com.cbgm.sparrow.feature.transport.data.controlplane.ControlPlaneVouchVerifier
 import com.cbgm.sparrow.feature.transport.data.controlplane.DataStoreControlPlaneLocalDataSource
 import com.cbgm.sparrow.feature.transport.data.controlplane.HttpNodeControlPlaneDirectoryRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.controlplane.InvitationRouteRemoteDataSource
@@ -145,6 +147,12 @@ internal val controlPlaneModule =
                 httpClient = get<HttpClient>(),
                 configuration = get<ControlPlaneLocalDataSource>(),
                 verifier = get<SignedControlPlaneDirectoryVerifier>(),
+                vouchVerifier = ControlPlaneVouchVerifier(get<DetachedSignatureCrypto>(), get<CryptoHash>()),
+                vouchRemote =
+                    ControlPlaneVouchRemoteDataSource(
+                        httpClient = get(qualifier = named(CONTROL_PLANE_HTTP_CLIENT_QUALIFIER)),
+                        json = get(qualifier = named(GATEWAY_JSON_QUALIFIER))
+                    ),
                 dataStore = get(),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER))
             )

@@ -1,0 +1,38 @@
+name: sparrow-vouch-signer
+# Signs this Control Plane's vouches for the Control Planes in CONTROL_PLANE_VOUCHES (control-plane/vouches.conf,
+# written by the installer from the "Vouched Control Planes" setting) and renews them every day; they are valid for
+# 30 days. Publishes them and this plane's own address and key in control-plane/control-plane-vouches, which the
+# public proxy serves at /v1/control-plane-vouches and /v1/control-plane-identity. Started by the installer only on
+# a Public installation with a Control Plane. It makes no requests and listens on no port.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  vouch-signer:
+    logging: *default-logging
+    image: sparrow-directory-register:local
+    build:
+      context: ../app
+      dockerfile: directory-registration/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=4m,mode=1777
+    cap_drop: [ALL]
+    # Reads the root identity in the Control Plane's own volume, owned by the registry's user.
+    cap_add: [DAC_OVERRIDE]
+    security_opt: [no-new-privileges:true]
+    env_file:
+      - ../control-plane/vouches.conf
+    entrypoint: ["python", "-u", "/app/control_plane_vouches.py"]
+    command: ["--identity-file", "/run/control-plane/registry.identity", "--output", "/vouches", "--every", "86400"]
+    volumes:
+      - control-plane-identity:/run/control-plane:ro
+      - ../control-plane/control-plane-vouches:/vouches
+volumes:
+  control-plane-identity:
+    external: true
+    name: sparrow-control-plane_registry-identity

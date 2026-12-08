@@ -51,10 +51,10 @@ enum class ControlPlaneAddSource {
 enum class ControlPlaneUiSource {
     MANUAL,
     DIRECTORY,
-    MANUAL_AND_DIRECTORY,
-    JSON_LIST,
-    MANUAL_AND_JSON_LIST,
-    NODE_HINT
+
+    /** Not in the Directory's list, but vouched for by two trusted Control Planes. */
+    VOUCHED,
+    JSON_LIST
 }
 
 enum class ControlPlaneSettingsError {

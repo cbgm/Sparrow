@@ -180,6 +180,12 @@ Keep the copies private: they contain the Directory's signing key. Never delete 
 - **Directory:** in the Directory window, card **Updates** → **Update from source...**, after `git pull` in your
   source folder.
 
+## Vouching for another operator's Control Plane (optional)
+
+If you know the operator of another Control Plane, you can vouch for it, so apps add it even while the Directory is
+down: card *Vouching for other Control Planes* in the server window, one entry `https://address=key` with the key from their `/v1/control-plane-identity`, then **Start /
+apply settings**. Steps and rules: [Vouching for a Control Plane](installation.md#vouching-for-a-control-plane).
+
 ## More Community Nodes (optional)
 
 - **On this computer:** server window → **Nodes...** → **Add...**: name, **Public**, hostname (automatic or

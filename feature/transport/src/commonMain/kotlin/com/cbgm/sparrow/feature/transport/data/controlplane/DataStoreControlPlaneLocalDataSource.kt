@@ -25,6 +25,7 @@ internal class DataStoreControlPlaneLocalDataSource(
     private val nodeHintBaseUrls = MutableStateFlow(emptySet<String>())
     private val verifiedDirectoryRoots = MutableStateFlow(emptyMap<String, String>())
     private val staleDirectoryBaseUrls = MutableStateFlow(emptySet<String>())
+    private val _vouchedBaseUrls = MutableStateFlow(emptySet<String>())
     private var initialized = false
 
     // Initialize and edit the persisted endpoint set in the same critical section.
@@ -36,6 +37,7 @@ internal class DataStoreControlPlaneLocalDataSource(
     override val statuses: StateFlow<List<ControlPlaneEndpointStatus>> = endpointStatuses.statuses
     override val manualBaseUrls: StateFlow<Set<String>> = _manualBaseUrls.asStateFlow()
     override val directoryBaseUrls: StateFlow<Set<String>> = _directoryBaseUrls.asStateFlow()
+    override val vouchedBaseUrls: StateFlow<Set<String>> = _vouchedBaseUrls.asStateFlow()
     override val directoryUrl: StateFlow<String?> = _directoryUrl.asStateFlow()
     override val jsonDirectoryUrl: StateFlow<String?> = _jsonDirectoryUrl.asStateFlow()
     override val jsonDirectoryBaseUrls: StateFlow<Set<String>> = _jsonDirectoryBaseUrls.asStateFlow()
@@ -311,11 +313,12 @@ internal class DataStoreControlPlaneLocalDataSource(
         verifiedDirectoryRoots.value[baseUrl]
 
     override suspend fun replaceVerifiedDirectory(rootsByBaseUrl: Map<String, String>): Result<Unit> =
-        replaceVerifiedDirectory(rootsByBaseUrl, emptySet())
+        replaceVerifiedDirectory(rootsByBaseUrl, emptySet(), emptySet())
 
     override suspend fun replaceVerifiedDirectory(
         rootsByBaseUrl: Map<String, String>,
-        staleBaseUrls: Set<String>
+        staleBaseUrls: Set<String>,
+        vouchedBaseUrls: Set<String>
     ): Result<Unit> =
         runCatching {
             configurationMutex.withLock {
@@ -332,6 +335,8 @@ internal class DataStoreControlPlaneLocalDataSource(
                 persistUrls(KEY_DIRECTORY_CONTROL_PLANES, normalizedRoots.keys.toList())
                 verifiedDirectoryRoots.value = normalizedRoots
                 staleDirectoryBaseUrls.value = normalizedStale
+                _vouchedBaseUrls.value = vouchedBaseUrls.mapTo(mutableSetOf(), ::normalizeHttpUrl)
+                    .filterTo(mutableSetOf(), normalizedRoots::containsKey)
                 nodeHintBaseUrls.value = emptySet()
                 _directoryBaseUrls.value = normalizedRoots.keys.toSet()
                 updateCombinedEndpoints()
