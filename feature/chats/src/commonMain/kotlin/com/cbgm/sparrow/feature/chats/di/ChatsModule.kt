@@ -255,7 +255,8 @@ private fun org.koin.core.module.Module.registerViewModelControllers() {
             consumeAvatarEditResult = get(),
             getGroupLeaveRequirement = get(),
             observePendingRemoteIdentityChanges = get(),
-            deleteConversationDraft = get()
+            deleteConversationDraft = get(),
+            observeWaitingForRoute = get()
         )
     }
 

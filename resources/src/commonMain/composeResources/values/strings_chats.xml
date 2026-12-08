@@ -180,8 +180,8 @@
     <string name="feature_chats_unpin_message">Unpin message</string>
     <string name="feature_chats_pinned_message">Pinned message</string>
     <string name="feature_chats_pinned_at">Pinned %1$s</string>
-    <string name="feature_chats_route_waiting_title">Messages are waiting</string>
-    <string name="feature_chats_route_waiting_description">No onion route through at least 2 nodes is available, and sending directly is switched off. Messages go out as soon as there is one. To send anyway, turn on “Send directly without a route” in Settings › Network › Onion routing.</string>
+    <string name="feature_chats_route_waiting_title">Sending is waiting</string>
+    <string name="feature_chats_route_waiting_description">No onion route through at least 2 nodes is available, and sending directly is switched off. Messages and changes such as a group’s name, description or picture go out as soon as there is one. To send anyway, turn on “Send directly without a route” in Settings › Network › Onion routing.</string>
     <string name="feature_chats_reconnect_contact">Reconnect contact</string>
     <string name="feature_chats_reconnect">Reconnect</string>
     <string name="feature_chats_reconnect_warning">Send a new invitation to this contact? This ends the current conversation authorization until a new invitation is accepted. Your existing conversation and history are kept. If the contact has new keys, an identity-change invitation appears in your Mailbox. You can accept, decline or block it.</string>

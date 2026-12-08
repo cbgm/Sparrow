@@ -72,6 +72,7 @@ import com.cbgm.sparrow.feature.avatar.presentation.component.SparrowAvatar
 import com.cbgm.sparrow.feature.avatar.presentation.editor.AvatarEditor
 import com.cbgm.sparrow.feature.avatar.presentation.editor.AvatarEditorStrings
 import com.cbgm.sparrow.feature.avatar.presentation.model.AvatarRing
+import com.cbgm.sparrow.feature.chats.presentation.component.RouteWaitingBanner
 import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupAvatarUiState
 import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupDescriptionUiState
 import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupDetailsUiEvent
@@ -123,7 +124,8 @@ import org.jetbrains.compose.resources.stringResource
 fun GroupDetailsScreen(
     uiState: GroupDetailsUiState,
     onUiEvent: (GroupDetailsUiEvent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    waitingForRoute: Boolean = false
 ) {
     var showAvatarEditor by remember { mutableStateOf(false) }
     var isEditingTitle by remember { mutableStateOf(false) }
@@ -134,33 +136,38 @@ fun GroupDetailsScreen(
             modifier = Modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
-                val containerColor = MaterialTheme.colorScheme.background
-                val titleState = (uiState as? GroupDetailsUiState.Content)?.groupTitle
-                TopBar(
-                    containerColor = containerColor,
-                    title = titleState?.title
-                        ?: stringResource(Res.string.feature_chats_group_details_title),
-                    canEditTitle = titleState?.canEdit == true,
-                    isSavingTitle = titleState?.isSaving == true,
-                    isEditingTitle = isEditingTitle,
-                    titleDraft = titleDraft,
-                    onTitleDraftChanged = { titleDraft = it },
-                    onEditTitle = {
-                        titleDraft = titleState?.title.orEmpty()
-                        isEditingTitle = true
-                    },
-                    onSaveTitle = {
-                        if (titleDraft.isNotBlank()) {
+                Column {
+                    val containerColor = MaterialTheme.colorScheme.background
+                    val titleState = (uiState as? GroupDetailsUiState.Content)?.groupTitle
+                    TopBar(
+                        containerColor = containerColor,
+                        title = titleState?.title
+                            ?: stringResource(Res.string.feature_chats_group_details_title),
+                        canEditTitle = titleState?.canEdit == true,
+                        isSavingTitle = titleState?.isSaving == true,
+                        isEditingTitle = isEditingTitle,
+                        titleDraft = titleDraft,
+                        onTitleDraftChanged = { titleDraft = it },
+                        onEditTitle = {
+                            titleDraft = titleState?.title.orEmpty()
+                            isEditingTitle = true
+                        },
+                        onSaveTitle = {
+                            if (titleDraft.isNotBlank()) {
+                                isEditingTitle = false
+                                onUiEvent(GroupDetailsUiEvent.SaveGroupTitleClicked(titleDraft))
+                            }
+                        },
+                        onCancelTitle = {
                             isEditingTitle = false
-                            onUiEvent(GroupDetailsUiEvent.SaveGroupTitleClicked(titleDraft))
-                        }
-                    },
-                    onCancelTitle = {
-                        isEditingTitle = false
-                        titleDraft = titleState?.title.orEmpty()
-                    },
-                    onBack = { onUiEvent(GroupDetailsUiEvent.BackClicked) }
-                )
+                            titleDraft = titleState?.title.orEmpty()
+                        },
+                        onBack = { onUiEvent(GroupDetailsUiEvent.BackClicked) }
+                    )
+                    if (waitingForRoute) {
+                        RouteWaitingBanner()
+                    }
+                }
             },
             bottomBar = {
                 val visibleDetails = uiState as? GroupDetailsUiState.Content

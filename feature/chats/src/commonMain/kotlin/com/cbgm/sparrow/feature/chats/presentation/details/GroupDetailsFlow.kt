@@ -65,6 +65,7 @@ fun GroupDetailsFlow(
 ) {
     val verificationViewModel = koinViewModel<GroupVerificationViewModel>()
     val uiState by verificationViewModel.uiState.collectAsStateWithLifecycle()
+    val waitingForRoute by verificationViewModel.waitingForRoute.collectAsStateWithLifecycle()
     var content by rememberSaveable {
         mutableStateOf(DetailsContent.Overview)
     }
@@ -131,6 +132,7 @@ fun GroupDetailsFlow(
                         groupTitle = uiState.groupTitle,
                         groupDescription = uiState.groupDescription
                     ),
+                    waitingForRoute = waitingForRoute,
                     onUiEvent = { event ->
                         handleOverviewUiEvent(
                             event = event,

@@ -31,6 +31,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdmin
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePendingRemoteIdentityChangesUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupLeaveRequirementUseCase
+import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveWaitingForRouteUseCase
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_error_details_resend_failed
 import com.cbgm.sparrow.resources.feature_chats_error_group_avatar_remove_failed
@@ -66,8 +67,13 @@ class GroupVerificationViewModel(
     private val consumeAvatarEditResult: ConsumeAvatarEditResultUseCase,
     private val getGroupLeaveRequirement: GetGroupLeaveRequirementUseCase,
     observePendingRemoteIdentityChanges: ObservePendingRemoteIdentityChangesUseCase,
-    private val deleteConversationDraft: DeleteConversationDraftUseCase
+    private val deleteConversationDraft: DeleteConversationDraftUseCase,
+    observeWaitingForRoute: ObserveWaitingForRouteUseCase
 ) : BaseViewModel() {
+    /** Name, description and picture changes wait for a route like messages; the banner says so. */
+    val waitingForRoute: StateFlow<Boolean> =
+        observeWaitingForRoute().stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000L), false)
+
     private val conversationId =
         savedStateHandle.requireRouteArgument<String>(AppRoute.GroupDetails::conversationId.name)
     private val restoredVerificationContactId =
