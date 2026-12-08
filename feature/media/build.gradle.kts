@@ -1,3 +1,8 @@
+val isMacOs =
+    System
+        .getProperty("os.name")
+        .startsWith("Mac", ignoreCase = true)
+
 plugins {
     alias(libs.plugins.sparrow.kmp.compose.feature)
 }
@@ -35,8 +40,11 @@ kotlin {
             implementation(libs.zxing.core)
         }
 
-        iosMain.dependencies {
-            implementation(libs.coil.compose)
+        // iOS targets exist only on macOS (see SparrowKmpLibraryPlugin); elsewhere iosMain must not be touched.
+        if (isMacOs) {
+            iosMain.dependencies {
+                implementation(libs.coil.compose)
+            }
         }
 
         commonTest.dependencies {
