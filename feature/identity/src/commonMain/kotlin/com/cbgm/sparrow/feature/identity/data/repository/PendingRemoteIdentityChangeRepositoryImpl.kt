@@ -5,6 +5,7 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.PendingRemoteIdentityChangeEntity
 import com.cbgm.sparrow.feature.identity.data.datasource.PendingRemoteIdentityChangeDataSource
+import com.cbgm.sparrow.feature.identity.domain.model.AcceptedOwnInvitation
 import com.cbgm.sparrow.feature.identity.domain.model.PendingRemoteIdentityChange
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
 import com.cbgm.sparrow.protocol.mailbox.MailboxCapabilityLifecycle
@@ -109,7 +110,11 @@ private fun PendingRemoteIdentityChange.toEntity() = PendingRemoteIdentityChange
     confirmedPreviousSigningPublicKey?.copyOf(),
     originalInviteChallenge?.copyOf(),
     originalInviteCreatedAtEpochMilliseconds,
-    originalInviteAutoSharesIdentity
+    originalInviteAutoSharesIdentity,
+    acceptedInviteChallenge = acceptedOwnInvitation?.inviteChallenge?.copyOf(),
+    acceptedResponseChallenge = acceptedOwnInvitation?.responseChallenge?.copyOf(),
+    acceptedAtEpochMilliseconds = acceptedOwnInvitation?.acceptedAtEpochMilliseconds,
+    acceptedAutoSharesIdentity = acceptedOwnInvitation?.autoSharesIdentity == true
 )
 
 private fun PendingRemoteIdentityChangeEntity.toDomain() = PendingRemoteIdentityChange(
@@ -125,5 +130,13 @@ private fun PendingRemoteIdentityChangeEntity.toDomain() = PendingRemoteIdentity
     confirmedPreviousSigningPublicKey?.copyOf(),
     originalInviteChallenge?.copyOf(),
     originalInviteCreatedAtEpochMilliseconds,
-    originalInviteAutoSharesIdentity
+    originalInviteAutoSharesIdentity,
+    acceptedOwnInvitation = acceptedOwnInvitation()
 )
+
+private fun PendingRemoteIdentityChangeEntity.acceptedOwnInvitation(): AcceptedOwnInvitation? {
+    val inviteChallenge = acceptedInviteChallenge ?: return null
+    val responseChallenge = acceptedResponseChallenge ?: return null
+    val acceptedAt = acceptedAtEpochMilliseconds ?: return null
+    return AcceptedOwnInvitation(inviteChallenge, responseChallenge, acceptedAt, acceptedAutoSharesIdentity)
+}

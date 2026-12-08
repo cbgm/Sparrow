@@ -15,17 +15,20 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.D
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.OutgoingMessageContent
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.policy.OutgoingMessageContentPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.DirectReauthorizationPort
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.PeerDevicePort
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.InspectDirectInvitationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireDirectChatAuthorizationUseCase
 import kotlin.reflect.KClass
 
 /**
- * ValidateContent -> CheckAuthorization -> [InspectInvitation -> RequestReauthorization] -> ResolveConversation
- * -> DeliverMessage | (QueueMessage [-> DeliverMessage]).
+ * ValidateContent -> CheckAuthorization -> [CheckPeerDevice | InspectInvitation -> RequestReauthorization]
+ * -> ResolveConversation -> DeliverMessage | (QueueMessage [-> DeliverMessage]).
  *
  * An authorized contact gets the message immediately. Without authorization the message waits in
- * WAITING_FOR_AUTHORIZATION, and the workflow starts a fresh invitation when none is pending.
+ * WAITING_FOR_AUTHORIZATION, and the workflow starts a fresh invitation when none is pending. Before an authorized
+ * message goes out, CheckPeerDevice asks whether the contact's number belongs to a new device now (the contact
+ * installed Sparrow anew): then a new invitation goes out automatically and the message waits for it.
  *
  * The workflow takes no lock, so a message is stored and shown at once even while an earlier message to the same
  * contact still uploads its attachments. Only QueueMessage ([MessageCommand.StoreWaitingDirectMessage]) holds the
@@ -38,7 +41,8 @@ class SendDirectMessageWorkflow internal constructor(
     private val requireDirectChatAuthorization: RequireDirectChatAuthorizationUseCase,
     private val inspectDirectInvitation: InspectDirectInvitationUseCase,
     private val reauthorization: DirectReauthorizationPort,
-    private val conversationRepository: DirectConversationRepository
+    private val conversationRepository: DirectConversationRepository,
+    private val peerDevice: PeerDevicePort
 ) : ConversationWorkflow<
         DirectConversationCommand.SendMessage,
         SendDirectMessageWorkflow.Step,
@@ -56,6 +60,13 @@ class SendDirectMessageWorkflow internal constructor(
                 Outcome.ContentValidated(OutgoingMessageContentPolicy.requireDirectContent(step.command.parts))
             }
             is Step.CheckAuthorization -> checkAuthorization(step)
+            is Step.CheckPeerDevice ->
+                // A failed check sends the message as before.
+                if (peerDevice.reconnectIfOnNewDevice(step.command.contactId).getOrDefault(false)) {
+                    Outcome.PeerOnNewDevice(step.content)
+                } else {
+                    Outcome.SamePeerDevice(step.content)
+                }
             is Step.InspectInvitation ->
                 when (inspectDirectInvitation(step.command.contactId).getOrThrow()) {
                     DirectInvitationState.PENDING -> Outcome.InvitationPending(step.content)
@@ -111,8 +122,11 @@ class SendDirectMessageWorkflow internal constructor(
                 )
             is Outcome.IdentityChangePending ->
                 Transition.Next(Step.ResolveConversation(outcome.content, DeliveryPlan.Queue(), step.command))
-            is Outcome.Authorized ->
+            is Outcome.Authorized -> Transition.Next(Step.CheckPeerDevice(outcome.content, step.command))
+            is Outcome.SamePeerDevice ->
                 Transition.Next(Step.ResolveConversation(outcome.content, DeliveryPlan.Send, step.command))
+            is Outcome.PeerOnNewDevice ->
+                Transition.Next(Step.ResolveConversation(outcome.content, DeliveryPlan.Queue(), step.command))
             is Outcome.AuthorizationMissing ->
                 Transition.Next(Step.InspectInvitation(outcome.content, outcome.error, step.command))
             is Outcome.InvitationPending ->
@@ -183,6 +197,11 @@ class SendDirectMessageWorkflow internal constructor(
             override val command: DirectConversationCommand.SendMessage
         ) : Step
 
+        data class CheckPeerDevice(
+            val content: OutgoingMessageContent,
+            override val command: DirectConversationCommand.SendMessage
+        ) : Step
+
         data class InspectInvitation(
             val content: OutgoingMessageContent,
             val authorizationError: Throwable,
@@ -228,6 +247,14 @@ class SendDirectMessageWorkflow internal constructor(
         ) : Outcome
 
         data class Authorized(
+            val content: OutgoingMessageContent
+        ) : Outcome
+
+        data class SamePeerDevice(
+            val content: OutgoingMessageContent
+        ) : Outcome
+
+        data class PeerOnNewDevice(
             val content: OutgoingMessageContent
         ) : Outcome
 

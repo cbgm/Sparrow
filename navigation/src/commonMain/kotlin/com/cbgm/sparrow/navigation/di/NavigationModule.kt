@@ -23,7 +23,8 @@ val navigationModule =
                 declineReplacement = get(),
                 blockContact = get(),
                 getMembershipHandshake = get(),
-                declineGroupInvitation = get()
+                declineGroupInvitation = get(),
+                applicationScope = get()
             )
         }
     }

@@ -34,7 +34,12 @@ data class PendingRemoteIdentityChangeEntity(
      * an unexpected changed-key ACCEPTANCE, which uses the older reverse-invite fallback. */
     val originalInviteChallenge: ByteArray? = null,
     val originalInviteCreatedAtEpochMilliseconds: Long? = null,
-    @ColumnInfo(defaultValue = "0") val originalInviteAutoSharesIdentity: Boolean = false
+    @ColumnInfo(defaultValue = "0") val originalInviteAutoSharesIdentity: Boolean = false,
+    /** A changed-key ACCEPTANCE of our own invitation: completed after approval instead of a new invitation. */
+    val acceptedInviteChallenge: ByteArray? = null,
+    val acceptedResponseChallenge: ByteArray? = null,
+    val acceptedAtEpochMilliseconds: Long? = null,
+    @ColumnInfo(defaultValue = "0") val acceptedAutoSharesIdentity: Boolean = false
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -55,6 +60,10 @@ data class PendingRemoteIdentityChangeEntity(
         if (!originalInviteChallenge.contentEquals(other.originalInviteChallenge)) return false
         if (originalInviteCreatedAtEpochMilliseconds != other.originalInviteCreatedAtEpochMilliseconds) return false
         if (originalInviteAutoSharesIdentity != other.originalInviteAutoSharesIdentity) return false
+        if (!acceptedInviteChallenge.contentEquals(other.acceptedInviteChallenge)) return false
+        if (!acceptedResponseChallenge.contentEquals(other.acceptedResponseChallenge)) return false
+        if (acceptedAtEpochMilliseconds != other.acceptedAtEpochMilliseconds) return false
+        if (acceptedAutoSharesIdentity != other.acceptedAutoSharesIdentity) return false
 
         return true
     }
@@ -73,6 +82,10 @@ data class PendingRemoteIdentityChangeEntity(
         result = 31 * result + (originalInviteChallenge?.contentHashCode() ?: 0)
         result = 31 * result + (originalInviteCreatedAtEpochMilliseconds?.hashCode() ?: 0)
         result = 31 * result + originalInviteAutoSharesIdentity.hashCode()
+        result = 31 * result + (acceptedInviteChallenge?.contentHashCode() ?: 0)
+        result = 31 * result + (acceptedResponseChallenge?.contentHashCode() ?: 0)
+        result = 31 * result + (acceptedAtEpochMilliseconds?.hashCode() ?: 0)
+        result = 31 * result + acceptedAutoSharesIdentity.hashCode()
         return result
     }
 }

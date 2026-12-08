@@ -26,7 +26,12 @@ data class ApprovedIdentityReconnectionEntity(
     val originalInviteExpiresAtEpochMilliseconds: Long? = null,
     @ColumnInfo(defaultValue = "0") val originalInviteAutoSharesIdentity: Boolean = false,
     val originalInviterEncryptionPublicKey: ByteArray? = null,
-    val originalInviterSigningPublicKey: ByteArray? = null
+    val originalInviterSigningPublicKey: ByteArray? = null,
+    /** A changed-key ACCEPTANCE of our own invitation: completed after approval instead of a new invitation. */
+    val acceptedInviteChallenge: ByteArray? = null,
+    val acceptedResponseChallenge: ByteArray? = null,
+    val acceptedAtEpochMilliseconds: Long? = null,
+    @ColumnInfo(defaultValue = "0") val acceptedAutoSharesIdentity: Boolean = false
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -43,6 +48,10 @@ data class ApprovedIdentityReconnectionEntity(
         if (!originalInviteChallenge.contentEquals(other.originalInviteChallenge)) return false
         if (!originalInviterEncryptionPublicKey.contentEquals(other.originalInviterEncryptionPublicKey)) return false
         if (!originalInviterSigningPublicKey.contentEquals(other.originalInviterSigningPublicKey)) return false
+        if (!acceptedInviteChallenge.contentEquals(other.acceptedInviteChallenge)) return false
+        if (!acceptedResponseChallenge.contentEquals(other.acceptedResponseChallenge)) return false
+        if (acceptedAtEpochMilliseconds != other.acceptedAtEpochMilliseconds) return false
+        if (acceptedAutoSharesIdentity != other.acceptedAutoSharesIdentity) return false
 
         return true
     }
@@ -57,6 +66,10 @@ data class ApprovedIdentityReconnectionEntity(
         result = 31 * result + (originalInviteChallenge?.contentHashCode() ?: 0)
         result = 31 * result + (originalInviterEncryptionPublicKey?.contentHashCode() ?: 0)
         result = 31 * result + (originalInviterSigningPublicKey?.contentHashCode() ?: 0)
+        result = 31 * result + (acceptedInviteChallenge?.contentHashCode() ?: 0)
+        result = 31 * result + (acceptedResponseChallenge?.contentHashCode() ?: 0)
+        result = 31 * result + (acceptedAtEpochMilliseconds?.hashCode() ?: 0)
+        result = 31 * result + acceptedAutoSharesIdentity.hashCode()
         return result
     }
 }

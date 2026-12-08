@@ -5,7 +5,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** Recovery picks the original invitation only when accepting it will succeed. */
+/** Recovery picks the original invitation or the kept acceptance only when using it will succeed. */
 class ApprovedIdentityReconnectionTest {
     @Test
     fun validOriginalInvitationIsUsable() {
@@ -27,6 +27,32 @@ class ApprovedIdentityReconnectionTest {
             assertFailsWith<Exception> { approval.requireOriginalOffer(NOW) }
         }
     }
+
+    @Test
+    fun keptAcceptanceOfOurInvitationCompletesItInsteadOfANewInvitation() {
+        val approval = approval(challenge = null).copy(acceptedOwnInvitation = acceptance())
+
+        assertTrue(approval.hasAcceptedOwnInvitation(NOW))
+        assertFalse(approval.hasOriginalInvitation(NOW))
+    }
+
+    @Test
+    fun expiredOrDamagedAcceptanceIsNotCompleted() {
+        listOf(
+            approval(challenge = null, expiresAt = NOW).copy(acceptedOwnInvitation = acceptance()),
+            approval(challenge = null).copy(acceptedOwnInvitation = acceptance(responseChallenge = ByteArray(8))),
+            approval(challenge = null, signingKey = ByteArray(16)).copy(acceptedOwnInvitation = acceptance()),
+            approval(challenge = null)
+        ).forEach { approval -> assertFalse(approval.hasAcceptedOwnInvitation(NOW)) }
+    }
+
+    private fun acceptance(responseChallenge: ByteArray = ByteArray(32) { 5 }) =
+        AcceptedOwnInvitation(
+            inviteChallenge = ByteArray(32) { 4 },
+            responseChallenge = responseChallenge,
+            acceptedAtEpochMilliseconds = NOW - 5,
+            autoSharesIdentity = true
+        )
 
     private fun approval(
         challenge: ByteArray? = ByteArray(32) { 3 },

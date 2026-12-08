@@ -18,7 +18,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.cbgm.sparrow.core.ui.component.SparrowDetailRow
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
-import com.cbgm.sparrow.core.ui.theme.errorBright
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.contacts.presentation.details.model.ContactDetailsContactUi
 import com.cbgm.sparrow.feature.contacts.presentation.details.model.DeviceContactLinkUi
@@ -27,7 +26,6 @@ import com.cbgm.sparrow.resources.base_linked
 import com.cbgm.sparrow.resources.base_phone_numbers
 import com.cbgm.sparrow.resources.base_share_contact
 import com.cbgm.sparrow.resources.feature_attachments_media_and_files
-import com.cbgm.sparrow.resources.feature_chats_reconnect
 import com.cbgm.sparrow.resources.feature_contacts_device_contact
 import com.cbgm.sparrow.resources.feature_contacts_device_contact_missing
 import com.cbgm.sparrow.resources.feature_contacts_no_sparrow_identity
@@ -50,7 +48,6 @@ internal fun ContactDetailsContent(
     onShareContact: () -> Unit,
     onVerifyIdentity: () -> Unit,
     onMediaAndFiles: () -> Unit,
-    onReconnect: () -> Unit,
     scrollState: ScrollState,
     innerPadding: PaddingValues,
     page: ContactDetailPage = ContactDetailPage.Overview,
@@ -112,17 +109,8 @@ internal fun ContactDetailsContent(
                         title = stringResource(Res.string.base_share_contact),
                         enabled = identity != null,
                         showChevron = false,
-                        onClick = onShareContact
-                    )
-                    SparrowDetailRow(
-                        icon = SparrowIcons.Refresh,
-                        title = stringResource(Res.string.feature_chats_reconnect),
-                        iconTint = MaterialTheme.colorScheme.error,
-                        titleColor = MaterialTheme.colorScheme.error,
-                        rippleColor = MaterialTheme.colorScheme.errorBright,
-                        showChevron = false,
                         showDivider = false,
-                        onClick = onReconnect
+                        onClick = onShareContact
                     )
                 }
                 if (identity == null) {
@@ -173,7 +161,6 @@ private fun ContactDetailsContentPreview() {
             onShareContact = {},
             onVerifyIdentity = {},
             onMediaAndFiles = {},
-            onReconnect = {},
             scrollState = rememberScrollState(),
             innerPadding = PaddingValues(),
             modifier = Modifier.fillMaxSize()
