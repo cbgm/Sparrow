@@ -204,25 +204,22 @@ repository variables (see [Release process](../development/release-process.md#re
 
 ## Step 8: Back up
 
-Back up after the installation and before every update. These cannot be recreated:
+Back up now and automatically every day. These cannot be recreated: the Directory's signing key and registrations,
+the phone verifier's keys, the Control Plane's root identity and the Community Nodes' identities. Every app pins the
+Directory's key: if it is lost, every app has to be pointed at a new Directory.
 
-- **Directory:** the Docker volumes `sparrow-central-directory-state` (signing key, registrations) and
-  `sparrow-phone-verifier-state`. Every app pins the Directory's key: if it is lost, every app has to be
-  pointed at a new Directory.
-- **Control Plane:** the file `~/sparrow-server/control-plane/secrets/registry-root.identity`.
-- **Community Node:** its identity, mailbox database and attachment storage (Docker volumes of the
-  `sparrow-community-node` project; `docker volume ls` lists them).
+The scripts are in `server/backup` of the source code:
 
-```bash
-mkdir -p /root/backups
-for volume in sparrow-central-directory-state sparrow-phone-verifier-state; do
-  docker run --rm -v "$volume":/data:ro -v /root/backups:/backup alpine \
-    tar czf "/backup/$volume-$(date +%F).tar.gz" -C /data .
-done
-cp ~/sparrow-server/control-plane/secrets/registry-root.identity /root/backups/
-```
+- **From a Windows PC:** double-click `server/backup/Setup-SparrowBackup.cmd`, paste the server's address and, if
+  asked, enter the server's root password once. It installs the nightly backup on the server and copies it to your
+  PC every day.
+- **From Linux or macOS:** the three commands in `server/backup/README.md`.
 
-Copy `/root/backups` off the server. Never delete these volumes to fix a problem.
+Keep the copies private: they contain the Directory's signing key. Never delete these volumes to fix a problem.
+
+**Restore:** stop the server, then `./restore-sparrow.sh <archive> <volume>` on it (details in
+`server/backup/README.md`). A whole new server or a new domain for the Directory:
+[Recovering the Directory](installation.md#recovering-the-directory).
 
 ## Step 9: Updates
 

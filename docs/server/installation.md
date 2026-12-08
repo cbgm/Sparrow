@@ -58,6 +58,26 @@ Control Plane.
 When the Directory is back, everything continues by itself, as long as it still has its signing key. With a lost
 key every app has to be pointed at a new Directory, which is why its state is the most important backup.
 
+## Recovering the Directory
+
+The Directory can always be recovered from its backup (`directory-state` and `phone-verifier-state`, see
+`server/backup/README.md`):
+
+1. **Install the Directory on the new server** with the guide you used (window, terminal or Coolify), and stop it
+   right after the first start.
+2. **Restore both archives** into its volumes with `server/backup/restore-sparrow.sh --replace <archive> <volume>`
+   (installer: `sparrow-central-directory-state`, `sparrow-phone-verifier-state`; Coolify: `<uuid>_directory-state`,
+   `<uuid>_phone-verifier-state`).
+3. **Start it.** It has the old signing key and registrations again.
+4. **Address:**
+    - **Same domain:** point the domain's DNS record to the new server. Apps and servers continue on their own.
+    - **New domain:** set the new Directory URL on every Control Plane and Community Node (installer: **Directory
+      Server URL**; Coolify: `CONTROL_PLANE_DIRECTORY_URL`) and in the app build. Users of existing apps enter it in
+      Settings → Network; the app accepts it because the key is the same.
+
+Practise this once on a test server (steps: *Practise a restore* in `server/backup/README.md`). Without a backup of the signing key there is no recovery: every app then has to
+be built for, or pointed at, a new Directory with a new key.
+
 ## Phone verification and test numbers
 
 At sign-up the app always verifies the phone number with Firebase; there is no way to skip it. What the number

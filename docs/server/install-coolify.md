@@ -162,24 +162,22 @@ repository variables (see [Release process](../development/release-process.md#re
 
 ## Step 9: Back up
 
-Back up after the installation and before every update. Coolify prefixes the volumes with the resource's UUID;
-`docker volume ls` on the VPS shows them. These cannot be recreated:
+Back up now and automatically every day. These cannot be recreated: the Directory's signing key and registrations,
+the phone verifier's keys, the Control Plane's root identity and the Community Nodes' identities. Every app pins the
+Directory's key: if it is lost, every app has to be pointed at a new Directory.
 
-- **Directory:** `directory-state` (signing key, registrations) and `phone-verifier-state`. Every app pins the
-  Directory's key: if it is lost, every app has to be pointed at a new Directory.
-- **Control Plane:** `registry-identity` and `registry-authority`; also `node-registry-database-data` and
-  `presence-redis-data`.
-- **Community Node:** `node-identity`, `mailbox-database-data` and `gateway-blob-data`.
+The scripts are in `server/backup` of the source code:
 
-Copy a volume into a file, for example:
+- **From a Windows PC:** double-click `server/backup/Setup-SparrowBackup.cmd`, paste the server's address and, if
+  asked, enter the server's root password once. It installs the nightly backup on the server and copies it to your
+  PC every day.
+- **From Linux or macOS:** the three commands in `server/backup/README.md`.
 
-```bash
-mkdir -p /root/backups
-docker run --rm -v <uuid>_directory-state:/data:ro -v /root/backups:/backup alpine \
-  tar czf /backup/directory-state-$(date +%F).tar.gz -C /data .
-```
+Keep the copies private: they contain the Directory's signing key. Never delete these volumes to fix a problem.
 
-Copy `/root/backups` off the VPS. Never delete these volumes to fix a problem.
+**Restore:** stop the server, then `./restore-sparrow.sh <archive> <volume>` on it (details in
+`server/backup/README.md`). A whole new server or a new domain for the Directory:
+[Recovering the Directory](installation.md#recovering-the-directory).
 
 ## Step 10: Updates
 

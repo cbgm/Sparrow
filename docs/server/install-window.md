@@ -149,23 +149,29 @@ repository variables (see [Release process](../development/release-process.md#re
 
 ## Step 8: Back up
 
-Back up after the installation and before every update. These cannot be recreated:
+Back up now and automatically every day. These cannot be recreated: the Directory's signing key and registrations,
+the phone verifier's keys, the Control Plane's root identity and the Community Nodes' identities. Every app pins the
+Directory's key: if it is lost, every app has to be pointed at a new Directory.
 
-- **Directory:** the Docker volumes `sparrow-central-directory-state` (signing key, registrations) and
-  `sparrow-phone-verifier-state`. Every app pins the Directory's key: if it is lost, every app has to be
-  pointed at a new Directory.
-- **Control Plane:** the file `control-plane/secrets/registry-root.identity` in the server folder.
-- **Community Node:** its identity, mailbox database and attachment storage (Docker volumes of the
-  `sparrow-community-node` project; `docker volume ls` lists them).
+- **Server on Linux:** run `server/backup/backup-sparrow.sh` as root once and from cron every night
+  (`17 3 * * * /root/backup-sparrow.sh`, see `server/backup/README.md`), and copy `/root/backups` to another
+  computer regularly. From a Windows PC, `server/backup/Setup-SparrowBackup.cmd` sets up both by double-click.
+- **Server on Windows or macOS:** copy each volume into a file, for example in PowerShell or Terminal:
 
-Copy a volume into a file (the example writes it into your home folder):
+    ```bash
+    docker run --rm -v sparrow-central-directory-state:/data:ro -v "$HOME":/backup alpine \
+      tar czf /backup/directory-state.tar.gz -C /data .
+    ```
 
-```bash
-docker run --rm -v sparrow-central-directory-state:/data:ro -v "$HOME":/backup alpine \
-  tar czf /backup/directory-state.tar.gz -C /data .
-```
+    Do the same for `sparrow-phone-verifier-state` and the `node-identity` and `registry-identity` volumes
+    (`docker volume ls` lists them), back up the `control-plane/secrets` folder of the server folder, and keep the
+    files on another disk.
 
-Never delete these volumes to fix a problem.
+Keep the copies private: they contain the Directory's signing key. Never delete these volumes to fix a problem.
+
+**Restore:** stop the server, then `./restore-sparrow.sh <archive> <volume>` on it (details in
+`server/backup/README.md`). A whole new server or a new domain for the Directory:
+[Recovering the Directory](installation.md#recovering-the-directory).
 
 ## Step 9: Updates
 
