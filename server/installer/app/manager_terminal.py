@@ -147,6 +147,11 @@ def edit_settings(settings: dict, preferences: dict) -> None:
         elif label == "Test phone numbers":
             numbers = ask("Test phone numbers, comma-separated (- = none)", settings["testPhoneNumbers"])
             settings["testPhoneNumbers"] = "" if numbers == "-" else numbers
+        elif label == "Vouched Control Planes":
+            print("Control Planes of other operators you vouch for: https://address=key, the key from their")
+            print("/v1/control-plane-identity. Check the key with their operator first. Comma-separated, - = none.")
+            vouches = ask("Vouched Control Planes", settings["vouchedControlPlanes"])
+            settings["vouchedControlPlanes"] = "" if vouches == "-" else vouches
         elif label == "Operator name":
             operator = ask("Operator name, the same on all your nodes (- = none)", settings["nodeOperator"])
             settings["nodeOperator"] = "" if operator == "-" else operator

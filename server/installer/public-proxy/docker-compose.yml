@@ -21,6 +21,8 @@ services:
       - ../community-node/index.html:/srv/community-node/index.html:ro
       - ../control-plane/index.html:/srv/control-plane/index.html:ro
       - ../control-plane/directory-registration-proofs:/srv/control-plane/directory-proofs:ro
+      # Public vouches and identity of the Control Plane, written by vouch-signer.compose.yml.
+      - ../control-plane/control-plane-vouches:/srv/control-plane/control-plane-vouches:ro
       - caddy-data:/data
       - caddy-config:/config
     networks:

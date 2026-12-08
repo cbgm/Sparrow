@@ -89,12 +89,10 @@ services:
   mailbox:
     logging: *default-logging
     <<: *community-service
-    image: sparrow-mailbox:coolify
-    build:
-      context: ../..
-      dockerfile: server/Dockerfile
-      args:
-        SERVICE: mailbox
+    # Published by CI: "production" by release.yml, "develop" by coolify-develop.yml (SPARROW_IMAGE_TAG=develop on the
+    # develop resources). A redeployment only pulls the image, it builds nothing.
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-mailbox:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     environment:
       PORT: "8092"
       NODE_IDENTITY_PATH: /data/node.identity
@@ -118,12 +116,10 @@ services:
   federation:
     logging: *default-logging
     <<: *community-service
-    image: sparrow-federation:coolify
-    build:
-      context: ../..
-      dockerfile: server/Dockerfile
-      args:
-        SERVICE: federation
+    # Published by CI: "production" by release.yml, "develop" by coolify-develop.yml (SPARROW_IMAGE_TAG=develop on the
+    # develop resources). A redeployment only pulls the image, it builds nothing.
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-federation:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     environment:
       PORT: "8093"
       NODE_IDENTITY_PATH: /data/node.identity
@@ -145,12 +141,10 @@ services:
   gateway:
     logging: *default-logging
     <<: *community-service
-    image: sparrow-gateway:coolify
-    build:
-      context: ../..
-      dockerfile: server/Dockerfile
-      args:
-        SERVICE: gateway
+    # Published by CI: "production" by release.yml, "develop" by coolify-develop.yml (SPARROW_IMAGE_TAG=develop on the
+    # develop resources). A redeployment only pulls the image, it builds nothing.
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-gateway:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     environment:
       PORT: "8094"
       NODE_IDENTITY_PATH: /data/node.identity

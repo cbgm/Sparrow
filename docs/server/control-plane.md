@@ -37,7 +37,7 @@ Each phone alias belongs to one device (`AliasClaims`). The Presence Directory k
 
 ## Vouches for other Control Planes
 
-A Control Plane can vouch for Control Planes of other operators (`CONTROL_PLANE_VOUCHES`, `vouch-signer` running
+A Control Plane can vouch for Control Planes of other operators (`vouch add` in the `vouch-signer` container or `CONTROL_PLANE_VOUCHES`; the signer runs
 `server/installer/app/control_plane_vouches.py`). It publishes the signed vouches at `/v1/control-plane-vouches` and its
 own address and key at `/v1/control-plane-identity`; apps add a Control Plane that two trusted Control Planes vouch
 for. Steps and rules: [Installing the servers](installation.md#vouching-for-a-control-plane).

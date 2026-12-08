@@ -72,6 +72,8 @@ def default_settings() -> dict:
         "testPhoneNumbers": "",
         # Who runs the nodes; apps never route through two nodes of one operator.
         "nodeOperator": properties(ROOT / "community-node" / ".env.runtime").get("NODE_OPERATOR", ""),
+        # Control Planes of other operators this one vouches for: "https://address=key", comma-separated.
+        "vouchedControlPlanes": cp.get("CONTROL_PLANE_VOUCHES", ""),
         "imagePrefix": cp.get("SPARROW_IMAGE_PREFIX", "ghcr.io/cbgm/sparrow"),
         "imageTag": cp.get("SPARROW_IMAGE_TAG", "latest"),
         # "combined" (Control Plane + Community Node) or "node" (Community Node only).
@@ -134,6 +136,9 @@ def engine_command(action: str, settings: dict) -> list[str]:
         command = python("test_phone_numbers.py", "--numbers=" + settings["testPhoneNumbers"], "--then", *command)
         # Start recreates the federation service when the operator name changed.
         command = python("node_operator.py", "--operator=" + settings["nodeOperator"], "--then", *command)
+        # Start saves the vouches and then (re)starts the vouch signer.
+        command = python("control_plane_vouch_list.py", "--vouches=" + settings["vouchedControlPlanes"],
+                         "--then", *command)
     return command
 
 
@@ -248,6 +253,8 @@ def describe(settings: dict) -> list[tuple[str, str]]:
     rows += [("Directory Server URL", settings["directoryUrl"] or "-"),
              ("Test phone numbers", settings["testPhoneNumbers"] or "none"),
              ("Operator name", settings["nodeOperator"] or "none"),
+             ("Vouched Control Planes", ", ".join(entry.split("=", 1)[0] for entry in
+                                                   settings["vouchedControlPlanes"].split(",") if entry) or "none"),
              ("Images", f"{settings['imagePrefix']}-*:{settings['imageTag']}")]
     return rows
 

@@ -70,12 +70,10 @@ services:
   # keys in registry-identity; they are reused, so nodes and the Directory keep trusting this Control Plane.
   registry-authority-init:
     logging: *default-logging
-    image: sparrow-node-registry:coolify
-    build:
-      context: ../..
-      dockerfile: server/Dockerfile
-      args:
-        SERVICE: node-registry
+    # Published by CI: "production" by release.yml, "develop" by coolify-develop.yml (SPARROW_IMAGE_TAG=develop on the
+    # develop resources). A redeployment only pulls the image, it builds nothing.
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-node-registry:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-ec"]
@@ -108,12 +106,10 @@ services:
   node-registry:
     logging: *default-logging
     <<: *sparrow-service
-    image: sparrow-node-registry:coolify
-    build:
-      context: ../..
-      dockerfile: server/Dockerfile
-      args:
-        SERVICE: node-registry
+    # Published by CI: "production" by release.yml, "develop" by coolify-develop.yml (SPARROW_IMAGE_TAG=develop on the
+    # develop resources). A redeployment only pulls the image, it builds nothing.
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-node-registry:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     environment:
       PORT: "8090"
       REGISTRY_AUTHORITY_IDENTITY_PATH: /authority/registry-authority.identity
@@ -272,12 +268,10 @@ services:
   presence-directory:
     logging: *default-logging
     <<: *sparrow-service
-    image: sparrow-presence-directory:coolify
-    build:
-      context: ../..
-      dockerfile: server/Dockerfile
-      args:
-        SERVICE: presence-directory
+    # Published by CI: "production" by release.yml, "develop" by coolify-develop.yml (SPARROW_IMAGE_TAG=develop on the
+    # develop resources). A redeployment only pulls the image, it builds nothing.
+    image: ${SPARROW_IMAGE_PREFIX:-ghcr.io/cbgm/sparrow}-presence-directory:${SPARROW_IMAGE_TAG:-production}
+    pull_policy: always
     # Phone aliases need an attestation of the Directory's phone verifier, checked with the pinned key.
     entrypoint: ["/bin/sh", "-c"]
     command:

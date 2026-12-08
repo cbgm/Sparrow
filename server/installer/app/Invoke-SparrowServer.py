@@ -839,7 +839,7 @@ def install(args):
             # Allow ONLY this revision's additive proof route on an already
             # configured Combined installation. Keep all existing hostnames,
             # HTTPS certificates, identities and any unrelated routing intact.
-            previous = candidate.replace(
+            proof_route = (
                 "    # Serve only short-lived proof files from a dedicated non-secret directory.\n"
                 "    # A separate proxy mounts this directory at the same absolute location.\n"
                 "    @directory_registration path_regexp directory_registration ^/\\.well-known/sparrow-directory-registration/[A-Za-z0-9_-]{32}$\n"
@@ -847,8 +847,28 @@ def install(args):
                 "        root * /srv/control-plane/directory-proofs\n"
                 "        header Cache-Control \"no-store\"\n"
                 "        file_server\n"
-                "    }\n\n", "")
-            require(proxy.read_text(encoding="utf-8") in (previous, node_only_proxy + "\n"),
+                "    }\n\n")
+            vouch_routes = (
+                "    # Vouches for other Control Planes and this plane's own address and key, written by the vouch signer.\n"
+                "    # Without the signer the files do not exist and both paths answer 404.\n"
+                "    @vouches path /v1/control-plane-vouches\n"
+                "    handle @vouches {\n"
+                "        root * /srv/control-plane/control-plane-vouches\n"
+                "        rewrite * /control-plane-vouches.json\n"
+                "        header Cache-Control \"no-cache\"\n"
+                "        file_server\n"
+                "    }\n\n"
+                "    @own_identity path /v1/control-plane-identity\n"
+                "    handle @own_identity {\n"
+                "        root * /srv/control-plane/control-plane-vouches\n"
+                "        rewrite * /control-plane-identity.json\n"
+                "        header Cache-Control \"no-cache\"\n"
+                "        file_server\n"
+                "    }\n\n")
+            # Earlier revisions generated the same routes without these additive ones.
+            previous = {candidate.replace(vouch_routes, ""), candidate.replace(proof_route, ""),
+                        candidate.replace(vouch_routes, "").replace(proof_route, "")}
+            require(proxy.read_text(encoding="utf-8") in previous | {node_only_proxy + "\n"},
                     "Existing Public proxy routes differ. Refusing automatic mutation; use a reviewed cutover.")
             proxy.write_text(candidate, encoding="utf-8")
         elif not proxy.exists():

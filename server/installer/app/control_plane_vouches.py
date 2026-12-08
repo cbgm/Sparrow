@@ -15,8 +15,16 @@ Every run writes two public files into the output folder, served by Caddy:
 - control-plane-identity.json: this Control Plane's address and key, to give to other operators
   (GET /v1/control-plane-identity).
 
-Vouches are valid for 30 days; with --every the signer renews them, so a removed line stops vouching within 30 days.
-This container needs no network: it only reads the identity and writes the two files.
+Vouches can also be changed without a redeployment, in a terminal of the running signer container:
+
+    vouch add https://control-b.example.com=MCowBQYDK2VwAyEA...
+    vouch remove https://control-b.example.com
+    vouch list
+
+The change is signed and published at once; this list is kept in the output volume (vouch-list.txt, never served).
+
+Vouches are valid for 30 days; with --every the signer renews them, so a removed entry stops vouching within 30 days.
+This container needs no network: it only reads the identity and writes files.
 """
 from __future__ import annotations
 
@@ -128,9 +136,35 @@ def write_atomically(path: Path, value: dict) -> None:
     os.replace(temporary, path)
 
 
-def publish(identity_file: Path, output: Path, own_url: str, vouches_text: str) -> int:
+LIST_FILE = "vouch-list.txt"
+
+
+def read_list(output: Path) -> str:
+    path = output / LIST_FILE
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def write_list(output: Path, entries: list[tuple[str, str]]) -> None:
+    output.mkdir(parents=True, exist_ok=True)
+    handle, temporary = tempfile.mkstemp(dir=output, prefix=".tmp-", suffix=".txt")
+    with os.fdopen(handle, "w", encoding="utf-8") as stream:
+        stream.write("".join(f"{origin}={key}\n" for origin, key in entries))
+    os.replace(temporary, output / LIST_FILE)
+
+
+def merged(env_text: str, list_text: str) -> list[tuple[str, str]]:
+    """CONTROL_PLANE_VOUCHES and the list kept by `vouch add` together; an address in both counts once."""
+    entries = {}
+    for origin, key in parse_vouches(env_text) + parse_vouches(list_text):
+        if entries.setdefault(origin, key) != key:
+            raise VouchError(f"{origin} is listed with two different keys")
+    return list(entries.items())
+
+
+def publish(identity_file: Path, output: Path, own_url: str, entries: list[tuple[str, str]]) -> int:
     private_key, own_key, own_id = load_existing_identity(identity_file)
-    entries = parse_vouches(vouches_text)
+    if len(entries) > MAX_VOUCHES:
+        raise VouchError(f"At most {MAX_VOUCHES} Control Planes can be vouched for")
     document = sign_vouches(private_key, own_id, own_key, entries, int(time.time() * 1000))
     write_atomically(output / "control-plane-vouches.json", document)
     identity = {"protocol": IDENTITY_PROTOCOL, "controlPlaneId": own_id, "publicKey": own_key}
@@ -142,21 +176,59 @@ def publish(identity_file: Path, output: Path, own_url: str, vouches_text: str) 
     for origin, _ in entries:
         print(f"Vouching for {origin} until renewed or removed", flush=True)
     if not entries:
-        print("Vouching for no other Control Plane (CONTROL_PLANE_VOUCHES is empty)", flush=True)
+        print("Vouching for no other Control Plane", flush=True)
     return len(entries)
 
 
+def change_list(output: Path, action: str, entry: str) -> list[tuple[str, str]]:
+    """`vouch add https://address=key` / `vouch remove https://address` edit the list kept in the output volume."""
+    current = parse_vouches(read_list(output))
+    if action == "add":
+        if not entry:
+            raise VouchError("Usage: vouch add https://address=key")
+        added = parse_vouches(entry)
+        current = [item for item in current if item[0] not in {origin for origin, _ in added}] + added
+    elif action == "remove":
+        if not entry:
+            raise VouchError("Usage: vouch remove https://address")
+        origin = canonical_origin(entry.partition("=")[0])
+        if origin not in {item[0] for item in current}:
+            raise VouchError(f"Not in the list kept by vouch add: {origin}")
+        current = [item for item in current if item[0] != origin]
+    write_list(output, current)
+    return current
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(
+        description="Signs and publishes this Control Plane's vouches. In the running container: "
+                    "vouch add https://address=key | vouch remove https://address | vouch list")
+    parser.add_argument("action", nargs="?", choices=["run", "add", "remove", "list"], default="run")
+    parser.add_argument("entry", nargs="?", default="")
     parser.add_argument("--identity-file", type=Path, default=Path("/run/control-plane/registry.identity"))
     parser.add_argument("--output", type=Path, default=Path("/vouches"))
-    parser.add_argument("--every", type=int, default=0, help="renew every N seconds; 0 = once")
+    parser.add_argument("--every", type=int, default=0, help="run: renew every N seconds; 0 = once")
     args = parser.parse_args()
     own_url = os.environ.get("SPARROW_REGISTRATION_PLANE_URL", "")
-    vouches_text = os.environ.get("CONTROL_PLANE_VOUCHES", "")
+    env_text = os.environ.get("CONTROL_PLANE_VOUCHES", "")
+    try:
+        if args.action in ("add", "remove"):
+            change_list(args.output, args.action, args.entry)
+        if args.action != "run":
+            entries = merged(env_text, read_list(args.output))
+            if args.action == "list":
+                for origin, key in entries:
+                    print(f"{origin}={key}")
+                return 0
+            # A change is signed and published at once; no restart or redeployment is needed.
+            publish(args.identity_file, args.output, own_url, entries)
+            return 0
+    except (VouchError, DirectoryError, OSError) as error:
+        print(f"Sparrow vouches: {error}", file=sys.stderr, flush=True)
+        return 1
     while True:
         try:
-            publish(args.identity_file, args.output, own_url, vouches_text)
+            publish(args.identity_file, args.output, own_url, merged(env_text, read_list(args.output)))
         except (VouchError, DirectoryError, OSError) as error:
             print(f"Sparrow vouches: {error}", file=sys.stderr, flush=True)
             if not args.every:
