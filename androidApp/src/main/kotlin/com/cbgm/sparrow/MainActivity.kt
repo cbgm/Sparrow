@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.cbgm.sparrow.device.consumeAndroidAppIntent
 import com.cbgm.sparrow.presentation.App
@@ -19,6 +20,9 @@ class MainActivity : ComponentActivity() {
             !nativeSplashReleased &&
                 SystemClock.uptimeMillis() - splashStartedAt < 5_000L
         }
+        // Draws behind the system bars and leaves the keyboard to the composer's imePadding; without it, Android 15+
+        // also shrinks the window for the keyboard, which lifts the composer by the keyboard's height twice.
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         consumeAndroidAppIntent(intent)
