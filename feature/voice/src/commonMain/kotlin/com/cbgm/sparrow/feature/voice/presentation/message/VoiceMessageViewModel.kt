@@ -4,15 +4,14 @@ import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.base.messagepart.ui.model.MessagePartSourceUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.VoiceUi
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
-import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveMessageAttachmentTranscriptUseCase
 import com.cbgm.sparrow.feature.voice.domain.model.VoiceTranscriptionState
 import com.cbgm.sparrow.feature.voice.domain.usecase.FinishVoiceMessageScrubUseCase
+import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceMessageTranscriptUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoicePlaybackUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceTranscriptionEnabledUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.StartVoiceMessageScrubUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.ToggleVoiceMessagePlaybackUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.TranscribeVoiceMessageUseCase
-import com.cbgm.sparrow.feature.voice.presentation.mapper.toVoiceTranscript
 import com.cbgm.sparrow.feature.voice.presentation.message.model.VoiceMessageUiState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +24,7 @@ class VoiceMessageViewModel(
     private val part: VoiceUi,
     observeVoicePlayback: ObserveVoicePlaybackUseCase,
     observeTranscriptionEnabled: ObserveVoiceTranscriptionEnabledUseCase,
-    observePersistedTranscript: ObserveMessageAttachmentTranscriptUseCase,
+    observePersistedTranscript: ObserveVoiceMessageTranscriptUseCase,
     private val toggleVoicePlayback: ToggleVoiceMessagePlaybackUseCase,
     private val startVoiceScrub: StartVoiceMessageScrubUseCase,
     private val finishVoiceScrub: FinishVoiceMessageScrubUseCase,
@@ -47,7 +46,7 @@ class VoiceMessageViewModel(
             ) { playback, enabled, persisted, transcription ->
                 val completedTranscript =
                     (transcription as? VoiceTranscriptionState.Success)?.transcript
-                        ?: persisted?.toVoiceTranscript()
+                        ?: persisted
                 VoiceMessageUiState(
                     playbackPositionMilliseconds = playback.positionMilliseconds,
                     isPlaying = playback.isPlaying,

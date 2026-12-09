@@ -289,6 +289,14 @@ object SparrowIcons {
         )
     }
 
+    val Filter: ImageVector by lazy {
+        lineIcon(
+            name = "Filter",
+            autoMirror = false,
+            "M4.5,5.5 H19.5 L14,12.5 V18 L10,19.5 V12.5 Z"
+        )
+    }
+
     private fun lineIcon(
         name: String,
         autoMirror: Boolean,

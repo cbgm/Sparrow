@@ -30,12 +30,10 @@ Image and video are distinct concrete types. The older combined `ImageVideo` cha
 `:feature:attachments` owns:
 
 - `BlobTransferDataSource` — encrypted blob upload/download;
-- `MessageAttachmentDataSource` — persistence/cache coordination;
+- `MessageAttachmentDataSource` — the one attachments data source: message parts and their blobs (persist, download, cache), part content for presentation including group pins, the copies saved on this device (Media & files, storage summary, deletion), and voice audio/transcripts for `:feature:voice` (`VoiceAttachmentSource`);
 - `MessageAttachmentFileDataSource` — local cache and saved-copy filesystem access;
-- `LocalAttachmentDataSource` — conversation storage copies;
-- `AttachmentContentDataSource` — resolves part content for presentation;
 - `MessageAttachmentOperationsRepository` — persistence/update/delete operations used by chats;
-- `MessageAttachmentRepository` — loading/storage/transcript-facing contract;
+- `MessageAttachmentRepository` — loading content and managing what is saved on this device;
 - `MessageAttachmentCacheQueue` — incoming cache coordination;
 - storage/management screens and `AttachmentViewModel`.
 
@@ -79,6 +77,11 @@ Location and contact are typed message parts. Their detailed payloads use attach
 
 ## Saved media/files screens
 
-`AttachmentStorageViewModel` exposes per-conversation storage summaries. `AttachmentManagementViewModel` drives the Media/Files management tabs using `ObserveLocalAttachmentsUseCase` and `DeleteLocalAttachmentsUseCase`.
+`AttachmentStorageViewModel` exposes per-conversation storage summaries (media, files and voice messages counted separately). `AttachmentManagementViewModel` drives the Media/Files/Voice management tabs using `ObserveLocalAttachmentsUseCase` and `DeleteLocalAttachmentsUseCase`.
+
+- `ObserveLocalAttachmentsUseCase` returns `LocalAttachment` (the part plus the time its message was written, from `attachment_message_contexts`).
+- A filter icon in the top bar opens a menu of periods: all time, the last 7 days, 30 days, 12 months, or dates chosen in `SparrowDateRangeDialog` (`core:ui`, one month at a time, nothing after today; `AttachmentTimeSpan`, `isInTimeSpan`). While a period is active the icon has a dot, and one line above the list names the period with a *Show all* link. A custom range compares local calendar days, so it matches the days picked in the user's time zone. Selections outside the period are dropped.
+- In selection mode, the select-all button selects everything the current tab shows in the current period, and clears it again when all of it is already selected. Delete removes all selected items.
+- The Voice tab shows each voice message with its date and a working player. Each row is a compact `VoiceMessageListItem` (play button, date and time, duration; no waveform or transcript). It comes from `:feature:voice`, which `:feature:attachments` depends on. The voice feature itself reads audio and transcripts only through `VoiceAttachmentSource` in `:protocol`, which `VoiceAttachmentDataSource` implements here, so the two modules do not depend on each other. In selection mode a tap selects the row instead of playing it. Only pictures and videos open the media viewer.
 
 The Media branch maps image/video parts to `MediaItemUi`; cache paths must be preserved by `MessagePartMediaMapper` so thumbnails do not remain in a permanent loading state.

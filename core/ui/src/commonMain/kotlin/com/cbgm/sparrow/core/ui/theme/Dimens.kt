@@ -12,7 +12,6 @@ object Dimens {
         val dashGap = 4.dp
         val borderStrokeWidth = 1.dp
         val progressButtonIndicatorSize = 18.dp
-        val screenBleed = 16.dp
     }
 
     /** The app keeps its phone layout: on wider windows (tablets, unfolded foldables) it stays this wide, centered. */
@@ -37,13 +36,10 @@ object Dimens {
     }
 
     object Expense {
-        val numberBadgeSize = 25.dp
         val currencyFieldWidth = 64.dp
-        val categoryBadgeSize = 40.dp
         val pinIconTileSize = 36.dp
         val customAmountFieldWidth = 112.dp
         val balanceBarHeight = 4.dp
-        val detailIconSize = 64.dp
         val currencyListDialogHeight = 320.dp
     }
 
@@ -69,7 +65,6 @@ object Dimens {
 
     object Avatar {
         val defaultSize = 48.dp
-        val sourceActionSize = 22.dp
         val profileSize = 112.dp
         val ringGap = 3.dp
         val ringStroke = 1.2.dp
@@ -133,6 +128,11 @@ object Dimens {
         val iconSize = 18.dp
     }
 
+    object DateRange {
+        val dayHeight = 40.dp
+        val daySize = 36.dp
+    }
+
     object Dialog {
         val padding = 22.dp
         val actionHeight = 52.dp
@@ -140,7 +140,6 @@ object Dimens {
 
     object Card {
         val iconSize = 14.dp
-        val tonalElevation = 2.dp
         val shadowElevation = 1.dp
     }
 
@@ -156,12 +155,10 @@ object Dimens {
         val iconSize = 14.dp
         val progressSize = 12.dp
         val progressStrokeWidth = 1.5.dp
-        val retrySize = 28.dp
         val deliveryDotsWidth = 30.dp
         val deliveryDotsHeight = 8.dp
         val deliveryDotRadius = 2.dp
         val deliveryLineWidth = 1.dp
-        val retryIconSize = 16.dp
         val staticBubbleSize = 200.dp
     }
 
@@ -193,12 +190,14 @@ object Dimens {
         val maxBlurRadius = 10.dp
     }
 
+    object VoiceList {
+        val playButtonSize = 36.dp
+    }
+
     object MessageInput {
         val sendButtonWidth = 42.dp
-        val messageFieldHeight = 30.dp
         val messageFieldHeightMax = 300.dp
         val buttonHeight = 29.dp
-        val overlap = 10.dp
         val iconSize = 16.dp
         val actionSize = 40.dp
         val actionIconSize = 22.dp
@@ -256,7 +255,6 @@ object Dimens {
         val verificationProgressSize = 20.dp
         val loadingSize = 160.dp
         val avatarProgressSize = 32.dp
-        val sectionIconSize = 22.dp
     }
 
     object PinnedMessageSheet {
@@ -269,12 +267,10 @@ object Dimens {
     object GroupConversationScreen {
         val topBarAvatarSize = 36.dp
         val avatarSize = 28.dp
-        val pinBarWidth = 2.dp
     }
 
     object DirectConversationScreen {
         val topBarAvatarSize = 36.dp
-        val authorizationIconSize = 16.dp
     }
 
     object OnboardingScreen {
@@ -321,7 +317,6 @@ object Dimens {
 
     object ContactDetailsScreen {
         val loadingSize = 160.dp
-        val sectionIconSize = 18.dp
         val rowIconSize = 20.dp
         val statusDotSize = 7.dp
     }
@@ -333,7 +328,6 @@ object Dimens {
         val contactStatusIconSize = 16.dp
         val emptyStateIconContainerSize = 80.dp
         val emptyStateIconSize = 36.dp
-        val addContactButtonSize = 50.dp
         val menuIconContainerSize = 40.dp
         val dragHandleWidth = 36.dp
         val dragHandleHeight = 4.dp

@@ -5,8 +5,8 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentStorageSummary
-import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentTranscript
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
+import com.cbgm.sparrow.feature.attachments.domain.model.LocalAttachment
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentRepository
@@ -340,12 +340,7 @@ internal object FakeAttachmentFiles : MessageAttachmentRepository {
 
     override suspend fun loadBytes(partId: String, groupId: String?): Result<ByteArray> = error(NOT_USED)
 
-    override suspend fun saveTranscript(attachmentId: String, transcription: AttachmentTranscript): Result<Unit> =
-        error(NOT_USED)
-
-    override fun observeTranscript(attachmentId: String): Flow<AttachmentTranscript?> = error(NOT_USED)
-
-    override fun observeLocalAttachments(conversationId: String): Flow<List<MessagePart>> = error(NOT_USED)
+    override fun observeLocalAttachments(conversationId: String): Flow<List<LocalAttachment>> = error(NOT_USED)
 
     override fun observeStorageSummaries(): Flow<List<AttachmentStorageSummary>> = error(NOT_USED)
 

@@ -1,10 +1,6 @@
 package com.cbgm.sparrow.feature.voice.domain.usecase
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentTranscript
-import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentTranscriptCue
-import com.cbgm.sparrow.feature.attachments.domain.usecase.LoadAttachmentBytesUseCase
-import com.cbgm.sparrow.feature.attachments.domain.usecase.SaveMessageAttachmentTranscriptUseCase
 import com.cbgm.sparrow.feature.voice.domain.model.VoiceTranscriptionState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
@@ -18,10 +14,10 @@ import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.milliseconds
 
 class TranscribeVoiceMessageUseCase(
-    private val loadAttachmentBytes: LoadAttachmentBytesUseCase,
+    private val loadVoiceMessageAudio: LoadVoiceMessageAudioUseCase,
     private val prepareVoiceTranscription: PrepareVoiceTranscriptionUseCase,
     private val transcribeVoiceAudio: TranscribeVoiceAudioUseCase,
-    private val saveTranscript: SaveMessageAttachmentTranscriptUseCase
+    private val saveTranscript: SaveVoiceMessageTranscriptUseCase
 ) {
     private val logger = SparrowLog.withTag("VoiceTranscription")
 
@@ -30,7 +26,7 @@ class TranscribeVoiceMessageUseCase(
         try {
             send(VoiceTranscriptionState.Downloading)
             val bytes = runPhase(phase, DOWNLOAD_TIMEOUT_MILLISECONDS) {
-                loadAttachmentBytes(partId, groupId).getOrThrow()
+                loadVoiceMessageAudio(partId, groupId).getOrThrow()
             }
 
             phase = VoiceTranscriptionPhase.PREPARING
@@ -92,20 +88,7 @@ class TranscribeVoiceMessageUseCase(
             send(VoiceTranscriptionState.Transcribing(progressPercent = 100))
 
             check(transcript.text.isNotBlank()) { "No speech could be transcribed" }
-            saveTranscript(
-                attachmentId = partId,
-                transcription =
-                    AttachmentTranscript(
-                        text = transcript.text,
-                        cues = transcript.cues.map { cue ->
-                            AttachmentTranscriptCue(
-                                text = cue.text,
-                                startMilliseconds = cue.startMilliseconds,
-                                endMilliseconds = cue.endMilliseconds
-                            )
-                        }
-                    )
-            ).getOrThrow()
+            saveTranscript(partId, transcript).getOrThrow()
 
             send(VoiceTranscriptionState.Success(transcript))
         } catch (error: Throwable) {

@@ -22,7 +22,11 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -32,20 +36,27 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.cbgm.sparrow.core.base.messagepart.ui.model.FileUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.ImageUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.MessagePartUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.VideoUi
+import com.cbgm.sparrow.core.base.messagepart.ui.model.VoiceUi
 import com.cbgm.sparrow.core.ui.component.SparrowAlertDialog
+import com.cbgm.sparrow.core.ui.component.SparrowDateRangeDialog
 import com.cbgm.sparrow.core.ui.component.SparrowDialogAction
+import com.cbgm.sparrow.core.ui.component.SparrowLink
 import com.cbgm.sparrow.core.ui.component.SparrowStaticScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowTabs
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
@@ -56,24 +67,45 @@ import com.cbgm.sparrow.core.ui.theme.FunctionalColors
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.divider
 import com.cbgm.sparrow.core.ui.theme.spacing
+import com.cbgm.sparrow.core.util.time.SystemClock
+import com.cbgm.sparrow.core.util.time.formatDate
+import com.cbgm.sparrow.core.util.time.formatMessageTime
+import com.cbgm.sparrow.core.util.time.localEpochDay
+import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentDateRange
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementTab
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementUiEvent
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementUiState
+import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentTimeSpan
 import com.cbgm.sparrow.feature.attachments.presentation.mapper.toMediaItemUi
 import com.cbgm.sparrow.feature.media.presentation.component.MediaThumbnail
 import com.cbgm.sparrow.feature.media.presentation.component.MediaViewer
 import com.cbgm.sparrow.feature.media.presentation.model.MediaItemUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaTypeUi
 import com.cbgm.sparrow.feature.media.util.toReadableByteSize
+import com.cbgm.sparrow.feature.voice.presentation.message.VoiceMessageListItem
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_cancel
 import com.cbgm.sparrow.resources.feature_attachments_delete_confirm
 import com.cbgm.sparrow.resources.feature_attachments_delete_description
 import com.cbgm.sparrow.resources.feature_attachments_delete_title
+import com.cbgm.sparrow.resources.feature_attachments_deselect_all
+import com.cbgm.sparrow.resources.feature_attachments_empty_period
+import com.cbgm.sparrow.resources.feature_attachments_empty_tab
 import com.cbgm.sparrow.resources.feature_attachments_files
 import com.cbgm.sparrow.resources.feature_attachments_media
 import com.cbgm.sparrow.resources.feature_attachments_media_and_files
+import com.cbgm.sparrow.resources.feature_attachments_select_all
 import com.cbgm.sparrow.resources.feature_attachments_selected_count
+import com.cbgm.sparrow.resources.feature_attachments_show_all
+import com.cbgm.sparrow.resources.feature_attachments_time_all
+import com.cbgm.sparrow.resources.feature_attachments_time_custom
+import com.cbgm.sparrow.resources.feature_attachments_time_filter
+import com.cbgm.sparrow.resources.feature_attachments_time_month
+import com.cbgm.sparrow.resources.feature_attachments_time_pick_apply
+import com.cbgm.sparrow.resources.feature_attachments_time_pick_title
+import com.cbgm.sparrow.resources.feature_attachments_time_week
+import com.cbgm.sparrow.resources.feature_attachments_time_year
+import com.cbgm.sparrow.resources.feature_attachments_voice
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.lazy.grid.items as gridItems
 
@@ -84,10 +116,13 @@ fun AttachmentManagementScreen(
     modifier: Modifier = Modifier
 ) {
     val mediaItems = remember(uiState.attachments) {
-        uiState.attachments.filter { part -> part is ImageUi || part is VideoUi }
+        uiState.attachments.filter(AttachmentManagementTab.MEDIA::contains)
     }
     val fileItems = remember(uiState.attachments) {
         uiState.attachments.filterIsInstance<FileUi>()
+    }
+    val voiceItems = remember(uiState.attachments) {
+        uiState.attachments.filterIsInstance<VoiceUi>()
     }
     val onAttachmentClick = remember(onUiEvent) {
         { id: String -> onUiEvent(AttachmentManagementUiEvent.AttachmentClicked(id)) }
@@ -105,6 +140,9 @@ fun AttachmentManagementScreen(
                 selectedCount = uiState.selectedIds.size,
                 isDeleting = uiState.isDeleting,
                 hasAttachments = uiState.hasAttachments,
+                canSelectAll = uiState.tabAttachments.isNotEmpty(),
+                isAllTabSelected = uiState.isAllTabSelected,
+                timeSpan = uiState.timeSpan,
                 onUiEvent = onUiEvent
             )
         }
@@ -113,7 +151,7 @@ fun AttachmentManagementScreen(
             modifier = Modifier.fillMaxSize()
                 .padding(
                     start = MaterialTheme.spacing.screenPadding,
-                    top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.base,
+                    top = innerPadding.calculateTopPadding(),
                     end = MaterialTheme.spacing.screenPadding,
                     bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.small
                 )
@@ -121,7 +159,11 @@ fun AttachmentManagementScreen(
             AttachmentManagementBody(
                 mediaItems = mediaItems,
                 fileItems = fileItems,
+                voiceItems = voiceItems,
+                createdAtById = uiState.createdAtById,
                 selectedTab = uiState.selectedTab,
+                timeSpan = uiState.timeSpan,
+                customRange = uiState.customRange,
                 selectedIds = currentSelectedIds,
                 isSelectionMode = currentSelectionMode,
                 bottomPadding = innerPadding.calculateBottomPadding(),
@@ -135,6 +177,11 @@ fun AttachmentManagementScreen(
         visible = uiState.showDeleteConfirmation,
         onUiEvent = onUiEvent
     )
+    AttachmentDateRangeDialog(
+        visible = uiState.showDateRangePicker,
+        initialRange = uiState.customRange,
+        onUiEvent = onUiEvent
+    )
     AttachmentManagementViewer(
         viewerId = uiState.viewerAttachmentId,
         mediaItems = mediaItems,
@@ -146,7 +193,11 @@ fun AttachmentManagementScreen(
 private fun AttachmentManagementBody(
     mediaItems: List<MessagePartUi>,
     fileItems: List<FileUi>,
+    voiceItems: List<VoiceUi>,
+    createdAtById: Map<String, Long>,
     selectedTab: AttachmentManagementTab,
+    timeSpan: AttachmentTimeSpan,
+    customRange: AttachmentDateRange?,
     selectedIds: State<Set<String>>,
     isSelectionMode: State<Boolean>,
     bottomPadding: Dp,
@@ -157,6 +208,22 @@ private fun AttachmentManagementBody(
         selectedTab = selectedTab,
         onTabSelected = { selected -> onUiEvent(AttachmentManagementUiEvent.TabSelected(selected)) }
     )
+    if (timeSpan != AttachmentTimeSpan.ALL) {
+        AttachmentTimeSpanHint(
+            timeSpan = timeSpan,
+            customRange = customRange,
+            onUiEvent = onUiEvent
+        )
+    }
+    val isTabEmpty = when (selectedTab) {
+        AttachmentManagementTab.MEDIA -> mediaItems.isEmpty()
+        AttachmentManagementTab.FILES -> fileItems.isEmpty()
+        AttachmentManagementTab.VOICE -> voiceItems.isEmpty()
+    }
+    if (isTabEmpty) {
+        AttachmentEmptyTab(isFiltered = timeSpan != AttachmentTimeSpan.ALL)
+        return
+    }
     when (selectedTab) {
         AttachmentManagementTab.MEDIA -> MediaGrid(
             attachments = mediaItems,
@@ -167,10 +234,165 @@ private fun AttachmentManagementBody(
 
         AttachmentManagementTab.FILES -> FileList(
             attachments = fileItems,
+            createdAtById = createdAtById,
             selectedIds = selectedIds,
             isSelectionMode = isSelectionMode,
             bottomPadding = bottomPadding,
             onClick = onAttachmentClick
+        )
+
+        AttachmentManagementTab.VOICE -> VoiceList(
+            attachments = voiceItems,
+            createdAtById = createdAtById,
+            selectedIds = selectedIds,
+            isSelectionMode = isSelectionMode,
+            bottomPadding = bottomPadding,
+            onClick = onAttachmentClick
+        )
+    }
+}
+
+/** A filter icon with a dot while a period is active; the menu offers the periods. */
+@Composable
+private fun AttachmentTimeSpanMenu(
+    timeSpan: AttachmentTimeSpan,
+    onUiEvent: (AttachmentManagementUiEvent) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            BadgedBox(
+                badge = {
+                    if (timeSpan != AttachmentTimeSpan.ALL) Badge(containerColor = MaterialTheme.colorScheme.primary)
+                }
+            ) {
+                Icon(
+                    imageVector = SparrowIcons.Filter,
+                    contentDescription = stringResource(Res.string.feature_attachments_time_filter)
+                )
+            }
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            AttachmentTimeSpan.entries.forEach { option ->
+                val selected = option == timeSpan
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = option.label(),
+                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                        )
+                    },
+                    trailingIcon = {
+                        if (selected) {
+                            Icon(
+                                imageVector = SparrowIcons.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    },
+                    onClick = {
+                        expanded = false
+                        onUiEvent(AttachmentManagementUiEvent.TimeSpanSelected(option))
+                    }
+                )
+            }
+        }
+    }
+}
+
+/** One quiet line above the list naming the active period, with a way back to everything. */
+@Composable
+private fun AttachmentTimeSpanHint(
+    timeSpan: AttachmentTimeSpan,
+    customRange: AttachmentDateRange?,
+    onUiEvent: (AttachmentManagementUiEvent) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.small),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = if (timeSpan == AttachmentTimeSpan.CUSTOM) customRange?.toLabel() ?: timeSpan.label() else timeSpan.label(),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        SparrowLink(
+            text = stringResource(Res.string.feature_attachments_show_all),
+            onClick = { onUiEvent(AttachmentManagementUiEvent.TimeSpanSelected(AttachmentTimeSpan.ALL)) }
+        )
+    }
+}
+
+@Composable
+private fun AttachmentTimeSpan.label(): String =
+    stringResource(
+        when (this) {
+            AttachmentTimeSpan.ALL -> Res.string.feature_attachments_time_all
+            AttachmentTimeSpan.WEEK -> Res.string.feature_attachments_time_week
+            AttachmentTimeSpan.MONTH -> Res.string.feature_attachments_time_month
+            AttachmentTimeSpan.YEAR -> Res.string.feature_attachments_time_year
+            AttachmentTimeSpan.CUSTOM -> Res.string.feature_attachments_time_custom
+        }
+    )
+
+/** The picker reports midnight UTC; noon UTC formats as that calendar day in almost every time zone. */
+private fun AttachmentDateRange.toLabel(): String {
+    val start = formatDate(startUtcDayMilliseconds + HALF_DAY_MILLISECONDS)
+    val end = formatDate(endUtcDayMilliseconds + HALF_DAY_MILLISECONDS)
+    return if (start == end) start else "$start – $end"
+}
+
+private const val HALF_DAY_MILLISECONDS = 43_200_000L
+private const val DAY_MILLISECONDS = 86_400_000L
+
+@Composable
+private fun AttachmentDateRangeDialog(
+    visible: Boolean,
+    initialRange: AttachmentDateRange?,
+    onUiEvent: (AttachmentManagementUiEvent) -> Unit
+) {
+    if (!visible) return
+
+    val today = remember { localEpochDay(SystemClock.nowEpochMilliseconds()) }
+    SparrowDateRangeDialog(
+        isVisible = true,
+        title = stringResource(Res.string.feature_attachments_time_pick_title),
+        confirmText = stringResource(Res.string.feature_attachments_time_pick_apply),
+        lastSelectableEpochDay = today,
+        initialStartEpochDay = initialRange?.startUtcDayMilliseconds?.floorDiv(DAY_MILLISECONDS),
+        initialEndEpochDay = initialRange?.endUtcDayMilliseconds?.floorDiv(DAY_MILLISECONDS),
+        onConfirm = { start, end ->
+            onUiEvent(
+                AttachmentManagementUiEvent.CustomRangeSelected(
+                    AttachmentDateRange(
+                        startUtcDayMilliseconds = start * DAY_MILLISECONDS,
+                        endUtcDayMilliseconds = end * DAY_MILLISECONDS
+                    )
+                )
+            )
+        },
+        onDismissRequest = { onUiEvent(AttachmentManagementUiEvent.CustomRangeDismissed) }
+    )
+}
+
+@Composable
+private fun AttachmentEmptyTab(isFiltered: Boolean) {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = stringResource(
+                if (isFiltered) Res.string.feature_attachments_empty_period else Res.string.feature_attachments_empty_tab
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -229,6 +451,9 @@ private fun AttachmentManagementTopBar(
     selectedCount: Int,
     isDeleting: Boolean,
     hasAttachments: Boolean,
+    canSelectAll: Boolean,
+    isAllTabSelected: Boolean,
+    timeSpan: AttachmentTimeSpan,
     onUiEvent: (AttachmentManagementUiEvent) -> Unit
 ) {
     SparrowTopBar(
@@ -249,6 +474,21 @@ private fun AttachmentManagementTopBar(
         actions = {
             if (isSelectionMode) {
                 IconButton(
+                    onClick = { onUiEvent(AttachmentManagementUiEvent.SelectAllClicked) },
+                    enabled = canSelectAll && !isDeleting
+                ) {
+                    Icon(
+                        imageVector = if (isAllTabSelected) SparrowIcons.Deselect else SparrowIcons.SelectAll,
+                        contentDescription = stringResource(
+                            if (isAllTabSelected) {
+                                Res.string.feature_attachments_deselect_all
+                            } else {
+                                Res.string.feature_attachments_select_all
+                            }
+                        )
+                    )
+                }
+                IconButton(
                     onClick = { onUiEvent(AttachmentManagementUiEvent.DeleteSelectedClicked) },
                     enabled = selectedCount > 0 && !isDeleting
                 ) {
@@ -262,9 +502,10 @@ private fun AttachmentManagementTopBar(
                     onClick = { onUiEvent(AttachmentManagementUiEvent.SelectionCleared) },
                     enabled = !isDeleting
                 ) {
-                    Icon(imageVector = SparrowIcons.Deselect, contentDescription = null)
+                    Icon(imageVector = SparrowIcons.Close, contentDescription = null)
                 }
             } else {
+                AttachmentTimeSpanMenu(timeSpan = timeSpan, onUiEvent = onUiEvent)
                 IconButton(
                     onClick = { onUiEvent(AttachmentManagementUiEvent.SelectionStarted) },
                     enabled = hasAttachments
@@ -281,11 +522,12 @@ private fun AttachmentTabs(
     selectedTab: AttachmentManagementTab,
     onTabSelected: (AttachmentManagementTab) -> Unit
 ) {
-    val tabs = listOf(AttachmentManagementTab.MEDIA, AttachmentManagementTab.FILES)
+    val tabs = AttachmentManagementTab.entries
     SparrowTabs(
         labels = listOf(
             stringResource(Res.string.feature_attachments_media),
-            stringResource(Res.string.feature_attachments_files)
+            stringResource(Res.string.feature_attachments_files),
+            stringResource(Res.string.feature_attachments_voice)
         ),
         selectedIndex = tabs.indexOf(selectedTab),
         onSelect = { index -> onTabSelected(tabs[index]) },
@@ -435,6 +677,7 @@ private fun AttachmentSelectionIndicator(
 @Composable
 private fun FileList(
     attachments: List<FileUi>,
+    createdAtById: Map<String, Long>,
     selectedIds: State<Set<String>>,
     isSelectionMode: State<Boolean>,
     bottomPadding: Dp,
@@ -454,6 +697,7 @@ private fun FileList(
             ) { index, attachment ->
                 SelectableAttachmentFileRow(
                     attachment = attachment,
+                    createdAtEpochMilliseconds = createdAtById[attachment.id],
                     selectionIds = selectedIds,
                     selectionMode = isSelectionMode,
                     onClick = remember(onClick, attachment.id) {
@@ -481,6 +725,7 @@ private fun FileList(
 @Composable
 private fun SelectableAttachmentFileRow(
     attachment: FileUi,
+    createdAtEpochMilliseconds: Long?,
     selectionIds: State<Set<String>>,
     selectionMode: State<Boolean>,
     onClick: () -> Unit
@@ -489,6 +734,7 @@ private fun SelectableAttachmentFileRow(
     val selected = isSelectionMode && attachment.id in selectionIds.value
     AttachmentFileRow(
         attachment = attachment,
+        createdAtEpochMilliseconds = createdAtEpochMilliseconds,
         selected = selected,
         isSelectionMode = isSelectionMode,
         onClick = onClick
@@ -498,6 +744,7 @@ private fun SelectableAttachmentFileRow(
 @Composable
 private fun AttachmentFileRow(
     attachment: FileUi,
+    createdAtEpochMilliseconds: Long?,
     selected: Boolean,
     isSelectionMode: Boolean,
     onClick: () -> Unit
@@ -520,15 +767,89 @@ private fun AttachmentFileRow(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = attachment.byteSize.toReadableByteSize(),
+                text = listOfNotNull(
+                    attachment.byteSize.toReadableByteSize(),
+                    createdAtEpochMilliseconds?.let(::formatDate)
+                ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         AttachmentFileSelectionIndicator(selected = selected, isSelectionMode = isSelectionMode)
+    }
+}
+
+@Composable
+private fun VoiceList(
+    attachments: List<VoiceUi>,
+    createdAtById: Map<String, Long>,
+    selectedIds: State<Set<String>>,
+    isSelectionMode: State<Boolean>,
+    bottomPadding: Dp,
+    onClick: (String) -> Unit
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            top = MaterialTheme.spacing.small,
+            bottom = bottomPadding + MaterialTheme.spacing.screenPadding
+        )
+    ) {
+        itemsIndexed(
+            items = attachments,
+            key = { _, attachment -> attachment.id }
+        ) { index, attachment ->
+            val selectionMode = isSelectionMode.value
+            VoiceRow(
+                attachment = attachment,
+                title = createdAtById[attachment.id]?.let { createdAt ->
+                    "${formatDate(createdAt)} · ${formatMessageTime(createdAt)}"
+                }.orEmpty(),
+                selected = selectionMode && attachment.id in selectedIds.value,
+                isSelectionMode = selectionMode,
+                onClick = remember(onClick, attachment.id) { { onClick(attachment.id) } }
+            )
+            if (index < attachments.lastIndex) {
+                HorizontalDivider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = MaterialTheme.spacing.listDividerStart),
+                    thickness = Dimens.Base.dividerThickness,
+                    color = MaterialTheme.colorScheme.divider
+                )
+            }
+        }
+    }
+}
+
+/** In selection mode a tap selects the row instead of reaching the player. */
+@Composable
+private fun VoiceRow(
+    attachment: VoiceUi,
+    title: String,
+    selected: Boolean,
+    isSelectionMode: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = MaterialTheme.spacing.small),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(modifier = Modifier.weight(1f)) {
+            VoiceMessageListItem(part = attachment, title = title)
+            if (isSelectionMode) {
+                Box(modifier = Modifier.matchParentSize().clickable(onClick = onClick))
+            }
+        }
+        if (isSelectionMode) {
+            Spacer(Modifier.size(MaterialTheme.spacing.small))
+            Box(modifier = Modifier.clickable(onClick = onClick)) {
+                AttachmentFileSelectionIndicator(selected = selected, isSelectionMode = true)
+            }
+        }
     }
 }
 
@@ -610,6 +931,13 @@ private fun previewAttachmentManagementUiState(): AttachmentManagementUiState =
                     mimeType = "application/pdf",
                     byteSize = 240_000,
                     fileName = "document.pdf"
+                ),
+                VoiceUi(
+                    id = "preview-voice",
+                    mimeType = "audio/mp4",
+                    byteSize = 12_000,
+                    durationMilliseconds = 9_000
                 )
-            )
+            ),
+        createdAtById = mapOf("preview-file" to 1_765_000_000_000L, "preview-voice" to 1_765_000_000_000L)
     )

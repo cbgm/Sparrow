@@ -67,4 +67,26 @@
     <string name="app_error_identity_change_approve_failed">Die Identitätsänderung konnte nicht bestätigt werden.</string>
     <string name="app_error_identity_invitation_update_failed">Die Einladung konnte nicht aktualisiert werden.</string>
     <string name="base_unknown_contact">Unbekannter Kontakt</string>
+    <string name="base_month_january">Januar</string>
+    <string name="base_month_february">Februar</string>
+    <string name="base_month_march">März</string>
+    <string name="base_month_april">April</string>
+    <string name="base_month_may">Mai</string>
+    <string name="base_month_june">Juni</string>
+    <string name="base_month_july">Juli</string>
+    <string name="base_month_august">August</string>
+    <string name="base_month_september">September</string>
+    <string name="base_month_october">Oktober</string>
+    <string name="base_month_november">November</string>
+    <string name="base_month_december">Dezember</string>
+    <string name="base_weekday_monday_initial">M</string>
+    <string name="base_weekday_tuesday_initial">D</string>
+    <string name="base_weekday_wednesday_initial">M</string>
+    <string name="base_weekday_thursday_initial">D</string>
+    <string name="base_weekday_friday_initial">F</string>
+    <string name="base_weekday_saturday_initial">S</string>
+    <string name="base_weekday_sunday_initial">S</string>
+    <string name="base_previous_month">Vorheriger Monat</string>
+    <string name="base_next_month">Nächster Monat</string>
+    <string name="base_date_range_hint">Ersten und letzten Tag antippen</string>
 </resources>

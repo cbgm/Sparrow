@@ -6,5 +6,6 @@ data class AttachmentStorageSummary(
     val isGroup: Boolean,
     val mediaCount: Int,
     val fileCount: Int,
+    val voiceCount: Int,
     val byteSize: Long
 )

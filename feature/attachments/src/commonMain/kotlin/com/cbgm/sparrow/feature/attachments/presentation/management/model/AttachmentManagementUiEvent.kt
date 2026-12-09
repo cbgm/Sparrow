@@ -11,6 +11,19 @@ sealed interface AttachmentManagementUiEvent {
 
     data object SelectionCleared : AttachmentManagementUiEvent
 
+    /** Selects everything the selected tab shows, or clears it again when all of it is selected. */
+    data object SelectAllClicked : AttachmentManagementUiEvent
+
+    data class TimeSpanSelected(
+        val timeSpan: AttachmentTimeSpan
+    ) : AttachmentManagementUiEvent
+
+    data class CustomRangeSelected(
+        val range: AttachmentDateRange
+    ) : AttachmentManagementUiEvent
+
+    data object CustomRangeDismissed : AttachmentManagementUiEvent
+
     data class AttachmentClicked(
         val attachmentId: String
     ) : AttachmentManagementUiEvent

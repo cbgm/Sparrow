@@ -16,8 +16,9 @@ internal fun AttachmentStorageSummaryDto.toAttachmentStorageSummary(): Attachmen
         conversationId = conversationId,
         displayName = displayName,
         isGroup = isGroup,
-        mediaCount = storedParts.count { part -> part !is FileDto },
+        mediaCount = storedParts.count { part -> part is ImageDto || part is VideoDto },
         fileCount = storedParts.count { part -> part is FileDto },
+        voiceCount = storedParts.count { part -> part is VoiceDto },
         byteSize = storedParts.sumOf(MessagePartDto::byteSize)
     )
 }

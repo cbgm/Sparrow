@@ -17,6 +17,12 @@ touch. Part of this is enforced by the custom detekt rules in `quality/detekt-ru
 - `androidApp` stays thin; platform code goes into the owning module's `androidMain` / `iosMain` under `device/`.
 - No dependency cycles; a lower module never reaches up for convenience. Feature-to-feature dependencies only where
   `docs/architecture/dependency-rules.md` allows them.
+- Never work around a dependency direction with a slot or callback parameter (e.g. a `@Composable (X) -> Unit` passed
+  in from navigation because the feature cannot import the module that owns `X`). Reverse the dependency instead:
+  move what the lower module reads from the other feature into a `…Source` contract in `:protocol`, implement it
+  there with a datasource, and let the feature that needs the UI depend on the other one directly. Example:
+  `:feature:voice` reads audio and transcripts through `VoiceAttachmentSource`, so `:feature:attachments` can use
+  `VoiceMessageListItem` itself.
 - Conversation writes go through `:feature:conversationorchestration:*` (commands and workflows); `:feature:chats`
   only presents and reads.
 - Only `:feature:chats` may call the orchestration, through `ConversationOrchestrator` in

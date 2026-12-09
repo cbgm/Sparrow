@@ -46,7 +46,7 @@ Settings can enable local message-safety analysis. Messages with detected reason
 
 ## 9. Attachment storage
 
-Settings includes attachment storage/management. Incoming image/video/file copies are grouped by conversation. Location/contact structured payloads are not presented as saved media/files.
+Settings includes attachment storage/management. Incoming image/video/file copies and voice messages are grouped by conversation. A conversation's saved items have three tabs, Media, Files and Voice, and a filter icon in the top bar to narrow them to the last 7 days, 30 days, 12 months or dates you pick. In selection mode, the select-all button selects everything the tab shows, ready to delete. Location/contact structured payloads are not presented as saved media/files.
 
 ## 10. Network settings and diagnostics
 

@@ -189,7 +189,8 @@ private fun AttachmentStorageContent(
                                             stringResource(
                                                 Res.string.feature_attachments_conversation_storage_description,
                                                 summary.mediaCount,
-                                                summary.fileCount
+                                                summary.fileCount,
+                                                summary.voiceCount
                                             ),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
