@@ -1,7 +1,9 @@
 package com.cbgm.sparrow.core.ui.component
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,12 +34,14 @@ import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.divider
 import com.cbgm.sparrow.core.ui.theme.spacing
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SparrowDetailRow(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     title: String,
     onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
     subtitle: String? = null,
     enabled: Boolean = true,
     showChevron: Boolean = true,
@@ -52,12 +56,13 @@ fun SparrowDetailRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
-                    if (onClick != null) {
-                        Modifier.clickable(
+                    if (onClick != null || onLongClick != null) {
+                        Modifier.combinedClickable(
                             enabled = enabled,
                             interactionSource = null,
                             indication = rememberRowRipple(rippleColor),
-                            onClick = onClick
+                            onLongClick = onLongClick,
+                            onClick = onClick ?: {}
                         )
                     } else {
                         Modifier

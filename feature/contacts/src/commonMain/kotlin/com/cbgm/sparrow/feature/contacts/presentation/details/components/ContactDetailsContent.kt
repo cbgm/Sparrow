@@ -50,6 +50,7 @@ internal fun ContactDetailsContent(
     onMediaAndFiles: () -> Unit,
     scrollState: ScrollState,
     innerPadding: PaddingValues,
+    onCopyPhoneNumber: (String) -> Unit,
     page: ContactDetailPage = ContactDetailPage.Overview,
     onPageSelected: (ContactDetailPage) -> Unit = {}
 ) {
@@ -72,7 +73,8 @@ internal fun ContactDetailsContent(
                         icon = SparrowIcons.Phone,
                         title = stringResource(Res.string.base_phone_numbers),
                         subtitle = contact.preferredPhoneNumber,
-                        onClick = { onPageSelected(ContactDetailPage.Phones) }
+                        onClick = { onPageSelected(ContactDetailPage.Phones) },
+                        onLongClick = contact.preferredPhoneNumber?.let { number -> { onCopyPhoneNumber(number) } }
                     )
                     SparrowDetailRow(
                         icon = SparrowIcons.ContactCard,
@@ -127,6 +129,7 @@ internal fun ContactDetailsContent(
                     ContactPhoneNumbersSection(
                         phoneNumbers = contact.phoneNumbers,
                         preferredPhoneNumberId = contact.preferredPhoneNumberId,
+                        onCopyPhoneNumber = onCopyPhoneNumber,
                         showTitle = false
                     )
                 }
@@ -163,6 +166,7 @@ private fun ContactDetailsContentPreview() {
             onMediaAndFiles = {},
             scrollState = rememberScrollState(),
             innerPadding = PaddingValues(),
+            onCopyPhoneNumber = {},
             modifier = Modifier.fillMaxSize()
         )
     }
