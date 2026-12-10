@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.contacts.presentation.overview.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
@@ -30,7 +31,7 @@ fun OverviewContactsTopBar(
     onSearchQueryChanged: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    Column {
+    Column(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
         SparrowTopBar(
             windowInsets = WindowInsets(MaterialTheme.spacing.zero),
             containerColor = containerColor,

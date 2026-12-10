@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.contacts.presentation.overview.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,7 +36,7 @@ fun MemberSelectionContactsTopBar(
     onSearchQueryChanged: (String) -> Unit,
     onConfirmed: () -> Unit
 ) {
-    Column {
+    Column(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
         SparrowTopBar(
             containerColor = containerColor,
             title = {
