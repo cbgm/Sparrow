@@ -19,6 +19,7 @@ val contactImportModule =
                 findRemoteIdentityPeerId = get(),
                 startManualIdentityExchange = get(),
                 deviceContactWriterRepository = get(),
+                importDeviceContacts = get(),
                 getContact = get()
             )
         }

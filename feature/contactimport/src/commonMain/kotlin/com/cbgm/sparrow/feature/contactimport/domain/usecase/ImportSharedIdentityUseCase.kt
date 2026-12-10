@@ -5,9 +5,11 @@ import com.cbgm.sparrow.feature.contacts.domain.model.Contact
 import com.cbgm.sparrow.feature.contacts.domain.model.IdentityImportTrust
 import com.cbgm.sparrow.feature.contacts.domain.model.ImportContactRequest
 import com.cbgm.sparrow.feature.contacts.domain.model.device.AddDeviceContactRequest
+import com.cbgm.sparrow.feature.contacts.domain.model.device.AddDeviceContactResult
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactRepository
 import com.cbgm.sparrow.feature.contacts.domain.repository.DeviceContactWriterRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ImportDeviceContactsUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.RemoteIdentityOrigin
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityShareRepository
 import com.cbgm.sparrow.feature.identity.domain.usecase.CancelIdentityExchangeUseCase
@@ -23,6 +25,7 @@ class ImportSharedIdentityUseCase(
     private val findRemoteIdentityPeerId: FindRemoteIdentityPeerIdUseCase,
     private val startManualIdentityExchange: StartManualIdentityExchangeUseCase,
     private val deviceContactWriterRepository: DeviceContactWriterRepository,
+    private val importDeviceContacts: ImportDeviceContactsUseCase,
     private val getContact: GetContactUseCase
 ) {
     suspend operator fun invoke(
@@ -84,17 +87,26 @@ class ImportSharedIdentityUseCase(
             cancelIdentityExchange(persistedContact.id).getOrThrow()
             startManualIdentityExchange(persistedContact.id).getOrThrow()
 
-            val importedContact =
+            val contactBeforeLink =
                 getContact(persistedContact.id).getOrThrow()
                     ?: error("Imported contact could not be loaded")
 
-            deviceContactWriterRepository.addIfNotExists(
-                AddDeviceContactRequest(
-                    displayName = displayName ?: importedContact.displayName,
-                    phoneNumber = phoneNumber
-                )
-            ).getOrThrow()
+            val phoneBookResult =
+                deviceContactWriterRepository.addIfNotExists(
+                    AddDeviceContactRequest(
+                        displayName = displayName ?: contactBeforeLink.displayName,
+                        phoneNumber = phoneNumber
+                    )
+                ).getOrThrow()
 
-            importedContact
+            // Link the contact to its phone book entry right away instead of on the next app start.
+            // Until then it counts as "not in your contacts", and group chats show its number.
+            // A failed sync doesn't fail the import: the sync at the next app start links it.
+            if (phoneBookResult == AddDeviceContactResult.Added || phoneBookResult == AddDeviceContactResult.AlreadyExists) {
+                importDeviceContacts()
+            }
+
+            getContact(persistedContact.id).getOrThrow()
+                ?: error("Imported contact could not be loaded")
         }
 }

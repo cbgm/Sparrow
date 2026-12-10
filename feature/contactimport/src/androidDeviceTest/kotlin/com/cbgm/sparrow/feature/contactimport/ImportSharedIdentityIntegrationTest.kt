@@ -14,8 +14,11 @@ import com.cbgm.sparrow.feature.contacts.domain.model.ImportDeviceContactRequest
 import com.cbgm.sparrow.feature.contacts.domain.model.ImportDevicePhoneNumber
 import com.cbgm.sparrow.feature.contacts.domain.model.device.AddDeviceContactRequest
 import com.cbgm.sparrow.feature.contacts.domain.model.device.AddDeviceContactResult
+import com.cbgm.sparrow.feature.contacts.domain.model.device.DeviceContact
 import com.cbgm.sparrow.feature.contacts.domain.repository.DeviceContactWriterRepository
+import com.cbgm.sparrow.feature.contacts.domain.repository.DeviceContactsRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ImportDeviceContactsUseCase
 import com.cbgm.sparrow.feature.identity.data.repository.IdentityShareRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteIdentityImportRepositoryImpl
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
@@ -114,6 +117,7 @@ class ImportSharedIdentityIntegrationTest {
                 findRemoteIdentityPeerId = FindRemoteIdentityPeerIdUseCase(identityReads),
                 startManualIdentityExchange = StartManualIdentityExchangeUseCase(TestIdentityExchangeRepository),
                 deviceContactWriterRepository = TestDeviceContactWriterRepository,
+                importDeviceContacts = ImportDeviceContactsUseCase(TestDeviceContactsRepository, contactRepository),
                 getContact = GetContactUseCase(contactRepository, GetRemoteIdentityUseCase(identityReads))
             )
     }
@@ -363,4 +367,8 @@ private object TestDeviceContactWriterRepository : DeviceContactWriterRepository
     override suspend fun addIfNotExists(
         request: AddDeviceContactRequest
     ): Result<AddDeviceContactResult> = Result.success(AddDeviceContactResult.AlreadyExists)
+}
+
+private object TestDeviceContactsRepository : DeviceContactsRepository {
+    override suspend fun getContacts(): Result<List<DeviceContact>> = Result.success(emptyList())
 }

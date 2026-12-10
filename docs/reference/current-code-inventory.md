@@ -560,7 +560,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GetContactUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/GetContactUseCase.kt` |
 | `GetMailboxContactStatesUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/GetMailboxContactStatesUseCase.kt` |
 | `GetMailboxRouteSigningPublicKeyUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/GetMailboxRouteSigningPublicKeyUseCase.kt` |
-| `ImportContactUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ImportContactUseCase.kt` |
 | `ImportDeviceContactsUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ImportDeviceContactsUseCase.kt` |
 | `ObserveBlockedContactsContextUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ObserveBlockedContactsContextUseCase.kt` |
 | `ObserveContactBlocklistUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ObserveContactBlocklistUseCase.kt` |

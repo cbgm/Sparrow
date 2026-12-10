@@ -20,7 +20,6 @@ import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactSafetyNumberUs
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxContactStatesUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxRouteSigningPublicKeyUseCase
-import com.cbgm.sparrow.feature.contacts.domain.usecase.ImportContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ImportDeviceContactsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveBlockedContactsContextUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactBlocklistUseCase
@@ -97,18 +96,6 @@ val contactsModule =
 
         factory {
             AddDeviceContactUseCase(repository = get())
-        }
-
-        factory {
-            ImportContactUseCase(
-                contactRepository = get(),
-                cancelIdentityExchange = get(),
-                importRemoteIdentity = get(),
-                findRemoteIdentityPeerId = get(),
-                startManualIdentityExchange = get(),
-                deviceContactWriterRepository = get(),
-                getContact = get()
-            )
         }
 
         factory {
