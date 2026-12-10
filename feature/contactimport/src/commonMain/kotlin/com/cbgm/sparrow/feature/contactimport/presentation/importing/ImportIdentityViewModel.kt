@@ -138,7 +138,6 @@ class ImportIdentityViewModel(
                         isImporting = false,
                         importedContactName = contact.displayName ?: "Unnamed contact",
                         importedIdentityTrust = identityImportTrust.toUi(),
-                        scanAttempt = it.scanAttempt + 1,
                         errorMessage = null
                     )
                 }
@@ -148,7 +147,13 @@ class ImportIdentityViewModel(
                         isImporting = false,
                         importedContactName = null,
                         importedIdentityTrust = null,
-                        scanAttempt = it.scanAttempt + 1,
+                        // The camera only reopens when a scanned code failed, never after pasting.
+                        scanAttempt =
+                            if (identityImportTrust == IdentityImportTrust.VERIFIED_IN_PERSON) {
+                                it.scanAttempt + 1
+                            } else {
+                                it.scanAttempt
+                            },
                         errorMessage = userFacingError("ImportIdentityViewModel", error, Res.string.feature_contactimport_error_import_failed)
                     )
                 }
