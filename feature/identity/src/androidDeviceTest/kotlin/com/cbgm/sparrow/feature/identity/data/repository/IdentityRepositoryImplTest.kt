@@ -7,11 +7,18 @@ import com.cbgm.sparrow.core.crypto.signature.SodiumDetachedSignatureCrypto
 import com.cbgm.sparrow.core.crypto.transport.SodiumTransportMessageCipher
 import com.cbgm.sparrow.data.datastore.createSparrowDataStore
 import com.cbgm.sparrow.feature.identity.crypto.SodiumIdentityKeyGenerator
+import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentityKeyDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.SparrowDataStorePublicIdentityDataSource
 import com.cbgm.sparrow.feature.identity.device.AndroidPrivateKeyStorage
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityStatus
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
+import com.cbgm.sparrow.protocol.backup.BackupIdentityKeys
+import com.cbgm.sparrow.protocol.backup.BackupRestoreSource
+import com.cbgm.sparrow.protocol.backup.BackupStatus
+import com.cbgm.sparrow.protocol.backup.BackupStatusSource
 import com.cbgm.sparrow.protocol.identity.LocalIdentityUnavailableException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -76,13 +83,17 @@ class IdentityRepositoryImplTest {
                  * No fake crypto.
                  * No fake storage.
                  */
+                val keyDataSource = LocalIdentityKeyDataSource(privateKeyStorage, publicIdentityDataSource)
                 val repository =
                     IdentityRepositoryImpl(
                         identityKeyGenerator = SodiumIdentityKeyGenerator(),
                         signatureCrypto = SodiumDetachedSignatureCrypto(),
                         transportCipher = SodiumTransportMessageCipher(),
                         privateKeyStorage = privateKeyStorage,
-                        publicIdentityDataSource = publicIdentityDataSource
+                        publicIdentityDataSource = publicIdentityDataSource,
+                        backupStatus = NoBackupStatus,
+                        backupRestore = NoBackupRestore,
+                        keyDataSource = keyDataSource
                     )
 
                 /**
@@ -101,7 +112,7 @@ class IdentityRepositoryImplTest {
                 // A push-token worker may request this before onboarding finishes.
                 // It must be able to distinguish "not created yet" from real failures.
                 assertIs<LocalIdentityUnavailableException>(
-                    repository.getSigningPublicKey().exceptionOrNull()
+                    keyDataSource.getSigningPublicKey().exceptionOrNull()
                 )
 
                 /**
@@ -123,7 +134,7 @@ class IdentityRepositoryImplTest {
                 )
                 assertContentEquals(
                     createdIdentity.signingPublicKey,
-                    repository.getSigningPublicKey().getOrThrow(),
+                    keyDataSource.getSigningPublicKey().getOrThrow(),
                     "Once onboarding creates the identity, the public-key provider must succeed"
                 )
 
@@ -226,7 +237,9 @@ class IdentityRepositoryImplTest {
                         signatureCrypto = SodiumDetachedSignatureCrypto(),
                         transportCipher = SodiumTransportMessageCipher(),
                         privateKeyStorage = privateKeyStorage,
-                        publicIdentityDataSource = publicIdentityDataSource
+                        publicIdentityDataSource = publicIdentityDataSource,
+                        backupStatus = NoBackupStatus,
+                        backupRestore = NoBackupRestore
                     )
 
                 /**
@@ -379,7 +392,9 @@ class IdentityRepositoryImplTest {
                         signatureCrypto = SodiumDetachedSignatureCrypto(),
                         transportCipher = SodiumTransportMessageCipher(),
                         privateKeyStorage = privateKeyStorage,
-                        publicIdentityDataSource = publicIdentityDataSource
+                        publicIdentityDataSource = publicIdentityDataSource,
+                        backupStatus = NoBackupStatus,
+                        backupRestore = NoBackupRestore
                     )
 
                 val status = repository.getStatus().getOrThrow()
@@ -401,4 +416,13 @@ class IdentityRepositoryImplTest {
                     .resolve("identity-test-${System.nanoTime()}.preferences_pb")
                     .absolutePath
         )
+}
+
+private object NoBackupStatus : BackupStatusSource {
+    override fun observeLastBackup(): Flow<BackupStatus?> = flowOf(null)
+}
+
+private object NoBackupRestore : BackupRestoreSource {
+    override suspend fun readIdentityKeys(document: String, password: CharArray): BackupIdentityKeys =
+        throw UnsupportedOperationException()
 }

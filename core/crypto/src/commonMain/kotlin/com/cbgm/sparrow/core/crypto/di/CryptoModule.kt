@@ -1,6 +1,8 @@
 package com.cbgm.sparrow.core.crypto.di
 
 import com.cbgm.sparrow.core.crypto.InitializeCryptoRuntime
+import com.cbgm.sparrow.core.crypto.backup.BackupArchiveCipher
+import com.cbgm.sparrow.core.crypto.backup.SodiumBackupArchiveCipher
 import com.cbgm.sparrow.core.crypto.blob.BlobCipher
 import com.cbgm.sparrow.core.crypto.blob.SodiumBlobCipher
 import com.cbgm.sparrow.core.crypto.circuit.CircuitCipher
@@ -29,6 +31,10 @@ val cryptoModule =
 
         single<CryptoHash> {
             Sha256CryptoHash()
+        }
+
+        single<BackupArchiveCipher> {
+            SodiumBackupArchiveCipher()
         }
 
         single<BlobCipher> {

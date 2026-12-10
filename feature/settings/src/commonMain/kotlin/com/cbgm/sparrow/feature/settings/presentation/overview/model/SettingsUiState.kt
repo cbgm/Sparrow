@@ -15,6 +15,7 @@ data class SettingsUiState(
     val directIdentitySetupMode: DirectIdentitySetupMode = DirectIdentitySetupMode.AUTOMATIC_INVITATION,
     val blockUnknownContactInvites: Boolean = false,
     val blockedContactCount: Int = 0,
+    val lastBackupAtEpochMilliseconds: Long? = null,
     val localEmbeddingState: LocalEmbeddingState = LocalEmbeddingState(),
     val semanticSearchState: SemanticSearchState = SemanticSearchState.Disabled,
     val messageSafetyState: MessageSafetyState = MessageSafetyState.Disabled,

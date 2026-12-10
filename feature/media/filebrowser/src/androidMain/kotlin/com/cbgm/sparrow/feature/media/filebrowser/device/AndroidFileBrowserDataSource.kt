@@ -7,11 +7,11 @@ import android.os.Build
 import android.os.Environment
 import android.webkit.MimeTypeMap
 import androidx.core.content.ContextCompat
+import com.cbgm.sparrow.core.util.format.toReadableByteSize
 import com.cbgm.sparrow.feature.media.data.model.PickedFileDto
 import com.cbgm.sparrow.feature.media.filebrowser.data.datasource.FileBrowserDataSource
 import com.cbgm.sparrow.feature.media.filebrowser.data.model.FileBrowserDirectoryDto
 import com.cbgm.sparrow.feature.media.filebrowser.data.model.FileBrowserEntryDto
-import com.cbgm.sparrow.feature.media.util.toReadableByteSize
 import java.io.File
 
 class AndroidFileBrowserDataSource(

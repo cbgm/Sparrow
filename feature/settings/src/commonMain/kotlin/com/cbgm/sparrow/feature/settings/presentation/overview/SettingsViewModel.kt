@@ -94,6 +94,7 @@ class SettingsViewModel(
                 identitySetupMode = domain.identitySetupMode,
                 blockUnknownContactInvites = domain.blockUnknownContactInvites,
                 blockedContactCount = domain.blockedContactCount,
+                lastBackupAtEpochMilliseconds = domain.lastBackupAtEpochMilliseconds,
                 localEmbeddingState = domain.localEmbeddingState,
                 semanticSearchState = domain.semanticSearchState,
                 messageSafetyState = domain.messageSafetyState,
@@ -157,6 +158,7 @@ class SettingsViewModel(
             SettingsUiEvent.PreferredNodeClicked -> navigator.navigateTo(AppRoute.PreferredNode)
             SettingsUiEvent.CircuitHopsClicked -> navigator.navigateTo(AppRoute.CircuitHops)
             SettingsUiEvent.AttachmentStorageClicked -> navigator.navigateTo(AppRoute.AttachmentStorage)
+            SettingsUiEvent.BackupClicked -> navigator.navigateTo(AppRoute.Backup)
             SettingsUiEvent.VersionRowTapped -> handleVersionTap()
         }
     }

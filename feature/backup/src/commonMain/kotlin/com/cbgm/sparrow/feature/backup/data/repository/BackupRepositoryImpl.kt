@@ -1,0 +1,184 @@
+package com.cbgm.sparrow.feature.backup.data.repository
+
+import com.cbgm.sparrow.core.crypto.backup.BackupArchiveCipher
+import com.cbgm.sparrow.core.util.id.IdGenerator
+import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.core.util.time.SystemClock
+import com.cbgm.sparrow.data.database.backup.LocalDataSnapshot
+import com.cbgm.sparrow.data.database.util.DatabaseConstants
+import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat
+import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.writeEntry
+import com.cbgm.sparrow.feature.backup.data.datasource.BackupDocumentDataSource
+import com.cbgm.sparrow.feature.backup.data.datasource.BackupPreferencesDataSource
+import com.cbgm.sparrow.feature.backup.data.datasource.BackupRestoreDataSource
+import com.cbgm.sparrow.feature.backup.data.datasource.BackupStatusDataSource
+import com.cbgm.sparrow.feature.backup.data.model.BackupManifestDto
+import com.cbgm.sparrow.feature.backup.data.model.GroupKeyDto
+import com.cbgm.sparrow.feature.backup.device.AppRestarter
+import com.cbgm.sparrow.feature.backup.domain.model.BackupContent
+import com.cbgm.sparrow.feature.backup.domain.model.BackupFromOlderAppException
+import com.cbgm.sparrow.feature.backup.domain.model.BackupOverview
+import com.cbgm.sparrow.feature.backup.domain.model.LastBackup
+import com.cbgm.sparrow.feature.backup.domain.model.OpenedBackup
+import com.cbgm.sparrow.feature.backup.domain.repository.BackupRepository
+import com.cbgm.sparrow.feature.identity.domain.model.IdentityKeyMaterial
+import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
+import com.cbgm.sparrow.protocol.backup.BackupStatus
+import com.cbgm.sparrow.protocol.backup.GroupKeyBackupSource
+import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
+import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import okio.BufferedSink
+import okio.FileSystem
+import okio.buffer
+import kotlin.io.encoding.Base64
+
+internal class BackupRepositoryImpl(
+    private val snapshot: LocalDataSnapshot,
+    private val preferences: BackupPreferencesDataSource,
+    private val status: BackupStatusDataSource,
+    private val documents: BackupDocumentDataSource,
+    private val encryptionKeys: LocalEncryptionKeyPairSource,
+    private val signingKeys: LocalSigningKeyPairSource,
+    private val groupKeys: GroupKeyBackupSource,
+    private val cipher: BackupArchiveCipher,
+    private val restore: BackupRestoreDataSource,
+    private val restarter: AppRestarter
+) : BackupRepository {
+    private val logger = SparrowLog.withTag("BackupRepository")
+
+    override fun observeLastBackup(): Flow<LastBackup?> =
+        status.observeLastBackup().map { last ->
+            last?.let {
+                LastBackup(
+                    createdAtEpochMilliseconds = it.createdAtEpochMilliseconds,
+                    includesMessages = it.includesMessages,
+                    includesAttachments = it.includesAttachments
+                )
+            }
+        }
+
+    override suspend fun loadOverview(): Result<BackupOverview> =
+        safeSuspendCall {
+            BackupOverview(
+                conversationCount = snapshot.conversationCount(),
+                attachmentBytes = snapshot.attachmentBytes()
+            )
+        }
+
+    override suspend fun create(content: BackupContent, password: CharArray, destination: String): Result<Unit> =
+        safeSuspendCall {
+            withContext(Dispatchers.IO) {
+                val databaseCopy = snapshot.temporaryDirectory / "${IdGenerator.generate(prefix = "backup")}.db"
+                try {
+                    val createdAt = SystemClock.nowEpochMilliseconds()
+                    cipher.encryptingSink(documents.openSink(destination), password).buffer().use { archive ->
+                        writeArchive(archive, content, databaseCopy, createdAt)
+                    }
+                    status.save(BackupStatus(createdAt, content.includeMessages, content.includeAttachments))
+                } catch (error: Throwable) {
+                    runCatching { documents.delete(destination) }
+                    throw error
+                } finally {
+                    FileSystem.SYSTEM.delete(databaseCopy, mustExist = false)
+                }
+            }
+        }.onFailure { error ->
+            logger.error(error) { "Could not create the backup" }
+        }
+
+    private suspend fun writeArchive(
+        archive: BufferedSink,
+        content: BackupContent,
+        databaseCopy: okio.Path,
+        createdAt: Long
+    ) {
+        val database = snapshot.exportDatabase(databaseCopy, content.includeMessages, content.includeAttachments)
+        try {
+            val manifest = BackupManifestDto(
+                formatVersion = BackupManifestDto.FORMAT_VERSION,
+                createdAtEpochMilliseconds = createdAt,
+                databaseSchemaVersion = database.schemaVersion,
+                includesMessages = content.includeMessages,
+                includesAttachments = content.includeAttachments,
+                conversationCount = snapshot.conversationCount()
+            )
+            archive.writeEntry(BackupArchiveFormat.MANIFEST, json.encodeToString(manifest).encodeToByteArray())
+            writeIdentityKeys(archive)
+            writeGroupKeys(archive)
+            archive.writeEntry(BackupArchiveFormat.PREFERENCES, json.encodeToString(preferences.export()).encodeToByteArray())
+            archive.writeEntry(BackupArchiveFormat.DATABASE_KEY, database.key)
+            FileSystem.SYSTEM.source(databaseCopy).use { source -> archive.writeEntry(BackupArchiveFormat.DATABASE, source) }
+            snapshot.storedFiles(content.includeAttachments).forEach { file ->
+                snapshot.openStoredFile(file.relativePath).use { source ->
+                    archive.writeEntry(BackupArchiveFormat.FILE_PREFIX + file.relativePath, source)
+                }
+            }
+        } finally {
+            database.key.fill(0)
+        }
+    }
+
+    override suspend fun open(document: String, password: CharArray): Result<OpenedBackup> =
+        safeSuspendCall(logFailure = false) {
+            val opened = restore.open(document, password)
+            val keys = IdentityKeyMaterial(
+                publicIdentity = PublicIdentity(opened.keys.encryptionPublicKey, opened.keys.signingPublicKey),
+                encryptionPrivateKey = opened.keys.encryptionPrivateKey,
+                signingPrivateKey = opened.keys.signingPrivateKey
+            )
+            val manifest = opened.manifest ?: return@safeSuspendCall OpenedBackup.IdentityOnly(keys)
+            // Without database migrations, only a backup of this version's database can be opened after the restart.
+            if (manifest.databaseSchemaVersion < DatabaseConstants.SCHEMA_VERSION) {
+                keys.wipe()
+                throw BackupFromOlderAppException()
+            }
+            OpenedBackup.Full(
+                keys = keys,
+                conversationCount = manifest.conversationCount,
+                includesMessages = manifest.includesMessages,
+                includesAttachments = manifest.includesAttachments
+            )
+        }
+
+    override suspend fun restoreData(
+        document: String,
+        password: CharArray,
+        onProgress: (Int) -> Unit
+    ): Result<Unit> = safeSuspendCall { restore.restoreData(document, password, onProgress) }
+
+    override fun restartApp() = restarter.restart()
+
+    /** Public and private keys in the order: encryption public, signing public, encryption private, signing private. */
+    private suspend fun writeIdentityKeys(archive: BufferedSink) {
+        val encryption = encryptionKeys.getEncryptionKeyPair().getOrThrow()
+        val signing = signingKeys.getSigningKeyPair().getOrThrow()
+        val material = encryption.publicKey + signing.publicKey + encryption.privateKey + signing.privateKey
+        try {
+            archive.writeEntry(BackupArchiveFormat.IDENTITY_KEYS, material)
+        } finally {
+            material.fill(0)
+            encryption.privateKey.fill(0)
+            signing.privateKey.fill(0)
+        }
+    }
+
+    private suspend fun writeGroupKeys(archive: BufferedSink) {
+        val keys = groupKeys.exportKeys()
+        try {
+            val entries = keys.map { key -> GroupKeyDto(key.groupId, key.epoch, Base64.encode(key.key)) }
+            archive.writeEntry(BackupArchiveFormat.GROUP_KEYS, json.encodeToString(entries).encodeToByteArray())
+        } finally {
+            keys.forEach { key -> key.key.fill(0) }
+        }
+    }
+
+    private companion object {
+        val json = Json { encodeDefaults = true }
+    }
+}

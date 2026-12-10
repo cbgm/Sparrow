@@ -1,5 +1,7 @@
 package com.cbgm.sparrow.feature.membership.crypto
 
+import com.cbgm.sparrow.protocol.backup.GroupKeyMaterial
+
 interface GroupKeyStore {
     suspend fun save(
         groupId: String,
@@ -18,4 +20,7 @@ interface GroupKeyStore {
     )
 
     suspend fun deleteGroup(groupId: String)
+
+    /** Every stored key, for a backup. */
+    suspend fun all(): List<GroupKeyMaterial>
 }

@@ -1,4 +1,4 @@
-# Identity backup, recovery and reconnection
+# Identity recovery and reconnection
 
 This page documents the current identity recovery implementation, including encrypted backup/restore, remote key replacement review, persistent approved reconnection, and retry after process/network interruptions.
 
@@ -6,97 +6,22 @@ This page documents the current identity recovery implementation, including encr
 
 Do not collapse these into one “recovery” action:
 
-1. **Identity backup/export** — copy the current public identity plus both private keys into an encrypted backup document.
+1. **Backup** — one password-protected file with the keys, contacts, groups and optionally messages and attachments; see [Backup](backup.md).
 2. **Identity restore** — restore those exact cryptographic keys on a fresh local installation that has no identity yet.
 3. **Remote identity replacement** — a contact now presents different keys; the old trust binding must not be silently overwritten.
 4. **Conversation reconnection** — explicitly resume/re-authorize an existing peer relationship after an approved change or missing authorization.
 
-## Identity backup
+## Backup
 
-Production classes:
-
-- `PrepareIdentityBackupUseCase`
-- `MarkIdentityBackupExportedUseCase`
-- `GetIdentityBackupStatusUseCase`
-- `ReadIdentityRestoreDocumentUseCase`, `ReadIdentityBackupUseCase`, `SaveRestoredIdentityUseCase`
-- `IdentityBackupRepository`
-- `IdentityBackupRepositoryImpl`
-- `IdentityBackupCodec`
-- `AndroidIdentityBackupCodec`
-- `IdentityBackupStatusDataSource`
-- `IdentityBackupDocumentLauncher`
-- `IdentityBackupSection`
-- `IdentityBackupPasswordDialog`
-- `IdentityBackupViewModel` (export)
-- `IdentityRestoreViewModel`, `IdentityRestoreDialog` (restore during onboarding)
-
-`IdentityBackup` contains `PublicIdentity`, the encryption private key and the signing private key. The model is explicitly documented in code as short-lived sensitive data and must never be logged or persisted unencrypted.
-
-`PrepareIdentityBackupUseCase` requires a password of at least 12 characters, verifies the identity is `READY`, loads both private keys, encrypts through `IdentityBackupRepository`, and zeroes the in-memory private-key arrays in a `finally` block.
-
-```mermaid
-sequenceDiagram
-    participant UI as IdentityBackupViewModel
-    participant PREP as PrepareIdentityBackupUseCase
-    participant ID as IdentityRepository
-    participant CODEC as AndroidIdentityBackupCodec
-    participant SAF as IdentityBackupDocumentLauncher
-    participant MARK as MarkIdentityBackupExportedUseCase
-
-    UI->>PREP: password
-    PREP->>ID: public identity + private keys
-    PREP->>CODEC: encrypt IdentityBackup
-    CODEC-->>UI: encrypted document bytes
-    UI->>SAF: write document
-    SAF-->>UI: document closed successfully
-    UI->>MARK: expected public keys
-    MARK->>ID: verify identity did not change during export
-```
-
-The backup status is keyed to the current signing+encryption public keys and is represented by `IdentityBackupState` (`NOT_BACKED_UP`, `EXPORTED`, `IMPORTED`).
+Creating and restoring backups is done by `:feature:backup` and covers more than the keys; see [Backup](backup.md).
 
 ## Restore after reinstall
 
-Restore is part of onboarding: on the phone page the user enters phone number and name and taps
-*Restore*. `IdentityRestoreViewModel` then runs three stages, and nothing is stored before the
-phone number has been verified:
-
-1. **Read** — the user selects the backup file; `ReadIdentityRestoreDocumentUseCase` reads it
-   (at most 16 KiB) and deletes the temporary copy.
-2. **Decrypt and check** — after the password is entered, `ReadIdentityBackupUseCase` refuses to
-   continue if a local identity already exists, decrypts/authenticates the backup and validates
-   the key pairs (`IdentityRepository.validateIdentityKeys(...)`), all in memory.
-3. **Verify and save** — the phone verification dialog runs (see
-   [Onboarding](onboarding.md#phone-verification)). Only after it succeeds does
-   `SaveRestoredIdentityUseCase` save the local phone/name profile, call
-   `IdentityRepository.restoreIdentity(...)` with the original public identity and private keys,
-   and mark the backup as imported.
-
-Cancelling the verification discards the decrypted backup. Private-key byte arrays, the document
-bytes and the password are wiped after use.
-
-```mermaid
-sequenceDiagram
-    participant UI as IdentityRestoreViewModel
-    participant READ as ReadIdentityBackupUseCase
-    participant VER as PhoneVerificationDialog
-    participant SAVE as SaveRestoredIdentityUseCase
-    participant ID as IdentityRepository
-    participant CODEC as IdentityBackupRepository
-
-    UI->>READ: backup bytes + password
-    READ->>ID: require NOT_CREATED
-    READ->>CODEC: decrypt/authenticate
-    READ->>ID: validateIdentityKeys(...)
-    READ-->>UI: IdentityBackup (in memory)
-    UI->>VER: phone number
-    VER-->>UI: Verified
-    UI->>SAVE: backup + phone + name
-    SAVE->>ID: restoreIdentity(public, private encryption, private signing)
-    SAVE->>CODEC: markImported(restored identity)
-```
-
-The backup restores identity key material; it is not a database backup of conversations/messages/membership rows.
+Restoring a backup on a fresh install is done by `:feature:backup`; see [Backup](backup.md#restoring). Identity only
+provides the identity part: `CheckRestorableIdentityUseCase` refuses when a local identity exists and validates the key
+pairs in memory (`IdentityRepository.validateIdentityKeys(...)`), and after the phone verification
+`SaveRestoredIdentityUseCase` saves the local phone/name profile and calls `IdentityRepository.restoreIdentity(...)`
+with the original public identity and private keys (`IdentityKeyMaterial`, wiped after use).
 
 ## Incomplete identity recovery
 
@@ -105,7 +30,7 @@ The backup restores identity key material; it is not a database backup of conver
 - `PrivateKeyStorage.privateKeyState()` reports `ABSENT`, `PARTIAL`, `AVAILABLE` or `UNUSABLE`. `UNUSABLE` is only reported when the keys can never be decrypted again: the key-store wrapping key is gone or invalidated (`KeyPermanentlyInvalidatedException`), or the stored data is damaged (`AEADBadTagException`, unrecoverable entry, bad Base64). Any other error is thrown.
 - A thrown error is retried (3 attempts with growing delay; for example the key store right after a reboot). If it lasts, startup shows the error screen with **Try again**; nothing is deleted.
 - `INCOMPLETE` (public identity or keys positively missing or unusable, or keys that do not match) is reset silently with `RecoverIncompleteIdentityUseCase` only when there are no chats (`LocalIdentityChangeHandler.hasConversations()`), as after an interrupted setup.
-- With chats, startup shows `IdentityRepairRoute`: **Restore from backup** (`RepairIdentityFromBackupUseCase` / `IdentityRepository.repairIdentityKeys`) puts the private keys of a backup of the *same* identity back under a new key-store key and keeps chats and contacts; a backup of another identity fails with `IdentityBackupMismatchException`. **Reset** deletes chats, contacts and keys after a confirmation and goes to onboarding.
+- With chats, startup shows `IdentityRepairRoute`: **Restore from backup** (`RepairIdentityFromBackupUseCase` / `IdentityRepository.repairIdentityKeys`) puts the private keys of a backup (full or identity-only, picked with the system file picker and read through `BackupRestoreSource`) of the *same* identity back under a new key-store key and keeps chats and contacts; a backup of another identity fails with `IdentityMismatchException`. **Reset** deletes chats, contacts and keys after a confirmation and goes to onboarding.
 
 Missing private keys are a state, not an error: key access fails with `LocalIdentityUnavailableException` without an error log. Background work stops quietly (pending-message sync; envelopes wait until the keys are back). When the keys of the stored identity turn out to be gone while the app runs (`IdentityRepository.observeKeysUsable()`, also the developer button "Simulate lost identity key"), the foreground runtime pauses and `AppNavigation` runs startup again, which shows the restore-or-reset screen; restoring resumes the runtime.
 

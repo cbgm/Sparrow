@@ -1,6 +1,6 @@
 # Identity
 
-`:feature:identity` owns local cryptographic identity, identity exchange/trust state, encrypted identity backup/restore, remote identity-change review and approved reconnection persistence.
+`:feature:identity` owns local cryptographic identity, identity exchange/trust state, checking and storing keys restored from a backup, remote identity-change review and approved reconnection persistence.
 
 ## Core identity
 
@@ -17,7 +17,7 @@ Key types include:
 - `GetLocalPhoneNumberUseCase`, `NormalizeLocalPhoneNumberUseCase`, `SaveLocalPhoneNameUseCase`
 - `IdentityCreateViewModel` (create from the onboarding phone page)
 
-The public identity contains the public encryption/signing keys plus public profile metadata needed by the protocol. Private keys stay local except when the user explicitly exports an encrypted identity backup.
+The public identity contains the public encryption/signing keys plus public profile metadata needed by the protocol. Private keys stay local except inside a password-protected backup the user creates ([Backup](backup.md)).
 
 ## Phone verification at sign-up
 
@@ -35,7 +35,6 @@ Key types:
 - `PhoneVerificationRepository` and `PhoneVerificationStep` (`CodeSent`, `CodeReceived`,
   `Verified(token)`)
 - `FirebasePhoneVerificationRepository` (Android)
-- `IdentitySetupDialogs` (restore + verification dialogs for the onboarding screen)
 
 `PhoneVerificationRepository.sendCode(...)` returns a `Flow<Result<PhoneVerificationStep>>`; the
 Android implementation wraps Firebase phone authentication in a `callbackFlow`. After the code is
@@ -53,7 +52,7 @@ start of the next UTC day: then no SMS is sent. A Directory without phone verifi
 (`LocalIdentityProfileDataSource.keepPhoneVerificationSlot`) and the attestation uses it up.
 
 The dialog only verifies. `IdentityCreateViewModel` creates the keys, and
-`IdentityRestoreViewModel` saves the restored backup, only after the result is `Verified`.
+`BackupRestoreViewModel` (`:feature:backup`) saves a restored identity, only after the result is `Verified`.
 
 The token is kept **in memory only** (`LocalIdentityProfileDataSource.keepPhoneVerificationToken`,
 lifetime 50 minutes) and is never persisted. `AliasClaimRegistrar` in `:feature:transport` sends it
@@ -91,13 +90,11 @@ Cross-feature decisions around invitations/conversations are made by the workflo
 
 ## Backup, restore and key replacement
 
-The current code contains a full encrypted backup/restore path and a separate remote-key replacement review/reconnection path. These are documented in detail in [Identity backup, recovery and reconnection](identity-recovery.md).
+Backups are created and restored by `:feature:backup` ([Backup](backup.md)); identity only checks and stores restored keys and repairs lost keys from a backup. Remote-key replacement has its own review/reconnection path. These are documented in detail in [Identity recovery and reconnection](identity-recovery.md).
 
 Important classes include:
 
-- `PrepareIdentityBackupUseCase`, `IdentityBackupViewModel`
-- `ReadIdentityBackupUseCase`, `SaveRestoredIdentityUseCase`, `IdentityRestoreViewModel`
-- `IdentityBackupRepositoryImpl`, `AndroidIdentityBackupCodec`
+- `CheckRestorableIdentityUseCase`, `SaveRestoredIdentityUseCase`, `RepairIdentityFromBackupUseCase`, `IdentityKeyMaterial`
 - `PendingRemoteIdentityChange`
 - `StagePendingRemoteIdentityChangeUseCase`
 - `ApprovePendingRemoteIdentityChangeUseCase`

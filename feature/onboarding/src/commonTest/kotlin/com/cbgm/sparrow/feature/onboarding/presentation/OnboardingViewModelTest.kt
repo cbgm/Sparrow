@@ -17,6 +17,8 @@ import com.cbgm.sparrow.feature.transport.domain.model.ConnectionMode
 import com.cbgm.sparrow.feature.transport.domain.repository.TransportPreferencesRepository
 import com.cbgm.sparrow.feature.transport.domain.usecase.CanConnectWhileClosedUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.SetConnectionModeUseCase
+import com.cbgm.sparrow.protocol.backup.BackupStatus
+import com.cbgm.sparrow.protocol.backup.BackupStatusSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -47,7 +49,12 @@ class OnboardingViewModelTest {
             systemLanguageDataSource =
                 object : SystemLanguageLocalDataSource {
                     override fun getLanguageTag(): String = "en"
+                },
+            backupStatus = object : BackupStatusSource {
+                override fun observeLastBackup(): Flow<BackupStatus?> {
+                    error("Not important")
                 }
+            }
         )
     private val viewModel by lazy {
         OnboardingViewModel(

@@ -16,6 +16,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.util)
+            implementation(projects.protocol)
             implementation(projects.data.datastore)
             implementation(projects.feature.embedding)
             implementation(projects.feature.applock)

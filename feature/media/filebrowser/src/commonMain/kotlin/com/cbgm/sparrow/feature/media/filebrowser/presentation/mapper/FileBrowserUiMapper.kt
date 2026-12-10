@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.media.filebrowser.presentation.mapper
 
+import com.cbgm.sparrow.core.util.format.toReadableByteSize
 import com.cbgm.sparrow.feature.media.filebrowser.domain.model.FileBrowserEntry
 import com.cbgm.sparrow.feature.media.filebrowser.presentation.model.FileBrowserEntryKindUi
 import com.cbgm.sparrow.feature.media.filebrowser.presentation.model.FileBrowserEntryUi
-import com.cbgm.sparrow.feature.media.util.toReadableByteSize
 
 internal fun FileBrowserEntry.toFileBrowserEntryUi(blockedSourceReferences: Set<String>): FileBrowserEntryUi =
     FileBrowserEntryUi(

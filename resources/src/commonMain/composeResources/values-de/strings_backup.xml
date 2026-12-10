@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_backup_last">Letzte Sicherung: %1$s</string>
+    <string name="feature_backup_never_description">Geht dein Handy verloren, sind auch deine Chats und Kontakte weg. Erstelle eine Sicherung und bewahre die Datei woanders auf.</string>
+    <string name="feature_backup_file_description">Eine passwortgeschützte Datei.</string>
+    <string name="feature_backup_in_backup">In der Sicherung</string>
+    <string name="feature_backup_identity">Deine Identität, Kontakte und Gruppen</string>
+    <string name="feature_backup_identity_subtitle">Immer dabei · nötig, um weiterzuschreiben</string>
+    <string name="feature_backup_messages">Nachrichten</string>
+    <string name="feature_backup_messages_subtitle">Alle Nachrichten · %1$d Chats</string>
+    <string name="feature_backup_attachments">Anhänge</string>
+    <string name="feature_backup_attachments_subtitle">Bilder, Videos, Dateien, Sprache · %1$s</string>
+    <string name="feature_backup_create">Sicherung erstellen</string>
+    <string name="feature_backup_restore_hint">Zum Wiederherstellen Sparrow installieren, auf der ersten Seite auf Wiederherstellen tippen und die Datei wählen.</string>
+    <string name="feature_backup_password_title">Passwort für die Sicherung</string>
+    <string name="feature_backup_password_description">Die Datei lässt sich nur mit diesem Passwort öffnen. Sparrow kann es nicht wiederherstellen.</string>
+    <string name="feature_backup_password_label">Passwort</string>
+    <string name="feature_backup_password_hint">Mindestens 12 Zeichen</string>
+    <string name="feature_backup_password_repeat">Passwort wiederholen</string>
+    <string name="feature_backup_password_mismatch">Die Passwörter stimmen nicht überein</string>
+    <string name="feature_backup_continue">Weiter</string>
+    <string name="feature_backup_creating">Sicherung wird erstellt …</string>
+    <string name="feature_backup_created">Die Sicherung ist gespeichert.</string>
+    <string name="feature_backup_failed">Die Sicherung konnte nicht erstellt werden. Es wurde nichts gespeichert.</string>
+    <string name="feature_backup_restore_password_hint">Wähle deine Sicherungsdatei und gib ihr Passwort ein. Gib vorher deine Telefonnummer auf der Identitätsseite ein. Eine Sicherung vom Bildschirm „Sicherung“ bringt auch deine Chats und Gruppen zurück; eine ältere Sicherung nur der Identität stellt nur deine Schlüssel wieder her.</string>
+    <string name="feature_backup_restore_failed">Die Sicherung konnte nicht wiederhergestellt werden. Prüfe die Datei und das Passwort und versuche es erneut.</string>
+    <string name="feature_backup_restore_invalid_phone">Gib eine gültige Telefonnummer ein, bevor du eine Sicherung wiederherstellst.</string>
+    <string name="feature_backup_restore_data_failed">Deine Identität ist wiederhergestellt, die Chats aber nicht. Prüfe, ob die Sicherungsdatei vollständig ist.</string>
+    <string name="feature_backup_restore_data_title">Sicherung wird wiederhergestellt</string>
+    <string name="feature_backup_restore_older_app">Diese Sicherung wurde mit einer älteren Version von Sparrow erstellt und kann mit dieser nicht wiederhergestellt werden.</string>
+    <plurals name="feature_backup_restore_data_progress">
+        <item quantity="one">%1$d Chat</item>
+        <item quantity="other">%1$d Chats</item>
+    </plurals>
+</resources>

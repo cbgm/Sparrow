@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.identity.domain.repository
 
+import com.cbgm.sparrow.feature.identity.domain.model.IdentityKeyMaterial
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityStatus
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
 import kotlinx.coroutines.flow.Flow
@@ -40,6 +41,12 @@ interface IdentityRepository {
 
     /** Developer tool to test lost keys: keeps everything except the key-store key. */
     suspend fun discardKeyStoreKey(): Result<Unit>
+
+    /** The identity keys in a backup document the user picked, to put back lost keys. */
+    suspend fun readBackupKeys(document: String, password: CharArray): Result<IdentityKeyMaterial>
+
+    /** When the last backup was made on this device, or null when there is none. */
+    fun observeLastBackupAt(): Flow<Long?>
 
     suspend fun getIdentity(): Result<PublicIdentity?>
 

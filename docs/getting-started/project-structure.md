@@ -25,6 +25,7 @@ The current `settings.gradle.kts` declares **58 Gradle modules**.
 | `:feature:contacts` | contacts, blocking, routing/peer projection |
 | `:feature:contactimport` | device/shared contact import |
 | `:feature:autoreply` | automatic reply rules |
+| `:feature:backup` | the password-protected backup of keys, contacts, groups, messages and attachments |
 | `:feature:avatar` | avatar observation/editing/cache |
 | `:feature:linkpreview` | link extraction/cache/rendering |
 | `:feature:chats` | Direct/Group chat UI plus read-only conversation/message data; submits writes as commands |

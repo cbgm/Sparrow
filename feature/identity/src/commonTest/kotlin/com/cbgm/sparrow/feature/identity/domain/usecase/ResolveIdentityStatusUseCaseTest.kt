@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.identity.domain.usecase
 
+import com.cbgm.sparrow.feature.identity.domain.model.IdentityKeyMaterial
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResolution
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityStatus
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
@@ -107,6 +108,11 @@ class ResolveIdentityStatusUseCaseTest {
         ): Result<PublicIdentity> = error("Not used")
 
         override suspend fun discardKeyStoreKey(): Result<Unit> = error("Not used")
+
+        override suspend fun readBackupKeys(document: String, password: CharArray): Result<IdentityKeyMaterial> =
+            error("Not used")
+
+        override fun observeLastBackupAt(): Flow<Long?> = error("Not used")
 
         override suspend fun getIdentity(): Result<PublicIdentity?> = error("Not used")
 

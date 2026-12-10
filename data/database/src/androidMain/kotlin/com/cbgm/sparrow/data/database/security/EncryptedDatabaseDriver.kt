@@ -15,7 +15,8 @@ import java.io.File
  * - waits until the App Lock is unlocked when the key is bound to the pattern,
  * - finishes an encryption swap that was interrupted by a crash,
  * - starts over with an empty database when an encrypted file is left whose key is gone for good,
- * - encrypts an existing plaintext database from an older app version (copy, verify, swap, shred the old file).
+ * - encrypts an existing plaintext database from an older app version (copy, verify, swap, shred the old file),
+ * - puts a database restored from a backup in place.
  */
 internal class EncryptedDatabaseDriver(
     private val keyStorage: AndroidDatabaseKeyStorage
@@ -38,6 +39,7 @@ internal class EncryptedDatabaseDriver(
     private fun prepare(files: DatabaseFiles): SQLiteDriver {
         System.loadLibrary(SQLCIPHER_LIBRARY)
         files.finishInterruptedSwap()
+        files.swapInRestored()
 
         logger.info { "Opening: plaintext=${files.isPlaintext()} encrypted=${files.isEncrypted()}" }
         val key = keyStorage.awaitKey() ?: run {

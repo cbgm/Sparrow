@@ -3,7 +3,6 @@ package com.cbgm.sparrow.feature.identity.presentation.repair.model
 enum class IdentityRepairStageUi {
     IDLE,
     SELECTING,
-    READING,
     PASSWORD,
     REPAIRING,
     CONFIRM_RESET,
@@ -20,6 +19,9 @@ data class IdentityRepairUiState(
 
     val isPasswordDialogVisible: Boolean
         get() = stage == IdentityRepairStageUi.PASSWORD || stage == IdentityRepairStageUi.REPAIRING
+
+    val isPicking: Boolean
+        get() = stage == IdentityRepairStageUi.SELECTING
 
     val canConfirmPassword: Boolean
         get() = stage == IdentityRepairStageUi.PASSWORD && password.isNotEmpty()

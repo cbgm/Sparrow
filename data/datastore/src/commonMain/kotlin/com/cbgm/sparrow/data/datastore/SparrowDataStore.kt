@@ -62,6 +62,31 @@ class SparrowDataStore internal constructor(
             .map { key -> key.name }
             .filterTo(mutableSetOf()) { key -> key.startsWith(prefix) }
 
+    /** Every stored value by key, for a backup. Values are [String], [Long] or [Boolean]. */
+    suspend fun entries(): Map<String, Any> =
+        dataStore.data
+            .first()
+            .asMap()
+            .entries
+            .associate { (key, value) -> key.name to value }
+
+    /**
+     * Writes the values of a backup for keys that have none yet, so what this device already set stays. Values are
+     * [String], [Long] or [Boolean]; others are skipped.
+     */
+    suspend fun putMissing(entries: Map<String, Any>) {
+        dataStore.edit { preferences ->
+            val present = preferences.asMap().keys.mapTo(mutableSetOf()) { key -> key.name }
+            entries.filterKeys { key -> key !in present }.forEach { (key, value) ->
+                when (value) {
+                    is String -> preferences[stringPreferencesKey(key)] = value
+                    is Long -> preferences[longPreferencesKey(key)] = value
+                    is Boolean -> preferences[booleanPreferencesKey(key)] = value
+                }
+            }
+        }
+    }
+
     suspend fun edit(block: SparrowDataStoreEditor.() -> Unit) {
         dataStore.edit { preferences ->
             SparrowDataStoreEditor(preferences).block()

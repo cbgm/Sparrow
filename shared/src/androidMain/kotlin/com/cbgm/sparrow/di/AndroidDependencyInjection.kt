@@ -7,6 +7,7 @@ import com.cbgm.sparrow.data.database.di.androidDatabaseModule
 import com.cbgm.sparrow.data.datastore.di.androidDataStoreModule
 import com.cbgm.sparrow.feature.applock.di.platformAppLockModule
 import com.cbgm.sparrow.feature.attachments.di.androidAttachmentsModule
+import com.cbgm.sparrow.feature.backup.di.androidBackupModule
 import com.cbgm.sparrow.feature.contacts.di.androidContactsModule
 import com.cbgm.sparrow.feature.embedding.di.androidEmbeddingModule
 import com.cbgm.sparrow.feature.identity.di.DEBUG_SMS_CODE_PROPERTY
@@ -42,6 +43,7 @@ private val androidApplicationModules: List<Module> =
         androidIdentityStorageModule,
         androidContactsModule,
         androidAttachmentsModule,
+        androidBackupModule,
         platformMediaModule,
         platformOcrModule,
         platformVoiceModule,

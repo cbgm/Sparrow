@@ -63,5 +63,7 @@ sealed interface SettingsUiEvent {
 
     data object AttachmentStorageClicked : SettingsUiEvent
 
+    data object BackupClicked : SettingsUiEvent
+
     data object VersionRowTapped : SettingsUiEvent
 }

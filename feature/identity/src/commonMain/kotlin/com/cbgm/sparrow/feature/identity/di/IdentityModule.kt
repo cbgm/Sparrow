@@ -10,7 +10,6 @@ import com.cbgm.sparrow.feature.identity.crypto.SodiumIdentityKeyGenerator
 import com.cbgm.sparrow.feature.identity.data.IdentityLocalResetHandler
 import com.cbgm.sparrow.feature.identity.data.datasource.ApprovedIdentityReconnectionDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.DirectIdentitySetupModeLocalDataSource
-import com.cbgm.sparrow.feature.identity.data.datasource.IdentityBackupStatusDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityExchangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityExchangeStoreDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityVerificationDataSource
@@ -27,7 +26,6 @@ import com.cbgm.sparrow.feature.identity.data.datasource.SparrowDataStorePublicI
 import com.cbgm.sparrow.feature.identity.data.protocol.IdentityVerificationReceiptEncoder
 import com.cbgm.sparrow.feature.identity.data.repository.ApprovedIdentityReconnectionRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.DirectIdentitySetupModeRepositoryImpl
-import com.cbgm.sparrow.feature.identity.data.repository.IdentityBackupRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.IdentityExchangeRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.IdentityRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.IdentityShareRepositoryImpl
@@ -41,10 +39,8 @@ import com.cbgm.sparrow.feature.identity.data.repository.PhoneVerificationSlotRe
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteIdentityImportRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteIdentityReadRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteProfilePictureRepositoryImpl
-import com.cbgm.sparrow.feature.identity.device.IdentityBackupCodec
 import com.cbgm.sparrow.feature.identity.domain.repository.ApprovedIdentityReconnectionRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.DirectIdentitySetupModeRepository
-import com.cbgm.sparrow.feature.identity.domain.repository.IdentityBackupRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityShareRepository
@@ -78,7 +74,6 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.EnsureRemoteSigningIdent
 import com.cbgm.sparrow.feature.identity.domain.usecase.EstablishMutualIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.FindRemoteIdentityPeerIdUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetApprovedIdentityReconnectionUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityBackupStatusUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeBindingUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeClosureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
@@ -90,12 +85,12 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.HandleIdentityVerificationReceiptUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ImportRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.InvalidateIdentityExchangeUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.MarkIdentityBackupExportedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.NormalizeLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveApprovedIdentityReconnectionsUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityHandshakeStateUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityKeysUsableUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityResultsUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLastBackupAtUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentityReadyUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentitySharedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalProfilePictureUseCase
@@ -103,7 +98,6 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePendingRemoteIden
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneNumberBindingUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneVerificationLimitReachedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveRemoteIdentitiesUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.PrepareIdentityBackupUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ReassignIdentityExchangePeerUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ReceiveIdentityAcknowledgementUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ReceiveIdentityExchangeAcceptedUseCase
@@ -126,19 +120,15 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.StageRemoteIdentityUseCa
 import com.cbgm.sparrow.feature.identity.domain.usecase.StartIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.StartManualIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.VerifyRemoteIdentityUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.restore.ReadIdentityBackupUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.restore.ReadIdentityRestoreDocumentUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.restore.CheckRestorableIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.restore.RepairIdentityFromBackupUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.restore.SaveRestoredIdentityUseCase
-import com.cbgm.sparrow.feature.identity.presentation.backup.IdentityBackupViewModel
 import com.cbgm.sparrow.feature.identity.presentation.create.IdentityCreateViewModel
 import com.cbgm.sparrow.feature.identity.presentation.details.IdentityDetailsViewModel
 import com.cbgm.sparrow.feature.identity.presentation.overview.IdentityOverviewViewModel
 import com.cbgm.sparrow.feature.identity.presentation.repair.IdentityRepairViewModel
-import com.cbgm.sparrow.feature.identity.presentation.restore.IdentityRestoreViewModel
 import com.cbgm.sparrow.feature.identity.presentation.share.ShareIdentityViewModel
 import com.cbgm.sparrow.feature.identity.presentation.verification.PhoneVerificationViewModel
-import com.cbgm.sparrow.feature.media.presentation.filepicker.FilePickerLauncher
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
 import com.cbgm.sparrow.protocol.identity.LocalIdentityChangeHandler
 import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
@@ -319,6 +309,8 @@ val identityModule =
                 transportCipher = get(),
                 privateKeyStorage = get(),
                 publicIdentityDataSource = get(),
+                backupStatus = get(),
+                backupRestore = get(),
                 keyDataSource = get<LocalIdentityKeyDataSource>()
             )
         }
@@ -359,7 +351,7 @@ val identityModule =
         }
 
         single {
-            RepairIdentityFromBackupUseCase(identityRepository = get<IdentityRepository>(), backupRepository = get())
+            RepairIdentityFromBackupUseCase(identityRepository = get<IdentityRepository>())
         }
 
         single {
@@ -425,28 +417,20 @@ val identityModule =
             )
         }
 
-        single { IdentityBackupStatusDataSource(dataStore = get()) }
-        single<IdentityBackupRepository> {
-            IdentityBackupRepositoryImpl(codec = get<IdentityBackupCodec>(), statusDataSource = get())
-        }
-        factory { PrepareIdentityBackupUseCase(identityRepository = get(), backupRepository = get()) }
-        factory { ReadIdentityBackupUseCase(identityRepository = get(), backupRepository = get()) }
+        factory { CheckRestorableIdentityUseCase(identityRepository = get()) }
         factory {
             SaveRestoredIdentityUseCase(
                 identityRepository = get(),
-                backupRepository = get(),
                 saveLocalPhoneName = get()
             )
         }
-        factory { MarkIdentityBackupExportedUseCase(identityRepository = get(), backupRepository = get()) }
-        factory { GetIdentityBackupStatusUseCase(identityRepository = get(), backupRepository = get()) }
 
-        factory { ReadIdentityRestoreDocumentUseCase(selectedFiles = get()) }
+        factory { ObserveLastBackupAtUseCase(repository = get()) }
         viewModel {
             IdentityOverviewViewModel(
                 getPublicIdentity = get(),
                 getLocalPhoneNumber = get(),
-                getBackupStatus = get(),
+                observeLastBackupAt = get(),
                 observeLocalProfilePicture = get(),
                 consumeAvatarEditResult = get(),
                 setLocalProfilePicture = get(),
@@ -467,19 +451,7 @@ val identityModule =
             )
         }
         viewModel {
-            IdentityRestoreViewModel(
-                filePicker = FilePickerLauncher(sessions = get()),
-                readDocument = get(),
-                normalizePhoneNumber = get(),
-                readBackup = get(),
-                saveRestoredIdentity = get()
-            )
-        }
-
-        viewModel {
             IdentityRepairViewModel(
-                filePicker = FilePickerLauncher(sessions = get()),
-                readDocument = get(),
                 repairIdentityFromBackup = get(),
                 resetIdentity = get()
             )
@@ -487,15 +459,6 @@ val identityModule =
 
         viewModel {
             IdentityDetailsViewModel(
-                getPublicIdentity = get<GetPublicIdentityUseCase>()
-            )
-        }
-
-        viewModel {
-            IdentityBackupViewModel(
-                prepareIdentityBackup = get(),
-                markIdentityBackupExported = get(),
-                getIdentityBackupStatus = get(),
                 getPublicIdentity = get<GetPublicIdentityUseCase>()
             )
         }

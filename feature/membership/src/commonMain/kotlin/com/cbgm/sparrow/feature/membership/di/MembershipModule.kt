@@ -10,6 +10,7 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingActivati
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingDeletionDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingRemovalDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingWelcomeDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupKeyBackupDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupLeaveDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMemberPromotionDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMemberRemovalDataSource
@@ -80,6 +81,7 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.StartGroupMembershipUs
 import com.cbgm.sparrow.feature.membership.domain.usecase.TransferGroupAdminAndLeaveUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.VerifyGroupKeyConfirmationUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.WasGroupMembershipDeletedUseCase
+import com.cbgm.sparrow.protocol.backup.GroupKeyBackupSource
 import com.cbgm.sparrow.protocol.membership.GroupConversationMembershipSource
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
@@ -99,6 +101,7 @@ val membershipModule =
         }
         singleOf(::GroupMembershipStoreDataSource)
         singleOf(::GroupConversationMembershipDataSource) { bind<GroupConversationMembershipSource>() }
+        singleOf(::GroupKeyBackupDataSource) { bind<GroupKeyBackupSource>() }
         singleOf(::GroupIncomingWelcomeDataSource)
         singleOf(::GroupReadyAcknowledgementDataSource)
         singleOf(::GroupIncomingDeletionDataSource)
