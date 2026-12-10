@@ -47,6 +47,8 @@ Device-contact reading/writing is exposed through repository/use-case boundaries
 
 `SynchronizeDeviceContactsStartupTask` performs device-contact synchronization after local identity readiness when read-contact permission is available. The synchronization is registered with the application startup/runtime task set rather than being owned by `AppViewModel`.
 
+Importing a shared identity (`ImportSharedIdentityUseCase` in `:feature:contactimport`) creates the contact unlinked, adds it to the phone book if it isn't there yet, and then runs `ImportDeviceContactsUseCase` once, so the contact is linked to its phone book entry straight away. Without that, it would stay "not in your contacts" until the next app start, and group chats would show its phone number instead of its name. If that sync fails, the import still succeeds and the next startup sync links it.
+
 ## Blocking
 
 - `BlockContactUseCase`
