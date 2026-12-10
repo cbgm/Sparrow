@@ -36,7 +36,6 @@ object Alpha {
     }
 
     object MessageBubble {
-        const val metadataPill = 0.45f
         const val mine = 0.7f
     }
 
@@ -59,21 +58,12 @@ object Alpha {
         const val selected = 0.14f
     }
 
-    object DirectScreen {
-        const val securityBanner = 0.12f
-    }
-
     object GroupScreen {
         const val membershipSystemMessage = 0.88f
     }
 
     object ImportIdentityScreen {
-        const val secondaryLabel = 0.4f
         const val iconBackground = 0.15f
-    }
-
-    object ScanIdentityScreen {
-        const val scrim = 0.65f
     }
 
     object BlockedContactsScreen {
@@ -82,23 +72,18 @@ object Alpha {
 
     object ContactDetailsScreen {
         const val phoneIcon = 0.5f
-        const val preferredBackground = 0.15f
-        const val identityKey = 0.8f
     }
 
     object ContactsScreen {
         const val outline = 0.35f
         const val secureBackground = 0.12f
-        const val tertiaryContent = 0.5f
         const val actionIconBackground = 0.15f
         const val scanOverlay = 0.25f
-        const val scanIcon = 0.85f
     }
 
     object IdentityScreen {
         const val iconBadgeBackground = 0.12f
         const val iconBadgeBorder = 0.3f
-        const val publicKeyValue = 0.85f
     }
 
     object NetworkDiagnosticsCard {
@@ -112,13 +97,5 @@ object Alpha {
     object SettingsScreen {
         const val icon = 0.8f
         const val disabledIcon = 0.3f
-    }
-
-    object ProfileSettingsScreen {
-        const val scrim = 0.35f
-    }
-
-    object StartupScreen {
-        const val progressTrack = 0.12f
     }
 }

@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.attachments.presentation.component
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cbgm.sparrow.core.base.messagepart.ui.model.ContactUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.LocationUi
@@ -19,6 +20,9 @@ fun rememberLocalFileUiState(
     part: MessagePartUi,
     load: Boolean = true
 ): AttachmentUiState<String> {
+    if (LocalInspectionMode.current) {
+        return AttachmentUiState.Ready(value = "/preview/${part.id}")
+    }
     val viewModel = rememberAttachmentViewModel(part)
     val uiState by viewModel.localFileState.collectAsStateWithLifecycle()
 
@@ -34,6 +38,9 @@ fun rememberLocationUiState(
     part: LocationUi,
     load: Boolean = true
 ): AttachmentUiState<CurrentLocation> {
+    if (LocalInspectionMode.current) {
+        return AttachmentUiState.Ready(value = CurrentLocation(latitude = 37.7749, longitude = -122.4194))
+    }
     val viewModel = rememberAttachmentViewModel(part)
     val uiState by viewModel.locationState.collectAsStateWithLifecycle()
 
@@ -49,6 +56,14 @@ fun rememberContactUiState(
     part: ContactUi,
     load: Boolean = true
 ): AttachmentUiState<SharedContact> {
+    if (LocalInspectionMode.current) {
+        return AttachmentUiState.Ready(
+            value = SharedContact(
+                displayName = part.displayName ?: "Preview Contact",
+                phoneNumber = part.phoneNumber ?: "+1234567890"
+            )
+        )
+    }
     val viewModel = rememberAttachmentViewModel(part)
     val uiState by viewModel.contactState.collectAsStateWithLifecycle()
 

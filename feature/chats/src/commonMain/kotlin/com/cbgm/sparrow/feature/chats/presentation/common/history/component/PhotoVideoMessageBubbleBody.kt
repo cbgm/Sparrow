@@ -101,7 +101,7 @@ private fun MessageMediaPreview(
     Surface(
         modifier =
             Modifier
-                .size(Dimens.MessageAttachment.previewSize)
+                .size(Dimens.MessageAttachment.mediaSize)
                 .clickable { onAttachmentClick(imageVideoPart.id) },
         shape = MaterialTheme.shapes.medium,
         color = FunctionalColors.MediaBackground,
@@ -140,7 +140,7 @@ private fun MessageMediaPreview(
                     modifier =
                         Modifier
                             .align(Alignment.Center)
-                            .size(Dimens.MessageAttachment.previewPlayIconSize)
+                            .size(Dimens.MessageAttachment.mediaPlayIconSize)
                 )
             }
         }
@@ -155,7 +155,7 @@ private fun MoreAttachment(
     Surface(
         modifier =
             Modifier
-                .size(Dimens.MessageAttachment.previewSize)
+                .size(Dimens.MessageAttachment.mediaSize)
                 .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.medium,
         color = FunctionalColors.MediaBackground,
@@ -170,7 +170,7 @@ private fun MoreAttachment(
         ) {
             Text(
                 text = "+$additionalCount",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.SemiBold
             )
