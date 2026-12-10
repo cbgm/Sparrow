@@ -244,8 +244,8 @@ object Dimens {
 
     object GroupDetailsScreen {
         val memberStatusIconSize = 18.dp
-        val cameraBadgeSize = 28.dp
-        val cameraIconSize = 16.dp
+        val cameraBadgeSize = 40.dp
+        val cameraIconSize = 28.dp
         val avatarProgressStrokeWidth = 3.dp
         val verificationProgressSize = 20.dp
         val loadingSize = 160.dp

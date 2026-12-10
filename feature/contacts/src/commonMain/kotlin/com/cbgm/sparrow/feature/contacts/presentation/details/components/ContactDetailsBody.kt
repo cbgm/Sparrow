@@ -23,6 +23,7 @@ internal fun ContactDetailsBody(
     onShareContact: () -> Unit,
     onVerifyIdentity: () -> Unit,
     onMediaAndFiles: () -> Unit,
+    onCopyPhoneNumber: (String) -> Unit,
     page: ContactDetailPage = ContactDetailPage.Overview,
     onPageSelected: (ContactDetailPage) -> Unit = {}
 ) {
@@ -56,6 +57,7 @@ internal fun ContactDetailsBody(
                 onPageSelected = onPageSelected,
                 scrollState = scrollState,
                 innerPadding = innerPadding,
+                onCopyPhoneNumber = onCopyPhoneNumber,
                 modifier = Modifier.fillMaxSize()
             )
 
@@ -84,7 +86,8 @@ private fun ContactDetailsBodyPreview() {
             onRetry = {},
             onShareContact = {},
             onVerifyIdentity = {},
-            onMediaAndFiles = {}
+            onMediaAndFiles = {},
+            onCopyPhoneNumber = {}
         )
     }
 }

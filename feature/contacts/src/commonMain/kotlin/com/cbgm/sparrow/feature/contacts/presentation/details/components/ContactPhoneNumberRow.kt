@@ -1,5 +1,7 @@
 package com.cbgm.sparrow.feature.contacts.presentation.details.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Phone
@@ -28,12 +30,18 @@ import com.cbgm.sparrow.resources.base_work
 import com.cbgm.sparrow.resources.base_work_mobile
 import org.jetbrains.compose.resources.stringResource
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun ContactPhoneNumberRow(
     phoneNumber: ContactPhoneNumberUi,
-    isPreferred: Boolean
+    isPreferred: Boolean,
+    onCopy: (String) -> Unit
 ) {
     ListItem(
+        modifier = Modifier.combinedClickable(
+            onClick = {},
+            onLongClick = { onCopy(phoneNumber.value) }
+        ),
         leadingContent = {
             Icon(
                 imageVector = Icons.Default.Phone,
@@ -90,7 +98,8 @@ private fun ContactPhoneNumberRowPreview() {
     SparrowTheme {
         ContactPhoneNumberRow(
             phoneNumber = ContactDetailsPreviewData.phoneNumber,
-            isPreferred = true
+            isPreferred = true,
+            onCopy = {}
         )
     }
 }

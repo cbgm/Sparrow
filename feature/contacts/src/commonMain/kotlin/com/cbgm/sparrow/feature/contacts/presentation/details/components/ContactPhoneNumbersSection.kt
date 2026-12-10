@@ -25,6 +25,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun ContactPhoneNumbersSection(
     phoneNumbers: List<ContactPhoneNumberUi>,
     preferredPhoneNumberId: String?,
+    onCopyPhoneNumber: (String) -> Unit,
     showTitle: Boolean = true
 ) {
     if (showTitle) {
@@ -50,7 +51,8 @@ internal fun ContactPhoneNumbersSection(
             phoneNumbers.forEach { phoneNumber ->
                 ContactPhoneNumberRow(
                     phoneNumber = phoneNumber,
-                    isPreferred = phoneNumber.id == preferredPhoneNumberId
+                    isPreferred = phoneNumber.id == preferredPhoneNumberId,
+                    onCopy = onCopyPhoneNumber
                 )
             }
         }
@@ -63,7 +65,8 @@ private fun ContactPhoneNumbersSectionPreview() {
     SparrowTheme {
         ContactPhoneNumbersSection(
             phoneNumbers = listOf(ContactDetailsPreviewData.phoneNumber),
-            preferredPhoneNumberId = ContactDetailsPreviewData.phoneNumber.id
+            preferredPhoneNumberId = ContactDetailsPreviewData.phoneNumber.id,
+            onCopyPhoneNumber = {}
         )
     }
 }
