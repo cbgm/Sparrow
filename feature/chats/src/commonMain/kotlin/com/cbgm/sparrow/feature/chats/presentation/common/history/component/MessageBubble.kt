@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.feature.chats.presentation.common.history.component
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -60,7 +59,6 @@ import com.cbgm.sparrow.core.ui.helper.darker
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
-import com.cbgm.sparrow.core.ui.theme.circle
 import com.cbgm.sparrow.core.ui.theme.messageBubble
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.core.ui.theme.warning
@@ -213,7 +211,7 @@ private fun MessageBubbleContent(
                     },
                     innerMetadata =
                         if (showMetadata) {
-                            { onPicture -> Metadata(message = message, onRetryClick = onRetryClick, onPicture = onPicture) }
+                            { Metadata(message = message, onRetryClick = onRetryClick) }
                         } else {
                             null
                         }
@@ -458,7 +456,6 @@ private fun BubbleContent(
                     isSearchHighlighted = isSearchHighlighted,
                     reply = replyFor(PrimaryContent.IMAGE_VIDEO),
                     metadata = innerMetadata?.takeIf { last == PrimaryContent.IMAGE_VIDEO },
-                    metadataPlacement = MetadataPlacement.ON_PICTURE,
                     onReplyPreviewClick = onReplyPreviewClick,
                     onLongPress = onLongPress
                 ) {
@@ -569,17 +566,11 @@ private fun MessageBubbleSurface(
             ) {
                 when {
                     metadata == null -> content()
-                    metadataPlacement == MetadataPlacement.END_OF_TEXT -> TextWithTrailingMetadata(metadata = { metadata(false) }, content = content)
-                    metadataPlacement == MetadataPlacement.ON_PICTURE ->
-                        PictureWithMetadata(
-                            onPicture = { MetadataPill { metadata(true) } },
-                            below = { metadata(false) },
-                            content = content
-                        )
+                    metadataPlacement == MetadataPlacement.END_OF_TEXT -> TextWithTrailingMetadata(metadata = metadata, content = content)
                     hasInnerPadding ->
                         Column {
                             content()
-                            Box(modifier = Modifier.align(Alignment.End).padding(top = MaterialTheme.spacing.micro)) { metadata(false) }
+                            Box(modifier = Modifier.align(Alignment.End).padding(top = MaterialTheme.spacing.micro)) { metadata() }
                         }
                     else -> content()
                 }
@@ -591,22 +582,19 @@ private fun MessageBubbleSurface(
                         Modifier
                             .align(Alignment.End)
                             .padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.micro)
-                ) { row(false) }
+                ) { row() }
             }
         }
     }
 }
 
-/** The time and delivery of a message, drawn light on a dark pill when it sits on a picture. */
-internal typealias BubbleMetadata = @Composable (onPicture: Boolean) -> Unit
+/** The time and delivery of a message; always outside its content, pictures included, so every bubble looks alike. */
+internal typealias BubbleMetadata = @Composable () -> Unit
 
 /** Where a bubble shows its time and delivery; every place is inside the bubble, which grows when they do not fit. */
 internal enum class MetadataPlacement {
     /** At the end of the last line of text, or on a line of its own when that line is full. */
     END_OF_TEXT,
-
-    /** In the corner of a photo or video, or under it when the pictures are too small to hold it. */
-    ON_PICTURE,
 
     /** At the end, under the content. */
     BELOW
@@ -645,62 +633,6 @@ private fun TextWithTrailingMetadata(
 }
 
 private enum class TrailingSlot { METADATA, CONTENT }
-
-/**
- * The time and delivery sit in the bottom corner of the pictures when the pill fits inside them; small thumbnails
- * get the row under the pictures instead, so the pill never hangs over the picture's edge.
- */
-@Composable
-private fun PictureWithMetadata(
-    onPicture: @Composable () -> Unit,
-    below: @Composable () -> Unit,
-    content: @Composable () -> Unit
-) {
-    val gap = MaterialTheme.spacing.micro
-    SubcomposeLayout { constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val body = subcompose(PictureSlot.CONTENT, content).map { measurable -> measurable.measure(loose) }
-        val bodyWidth = body.maxOfOrNull { it.width } ?: 0
-        val bodyHeight = body.maxOfOrNull { it.height } ?: 0
-        val pill = subcompose(PictureSlot.ON_PICTURE, onPicture).map { measurable -> measurable.measure(loose) }
-        val pillWidth = pill.maxOfOrNull { it.width } ?: 0
-        val pillHeight = pill.maxOfOrNull { it.height } ?: 0
-        if (pillWidth <= bodyWidth && pillHeight <= bodyHeight) {
-            layout(bodyWidth, bodyHeight) {
-                body.forEach { placeable -> placeable.place(0, 0) }
-                pill.forEach { placeable -> placeable.place(bodyWidth - placeable.width, bodyHeight - placeable.height) }
-            }
-        } else {
-            val row = subcompose(PictureSlot.BELOW, below).map { measurable -> measurable.measure(loose) }
-            val rowWidth = row.maxOfOrNull { it.width } ?: 0
-            val rowHeight = row.maxOfOrNull { it.height } ?: 0
-            val top = bodyHeight + gap.roundToPx()
-            val width = maxOf(bodyWidth, rowWidth)
-            layout(width, top + rowHeight) {
-                body.forEach { placeable -> placeable.place(0, 0) }
-                row.forEach { placeable -> placeable.place(width - placeable.width, top) }
-            }
-        }
-    }
-}
-
-private enum class PictureSlot { CONTENT, ON_PICTURE, BELOW }
-
-@Composable
-private fun MetadataPill(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    Box(
-        modifier =
-            modifier
-                .padding(MaterialTheme.spacing.micro)
-                .background(Color.Black.copy(alpha = Alpha.MessageBubble.metadataPill), MaterialTheme.shapes.circle)
-                .padding(horizontal = MaterialTheme.spacing.base, vertical = MaterialTheme.spacing.micro / 2)
-    ) {
-        content()
-    }
-}
 
 @Composable
 private fun MessageReactions(
@@ -775,8 +707,7 @@ private fun MessageReactions(
 private fun Metadata(
     message: MessageBubbleUi,
     onRetryClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    onPicture: Boolean = false
+    modifier: Modifier = Modifier
 ) {
     val showsDelivery = message.isMine && message.deliveryStatus != MessageDeliveryStatus.NOT_APPLICABLE
     val failed = showsDelivery && message.deliveryStatus == MessageDeliveryStatus.FAILED
@@ -784,7 +715,6 @@ private fun Metadata(
     val timeColor =
         when {
             failed -> MaterialTheme.colorScheme.error
-            onPicture -> Color.White
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
     Row(
