@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.chats.presentation.common.composer.component
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,19 +65,24 @@ internal fun MessageInput(
             modifier = Modifier.weight(1F)
         )
 
-        AnimatedVisibility(visible = canSend || isEditing) {
-            ComposerButton(
-                onClick = onSendClick,
-                enabled = canSend,
-                icon = if (isEditing) SparrowIcons.Check else SparrowIcons.Send,
-                tint = MaterialTheme.colorScheme.primary
-            )
+        // One slot: the mic turns into Send as soon as there is something to send, so a voice
+        // recording cannot start by a slip of the finger next to Send.
+        val showMic = value.isBlank() && !hasAttachments && !isEditing
+        Crossfade(targetState = showMic, label = "composerAction") { mic ->
+            if (mic) {
+                ComposerButton(
+                    onClick = onVoiceClick,
+                    icon = SparrowIcons.Mic
+                )
+            } else {
+                ComposerButton(
+                    onClick = onSendClick,
+                    enabled = canSend,
+                    icon = if (isEditing) SparrowIcons.Check else SparrowIcons.Send,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
         }
-        ComposerButton(
-            onClick = onVoiceClick,
-            enabled = !isEditing,
-            icon = SparrowIcons.Mic
-        )
     }
 }
 
