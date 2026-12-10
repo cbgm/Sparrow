@@ -9,6 +9,7 @@ data class SettingsDomainContext(
     val identitySetupMode: DirectIdentitySetupMode,
     val blockUnknownContactInvites: Boolean,
     val blockedContactCount: Int,
+    val lastBackupAtEpochMilliseconds: Long?,
     val localEmbeddingState: LocalEmbeddingState,
     val semanticSearchState: SemanticSearchState,
     val messageSafetyState: MessageSafetyState

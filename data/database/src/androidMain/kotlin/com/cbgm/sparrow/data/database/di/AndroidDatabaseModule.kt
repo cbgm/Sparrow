@@ -1,6 +1,8 @@
 package com.cbgm.sparrow.data.database.di
 
 import com.cbgm.sparrow.data.database.SparrowDatabase
+import com.cbgm.sparrow.data.database.backup.AndroidLocalDataSnapshot
+import com.cbgm.sparrow.data.database.backup.LocalDataSnapshot
 import com.cbgm.sparrow.data.database.device.buildSparrowDatabase
 import com.cbgm.sparrow.data.database.factory.createAndroidDatabaseBuilder
 import com.cbgm.sparrow.data.database.identity.LocalIdentityDataResetter
@@ -15,6 +17,7 @@ import com.cbgm.sparrow.data.database.security.EncryptedFileSystem
 import com.cbgm.sparrow.data.database.security.StoredFileEncryption
 import com.cbgm.sparrow.data.database.transaction.DatabaseTransactionRunner
 import com.cbgm.sparrow.data.database.transaction.RoomDatabaseTransactionRunner
+import com.cbgm.sparrow.data.database.util.DatabaseConstants
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import okio.FileSystem
@@ -69,6 +72,16 @@ val androidDatabaseModule = module {
         AndroidStoredFileEncryption(
             fileSystem = get(),
             roots = storedFileRoots(androidContext().filesDir.toOkioPath())
+        )
+    }
+
+    single<LocalDataSnapshot> {
+        AndroidLocalDataSnapshot(
+            databaseFile = androidContext().getDatabasePath(DatabaseConstants.DATABASE_NAME),
+            filesDirectory = androidContext().filesDir.toOkioPath(),
+            cacheDirectory = androidContext().cacheDir.toOkioPath(),
+            keyStorage = get(),
+            fileSystem = get<EncryptedFileSystem>()
         )
     }
 

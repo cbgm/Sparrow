@@ -19,6 +19,7 @@ kotlin {
             implementation(projects.feature.applock)
             implementation(projects.feature.attachments)
             implementation(projects.feature.autoreply)
+            implementation(projects.feature.backup)
             implementation(projects.feature.chats)
             implementation(projects.feature.contactimport)
             implementation(projects.feature.contacts)

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_backup_last">Last backup: %1$s</string>
+    <string name="feature_backup_never_description">If your phone is lost, your chats and contacts are lost too. Create a backup and keep the file somewhere else.</string>
+    <string name="feature_backup_file_description">One password-protected file.</string>
+    <string name="feature_backup_in_backup">In the backup</string>
+    <string name="feature_backup_identity">Your identity, contacts and groups</string>
+    <string name="feature_backup_identity_subtitle">Always included · needed to keep chatting</string>
+    <string name="feature_backup_messages">Messages</string>
+    <string name="feature_backup_messages_subtitle">All messages · %1$d chats</string>
+    <string name="feature_backup_attachments">Attachments</string>
+    <string name="feature_backup_attachments_subtitle">Pictures, videos, files, voice · %1$s</string>
+    <string name="feature_backup_create">Create backup</string>
+    <string name="feature_backup_restore_hint">To restore, install Sparrow, tap Restore on the first screen and pick the file.</string>
+    <string name="feature_backup_password_title">Backup password</string>
+    <string name="feature_backup_password_description">The file can only be opened with this password. Sparrow cannot recover it.</string>
+    <string name="feature_backup_password_label">Password</string>
+    <string name="feature_backup_password_hint">At least 12 characters</string>
+    <string name="feature_backup_password_repeat">Repeat password</string>
+    <string name="feature_backup_password_mismatch">The passwords do not match</string>
+    <string name="feature_backup_continue">Continue</string>
+    <string name="feature_backup_creating">Creating backup…</string>
+    <string name="feature_backup_created">The backup is saved.</string>
+    <string name="feature_backup_failed">The backup could not be created. Nothing was saved.</string>
+    <string name="feature_backup_restore_password_hint">Pick your backup file and enter its password. Enter your phone number on the identity setup screen first. A backup made on the Backup screen also brings back your chats and groups; an older identity-only backup restores just your keys.</string>
+    <string name="feature_backup_restore_failed">The backup could not be restored. Check the file and the password, then try again.</string>
+    <string name="feature_backup_restore_invalid_phone">Enter a valid phone number before restoring a backup.</string>
+    <string name="feature_backup_restore_data_failed">Your identity is restored, but the chats could not be. Check that the backup file is complete.</string>
+    <string name="feature_backup_restore_data_title">Restoring backup</string>
+    <string name="feature_backup_restore_older_app">This backup was made with an older version of Sparrow and cannot be restored with this one.</string>
+    <plurals name="feature_backup_restore_data_progress">
+        <item quantity="one">%1$d chat</item>
+        <item quantity="other">%1$d chats</item>
+    </plurals>
+</resources>

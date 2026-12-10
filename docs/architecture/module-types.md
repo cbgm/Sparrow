@@ -32,6 +32,7 @@ The current `settings.gradle.kts` declares 58 modules.
 - `:feature:contacts` — contacts/blocking/routing projection.
 - `:feature:contactimport` — device/shared contact import.
 - `:feature:autoreply` — auto-reply rules/claims.
+- `:feature:backup` — the password-protected backup file: the Backup screen and restoring on a fresh install (reads other modules through `…Source` contracts and `LocalDataSnapshot`, uses `:feature:identity` for the identity part).
 - `:feature:avatar` — avatar observation/editing/cache.
 - `:feature:linkpreview` — link-preview client cache/rendering.
 - `:feature:chats` — Direct/Group conversation presentation and read-only data; submits writes as commands.

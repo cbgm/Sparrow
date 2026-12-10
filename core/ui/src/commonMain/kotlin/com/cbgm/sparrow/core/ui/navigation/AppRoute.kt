@@ -54,7 +54,7 @@ sealed interface AppRoute {
     data object IdentityKeys : AppRoute
 
     @Serializable
-    data object IdentityBackup : AppRoute
+    data object Backup : AppRoute
 
     @Serializable
     data object ShareIdentity : AppRoute

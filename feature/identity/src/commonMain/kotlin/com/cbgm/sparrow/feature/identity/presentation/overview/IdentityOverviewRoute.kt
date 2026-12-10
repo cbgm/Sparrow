@@ -9,7 +9,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cbgm.sparrow.feature.avatar.presentation.editor.AvatarEditor
 import com.cbgm.sparrow.feature.avatar.presentation.editor.AvatarEditorStrings
@@ -33,10 +32,6 @@ fun IdentityOverviewRoute(
     viewModel: IdentityOverviewViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    LifecycleResumeEffect(viewModel) {
-        viewModel.refreshBackupStatus()
-        onPauseOrDispose { }
-    }
     val phoneToVerify by viewModel.phoneToVerify.collectAsStateWithLifecycle()
     val pictureState = (uiState as? IdentityOverviewUiState.Ready)?.profilePicture
     var showAvatarEditor by remember { mutableStateOf(false) }

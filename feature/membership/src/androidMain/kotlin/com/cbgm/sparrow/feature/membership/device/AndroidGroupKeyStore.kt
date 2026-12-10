@@ -5,6 +5,8 @@ import android.security.keystore.KeyProperties
 import android.util.Base64
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
+import com.cbgm.sparrow.protocol.backup.DeviceBoundPreferenceSource
+import com.cbgm.sparrow.protocol.backup.GroupKeyMaterial
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -13,7 +15,10 @@ import javax.crypto.spec.GCMParameterSpec
 
 class AndroidGroupKeyStore(
     private val dataStore: SparrowDataStore
-) : GroupKeyStore {
+) : GroupKeyStore,
+    DeviceBoundPreferenceSource {
+    override val keyPrefixes: Set<String> = setOf(ENTRY_PREFIX)
+
     private val keyStore =
         KeyStore.getInstance(ANDROID_KEYSTORE).apply {
             load(null)
@@ -83,6 +88,16 @@ class AndroidGroupKeyStore(
         dataStore.edit { keys.forEach(::removeString) }
     }
 
+    override suspend fun all(): List<GroupKeyMaterial> =
+        dataStore.keys(ENTRY_PREFIX)
+            .filter { key -> key.endsWith(CIPHERTEXT_SUFFIX) }
+            .mapNotNull { key ->
+                val reference = key.removePrefix(ENTRY_PREFIX).removeSuffix(CIPHERTEXT_SUFFIX)
+                val groupId = reference.substringBeforeLast(':')
+                val epoch = reference.substringAfterLast(':').toIntOrNull() ?: return@mapNotNull null
+                load(groupId, epoch)?.let { groupKey -> GroupKeyMaterial(groupId = groupId, epoch = epoch, key = groupKey) }
+            }
+
     private fun getOrCreateWrappingKey(): SecretKey =
         getExistingWrappingKey()
             ?: KeyGenerator
@@ -113,7 +128,7 @@ class AndroidGroupKeyStore(
 
     private fun storageId(groupId: String, epoch: Int): String = "$ENTRY_PREFIX$groupId:$epoch"
 
-    private fun ciphertextKey(storageId: String): String = "$storageId:ciphertext"
+    private fun ciphertextKey(storageId: String): String = "$storageId$CIPHERTEXT_SUFFIX"
 
     private fun ivKey(storageId: String): String = "$storageId:iv"
 
@@ -130,6 +145,7 @@ class AndroidGroupKeyStore(
     private companion object {
         const val WRAPPING_KEY_ALIAS = "sparrow_group_key_wrapping_key"
         const val ENTRY_PREFIX = "group.key."
+        const val CIPHERTEXT_SUFFIX = ":ciphertext"
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val AES_GCM_TRANSFORMATION = "AES/GCM/NoPadding"
         const val WRAPPING_KEY_SIZE_BITS = 256

@@ -3,9 +3,10 @@
 `:feature:onboarding` owns the first-run UI: six swipeable pages, identity creation on the last one, and an
 optional key-feature tour afterwards. `OnboardingViewModel` keeps the page order (`OnboardingPage`) and asks for
 permissions, the phone number, the connection mode and the theme through platform ports and use cases instead of
-putting persistence or Android APIs into the composables. Identity creation and restore are owned by
-`:feature:identity` (`IdentityCreateViewModel`, `IdentityRestoreViewModel`); `OnboardingRoute` hosts them and places
-`IdentitySetupDialogs` (restore and phone verification dialogs) on top of the onboarding screen.
+putting persistence or Android APIs into the composables. Identity creation is owned by
+`:feature:identity` (`IdentityCreateViewModel`), restoring a backup by `:feature:backup` (`BackupRestoreViewModel`);
+`OnboardingRoute` hosts both and places `BackupRestoreDialogs` and the shared `PhoneVerificationDialog` on top of the
+onboarding screen.
 
 ## Pages
 
@@ -52,9 +53,9 @@ number (`PhoneNumberHintLauncher`) or type it. The page offers two actions:
 
 - **Approve and create identity** — the number is normalized, the phone verification dialog
   opens, and the identity keys are created only after the number was verified.
-- **Restore** — select an identity backup file, enter its password; the backup is decrypted and
-  checked in memory, then the same phone verification runs, and only after it succeeds is the
-  restored identity saved.
+- **Restore** — pick a backup file, enter its password; the backup is opened and checked in
+  memory, then the same phone verification runs, and only after it succeeds is the identity saved
+  and, for a full backup, everything else put back (see [Backup](backup.md#restoring)).
 
 ## Phone verification
 

@@ -39,7 +39,7 @@ import com.cbgm.sparrow.resources.base_choose_phone_number
 import com.cbgm.sparrow.resources.base_generating_secure_identity
 import com.cbgm.sparrow.resources.base_identity_ready_opening
 import com.cbgm.sparrow.resources.base_phone_number
-import com.cbgm.sparrow.resources.feature_identity_backup_restore_action
+import com.cbgm.sparrow.resources.base_restore
 import com.cbgm.sparrow.resources.feature_identity_something_went_wrong
 import com.cbgm.sparrow.resources.feature_onboarding_create
 import com.cbgm.sparrow.resources.feature_onboarding_detected_automatically_confirm
@@ -209,7 +209,7 @@ private fun Links(
         }
         if (canRestore) {
             SparrowLink(
-                text = stringResource(Res.string.feature_identity_backup_restore_action),
+                text = stringResource(Res.string.base_restore),
                 onClick = onRestoreIdentity
             )
         }

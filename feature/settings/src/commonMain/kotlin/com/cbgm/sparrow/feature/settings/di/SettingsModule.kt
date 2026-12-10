@@ -34,6 +34,7 @@ import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveBlockedContactIds
 import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveControlPlaneSettingsContextUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveDeveloperErrorsUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveDirectIdentitySetupModeUseCase
+import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveLastBackupAtUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveSettingsDomainContextUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.SetAppLanguageUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.SetAppThemeModeUseCase
@@ -71,7 +72,8 @@ val settingsModule =
             SettingsRepositoryImpl(
                 buildInfoDataSource = get(),
                 settingsDataSource = get(),
-                systemLanguageDataSource = get()
+                systemLanguageDataSource = get(),
+                backupStatus = get()
             )
         }
 
@@ -138,12 +140,14 @@ val settingsModule =
         factory {
             ObserveBlockedContactIdsUseCase(repository = get())
         }
+        factory { ObserveLastBackupAtUseCase(repository = get()) }
 
         factory {
             ObserveSettingsDomainContextUseCase(
                 observeDirectIdentitySetupMode = get(),
                 observeBlockUnknownContactInvites = get(),
                 observeBlockedContactIds = get(),
+                observeLastBackupAt = get(),
                 observeLocalEmbeddingState = get(),
                 observeSemanticSearchState = get(),
                 observeMessageSafetyState = get()

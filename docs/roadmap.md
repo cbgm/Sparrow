@@ -4,7 +4,7 @@ This is direction, not a release promise.
 
 ## Current usable baseline
 
-Android currently has the core Sparrow experience plus the newer separated Invite/Membership/Conversation-Orchestration architecture, encrypted identity backup/restore and explicit identity-reconnection state, voice attachments with local transcription, link previews, auto-reply, Group pin state, avatar editing, encrypted attachment storage, local search/safety, signed discovery/failover, mailbox/federation delivery and unified server tooling.
+Android currently has the core Sparrow experience plus the newer separated Invite/Membership/Conversation-Orchestration architecture, an encrypted backup of keys, chats and groups with restore on a fresh install and explicit identity-reconnection state, voice attachments with local transcription, link previews, auto-reply, Group pin state, avatar editing, encrypted attachment storage, local search/safety, signed discovery/failover, mailbox/federation delivery and unified server tooling.
 
 ## Near-term priorities
 

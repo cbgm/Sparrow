@@ -21,7 +21,7 @@
 **Sparrow 1.0 beta is the first public release.** Android is the supported client.
 
 - **Android:** `1.0.0-beta.1`, available on the [Releases page](https://github.com/cbgm/Sparrow/releases). It is a
-  beta: expect bugs and changes before 1.0, and keep an identity backup so you can restore your keys.
+  beta: expect bugs and changes before 1.0, and keep a backup so you can restore your keys and chats.
 - **iOS:** the repository contains iOS/Kotlin Multiplatform source sets and an Xcode host, but iOS is **not a
   supported or usable app target yet**; important platform/runtime integrations are still missing.
 - **Servers:** the beta network starts with one Control Plane Directory, one Control Plane and two Community Nodes.
@@ -59,7 +59,7 @@ boundaries, and the exact classes implementing discovery, failover, federation a
 
 The current source tree includes:
 
-- local identity creation plus encrypted identity backup/export and restore of the original signing/encryption keys, with one-time SMS phone verification at sign-up (create and restore);
+- local identity creation, one-time SMS phone verification at sign-up (create and restore), and one password-protected backup file of keys, contacts, groups and optionally messages and attachments, restored on a fresh install;
 - explicit remote-identity replacement review, persistent approved reconnection state and retryable recovery after process/network interruption;
 - contacts/device-contact import, verification, blocking and identity-peer/routing resolution;
 - the generic `:feature:invite` lifecycle for Direct and Group invitations, separated from identity and membership state;

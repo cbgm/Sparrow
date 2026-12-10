@@ -15,7 +15,7 @@ This page describes the implemented behavior in the current source tree. Roadmap
 
 - onboarding pages (welcome, how relays hide who you talk to, permissions, receiving while closed, theme, phone) and identity creation, followed by an optional six-step tour on a sample chat;
 - one-time SMS phone verification at sign-up (create and restore), Firebase-based on Android;
-- local signing/encryption identity and encrypted backup/restore;
+- local signing/encryption identity and an encrypted backup of keys, contacts, groups and messages;
 - public identity exchange, acknowledgement and manual/QR import;
 - durable pending remote-identity-change review and approved reconnection retry;
 - safety-number/QR verification;
@@ -177,9 +177,9 @@ See [Startup architecture](../architecture/startup.md).
 
 ## Additional implemented modules present in the current source snapshot
 
-### Identity backup and recovery
+### Backup and identity recovery
 
-The current code includes encrypted identity export/restore (`PrepareIdentityBackupUseCase`, `ReadIdentityBackupUseCase`, `SaveRestoredIdentityUseCase`, `AndroidIdentityBackupCodec`) plus durable remote-key replacement review and reconnection (`PendingRemoteIdentityChange`, `ApprovedIdentityReconnection`, `ApprovedIdentityReconnectionObserver`, `ApprovedReconnectionRetryWorker`, `StartRecoveryInvitationWorkflow`). See [Identity backup, recovery and reconnection](identity-recovery.md).
+The current code includes a full encrypted backup of keys, contacts, groups and optionally messages and attachments with restore on a fresh install, also of older identity-only backups (`:feature:backup`, see [Backup](backup.md)), plus durable remote-key replacement review and reconnection (`PendingRemoteIdentityChange`, `ApprovedIdentityReconnection`, `ApprovedIdentityReconnectionObserver`, `ApprovedReconnectionRetryWorker`, `StartRecoveryInvitationWorkflow`). See [Identity recovery and reconnection](identity-recovery.md).
 
 ### Generic invitations and orchestration
 

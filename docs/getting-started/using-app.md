@@ -48,14 +48,18 @@ Settings can enable local message-safety analysis. Messages with detected reason
 
 Settings includes attachment storage/management. Incoming image/video/file copies are grouped by conversation. Location/contact structured payloads are not presented as saved media/files.
 
-## 10. Network settings and diagnostics
+## 10. Backup
+
+Identity tab → **Backup** (or Settings → Storage → Backup) saves one password-protected file: always your identity, contacts and groups; ticked by default all messages; optionally the attachments. You pick where the file goes. To restore it, install Sparrow, enter your name and number on the welcome page, tap **Restore** and pick the file: after the password and the SMS check, Sparrow puts everything back and starts again. See [Backup](../features/backup.md).
+
+## 11. Network settings and diagnostics
 
 Settings → Network contains the Control Planes, the preferred node and onion routing (hops, circuits, decoy envelopes and whether to send directly while no route is available; see [Transport](../features/transport.md#onion-circuits)). The Control Plane screen's Add field accepts either a single Control Plane URL or a URL returning the JSON `controlPlanes` directory document. Developer/network diagnostics show plane/node reachability, current node and cooldown state. Developer Settings also contains a persisted timestamped error log that can be cleared.
 
-## 11. Background delivery
+## 12. Background delivery
 
 How messages arrive while Sparrow is closed depends on the connection mode chosen under *Receiving messages*: always connected, while open (they wait in the mailboxes until the next start), or checking every 15 minutes. See [Receiving messages](../push-notifications.md). Android Force stop disables normal background execution until the app is opened again.
 
-## 12. Privacy and data
+## 13. Privacy and data
 
 Settings → Privacy & data shows the privacy policy and the data disclaimer: what stays on the phone, what the servers keep and for how long, and what they can still see. To delete everything on the phone, clear Sparrow's storage in Android's app settings or uninstall it; that cannot be undone.
