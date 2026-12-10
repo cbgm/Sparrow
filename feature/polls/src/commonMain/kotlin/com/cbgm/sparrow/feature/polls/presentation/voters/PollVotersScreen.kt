@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import com.cbgm.sparrow.core.base.messagepart.domain.model.PollPolicy
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
@@ -178,7 +179,7 @@ private fun PollVoterRow(
             leadingContent = {
                 SparrowAvatar(
                     name = voter.displayName,
-                    target = AvatarTarget.User(voter.id)
+                    target = if (voter.id == PollPolicy.LOCAL_VOTER_ID) AvatarTarget.LocalUser else AvatarTarget.User(voter.id)
                 )
             },
             headlineContent = {

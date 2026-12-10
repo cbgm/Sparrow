@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.cbgm.sparrow.core.base.messagepart.domain.model.PollPolicy
 import com.cbgm.sparrow.core.ui.component.PercentageBar
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
@@ -116,7 +117,7 @@ private fun PollVoterPreview(voters: List<PollVoterUi>) {
         voters.forEachIndexed { index, voter ->
             SparrowAvatar(
                 name = voter.displayName,
-                target = AvatarTarget.User(voter.id),
+                target = if (voter.id == PollPolicy.LOCAL_VOTER_ID) AvatarTarget.LocalUser else AvatarTarget.User(voter.id),
                 size = avatarSize,
                 modifier =
                     Modifier
