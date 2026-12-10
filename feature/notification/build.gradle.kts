@@ -13,6 +13,7 @@ kotlin {
             implementation(projects.core.util)
             implementation(projects.core.crypto)
             implementation(projects.feature.chats)
+            implementation(projects.feature.invite)
             implementation(projects.feature.messaging)
             implementation(projects.feature.transport)
 

@@ -36,7 +36,7 @@ Only tasks with `waitForCompletion == true` block startup navigation. `Applicati
 - `ResolveIdentityStatusStartupTask`
 - `RestoreControlPlaneDirectoryStartupTask`
 - `InitializeNotificationRuntimeStartupTask`
-- `StartConversationNotificationDispatcherStartupTask`
+- `StartNotificationDispatcherStartupTask`
 - `StartAttachmentConversationNameObserverStartupTask`
 - `StartInvitationResultObserverStartupTask`
 - `StartMembershipResultObserverStartupTask`
