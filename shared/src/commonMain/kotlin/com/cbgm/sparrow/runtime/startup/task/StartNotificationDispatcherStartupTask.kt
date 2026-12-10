@@ -4,14 +4,14 @@ import com.cbgm.sparrow.presentation.model.AppInitializationDependencies
 import com.cbgm.sparrow.runtime.startup.StartupTask
 import com.cbgm.sparrow.runtime.startup.StartupTaskResult
 
-class StartConversationNotificationDispatcherStartupTask(
+class StartNotificationDispatcherStartupTask(
     private val initialization: AppInitializationDependencies
 ) : StartupTask {
-    override val name = "conversation notification coordinator"
+    override val name = "notification dispatcher"
     override val waitForCompletion = false
 
     override suspend fun run(): StartupTaskResult {
-        initialization.conversationNotificationDispatcher.start()
+        initialization.notificationDispatcher.start()
         return StartupTaskResult.Completed
     }
 }

@@ -49,7 +49,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `StartApprovedIdentityReconnectionObserverStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartApprovedIdentityReconnectionObserverStartupTask.kt` |
 | `StartAttachmentConversationNameObserverStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartAttachmentConversationNameObserverStartupTask.kt` |
 | `StartContactBlockObserverStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartContactBlockObserverStartupTask.kt` |
-| `StartConversationNotificationDispatcherStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartConversationNotificationDispatcherStartupTask.kt` |
+| `StartNotificationDispatcherStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartNotificationDispatcherStartupTask.kt` |
 | `StartDirectIdentityResultObserverStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartDirectIdentityResultObserverStartupTask.kt` |
 | `StartInvitationResultObserverStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartInvitationResultObserverStartupTask.kt` |
 | `StartMembershipResultObserverStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartMembershipResultObserverStartupTask.kt` |
@@ -4782,7 +4782,11 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `NotificationConversationTarget` | interface | `commonMain` | `feature/notification/src/commonMain/kotlin/com/cbgm/sparrow/feature/notification/domain/model/NotificationConversationTarget.kt` |
 | `ObserveConversationNotificationEventsUseCase` | class | `commonMain` | `feature/notification/src/commonMain/kotlin/com/cbgm/sparrow/feature/notification/domain/usecase/ObserveConversationNotificationEventsUseCase.kt` |
 | `ResolveNotificationConversationUseCase` | class | `commonMain` | `feature/notification/src/commonMain/kotlin/com/cbgm/sparrow/feature/notification/domain/usecase/ResolveNotificationConversationUseCase.kt` |
-| `ConversationNotificationDispatcher` | class | `commonMain` | `feature/notification/src/commonMain/kotlin/com/cbgm/sparrow/feature/notification/presentation/ConversationNotificationDispatcher.kt` |
+| `NotificationDispatcher` | class | `commonMain` | `feature/notification/src/commonMain/kotlin/com/cbgm/sparrow/feature/notification/presentation/NotificationDispatcher.kt` |
+| `InvitationNotificationPresenter` | interface | `commonMain` | `feature/notification/src/commonMain/kotlin/com/cbgm/sparrow/feature/notification/presentation/InvitationNotificationPresenter.kt` |
+| `ObserveInvitationAlertEventsUseCase` | class | `commonMain` | `feature/notification/src/commonMain/kotlin/com/cbgm/sparrow/feature/notification/domain/usecase/ObserveInvitationAlertEventsUseCase.kt` |
+| `InvitationAlertEvent` | interface | `commonMain` | `feature/notification/src/commonMain/kotlin/com/cbgm/sparrow/feature/notification/domain/model/InvitationAlertEvent.kt` |
+| `AndroidInvitationNotificationPresenter` | class | `androidMain` | `feature/notification/src/androidMain/kotlin/com/cbgm/sparrow/feature/notification/device/AndroidInvitationNotificationPresenter.kt` |
 | `ConversationNotificationPresenter` | interface | `commonMain` | `feature/notification/src/commonMain/kotlin/com/cbgm/sparrow/feature/notification/presentation/ConversationNotificationPresenter.kt` |
 | `NotificationNavigationController` | class | `commonMain` | `feature/notification/src/commonMain/kotlin/com/cbgm/sparrow/feature/notification/presentation/navigation/NotificationNavigationController.kt` |
 | `Conversation` | data class | `commonMain` | `feature/notification/src/commonMain/kotlin/com/cbgm/sparrow/feature/notification/presentation/navigation/NotificationNavigationTarget.kt` |

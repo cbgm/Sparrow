@@ -19,7 +19,7 @@ import com.cbgm.sparrow.feature.embedding.domain.usecase.InitializeLocalEmbeddin
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentityReadyUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ResolveIdentityStatusUseCase
 import com.cbgm.sparrow.feature.notification.device.PlatformNotificationRuntime
-import com.cbgm.sparrow.feature.notification.presentation.ConversationNotificationDispatcher
+import com.cbgm.sparrow.feature.notification.presentation.NotificationDispatcher
 import com.cbgm.sparrow.feature.safety.domain.usecase.InitializeMessageSafetyUseCase
 import com.cbgm.sparrow.feature.search.domain.usecase.InitializeSemanticSearchUseCase
 import com.cbgm.sparrow.feature.transport.domain.repository.ControlPlaneConfigurationRepository
@@ -34,7 +34,7 @@ data class AppInitializationDependencies(
     val initializeSemanticSearch: InitializeSemanticSearchUseCase,
     val initializeMessageSafety: InitializeMessageSafetyUseCase,
     val platformNotificationRuntime: PlatformNotificationRuntime,
-    val conversationNotificationDispatcher: ConversationNotificationDispatcher,
+    val notificationDispatcher: NotificationDispatcher,
     val attachmentConversationNameObserver: AttachmentConversationNameObserver,
     val invitationResultObserver: InvitationResultObserver,
     val membershipResultObserver: MembershipResultObserver,

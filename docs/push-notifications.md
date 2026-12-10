@@ -63,6 +63,18 @@ A sender puts the encrypted envelope into the recipient's mailbox through its ow
 every other envelope; nothing else delivers messages. Nothing wakes the device from outside: a closed app in `WHILE_OPEN` mode fetches
 the envelopes on its next start.
 
+## Notifications
+
+`NotificationDispatcher` (`:feature:notification`) turns what arrives into system notifications:
+
+- **Messages** go to the *Messages* channel (`AndroidConversationNotificationPresenter`), only while the app is not in
+  the foreground.
+- **Invitations** go to their own *Invitations* channel (`AndroidInvitationNotificationPresenter`), also while the app
+  is open, with Sparrow's invitation sound (`res/raw/invitation_alert.wav` in `:resources`) and a short double
+  vibration. `ObserveInvitationAlertEventsUseCase` announces each new pending incoming invitation once and removes the
+  notification when it is answered or expires. Users can change the sound in Android's channel settings; changing the
+  app's sound or vibration needs a new channel id, because Android keeps a channel's settings once created.
+
 ## Phone verification
 
 Firebase is used only for the phone sign-in at sign-up. The app has no `google-services.json`; its
