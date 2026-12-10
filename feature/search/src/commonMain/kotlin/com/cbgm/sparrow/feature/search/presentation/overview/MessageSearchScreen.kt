@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.search.presentation.overview
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,8 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -33,7 +35,9 @@ import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSearchField
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
+import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
+import com.cbgm.sparrow.core.ui.theme.divider
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.search.domain.model.MessageSearchConversationType
 import com.cbgm.sparrow.feature.search.presentation.overview.model.MessageSearchMode
@@ -94,11 +98,10 @@ private fun SearchList(
 ) {
     LazyColumn(
         modifier = Modifier
-            .padding(vertical = MaterialTheme.spacing.screenPadding)
+            .padding(MaterialTheme.spacing.screenPadding)
             .fillMaxSize(),
         state = listState,
-        contentPadding = innerPadding,
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
+        contentPadding = innerPadding
     ) {
         when {
             uiState.query.isBlank() ->
@@ -123,14 +126,24 @@ private fun SearchList(
                 }
 
             else ->
-                items(
+                itemsIndexed(
                     items = uiState.results,
-                    key = MessageSearchResultUi::messageId
-                ) { result ->
+                    key = { _, searchResult -> searchResult.messageId }
+                ) { index, searchResult ->
+
                     SearchResultItem(
-                        result = result,
-                        onClick = { onUiEvent(MessageSearchUiEvent.ResultClicked(result.messageId)) }
+                        result = searchResult,
+                        onClick = { onUiEvent(MessageSearchUiEvent.ResultClicked(searchResult.messageId)) }
                     )
+
+                    if (index < uiState.results.lastIndex) {
+                        HorizontalDivider(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            thickness = Dimens.Base.dividerThickness,
+                            color = MaterialTheme.colorScheme.divider
+                        )
+                    }
                 }
         }
     }
@@ -152,7 +165,7 @@ private fun TopBar(
         focusRequester.requestFocus()
     }
 
-    Column {
+    Column(modifier = Modifier.background(color = containerColor)) {
         SparrowTopBar(
             title = {
                 Text(
@@ -166,8 +179,7 @@ private fun TopBar(
                         contentDescription = null
                     )
                 }
-            },
-            containerColor = containerColor
+            }
         )
 
         Column(
@@ -206,8 +218,10 @@ private fun SearchModeHint(mode: MessageSearchMode) {
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = MaterialTheme.spacing.screenPadding)
-                    .padding(bottom = MaterialTheme.spacing.small),
+                    .padding(
+                        bottom = MaterialTheme.spacing.small,
+                        top = MaterialTheme.spacing.micro
+                    ),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -222,10 +236,9 @@ private fun SearchResultItem(
 ) {
     Row(
         modifier = modifier
-            .padding(horizontal = MaterialTheme.spacing.screenPadding)
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(MaterialTheme.spacing.medium),
+            .padding(vertical = MaterialTheme.spacing.medium),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(
