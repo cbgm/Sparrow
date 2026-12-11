@@ -128,6 +128,11 @@ object Dimens {
         val iconSize = 18.dp
     }
 
+    object DateRange {
+        val dayHeight = 40.dp
+        val daySize = 36.dp
+    }
+
     object Dialog {
         val padding = 22.dp
         val actionHeight = 52.dp
@@ -183,6 +188,10 @@ object Dimens {
 
     object MessageDeletion {
         val maxBlurRadius = 10.dp
+    }
+
+    object VoiceList {
+        val playButtonSize = 36.dp
     }
 
     object MessageInput {

@@ -35,6 +35,7 @@ quality/*
 13. **Attachment ownership stays explicit.** Attachments own blob/source/cache/transcript concerns; Chats maps them into message content representations.
 14. **Server applications are independent.** Server services communicate through HTTP/protocol boundaries and shared low-level server modules, not by importing each other's application internals.
 15. **No dependency cycles.** A lower-level module must not reach upward for convenience.
+16. **No slot or callback parameters to get around a dependency direction.** When a feature needs UI from a module that already depends on it, reverse that dependency: the lower module reads the other feature's data through a `…Source` in `:protocol`, implemented there by a datasource, and the feature that shows the UI depends on it directly (example: `VoiceAttachmentSource` lets `:feature:attachments` depend on `:feature:voice`).
 
 ## Correct orchestration example
 

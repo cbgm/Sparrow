@@ -42,7 +42,9 @@ Transcription:
 - `WhisperNative`
 - `VoiceTranscriptionSettingsRepositoryImpl`
 - `ObserveVoiceTranscriptionEnabledUseCase`
-- attachment-owned `ObserveMessageAttachmentTranscriptUseCase`
+- `ObserveVoiceMessageTranscriptUseCase`, `SaveVoiceMessageTranscriptUseCase`, `LoadVoiceMessageAudioUseCase` on `VoiceMessageRepository`
+
+Audio and stored transcripts come from `VoiceAttachmentSource` in `:protocol`, implemented by `MessageAttachmentDataSource` in `:feature:attachments`. Voice does not depend on attachments; attachments depends on voice (it shows `VoiceMessageListItem` in the saved voice messages).
 
 ## Recording flow
 
@@ -79,7 +81,7 @@ sequenceDiagram
     participant UC as TranscribeVoiceMessageUseCase
     participant MODEL as AndroidWhisperModelStore
     participant WH as AndroidVoiceTranscriptionRepository / WhisperNative
-    participant ATT as attachment transcript persistence
+    participant ATT as VoiceMessageRepository → VoiceAttachmentSource
 
     VM->>UC: transcribe(target)
     UC->>MODEL: ensure model available
@@ -87,7 +89,7 @@ sequenceDiagram
     UC->>WH: transcribe audio
     WH-->>UC: text + timestamp cues
     UC->>ATT: persist transcript
-    ATT-->>VM: ObserveMessageAttachmentTranscriptUseCase
+    ATT-->>VM: ObserveVoiceMessageTranscriptUseCase
 ```
 
 Transcription is local. Persisted transcript state is combined with live transcription progress and playback state in `VoiceMessageViewModel`.

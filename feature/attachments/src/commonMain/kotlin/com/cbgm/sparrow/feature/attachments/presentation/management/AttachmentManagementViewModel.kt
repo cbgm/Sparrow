@@ -7,16 +7,20 @@ import com.cbgm.sparrow.core.base.messagepart.ui.model.FileUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.ImageUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.MessagePartUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.VideoUi
+import com.cbgm.sparrow.core.base.messagepart.ui.model.VoiceUi
 import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
-import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.time.SystemClock
+import com.cbgm.sparrow.core.util.time.localEpochDay
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalAttachmentsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveLocalAttachmentsUseCase
+import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentDateRange
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementTab
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementUiEvent
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementUiState
+import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentTimeSpan
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_attachments_error_delete_failed
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,18 +44,39 @@ class AttachmentManagementViewModel(
     // uiState is the only exposed StateFlow; the snapshot is an intermediate Flow value.
     val uiState = combine(
         observeLocalAttachments(conversationId).map { records ->
-            val items = records.map { part -> part.toMessagePartUi() }
-                .filter { part -> part is ImageUi || part is VideoUi || part is FileUi }
-            AttachmentSnapshot(items, items.mapTo(mutableSetOf()) { it.id })
+            val items = records.mapNotNull { record ->
+                record.part.toMessagePartUi()
+                    .takeIf { part -> part is ImageUi || part is VideoUi || part is FileUi || part is VoiceUi }
+                    ?.let { part -> part to record.createdAtEpochMilliseconds }
+            }
+            AttachmentSnapshot(
+                items = items.map { (part, _) -> part },
+                createdAtById = items.associate { (part, createdAt) -> part.id to createdAt }
+            )
         },
         localState
     ) { snapshot, local ->
-        val selectedIds = local.selectedIds.intersect(snapshot.ids)
-        val viewerAttachmentId = local.viewerAttachmentId?.takeIf(snapshot.ids::contains)
+        val nowEpochMilliseconds = SystemClock.nowEpochMilliseconds()
+        val visible = snapshot.items.filter { part ->
+            isInTimeSpan(
+                createdAtEpochMilliseconds = snapshot.createdAtById[part.id] ?: 0L,
+                timeSpan = local.timeSpan,
+                customRange = local.customRange,
+                nowEpochMilliseconds = nowEpochMilliseconds,
+                localEpochDayOf = ::localEpochDay
+            )
+        }
+        val visibleIds = visible.mapTo(mutableSetOf(), MessagePartUi::id)
+        val selectedIds = local.selectedIds.intersect(visibleIds)
+        val viewerAttachmentId = local.viewerAttachmentId?.takeIf(visibleIds::contains)
 
         AttachmentManagementUiState(
-            attachments = snapshot.items,
+            attachments = visible,
+            createdAtById = snapshot.createdAtById,
             selectedTab = local.selectedTab,
+            timeSpan = local.timeSpan,
+            customRange = local.customRange,
+            showDateRangePicker = local.showDateRangePicker,
             isSelectionMode = local.isSelectionMode,
             selectedIds = selectedIds,
             viewerAttachmentId = viewerAttachmentId,
@@ -82,6 +107,11 @@ class AttachmentManagementViewModel(
                 }
 
             AttachmentManagementUiEvent.SelectionCleared -> clearSelection()
+            AttachmentManagementUiEvent.SelectAllClicked -> toggleSelectAll()
+            is AttachmentManagementUiEvent.TimeSpanSelected -> selectTimeSpan(event.timeSpan)
+            is AttachmentManagementUiEvent.CustomRangeSelected -> selectCustomRange(event.range)
+            AttachmentManagementUiEvent.CustomRangeDismissed ->
+                localState.update { state -> state.copy(showDateRangePicker = false) }
             is AttachmentManagementUiEvent.AttachmentClicked -> handleAttachmentClick(event.attachmentId)
             AttachmentManagementUiEvent.DeleteSelectedClicked ->
                 localState.update { state ->
@@ -106,9 +136,10 @@ class AttachmentManagementViewModel(
             return
         }
 
+        // Only pictures and videos open the viewer; a voice message plays in its own row.
         if (
             uiState.value.attachments.none { attachment ->
-                attachment.id == attachmentId && attachment !is FileUi
+                attachment.id == attachmentId && (attachment is ImageUi || attachment is VideoUi)
             }
         ) {
             return
@@ -122,6 +153,37 @@ class AttachmentManagementViewModel(
             val updated = state.selectedIds.toMutableSet()
             if (!updated.add(attachmentId)) updated.remove(attachmentId)
             state.copy(selectedIds = updated)
+        }
+    }
+
+    private fun toggleSelectAll() {
+        val state = uiState.value
+        if (!state.isSelectionMode) return
+
+        val tabIds = state.tabAttachments.mapTo(mutableSetOf(), MessagePartUi::id)
+        localState.update { local ->
+            val selected = local.selectedIds.intersect(state.attachments.mapTo(mutableSetOf(), MessagePartUi::id))
+            local.copy(selectedIds = if (state.isAllTabSelected) selected - tabIds else selected + tabIds)
+        }
+    }
+
+    private fun selectTimeSpan(timeSpan: AttachmentTimeSpan) {
+        localState.update { state ->
+            if (timeSpan == AttachmentTimeSpan.CUSTOM) {
+                state.copy(showDateRangePicker = true)
+            } else {
+                state.copy(timeSpan = timeSpan, showDateRangePicker = false)
+            }
+        }
+    }
+
+    private fun selectCustomRange(range: AttachmentDateRange) {
+        localState.update { state ->
+            state.copy(
+                timeSpan = AttachmentTimeSpan.CUSTOM,
+                customRange = range,
+                showDateRangePicker = false
+            )
         }
     }
 
@@ -176,6 +238,9 @@ class AttachmentManagementViewModel(
 
 private data class AttachmentManagementLocalState(
     val selectedTab: AttachmentManagementTab = AttachmentManagementTab.MEDIA,
+    val timeSpan: AttachmentTimeSpan = AttachmentTimeSpan.ALL,
+    val customRange: AttachmentDateRange? = null,
+    val showDateRangePicker: Boolean = false,
     val isSelectionMode: Boolean = false,
     val selectedIds: Set<String> = emptySet(),
     val viewerAttachmentId: String? = null,
@@ -186,5 +251,5 @@ private data class AttachmentManagementLocalState(
 
 private data class AttachmentSnapshot(
     val items: List<MessagePartUi>,
-    val ids: Set<String>
+    val createdAtById: Map<String, Long>
 )

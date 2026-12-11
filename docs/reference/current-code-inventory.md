@@ -3551,44 +3551,53 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 | Declaration | Kind | Source set | Path |
 |---|---|---|---|
-| `AttachmentContentDataSource` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/datasource/AttachmentContentDataSource.kt` |
 | `BlobTransferDataSource` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/datasource/BlobTransferDataSource.kt` |
-| `LocalAttachmentDataSource` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/datasource/LocalAttachmentDataSource.kt` |
-| `StoredPart` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/datasource/LocalAttachmentDataSource.kt` |
+| `StoredPart` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/datasource/MessageAttachmentDataSource.kt` |
 | `MessageAttachmentDataSource` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/datasource/MessageAttachmentDataSource.kt` |
 | `MessageAttachmentFileDataSource` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/datasource/MessageAttachmentFileDataSource.kt` |
 | `MessagePartFileMetadata` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/mapper/MessagePartFileMetadataMapper.kt` |
 | `AttachmentMessageContextDto` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/model/AttachmentMessageContextDto.kt` |
 | `AttachmentStorageSummaryDto` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/model/AttachmentStorageSummaryDto.kt` |
+| `LocalAttachmentDto` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/model/LocalAttachmentDto.kt` |
 | `MessageAttachmentOperationsRepositoryImpl` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/repository/MessageAttachmentOperationsRepositoryImpl.kt` |
 | `MessageAttachmentRepositoryImpl` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/repository/MessageAttachmentRepositoryImpl.kt` |
 | `CurrentLocationLauncher` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/device/CurrentLocationLauncher.kt` |
 | `LocationOpener` | interface | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/device/LocationOpener.kt` |
 | `AttachmentMessageContext` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/model/AttachmentMessageContext.kt` |
 | `AttachmentStorageSummary` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/model/AttachmentStorageSummary.kt` |
-| `AttachmentTranscript` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/model/AttachmentTranscript.kt` |
-| `AttachmentTranscriptCue` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/model/AttachmentTranscript.kt` |
 | `CurrentLocation` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/model/CurrentLocation.kt` |
+| `LocalAttachment` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/model/LocalAttachment.kt` |
+| `VoiceAttachmentSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/VoiceAttachmentSource.kt` |
+| `VoiceAttachmentTranscript` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/VoiceAttachmentSource.kt` |
+| `VoiceAttachmentTranscriptCue` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/VoiceAttachmentSource.kt` |
+| `VoiceMessageRepository` | interface | `commonMain` | `feature/voice/src/commonMain/kotlin/com/cbgm/sparrow/feature/voice/domain/repository/VoiceMessageRepository.kt` |
+| `VoiceMessageRepositoryImpl` | class | `commonMain` | `feature/voice/src/commonMain/kotlin/com/cbgm/sparrow/feature/voice/data/repository/VoiceMessageRepositoryImpl.kt` |
+| `LoadVoiceMessageAudioUseCase` | class | `commonMain` | `feature/voice/src/commonMain/kotlin/com/cbgm/sparrow/feature/voice/domain/usecase/LoadVoiceMessageAudioUseCase.kt` |
+| `ObserveVoiceMessageTranscriptUseCase` | class | `commonMain` | `feature/voice/src/commonMain/kotlin/com/cbgm/sparrow/feature/voice/domain/usecase/ObserveVoiceMessageTranscriptUseCase.kt` |
+| `SaveVoiceMessageTranscriptUseCase` | class | `commonMain` | `feature/voice/src/commonMain/kotlin/com/cbgm/sparrow/feature/voice/domain/usecase/SaveVoiceMessageTranscriptUseCase.kt` |
 | `SharedContact` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/model/SharedContact.kt` |
 | `MessageAttachmentOperationsRepository` | interface | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/repository/MessageAttachmentOperationsRepository.kt` |
 | `MessageAttachmentRepository` | interface | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/repository/MessageAttachmentRepository.kt` |
 | `DeleteLocalAttachmentsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/DeleteLocalAttachmentsUseCase.kt` |
-| `LoadAttachmentBytesUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/LoadAttachmentBytesUseCase.kt` |
 | `LoadAttachmentContentUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/LoadAttachmentContentUseCase.kt` |
 | `ObserveAttachmentStorageSummariesUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/ObserveAttachmentStorageSummariesUseCase.kt` |
 | `ObserveLocalAttachmentsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/ObserveLocalAttachmentsUseCase.kt` |
-| `ObserveMessageAttachmentTranscriptUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/ObserveMessageAttachmentTranscriptUseCase.kt` |
-| `SaveMessageAttachmentTranscriptUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/SaveMessageAttachmentTranscriptUseCase.kt` |
 | `AttachmentViewModel` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/AttachmentViewModel.kt` |
 | `AttachmentManagementLocalState` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/AttachmentManagementViewModel.kt` |
 | `AttachmentManagementViewModel` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/AttachmentManagementViewModel.kt` |
 | `AttachmentSnapshot` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/AttachmentManagementViewModel.kt` |
 | `AttachmentManagementTab` | enum class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentManagementTab.kt` |
+| `AttachmentDateRange` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentTimeSpan.kt` |
+| `AttachmentTimeSpan` | enum class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentTimeSpan.kt` |
 | `AttachmentClicked` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentManagementUiEvent.kt` |
 | `AttachmentManagementUiEvent` | interface | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentManagementUiEvent.kt` |
 | `BackClicked` | object | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentManagementUiEvent.kt` |
 | `DeleteConfirmed` | object | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentManagementUiEvent.kt` |
 | `DeleteDismissed` | object | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentManagementUiEvent.kt` |
+| `CustomRangeDismissed` | object | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentManagementUiEvent.kt` |
+| `CustomRangeSelected` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentManagementUiEvent.kt` |
+| `SelectAllClicked` | object | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentManagementUiEvent.kt` |
+| `TimeSpanSelected` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentManagementUiEvent.kt` |
 | `DeleteSelectedClicked` | object | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentManagementUiEvent.kt` |
 | `SelectionCleared` | object | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentManagementUiEvent.kt` |
 | `SelectionStarted` | object | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/management/model/AttachmentManagementUiEvent.kt` |

@@ -1,26 +1,28 @@
 package com.cbgm.sparrow.feature.voice.di
 
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
-import com.cbgm.sparrow.feature.attachments.domain.usecase.LoadAttachmentBytesUseCase
-import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveMessageAttachmentTranscriptUseCase
-import com.cbgm.sparrow.feature.attachments.domain.usecase.SaveMessageAttachmentTranscriptUseCase
 import com.cbgm.sparrow.feature.voice.data.datasource.VoiceTranscriptionSettingsDataSource
+import com.cbgm.sparrow.feature.voice.data.repository.VoiceMessageRepositoryImpl
 import com.cbgm.sparrow.feature.voice.data.repository.VoiceRepositoryImpl
 import com.cbgm.sparrow.feature.voice.data.repository.VoiceTranscriptionSettingsRepositoryImpl
 import com.cbgm.sparrow.feature.voice.device.VoicePlayer
 import com.cbgm.sparrow.feature.voice.device.VoiceRecorder
+import com.cbgm.sparrow.feature.voice.domain.repository.VoiceMessageRepository
 import com.cbgm.sparrow.feature.voice.domain.repository.VoiceRepository
 import com.cbgm.sparrow.feature.voice.domain.repository.VoiceTranscriptionRepository
 import com.cbgm.sparrow.feature.voice.domain.repository.VoiceTranscriptionSettingsRepository
 import com.cbgm.sparrow.feature.voice.domain.usecase.CancelVoiceRecordingUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.FinishVoiceMessageScrubUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.GetRecordedVoiceAttachmentUseCase
+import com.cbgm.sparrow.feature.voice.domain.usecase.LoadVoiceMessageAudioUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceComposerUseCase
+import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceMessageTranscriptUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoicePlaybackUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceRecordingActiveUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceTranscriptionEnabledUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.PrepareVoiceTranscriptionUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.ResetVoiceComposerUseCase
+import com.cbgm.sparrow.feature.voice.domain.usecase.SaveVoiceMessageTranscriptUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.SetVoiceTranscriptionEnabledUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.StartVoiceMessageScrubUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.StartVoiceRecordingUseCase
@@ -31,6 +33,7 @@ import com.cbgm.sparrow.feature.voice.domain.usecase.TranscribeVoiceAudioUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.TranscribeVoiceMessageUseCase
 import com.cbgm.sparrow.feature.voice.presentation.composer.VoiceComposerViewModel
 import com.cbgm.sparrow.feature.voice.presentation.message.VoiceMessageViewModel
+import com.cbgm.sparrow.protocol.attachment.VoiceAttachmentSource
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -49,6 +52,11 @@ val voiceModule =
             )
         }
 
+        single<VoiceMessageRepository> { VoiceMessageRepositoryImpl(source = get<VoiceAttachmentSource>()) }
+
+        factory { LoadVoiceMessageAudioUseCase(repository = get<VoiceMessageRepository>()) }
+        factory { ObserveVoiceMessageTranscriptUseCase(repository = get<VoiceMessageRepository>()) }
+        factory { SaveVoiceMessageTranscriptUseCase(repository = get<VoiceMessageRepository>()) }
         factory { ObserveVoiceComposerUseCase(repository = get()) }
         factory { ObserveVoiceRecordingActiveUseCase(repository = get()) }
         factory { StartVoiceRecordingUseCase(repository = get()) }
@@ -60,14 +68,14 @@ val voiceModule =
         factory { ObserveVoicePlaybackUseCase(repository = get()) }
         factory {
             ToggleVoiceMessagePlaybackUseCase(
-                loadAttachmentBytes = get<LoadAttachmentBytesUseCase>(),
+                loadVoiceMessageAudio = get<LoadVoiceMessageAudioUseCase>(),
                 repository = get<VoiceRepository>()
             )
         }
         factory { StartVoiceMessageScrubUseCase(repository = get()) }
         factory {
             FinishVoiceMessageScrubUseCase(
-                loadAttachmentBytes = get<LoadAttachmentBytesUseCase>(),
+                loadVoiceMessageAudio = get<LoadVoiceMessageAudioUseCase>(),
                 repository = get<VoiceRepository>()
             )
         }
@@ -77,10 +85,10 @@ val voiceModule =
         factory { TranscribeVoiceAudioUseCase(repository = get<VoiceTranscriptionRepository>()) }
         factory {
             TranscribeVoiceMessageUseCase(
-                loadAttachmentBytes = get<LoadAttachmentBytesUseCase>(),
+                loadVoiceMessageAudio = get<LoadVoiceMessageAudioUseCase>(),
                 prepareVoiceTranscription = get<PrepareVoiceTranscriptionUseCase>(),
                 transcribeVoiceAudio = get<TranscribeVoiceAudioUseCase>(),
-                saveTranscript = get<SaveMessageAttachmentTranscriptUseCase>()
+                saveTranscript = get<SaveVoiceMessageTranscriptUseCase>()
             )
         }
 
@@ -99,7 +107,7 @@ val voiceModule =
                 part = parameters.get(),
                 observeVoicePlayback = get(),
                 observeTranscriptionEnabled = get(),
-                observePersistedTranscript = get<ObserveMessageAttachmentTranscriptUseCase>(),
+                observePersistedTranscript = get<ObserveVoiceMessageTranscriptUseCase>(),
                 toggleVoicePlayback = get(),
                 startVoiceScrub = get(),
                 finishVoiceScrub = get(),

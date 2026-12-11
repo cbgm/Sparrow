@@ -67,4 +67,26 @@
     <string name="app_error_identity_change_approve_failed">The identity change could not be confirmed.</string>
     <string name="app_error_identity_invitation_update_failed">The invitation could not be updated.</string>
     <string name="base_unknown_contact">Unknown contact</string>
+    <string name="base_month_january">January</string>
+    <string name="base_month_february">February</string>
+    <string name="base_month_march">March</string>
+    <string name="base_month_april">April</string>
+    <string name="base_month_may">May</string>
+    <string name="base_month_june">June</string>
+    <string name="base_month_july">July</string>
+    <string name="base_month_august">August</string>
+    <string name="base_month_september">September</string>
+    <string name="base_month_october">October</string>
+    <string name="base_month_november">November</string>
+    <string name="base_month_december">December</string>
+    <string name="base_weekday_monday_initial">M</string>
+    <string name="base_weekday_tuesday_initial">T</string>
+    <string name="base_weekday_wednesday_initial">W</string>
+    <string name="base_weekday_thursday_initial">T</string>
+    <string name="base_weekday_friday_initial">F</string>
+    <string name="base_weekday_saturday_initial">S</string>
+    <string name="base_weekday_sunday_initial">S</string>
+    <string name="base_previous_month">Previous month</string>
+    <string name="base_next_month">Next month</string>
+    <string name="base_date_range_hint">Tap the first and the last day</string>
 </resources>
