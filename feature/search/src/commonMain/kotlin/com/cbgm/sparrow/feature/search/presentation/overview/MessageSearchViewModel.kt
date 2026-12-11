@@ -4,33 +4,22 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
-import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.search.domain.model.MessageSearchConversationType
 import com.cbgm.sparrow.feature.search.domain.usecase.ObserveSemanticSearchStateUseCase
 import com.cbgm.sparrow.feature.search.domain.usecase.SearchMessagesUseCase
+import com.cbgm.sparrow.feature.search.presentation.component.MessageSearchExecutionState
+import com.cbgm.sparrow.feature.search.presentation.component.executeMessageSearchIn
 import com.cbgm.sparrow.feature.search.presentation.overview.mapper.toMessageSearchMode
-import com.cbgm.sparrow.feature.search.presentation.overview.mapper.toMessageSearchResultUi
-import com.cbgm.sparrow.feature.search.presentation.overview.model.MessageSearchResultUi
 import com.cbgm.sparrow.feature.search.presentation.overview.model.MessageSearchUiEvent
 import com.cbgm.sparrow.feature.search.presentation.overview.model.MessageSearchUiState
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class MessageSearchViewModel(
@@ -40,49 +29,13 @@ class MessageSearchViewModel(
 ) : BaseViewModel() {
     private val conversationId: String? = savedStateHandle?.get<String>("conversationId")
     private val queryFlow = MutableStateFlow("")
-    private val cachedSearchState = MutableStateFlow(SearchExecutionState())
-
-    init {
-        // Runs once per unique debounced query and caches results in memory.
-        // Does NOT re-trigger when returning from the background.
-        queryFlow
-            .debounce(SEARCH_DEBOUNCE_MILLIS.milliseconds)
-            .map { it.trim() }
-            .distinctUntilChanged()
-            .flatMapLatest { query ->
-                if (query.isBlank()) {
-                    flowOf(SearchExecutionState())
-                } else {
-                    flow {
-                        emit(cachedSearchState.value.copy(isSearching = true, searchFailed = false))
-                        searchMessages(query = query, conversationId = conversationId).fold(
-                            onSuccess = { domainResults ->
-                                emit(
-                                    SearchExecutionState(
-                                        results = domainResults.map { it.toMessageSearchResultUi() },
-                                        isSearching = false,
-                                        searchFailed = false
-                                    )
-                                )
-                            },
-                            onFailure = { failure ->
-                                if (failure is CancellationException) throw failure
-                                SparrowLog.error("MessageSearchViewModel", "Message search failed", failure)
-                                emit(
-                                    SearchExecutionState(
-                                        results = emptyList(),
-                                        isSearching = false,
-                                        searchFailed = true
-                                    )
-                                )
-                            }
-                        )
-                    }
-                }
-            }
-            .onEach { newState -> cachedSearchState.value = newState }
-            .launchIn(viewModelScope)
-    }
+    private val cachedSearchState: StateFlow<MessageSearchExecutionState> =
+        queryFlow.executeMessageSearchIn(
+            scope = viewModelScope,
+            searchMessages = searchMessages,
+            conversationId = conversationId,
+            logTag = "MessageSearchViewModel"
+        )
 
     // Only observeSemanticSearchState() is paused 5s after backgrounding;
     // queryFlow and cachedSearchState are StateFlows in memory and re-emit immediately on resume.
@@ -149,14 +102,7 @@ class MessageSearchViewModel(
         }
     }
 
-    private data class SearchExecutionState(
-        val results: List<MessageSearchResultUi> = emptyList(),
-        val isSearching: Boolean = false,
-        val searchFailed: Boolean = false
-    )
-
     private companion object {
-        const val SEARCH_DEBOUNCE_MILLIS = 250L
         const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }

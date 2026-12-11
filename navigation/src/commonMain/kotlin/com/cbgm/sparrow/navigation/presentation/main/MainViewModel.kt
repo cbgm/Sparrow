@@ -23,11 +23,6 @@ class MainViewModel(
             initialValue = 0
         )
 
-    /** Search over all chats; inside a chat the search covers only that chat. */
-    fun openMessageSearch() {
-        navigator.navigateTo(AppRoute.MessageSearch())
-    }
-
     fun openInvitations() {
         navigator.navigateTo(AppRoute.Invitations())
     }

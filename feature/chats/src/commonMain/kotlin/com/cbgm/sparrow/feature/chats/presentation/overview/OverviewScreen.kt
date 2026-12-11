@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -37,7 +38,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import com.cbgm.sparrow.core.ui.component.SparrowBanner
+import com.cbgm.sparrow.core.ui.component.SparrowSearchField
+import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
 import com.cbgm.sparrow.core.ui.component.SparrowSwipeRevealItem
 import com.cbgm.sparrow.core.ui.component.SwipeActionTone
 import com.cbgm.sparrow.core.ui.component.SwipeRevealAction
@@ -49,7 +53,6 @@ import com.cbgm.sparrow.core.ui.theme.divider
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.avatar.domain.model.AvatarTarget
 import com.cbgm.sparrow.feature.avatar.presentation.component.SparrowAvatar
-import com.cbgm.sparrow.feature.chats.presentation.common.history.component.ScrollToBottomButton
 import com.cbgm.sparrow.feature.chats.presentation.component.RouteWaitingBanner
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.ConversationListItemUi
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.DraftAttachmentUi
@@ -57,6 +60,8 @@ import com.cbgm.sparrow.feature.chats.presentation.overview.model.DraftPreviewUi
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.LastMessagePreviewUi
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.OverviewUiEvent
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.OverviewUiState
+import com.cbgm.sparrow.feature.search.presentation.component.SearchResultItem
+import com.cbgm.sparrow.feature.search.presentation.overview.model.MessageSearchResultUi
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_unknown_contact
 import com.cbgm.sparrow.resources.feature_attachments_media
@@ -70,12 +75,16 @@ import com.cbgm.sparrow.resources.feature_chats_draft_picture
 import com.cbgm.sparrow.resources.feature_chats_draft_poll
 import com.cbgm.sparrow.resources.feature_chats_draft_poll_empty
 import com.cbgm.sparrow.resources.feature_chats_draft_video
+import com.cbgm.sparrow.resources.feature_chats_forward_search_placeholder
 import com.cbgm.sparrow.resources.feature_chats_location
 import com.cbgm.sparrow.resources.feature_chats_no_conversations_hint
 import com.cbgm.sparrow.resources.feature_chats_no_conversations_yet
 import com.cbgm.sparrow.resources.feature_chats_no_messages_yet
+import com.cbgm.sparrow.resources.feature_chats_search_result_chats_heading
+import com.cbgm.sparrow.resources.feature_chats_search_result_messages_heading
 import com.cbgm.sparrow.resources.feature_chats_voice_message
 import com.cbgm.sparrow.resources.feature_polls_label
+import com.cbgm.sparrow.resources.feature_search_no_results
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -107,7 +116,7 @@ private fun Content(
         // The chats load from the local database in a moment: nothing shows until they are there, never a spinner.
         uiState.isLoading -> Box(modifier = modifier.fillMaxSize().padding(innerPadding))
 
-        uiState.conversations.isEmpty() ->
+        uiState.conversations.isEmpty() && uiState.searchQuery.isBlank() ->
             Box(modifier = modifier.fillMaxSize().padding(innerPadding)) {
                 EmptyContent(modifier = Modifier.fillMaxSize())
                 Column(
@@ -133,6 +142,10 @@ private fun Content(
 
         else ->
             Box(modifier = modifier.fillMaxSize()) {
+                val isSearching = uiState.searchQuery.isNotBlank()
+                val hasChats = uiState.conversations.isNotEmpty()
+                val hasMessages = uiState.messageSearchResults.isNotEmpty()
+
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = innerPadding,
@@ -143,77 +156,188 @@ private fun Content(
                             RouteWaitingBanner(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.micro))
                         }
                     }
+
                     uiState.activeAutoReplyName?.let { name ->
                         item(key = "active-auto-reply") {
                             ActiveAutoReplyBanner(
                                 name = name,
                                 onClick = { onUiEvent(OverviewUiEvent.AutoReplyClicked) },
-                                modifier =
-                                    Modifier.padding(
-                                        horizontal = MaterialTheme.spacing.screenPadding,
-                                        vertical = MaterialTheme.spacing.micro
-                                    )
+                                modifier = Modifier.padding(
+                                    horizontal = MaterialTheme.spacing.screenPadding,
+                                    vertical = MaterialTheme.spacing.micro
+                                )
                             )
                         }
                     }
 
-                    itemsIndexed(
-                        items = uiState.conversations,
-                        key = { _, conversation -> conversation.conversationId }
-                    ) { index, conversation ->
-                        SparrowSwipeRevealItem(
-                            modifier = Modifier.fillMaxWidth(),
-                            actions =
-                                listOf(
-                                    SwipeRevealAction(
-                                        tone = SwipeActionTone.DESTRUCTIVE,
-                                        onClick = {
-                                            onUiEvent(
-                                                OverviewUiEvent.DeleteConversation(
-                                                    conversation.conversationId
-                                                )
-                                            )
-                                        }
-                                    ) {
-                                        Icon(
-                                            imageVector = SparrowIcons.Delete,
-                                            contentDescription = null
-                                        )
-                                    }
+                    item(key = "search-field") {
+                        SparrowSearchField(
+                            searchQuery = uiState.searchQuery,
+                            onSearchQueryChanged = { query ->
+                                onUiEvent(
+                                    OverviewUiEvent.SearchQueryChanged(
+                                        query
+                                    )
                                 )
-                        ) {
-                            ConversationItem(
-                                conversation = conversation,
-                                onClick = {
-                                    onUiEvent(OverviewUiEvent.ChatClicked(conversation))
-                                }
+                            },
+                            onClear = { onUiEvent(OverviewUiEvent.SearchQueryChanged("")) },
+                            placeholder = stringResource(Res.string.feature_chats_forward_search_placeholder),
+                            modifier = Modifier.padding(
+                                horizontal = MaterialTheme.spacing.screenPadding,
+                                vertical = MaterialTheme.spacing.small
                             )
+                        )
+                    }
+
+                    when {
+                        isSearching && !hasChats && !hasMessages && !uiState.isSearchingMessages -> {
+                            emptyResultsItem()
                         }
 
-                        if (index < uiState.conversations.lastIndex) {
-                            HorizontalDivider(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = MaterialTheme.spacing.listDividerStart),
-                                thickness = Dimens.Base.dividerThickness,
-                                color = MaterialTheme.colorScheme.divider
+                        else -> {
+                            conversationSection(
+                                conversations = uiState.conversations,
+                                showHeader = isSearching && hasChats,
+                                onChatClick = { onUiEvent(OverviewUiEvent.ChatClicked(it)) },
+                                onDeleteChat = { onUiEvent(OverviewUiEvent.DeleteConversation(it)) }
+                            )
+
+                            messageSearchSection(
+                                messageSearchResults = uiState.messageSearchResults,
+                                showSection = isSearching && (hasMessages || uiState.isSearchingMessages),
+                                hasChatsAbove = hasChats,
+                                onResultClick = { onUiEvent(OverviewUiEvent.MessageResultClicked(it)) }
                             )
                         }
                     }
                 }
-
-                ScrollToBottomButton(
-                    listState = listState,
-                    reverseLayout = false,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(
-                            end = MaterialTheme.spacing.base,
-                            bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.base
-                        )
-                )
             }
     }
+}
+
+private fun LazyListScope.messageSearchSection(
+    messageSearchResults: List<MessageSearchResultUi>,
+    showSection: Boolean,
+    hasChatsAbove: Boolean,
+    onResultClick: (MessageSearchResultUi) -> Unit
+) {
+    if (!showSection) return
+
+    item(key = "header-messages") {
+        SectionHeader(
+            title = stringResource(Res.string.feature_chats_search_result_messages_heading),
+            topPadding = if (hasChatsAbove) MaterialTheme.spacing.medium else MaterialTheme.spacing.small
+        )
+    }
+
+    itemsIndexed(
+        items = messageSearchResults,
+        key = { _, searchResult -> searchResult.messageId }
+    ) { index, searchResult ->
+
+        Column(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.screenPadding)) {
+            SearchResultItem(
+                result = searchResult,
+                onClick = { onResultClick(searchResult) }
+            )
+
+            if (index < messageSearchResults.lastIndex) {
+                HorizontalDivider(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    thickness = Dimens.Base.dividerThickness,
+                    color = MaterialTheme.colorScheme.divider
+                )
+            }
+        }
+    }
+}
+
+private fun LazyListScope.emptyResultsItem() {
+    item(key = "search-empty") {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(MaterialTheme.spacing.large),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = stringResource(Res.string.feature_search_no_results),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+private fun LazyListScope.conversationSection(
+    conversations: List<ConversationListItemUi>,
+    showHeader: Boolean,
+    onChatClick: (ConversationListItemUi) -> Unit,
+    onDeleteChat: (String) -> Unit
+) {
+    if (showHeader) {
+        item(key = "header-chats") {
+            SectionHeader(title = stringResource(Res.string.feature_chats_search_result_chats_heading))
+        }
+    }
+
+    itemsIndexed(
+        items = conversations,
+        key = { _, conversation -> "chat_${conversation.conversationId}" }
+    ) { index, conversation ->
+        SparrowSwipeRevealItem(
+            modifier = Modifier.fillMaxWidth(),
+            actions = listOf(
+                SwipeRevealAction(
+                    tone = SwipeActionTone.DESTRUCTIVE,
+                    onClick = { onDeleteChat(conversation.conversationId) }
+                ) {
+                    Icon(
+                        imageVector = SparrowIcons.Delete,
+                        contentDescription = null
+                    )
+                }
+            )
+        ) {
+            ConversationItem(
+                conversation = conversation,
+                onClick = { onChatClick(conversation) }
+            )
+        }
+
+        if (index < conversations.lastIndex) {
+            OverviewDivider()
+        }
+    }
+}
+
+@Composable
+private fun SectionHeader(
+    title: String,
+    topPadding: Dp = MaterialTheme.spacing.small
+) {
+    SparrowSectionLabel(
+        text = title,
+        modifier = Modifier.padding(
+            start = MaterialTheme.spacing.screenPadding,
+            end = MaterialTheme.spacing.screenPadding,
+            top = topPadding,
+            bottom = MaterialTheme.spacing.small
+        ),
+        color = MaterialTheme.colorScheme.primary
+    )
+}
+
+@Composable
+private fun OverviewDivider() {
+    HorizontalDivider(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = MaterialTheme.spacing.listDividerStart),
+        thickness = Dimens.Base.dividerThickness,
+        color = MaterialTheme.colorScheme.divider
+    )
 }
 
 @Composable
@@ -237,15 +361,20 @@ private fun lastMessagePreviewText(conversation: ConversationListItemUi): String
     when {
         conversation.lastMessagePreview == LastMessagePreviewUi.POLL ->
             stringResource(Res.string.feature_polls_label)
+
         conversation.lastMessage.isNotBlank() -> conversation.lastMessage
         conversation.lastMessagePreview == LastMessagePreviewUi.MEDIA ->
             stringResource(Res.string.feature_attachments_media)
+
         conversation.lastMessagePreview == LastMessagePreviewUi.LOCATION ->
             stringResource(Res.string.feature_chats_location)
+
         conversation.lastMessagePreview == LastMessagePreviewUi.CONTACT_CARD ->
             stringResource(Res.string.feature_chats_contact_card)
+
         conversation.lastMessagePreview == LastMessagePreviewUi.VOICE ->
             stringResource(Res.string.feature_chats_voice_message)
+
         conversation.hasMessages -> stringResource(Res.string.feature_chats_attachment)
         else -> stringResource(Res.string.feature_chats_no_messages_yet)
     }
@@ -255,22 +384,31 @@ private fun lastMessagePreviewText(conversation: ConversationListItemUi): String
 private fun draftContent(draft: DraftPreviewUi): String {
     val attachment =
         when {
-            draft.attachmentCount > 1 -> stringResource(Res.string.feature_chats_draft_attachments, draft.attachmentCount)
+            draft.attachmentCount > 1 -> stringResource(
+                Res.string.feature_chats_draft_attachments,
+                draft.attachmentCount
+            )
+
             draft.attachmentCount == 1 ->
                 when (draft.firstAttachment) {
                     DraftAttachmentUi.PICTURE -> stringResource(Res.string.feature_chats_draft_picture)
                     DraftAttachmentUi.VIDEO -> stringResource(Res.string.feature_chats_draft_video)
                     DraftAttachmentUi.FILE, null -> stringResource(Res.string.feature_chats_draft_file)
                 }
+
             else -> null
         }
-    return listOfNotNull(attachment, draft.text.trim().takeIf(String::isNotEmpty)).joinToString(" · ")
+    return listOfNotNull(
+        attachment,
+        draft.text.trim().takeIf(String::isNotEmpty)
+    ).joinToString(" · ")
 }
 
 /** A poll being created: "Poll · question", or that no question is typed yet. */
 @Composable
 private fun pollDraftContent(question: String): String =
-    question.trim().takeIf(String::isNotEmpty)?.let { stringResource(Res.string.feature_chats_draft_poll, it) }
+    question.trim().takeIf(String::isNotEmpty)
+        ?.let { stringResource(Res.string.feature_chats_draft_poll, it) }
         ?: stringResource(Res.string.feature_chats_draft_poll_empty)
 
 /** "Draft:" in the primary color, then [content]. */
@@ -295,7 +433,8 @@ private fun ConversationItem(
 
     val unknownContactName = stringResource(Res.string.base_unknown_contact)
     val contactName =
-        conversation.contactName.takeIf { name -> conversation.isGroup || name.isNotBlank() } ?: unknownContactName
+        conversation.contactName.takeIf { name -> conversation.isGroup || name.isNotBlank() }
+            ?: unknownContactName
     Column(modifier = modifier.fillMaxWidth()) {
         ListItem(
             modifier =
@@ -331,7 +470,12 @@ private fun ConversationItem(
                     text =
                         when {
                             draft != null -> draftPreviewText(draftContent(draft))
-                            pollDraftQuestion != null -> draftPreviewText(pollDraftContent(pollDraftQuestion))
+                            pollDraftQuestion != null -> draftPreviewText(
+                                pollDraftContent(
+                                    pollDraftQuestion
+                                )
+                            )
+
                             else -> AnnotatedString(lastMessagePreviewText(conversation))
                         },
                     maxLines = 1,
@@ -446,7 +590,10 @@ private fun EmptyCircuitGraphic() {
             color = path,
             radius = contactRadius,
             center = Offset(size.width - contactRadius - stroke, centerY),
-            style = Stroke(width = stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(stroke * 2f, stroke * 2f)))
+            style = Stroke(
+                width = stroke,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(stroke * 2f, stroke * 2f))
+            )
         )
     }
 }

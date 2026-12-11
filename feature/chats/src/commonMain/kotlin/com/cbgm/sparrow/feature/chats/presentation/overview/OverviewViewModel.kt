@@ -19,40 +19,82 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.command.DirectConv
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupLeaveRequirementUseCase
+import com.cbgm.sparrow.feature.search.domain.model.MessageSearchConversationType
+import com.cbgm.sparrow.feature.search.domain.usecase.SearchMessagesUseCase
+import com.cbgm.sparrow.feature.search.presentation.component.MessageSearchExecutionState
+import com.cbgm.sparrow.feature.search.presentation.component.executeMessageSearchIn
+import com.cbgm.sparrow.feature.search.presentation.overview.model.MessageSearchResultUi
 import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveWaitingForRouteUseCase
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_error_chat_delete_failed
 import com.cbgm.sparrow.resources.feature_chats_error_group_delete_failed
 import com.cbgm.sparrow.resources.feature_chats_error_group_leave_check_failed
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class OverviewViewModel(
     observeConversationContext: ObserveConversationOverviewContextUseCase,
     observeActiveAutoReply: ObserveActiveAutoReplyUseCase,
     private val orchestrator: ConversationOrchestrator,
     private val getGroupLeaveRequirement: GetGroupLeaveRequirementUseCase,
     observeWaitingForRoute: ObserveWaitingForRouteUseCase,
-    private val deleteConversationDraft: DeleteConversationDraftUseCase
+    private val deleteConversationDraft: DeleteConversationDraftUseCase,
+    private val searchMessages: SearchMessagesUseCase
 ) : BaseViewModel() {
     private val logger = SparrowLog.withTag("OverviewViewModel")
     private val error = MutableStateFlow<String?>(null)
+    private val queryFlow = MutableStateFlow("")
+    private val cachedSearchState: StateFlow<MessageSearchExecutionState> =
+        queryFlow.executeMessageSearchIn(
+            scope = viewModelScope,
+            searchMessages = searchMessages,
+            logTag = "OverviewViewModel"
+        )
+
+    private val searchCombinedFlow = combine(queryFlow, cachedSearchState) { query, state ->
+        query to state
+    }
 
     val uiState: StateFlow<OverviewUiState> =
         combine(
             observeConversationContext(),
             observeActiveAutoReply(),
             observeWaitingForRoute(),
-            error
-        ) { context, activeAutoReply, waitingForRoute, currentError ->
-            context.conversations.toOverviewUiState(
+            error,
+            searchCombinedFlow
+        ) { context, activeAutoReply, waitingForRoute, currentError, (query, searchState) ->
+            val isSearching = query.isNotBlank()
+
+            val matchingChats = if (isSearching) {
+                context.conversations.filter { chat ->
+                    chat.displayName.contains(query, ignoreCase = true)
+                }
+            } else {
+                context.conversations
+            }
+
+            val matchingMessages = if (isSearching) {
+                searchState.results
+            } else {
+                emptyList()
+            }
+
+            matchingChats.toOverviewUiState(
                 activeAutoReplyName = activeAutoReply?.name,
                 waitingForRoute = waitingForRoute,
                 error = currentError
+            ).copy(
+                searchQuery = query,
+                messageSearchResults = matchingMessages,
+                isSearchingMessages = isSearching && searchState.isSearching
             )
         }.stateIn(
             scope = viewModelScope,
@@ -64,8 +106,42 @@ class OverviewViewModel(
         when (event) {
             OverviewUiEvent.AutoReplyClicked -> navigator.navigateTo(AppRoute.AutoReplySettings)
             is OverviewUiEvent.ChatClicked -> openChat(event.chat)
+            is OverviewUiEvent.MessageResultClicked -> openMessageResult(event.message)
             is OverviewUiEvent.DeleteConversation -> deleteConversation(event.conversationId)
+            is OverviewUiEvent.SearchQueryChanged -> updateQuery(event.query)
             OverviewUiEvent.ErrorDismissed -> error.value = null
+        }
+    }
+
+    private fun updateQuery(query: String) {
+        queryFlow.update { query }
+    }
+
+    private fun openMessageResult(result: MessageSearchResultUi) {
+        when (result.conversationType) {
+            MessageSearchConversationType.DIRECT -> {
+                val contactId = result.contactId ?: return
+                val contactName = result.conversationName ?: return
+                ChatOpenTrace.begin("direct")
+                navigator.navigateTo(
+                    AppRoute.Chat(
+                        conversationId = result.conversationId,
+                        contactId = contactId,
+                        contactName = contactName,
+                        targetMessageId = result.messageId
+                    )
+                )
+            }
+
+            MessageSearchConversationType.GROUP -> {
+                ChatOpenTrace.begin("group")
+                navigator.navigateTo(
+                    AppRoute.GroupConversation(
+                        conversationId = result.conversationId,
+                        targetMessageId = result.messageId
+                    )
+                )
+            }
         }
     }
 
@@ -89,7 +165,11 @@ class OverviewViewModel(
                 orchestrator.awaitResult(DirectConversationCommand.DeleteConversation(conversationId))
                     .onSuccess { discardDraft(conversationId) }
                     .onFailure { failure ->
-                        error.value = userFacingError("OverviewViewModel", failure, Res.string.feature_chats_error_chat_delete_failed)
+                        error.value = userFacingError(
+                            "OverviewViewModel",
+                            failure,
+                            Res.string.feature_chats_error_chat_delete_failed
+                        )
                     }
             }
         }
@@ -98,7 +178,11 @@ class OverviewViewModel(
     private suspend fun deleteGroup(chat: ConversationListItemUi) {
         val requirement = getGroupLeaveRequirement(chat.conversationId)
             .getOrElse { failure ->
-                error.value = userFacingError("OverviewViewModel", failure, Res.string.feature_chats_error_group_leave_check_failed)
+                error.value = userFacingError(
+                    "OverviewViewModel",
+                    failure,
+                    Res.string.feature_chats_error_group_leave_check_failed
+                )
                 return
             }
         if (requirement is GroupLeaveRequirement.PromoteAdminFirst) {
@@ -108,7 +192,11 @@ class OverviewViewModel(
         orchestrator.awaitResult(GroupAdministrationCommand.DeleteGroup(chat.conversationId))
             .onSuccess { discardDraft(chat.conversationId) }
             .onFailure { failure ->
-                error.value = userFacingError("OverviewViewModel", failure, Res.string.feature_chats_error_group_delete_failed)
+                error.value = userFacingError(
+                    "OverviewViewModel",
+                    failure,
+                    Res.string.feature_chats_error_group_delete_failed
+                )
             }
     }
 
