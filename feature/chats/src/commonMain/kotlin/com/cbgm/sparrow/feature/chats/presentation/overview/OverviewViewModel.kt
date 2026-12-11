@@ -73,7 +73,6 @@ class OverviewViewModel(
         ) { context, activeAutoReply, waitingForRoute, currentError, (query, searchState) ->
             val isSearching = query.isNotBlank()
 
-            // List 1: Matching Chats (filtered by chat display name only)
             val matchingChats = if (isSearching) {
                 context.conversations.filter { chat ->
                     chat.displayName.contains(query, ignoreCase = true)
@@ -82,7 +81,6 @@ class OverviewViewModel(
                 context.conversations
             }
 
-            // List 2: Matching Messages (from semantic/message search)
             val matchingMessages = if (isSearching) {
                 searchState.results
             } else {
