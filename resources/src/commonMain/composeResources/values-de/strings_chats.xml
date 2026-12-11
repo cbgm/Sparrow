@@ -66,7 +66,7 @@
     <string name="feature_chats_reply">Antworten</string>
     <string name="feature_chats_forward">Weiterleiten</string>
     <string name="feature_chats_forward_to">Weiterleiten an</string>
-    <string name="feature_chats_forward_search_placeholder">Chats und Kontakte durchsuchen</string>
+    <string name="feature_chats_forward_search_placeholder">Chats und Nachrichten durchsuchen</string>
     <string name="feature_chats_forward_chats">Chats</string>
     <string name="feature_chats_forward_contacts">Kontakte</string>
     <string name="feature_chats_forward_no_targets">Keine Chats oder Kontakte gefunden</string>
@@ -257,4 +257,6 @@
     <string name="feature_chats_draft_attachments_missing">%1$d Anhänge deines Entwurfs sind nicht mehr auf diesem Telefon und wurden weggelassen.</string>
     <string name="feature_chats_draft_poll">Umfrage · %1$s</string>
     <string name="feature_chats_draft_poll_empty">Umfrage · noch keine Frage</string>
+    <string name="feature_chats_search_result_chats_heading">Chats</string>
+    <string name="feature_chats_search_result_messages_heading">Nachrichten</string>
 </resources>

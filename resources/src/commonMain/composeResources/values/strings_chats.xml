@@ -66,7 +66,7 @@
     <string name="feature_chats_reply">Reply</string>
     <string name="feature_chats_forward">Forward</string>
     <string name="feature_chats_forward_to">Forward to</string>
-    <string name="feature_chats_forward_search_placeholder">Search chats and contacts</string>
+    <string name="feature_chats_forward_search_placeholder">Search chats and messages</string>
     <string name="feature_chats_forward_chats">Chats</string>
     <string name="feature_chats_forward_contacts">Contacts</string>
     <string name="feature_chats_forward_no_targets">No chats or contacts found</string>
@@ -257,4 +257,6 @@
     <string name="feature_chats_draft_attachments_missing">%1$d attachments of your draft are no longer on this phone and were left out.</string>
     <string name="feature_chats_draft_poll">Poll · %1$s</string>
     <string name="feature_chats_draft_poll_empty">Poll · no question yet</string>
+    <string name="feature_chats_search_result_chats_heading">Chats</string>
+    <string name="feature_chats_search_result_messages_heading">Messages</string>
 </resources>

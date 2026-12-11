@@ -37,6 +37,7 @@ kotlin {
             implementation(projects.feature.linkpreview)
             implementation(projects.feature.safety)
             implementation(projects.feature.transport)
+            implementation(projects.feature.search)
 
             implementation(libs.bundles.compose)
             implementation(libs.bundles.coroutines)

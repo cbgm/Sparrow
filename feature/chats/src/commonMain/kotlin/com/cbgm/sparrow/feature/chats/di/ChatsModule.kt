@@ -204,7 +204,8 @@ private fun org.koin.core.module.Module.registerViewModelControllers() {
             orchestrator = get(),
             getGroupLeaveRequirement = get(),
             observeWaitingForRoute = get(),
-            deleteConversationDraft = get()
+            deleteConversationDraft = get(),
+            searchMessages = get()
         )
     }
 
