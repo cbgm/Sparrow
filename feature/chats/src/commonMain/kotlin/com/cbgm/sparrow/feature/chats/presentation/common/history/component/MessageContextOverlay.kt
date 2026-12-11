@@ -5,7 +5,10 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -158,8 +161,11 @@ private fun MessageContextOverlay(
 ) {
     val density = LocalDensity.current
     val spacing = MaterialTheme.spacing
+    val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
+
     val hMarginPx = with(density) { spacing.messageList.horizontalPadding.roundToPx() }
-    val vMarginPx = with(density) { spacing.small.roundToPx() }
+    val topMarginPx = with(density) { (spacing.small + safeInsets.calculateTopPadding()).roundToPx() }
+    val bottomMarginPx = with(density) { (spacing.small + safeInsets.calculateBottomPadding()).roundToPx() }
     val previewWidth = with(density) { anchorBounds.width.toDp() }
 
     Layout(
@@ -203,8 +209,8 @@ private fun MessageContextOverlay(
         val maxX = (constraints.maxWidth - hMarginPx - placeable.width).coerceAtLeast(hMarginPx)
         val x = desiredX.coerceIn(hMarginPx, maxX)
 
-        val maxY = (constraints.maxHeight - vMarginPx - placeable.height).coerceAtLeast(vMarginPx)
-        val y = anchorBounds.top.coerceIn(vMarginPx, maxY)
+        val maxY = (constraints.maxHeight - bottomMarginPx - placeable.height).coerceAtLeast(topMarginPx)
+        val y = anchorBounds.top.coerceIn(topMarginPx, maxY)
 
         layout(constraints.maxWidth, constraints.maxHeight) {
             placeable.placeRelative(x, y)
