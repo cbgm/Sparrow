@@ -29,11 +29,11 @@ import com.cbgm.sparrow.core.base.messagepart.ui.model.FileUi
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
+import com.cbgm.sparrow.core.util.format.toReadableByteSize
 import com.cbgm.sparrow.feature.attachments.presentation.component.rememberLocalFileUiState
 import com.cbgm.sparrow.feature.attachments.presentation.model.AttachmentUiState
 import com.cbgm.sparrow.feature.media.device.FileOpener
 import com.cbgm.sparrow.feature.media.device.rememberFileOpener
-import com.cbgm.sparrow.feature.media.util.toReadableByteSize
 
 @Composable
 internal fun FileMessageBubbleBody(

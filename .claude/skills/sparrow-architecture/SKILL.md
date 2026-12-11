@@ -23,6 +23,11 @@ touch. Part of this is enforced by the custom detekt rules in `quality/detekt-ru
   there with a datasource, and let the feature that needs the UI depend on the other one directly. Example:
   `:feature:voice` reads audio and transcripts through `VoiceAttachmentSource`, so `:feature:attachments` can use
   `VoiceMessageListItem` itself.
+- When what a feature does changes, move its code to the module that owns the new meaning and rename every class,
+  file, string key and doc that still carries the old one. Example: when the identity-only backup became a full backup,
+  restoring moved from `:feature:identity` to `:feature:backup` (`BackupRestoreViewModel`, `OpenBackupForRestoreUseCase`,
+  `IdentityOnlyBackupCodec`), and `IdentityBackup` became `IdentityKeyMaterial`. Before delivering, search the whole
+  repo for the old names and check that every one left is still accurate.
 - Conversation writes go through `:feature:conversationorchestration:*` (commands and workflows); `:feature:chats`
   only presents and reads.
 - Only `:feature:chats` may call the orchestration, through `ConversationOrchestrator` in

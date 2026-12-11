@@ -15,6 +15,9 @@ internal class DatabaseFiles(
     val encrypting = File(database.path + ENCRYPTING_SUFFIX)
     val plaintextBackup = File(database.path + PLAINTEXT_BACKUP_SUFFIX)
 
+    /** A database from a backup, waiting to replace [database] at the next start. */
+    val restored = File(database.path + RESTORED_SUFFIX)
+
     /** True when the database is an ordinary, unencrypted SQLite file. */
     fun isPlaintext(): Boolean = database.isFile && hasPlaintextHeader(database)
 
@@ -29,6 +32,17 @@ internal class DatabaseFiles(
             check(restored.renameTo(database)) { "Could not finish the database encryption" }
         }
         if (plaintextBackup.exists()) shred(plaintextBackup)
+    }
+
+    /**
+     * Puts a restored database in place of the current one. Deleting first and renaming second is safe to repeat:
+     * after a crash in between, the next start finds only [restored] and finishes.
+     */
+    fun swapInRestored() {
+        if (!restored.isFile) return
+        deleteSideFiles(database)
+        database.delete()
+        check(restored.renameTo(database)) { "Could not move the restored database into place" }
     }
 
     /** Moves the verified encrypted copy into place and destroys the plaintext file. */
@@ -82,6 +96,7 @@ internal class DatabaseFiles(
     private companion object {
         const val ENCRYPTING_SUFFIX = ".encrypting"
         const val PLAINTEXT_BACKUP_SUFFIX = ".plaintext"
+        const val RESTORED_SUFFIX = ".restored"
         const val SHRED_CHUNK_SIZE = 64 * 1024
         val SIDE_FILE_SUFFIXES = listOf("-wal", "-shm", "-journal")
         val PLAINTEXT_HEADER = "SQLite format 3\u0000".encodeToByteArray()

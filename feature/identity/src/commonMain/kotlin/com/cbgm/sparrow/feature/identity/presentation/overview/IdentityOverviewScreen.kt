@@ -47,19 +47,18 @@ import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
-import com.cbgm.sparrow.feature.identity.presentation.backup.model.BackupStateUi
+import com.cbgm.sparrow.core.util.time.formatDate
 import com.cbgm.sparrow.feature.identity.presentation.component.IconBadge
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiEvent
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiState
 import com.cbgm.sparrow.feature.identity.presentation.overview.profile.IdentityProfilePictureUiState
 import com.cbgm.sparrow.feature.identity.presentation.setup.profile.IdentityProfilePictureSection
 import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.base_backup
+import com.cbgm.sparrow.resources.base_backup_last
+import com.cbgm.sparrow.resources.base_backup_missing
 import com.cbgm.sparrow.resources.base_retry
 import com.cbgm.sparrow.resources.common_copied
-import com.cbgm.sparrow.resources.feature_identity_backup_exported
-import com.cbgm.sparrow.resources.feature_identity_backup_imported
-import com.cbgm.sparrow.resources.feature_identity_backup_title
-import com.cbgm.sparrow.resources.feature_identity_backup_warning
 import com.cbgm.sparrow.resources.feature_identity_checking_secure_identity
 import com.cbgm.sparrow.resources.feature_identity_key_pattern_hint
 import com.cbgm.sparrow.resources.feature_identity_own_fingerprint_title
@@ -111,7 +110,7 @@ fun IdentityOverviewScreen(
                         profilePictureState = profilePictureState,
                         onShareIdentity = { onUiEvent(IdentityOverviewUiEvent.ShareIdentityClicked) },
                         onEditProfilePicture = onEditProfilePicture,
-                        backupStatus = uiState.backupStatus,
+                        lastBackupAtEpochMilliseconds = uiState.lastBackupAtEpochMilliseconds,
                         onOpenKeys = { onUiEvent(IdentityOverviewUiEvent.OpenKeysClicked) },
                         onOpenBackup = { onUiEvent(IdentityOverviewUiEvent.OpenBackupClicked) },
                         onCopied = { copiedEvent++ }
@@ -180,7 +179,7 @@ private fun ReadyOverviewContent(
     profilePictureState: IdentityProfilePictureUiState?,
     onShareIdentity: () -> Unit,
     onEditProfilePicture: () -> Unit,
-    backupStatus: BackupStateUi,
+    lastBackupAtEpochMilliseconds: Long?,
     onOpenKeys: () -> Unit,
     onOpenBackup: () -> Unit,
     onCopied: () -> Unit
@@ -266,16 +265,12 @@ private fun ReadyOverviewContent(
     )
     SparrowDetailRow(
         icon = SparrowIcons.Backup,
-        title = stringResource(Res.string.feature_identity_backup_title),
-        subtitle = stringResource(
-            when (backupStatus) {
-                BackupStateUi.NOT_BACKED_UP -> Res.string.feature_identity_backup_warning
-                BackupStateUi.EXPORTED -> Res.string.feature_identity_backup_exported
-                BackupStateUi.IMPORTED -> Res.string.feature_identity_backup_imported
-            }
-        ).substringBefore('.'),
+        title = stringResource(Res.string.base_backup),
+        subtitle = lastBackupAtEpochMilliseconds?.let { createdAt ->
+            stringResource(Res.string.base_backup_last, formatDate(createdAt))
+        } ?: stringResource(Res.string.base_backup_missing),
         subtitleColor =
-            if (backupStatus == BackupStateUi.NOT_BACKED_UP) {
+            if (lastBackupAtEpochMilliseconds == null) {
                 MaterialTheme.colorScheme.error
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant

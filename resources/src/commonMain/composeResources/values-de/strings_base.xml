@@ -89,4 +89,10 @@
     <string name="base_previous_month">Vorheriger Monat</string>
     <string name="base_next_month">Nächster Monat</string>
     <string name="base_date_range_hint">Ersten und letzten Tag antippen</string>
+    <string name="base_backup">Sicherung</string>
+    <string name="base_backup_last">Letzte Sicherung %1$s</string>
+    <string name="base_backup_missing">Noch keine Sicherung</string>
+    <string name="base_restore">Wiederherstellen</string>
+    <string name="base_backup_password">Sicherungspasswort</string>
+    <string name="base_backup_newer_app">Diese Sicherung wurde mit einer neueren Version von Sparrow erstellt. Aktualisiere Sparrow und stelle sie dann wieder her.</string>
 </resources>

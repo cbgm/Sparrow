@@ -15,6 +15,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.crypto)
             implementation(projects.core.util)
+            implementation(projects.protocol)
             implementation(projects.core.ui)
             implementation(projects.data.database)
             implementation(projects.data.datastore)

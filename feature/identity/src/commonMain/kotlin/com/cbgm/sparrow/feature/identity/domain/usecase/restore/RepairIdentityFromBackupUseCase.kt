@@ -1,30 +1,22 @@
 package com.cbgm.sparrow.feature.identity.domain.usecase.restore
 
-import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.core.util.result.flatMap
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
-import com.cbgm.sparrow.feature.identity.domain.repository.IdentityBackupRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityRepository
 
 /**
- * Puts back the private keys of the identity on this device from its backup, keeping chats and contacts.
- * A backup of another identity fails with IdentityBackupMismatchException.
+ * Puts back the private keys of the identity on this device from a backup document, keeping chats and contacts. A
+ * backup of another identity fails with IdentityMismatchException.
  */
 class RepairIdentityFromBackupUseCase(
-    private val identityRepository: IdentityRepository,
-    private val backupRepository: IdentityBackupRepository
+    private val identityRepository: IdentityRepository
 ) {
-    suspend operator fun invoke(
-        document: ByteArray,
-        password: CharArray
-    ): Result<PublicIdentity> =
-        safeSuspendCall(logFailure = false) {
-            val backup = backupRepository.decrypt(document, password).getOrThrow()
+    suspend operator fun invoke(document: String, password: CharArray): Result<PublicIdentity> =
+        identityRepository.readBackupKeys(document, password).flatMap { keys ->
             try {
-                identityRepository
-                    .repairIdentityKeys(backup.publicIdentity, backup.encryptionPrivateKey, backup.signingPrivateKey)
-                    .getOrThrow()
+                identityRepository.repairIdentityKeys(keys.publicIdentity, keys.encryptionPrivateKey, keys.signingPrivateKey)
             } finally {
-                backup.wipe()
+                keys.wipe()
             }
         }
 }

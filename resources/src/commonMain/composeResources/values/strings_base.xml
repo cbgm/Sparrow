@@ -89,4 +89,10 @@
     <string name="base_previous_month">Previous month</string>
     <string name="base_next_month">Next month</string>
     <string name="base_date_range_hint">Tap the first and the last day</string>
+    <string name="base_backup">Backup</string>
+    <string name="base_backup_last">Last backup %1$s</string>
+    <string name="base_backup_missing">No backup yet</string>
+    <string name="base_restore">Restore</string>
+    <string name="base_backup_password">Backup password</string>
+    <string name="base_backup_newer_app">This backup was made with a newer version of Sparrow. Update Sparrow, then restore it.</string>
 </resources>

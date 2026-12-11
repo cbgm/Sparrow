@@ -92,6 +92,7 @@ nav:
       - App Lock: features/app-lock.md
       - Identity: features/identity.md
       - Identity Recovery: features/identity-recovery.md
+      - Backup: features/backup.md
       - Invitations: features/invitations.md
       - Group Membership: features/group-membership.md
       - Voice: features/voice.md

@@ -1,17 +1,14 @@
 package com.cbgm.sparrow.feature.search.presentation.overview
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,8 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSearchField
@@ -40,12 +35,12 @@ import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.divider
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.search.domain.model.MessageSearchConversationType
+import com.cbgm.sparrow.feature.search.presentation.component.SearchResultItem
 import com.cbgm.sparrow.feature.search.presentation.overview.model.MessageSearchMode
 import com.cbgm.sparrow.feature.search.presentation.overview.model.MessageSearchResultUi
 import com.cbgm.sparrow.feature.search.presentation.overview.model.MessageSearchUiEvent
 import com.cbgm.sparrow.feature.search.presentation.overview.model.MessageSearchUiState
 import com.cbgm.sparrow.resources.Res
-import com.cbgm.sparrow.resources.base_unknown
 import com.cbgm.sparrow.resources.feature_search_exact_only_hint
 import com.cbgm.sparrow.resources.feature_search_failed
 import com.cbgm.sparrow.resources.feature_search_no_results
@@ -126,25 +121,37 @@ private fun SearchList(
                 }
 
             else ->
-                itemsIndexed(
-                    items = uiState.results,
-                    key = { _, searchResult -> searchResult.messageId }
-                ) { index, searchResult ->
-
-                    SearchResultItem(
-                        result = searchResult,
-                        onClick = { onUiEvent(MessageSearchUiEvent.ResultClicked(searchResult.messageId)) }
-                    )
-
-                    if (index < uiState.results.lastIndex) {
-                        HorizontalDivider(
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                            thickness = Dimens.Base.dividerThickness,
-                            color = MaterialTheme.colorScheme.divider
-                        )
+                messageSearchResults(
+                    messageSearchResults = uiState.results,
+                    onClickMessageResult = { result ->
+                        onUiEvent(MessageSearchUiEvent.ResultClicked(result.messageId))
                     }
-                }
+                )
+        }
+    }
+}
+
+fun LazyListScope.messageSearchResults(
+    messageSearchResults: List<MessageSearchResultUi>,
+    onClickMessageResult: (result: MessageSearchResultUi) -> Unit
+) {
+    itemsIndexed(
+        items = messageSearchResults,
+        key = { _, searchResult -> searchResult.messageId }
+    ) { index, searchResult ->
+
+        SearchResultItem(
+            result = searchResult,
+            onClick = { onClickMessageResult(searchResult) }
+        )
+
+        if (index < messageSearchResults.lastIndex) {
+            HorizontalDivider(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                thickness = Dimens.Base.dividerThickness,
+                color = MaterialTheme.colorScheme.divider
+            )
         }
     }
 }
@@ -224,50 +231,6 @@ private fun SearchModeHint(mode: MessageSearchMode) {
                     ),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun SearchResultItem(
-    result: MessageSearchResultUi,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = MaterialTheme.spacing.medium),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = MaterialTheme.spacing.base)
-        ) {
-            Text(
-                text = result.conversationName ?: stringResource(Res.string.base_unknown),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.micro))
-            Text(
-                text = result.text,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        Text(
-            text = result.timestamp,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.align(Alignment.Top)
         )
     }
 }

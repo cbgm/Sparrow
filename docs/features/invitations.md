@@ -131,4 +131,4 @@ This is what makes an accepted invitation resilient to observer startup timing/p
 
 `InvitationViewModel` combines incoming/outgoing data with the selected tab, marks unread updates as viewed, and automatically closes the Incoming screen when there are neither incoming invitations nor recovery-review requests.
 
-Recovery identity-change requests are displayed in the same mailbox/inbox surface, but they are **not ordinary `Invitation` rows**. See [Identity backup, recovery and reconnection](identity-recovery.md).
+Recovery identity-change requests are displayed in the same mailbox/inbox surface, but they are **not ordinary `Invitation` rows**. See [Identity recovery and reconnection](identity-recovery.md).

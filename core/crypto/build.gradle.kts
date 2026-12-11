@@ -15,6 +15,7 @@ kotlin {
 
             implementation(libs.libsodium)
             implementation(libs.kotlincrypto.sha2)
+            implementation(libs.okio)
         }
 
         commonTest.dependencies {

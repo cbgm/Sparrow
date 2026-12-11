@@ -15,6 +15,7 @@ class ObserveSettingsDomainContextUseCase(
     private val observeDirectIdentitySetupMode: ObserveDirectIdentitySetupModeUseCase,
     private val observeBlockUnknownContactInvites: ObserveBlockUnknownContactInvitesUseCase,
     private val observeBlockedContactIds: ObserveBlockedContactIdsUseCase,
+    private val observeLastBackupAt: ObserveLastBackupAtUseCase,
     private val observeLocalEmbeddingState: ObserveLocalEmbeddingStateUseCase,
     private val observeSemanticSearchState: ObserveSemanticSearchStateUseCase,
     private val observeMessageSafetyState: ObserveMessageSafetyStateUseCase
@@ -24,12 +25,14 @@ class ObserveSettingsDomainContextUseCase(
             combine(
                 observeDirectIdentitySetupMode(),
                 observeBlockUnknownContactInvites(),
-                observeBlockedContactIds()
-            ) { identitySetupMode, blockUnknownInvites, blockedContactIds ->
+                observeBlockedContactIds(),
+                observeLastBackupAt()
+            ) { identitySetupMode, blockUnknownInvites, blockedContactIds, lastBackupAt ->
                 PrivacyContext(
                     identitySetupMode = identitySetupMode,
                     blockUnknownContactInvites = blockUnknownInvites,
-                    blockedContactCount = blockedContactIds.size
+                    blockedContactCount = blockedContactIds.size,
+                    lastBackupAtEpochMilliseconds = lastBackupAt
                 )
             }
 
@@ -51,6 +54,7 @@ class ObserveSettingsDomainContextUseCase(
                 identitySetupMode = privacy.identitySetupMode,
                 blockUnknownContactInvites = privacy.blockUnknownContactInvites,
                 blockedContactCount = privacy.blockedContactCount,
+                lastBackupAtEpochMilliseconds = privacy.lastBackupAtEpochMilliseconds,
                 localEmbeddingState = localAi.localEmbeddingState,
                 semanticSearchState = localAi.semanticSearchState,
                 messageSafetyState = localAi.messageSafetyState
@@ -61,7 +65,8 @@ class ObserveSettingsDomainContextUseCase(
     private data class PrivacyContext(
         val identitySetupMode: DirectIdentitySetupMode,
         val blockUnknownContactInvites: Boolean,
-        val blockedContactCount: Int
+        val blockedContactCount: Int,
+        val lastBackupAtEpochMilliseconds: Long?
     )
 
     private data class LocalAiContext(

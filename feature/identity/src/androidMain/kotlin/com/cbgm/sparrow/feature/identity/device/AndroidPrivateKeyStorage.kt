@@ -5,6 +5,7 @@ import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
+import com.cbgm.sparrow.protocol.backup.DeviceBoundPreferenceSource
 import java.security.KeyStore
 import java.security.UnrecoverableEntryException
 import javax.crypto.AEADBadTagException
@@ -15,7 +16,10 @@ import javax.crypto.spec.GCMParameterSpec
 
 class AndroidPrivateKeyStorage(
     private val dataStore: SparrowDataStore
-) : PrivateKeyStorage {
+) : PrivateKeyStorage,
+    DeviceBoundPreferenceSource {
+    override val keyPrefixes: Set<String> = setOf(PREFIX)
+
     private val keyStore: KeyStore =
         KeyStore.getInstance(ANDROID_KEYSTORE).apply {
             load(null)

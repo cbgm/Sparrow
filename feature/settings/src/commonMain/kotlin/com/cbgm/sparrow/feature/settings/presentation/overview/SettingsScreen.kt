@@ -36,10 +36,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.cbgm.sparrow.core.ui.component.SparrowDetailRow
 import com.cbgm.sparrow.core.ui.component.SparrowSwitchRow
+import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.locale.AppLanguage
 import com.cbgm.sparrow.core.ui.theme.AppThemeMode
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
+import com.cbgm.sparrow.core.util.time.formatDate
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModelState
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingState
 import com.cbgm.sparrow.feature.identity.domain.model.DirectIdentitySetupMode
@@ -53,6 +55,9 @@ import com.cbgm.sparrow.feature.settings.presentation.overview.components.themeM
 import com.cbgm.sparrow.feature.settings.presentation.overview.model.SettingsUiEvent
 import com.cbgm.sparrow.feature.settings.presentation.overview.model.SettingsUiState
 import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.base_backup
+import com.cbgm.sparrow.resources.base_backup_last
+import com.cbgm.sparrow.resources.base_backup_missing
 import com.cbgm.sparrow.resources.base_developer
 import com.cbgm.sparrow.resources.base_language
 import com.cbgm.sparrow.resources.base_version
@@ -134,6 +139,7 @@ fun SettingsScreen(
     val pickerVisible = remember(uiState) { derivedStateOf { uiState.value.showLanguagePicker } }
     val themeMode = remember(uiState) { derivedStateOf { uiState.value.themeMode } }
     val themePickerVisible = remember(uiState) { derivedStateOf { uiState.value.showThemeModePicker } }
+    val lastBackupAt = remember(uiState) { derivedStateOf { uiState.value.lastBackupAtEpochMilliseconds } }
 
     Column(
         modifier =
@@ -200,6 +206,8 @@ fun SettingsScreen(
         }
 
         SettingsSection(title = stringResource(Res.string.feature_settings_storage)) {
+            BackupSettingsRow(lastBackupAt, onUiEvent)
+
             SparrowDetailRow(
                 icon = Icons.Default.Folder,
                 title = stringResource(Res.string.feature_attachments_storage),
@@ -273,6 +281,19 @@ private fun AutoReplySettingsRow(name: State<String?>, onUiEvent: (SettingsUiEve
         title = stringResource(Res.string.feature_auto_reply),
         subtitle = name.value ?: stringResource(Res.string.feature_auto_reply_off),
         onClick = { onUiEvent(SettingsUiEvent.AutoReplyClicked) }
+    )
+}
+
+@Composable
+private fun BackupSettingsRow(lastBackupAt: State<Long?>, onUiEvent: (SettingsUiEvent) -> Unit) {
+    val createdAt = lastBackupAt.value
+    SparrowDetailRow(
+        icon = SparrowIcons.Backup,
+        title = stringResource(Res.string.base_backup),
+        subtitle = createdAt?.let { stringResource(Res.string.base_backup_last, formatDate(it)) }
+            ?: stringResource(Res.string.base_backup_missing),
+        subtitleColor = if (createdAt == null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        onClick = { onUiEvent(SettingsUiEvent.BackupClicked) }
     )
 }
 

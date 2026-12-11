@@ -1,24 +1,20 @@
 package com.cbgm.sparrow.feature.identity.presentation.repair
 
 import androidx.lifecycle.viewModelScope
-import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.identity.domain.model.IdentityBackupMismatchException
+import com.cbgm.sparrow.feature.identity.domain.model.IdentityMismatchException
 import com.cbgm.sparrow.feature.identity.domain.usecase.RecoverIncompleteIdentityUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.restore.ReadIdentityRestoreDocumentUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.restore.RepairIdentityFromBackupUseCase
 import com.cbgm.sparrow.feature.identity.presentation.repair.model.IdentityRepairStageUi
 import com.cbgm.sparrow.feature.identity.presentation.repair.model.IdentityRepairUiEvent
 import com.cbgm.sparrow.feature.identity.presentation.repair.model.IdentityRepairUiState
-import com.cbgm.sparrow.feature.media.presentation.filepicker.FilePickerLauncher
-import com.cbgm.sparrow.feature.media.presentation.filepicker.model.FilePickerSessionResultUi
-import com.cbgm.sparrow.feature.media.presentation.model.FileMediaSelectionUi
+import com.cbgm.sparrow.protocol.backup.BackupFromNewerAppException
 import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.base_backup_newer_app
 import com.cbgm.sparrow.resources.feature_identity_repair_backup_mismatch
 import com.cbgm.sparrow.resources.feature_identity_repair_failed
 import com.cbgm.sparrow.resources.feature_identity_repair_reset_failed
-import com.cbgm.sparrow.resources.feature_identity_restore_read_failed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -28,28 +24,12 @@ import org.jetbrains.compose.resources.getString
 
 /** The keys of the identity are lost for good: restore them from the identity's backup, or reset. */
 class IdentityRepairViewModel(
-    private val filePicker: FilePickerLauncher,
-    private val readDocument: ReadIdentityRestoreDocumentUseCase,
     private val repairIdentityFromBackup: RepairIdentityFromBackupUseCase,
     private val resetIdentity: RecoverIncompleteIdentityUseCase
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(IdentityRepairUiState())
     val uiState = _uiState.asStateFlow()
-    private var document: ByteArray? = null
-
-    init {
-        viewModelScope.launch {
-            filePicker.results.collect {
-                val result = filePicker.consumeResult() ?: return@collect
-                if (_uiState.value.stage != IdentityRepairStageUi.SELECTING) return@collect
-                when (result) {
-                    is FilePickerSessionResultUi.Completed -> readSelection(result)
-                    is FilePickerSessionResultUi.Dismissed -> backToIdle()
-                    is FilePickerSessionResultUi.Failed -> failed(Res.string.feature_identity_restore_read_failed)
-                }
-            }
-        }
-    }
+    private var document: String? = null
 
     fun onUiEvent(event: IdentityRepairUiEvent) {
         when (event) {
@@ -80,27 +60,17 @@ class IdentityRepairViewModel(
     private fun selectBackup() {
         if (_uiState.value.stage != IdentityRepairStageUi.IDLE) return
         _uiState.value = IdentityRepairUiState(IdentityRepairStageUi.SELECTING)
-        val sessionId =
-            filePicker.launch(
-                maxItems = 1,
-                maxFileBytes = ReadIdentityRestoreDocumentUseCase.MAX_DOCUMENT_BYTES,
-                blockedSourceReferences = emptySet()
-            )
-        navigator.navigateTo(AppRoute.FilePicker(sessionId))
     }
 
-    private suspend fun readSelection(result: FilePickerSessionResultUi.Completed) {
-        val file = result.media.singleOrNull() as? FileMediaSelectionUi
-        if (file == null) {
-            failed(Res.string.feature_identity_restore_read_failed)
+    /** The document the system file picker returned, or null when the user backed out. */
+    fun onDocumentPicked(document: String?) {
+        if (_uiState.value.stage != IdentityRepairStageUi.SELECTING) return
+        if (document == null) {
+            backToIdle()
             return
         }
-        _uiState.value = IdentityRepairUiState(IdentityRepairStageUi.READING)
-        readDocument(file.localFilePath, file.byteSize)
-            .onSuccess {
-                document = it
-                _uiState.value = IdentityRepairUiState(IdentityRepairStageUi.PASSWORD)
-            }.onFailure { failed(Res.string.feature_identity_restore_read_failed) }
+        this.document = document
+        _uiState.value = IdentityRepairUiState(IdentityRepairStageUi.PASSWORD)
     }
 
     private fun repair() {
@@ -139,7 +109,8 @@ class IdentityRepairViewModel(
 
     private fun repairFailureMessage(error: Throwable): StringResource =
         when (error) {
-            is IdentityBackupMismatchException -> Res.string.feature_identity_repair_backup_mismatch
+            is IdentityMismatchException -> Res.string.feature_identity_repair_backup_mismatch
+            is BackupFromNewerAppException -> Res.string.base_backup_newer_app
             else -> Res.string.feature_identity_repair_failed
         }
 
@@ -158,7 +129,6 @@ class IdentityRepairViewModel(
     }
 
     private fun clearDocument() {
-        document?.fill(0)
         document = null
     }
 

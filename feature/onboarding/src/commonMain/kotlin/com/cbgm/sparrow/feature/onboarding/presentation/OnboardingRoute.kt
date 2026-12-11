@@ -5,12 +5,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cbgm.sparrow.feature.backup.presentation.restore.BackupRestoreDialogs
+import com.cbgm.sparrow.feature.backup.presentation.restore.BackupRestoreViewModel
 import com.cbgm.sparrow.feature.identity.device.PhoneNumberHintLauncher
 import com.cbgm.sparrow.feature.identity.device.PhoneNumberHintResult
 import com.cbgm.sparrow.feature.identity.presentation.create.IdentityCreateViewModel
 import com.cbgm.sparrow.feature.identity.presentation.create.model.IdentityCreateUiState
-import com.cbgm.sparrow.feature.identity.presentation.restore.IdentityRestoreViewModel
-import com.cbgm.sparrow.feature.identity.presentation.setup.IdentitySetupDialogs
+import com.cbgm.sparrow.feature.identity.presentation.verification.component.PhoneVerificationDialog
 import com.cbgm.sparrow.feature.onboarding.device.AutomaticPhoneNumberReader
 import com.cbgm.sparrow.feature.onboarding.device.AutomaticPhoneNumberResult
 import com.cbgm.sparrow.feature.onboarding.device.BatteryExemptionRequester
@@ -26,10 +27,13 @@ fun OnboardingRoute(
     onComplete: () -> Unit,
     viewModel: OnboardingViewModel = koinViewModel(),
     identityViewModel: IdentityCreateViewModel = koinViewModel(),
-    restoreViewModel: IdentityRestoreViewModel = koinViewModel()
+    restoreViewModel: BackupRestoreViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val identityState by identityViewModel.uiState.collectAsStateWithLifecycle()
+    // New identity and restore share one phone verification.
+    val createPhone by identityViewModel.phoneToVerify.collectAsStateWithLifecycle()
+    val restorePhone by restoreViewModel.phoneToVerify.collectAsStateWithLifecycle()
 
     LifecycleResumeEffect(identityViewModel) {
         identityViewModel.refreshIdentity()
@@ -94,5 +98,15 @@ fun OnboardingRoute(
         onIdentityUiEvent = identityViewModel::onUiEvent,
         onUiEvent = viewModel::onUiEvent
     )
-    IdentitySetupDialogs(createViewModel = identityViewModel, restoreViewModel = restoreViewModel)
+    BackupRestoreDialogs(viewModel = restoreViewModel, onRestored = identityViewModel::refreshIdentity)
+    PhoneVerificationDialog(
+        phoneNumber = createPhone ?: restorePhone,
+        onResult = { result ->
+            if (createPhone != null) {
+                identityViewModel.onPhoneVerification(result)
+            } else {
+                restoreViewModel.onPhoneVerification(result)
+            }
+        }
+    )
 }

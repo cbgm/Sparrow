@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.settings.domain.repository
 import com.cbgm.sparrow.core.ui.locale.AppLanguage
 import com.cbgm.sparrow.core.ui.theme.AppThemeMode
 import com.cbgm.sparrow.feature.settings.domain.model.BuildInfo
+import kotlinx.coroutines.flow.Flow
 
 interface SettingsRepository {
     suspend fun getLanguage(): Result<AppLanguage>
@@ -22,4 +23,7 @@ interface SettingsRepository {
     suspend fun clearLocalData(): Result<Unit>
 
     fun getBuildInfo(): Result<BuildInfo>
+
+    /** When the last backup was made, or null when there is none. */
+    fun observeLastBackupAt(): Flow<Long?>
 }

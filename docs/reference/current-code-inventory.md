@@ -110,7 +110,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `IdentityLocalResetHandler` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/IdentityLocalResetHandler.kt` |
 | `ApprovedIdentityReconnectionDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/ApprovedIdentityReconnectionDataSource.kt` |
 | `DirectIdentitySetupModeLocalDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/DirectIdentitySetupModeLocalDataSource.kt` |
-| `IdentityBackupStatusDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/IdentityBackupStatusDataSource.kt` |
 | `IdentityExchangeDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/IdentityExchangeDataSource.kt` |
 | `IdentityExchangeStoreDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/IdentityExchangeStoreDataSource.kt` |
 | `IdentityVerificationDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/IdentityVerificationDataSource.kt` |
@@ -134,7 +133,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `IdentityVerificationReceiptEncoder` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/protocol/IdentityVerificationReceiptEncoder.kt` |
 | `ApprovedIdentityReconnectionRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/ApprovedIdentityReconnectionRepositoryImpl.kt` |
 | `DirectIdentitySetupModeRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/DirectIdentitySetupModeRepositoryImpl.kt` |
-| `IdentityBackupRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/IdentityBackupRepositoryImpl.kt` |
 | `IdentityExchangeRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/IdentityExchangeRepositoryImpl.kt` |
 | `IdentityRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/IdentityRepositoryImpl.kt` |
 | `IdentityShareRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/IdentityShareRepositoryImpl.kt` |
@@ -147,8 +145,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `RemoteIdentityImportRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/RemoteIdentityImportRepositoryImpl.kt` |
 | `RemoteIdentityReadRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/RemoteIdentityReadRepositoryImpl.kt` |
 | `RemoteProfilePictureRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/RemoteProfilePictureRepositoryImpl.kt` |
-| `IdentityBackupCodec` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/device/IdentityBackupCodec.kt` |
-| `IdentityExportRequest` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/device/IdentityBackupDocumentLauncher.kt` |
 | `Cancelled` | object | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/device/PhoneNumberHintLauncher.kt` |
 | `Failed` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/device/PhoneNumberHintLauncher.kt` |
 | `PhoneNumberHintResult` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/device/PhoneNumberHintLauncher.kt` |
@@ -162,9 +158,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AcceptedOwnInvitation` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/AcceptedOwnInvitation.kt` |
 | `ContactVerificationStatus` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/ContactVerificationStatus.kt` |
 | `DirectIdentitySetupMode` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/DirectIdentitySetupMode.kt` |
-| `IdentityBackup` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/IdentityBackup.kt` |
-| `IdentityBackupMismatchException` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/IdentityBackupMismatchException.kt` |
-| `IdentityBackupState` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/IdentityBackupState.kt` |
 | `IdentityExchange` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/IdentityExchange.kt` |
 | `IdentityExchangeDirection` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/IdentityExchange.kt` |
 | `IdentityExchangeBinding` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/IdentityExchangeBinding.kt` |
@@ -190,6 +183,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `PhoneVerificationStep` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/PhoneVerificationStep.kt` |
 | `Verified` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/PhoneVerificationStep.kt` |
 | `PublicIdentity` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/PublicIdentity.kt` |
+| `IdentityKeyMaterial` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/IdentityKeyMaterial.kt` |
+| `IdentityMismatchException` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/IdentityMismatchException.kt` |
 | `RemoteIdentityOrigin` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/RemoteIdentityOrigin.kt` |
 | `RemoteIdentityUpdate` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/RemoteIdentityUpdate.kt` |
 | `RemotePeerIdentity` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/RemotePeerIdentity.kt` |
@@ -198,7 +193,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SharedIdentityPayload` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/SharedIdentityPayload.kt` |
 | `ApprovedIdentityReconnectionRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/ApprovedIdentityReconnectionRepository.kt` |
 | `DirectIdentitySetupModeRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/DirectIdentitySetupModeRepository.kt` |
-| `IdentityBackupRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/IdentityBackupRepository.kt` |
 | `IdentityExchangeRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/IdentityExchangeRepository.kt` |
 | `IdentityRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/IdentityRepository.kt` |
 | `IdentityShareRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/IdentityShareRepository.kt` |
@@ -240,9 +234,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GetPublicIdentityUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/GetPublicIdentityUseCase.kt` |
 | `GetRemoteIdentityUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/GetRemoteIdentityUseCase.kt` |
 | `HandleIdentityVerificationReceiptUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/HandleIdentityVerificationReceiptUseCase.kt` |
-| `GetIdentityBackupStatusUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/IdentityBackupUseCases.kt` |
-| `MarkIdentityBackupExportedUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/IdentityBackupUseCases.kt` |
-| `PrepareIdentityBackupUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/IdentityBackupUseCases.kt` |
 | `ImportRemoteIdentityUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ImportRemoteIdentityUseCase.kt` |
 | `InvalidateIdentityExchangeUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/InvalidateIdentityExchangeUseCase.kt` |
 | `NormalizeLocalPhoneNumberUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/NormalizeLocalPhoneNumberUseCase.kt` |
@@ -278,18 +269,9 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `StartIdentityExchangeUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/StartIdentityExchangeUseCase.kt` |
 | `StartManualIdentityExchangeUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/StartManualIdentityExchangeUseCase.kt` |
 | `VerifyRemoteIdentityUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/VerifyRemoteIdentityUseCase.kt` |
-| `ReadIdentityBackupUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/restore/ReadIdentityBackupUseCase.kt` |
-| `ReadIdentityRestoreDocumentUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/restore/ReadIdentityRestoreDocumentUseCase.kt` |
 | `RepairIdentityFromBackupUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/restore/RepairIdentityFromBackupUseCase.kt` |
+| `CheckRestorableIdentityUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/restore/CheckRestorableIdentityUseCase.kt` |
 | `SaveRestoredIdentityUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/restore/SaveRestoredIdentityUseCase.kt` |
-| `IdentityBackupViewModel` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/backup/IdentityBackupViewModel.kt` |
-| `BackClicked` | object | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/backup/model/IdentityBackupUiEvent.kt` |
-| `BackupFileWritten` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/backup/model/IdentityBackupUiEvent.kt` |
-| `ExportIdentityClicked` | object | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/backup/model/IdentityBackupUiEvent.kt` |
-| `IdentityBackupUiEvent` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/backup/model/IdentityBackupUiEvent.kt` |
-| `PrepareBackup` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/backup/model/IdentityBackupUiEvent.kt` |
-| `BackupStateUi` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/backup/model/IdentityBackupUiState.kt` |
-| `IdentityBackupUiState` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/backup/model/IdentityBackupUiState.kt` |
 | `IdentityCreateViewModel` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/create/IdentityCreateViewModel.kt` |
 | `CreateClicked` | object | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/create/model/IdentityCreateUiEvent.kt` |
 | `IdentityCreateUiEvent` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/create/model/IdentityCreateUiEvent.kt` |
@@ -331,13 +313,10 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `RestoreClicked` | object | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/repair/model/IdentityRepairUiEvent.kt` |
 | `IdentityRepairStageUi` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/repair/model/IdentityRepairUiState.kt` |
 | `IdentityRepairUiState` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/repair/model/IdentityRepairUiState.kt` |
-| `IdentityRestoreViewModel` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/restore/IdentityRestoreViewModel.kt` |
-| `IdentityRestoreStageUi` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/restore/model/IdentityRestoreStageUi.kt` |
-| `ConfirmClicked` | object | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/restore/model/IdentityRestoreUiEvent.kt` |
-| `DismissClicked` | object | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/restore/model/IdentityRestoreUiEvent.kt` |
-| `IdentityRestoreUiEvent` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/restore/model/IdentityRestoreUiEvent.kt` |
-| `PasswordChanged` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/restore/model/IdentityRestoreUiEvent.kt` |
-| `IdentityRestoreUiState` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/restore/model/IdentityRestoreUiState.kt` |
+| `BackupRestoreSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/backup/BackupRestoreSource.kt` |
+| `BackupIdentityKeys` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/backup/BackupRestoreSource.kt` |
+| `BackupFromNewerAppException` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/backup/BackupRestoreSource.kt` |
+| `OpenDocumentLauncher` | function | `commonMain` | `core/ui/src/commonMain/kotlin/com/cbgm/sparrow/core/ui/device/document/OpenDocumentLauncher.kt` |
 | `ShareIdentityViewModel` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/share/ShareIdentityViewModel.kt` |
 | `BackClicked` | object | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/share/model/ShareIdentityUiEvent.kt` |
 | `GenerateClicked` | object | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/share/model/ShareIdentityUiEvent.kt` |
@@ -357,7 +336,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `PhoneVerificationUiState` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/verification/model/PhoneVerificationUiState.kt` |
 | `FirebasePhoneVerificationRepository` | class | `androidMain` | `feature/identity/src/androidMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/FirebasePhoneVerificationRepository.kt` |
 | `FirebaseProject` | class | `androidMain` | `feature/identity/src/androidMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/FirebasePhoneVerificationRepository.kt` |
-| `AndroidIdentityBackupCodec` | class | `androidMain` | `feature/identity/src/androidMain/kotlin/com/cbgm/sparrow/feature/identity/device/AndroidIdentityBackupCodec.kt` |
 | `AndroidPrivateKeyStorage` | class | `androidMain` | `feature/identity/src/androidMain/kotlin/com/cbgm/sparrow/feature/identity/device/AndroidPrivateKeyStorage.kt` |
 | `EncryptedBlob` | data class | `androidMain` | `feature/identity/src/androidMain/kotlin/com/cbgm/sparrow/feature/identity/device/AndroidPrivateKeyStorage.kt` |
 | `DebugSmsNotifier` | class | `androidMain` | `feature/identity/src/androidMain/kotlin/com/cbgm/sparrow/feature/identity/device/DebugSmsNotifier.kt` |
@@ -377,9 +355,9 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `IdentityRepositoryImplTest` | class | `androidDeviceTest` | `feature/identity/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/identity/data/repository/IdentityRepositoryImplTest.kt` |
 | `IdentityShareRepositoryImplTest` | class | `androidDeviceTest` | `feature/identity/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/identity/data/repository/IdentityShareRepositoryImplTest.kt` |
 | `RemoteIdentityImportRepositoryImplIntegrationTest` | class | `androidDeviceTest` | `feature/identity/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/identity/data/repository/RemoteIdentityImportRepositoryImplIntegrationTest.kt` |
-| `AndroidIdentityBackupCodecTest` | class | `androidDeviceTest` | `feature/identity/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/identity/device/AndroidIdentityBackupCodecTest.kt` |
 | `AndroidPrivateKeyStorageTest` | class | `androidDeviceTest` | `feature/identity/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/identity/device/AndroidPrivateKeyStorageTest.kt` |
 | `IdentityCryptoTest` | class | `androidDeviceTest` | `feature/identity/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/identity/device/IdentityCryptoTest.kt` |
+| `ObserveLastBackupAtUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ObserveLastBackupAtUseCase.kt` |
 
 ### `:feature:applock`
 
@@ -607,7 +585,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ConfirmVerificationClicked` | object | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/presentation/details/model/ContactDetailsUiEvent.kt` |
 | `ContactDetailsUiEvent` | interface | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/presentation/details/model/ContactDetailsUiEvent.kt` |
 | `MediaAndFilesClicked` | object | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/presentation/details/model/ContactDetailsUiEvent.kt` |
-| `ReconnectConfirmed` | object | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/presentation/details/model/ContactDetailsUiEvent.kt` |
 | `RetryClicked` | object | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/presentation/details/model/ContactDetailsUiEvent.kt` |
 | `ShareContactClicked` | object | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/presentation/details/model/ContactDetailsUiEvent.kt` |
 | `VerificationBackClicked` | object | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/presentation/details/model/ContactDetailsUiEvent.kt` |
@@ -771,6 +748,11 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DatabaseFilesTest` | class | `androidHostTest` | `data/database/src/androidHostTest/kotlin/com/cbgm/sparrow/data/database/security/DatabaseFilesTest.kt` |
 | `EncryptedDatabaseDriverTest` | class | `androidDeviceTest` | `data/database/src/androidDeviceTest/kotlin/com/cbgm/sparrow/data/database/security/EncryptedDatabaseDriverTest.kt` |
 | `PendingIdentityReplacementTransactionTest` | class | `androidDeviceTest` | `data/database/src/androidDeviceTest/kotlin/com/cbgm/sparrow/data/database/PendingIdentityReplacementTransactionTest.kt` |
+| `LocalDataSnapshot` | interface | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/backup/LocalDataSnapshot.kt` |
+| `DatabaseExport` | class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/backup/LocalDataSnapshot.kt` |
+| `StoredFile` | data class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/backup/LocalDataSnapshot.kt` |
+| `AndroidLocalDataSnapshot` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/backup/AndroidLocalDataSnapshot.kt` |
+| `IosLocalDataSnapshot` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/backup/IosLocalDataSnapshot.kt` |
 
 ### `:feature:contactimport`
 
@@ -839,6 +821,47 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AutoReplyEditorUiState` | data class | `commonMain` | `feature/autoreply/src/commonMain/kotlin/com/cbgm/sparrow/feature/autoreply/presentation/model/AutoReplyUiState.kt` |
 | `AutoReplyItemUi` | data class | `commonMain` | `feature/autoreply/src/commonMain/kotlin/com/cbgm/sparrow/feature/autoreply/presentation/model/AutoReplyUiState.kt` |
 | `AutoReplyUiState` | data class | `commonMain` | `feature/autoreply/src/commonMain/kotlin/com/cbgm/sparrow/feature/autoreply/presentation/model/AutoReplyUiState.kt` |
+| `BackupArchiveFormat` | object | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/data/archive/BackupArchiveFormat.kt` |
+| `BackupDocumentDataSource` | interface | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/data/datasource/BackupDocumentDataSource.kt` |
+| `BackupPreferencesDataSource` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/data/datasource/BackupPreferencesDataSource.kt` |
+| `BackupStatusDataSource` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/data/datasource/BackupStatusDataSource.kt` |
+| `BackupRestoreDataSource` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/data/datasource/BackupRestoreDataSource.kt` |
+| `IdentityOnlyBackupCodec` | interface | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/device/IdentityOnlyBackupCodec.kt` |
+| `OpenedBackupDto` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/data/model/BackupManifestDto.kt` |
+| `OpenedBackup` | interface | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/domain/model/OpenedBackup.kt` |
+| `BackupFromOlderAppException` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/domain/model/OpenedBackup.kt` |
+| `OpenBackupForRestoreUseCase` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/domain/usecase/OpenBackupForRestoreUseCase.kt` |
+| `RestoreBackupDataUseCase` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/domain/usecase/RestoreBackupDataUseCase.kt` |
+| `BackupRestoreViewModel` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/BackupRestoreViewModel.kt` |
+| `BackupRestoreDialogs` | function | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/BackupRestoreDialogs.kt` |
+| `BackupRestorePasswordDialog` | function | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/component/BackupRestorePasswordDialog.kt` |
+| `BackupRestoreProgressDialog` | function | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/component/BackupRestoreProgressDialog.kt` |
+| `BackupRestoreStageUi` | enum class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/model/BackupRestoreStageUi.kt` |
+| `BackupRestoreUiEvent` | interface | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/model/BackupRestoreUiEvent.kt` |
+| `BackupRestoreUiState` | data class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/model/BackupRestoreUiState.kt` |
+| `AppRestarter` | interface | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/device/AppRestarter.kt` |
+| `BackupManifestDto` | data class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/data/model/BackupManifestDto.kt` |
+| `GroupKeyDto` | data class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/data/model/BackupManifestDto.kt` |
+| `PreferenceEntryDto` | data class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/data/model/BackupManifestDto.kt` |
+| `BackupRepositoryImpl` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/data/repository/BackupRepositoryImpl.kt` |
+| `BackupContent` | data class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/domain/model/BackupContent.kt` |
+| `BackupOverview` | data class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/domain/model/BackupOverview.kt` |
+| `LastBackup` | data class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/domain/model/BackupOverview.kt` |
+| `BackupRepository` | interface | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/domain/repository/BackupRepository.kt` |
+| `CreateBackupUseCase` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/domain/usecase/CreateBackupUseCase.kt` |
+| `LoadBackupOverviewUseCase` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/domain/usecase/LoadBackupOverviewUseCase.kt` |
+| `ObserveLastBackupUseCase` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/domain/usecase/ObserveLastBackupUseCase.kt` |
+| `BackupViewModel` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/BackupViewModel.kt` |
+| `BackupUiState` | data class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/model/BackupUiState.kt` |
+| `BackupResultUi` | enum class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/model/BackupUiState.kt` |
+| `BackupUiEvent` | interface | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/model/BackupUiEvent.kt` |
+| `AndroidBackupDocumentDataSource` | class | `androidMain` | `feature/backup/src/androidMain/kotlin/com/cbgm/sparrow/feature/backup/device/AndroidBackupDocumentDataSource.kt` |
+| `AndroidAppRestarter` | class | `androidMain` | `feature/backup/src/androidMain/kotlin/com/cbgm/sparrow/feature/backup/device/AndroidAppRestarter.kt` |
+| `AndroidIdentityOnlyBackupCodec` | class | `androidMain` | `feature/backup/src/androidMain/kotlin/com/cbgm/sparrow/feature/backup/device/AndroidIdentityOnlyBackupCodec.kt` |
+| `AndroidIdentityOnlyBackupCodecTest` | class | `androidDeviceTest` | `feature/backup/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/backup/device/AndroidIdentityOnlyBackupCodecTest.kt` |
+| `IosBackupDocumentDataSource` | class | `iosMain` | `feature/backup/src/iosMain/kotlin/com/cbgm/sparrow/feature/backup/device/IosBackupDocumentDataSource.kt` |
+| `IosAppRestarter` | class | `iosMain` | `feature/backup/src/iosMain/kotlin/com/cbgm/sparrow/feature/backup/device/IosAppRestarter.kt` |
+| `IosIdentityOnlyBackupCodec` | class | `iosMain` | `feature/backup/src/iosMain/kotlin/com/cbgm/sparrow/feature/backup/device/IosIdentityOnlyBackupCodec.kt` |
 
 ### `:feature:avatar`
 
@@ -1532,7 +1555,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `FindEditableGroupMessageUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/FindEditableGroupMessageUseCase.kt` |
 | `FindGroupMessageUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/FindGroupMessageUseCase.kt` |
 | `FindGroupMessagesToFlushUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/FindGroupMessagesToFlushUseCase.kt` |
-| `FindGroupPollMessageUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/FindGroupPollMessageUseCase.kt` |
 | `FindGroupPollUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/FindGroupPollUseCase.kt` |
 | `FindGroupRecipientsUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/FindGroupRecipientsUseCase.kt` |
 | `FindRetryableDirectMessageUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/FindRetryableDirectMessageUseCase.kt` |
@@ -1786,13 +1808,11 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `EncryptClose` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/CloseGroupPollWorkflow.kt` |
 | `EnqueueClose` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/CloseGroupPollWorkflow.kt` |
 | `FindPoll` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/CloseGroupPollWorkflow.kt` |
-| `FindPollMessage` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/CloseGroupPollWorkflow.kt` |
 | `FindRecipients` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/CloseGroupPollWorkflow.kt` |
 | `MembershipActive` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/CloseGroupPollWorkflow.kt` |
 | `MembershipInactive` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/CloseGroupPollWorkflow.kt` |
 | `Outcome` | interface | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/CloseGroupPollWorkflow.kt` |
 | `PollFound` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/CloseGroupPollWorkflow.kt` |
-| `PollMessageFound` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/CloseGroupPollWorkflow.kt` |
 | `RecipientsFound` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/CloseGroupPollWorkflow.kt` |
 | `SaveClosedPoll` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/CloseGroupPollWorkflow.kt` |
 | `Step` | interface | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/CloseGroupPollWorkflow.kt` |
@@ -1939,13 +1959,11 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `EncryptVote` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
 | `EnqueueVote` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
 | `FindPoll` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
-| `FindPollMessage` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
 | `FindRecipients` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
 | `MembershipActive` | object | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
 | `MembershipInactive` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
 | `Outcome` | interface | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
 | `PollFound` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
-| `PollMessageFound` | object | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
 | `RecipientsFound` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
 | `SaveVote` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
 | `Step` | interface | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
@@ -3546,6 +3564,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SodiumGroupCryptoTest` | class | `androidDeviceTest` | `feature/membership/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/membership/crypto/SodiumGroupCryptoTest.kt` |
 | `TestIdentityKeys` | class | `androidDeviceTest` | `feature/membership/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/membership/crypto/SodiumGroupCryptoTest.kt` |
 | `AndroidGroupKeyStoreTest` | class | `androidDeviceTest` | `feature/membership/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/membership/device/AndroidGroupKeyStoreTest.kt` |
+| `GroupKeyBackupDataSource` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupKeyBackupDataSource.kt` |
 
 ### `:feature:attachments`
 
@@ -3632,20 +3651,14 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 | Declaration | Kind | Source set | Path |
 |---|---|---|---|
-| `FileBrowserDataSource` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/datasource/FileBrowserDataSource.kt` |
 | `MediaSelectionFileDataSource` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/datasource/MediaSelectionFileDataSource.kt` |
-| `FileBrowserContentDto` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/model/FileBrowserContentDto.kt` |
-| `FileBrowserDirectoryDto` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/model/FileBrowserDirectoryDto.kt` |
-| `FileBrowserEntryDto` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/model/FileBrowserEntryDto.kt` |
 | `StoredMediaSelectionPathsDto` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/model/StoredMediaSelectionPathsDto.kt` |
-| `FileBrowserRepositoryImpl` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/repository/FileBrowserRepositoryImpl.kt` |
 | `MediaSelectionFileRepositoryImpl` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/repository/MediaSelectionFileRepositoryImpl.kt` |
 | `CameraCaptureLauncher` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/device/CameraCapture.kt` |
 | `CameraScannerLauncher` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/device/CameraScanner.kt` |
 | `DocumentFrameDetector` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/device/DocumentFrameDetector.kt` |
 | `DocumentFrameState` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/device/DocumentFrameDetector.kt` |
 | `Frame` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/device/DocumentFrameDetector.kt` |
-| `FileAccessLauncher` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/device/FileAccessLauncher.kt` |
 | `FileOpener` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/device/FileOpener.kt` |
 | `GalleryPickerLauncher` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/device/GalleryPicker.kt` |
 | `GalleryPickerStrings` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/device/GalleryPicker.kt` |
@@ -3663,9 +3676,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DocumentCaptureMode` | enum class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/model/CameraScan.kt` |
 | `QrCode` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/model/CameraScan.kt` |
 | `QrCode` | object | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/model/CameraScan.kt` |
-| `FileBrowserContent` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/model/FileBrowserContent.kt` |
-| `FileBrowserDirectory` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/model/FileBrowserDirectory.kt` |
-| `FileBrowserEntry` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/model/FileBrowserEntry.kt` |
 | `GalleryMedia` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/model/GalleryMedia.kt` |
 | `GalleryPickerConfig` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/model/GalleryMedia.kt` |
 | `MediaContentType` | enum class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/model/MediaContentType.kt` |
@@ -3675,44 +3685,18 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `MediaSource` | enum class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/model/MediaSelection.kt` |
 | `VisualMediaSelection` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/model/MediaSelection.kt` |
 | `StoredMediaSelectionPaths` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/model/StoredMediaSelectionPaths.kt` |
-| `FileBrowserRepository` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/repository/FileBrowserRepository.kt` |
 | `MediaSelectionFileRepository` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/repository/MediaSelectionFileRepository.kt` |
-| `BrowseFileDirectoryUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/BrowseFileDirectoryUseCase.kt` |
-| `CheckFileBrowserAccessUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/CheckFileBrowserAccessUseCase.kt` |
-| `GetFileBrowserRootUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/GetFileBrowserRootUseCase.kt` |
 | `PrepareMediaSelectionUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/PrepareMediaSelectionUseCase.kt` |
-| `ReadFileBrowserEntryUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/ReadFileBrowserEntryUseCase.kt` |
-| `SetFileBrowserRootUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/SetFileBrowserRootUseCase.kt` |
 | `DocumentCaptureControls` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/camera/CameraScannerControls.kt` |
 | `ScanGuideShape` | enum class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/camera/CameraScannerControls.kt` |
 | `FilePickerLauncher` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/FilePickerLauncher.kt` |
 | `FilePickerSession` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/FilePickerSessionController.kt` |
 | `FilePickerSessionController` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/FilePickerSessionController.kt` |
 | `FilePickerSessionSnapshotUi` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/FilePickerSessionController.kt` |
-| `DirectoryState` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/FilePickerViewModel.kt` |
-| `FilePickerViewModel` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/FilePickerViewModel.kt` |
 | `Completed` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerSessionResultUi.kt` |
 | `Dismissed` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerSessionResultUi.kt` |
 | `Failed` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerSessionResultUi.kt` |
 | `FilePickerSessionResultUi` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerSessionResultUi.kt` |
-| `BackClicked` | object | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiEvent.kt` |
-| `BreadcrumbClicked` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiEvent.kt` |
-| `CloseClicked` | object | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiEvent.kt` |
-| `ConfirmClicked` | object | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiEvent.kt` |
-| `EntryClicked` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiEvent.kt` |
-| `FileAccessError` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiEvent.kt` |
-| `FileAccessReturned` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiEvent.kt` |
-| `FilePickerUiEvent` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiEvent.kt` |
-| `GrantFileAccessClicked` | object | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiEvent.kt` |
-| `SearchChanged` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiEvent.kt` |
-| `SearchCleared` | object | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiEvent.kt` |
-| `SortDirectionToggled` | object | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiEvent.kt` |
-| `SortSelected` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiEvent.kt` |
-| `FileBrowserEntryKindUi` | enum class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiState.kt` |
-| `FileBrowserEntryUi` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiState.kt` |
-| `FilePickerBreadcrumbUi` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiState.kt` |
-| `FilePickerSortModeUi` | enum class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiState.kt` |
-| `FilePickerUiState` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/model/FilePickerUiState.kt` |
 | `MediaItemUi` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/model/MediaItemUi.kt` |
 | `MediaTypeUi` | enum class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/model/MediaItemUi.kt` |
 | `VisualMediaUi` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/model/MediaItemUi.kt` |
@@ -3726,23 +3710,19 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `VisualMediaSelectionUi` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/model/MediaSelectionUi.kt` |
 | `DocumentScanLauncher` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/selection/DocumentScanLauncher.kt` |
 | `MediaSelectionLauncher` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/selection/MediaSelectionLauncher.kt` |
-| `AndroidFileBrowserDataSource` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/AndroidFileBrowserDataSource.kt` |
 | `AndroidMediaSelectionFileDataSource` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/AndroidMediaSelectionFileDataSource.kt` |
 | `UprightLuminance` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/CameraFrameLuminance.android.kt` |
 | `AndroidFileOpener` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/FileOpener.android.kt` |
 | `AndroidMediaExporter` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/MediaExport.android.kt` |
 | `CameraPickerDelegate` | class | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/CameraCapture.ios.kt` |
-| `FileAccessDelegate` | class | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/FileAccessLauncher.ios.kt` |
 | `DocumentInteractionDelegate` | class | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/FileOpener.ios.kt` |
 | `IosFileOpener` | class | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/FileOpener.ios.kt` |
 | `GalleryPickerDelegate` | class | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/GalleryPicker.ios.kt` |
 | `GallerySelectionCollector` | class | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/GalleryPicker.ios.kt` |
-| `IosFileBrowserDataSource` | class | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/IosFileBrowserDataSource.kt` |
 | `IosMediaSelectionFileDataSource` | class | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/IosMediaSelectionFileDataSource.kt` |
 | `VideoView` | class | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/PlatformVideoMedia.ios.kt` |
 | `DocumentFrameDetectorTest` | class | `commonTest` | `feature/media/src/commonTest/kotlin/com/cbgm/sparrow/feature/media/device/DocumentFrameDetectorTest.kt` |
 | `QrCodeImageLayoutTest` | class | `commonTest` | `feature/media/src/commonTest/kotlin/com/cbgm/sparrow/feature/media/device/QrCodeImageLayoutTest.kt` |
-| `FilePickerEntriesUiTest` | class | `commonTest` | `feature/media/src/commonTest/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/FilePickerEntriesUiTest.kt` |
 | `MediaUiMapperTest` | class | `commonTest` | `feature/media/src/commonTest/kotlin/com/cbgm/sparrow/feature/media/presentation/mapper/MediaUiMapperTest.kt` |
 | `MediaModelsTest` | class | `commonTest` | `feature/media/src/commonTest/kotlin/com/cbgm/sparrow/feature/media/presentation/model/MediaModelsTest.kt` |
 
@@ -4150,6 +4130,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SparrowLogFeedbackTest` | class | `commonTest` | `core/util/src/commonTest/kotlin/com/cbgm/sparrow/core/util/logging/SparrowLogFeedbackTest.kt` |
 | `ExpectedReview` | class | `commonTest` | `core/util/src/commonTest/kotlin/com/cbgm/sparrow/core/util/result/SafeCallTest.kt` |
 | `SafeCallTest` | class | `commonTest` | `core/util/src/commonTest/kotlin/com/cbgm/sparrow/core/util/result/SafeCallTest.kt` |
+| `CalendarDate` | data class | `commonMain` | `core/util/src/commonMain/kotlin/com/cbgm/sparrow/core/util/time/CalendarDate.kt` |
 
 ### `:core:crypto`
 
@@ -4201,6 +4182,10 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SodiumSealedMessageCipherTest` | class | `androidDeviceTest` | `core/crypto/src/androidDeviceTest/kotlin/com/cbgm/sparrow/core/crypto/sealing/SodiumSealedMessageCipherTest.kt` |
 | `SodiumTransportMessageCipherTest` | class | `androidDeviceTest` | `core/crypto/src/androidDeviceTest/kotlin/com/cbgm/sparrow/core/crypto/transport/SodiumTransportMessageCipherTest.kt` |
 | `TestEncryptionKeyPair` | class | `androidDeviceTest` | `core/crypto/src/androidDeviceTest/kotlin/com/cbgm/sparrow/core/crypto/transport/SodiumTransportMessageCipherTest.kt` |
+| `BackupArchiveCipher` | interface | `commonMain` | `core/crypto/src/commonMain/kotlin/com/cbgm/sparrow/core/crypto/backup/BackupArchiveCipher.kt` |
+| `BackupCorruptedException` | class | `commonMain` | `core/crypto/src/commonMain/kotlin/com/cbgm/sparrow/core/crypto/backup/BackupArchiveCipher.kt` |
+| `BackupPasswordException` | class | `commonMain` | `core/crypto/src/commonMain/kotlin/com/cbgm/sparrow/core/crypto/backup/BackupArchiveCipher.kt` |
+| `SodiumBackupArchiveCipher` | class | `commonMain` | `core/crypto/src/commonMain/kotlin/com/cbgm/sparrow/core/crypto/backup/SodiumBackupArchiveCipher.kt` |
 
 ### `:protocol`
 
@@ -4349,6 +4334,11 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `PaymentWireValidationTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/messagepart/PaymentWireValidationTest.kt` |
 | `OutboxStateMachineTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/outbox/OutboxStateMachineTest.kt` |
 | `ProfilePictureMetadataCodecTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/profile/ProfilePictureMetadataCodecTest.kt` |
+| `BackupStatus` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/backup/BackupStatusSource.kt` |
+| `BackupStatusSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/backup/BackupStatusSource.kt` |
+| `DeviceBoundPreferenceSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/backup/DeviceBoundPreferenceSource.kt` |
+| `GroupKeyBackupSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/backup/GroupKeyBackupSource.kt` |
+| `GroupKeyMaterial` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/backup/GroupKeyBackupSource.kt` |
 
 ### `:feature:messaging`
 
@@ -4867,7 +4857,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `FilePicker` | data class | `commonMain` | `core/ui/src/commonMain/kotlin/com/cbgm/sparrow/core/ui/navigation/AppRoute.kt` |
 | `GroupConversation` | data class | `commonMain` | `core/ui/src/commonMain/kotlin/com/cbgm/sparrow/core/ui/navigation/AppRoute.kt` |
 | `GroupDetails` | data class | `commonMain` | `core/ui/src/commonMain/kotlin/com/cbgm/sparrow/core/ui/navigation/AppRoute.kt` |
-| `IdentityBackup` | object | `commonMain` | `core/ui/src/commonMain/kotlin/com/cbgm/sparrow/core/ui/navigation/AppRoute.kt` |
+| `Backup` | object | `commonMain` | `core/ui/src/commonMain/kotlin/com/cbgm/sparrow/core/ui/navigation/AppRoute.kt` |
 | `IdentityKeys` | object | `commonMain` | `core/ui/src/commonMain/kotlin/com/cbgm/sparrow/core/ui/navigation/AppRoute.kt` |
 | `ImportContact` | data class | `commonMain` | `core/ui/src/commonMain/kotlin/com/cbgm/sparrow/core/ui/navigation/AppRoute.kt` |
 | `Invitations` | data class | `commonMain` | `core/ui/src/commonMain/kotlin/com/cbgm/sparrow/core/ui/navigation/AppRoute.kt` |
@@ -5120,10 +5110,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SettingsViewModel` | class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/overview/SettingsViewModel.kt` |
 | `SettingsEffect` | interface | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/overview/model/SettingsEffect.kt` |
 | `ShowSnackbar` | data class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/overview/model/SettingsEffect.kt` |
-| `AppLockEnabledChanged` | data class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/overview/model/SettingsUiEvent.kt` |
-| `AppLockTimeoutClicked` | object | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/overview/model/SettingsUiEvent.kt` |
-| `AppLockTimeoutPickerDismissed` | object | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/overview/model/SettingsUiEvent.kt` |
-| `AppLockTimeoutSelected` | data class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/overview/model/SettingsUiEvent.kt` |
 | `AttachmentStorageClicked` | object | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/overview/model/SettingsUiEvent.kt` |
 | `AutoReplyClicked` | object | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/overview/model/SettingsUiEvent.kt` |
 | `BlockUnknownContactInvitesChanged` | data class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/overview/model/SettingsUiEvent.kt` |
@@ -5151,6 +5137,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AndroidBuildInfoLocalDataSource` | class | `androidMain` | `feature/settings/src/androidMain/kotlin/com/cbgm/sparrow/feature/settings/device/AndroidBuildInfoLocalDataSource.kt` |
 | `AndroidSystemLanguageLocalDataSource` | class | `androidMain` | `feature/settings/src/androidMain/kotlin/com/cbgm/sparrow/feature/settings/device/AndroidSystemLanguageLocalDataSource.kt` |
 | `SettingsRepositoryLanguageTest` | class | `commonTest` | `feature/settings/src/commonTest/kotlin/com/cbgm/sparrow/feature/settings/data/repository/SettingsRepositoryLanguageTest.kt` |
+| `ObserveLastBackupAtUseCase` | class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/domain/usecase/ObserveLastBackupAtUseCase.kt` |
 
 ### `:feature:search`
 

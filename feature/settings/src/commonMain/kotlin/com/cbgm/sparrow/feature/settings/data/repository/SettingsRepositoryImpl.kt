@@ -9,12 +9,19 @@ import com.cbgm.sparrow.feature.settings.device.BuildInfoLocalDataSource
 import com.cbgm.sparrow.feature.settings.device.SystemLanguageLocalDataSource
 import com.cbgm.sparrow.feature.settings.domain.model.BuildInfo
 import com.cbgm.sparrow.feature.settings.domain.repository.SettingsRepository
+import com.cbgm.sparrow.protocol.backup.BackupStatusSource
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class SettingsRepositoryImpl(
     private val buildInfoDataSource: BuildInfoLocalDataSource,
     private val settingsDataSource: SettingsLocalDataSource,
-    private val systemLanguageDataSource: SystemLanguageLocalDataSource
+    private val systemLanguageDataSource: SystemLanguageLocalDataSource,
+    private val backupStatus: BackupStatusSource
 ) : SettingsRepository {
+    override fun observeLastBackupAt(): Flow<Long?> =
+        backupStatus.observeLastBackup().map { status -> status?.createdAtEpochMilliseconds }
+
     override suspend fun getLanguage(): Result<AppLanguage> =
         safeSuspendCall {
             val savedLanguageTag = settingsDataSource.getLanguageTag()

@@ -37,8 +37,8 @@ import com.cbgm.sparrow.feature.identity.presentation.repair.model.IdentityRepai
 import com.cbgm.sparrow.feature.identity.presentation.repair.model.IdentityRepairUiEvent
 import com.cbgm.sparrow.feature.identity.presentation.repair.model.IdentityRepairUiState
 import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.base_backup_password
 import com.cbgm.sparrow.resources.base_cancel
-import com.cbgm.sparrow.resources.feature_identity_backup_password_label
 import com.cbgm.sparrow.resources.feature_identity_repair_message
 import com.cbgm.sparrow.resources.feature_identity_repair_password_hint
 import com.cbgm.sparrow.resources.feature_identity_repair_reset
@@ -126,7 +126,7 @@ private fun IdentityRepairPasswordDialog(
                 SparrowInputField(
                     value = uiState.password,
                     onValueChange = { onUiEvent(IdentityRepairUiEvent.PasswordChanged(it)) },
-                    label = stringResource(Res.string.feature_identity_backup_password_label),
+                    label = stringResource(Res.string.base_backup_password),
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     isSingleLine = true

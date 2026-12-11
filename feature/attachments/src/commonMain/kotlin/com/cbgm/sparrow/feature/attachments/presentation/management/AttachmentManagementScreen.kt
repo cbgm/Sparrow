@@ -67,6 +67,7 @@ import com.cbgm.sparrow.core.ui.theme.FunctionalColors
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.divider
 import com.cbgm.sparrow.core.ui.theme.spacing
+import com.cbgm.sparrow.core.util.format.toReadableByteSize
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.core.util.time.formatDate
 import com.cbgm.sparrow.core.util.time.formatMessageTime
@@ -81,7 +82,6 @@ import com.cbgm.sparrow.feature.media.presentation.component.MediaThumbnail
 import com.cbgm.sparrow.feature.media.presentation.component.MediaViewer
 import com.cbgm.sparrow.feature.media.presentation.model.MediaItemUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaTypeUi
-import com.cbgm.sparrow.feature.media.util.toReadableByteSize
 import com.cbgm.sparrow.feature.voice.presentation.message.VoiceMessageListItem
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_cancel

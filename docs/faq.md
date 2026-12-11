@@ -2,7 +2,7 @@
 
 ## Is there an official downloadable release?
 
-Yes: Sparrow 1.0 beta (`1.0.0-beta.1`) is the first public release, on the [GitHub Releases page](https://github.com/cbgm/Sparrow/releases). The `v*` tag builds the individual assets plus a combined `sparrow-<version>-full.zip`. It is a beta: keep an identity backup so you can restore your keys.
+Yes: Sparrow 1.0 beta (`1.0.0-beta.1`) is the first public release, on the [GitHub Releases page](https://github.com/cbgm/Sparrow/releases). The `v*` tag builds the individual assets plus a combined `sparrow-<version>-full.zip`. It is a beta: keep a backup so you can restore your keys and chats.
 
 ## Which client is usable?
 

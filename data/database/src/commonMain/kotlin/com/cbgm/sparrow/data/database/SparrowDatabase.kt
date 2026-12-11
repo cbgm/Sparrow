@@ -76,6 +76,7 @@ import com.cbgm.sparrow.data.database.entity.RemoteMailboxRouteEntity
 import com.cbgm.sparrow.data.database.entity.RetiringMailboxCredentialEntity
 import com.cbgm.sparrow.data.database.entity.VoiceTranscriptEntity
 import com.cbgm.sparrow.data.database.migration.IdentityExchangeMigration41To42
+import com.cbgm.sparrow.data.database.util.DatabaseConstants
 
 @Database(
     entities = [
@@ -122,7 +123,7 @@ import com.cbgm.sparrow.data.database.migration.IdentityExchangeMigration41To42
         PollDraftOptionEntity::class,
         PollDraftMediaEntity::class
     ],
-    version = 66,
+    version = DatabaseConstants.SCHEMA_VERSION,
     autoMigrations = [
         AutoMigration(from = 26, to = 27),
         AutoMigration(from = 27, to = 28),

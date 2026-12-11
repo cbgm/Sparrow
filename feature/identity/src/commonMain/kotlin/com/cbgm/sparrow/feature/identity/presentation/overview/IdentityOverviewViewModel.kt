@@ -11,16 +11,14 @@ import com.cbgm.sparrow.feature.avatar.domain.model.AvatarEditResult
 import com.cbgm.sparrow.feature.avatar.domain.usecase.ConsumeAvatarEditResultUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.PhoneNumberBindingStatus
 import com.cbgm.sparrow.feature.identity.domain.usecase.ClaimPhoneNumberUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityBackupStatusUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetPublicIdentityUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLastBackupAtUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneNumberBindingUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneVerificationLimitReachedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RemoveLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.SetLocalProfilePictureUseCase
-import com.cbgm.sparrow.feature.identity.presentation.backup.mapper.toUi
-import com.cbgm.sparrow.feature.identity.presentation.backup.model.BackupStateUi
 import com.cbgm.sparrow.feature.identity.presentation.overview.mapper.toUi
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiEvent
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiState
@@ -42,7 +40,7 @@ import org.jetbrains.compose.resources.getString
 class IdentityOverviewViewModel(
     private val getPublicIdentity: GetPublicIdentityUseCase,
     private val getLocalPhoneNumber: GetLocalPhoneNumberUseCase,
-    private val getBackupStatus: GetIdentityBackupStatusUseCase,
+    private val observeLastBackupAt: ObserveLastBackupAtUseCase,
     private val observeLocalProfilePicture: ObserveLocalProfilePictureUseCase,
     private val consumeAvatarEditResult: ConsumeAvatarEditResultUseCase,
     private val setLocalProfilePicture: SetLocalProfilePictureUseCase,
@@ -53,9 +51,8 @@ class IdentityOverviewViewModel(
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow<IdentityOverviewUiState>(IdentityOverviewUiState.Loading)
     val uiState = _uiState.asStateFlow()
-    private var backupStatus = BackupStateUi.NOT_BACKED_UP
+    private var lastBackupAt: Long? = null
     private var loadJob: Job? = null
-    private var backupJob: Job? = null
 
     private var pictureState = IdentityProfilePictureUiState()
     private var pictureJob: Job? = null
@@ -71,7 +68,7 @@ class IdentityOverviewViewModel(
         observePhoneVerificationLimit()
         observePhoneBinding()
         observePicture()
-        refreshBackupStatus()
+        observeLastBackup()
         load()
     }
 
@@ -79,12 +76,11 @@ class IdentityOverviewViewModel(
         when (event) {
             IdentityOverviewUiEvent.RetryClicked -> {
                 observePicture()
-                refreshBackupStatus()
                 load()
             }
             IdentityOverviewUiEvent.ShareIdentityClicked -> navigator.navigateTo(AppRoute.ShareIdentity)
             IdentityOverviewUiEvent.OpenKeysClicked -> navigator.navigateTo(AppRoute.IdentityKeys)
-            IdentityOverviewUiEvent.OpenBackupClicked -> navigator.navigateTo(AppRoute.IdentityBackup)
+            IdentityOverviewUiEvent.OpenBackupClicked -> navigator.navigateTo(AppRoute.Backup)
             IdentityOverviewUiEvent.VerifyPhoneClicked ->
                 (_uiState.value as? IdentityOverviewUiState.Ready)?.let { ready -> _phoneToVerify.value = ready.localPhoneNumber }
         }
@@ -165,19 +161,14 @@ class IdentityOverviewViewModel(
         }
     }
 
-    fun refreshBackupStatus() {
-        if (backupJob?.isActive == true) return
-        backupJob = viewModelScope.launch {
-            getBackupStatus().onSuccess { status ->
-                backupStatus = status.toUi()
+    private fun observeLastBackup() {
+        viewModelScope.launch {
+            observeLastBackupAt().collect { createdAt ->
+                lastBackupAt = createdAt
                 _uiState.update { state ->
-                    if (state is IdentityOverviewUiState.Ready) {
-                        state.copy(backupStatus = backupStatus)
-                    } else {
-                        state
-                    }
+                    if (state is IdentityOverviewUiState.Ready) state.copy(lastBackupAtEpochMilliseconds = createdAt) else state
                 }
-            }.onFailure { showFailure() }
+            }
         }
     }
 
@@ -203,7 +194,7 @@ class IdentityOverviewViewModel(
                     signingFingerprint = identity.signingPublicKey.toFingerprint(),
                     phoneVerificationLimitReached = phoneVerificationLimitReached,
                     phoneNeedsVerification = phoneNeedsVerification,
-                    backupStatus = backupStatus,
+                    lastBackupAtEpochMilliseconds = lastBackupAt,
                     profilePicture = pictureState
                 )
         }
