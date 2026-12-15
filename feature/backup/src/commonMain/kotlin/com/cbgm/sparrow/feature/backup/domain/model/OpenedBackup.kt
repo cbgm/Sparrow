@@ -24,5 +24,8 @@ sealed interface OpenedBackup {
     }
 }
 
+/** The backup was made with a newer Sparrow than this one. */
+class BackupFromNewerAppException : IllegalStateException("The backup was made with a newer version of Sparrow")
+
 /** The backup was made with an older Sparrow whose database this version cannot open. */
 class BackupFromOlderAppException : IllegalStateException("The backup was made with an older version of Sparrow")

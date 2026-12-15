@@ -12,13 +12,7 @@ import com.cbgm.sparrow.feature.identity.data.datasource.SparrowDataStorePublicI
 import com.cbgm.sparrow.feature.identity.device.AndroidPrivateKeyStorage
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityStatus
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
-import com.cbgm.sparrow.protocol.backup.BackupIdentityKeys
-import com.cbgm.sparrow.protocol.backup.BackupRestoreSource
-import com.cbgm.sparrow.protocol.backup.BackupStatus
-import com.cbgm.sparrow.protocol.backup.BackupStatusSource
 import com.cbgm.sparrow.protocol.identity.LocalIdentityUnavailableException
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -91,8 +85,6 @@ class IdentityRepositoryImplTest {
                         transportCipher = SodiumTransportMessageCipher(),
                         privateKeyStorage = privateKeyStorage,
                         publicIdentityDataSource = publicIdentityDataSource,
-                        backupStatus = NoBackupStatus,
-                        backupRestore = NoBackupRestore,
                         keyDataSource = keyDataSource
                     )
 
@@ -237,9 +229,7 @@ class IdentityRepositoryImplTest {
                         signatureCrypto = SodiumDetachedSignatureCrypto(),
                         transportCipher = SodiumTransportMessageCipher(),
                         privateKeyStorage = privateKeyStorage,
-                        publicIdentityDataSource = publicIdentityDataSource,
-                        backupStatus = NoBackupStatus,
-                        backupRestore = NoBackupRestore
+                        publicIdentityDataSource = publicIdentityDataSource
                     )
 
                 /**
@@ -392,9 +382,7 @@ class IdentityRepositoryImplTest {
                         signatureCrypto = SodiumDetachedSignatureCrypto(),
                         transportCipher = SodiumTransportMessageCipher(),
                         privateKeyStorage = privateKeyStorage,
-                        publicIdentityDataSource = publicIdentityDataSource,
-                        backupStatus = NoBackupStatus,
-                        backupRestore = NoBackupRestore
+                        publicIdentityDataSource = publicIdentityDataSource
                     )
 
                 val status = repository.getStatus().getOrThrow()
@@ -416,13 +404,4 @@ class IdentityRepositoryImplTest {
                     .resolve("identity-test-${System.nanoTime()}.preferences_pb")
                     .absolutePath
         )
-}
-
-private object NoBackupStatus : BackupStatusSource {
-    override fun observeLastBackup(): Flow<BackupStatus?> = flowOf(null)
-}
-
-private object NoBackupRestore : BackupRestoreSource {
-    override suspend fun readIdentityKeys(document: String, password: CharArray): BackupIdentityKeys =
-        throw UnsupportedOperationException()
 }

@@ -92,11 +92,11 @@ Cross-feature decisions around invitations/conversations are made by the workflo
 
 ## Backup, restore and key replacement
 
-Backups are created and restored by `:feature:backup` ([Backup](backup.md)); identity only checks and stores restored keys and repairs lost keys from a backup. Remote-key replacement has its own review/reconnection path. These are documented in detail in [Identity recovery and reconnection](identity-recovery.md).
+Backups are created and restored by `:feature:backup` ([Backup](backup.md)); identity only checks and stores restored keys and puts back repaired keys (`RepairIdentityKeysUseCase`); the repair screen is backup's. Remote-key replacement has its own review/reconnection path. These are documented in detail in [Identity recovery and reconnection](identity-recovery.md).
 
 Important classes include:
 
-- `CheckRestorableIdentityUseCase`, `SaveRestoredIdentityUseCase`, `RepairIdentityFromBackupUseCase`, `IdentityKeyMaterial`
+- `CheckRestorableIdentityUseCase`, `SaveRestoredIdentityUseCase`, `RepairIdentityKeysUseCase`, `IdentityKeyMaterial`
 - `PendingRemoteIdentityChange`
 - `StagePendingRemoteIdentityChangeUseCase`
 - `ApprovePendingRemoteIdentityChangeUseCase`

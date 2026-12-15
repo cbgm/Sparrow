@@ -17,8 +17,6 @@ import com.cbgm.sparrow.feature.settings.device.SystemLanguageLocalDataSource
 import com.cbgm.sparrow.feature.settings.domain.model.BuildInfo
 import com.cbgm.sparrow.feature.settings.domain.usecase.GetAppThemeModeUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.SetAppThemeModeUseCase
-import com.cbgm.sparrow.protocol.backup.BackupStatus
-import com.cbgm.sparrow.protocol.backup.BackupStatusSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -49,12 +47,7 @@ class OnboardingViewModelTest {
             systemLanguageDataSource =
                 object : SystemLanguageLocalDataSource {
                     override fun getLanguageTag(): String = "en"
-                },
-            backupStatus = object : BackupStatusSource {
-                override fun observeLastBackup(): Flow<BackupStatus?> {
-                    error("Not important")
                 }
-            }
         )
     private val viewModel by lazy {
         OnboardingViewModel(

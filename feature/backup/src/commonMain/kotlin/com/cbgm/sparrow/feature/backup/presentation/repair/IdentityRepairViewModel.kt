@@ -1,20 +1,20 @@
-package com.cbgm.sparrow.feature.identity.presentation.repair
+package com.cbgm.sparrow.feature.backup.presentation.repair
 
 import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
+import com.cbgm.sparrow.feature.backup.domain.usecase.RepairIdentityFromBackupUseCase
+import com.cbgm.sparrow.feature.backup.presentation.repair.model.IdentityRepairStageUi
+import com.cbgm.sparrow.feature.backup.presentation.repair.model.IdentityRepairUiEvent
+import com.cbgm.sparrow.feature.backup.presentation.repair.model.IdentityRepairUiState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityMismatchException
 import com.cbgm.sparrow.feature.identity.domain.usecase.RecoverIncompleteIdentityUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.restore.RepairIdentityFromBackupUseCase
-import com.cbgm.sparrow.feature.identity.presentation.repair.model.IdentityRepairStageUi
-import com.cbgm.sparrow.feature.identity.presentation.repair.model.IdentityRepairUiEvent
-import com.cbgm.sparrow.feature.identity.presentation.repair.model.IdentityRepairUiState
-import com.cbgm.sparrow.protocol.backup.BackupFromNewerAppException
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_backup_newer_app
-import com.cbgm.sparrow.resources.feature_identity_repair_backup_mismatch
-import com.cbgm.sparrow.resources.feature_identity_repair_failed
-import com.cbgm.sparrow.resources.feature_identity_repair_reset_failed
+import com.cbgm.sparrow.resources.feature_backup_repair_backup_mismatch
+import com.cbgm.sparrow.resources.feature_backup_repair_failed
+import com.cbgm.sparrow.resources.feature_backup_repair_reset_failed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -103,15 +103,15 @@ class IdentityRepairViewModel(
         viewModelScope.launch {
             resetIdentity()
                 .onSuccess { _uiState.value = IdentityRepairUiState(IdentityRepairStageUi.FINISHED) }
-                .onFailure { failed(Res.string.feature_identity_repair_reset_failed) }
+                .onFailure { failed(Res.string.feature_backup_repair_reset_failed) }
         }
     }
 
     private fun repairFailureMessage(error: Throwable): StringResource =
         when (error) {
-            is IdentityMismatchException -> Res.string.feature_identity_repair_backup_mismatch
+            is IdentityMismatchException -> Res.string.feature_backup_repair_backup_mismatch
             is BackupFromNewerAppException -> Res.string.base_backup_newer_app
-            else -> Res.string.feature_identity_repair_failed
+            else -> Res.string.feature_backup_repair_failed
         }
 
     private suspend fun failed(message: StringResource) {

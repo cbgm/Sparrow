@@ -13,6 +13,7 @@ import com.cbgm.sparrow.feature.backup.data.datasource.BackupDocumentDataSource
 import com.cbgm.sparrow.feature.backup.data.datasource.BackupPreferencesDataSource
 import com.cbgm.sparrow.feature.backup.data.datasource.BackupRestoreDataSource
 import com.cbgm.sparrow.feature.backup.data.datasource.BackupStatusDataSource
+import com.cbgm.sparrow.feature.backup.data.model.BackupIdentityKeys
 import com.cbgm.sparrow.feature.backup.data.model.BackupManifestDto
 import com.cbgm.sparrow.feature.backup.data.model.GroupKeyDto
 import com.cbgm.sparrow.feature.backup.device.AppRestarter
@@ -24,13 +25,11 @@ import com.cbgm.sparrow.feature.backup.domain.model.OpenedBackup
 import com.cbgm.sparrow.feature.backup.domain.repository.BackupRepository
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityKeyMaterial
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
-import com.cbgm.sparrow.protocol.backup.BackupStatus
-import com.cbgm.sparrow.protocol.backup.GroupKeyBackupSource
+import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okio.BufferedSink
@@ -43,23 +42,13 @@ internal class BackupRepositoryImpl(
     private val preferences: BackupPreferencesDataSource,
     private val status: BackupStatusDataSource,
     private val documents: BackupDocumentDataSource,
-    private val groupKeys: GroupKeyBackupSource,
     private val cipher: BackupArchiveCipher,
     private val restore: BackupRestoreDataSource,
     private val restarter: AppRestarter
 ) : BackupRepository {
     private val logger = SparrowLog.withTag("BackupRepository")
 
-    override fun observeLastBackup(): Flow<LastBackup?> =
-        status.observeLastBackup().map { last ->
-            last?.let {
-                LastBackup(
-                    createdAtEpochMilliseconds = it.createdAtEpochMilliseconds,
-                    includesMessages = it.includesMessages,
-                    includesAttachments = it.includesAttachments
-                )
-            }
-        }
+    override fun observeLastBackup(): Flow<LastBackup?> = status.observeLastBackup()
 
     override suspend fun loadOverview(): Result<BackupOverview> =
         safeSuspendCall {
@@ -74,7 +63,8 @@ internal class BackupRepositoryImpl(
         password: CharArray,
         destination: String,
         encryptionKeyPair: LocalEncryptionKeyPair,
-        signingKeyPair: LocalSigningKeyPair
+        signingKeyPair: LocalSigningKeyPair,
+        groupKeys: List<GroupKeyMaterial>
     ): Result<Unit> =
         safeSuspendCall {
             withContext(Dispatchers.IO) {
@@ -82,9 +72,9 @@ internal class BackupRepositoryImpl(
                 try {
                     val createdAt = SystemClock.nowEpochMilliseconds()
                     cipher.encryptingSink(documents.openSink(destination), password).buffer().use { archive ->
-                        writeArchive(archive, content, databaseCopy, createdAt, encryptionKeyPair, signingKeyPair)
+                        writeArchive(archive, content, databaseCopy, createdAt, encryptionKeyPair, signingKeyPair, groupKeys)
                     }
-                    status.save(BackupStatus(createdAt, content.includeMessages, content.includeAttachments))
+                    status.save(LastBackup(createdAt, content.includeMessages, content.includeAttachments))
                 } catch (error: Throwable) {
                     runCatching { documents.delete(destination) }
                     throw error
@@ -102,7 +92,8 @@ internal class BackupRepositoryImpl(
         databaseCopy: okio.Path,
         createdAt: Long,
         encryptionKeyPair: LocalEncryptionKeyPair,
-        signingKeyPair: LocalSigningKeyPair
+        signingKeyPair: LocalSigningKeyPair,
+        groupKeys: List<GroupKeyMaterial>
     ) {
         val database = snapshot.exportDatabase(databaseCopy, content.includeMessages, content.includeAttachments)
         try {
@@ -116,7 +107,7 @@ internal class BackupRepositoryImpl(
             )
             archive.writeEntry(BackupArchiveFormat.MANIFEST, json.encodeToString(manifest).encodeToByteArray())
             writeIdentityKeys(archive, encryptionKeyPair, signingKeyPair)
-            writeGroupKeys(archive)
+            writeGroupKeys(archive, groupKeys)
             archive.writeEntry(BackupArchiveFormat.PREFERENCES, json.encodeToString(preferences.export()).encodeToByteArray())
             archive.writeEntry(BackupArchiveFormat.DATABASE_KEY, database.key)
             FileSystem.SYSTEM.source(databaseCopy).use { source -> archive.writeEntry(BackupArchiveFormat.DATABASE, source) }
@@ -130,14 +121,13 @@ internal class BackupRepositoryImpl(
         }
     }
 
+    override suspend fun readIdentityKeys(document: String, password: CharArray): Result<IdentityKeyMaterial> =
+        safeSuspendCall(logFailure = false) { restore.open(document, password).keys.toIdentityKeyMaterial() }
+
     override suspend fun open(document: String, password: CharArray): Result<OpenedBackup> =
         safeSuspendCall(logFailure = false) {
             val opened = restore.open(document, password)
-            val keys = IdentityKeyMaterial(
-                publicIdentity = PublicIdentity(opened.keys.encryptionPublicKey, opened.keys.signingPublicKey),
-                encryptionPrivateKey = opened.keys.encryptionPrivateKey,
-                signingPrivateKey = opened.keys.signingPrivateKey
-            )
+            val keys = opened.keys.toIdentityKeyMaterial()
             val manifest = opened.manifest ?: return@safeSuspendCall OpenedBackup.IdentityOnly(keys)
             // Without database migrations, only a backup of this version's database can be opened after the restart.
             if (manifest.databaseSchemaVersion < DatabaseConstants.SCHEMA_VERSION) {
@@ -156,7 +146,7 @@ internal class BackupRepositoryImpl(
         document: String,
         password: CharArray,
         onProgress: (Int) -> Unit
-    ): Result<Unit> = safeSuspendCall { restore.restoreData(document, password, onProgress) }
+    ): Result<List<GroupKeyMaterial>> = safeSuspendCall { restore.restoreData(document, password, onProgress) }
 
     override fun restartApp() = restarter.restart()
 
@@ -176,8 +166,14 @@ internal class BackupRepositoryImpl(
         }
     }
 
-    private suspend fun writeGroupKeys(archive: BufferedSink) {
-        val keys = groupKeys.exportKeys()
+    private fun BackupIdentityKeys.toIdentityKeyMaterial(): IdentityKeyMaterial =
+        IdentityKeyMaterial(
+            publicIdentity = PublicIdentity(encryptionPublicKey, signingPublicKey),
+            encryptionPrivateKey = encryptionPrivateKey,
+            signingPrivateKey = signingPrivateKey
+        )
+
+    private fun writeGroupKeys(archive: BufferedSink, keys: List<GroupKeyMaterial>) {
         try {
             val entries = keys.map { key -> GroupKeyDto(key.groupId, key.epoch, Base64.encode(key.key)) }
             archive.writeEntry(BackupArchiveFormat.GROUP_KEYS, json.encodeToString(entries).encodeToByteArray())

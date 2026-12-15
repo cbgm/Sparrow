@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.identity.presentation.repair
+package com.cbgm.sparrow.feature.backup.presentation.repair
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -33,19 +33,19 @@ import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.asTint
 import com.cbgm.sparrow.core.ui.theme.spacing
-import com.cbgm.sparrow.feature.identity.presentation.repair.model.IdentityRepairStageUi
-import com.cbgm.sparrow.feature.identity.presentation.repair.model.IdentityRepairUiEvent
-import com.cbgm.sparrow.feature.identity.presentation.repair.model.IdentityRepairUiState
+import com.cbgm.sparrow.feature.backup.presentation.repair.model.IdentityRepairStageUi
+import com.cbgm.sparrow.feature.backup.presentation.repair.model.IdentityRepairUiEvent
+import com.cbgm.sparrow.feature.backup.presentation.repair.model.IdentityRepairUiState
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_backup_password
 import com.cbgm.sparrow.resources.base_cancel
-import com.cbgm.sparrow.resources.feature_identity_repair_message
-import com.cbgm.sparrow.resources.feature_identity_repair_password_hint
-import com.cbgm.sparrow.resources.feature_identity_repair_reset
-import com.cbgm.sparrow.resources.feature_identity_repair_reset_confirm
-import com.cbgm.sparrow.resources.feature_identity_repair_reset_message
-import com.cbgm.sparrow.resources.feature_identity_repair_restore
-import com.cbgm.sparrow.resources.feature_identity_repair_title
+import com.cbgm.sparrow.resources.feature_backup_repair_message
+import com.cbgm.sparrow.resources.feature_backup_repair_password_hint
+import com.cbgm.sparrow.resources.feature_backup_repair_reset
+import com.cbgm.sparrow.resources.feature_backup_repair_reset_confirm
+import com.cbgm.sparrow.resources.feature_backup_repair_reset_message
+import com.cbgm.sparrow.resources.feature_backup_repair_restore
+import com.cbgm.sparrow.resources.feature_backup_repair_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -77,14 +77,14 @@ fun IdentityRepairScreen(
             )
         }
         Text(
-            text = stringResource(Res.string.feature_identity_repair_title),
+            text = stringResource(Res.string.feature_backup_repair_title),
             modifier = Modifier.padding(top = MaterialTheme.spacing.medium),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
         Text(
-            text = stringResource(Res.string.feature_identity_repair_message),
+            text = stringResource(Res.string.feature_backup_repair_message),
             modifier = Modifier.padding(top = MaterialTheme.spacing.small),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -96,13 +96,13 @@ fun IdentityRepairScreen(
         Spacer(Modifier.weight(1f))
         SparrowApprovalButton(
             onClick = { onUiEvent(IdentityRepairUiEvent.RestoreClicked) },
-            text = stringResource(Res.string.feature_identity_repair_restore),
+            text = stringResource(Res.string.feature_backup_repair_restore),
             enabled = !uiState.isBusy
         )
         Spacer(Modifier.height(MaterialTheme.spacing.small))
         SparrowDestructiveButton(
             onClick = { onUiEvent(IdentityRepairUiEvent.ResetClicked) },
-            text = stringResource(Res.string.feature_identity_repair_reset),
+            text = stringResource(Res.string.feature_backup_repair_reset),
             enabled = !uiState.isBusy
         )
     }
@@ -119,10 +119,10 @@ private fun IdentityRepairPasswordDialog(
     SparrowAlertDialog(
         isVisible = uiState.isPasswordDialogVisible,
         onDismissRequest = { onUiEvent(IdentityRepairUiEvent.PasswordDismissed) },
-        title = stringResource(Res.string.feature_identity_repair_restore),
+        title = stringResource(Res.string.feature_backup_repair_restore),
         text = {
             Column {
-                Text(stringResource(Res.string.feature_identity_repair_password_hint))
+                Text(stringResource(Res.string.feature_backup_repair_password_hint))
                 SparrowInputField(
                     value = uiState.password,
                     onValueChange = { onUiEvent(IdentityRepairUiEvent.PasswordChanged(it)) },
@@ -137,7 +137,7 @@ private fun IdentityRepairPasswordDialog(
             SparrowDialogAction(
                 enabled = uiState.canConfirmPassword,
                 onClick = { onUiEvent(IdentityRepairUiEvent.PasswordConfirmed) },
-                text = stringResource(Res.string.feature_identity_repair_restore)
+                text = stringResource(Res.string.feature_backup_repair_restore)
             )
         },
         dismissButton = {
@@ -158,12 +158,12 @@ private fun IdentityResetConfirmDialog(
     SparrowAlertDialog(
         isVisible = uiState.stage == IdentityRepairStageUi.CONFIRM_RESET,
         onDismissRequest = { onUiEvent(IdentityRepairUiEvent.ResetDismissed) },
-        title = stringResource(Res.string.feature_identity_repair_reset),
-        text = { Text(stringResource(Res.string.feature_identity_repair_reset_message)) },
+        title = stringResource(Res.string.feature_backup_repair_reset),
+        text = { Text(stringResource(Res.string.feature_backup_repair_reset_message)) },
         confirmButton = {
             SparrowDialogAction(
                 onClick = { onUiEvent(IdentityRepairUiEvent.ResetConfirmed) },
-                text = stringResource(Res.string.feature_identity_repair_reset_confirm),
+                text = stringResource(Res.string.feature_backup_repair_reset_confirm),
                 color = MaterialTheme.colorScheme.error
             )
         },

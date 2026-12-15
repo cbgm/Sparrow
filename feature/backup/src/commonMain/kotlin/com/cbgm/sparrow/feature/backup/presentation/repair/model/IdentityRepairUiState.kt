@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.identity.presentation.repair.model
+package com.cbgm.sparrow.feature.backup.presentation.repair.model
 
 enum class IdentityRepairStageUi {
     IDLE,

@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.applock.di
 
+import com.cbgm.sparrow.data.datastore.DeviceBoundPreferenceKeys
 import com.cbgm.sparrow.feature.applock.data.repository.AppDataWipeRepositoryImpl
 import com.cbgm.sparrow.feature.applock.data.repository.AppLockRepositoryImpl
 import com.cbgm.sparrow.feature.applock.data.repository.StoredFileRepositoryImpl
@@ -31,7 +32,6 @@ import com.cbgm.sparrow.feature.applock.domain.usecase.UnlockWithPatternUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.VerifyAppLockPatternUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.WipeAppDataUseCase
 import com.cbgm.sparrow.feature.applock.presentation.AppLockViewModel
-import com.cbgm.sparrow.protocol.backup.DeviceBoundPreferenceSource
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -40,7 +40,7 @@ val appLockModule =
     module {
         single {
             AppLockSettingsStorage(dataStore = get(), cipher = get())
-        } bind DeviceBoundPreferenceSource::class
+        } bind DeviceBoundPreferenceKeys::class
 
         single<AppLockPatternHasher> { Argon2idAppLockPatternHasher() }
 

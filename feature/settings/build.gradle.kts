@@ -20,6 +20,7 @@ kotlin {
             implementation(projects.data.datastore)
             implementation(projects.feature.embedding)
             implementation(projects.feature.applock)
+            implementation(projects.feature.backup)
             implementation(projects.core.ui)
             implementation(projects.feature.identity)
             implementation(projects.feature.contacts)

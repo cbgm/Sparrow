@@ -101,7 +101,6 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveDirectIdentitySet
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityHandshakeStateUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityKeysUsableUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityResultsUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLastBackupAtUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalDeviceIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentityReadyUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentitySharedUseCase
@@ -134,12 +133,11 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.StartIdentityExchangeUse
 import com.cbgm.sparrow.feature.identity.domain.usecase.StartManualIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.VerifyRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.restore.CheckRestorableIdentityUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.restore.RepairIdentityFromBackupUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.restore.RepairIdentityKeysUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.restore.SaveRestoredIdentityUseCase
 import com.cbgm.sparrow.feature.identity.presentation.create.IdentityCreateViewModel
 import com.cbgm.sparrow.feature.identity.presentation.details.IdentityDetailsViewModel
 import com.cbgm.sparrow.feature.identity.presentation.overview.IdentityOverviewViewModel
-import com.cbgm.sparrow.feature.identity.presentation.repair.IdentityRepairViewModel
 import com.cbgm.sparrow.feature.identity.presentation.share.ShareIdentityViewModel
 import com.cbgm.sparrow.feature.identity.presentation.verification.PhoneVerificationViewModel
 import com.cbgm.sparrow.protocol.profile.LocalProfilePictureMetadataSource
@@ -306,8 +304,6 @@ val identityModule =
                 transportCipher = get(),
                 privateKeyStorage = get(),
                 publicIdentityDataSource = get(),
-                backupStatus = get(),
-                backupRestore = get(),
                 keyDataSource = get<LocalIdentityKeyDataSource>()
             )
         }
@@ -353,7 +349,7 @@ val identityModule =
         }
 
         single {
-            RepairIdentityFromBackupUseCase(identityRepository = get<IdentityRepository>())
+            RepairIdentityKeysUseCase(identityRepository = get<IdentityRepository>())
         }
 
         single {
@@ -427,12 +423,10 @@ val identityModule =
             )
         }
 
-        factory { ObserveLastBackupAtUseCase(repository = get()) }
         viewModel {
             IdentityOverviewViewModel(
                 getPublicIdentity = get(),
                 getLocalPhoneNumber = get(),
-                observeLastBackupAt = get(),
                 observeLocalProfilePicture = get(),
                 consumeAvatarEditResult = get(),
                 setLocalProfilePicture = get(),
@@ -450,12 +444,6 @@ val identityModule =
                 normalizePhoneNumber = get(),
                 saveLocalPhoneName = get(),
                 createIdentity = get()
-            )
-        }
-        viewModel {
-            IdentityRepairViewModel(
-                repairIdentityFromBackup = get(),
-                resetIdentity = get()
             )
         }
 

@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.membership.domain.repository
 
+import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomeMemberKey
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
 import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessageDto
@@ -48,4 +49,10 @@ interface GroupSecurityRepository {
     ): Result<SecuredGroupMessageDto>
 
     suspend fun decryptMessage(packet: GroupChatMessagePacket, senderContactId: String): Result<String>
+
+    /** Every group key in the device key store, for a backup. */
+    suspend fun exportGroupKeys(): Result<List<GroupKeyMaterial>>
+
+    /** Stores the group keys of a backup in the device key store. */
+    suspend fun restoreGroupKeys(keys: List<GroupKeyMaterial>): Result<Unit>
 }

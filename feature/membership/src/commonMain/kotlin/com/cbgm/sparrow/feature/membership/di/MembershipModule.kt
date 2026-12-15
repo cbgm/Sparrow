@@ -10,7 +10,6 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingActivati
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingDeletionDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingRemovalDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingWelcomeDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupKeyBackupDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupLeaveDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMemberPromotionDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMemberRemovalDataSource
@@ -49,6 +48,7 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.DeclineGroupMembership
 import com.cbgm.sparrow.feature.membership.domain.usecase.DecryptGroupMessageUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeleteGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DiscardSupersededMembershipsUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.ExportGroupKeysUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindCommittedGroupMemberRemovalUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindGroupCurrentEpochUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindReadyAcknowledgedMembershipUseCase
@@ -81,6 +81,7 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveGroupReadyAckno
 import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveIncomingGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.RemoveGroupMemberUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ResolveGroupTransportEncryptionPublicKeyUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.RestoreGroupKeysUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.RotateGroupKeyAfterAdminLeftUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.SecureGroupMessageUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.SendGroupReadyAcknowledgementUseCase
@@ -88,8 +89,8 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.StartGroupMembershipUs
 import com.cbgm.sparrow.feature.membership.domain.usecase.TransferGroupAdminAndLeaveUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.VerifyGroupKeyConfirmationUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.WasGroupMembershipDeletedUseCase
-import com.cbgm.sparrow.protocol.backup.GroupKeyBackupSource
 import org.koin.core.module.dsl.bind
+import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
@@ -107,7 +108,6 @@ val membershipModule =
         }
         singleOf(::GroupMembershipStoreDataSource)
         singleOf(::GroupConversationMembershipDataSource)
-        singleOf(::GroupKeyBackupDataSource) { bind<GroupKeyBackupSource>() }
         singleOf(::GroupIncomingWelcomeDataSource)
         singleOf(::GroupReadyAcknowledgementDataSource)
         singleOf(::GroupIncomingDeletionDataSource)
@@ -188,6 +188,8 @@ val membershipModule =
         singleOf(::GetGroupVerificationMembershipContextUseCase)
         singleOf(::InitializeOwnedGroupSecurityUseCase)
         singleOf(::SecureGroupMessageUseCase)
+        factoryOf(::ExportGroupKeysUseCase)
+        factoryOf(::RestoreGroupKeysUseCase)
         singleOf(::DecryptGroupMessageUseCase)
         singleOf(::DeclineGroupMembershipUseCase)
         singleOf(::DeleteGroupMembershipUseCase)

@@ -1,11 +1,11 @@
-package com.cbgm.sparrow.feature.identity.presentation.repair
+package com.cbgm.sparrow.feature.backup.presentation.repair
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cbgm.sparrow.core.ui.device.document.OpenDocumentLauncher
-import com.cbgm.sparrow.feature.identity.presentation.repair.model.IdentityRepairStageUi
+import com.cbgm.sparrow.feature.backup.presentation.repair.model.IdentityRepairStageUi
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Shown at startup when the identity's keys are lost for good; [onFinished] after a restore or a reset. */

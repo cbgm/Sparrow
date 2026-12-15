@@ -5,11 +5,12 @@ earlier identity-only backup. It is restored on a fresh install, on the welcome 
 
 ## Where it is
 
-- **Identity tab → Backup** (the row shows the last backup, or "No backup yet" in red);
-- **Settings → Storage → Backup**.
+- **Identity tab → Backup**;
+- **Settings → Storage → Backup** (the row shows the last backup, or "No backup yet" in red).
 
-Both open `AppRoute.Backup` (`BackupRoute`). The last backup comes from `BackupStatusSource` in `:protocol`, implemented by
-`BackupStatusDataSource`, so identity and settings show it without depending on this module.
+Both open `AppRoute.Backup` (`BackupRoute`). The last backup comes from `BackupStatusDataSource`; settings reads it through
+`ObserveLastBackupUseCase`. Identity can't depend on backup (backup depends on identity), so the Identity tab's row shows
+no date.
 
 ## What is in the file
 
@@ -21,7 +22,7 @@ The screen has one checkbox per part:
 | Messages | on by default | all messages, reactions, polls, expenses, pins, drafts, transcripts |
 | Attachments | off by default, needs Messages | the cached picture/video/file/voice files |
 
-Not in the file: App Lock and other settings locked to this phone's key store (`DeviceBoundPreferenceSource`), and the
+Not in the file: App Lock and other settings locked to this phone's key store (`DeviceBoundPreferenceKeys` in `:data:datastore`), and the
 saved copies under "Sparrow" (they are made again from the cache). Without attachments the copy forgets the local file
 paths, so attachments are downloaded again where the network still has them. Profile pictures and group avatars are
 always included.
@@ -52,7 +53,7 @@ sequenceDiagram
   `sqlcipher_export` into a temporary file encrypted with a fresh random key, and reads the stored files decrypted through
   `EncryptedFileSystem`. Without messages it empties the message tables in the copy.
 - Identity keys come from identity's `GetLocalEncryptionKeyPairUseCase` / `GetLocalSigningKeyPairUseCase`, which `CreateBackupUseCase` passes into the repository; group keys from
-  `GroupKeyBackupSource` (`:feature:membership`); both are locked to the device key store otherwise.
+  membership's `ExportGroupKeysUseCase`, also passed in; both are locked to the device key store otherwise.
 - `SodiumBackupArchiveCipher` (`:core:crypto`) derives the key with Argon2id (64 MiB, 3 passes) and encrypts with
   libsodium's XChaCha20-Poly1305 secret stream in 64 KiB frames; a wrong password and a cut-off or changed file are told
   apart (`BackupPasswordException`, `BackupCorruptedException`).
@@ -97,8 +98,8 @@ sequenceDiagram
   from a newer Sparrow (`BackupFromNewerAppException`) or one from an older Sparrow (`BackupFromOlderAppException`: the
   app has no database migrations, so only the current schema can be put back) stops here. Nothing is stored until the
   phone is verified.
-- **After it**, the file is read a second time (`BackupRestoreDataSource`): group keys go back into the key store,
-  settings are added where this device has none yet (`SparrowDataStore.putMissing`), files are written encrypted
+- **After it**, the file is read a second time (`BackupRestoreDataSource`): its group keys are handed back to
+  `RestoreBackupDataUseCase`, which stores them with membership's `RestoreGroupKeysUseCase`; settings are added where this device has none yet (`SparrowDataStore.putMissing`), files are written encrypted
   through `LocalDataSnapshot`, and the database is re-encrypted with this device's key into `sparrow.db.restored`. The
   progress dialog follows the bytes read.
 - `restartApp()` (`AppRestarter`) starts the app again in a new process. On the way up, `EncryptedDatabaseDriver` moves
@@ -106,7 +107,8 @@ sequenceDiagram
 - If putting back the data fails, the identity stays restored and the user continues without the chats.
 - Older identity-only backups are recognized by their missing header and opened by `IdentityOnlyBackupCodec`; they
   restore just the keys.
-- **Restore from backup** on the repair screen (keys lost, chats kept) is identity's; it reads the keys of either kind
-  through `BackupRestoreSource` in `:protocol`, implemented by `BackupRestoreDataSource`.
+- **Restore from backup** on the repair screen (keys lost, chats kept): `IdentityRepairRoute` lives in this module.
+  `RepairIdentityFromBackupUseCase` reads the keys of either kind with `BackupRepository.readIdentityKeys` and stores them
+  with identity's `RepairIdentityKeysUseCase`; **Reset** uses identity's `RecoverIncompleteIdentityUseCase`.
 
 Backups are Android-only for now; iOS reports that they are not available.

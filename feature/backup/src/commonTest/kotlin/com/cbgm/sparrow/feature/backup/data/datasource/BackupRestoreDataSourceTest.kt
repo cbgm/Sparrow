@@ -9,12 +9,10 @@ import com.cbgm.sparrow.data.database.util.DatabaseConstants
 import com.cbgm.sparrow.data.datastore.createSparrowDataStore
 import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat
 import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.writeEntry
+import com.cbgm.sparrow.feature.backup.data.model.BackupIdentityKeys
 import com.cbgm.sparrow.feature.backup.data.model.BackupManifestDto
 import com.cbgm.sparrow.feature.backup.device.IdentityOnlyBackupCodec
-import com.cbgm.sparrow.protocol.backup.BackupFromNewerAppException
-import com.cbgm.sparrow.protocol.backup.BackupIdentityKeys
-import com.cbgm.sparrow.protocol.backup.GroupKeyBackupSource
-import com.cbgm.sparrow.protocol.backup.GroupKeyMaterial
+import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import okio.Buffer
@@ -34,7 +32,6 @@ import kotlin.test.assertNull
 class BackupRestoreDataSourceTest {
     private val documents = FakeDocuments()
     private val snapshot = FakeSnapshot()
-    private val groupKeys = FakeGroupKeys()
     private val dataSource =
         BackupRestoreDataSource(
             documents = documents,
@@ -45,9 +42,8 @@ class BackupRestoreDataSourceTest {
                 dataStore = createSparrowDataStore(
                     (FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "restore-test-${Random.nextLong()}.preferences_pb").toString()
                 ),
-                deviceBoundSources = emptyList()
-            ),
-            groupKeys = groupKeys
+                deviceBoundKeys = emptyList()
+            )
         )
 
     @Test
@@ -68,7 +64,7 @@ class BackupRestoreDataSourceTest {
         val opened = dataSource.open("full", PASSWORD.toCharArray())
 
         assertContentEquals(KEYS.copyOfRange(0, 32), opened.keys.encryptionPublicKey)
-        assertContentEquals(KEYS.copyOfRange(96, 160), dataSource.readIdentityKeys("full", PASSWORD.toCharArray()).signingPrivateKey)
+        assertContentEquals(KEYS.copyOfRange(96, 160), opened.keys.signingPrivateKey)
         assertEquals(7, opened.manifest?.conversationCount)
         assertEquals(true, opened.manifest?.includesMessages)
     }
@@ -93,12 +89,12 @@ class BackupRestoreDataSourceTest {
         documents.files["full"] = backup(file = "group-avatars/a.jpg" to picture)
         val progress = mutableListOf<Int>()
 
-        dataSource.restoreData("full", PASSWORD.toCharArray()) { progress += it }
+        val groupKeys = dataSource.restoreData("full", PASSWORD.toCharArray()) { progress += it }
 
         assertContentEquals(picture, snapshot.restoredFiles.getValue("group-avatars/a.jpg").readByteArray())
         assertContentEquals("database".encodeToByteArray(), snapshot.restoredDatabase)
         assertContentEquals(byteArrayOf(9, 9), snapshot.restoredKey)
-        assertEquals(listOf("group-1"), groupKeys.restored.map { it.groupId })
+        assertEquals(listOf("group-1"), groupKeys.map { it.groupId })
         assertEquals(100, progress.last())
         assertEquals(progress.sorted(), progress)
     }
@@ -201,16 +197,6 @@ class BackupRestoreDataSourceTest {
         }
 
         override fun restoreStoredFile(relativePath: String): Sink = Buffer().also { restoredFiles[relativePath] = it }
-    }
-
-    private class FakeGroupKeys : GroupKeyBackupSource {
-        val restored = mutableListOf<GroupKeyMaterial>()
-
-        override suspend fun exportKeys() = emptyList<GroupKeyMaterial>()
-
-        override suspend fun restoreKeys(keys: List<GroupKeyMaterial>) {
-            restored += keys.map { GroupKeyMaterial(it.groupId, it.epoch, it.key.copyOf()) }
-        }
     }
 
     private companion object {

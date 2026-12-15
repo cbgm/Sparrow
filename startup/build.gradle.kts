@@ -16,6 +16,7 @@ kotlin {
             implementation(projects.core.util)
             implementation(projects.core.ui)
             implementation(projects.feature.embedding)
+            implementation(projects.feature.backup)
             implementation(projects.feature.identity)
             implementation(projects.feature.applock)
             implementation(projects.feature.onboarding)

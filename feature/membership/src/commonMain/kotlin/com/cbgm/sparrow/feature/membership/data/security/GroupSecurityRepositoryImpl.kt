@@ -15,6 +15,7 @@ import com.cbgm.sparrow.feature.membership.data.model.GROUP_LEFT_ROLE
 import com.cbgm.sparrow.feature.membership.data.model.GROUP_OWNER_ROLE
 import com.cbgm.sparrow.feature.membership.data.model.GroupWelcomeRecipientDto
 import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomeMemberKey
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
 import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessageDto
@@ -469,4 +470,12 @@ internal class GroupSecurityRepositoryImpl internal constructor(
         const val INITIAL_EPOCH = 1
         val UNSIGNED_PACKET_MARKER = byteArrayOf(0)
     }
+
+    override suspend fun exportGroupKeys(): Result<List<GroupKeyMaterial>> =
+        safeSuspendCall { groupKeyDataSource.all() }
+
+    override suspend fun restoreGroupKeys(keys: List<GroupKeyMaterial>): Result<Unit> =
+        safeSuspendCall {
+            keys.forEach { key -> groupKeyDataSource.save(groupId = key.groupId, epoch = key.epoch, groupKey = key.key) }
+        }
 }

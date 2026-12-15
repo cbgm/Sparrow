@@ -11,6 +11,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemo
 import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipSnapshot
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
+import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLocalMembershipEnd
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
@@ -110,6 +111,10 @@ internal object UnusedGroupSecurity : GroupSecurityRepository {
 
     override suspend fun decryptMessage(packet: GroupChatMessagePacket, senderContactId: String): Result<String> =
         error(NOT_USED)
+
+    override suspend fun exportGroupKeys(): Result<List<GroupKeyMaterial>> = error(NOT_USED)
+
+    override suspend fun restoreGroupKeys(keys: List<GroupKeyMaterial>): Result<Unit> = error(NOT_USED)
 }
 
 internal object UnusedSigningKeys : LocalIdentityKeyRepository {

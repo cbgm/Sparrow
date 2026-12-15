@@ -20,6 +20,7 @@ kotlin {
             implementation(projects.data.database)
             implementation(projects.data.datastore)
             implementation(projects.feature.identity)
+            implementation(projects.feature.membership)
             implementation(projects.protocol)
 
             implementation(libs.bundles.compose)
