@@ -77,7 +77,8 @@ internal class MembershipRepositoryImpl(
                         createdAtEpochMilliseconds = now,
                         expiresAtEpochMilliseconds = expiresAt,
                         ownerIdentity = localPublicIdentity,
-                        ownerSigningKeyPair = signingKeyPair
+                        ownerSigningKeyPair = signingKeyPair,
+                        profilePicture = localIdentity.profilePicture
                     ).getOrThrow()
 
             stageOwnerHandshake(
@@ -182,7 +183,8 @@ internal class MembershipRepositoryImpl(
                         groupId = membership.groupId,
                         challenge = membership.challenge,
                         memberIdentity = localPublicIdentity,
-                        memberSigningKeyPair = signingKeyPair
+                        memberSigningKeyPair = signingKeyPair,
+                        profilePicture = localIdentity.profilePicture
                     ).getOrThrow()
 
             val updatedAt = maxOf(membership.createdAtEpochMilliseconds, SystemClock.nowEpochMilliseconds())

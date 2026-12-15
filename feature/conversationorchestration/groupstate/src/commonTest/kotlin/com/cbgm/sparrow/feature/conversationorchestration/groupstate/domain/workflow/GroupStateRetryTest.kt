@@ -6,6 +6,9 @@ import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalAttachment
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalExpenseReceiptsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.FindExpenseBoardClosureUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveExpensesUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.FindPublishPendingGroupAvatarsUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.GetGroupAvatarUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
@@ -36,6 +39,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.work
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.runtime.UnpublishedGroupStateRunner
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EnqueueGroupPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordPacketSendFailureUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetInviteProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
@@ -205,13 +209,20 @@ class GroupStateRetryTest {
                 GetLocalGroupIdentityUseCase(
                     GetLocalPublicIdentityUseCase(FakeSigningKeys),
                     GetLocalSigningKeyPairUseCase(FakeSigningKeys),
-                    RequireLocalPhoneNumberUseCase(FakeLocalProfile)
+                    RequireLocalPhoneNumberUseCase(FakeLocalProfile),
+                    GetInviteProfilePictureMetadataUseCase(GetLocalProfilePictureUseCase(NoProfilePicture))
                 )
             ),
             GetLocalSigningKeyPairUseCase(FakeSigningKeys)
         )
     private val findUnpublished =
-        FindUnpublishedGroupStateUseCase(titles, FakeDescriptionRepository, FakeAvatarRepository, pins)
+        FindUnpublishedGroupStateUseCase(
+            titles,
+            FakeDescriptionRepository,
+            FindPublishPendingGroupAvatarsUseCase(FakeAvatarRepository),
+            GetGroupAvatarUseCase(FakeAvatarRepository),
+            pins
+        )
     private val engine = workflowEngine()
 
     private fun changeTitleWorkflow(engine: WorkflowEngine) =

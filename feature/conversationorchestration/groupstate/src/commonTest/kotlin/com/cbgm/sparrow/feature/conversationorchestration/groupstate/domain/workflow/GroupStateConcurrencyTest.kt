@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.wor
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoard
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
+import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationResult
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
@@ -19,6 +20,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SaveGroupPinUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SaveGroupTitleUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.expense.ActivateGroupExpensesWorkflow
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetInviteProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
@@ -115,7 +117,8 @@ class GroupStateConcurrencyTest {
                         GetLocalGroupIdentityUseCase(
                             GetLocalPublicIdentityUseCase(FakeSigningKeys),
                             GetLocalSigningKeyPairUseCase(FakeSigningKeys),
-                            RequireLocalPhoneNumberUseCase(FakeLocalProfile)
+                            RequireLocalPhoneNumberUseCase(FakeLocalProfile),
+                            GetInviteProfilePictureMetadataUseCase(GetLocalProfilePictureUseCase(NoProfilePicture))
                         )
                     ),
                     GetLocalSigningKeyPairUseCase(FakeSigningKeys)

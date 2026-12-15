@@ -14,16 +14,20 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.util)
-            implementation(projects.protocol)
+            implementation(projects.core.crypto)
+            implementation(projects.data.database)
+            implementation(projects.data.datastore)
             implementation(projects.core.ui)
             implementation(projects.feature.media)
 
             implementation(libs.bundles.compose)
             implementation(libs.bundles.coroutines)
             implementation(libs.bundles.koin.compose)
+            implementation(libs.okio)
         }
 
         androidMain.dependencies {
+            implementation(libs.koin.android)
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.ktx)
         }

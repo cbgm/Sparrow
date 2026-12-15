@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model
+package com.cbgm.sparrow.feature.avatar.domain.model
 
 /**
  * The group avatar image (null when removed) and when an admin last changed it; 0 means never published.

@@ -27,7 +27,6 @@ kotlin {
             implementation(libs.bundles.compose)
             implementation(libs.bundles.coroutines)
             implementation(libs.bundles.koin.compose)
-            implementation(libs.okio)
         }
 
         androidMain.dependencies {

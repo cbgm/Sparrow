@@ -1,10 +1,11 @@
-package com.cbgm.sparrow.feature.identity.data.datasource
+package com.cbgm.sparrow.feature.avatar.data.datasource
 
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
 
-class ProfilePictureFileDataSource(
+/** The picture files: this device's profile picture and the contacts' ones. */
+internal class ProfilePictureFileDataSource(
     rootDirectory: String,
     private val fileSystem: FileSystem = FileSystem.SYSTEM
 ) {

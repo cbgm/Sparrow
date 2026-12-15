@@ -28,6 +28,7 @@ kotlin {
         }
 
         commonTest.dependencies {
+            implementation(projects.feature.avatar)
             implementation(libs.bundles.kmp.testing)
             implementation(libs.kotlinx.coroutines.test)
         }

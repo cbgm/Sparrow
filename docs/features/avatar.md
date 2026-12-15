@@ -12,6 +12,15 @@ Important types:
 - `AvatarRepository` / `AvatarRepositoryImpl` expose observable avatar state.
 - `AvatarEditorRepository` / `AvatarEditorRepositoryImpl` own editor input/output state.
 - `AvatarDataSource` and `LocalAvatarEditorDataSource` implement local data access. The domain carries pictures as encoded bytes (`AvatarImage`).
+
+## The pictures
+
+Avatar owns every picture: this device's profile picture (`LocalProfilePictureDataSource`, file plus its version in the data store), the pictures contacts sent (`ContactProfilePictureDataSource`, files plus `ContactProfilePictureDao`) and group avatars (`GroupAvatarDataSource`, `GroupAvatarFileStore` plus the avatar columns of `GroupMetadataDao`). `ProfilePictureFileDataSource` keeps the profile picture files. The storage is the same as when identity and chats held it, so nothing is migrated.
+
+- `ProfilePictureRepository`: `ObserveLocalProfilePictureUseCase`, `GetLocalProfilePictureUseCase`, `SetLocalProfilePictureUseCase`, `RemoveLocalProfilePictureUseCase`, `ApplyContactProfilePictureUseCase`.
+- `GroupAvatarRepository`: `ObserveGroupAvatarUseCase`, `ObserveGroupAvatarMetadataUseCase`, `GetGroupAvatarUseCase`, `SaveGroupAvatarIfVersionUseCase`, `MarkGroupAvatarPublishedUseCase`, `FindPublishPendingGroupAvatarsUseCase`, `DeleteLocalGroupAvatarUseCase`.
+
+Identity keeps the rules for what packets say about the picture (`GetInviteProfilePictureMetadataUseCase`: always with the image; `GetMessageProfilePictureMetadataUseCase`: the image only for a week after it changed; `ApplyPeerProfilePictureUseCase` stores what a contact sent). Identity's exchange use cases and membership's `GetLocalGroupIdentityUseCase` pass that metadata into their data layers. Chats shows group avatars and groupstate saves and publishes them through the group avatar use cases.
 - `ObserveAvatarUseCase` is the read-side domain entry point.
 - `PrepareAvatarEditorSourceUseCase`, `CropAvatarEditorSourceUseCase`, `ConsumeAvatarEditResultUseCase` and `ClearAvatarEditorUseCase` implement the editor flow.
 - `AvatarViewModel` maps repository state to `AvatarUiState`; it decodes the bytes through `DecodedAvatarCache`, which keeps one decoded picture per target for the whole app.

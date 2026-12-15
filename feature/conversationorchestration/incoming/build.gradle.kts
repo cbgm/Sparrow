@@ -16,6 +16,7 @@ kotlin {
             implementation(projects.core.crypto)
             implementation(projects.protocol)
             implementation(projects.data.database)
+            implementation(projects.feature.avatar)
             implementation(projects.feature.attachments)
             implementation(projects.feature.autoreply)
             implementation(projects.feature.contacts)

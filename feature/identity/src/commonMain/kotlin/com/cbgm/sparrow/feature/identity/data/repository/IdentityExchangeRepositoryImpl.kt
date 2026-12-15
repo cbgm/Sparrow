@@ -19,6 +19,7 @@ import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepos
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
+import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 
 internal class IdentityExchangeRepositoryImpl(
@@ -62,12 +63,12 @@ internal class IdentityExchangeRepositoryImpl(
             remoteIdentityDataSource.ensureSigningIdentityMatches(peerId, signingPublicKey)
         }
 
-    override suspend fun start(peerId: String, invitationSenderLabel: String): Result<IdentityExchange?> =
-        dataSource.start(peerId, invitationSenderLabel)
+    override suspend fun start(peerId: String, invitationSenderLabel: String, profilePicture: ProfilePictureMetadata): Result<IdentityExchange?> =
+        dataSource.start(peerId, invitationSenderLabel, profilePicture)
 
     override suspend fun startManual(peerId: String): Result<Unit> = dataSource.startManual(peerId)
 
-    override suspend fun accept(exchangeId: String): Result<Unit> = dataSource.accept(exchangeId)
+    override suspend fun accept(exchangeId: String, profilePicture: ProfilePictureMetadata): Result<Unit> = dataSource.accept(exchangeId, profilePicture)
 
     override suspend fun decline(exchangeId: String): Result<Unit> = dataSource.decline(exchangeId)
 
@@ -115,14 +116,16 @@ internal class IdentityExchangeRepositoryImpl(
     override suspend fun receiveExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
-    ): Result<Unit> = dataSource.receiveExchange(context, offer, wasKnownPeerAtReceive)
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
+    ): Result<Unit> = dataSource.receiveExchange(context, offer, wasKnownPeerAtReceive, profilePicture)
 
     override suspend fun acceptApprovedIncomingExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
-    ): Result<Unit> = dataSource.acceptApprovedIncomingExchange(context, offer, wasKnownPeerAtReceive)
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
+    ): Result<Unit> = dataSource.acceptApprovedIncomingExchange(context, offer, wasKnownPeerAtReceive, profilePicture)
 
     override suspend fun reassignPeer(
         fromPeerId: String,
@@ -131,8 +134,9 @@ internal class IdentityExchangeRepositoryImpl(
 
     override suspend fun receiveAccepted(
         context: IncomingPacketContext,
-        acceptance: IdentityExchangeAcceptance
-    ): Result<Unit> = dataSource.receiveAccepted(context, acceptance).recoverCatching { error ->
+        acceptance: IdentityExchangeAcceptance,
+        profilePicture: ProfilePictureMetadata
+    ): Result<Unit> = dataSource.receiveAccepted(context, acceptance, profilePicture).recoverCatching { error ->
         if (error is IdentityAcceptanceReviewRequiredDtoException) {
             throw IdentityAcceptanceRequiresReviewException(
                 peerId = error.peerId,

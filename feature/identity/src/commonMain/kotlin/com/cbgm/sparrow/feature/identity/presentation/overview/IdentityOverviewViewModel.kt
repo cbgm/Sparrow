@@ -9,11 +9,11 @@ import com.cbgm.sparrow.core.util.result.flatMap
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.avatar.domain.model.AvatarEditResult
 import com.cbgm.sparrow.feature.avatar.domain.usecase.ConsumeAvatarEditResultUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.ObserveLocalProfilePictureUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.RemoveLocalProfilePictureUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.SetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetPublicIdentityUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalProfilePictureUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.RemoveLocalProfilePictureUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.SetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.presentation.overview.mapper.toUi
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiEvent
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiState

@@ -2,9 +2,9 @@ package com.cbgm.sparrow.feature.chats.domain.usecase.group
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveMessageAttachmentPartsUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.ObserveGroupAvatarMetadataUseCase
 import com.cbgm.sparrow.feature.chats.domain.model.group.GroupDetailsContext
 import com.cbgm.sparrow.feature.chats.domain.model.group.GroupVerificationState
-import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupAvatarReadRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupConversationReadRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupDescriptionReadRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupVerificationReadRepository
@@ -22,7 +22,7 @@ class ObserveGroupDetailsContextUseCase(
     private val conversationRepository: GroupConversationReadRepository,
     private val observeMessageAttachmentParts: ObserveMessageAttachmentPartsUseCase,
     private val observeGroupConversationMembership: ObserveGroupConversationMembershipUseCase,
-    private val avatarRepository: GroupAvatarReadRepository,
+    private val observeGroupAvatarMetadata: ObserveGroupAvatarMetadataUseCase,
     private val descriptionRepository: GroupDescriptionReadRepository,
     private val observeContacts: ObserveContactsUseCase,
     private val observeVerificationContext: ObserveGroupVerificationContextUseCase
@@ -57,7 +57,7 @@ class ObserveGroupDetailsContextUseCase(
                     SparrowLog.error("ObserveGroupDetailsContextUseCase", "Could not observe group details", error)
                     emit(null)
                 },
-            avatarRepository.observeMetadata(groupId),
+            observeGroupAvatarMetadata(groupId),
             descriptionRepository.observe(groupId)
         ) { verification, administration, conversation, avatarMetadata, description ->
             GroupDetailsContext(

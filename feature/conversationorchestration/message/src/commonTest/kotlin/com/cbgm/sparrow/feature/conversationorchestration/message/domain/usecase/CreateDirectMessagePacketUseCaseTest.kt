@@ -9,12 +9,13 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.Text
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.attachments.domain.usecase.PrepareOutgoingAttachmentsUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UnreadIncomingMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.DirectMessagePacketFactory
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoProfilePicture
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.TestLocalProfile
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedProfilePictures
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
@@ -34,7 +35,7 @@ class CreateDirectMessagePacketUseCaseTest {
             PrepareOutgoingAttachmentsUseCase(attachments),
             packetFactory,
             RequireLocalPhoneNumberUseCase(TestLocalProfile),
-            GetMessageProfilePictureMetadataUseCase(UnusedProfilePictures)
+            GetMessageProfilePictureMetadataUseCase(GetLocalProfilePictureUseCase(NoProfilePicture))
         )
 
     @Test

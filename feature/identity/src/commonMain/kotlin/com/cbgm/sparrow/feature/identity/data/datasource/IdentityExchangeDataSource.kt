@@ -34,7 +34,6 @@ import com.cbgm.sparrow.protocol.outbox.OutboxStatus
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
-import com.cbgm.sparrow.protocol.profile.LocalProfilePictureMetadataSource
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -54,7 +53,6 @@ internal class IdentityExchangeDataSource(
     private val invitationHandshakeProtocol: ContactInvitationHandshakeProtocol,
     private val invitationDeclineProtocol: ContactInvitationDeclineProtocol,
     private val protocolOutbox: ProtocolOutbox,
-    private val localProfilePictureMetadataSource: LocalProfilePictureMetadataSource,
     private val identitySetupModeDataSource: DirectIdentitySetupModeLocalDataSource
 ) {
     private val logger = SparrowLog.withTag("IdentityExchangeDataSource")
@@ -67,7 +65,11 @@ internal class IdentityExchangeDataSource(
     private suspend fun sharesIdentityAutomatically(): Boolean =
         identitySetupModeDataSource.get() == DirectIdentitySetupMode.AUTOMATIC_INVITATION
 
-    suspend fun start(contactId: String, invitationSenderLabel: String): Result<IdentityExchange?> =
+    suspend fun start(
+        contactId: String,
+        invitationSenderLabel: String,
+        profilePicture: ProfilePictureMetadata
+    ): Result<IdentityExchange?> =
         safeSuspendCall {
             require(contactId.isNotBlank()) {
                 "Contact ID must not be blank"
@@ -94,7 +96,7 @@ internal class IdentityExchangeDataSource(
                             )
                         )
                     } else if (activeInvitation.expiresAtEpochMilliseconds > now) {
-                        if (resumeActiveHandshake(activeInvitation)) {
+                        if (resumeActiveHandshake(activeInvitation, profilePicture)) {
                             return@withLock activeInvitation
                                 .takeIf { invitation ->
                                     invitation.direction == IdentityExchangeDirection.OUTGOING.name &&
@@ -233,7 +235,7 @@ internal class IdentityExchangeDataSource(
         }
     }
 
-    suspend fun accept(invitationId: String): Result<Unit> =
+    suspend fun accept(invitationId: String, profilePicture: ProfilePictureMetadata): Result<Unit> =
         safeSuspendCall {
             mutex.withLock {
                 val invitation = requireInvitation(invitationId, IdentityExchangeDirection.INCOMING)
@@ -243,7 +245,7 @@ internal class IdentityExchangeDataSource(
                     invitation.stage == IdentityExchangeStage.ACCEPTANCE_SENT.name ||
                     invitation.stage == IdentityExchangeStage.WAITING_FOR_READY.name
                 ) {
-                    queueAcceptanceReplay(invitation)
+                    queueAcceptanceReplay(invitation, profilePicture)
                     return@withLock
                 }
                 if (invitation.stage == IdentityExchangeStage.MUTUAL_UNVERIFIED.name) {
@@ -258,7 +260,6 @@ internal class IdentityExchangeDataSource(
                 requireLocalKeysMatch(localIdentity, signingKeyPair)
 
                 val now = SystemClock.nowEpochMilliseconds()
-                val profilePicture = localProfilePictureMetadataSource.forInvite().getOrElse { ProfilePictureMetadata() }
                 val responseChallenge = secureRandomGenerator.generateBytes(CHALLENGE_SIZE).getOrThrow()
                 val packet = invitationHandshakeProtocol.createAccepted(
                     invitationId = invitationId,
@@ -483,7 +484,8 @@ internal class IdentityExchangeDataSource(
     suspend fun receiveExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> =
         safeSuspendCall {
             mutex.withLock {
@@ -520,7 +522,7 @@ internal class IdentityExchangeDataSource(
                             localSigningPublicKey = localIdentity.signingPublicKey.copyOf()
                         )
                     store.upsert(reboundExisting)
-                    recoverIncomingInviteReplay(reboundExisting)
+                    recoverIncomingInviteReplay(reboundExisting, profilePicture)
                     return@withLock
                 }
 
@@ -605,7 +607,8 @@ internal class IdentityExchangeDataSource(
     suspend fun acceptApprovedIncomingExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> =
         safeSuspendCall {
             mutex.withLock {
@@ -667,7 +670,8 @@ internal class IdentityExchangeDataSource(
                                 existing.copy(
                                     localEncryptionPublicKey = localIdentity.encryptionPublicKey.copyOf(),
                                     localSigningPublicKey = localIdentity.signingPublicKey.copyOf()
-                                )
+                                ),
+                                profilePicture
                             )
                             return@withLock
                         }
@@ -697,8 +701,6 @@ internal class IdentityExchangeDataSource(
                 val responseChallenge =
                     existing?.responseChallenge?.copyOf()
                         ?: secureRandomGenerator.generateBytes(CHALLENGE_SIZE).getOrThrow()
-                val profilePicture =
-                    localProfilePictureMetadataSource.forInvite().getOrElse { ProfilePictureMetadata() }
                 val packet = invitationHandshakeProtocol.createAccepted(
                     invitationId = offer.exchangeId,
                     acceptedAtEpochMilliseconds = now,
@@ -754,7 +756,8 @@ internal class IdentityExchangeDataSource(
 
     suspend fun receiveAccepted(
         context: IncomingPacketContext,
-        acceptance: IdentityExchangeAcceptance
+        acceptance: IdentityExchangeAcceptance,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> =
         // A verified acceptance carrying changed remote keys is staged for the
         // user's recovery inbox by orchestration. It must not enter the global
@@ -823,7 +826,8 @@ internal class IdentityExchangeDataSource(
                     if (sharesIdentityAutomatically() && acceptance.autoSharesIdentity) {
                         queueReadyReplay(
                             contactId = context.contactId,
-                            acceptance = acceptance
+                            acceptance = acceptance,
+                            profilePicture = profilePicture
                         )
                     }
                     return@withLock
@@ -849,7 +853,8 @@ internal class IdentityExchangeDataSource(
                 if (sharesIdentityAutomatically() && acceptance.autoSharesIdentity) {
                     queueReadyReplay(
                         contactId = context.contactId,
-                        acceptance = acceptance
+                        acceptance = acceptance,
+                        profilePicture = profilePicture
                     )
                     remoteIdentityDataSource.markMutual(
                         peerId = context.contactId,
@@ -1139,7 +1144,7 @@ internal class IdentityExchangeDataSource(
         return latestInvitation?.stage.toIdentityHandshakeStateOrNull()
     }
 
-    private suspend fun resumeActiveHandshake(invitation: IdentityExchangeEntity): Boolean {
+    private suspend fun resumeActiveHandshake(invitation: IdentityExchangeEntity, profilePicture: ProfilePictureMetadata): Boolean {
         if (
             invitation.direction == IdentityExchangeDirection.INCOMING.name &&
             (
@@ -1147,7 +1152,7 @@ internal class IdentityExchangeDataSource(
                     invitation.stage == IdentityExchangeStage.WAITING_FOR_READY.name
             )
         ) {
-            queueAcceptanceReplay(invitation)
+            queueAcceptanceReplay(invitation, profilePicture)
             return true
         }
 
@@ -1175,11 +1180,11 @@ internal class IdentityExchangeDataSource(
         return true
     }
 
-    private suspend fun recoverIncomingInviteReplay(invitation: IdentityExchangeEntity) {
+    private suspend fun recoverIncomingInviteReplay(invitation: IdentityExchangeEntity, profilePicture: ProfilePictureMetadata) {
         when (invitation.stage) {
             IdentityExchangeStage.ACCEPTANCE_SENT.name,
             IdentityExchangeStage.WAITING_FOR_READY.name ->
-                queueAcceptanceReplay(invitation)
+                queueAcceptanceReplay(invitation, profilePicture)
 
             IdentityExchangeStage.CLOSED.name ->
                 queueDecline(
@@ -1190,7 +1195,7 @@ internal class IdentityExchangeDataSource(
         }
     }
 
-    private suspend fun queueAcceptanceReplay(invitation: IdentityExchangeEntity) {
+    private suspend fun queueAcceptanceReplay(invitation: IdentityExchangeEntity, profilePicture: ProfilePictureMetadata) {
         val responseChallenge =
             checkNotNull(invitation.responseChallenge) {
                 "Accepted invitation is missing its response challenge"
@@ -1203,7 +1208,6 @@ internal class IdentityExchangeDataSource(
         val acceptedAt =
             invitation.acceptedAtEpochMilliseconds
                 ?: SystemClock.nowEpochMilliseconds().also { ensureNotExpired(invitation) }
-        val profilePicture = localProfilePictureMetadataSource.forInvite().getOrElse { ProfilePictureMetadata() }
         val packet = invitationHandshakeProtocol.createAccepted(
             invitationId = invitation.exchangeId,
             acceptedAtEpochMilliseconds = acceptedAt,
@@ -1230,7 +1234,8 @@ internal class IdentityExchangeDataSource(
 
     private suspend fun queueReadyReplay(
         contactId: String,
-        acceptance: IdentityExchangeAcceptance
+        acceptance: IdentityExchangeAcceptance,
+        profilePicture: ProfilePictureMetadata
     ) {
         val localIdentity = localPublicIdentitySource.getLocalPublicIdentity().getOrThrow()
         val signingKeyPair = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
@@ -1239,7 +1244,7 @@ internal class IdentityExchangeDataSource(
         val readyPacket = invitationHandshakeProtocol.createReady(
             invitationId = acceptance.exchangeId,
             readyAtEpochMilliseconds = readyAt,
-            profilePicture = localProfilePictureMetadataSource.forInvite().getOrElse { ProfilePictureMetadata() },
+            profilePicture = profilePicture,
             responseChallenge = acceptance.responseChallenge,
             acceptedResponderEncryptionPublicKey = acceptance.responderEncryptionPublicKey,
             acceptedResponderSigningPublicKey = acceptance.responderSigningPublicKey,

@@ -7,11 +7,9 @@ import com.cbgm.sparrow.feature.chats.data.direct.datasource.DirectConversationD
 import com.cbgm.sparrow.feature.chats.data.direct.repository.DirectConversationReadRepositoryImpl
 import com.cbgm.sparrow.feature.chats.data.draft.datasource.ConversationDraftDataSource
 import com.cbgm.sparrow.feature.chats.data.draft.repository.ConversationDraftRepositoryImpl
-import com.cbgm.sparrow.feature.chats.data.group.datasource.GroupAvatarDataSource
 import com.cbgm.sparrow.feature.chats.data.group.datasource.GroupConversationHistoryDataSource
 import com.cbgm.sparrow.feature.chats.data.group.datasource.GroupDescriptionDataSource
 import com.cbgm.sparrow.feature.chats.data.group.datasource.GroupPinDataSource
-import com.cbgm.sparrow.feature.chats.data.group.repository.GroupAvatarReadRepositoryImpl
 import com.cbgm.sparrow.feature.chats.data.group.repository.GroupConversationReadRepositoryImpl
 import com.cbgm.sparrow.feature.chats.data.group.repository.GroupDescriptionReadRepositoryImpl
 import com.cbgm.sparrow.feature.chats.data.group.repository.GroupPinReadRepositoryImpl
@@ -24,7 +22,6 @@ import com.cbgm.sparrow.feature.chats.domain.repository.MailboxSyncRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.MessageHistoryRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.direct.DirectConversationReadRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.draft.ConversationDraftRepository
-import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupAvatarReadRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupConversationReadRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupDescriptionReadRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupPinReadRepository
@@ -76,7 +73,6 @@ import com.cbgm.sparrow.feature.chats.presentation.overview.OverviewViewModel
 import com.cbgm.sparrow.feature.chats.presentation.verification.GroupMemberQrVerificationViewModel
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactSafetyNumberUseCase
 import com.cbgm.sparrow.protocol.attachment.GroupPinnedAttachmentSource
-import com.cbgm.sparrow.protocol.avatar.GroupAvatarSource
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.annotation.KoinViewModelScopeApi
 import org.koin.core.module.dsl.bind
@@ -101,7 +97,6 @@ private fun org.koin.core.module.Module.registerDirectData() {
 
 private fun org.koin.core.module.Module.registerGroupData() {
     singleOf(::GroupConversationHistoryDataSource)
-    singleOf(::GroupAvatarDataSource) { bind<GroupAvatarSource>() }
     singleOf(::GroupDescriptionDataSource)
     singleOf(::GroupPinDataSource) { bind<GroupPinnedAttachmentSource>() }
     singleOf(::MailboxSyncDataSource)
@@ -115,9 +110,6 @@ private fun org.koin.core.module.Module.registerRepositories() {
     }
     singleOf(::GroupConversationReadRepositoryImpl) {
         bind<GroupConversationReadRepository>()
-    }
-    singleOf(::GroupAvatarReadRepositoryImpl) {
-        bind<GroupAvatarReadRepository>()
     }
     singleOf(::GroupDescriptionReadRepositoryImpl) {
         bind<GroupDescriptionReadRepository>()

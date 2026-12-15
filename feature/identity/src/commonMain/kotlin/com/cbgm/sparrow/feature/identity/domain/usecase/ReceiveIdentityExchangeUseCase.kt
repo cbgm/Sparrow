@@ -4,11 +4,13 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeOffer
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeContactMailboxesUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
+import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 class ReceiveIdentityExchangeUseCase(
     private val repository: IdentityExchangeRepository,
     private val getRemoteIdentity: GetRemoteIdentityUseCase,
-    private val revokeContactMailboxes: RevokeContactMailboxesUseCase
+    private val revokeContactMailboxes: RevokeContactMailboxesUseCase,
+    private val getInviteProfilePictureMetadata: GetInviteProfilePictureMetadataUseCase
 ) {
     suspend operator fun invoke(
         context: IncomingPacketContext,
@@ -16,7 +18,7 @@ class ReceiveIdentityExchangeUseCase(
         wasKnownPeerAtReceive: Boolean
     ): Result<Unit> =
         revokingMailboxesOnKeyChange(context.contactId, getRemoteIdentity, revokeContactMailboxes) {
-            repository.receiveExchange(context, offer, wasKnownPeerAtReceive)
+            repository.receiveExchange(context, offer, wasKnownPeerAtReceive, profilePicture())
         }
 
     /**
@@ -29,6 +31,10 @@ class ReceiveIdentityExchangeUseCase(
         wasKnownPeerAtReceive: Boolean
     ): Result<Unit> =
         revokingMailboxesOnKeyChange(context.contactId, getRemoteIdentity, revokeContactMailboxes) {
-            repository.acceptApprovedIncomingExchange(context, offer, wasKnownPeerAtReceive)
+            repository.acceptApprovedIncomingExchange(context, offer, wasKnownPeerAtReceive, profilePicture())
         }
+
+    /** A picture that can't be read is left out; the invitation still goes. */
+    private suspend fun profilePicture(): ProfilePictureMetadata =
+        getInviteProfilePictureMetadata().getOrElse { ProfilePictureMetadata() }
 }

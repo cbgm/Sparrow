@@ -6,6 +6,7 @@ import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteMessageAttachmentsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.RequireMessageWithoutPaymentUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
@@ -25,6 +26,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupRecipientsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordPacketSendFailureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireGroupConversationUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoProfilePicture
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedAttachments
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedDirectMessages
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedGroupMembership
@@ -32,7 +34,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflo
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedGroupSecurity
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedOutbox
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedPlaintextCodec
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedProfilePictures
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedSigningKeys
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
@@ -53,7 +54,7 @@ class GroupEditLockTest {
     private val encrypt =
         EncryptGroupOperationUseCase(
             UnusedPlaintextCodec,
-            EncryptGroupPayloadUseCase(SecureGroupMessageUseCase(UnusedGroupSecurity), GetLocalSigningKeyPairUseCase(UnusedSigningKeys), GetMessageProfilePictureMetadataUseCase(UnusedProfilePictures))
+            EncryptGroupPayloadUseCase(SecureGroupMessageUseCase(UnusedGroupSecurity), GetLocalSigningKeyPairUseCase(UnusedSigningKeys), GetMessageProfilePictureMetadataUseCase(GetLocalProfilePictureUseCase(NoProfilePicture)))
         )
     private val enqueue = EnqueueGroupPacketsUseCase(UnusedOutbox, RecordPacketSendFailureUseCase(engine))
     private val access =

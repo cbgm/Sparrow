@@ -51,6 +51,7 @@ import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
+import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -292,11 +293,11 @@ private object TestIdentityExchangeRepository : IdentityExchangeRepository {
         signingPublicKey: ByteArray
     ): Result<Unit> = error("Not used")
 
-    override suspend fun start(peerId: String, invitationSenderLabel: String) = error("Not used")
+    override suspend fun start(peerId: String, invitationSenderLabel: String, profilePicture: ProfilePictureMetadata) = error("Not used")
 
     override suspend fun startManual(peerId: String): Result<Unit> = Result.success(Unit)
 
-    override suspend fun accept(exchangeId: String): Result<Unit> = error("Not used")
+    override suspend fun accept(exchangeId: String, profilePicture: ProfilePictureMetadata): Result<Unit> = error("Not used")
 
     override suspend fun decline(exchangeId: String): Result<Unit> = error("Not used")
 
@@ -332,13 +333,15 @@ private object TestIdentityExchangeRepository : IdentityExchangeRepository {
     override suspend fun receiveExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error("Not used")
 
     override suspend fun acceptApprovedIncomingExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error("Not used")
 
     override suspend fun reassignPeer(fromPeerId: String, toPeerId: String): Result<Unit> = error("Not used")
@@ -355,7 +358,8 @@ private object TestIdentityExchangeRepository : IdentityExchangeRepository {
 
     override suspend fun receiveAccepted(
         context: IncomingPacketContext,
-        acceptance: IdentityExchangeAcceptance
+        acceptance: IdentityExchangeAcceptance,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error("Not used")
 
     override suspend fun recordRemoteDecline(

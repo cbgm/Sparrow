@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5350**
+- Declarations detected: **5345**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -122,13 +122,10 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `LocalIdentityKeyDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/LocalIdentityKeyDataSource.kt` |
 | `LocalIdentityProfileDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/LocalIdentityProfileDataSource.kt` |
 | `LocalIdentitySharingDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/LocalIdentitySharingDataSource.kt` |
-| `LocalProfilePictureDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/LocalProfilePictureDataSource.kt` |
 | `ManualIdentityExchangeDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/ManualIdentityExchangeDataSource.kt` |
 | `PendingRemoteIdentityChangeDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/PendingRemoteIdentityChangeDataSource.kt` |
-| `ProfilePictureFileDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/ProfilePictureFileDataSource.kt` |
 | `PublicIdentityDataSource` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/PublicIdentityDataSource.kt` |
 | `RemoteIdentityDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/RemoteIdentityDataSource.kt` |
-| `RemoteProfilePictureDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/RemoteProfilePictureDataSource.kt` |
 | `SparrowDataStorePublicIdentityDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/SparrowDataStorePublicIdentityDataSource.kt` |
 | `IdentityAcceptanceReviewRequiredDtoException` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/model/IdentityAcceptanceReviewRequiredDtoException.kt` |
 | `IdentityExchangeBindingDto` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/model/IdentityExchangeBindingDto.kt` |
@@ -145,11 +142,9 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `IdentityVerificationRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/IdentityVerificationRepositoryImpl.kt` |
 | `LocalIdentityProfileRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/LocalIdentityProfileRepositoryImpl.kt` |
 | `LocalIdentitySharingRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/LocalIdentitySharingRepositoryImpl.kt` |
-| `LocalProfilePictureRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/LocalProfilePictureRepositoryImpl.kt` |
 | `PendingRemoteIdentityChangeRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/PendingRemoteIdentityChangeRepositoryImpl.kt` |
 | `RemoteIdentityImportRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/RemoteIdentityImportRepositoryImpl.kt` |
 | `RemoteIdentityReadRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/RemoteIdentityReadRepositoryImpl.kt` |
-| `RemoteProfilePictureRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/RemoteProfilePictureRepositoryImpl.kt` |
 | `Cancelled` | object | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/device/PhoneNumberHintLauncher.kt` |
 | `Failed` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/device/PhoneNumberHintLauncher.kt` |
 | `PhoneNumberHintResult` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/device/PhoneNumberHintLauncher.kt` |
@@ -178,7 +173,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `IdentityResultStatus` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/IdentityResult.kt` |
 | `IdentityStatus` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/IdentityStatus.kt` |
 | `KeyExchangeStatus` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/KeyExchangeStatus.kt` |
-| `LocalProfilePicture` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/LocalProfilePicture.kt` |
 | `PendingRemoteIdentityChange` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/PendingRemoteIdentityChange.kt` |
 | `CodeReceived` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/PhoneVerificationStep.kt` |
 | `CodeSent` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/PhoneVerificationStep.kt` |
@@ -190,7 +184,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `RemoteIdentityOrigin` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/RemoteIdentityOrigin.kt` |
 | `RemoteIdentityUpdate` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/RemoteIdentityUpdate.kt` |
 | `RemotePeerIdentity` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/RemotePeerIdentity.kt` |
-| `RemoteProfilePicture` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/RemoteProfilePicture.kt` |
 | `SharedContactDetails` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/SharedIdentityPayload.kt` |
 | `SharedIdentityPayload` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/SharedIdentityPayload.kt` |
 | `ApprovedIdentityReconnectionRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/ApprovedIdentityReconnectionRepository.kt` |
@@ -201,16 +194,13 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `IdentityVerificationRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/IdentityVerificationRepository.kt` |
 | `LocalIdentityProfileRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/LocalIdentityProfileRepository.kt` |
 | `LocalIdentitySharingRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/LocalIdentitySharingRepository.kt` |
-| `LocalProfilePictureRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/LocalProfilePictureRepository.kt` |
 | `PendingRemoteIdentityChangeRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/PendingRemoteIdentityChangeRepository.kt` |
 | `PhoneVerificationRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/PhoneVerificationRepository.kt` |
 | `RemoteIdentityImportRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/RemoteIdentityImportRepository.kt` |
 | `RemoteIdentityReadRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/RemoteIdentityReadRepository.kt` |
-| `RemoteProfilePictureRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/RemoteProfilePictureRepository.kt` |
 | `AcceptIdentityExchangeUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/AcceptIdentityExchangeUseCase.kt` |
 | `AcceptRemoteIdentityHandshakeUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/AcceptRemoteIdentityHandshakeUseCase.kt` |
 | `AcknowledgeQueuedRecoveryInvitationUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/AcknowledgeQueuedRecoveryInvitationUseCase.kt` |
-| `ApplyRemoteProfilePictureMetadataUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ApplyRemoteProfilePictureMetadataUseCase.kt` |
 | `ApprovePendingRemoteIdentityChangeUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ApprovePendingRemoteIdentityChangeUseCase.kt` |
 | `CancelIdentityExchangeUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/CancelIdentityExchangeUseCase.kt` |
 | `CloseIdentityExchangeUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/CloseIdentityExchangeUseCase.kt` |
@@ -244,7 +234,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ObserveIdentityResultsUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ObserveIdentityResultsUseCase.kt` |
 | `ObserveLocalIdentityReadyUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ObserveLocalIdentityReadyUseCase.kt` |
 | `ObserveLocalIdentitySharedUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ObserveLocalIdentitySharedUseCase.kt` |
-| `ObserveLocalProfilePictureUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ObserveLocalProfilePictureUseCase.kt` |
 | `ObservePendingRemoteIdentityChangesUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ObservePendingRemoteIdentityChangesUseCase.kt` |
 | `ObserveRemoteIdentitiesUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ObserveRemoteIdentitiesUseCase.kt` |
 | `ReassignIdentityExchangePeerUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ReassignIdentityExchangePeerUseCase.kt` |
@@ -257,12 +246,10 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `RecordRemoteIdentityDeclineUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/RecordRemoteIdentityDeclineUseCase.kt` |
 | `RecoverIncompleteIdentityUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/RecoverIncompleteIdentityUseCase.kt` |
 | `RecoverManualIdentityExchangeUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/RecoverManualIdentityExchangeUseCase.kt` |
-| `RemoveLocalProfilePictureUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/RemoveLocalProfilePictureUseCase.kt` |
 | `ResolveIdentityStatusUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ResolveIdentityStatusUseCase.kt` |
 | `SaveLocalPhoneNameUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/SaveLocalPhoneNameUseCase.kt` |
 | `SendIdentityVerificationReceiptUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/SendIdentityVerificationReceiptUseCase.kt` |
 | `SendPhoneVerificationCodeUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/SendPhoneVerificationCodeUseCase.kt` |
-| `SetLocalProfilePictureUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/SetLocalProfilePictureUseCase.kt` |
 | `StagePendingRemoteIdentityChangeUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/StagePendingRemoteIdentityChangeUseCase.kt` |
 | `StageRemoteIdentityUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/StageRemoteIdentityUseCase.kt` |
 | `StartIdentityExchangeUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/StartIdentityExchangeUseCase.kt` |
@@ -904,9 +891,15 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | Declaration | Kind | Source set | Path |
 |---|---|---|---|
 | `AvatarDataSource` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/datasource/AvatarDataSource.kt` |
+| `ContactProfilePictureDataSource` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/datasource/ContactProfilePictureDataSource.kt` |
+| `GroupAvatarDataSource` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/datasource/GroupAvatarDataSource.kt` |
 | `LocalAvatarEditorDataSource` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/datasource/LocalAvatarEditorDataSource.kt` |
+| `LocalProfilePictureDataSource` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/datasource/LocalProfilePictureDataSource.kt` |
+| `ProfilePictureFileDataSource` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/datasource/ProfilePictureFileDataSource.kt` |
 | `AvatarEditorRepositoryImpl` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/repository/AvatarEditorRepositoryImpl.kt` |
 | `AvatarRepositoryImpl` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/repository/AvatarRepositoryImpl.kt` |
+| `GroupAvatarRepositoryImpl` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/repository/GroupAvatarRepositoryImpl.kt` |
+| `ProfilePictureRepositoryImpl` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/repository/ProfilePictureRepositoryImpl.kt` |
 | `ImagePickerLauncher` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/device/ImagePicker.kt` |
 | `Avatar` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/Avatar.kt` |
 | `AvatarEditResult` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarEditResult.kt` |
@@ -916,15 +909,34 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `Group` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarTarget.kt` |
 | `LocalUser` | object | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarTarget.kt` |
 | `User` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarTarget.kt` |
+| `ContactProfilePicture` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/ContactProfilePicture.kt` |
+| `GroupAvatar` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/GroupAvatar.kt` |
+| `GroupAvatarMetadata` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/GroupAvatarMetadata.kt` |
+| `GroupAvatarState` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/GroupAvatarState.kt` |
+| `LocalProfilePicture` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/LocalProfilePicture.kt` |
 | `ProfilePictureCropRegion` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/ProfilePictureCropRegion.kt` |
 | `ProfilePictureSourceRect` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/ProfilePictureCropRegion.kt` |
 | `AvatarEditorRepository` | interface | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/repository/AvatarEditorRepository.kt` |
 | `AvatarRepository` | interface | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/repository/AvatarRepository.kt` |
+| `GroupAvatarRepository` | interface | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/repository/GroupAvatarRepository.kt` |
+| `ProfilePictureRepository` | interface | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/repository/ProfilePictureRepository.kt` |
+| `ApplyContactProfilePictureUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/ApplyContactProfilePictureUseCase.kt` |
 | `ClearAvatarEditorUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/ClearAvatarEditorUseCase.kt` |
 | `ConsumeAvatarEditResultUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/ConsumeAvatarEditResultUseCase.kt` |
 | `CropAvatarEditorSourceUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/CropAvatarEditorSourceUseCase.kt` |
+| `DeleteLocalGroupAvatarUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/DeleteLocalGroupAvatarUseCase.kt` |
+| `FindPublishPendingGroupAvatarsUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/FindPublishPendingGroupAvatarsUseCase.kt` |
+| `GetGroupAvatarUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/GetGroupAvatarUseCase.kt` |
+| `GetLocalProfilePictureUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/GetLocalProfilePictureUseCase.kt` |
+| `MarkGroupAvatarPublishedUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/MarkGroupAvatarPublishedUseCase.kt` |
 | `ObserveAvatarUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/ObserveAvatarUseCase.kt` |
+| `ObserveGroupAvatarMetadataUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/ObserveGroupAvatarMetadataUseCase.kt` |
+| `ObserveGroupAvatarUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/ObserveGroupAvatarUseCase.kt` |
+| `ObserveLocalProfilePictureUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/ObserveLocalProfilePictureUseCase.kt` |
 | `PrepareAvatarEditorSourceUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/PrepareAvatarEditorSourceUseCase.kt` |
+| `RemoveLocalProfilePictureUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/RemoveLocalProfilePictureUseCase.kt` |
+| `SaveGroupAvatarIfVersionUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/SaveGroupAvatarIfVersionUseCase.kt` |
+| `SetLocalProfilePictureUseCase` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/usecase/SetLocalProfilePictureUseCase.kt` |
 | `AvatarViewModel` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/presentation/AvatarViewModel.kt` |
 | `AvatarEditorStrings` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/presentation/editor/AvatarEditor.kt` |
 | `AvatarEditorViewModel` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/presentation/editor/AvatarEditorViewModel.kt` |
@@ -972,12 +984,10 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DirectConversationDataSource` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/direct/datasource/DirectConversationDataSource.kt` |
 | `DirectConversationReadRepositoryImpl` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/direct/repository/DirectConversationReadRepositoryImpl.kt` |
 | `DirectConversationSnapshotDto` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/direct/repository/DirectConversationReadRepositoryImpl.kt` |
-| `GroupAvatarDataSource` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/group/datasource/GroupAvatarDataSource.kt` |
 | `GroupConversationHistoryDataSource` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/group/datasource/GroupConversationHistoryDataSource.kt` |
 | `GroupDescriptionDataSource` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/group/datasource/GroupDescriptionDataSource.kt` |
 | `GroupPinDataSource` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/group/datasource/GroupPinDataSource.kt` |
 | `GroupLocalMembershipTimelineDto` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/group/mapper/GroupLocalMembershipTimelineDto.kt` |
-| `GroupAvatarReadRepositoryImpl` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/group/repository/GroupAvatarReadRepositoryImpl.kt` |
 | `GroupConversationReadRepositoryImpl` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/group/repository/GroupConversationReadRepositoryImpl.kt` |
 | `GroupStateSnapshotDto` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/group/repository/GroupConversationReadRepositoryImpl.kt` |
 | `MessageSnapshotDto` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/group/repository/GroupConversationReadRepositoryImpl.kt` |
@@ -1004,8 +1014,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DirectConversation` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/direct/DirectConversation.kt` |
 | `DirectMessage` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/direct/DirectMessage.kt` |
 | `ChatMessageType` | enum class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/group/ChatMessageType.kt` |
-| `GroupAvatar` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/group/GroupAvatar.kt` |
-| `GroupAvatarMetadata` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/group/GroupAvatarMetadata.kt` |
 | `GroupChatContext` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/group/GroupChatContext.kt` |
 | `GroupComposerState` | enum class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/group/GroupComposerState.kt` |
 | `GroupConversation` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/group/GroupConversation.kt` |
@@ -1024,7 +1032,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ConversationOverviewContext` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/overview/ConversationOverviewContext.kt` |
 | `MessageHistoryRepository` | interface | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/repository/MessageHistoryRepository.kt` |
 | `DirectConversationReadRepository` | interface | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/repository/direct/DirectConversationReadRepository.kt` |
-| `GroupAvatarReadRepository` | interface | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/repository/group/GroupAvatarReadRepository.kt` |
 | `GroupConversationReadRepository` | interface | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/repository/group/GroupConversationReadRepository.kt` |
 | `GroupDescriptionReadRepository` | interface | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/repository/group/GroupDescriptionReadRepository.kt` |
 | `GroupPinReadRepository` | interface | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/repository/group/GroupPinReadRepository.kt` |
@@ -2047,9 +2054,9 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `UnusedGroupSecurity` | object | `commonTest` | `feature/conversationorchestration/message/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/UnusedCollaborators.kt` |
 | `UnusedOutbox` | object | `commonTest` | `feature/conversationorchestration/message/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/UnusedCollaborators.kt` |
 | `UnusedPlaintextCodec` | object | `commonTest` | `feature/conversationorchestration/message/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/UnusedCollaborators.kt` |
-| `UnusedProfilePictures` | object | `commonTest` | `feature/conversationorchestration/message/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/UnusedCollaborators.kt` |
 | `UnusedSigningKeys` | object | `commonTest` | `feature/conversationorchestration/message/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/UnusedCollaborators.kt` |
 | `TestLocalProfile` | object | `commonTest` | `feature/conversationorchestration/message/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/UnusedCollaborators.kt` |
+| `NoProfilePicture` | object | `commonTest` | `feature/conversationorchestration/message/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/UnusedCollaborators.kt` |
 | `DirectAuthorizationFakes` | class | `commonTest` | `feature/conversationorchestration/message/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/direct/DirectSendFakes.kt` |
 | `FakeDirectConversations` | class | `commonTest` | `feature/conversationorchestration/message/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/direct/DirectSendFakes.kt` |
 | `FakeIdentityExchanges` | class | `commonTest` | `feature/conversationorchestration/message/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/direct/DirectSendFakes.kt` |
@@ -2070,18 +2077,15 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 | Declaration | Kind | Source set | Path |
 |---|---|---|---|
-| `GroupAvatarDataSource` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/datasource/GroupAvatarDataSource.kt` |
 | `GroupDescriptionDataSource` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/datasource/GroupDescriptionDataSource.kt` |
 | `GroupPinDataSource` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/datasource/GroupPinDataSource.kt` |
 | `GroupTitleDataSource` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/datasource/GroupTitleDataSource.kt` |
-| `GroupAvatarDto` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/model/GroupMetadataDtos.kt` |
 | `GroupDescriptionDto` | data class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/model/GroupMetadataDtos.kt` |
 | `GroupTitleDto` | data class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/model/GroupMetadataDtos.kt` |
 | `EncryptedGroupAvatarPacketCodec` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/packet/EncryptedGroupAvatarPacketCodec.kt` |
 | `EncryptedGroupDescriptionPacketCodec` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/packet/EncryptedGroupDescriptionPacketCodec.kt` |
 | `EncryptedGroupPinPacketCodec` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/packet/EncryptedGroupPinPacketCodec.kt` |
 | `EncryptedGroupTitlePacketCodec` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/packet/EncryptedGroupTitlePacketCodec.kt` |
-| `GroupAvatarRepositoryImpl` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/repository/GroupAvatarRepositoryImpl.kt` |
 | `GroupDescriptionRepositoryImpl` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/repository/GroupDescriptionRepositoryImpl.kt` |
 | `GroupPinRepositoryImpl` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/repository/GroupPinRepositoryImpl.kt` |
 | `GroupTitleRepositoryImpl` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/data/repository/GroupTitleRepositoryImpl.kt` |
@@ -2094,7 +2098,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SendCurrentGroupMetadata` | data class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/command/GroupStateCommand.kt` |
 | `SendCurrentGroupPin` | data class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/command/GroupStateCommand.kt` |
 | `GroupAdminContext` | data class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/model/GroupAdminContext.kt` |
-| `GroupAvatarState` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/model/GroupAvatarState.kt` |
 | `GroupDescriptionState` | data class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/model/GroupDescriptionState.kt` |
 | `GroupExpenseMembers` | data class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/model/GroupExpenseMembers.kt` |
 | `GroupExpenseMessage` | data class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/model/GroupExpenseMessage.kt` |
@@ -2112,7 +2115,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GroupDescriptionPacketCodec` | interface | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/packet/GroupDescriptionPacketCodec.kt` |
 | `GroupPinPacketCodec` | interface | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/packet/GroupPinPacketCodec.kt` |
 | `GroupTitlePacketCodec` | interface | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/packet/GroupTitlePacketCodec.kt` |
-| `GroupAvatarRepository` | interface | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/repository/GroupAvatarRepository.kt` |
 | `GroupDescriptionRepository` | interface | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/repository/GroupDescriptionRepository.kt` |
 | `GroupPinRepository` | interface | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/repository/GroupPinRepository.kt` |
 | `GroupTitleRepository` | interface | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/repository/GroupTitleRepository.kt` |
@@ -2405,6 +2407,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `FakeTitleRepository` | class | `commonTest` | `feature/conversationorchestration/groupstate/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/workflow/GroupStateFakes.kt` |
 | `NoRemoteIdentities` | object | `commonTest` | `feature/conversationorchestration/groupstate/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/workflow/GroupStateFakes.kt` |
 | `FakeLocalProfile` | object | `commonTest` | `feature/conversationorchestration/groupstate/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/workflow/GroupStateFakes.kt` |
+| `NoProfilePicture` | object | `commonTest` | `feature/conversationorchestration/groupstate/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/workflow/GroupStateFakes.kt` |
 | `ArrivingRemoteTitleCodec` | class | `commonTest` | `feature/conversationorchestration/groupstate/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/workflow/GroupStateRetryTest.kt` |
 | `GroupStateRetryTest` | class | `commonTest` | `feature/conversationorchestration/groupstate/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/workflow/GroupStateRetryTest.kt` |
 | `RecordingSendMessageWorkflow` | class | `commonTest` | `feature/conversationorchestration/groupstate/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/workflow/GroupStateRetryTest.kt` |
@@ -4300,8 +4303,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DirectChatAuthorizationRevocationSender` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationSender.kt` |
 | `GroupAvatarMetadata` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/avatar/GroupAvatarMetadata.kt` |
 | `GroupAvatarPayload` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/avatar/GroupAvatarMetadata.kt` |
-| `GroupAvatarSnapshot` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/avatar/GroupAvatarSource.kt` |
-| `GroupAvatarSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/avatar/GroupAvatarSource.kt` |
 | `KotlinxPacketCodec` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/codec/KotlinxPacketCodec.kt` |
 | `PacketCodec` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/codec/PacketCodec.kt` |
 | `DispatchingProtocolPacketHandler` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/handler/DispatchingProtocolPacketHandler.kt` |
@@ -4379,14 +4380,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `OperationMessagePacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/OperationMessagePacket.kt` |
 | `ReadReceiptPacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/ReadReceiptPacket.kt` |
 | `SparrowPacket` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/SparrowPacket.kt` |
-| `LocalProfilePictureMetadataSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/profile/LocalProfilePictureMetadataSource.kt` |
-| `LocalProfilePictureSnapshot` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/profile/LocalProfilePictureSource.kt` |
-| `LocalProfilePictureSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/profile/LocalProfilePictureSource.kt` |
 | `ProfilePictureMetadata` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/profile/ProfilePictureMetadata.kt` |
 | `ProfilePicturePayload` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/profile/ProfilePictureMetadata.kt` |
-| `RemoteProfilePictureMetadataProcessor` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/profile/RemoteProfilePictureMetadataProcessor.kt` |
-| `RemoteProfilePictureSnapshot` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/profile/RemoteProfilePictureSource.kt` |
-| `RemoteProfilePictureSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/profile/RemoteProfilePictureSource.kt` |
 | `ProtocolVersion` | object | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/version/ProtocolVersion.kt` |
 | `DirectChatAuthorizationRevocationProtocolTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationProtocolTest.kt` |
 | `RecordingCrypto` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationProtocolTest.kt` |

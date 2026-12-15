@@ -6,6 +6,8 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.avatar.domain.model.LocalProfilePicture
+import com.cbgm.sparrow.feature.avatar.domain.repository.ProfilePictureRepository
 import com.cbgm.sparrow.feature.contacts.domain.model.Contact
 import com.cbgm.sparrow.feature.contacts.domain.model.DeviceContactLinkStatus
 import com.cbgm.sparrow.feature.contacts.domain.model.ImportContactRequest
@@ -19,10 +21,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.U
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.GroupMessagePlaintextCodec
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
-import com.cbgm.sparrow.feature.identity.domain.model.LocalProfilePicture
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityKeyRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityProfileRepository
-import com.cbgm.sparrow.feature.identity.domain.repository.LocalProfilePictureRepository
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipSnapshot
@@ -289,18 +289,22 @@ internal object UnusedSigningKeys : LocalIdentityKeyRepository {
     override suspend fun getSigningPublicKey(): Result<ByteArray> = error("Not used")
 }
 
-internal object UnusedProfilePictures : LocalProfilePictureRepository {
-    override fun observe(): Flow<LocalProfilePicture> = error(NOT_USED)
+/** No profile picture is set. */
+internal object NoProfilePicture : ProfilePictureRepository {
+    override fun observeLocal(): Flow<LocalProfilePicture> = error(NOT_USED)
 
-    override suspend fun get(): Result<LocalProfilePicture> = error(NOT_USED)
+    override suspend fun getLocal(): Result<LocalProfilePicture> = Result.success(LocalProfilePicture())
 
-    override suspend fun save(bytes: ByteArray, changedAtEpochMilliseconds: Long): Result<Unit> = error(NOT_USED)
+    override suspend fun saveLocal(bytes: ByteArray, changedAtEpochMilliseconds: Long): Result<Unit> = error(NOT_USED)
 
-    override suspend fun remove(changedAtEpochMilliseconds: Long): Result<Unit> = error(NOT_USED)
+    override suspend fun removeLocal(changedAtEpochMilliseconds: Long): Result<Unit> = error(NOT_USED)
 
-    override suspend fun getInviteMetadata(): Result<ProfilePictureMetadata> = error(NOT_USED)
-
-    override suspend fun getMessageMetadata(): Result<ProfilePictureMetadata> = Result.success(ProfilePictureMetadata())
+    override suspend fun applyContactPicture(
+        contactId: String,
+        changedAtEpochMilliseconds: Long,
+        hasPicture: Boolean,
+        bytes: ByteArray?
+    ): Result<Unit> = error(NOT_USED)
 }
 
 /** This device's phone number for packets the tests build. */

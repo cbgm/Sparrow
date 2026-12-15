@@ -17,6 +17,7 @@ kotlin {
             implementation(projects.protocol)
             implementation(projects.data.database)
             implementation(projects.data.datastore)
+            implementation(projects.feature.avatar)
             implementation(projects.feature.attachments)
             implementation(projects.feature.contacts)
             implementation(projects.feature.identity)

@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.di
 
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupAvatarDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupDescriptionDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupPinDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupTitleDataSource
@@ -9,7 +8,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.packet
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.packet.EncryptedGroupDescriptionPacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.packet.EncryptedGroupPinPacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.packet.EncryptedGroupTitlePacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupAvatarRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupDescriptionRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupPinRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupTitleRepositoryImpl
@@ -17,7 +15,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.pack
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupDescriptionPacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupPinPacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupTitlePacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupAvatarRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupDescriptionRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitleRepository
@@ -91,12 +88,10 @@ val conversationGroupStateModule =
     }
 
 private fun Module.registerData() {
-    singleOf(::GroupAvatarDataSource)
     singleOf(::GroupDescriptionDataSource)
     singleOf(::GroupPinDataSource)
     singleOf(::GroupTitleDataSource)
     singleOf(::EncryptedGroupAvatarPacketCodec) { bind<GroupAvatarPacketCodec>() }
-    singleOf(::GroupAvatarRepositoryImpl) { bind<GroupAvatarRepository>() }
     singleOf(::EncryptedGroupDescriptionPacketCodec) { bind<GroupDescriptionPacketCodec>() }
     singleOf(::GroupDescriptionRepositoryImpl) { bind<GroupDescriptionRepository>() }
     singleOf(::EncryptedGroupPinPacketCodec) { bind<GroupPinPacketCodec>() }

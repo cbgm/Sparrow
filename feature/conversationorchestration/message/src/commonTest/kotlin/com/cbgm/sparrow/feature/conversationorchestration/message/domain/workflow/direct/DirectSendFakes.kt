@@ -52,6 +52,7 @@ import com.cbgm.sparrow.feature.invite.domain.usecase.ObserveInvitationLifecycle
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
+import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -289,12 +290,12 @@ internal class FakeIdentityExchanges(
     override suspend fun ensureRemoteSigningIdentity(peerId: String, signingPublicKey: ByteArray): Result<Unit> =
         error(NOT_USED)
 
-    override suspend fun start(peerId: String, invitationSenderLabel: String): Result<IdentityExchange?> =
+    override suspend fun start(peerId: String, invitationSenderLabel: String, profilePicture: ProfilePictureMetadata): Result<IdentityExchange?> =
         error(NOT_USED)
 
     override suspend fun startManual(peerId: String): Result<Unit> = error(NOT_USED)
 
-    override suspend fun accept(exchangeId: String): Result<Unit> = error(NOT_USED)
+    override suspend fun accept(exchangeId: String, profilePicture: ProfilePictureMetadata): Result<Unit> = error(NOT_USED)
 
     override suspend fun decline(exchangeId: String): Result<Unit> = error(NOT_USED)
 
@@ -321,20 +322,23 @@ internal class FakeIdentityExchanges(
     override suspend fun receiveExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun acceptApprovedIncomingExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun reassignPeer(fromPeerId: String, toPeerId: String): Result<Unit> = error(NOT_USED)
 
     override suspend fun receiveAccepted(
         context: IncomingPacketContext,
-        acceptance: IdentityExchangeAcceptance
+        acceptance: IdentityExchangeAcceptance,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun recordRemoteDecline(

@@ -103,8 +103,7 @@ val membershipModule =
         single {
             GroupMembershipPacketProtocol(
                 groupCrypto = get(),
-                payloadEncoder = get(),
-                localProfilePictureMetadataSource = get()
+                payloadEncoder = get()
             )
         }
         singleOf(::GroupMembershipStoreDataSource)

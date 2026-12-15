@@ -11,9 +11,3 @@ internal data class GroupDescriptionDto(
     val changedAtEpochMilliseconds: Long,
     val publishPending: Boolean
 )
-
-internal class GroupAvatarDto(
-    val bytes: ByteArray?,
-    val changedAtEpochMilliseconds: Long,
-    val publishPending: Boolean
-)

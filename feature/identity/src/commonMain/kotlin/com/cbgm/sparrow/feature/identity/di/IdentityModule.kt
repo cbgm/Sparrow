@@ -15,12 +15,10 @@ import com.cbgm.sparrow.feature.identity.data.datasource.IdentityVerificationDat
 import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentityKeyDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentityProfileDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentitySharingDataSource
-import com.cbgm.sparrow.feature.identity.data.datasource.LocalProfilePictureDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.ManualIdentityExchangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.PendingRemoteIdentityChangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.PublicIdentityDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.RemoteIdentityDataSource
-import com.cbgm.sparrow.feature.identity.data.datasource.RemoteProfilePictureDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.SparrowDataStorePublicIdentityDataSource
 import com.cbgm.sparrow.feature.identity.data.protocol.IdentityVerificationReceiptEncoder
 import com.cbgm.sparrow.feature.identity.data.repository.ApprovedIdentityReconnectionRepositoryImpl
@@ -32,11 +30,9 @@ import com.cbgm.sparrow.feature.identity.data.repository.IdentityVerificationRep
 import com.cbgm.sparrow.feature.identity.data.repository.LocalIdentityKeyRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.LocalIdentityProfileRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.LocalIdentitySharingRepositoryImpl
-import com.cbgm.sparrow.feature.identity.data.repository.LocalProfilePictureRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.PendingRemoteIdentityChangeRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteIdentityImportRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteIdentityReadRepositoryImpl
-import com.cbgm.sparrow.feature.identity.data.repository.RemoteProfilePictureRepositoryImpl
 import com.cbgm.sparrow.feature.identity.domain.repository.ApprovedIdentityReconnectionRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.DirectIdentitySetupModeRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
@@ -47,16 +43,13 @@ import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityChangeHa
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityKeyRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityProfileRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentitySharingRepository
-import com.cbgm.sparrow.feature.identity.domain.repository.LocalProfilePictureRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityImportRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityReadRepository
-import com.cbgm.sparrow.feature.identity.domain.repository.RemoteProfilePictureRepository
 import com.cbgm.sparrow.feature.identity.domain.usecase.AcceptIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.AcceptRemoteIdentityHandshakeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.AcknowledgeQueuedRecoveryInvitationUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyPeerProfilePictureUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyRemoteProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApprovePendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CancelIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CheckDirectPeerAuthorizedUseCase
@@ -104,7 +97,6 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityResultsUs
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalDeviceIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentityReadyUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentitySharedUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePendingRemoteIdentityChangesUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveRemoteIdentitiesUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ReassignIdentityExchangePeerUseCase
@@ -117,7 +109,6 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.RecordLocalIdentityShare
 import com.cbgm.sparrow.feature.identity.domain.usecase.RecordRemoteIdentityDeclineUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RecoverIncompleteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RecoverManualIdentityExchangeUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.RemoveLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireApprovedIdentityPinnedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ResetDirectIdentitySetupModeUseCase
@@ -126,7 +117,6 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.SaveLocalPhoneNameUseCas
 import com.cbgm.sparrow.feature.identity.domain.usecase.SendIdentityVerificationReceiptUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.SendPhoneVerificationCodeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.SetDirectIdentitySetupModeUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.SetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.StagePendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.StageRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.StartIdentityExchangeUseCase
@@ -140,10 +130,6 @@ import com.cbgm.sparrow.feature.identity.presentation.details.IdentityDetailsVie
 import com.cbgm.sparrow.feature.identity.presentation.overview.IdentityOverviewViewModel
 import com.cbgm.sparrow.feature.identity.presentation.share.ShareIdentityViewModel
 import com.cbgm.sparrow.feature.identity.presentation.verification.PhoneVerificationViewModel
-import com.cbgm.sparrow.protocol.profile.LocalProfilePictureMetadataSource
-import com.cbgm.sparrow.protocol.profile.LocalProfilePictureSource
-import com.cbgm.sparrow.protocol.profile.RemoteProfilePictureMetadataProcessor
-import com.cbgm.sparrow.protocol.profile.RemoteProfilePictureSource
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
@@ -197,7 +183,7 @@ val identityModule =
         factory { SendIdentityVerificationReceiptUseCase(repository = get()) }
         factory { HandleIdentityVerificationReceiptUseCase(contactVerificationRepository = get()) }
 
-        factory { StartIdentityExchangeUseCase(repository = get()) }
+        factory { StartIdentityExchangeUseCase(repository = get(), getInviteProfilePictureMetadata = get()) }
         factory { StartManualIdentityExchangeUseCase(repository = get()) }
         factory {
             RecoverManualIdentityExchangeUseCase(
@@ -206,7 +192,7 @@ val identityModule =
                 startManualIdentityExchange = get()
             )
         }
-        factory { AcceptIdentityExchangeUseCase(repository = get()) }
+        factory { AcceptIdentityExchangeUseCase(repository = get(), getInviteProfilePictureMetadata = get()) }
         factory { DeclineIdentityExchangeUseCase(repository = get()) }
         factory { ObserveIdentityResultsUseCase(repository = get()) }
         factory { CancelIdentityExchangeUseCase(repository = get()) }
@@ -215,18 +201,31 @@ val identityModule =
         factory { InvalidateIdentityExchangeUseCase(repository = get()) }
         factory { GetIdentityExchangeClosureUseCase(repository = get()) }
         factory { CloseIdentityExchangeUseCase(repository = get()) }
-        factory { ReceiveIdentityExchangeUseCase(repository = get(), getRemoteIdentity = get(), revokeContactMailboxes = get()) }
+        factory {
+            ReceiveIdentityExchangeUseCase(
+                repository = get(),
+                getRemoteIdentity = get(),
+                revokeContactMailboxes = get(),
+                getInviteProfilePictureMetadata = get()
+            )
+        }
         factory { ReceiveManualIdentityUseCase(repository = get()) }
         factory { ReceiveIdentityAcknowledgementUseCase(repository = get()) }
         factory { ReassignIdentityExchangePeerUseCase(repository = get()) }
-        factory { ReceiveIdentityExchangeAcceptedUseCase(repository = get(), getRemoteIdentity = get(), revokeContactMailboxes = get()) }
+        factory {
+            ReceiveIdentityExchangeAcceptedUseCase(
+                repository = get(),
+                getRemoteIdentity = get(),
+                revokeContactMailboxes = get(),
+                getInviteProfilePictureMetadata = get()
+            )
+        }
         factory { RecordRemoteIdentityDeclineUseCase(repository = get()) }
         factory { ReceiveIdentityReadyUseCase(repository = get()) }
         factory { StageRemoteIdentityUseCase(repository = get(), getRemoteIdentity = get(), revokeContactMailboxes = get()) }
         factory { AcceptRemoteIdentityHandshakeUseCase(repository = get(), getRemoteIdentity = get(), revokeContactMailboxes = get()) }
         factory { EstablishMutualIdentityUseCase(repository = get(), getRemoteIdentity = get(), revokeContactMailboxes = get()) }
         factory { EnsureRemoteSigningIdentityUseCase(repository = get()) }
-        factory { ApplyRemoteProfilePictureMetadataUseCase(processor = get()) }
 
         single<PublicIdentityDataSource> {
             SparrowDataStorePublicIdentityDataSource(dataStore = get())
@@ -260,37 +259,9 @@ val identityModule =
             )
         }
 
-        single {
-            LocalProfilePictureDataSource(
-                dataStore = get(),
-                fileDataSource = get()
-            )
-        }
-
-        single {
-            RemoteProfilePictureDataSource(
-                profilePictureDao = get(),
-                fileDataSource = get(),
-                cryptoHash = get()
-            )
-        }
-
         single<LocalIdentityProfileRepository> {
             LocalIdentityProfileRepositoryImpl(dataSource = get())
         }
-
-        single<LocalProfilePictureRepository> {
-            LocalProfilePictureRepositoryImpl(dataSource = get())
-        }
-
-        single<RemoteProfilePictureRepository> {
-            RemoteProfilePictureRepositoryImpl(dataSource = get())
-        }
-
-        single<LocalProfilePictureMetadataSource> { get<LocalProfilePictureDataSource>() }
-        single<LocalProfilePictureSource> { get<LocalProfilePictureDataSource>() }
-        single<RemoteProfilePictureMetadataProcessor> { get<RemoteProfilePictureDataSource>() }
-        single<RemoteProfilePictureSource> { get<RemoteProfilePictureDataSource>() }
 
         single { LocalIdentityKeyDataSource(privateKeyStorage = get(), publicIdentityDataSource = get()) }
 
@@ -311,8 +282,8 @@ val identityModule =
         factory { GetLocalSigningPublicKeyUseCase(repository = get()) }
         factory { RequireLocalPhoneNumberUseCase(repository = get()) }
         factory { ObserveLocalDeviceIdentityUseCase(identityRepository = get(), keyRepository = get(), profileRepository = get()) }
-        factory { GetInviteProfilePictureMetadataUseCase(repository = get()) }
-        factory { GetMessageProfilePictureMetadataUseCase(repository = get()) }
+        factory { GetInviteProfilePictureMetadataUseCase(getLocalProfilePicture = get()) }
+        factory { GetMessageProfilePictureMetadataUseCase(getLocalProfilePicture = get()) }
 
         single {
             CreateIdentityUseCase(repository = get<IdentityRepository>())
@@ -356,18 +327,6 @@ val identityModule =
 
         single {
             GetLocalPhoneNumberUseCase(localIdentityProfileRepository = get<LocalIdentityProfileRepository>())
-        }
-
-        factory {
-            ObserveLocalProfilePictureUseCase(repository = get<LocalProfilePictureRepository>())
-        }
-
-        factory {
-            SetLocalProfilePictureUseCase(repository = get<LocalProfilePictureRepository>())
-        }
-
-        factory {
-            RemoveLocalProfilePictureUseCase(repository = get<LocalProfilePictureRepository>())
         }
 
         factory {

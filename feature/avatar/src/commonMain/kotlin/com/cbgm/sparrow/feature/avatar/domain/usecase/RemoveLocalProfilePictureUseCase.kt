@@ -1,16 +1,17 @@
-package com.cbgm.sparrow.feature.identity.domain.usecase
+package com.cbgm.sparrow.feature.avatar.domain.usecase
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.identity.domain.repository.LocalProfilePictureRepository
+import com.cbgm.sparrow.feature.avatar.domain.repository.ProfilePictureRepository
 
+/** Removes this device's profile picture; the removal is newer than the picture it replaces. */
 class RemoveLocalProfilePictureUseCase(
-    private val repository: LocalProfilePictureRepository
+    private val repository: ProfilePictureRepository
 ) {
     suspend operator fun invoke(): Result<Unit> {
         val previousChangedAt =
             repository
-                .get()
+                .getLocal()
                 .getOrElse { failure ->
                     SparrowLog.error("RemoveLocalProfilePictureUseCase", "Could not load existing profile picture", failure)
                     return Result.failure(failure)
@@ -23,6 +24,6 @@ class RemoveLocalProfilePictureUseCase(
                 previousChangedAt + 1L
             )
 
-        return repository.remove(changedAtEpochMilliseconds = changedAt)
+        return repository.removeLocal(changedAtEpochMilliseconds = changedAt)
     }
 }

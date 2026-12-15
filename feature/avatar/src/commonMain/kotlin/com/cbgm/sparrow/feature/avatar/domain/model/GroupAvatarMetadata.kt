@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.chats.domain.model.group
+package com.cbgm.sparrow.feature.avatar.domain.model
 
 data class GroupAvatarMetadata(
     val groupId: String,

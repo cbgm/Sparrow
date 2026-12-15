@@ -1,8 +1,15 @@
-package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository
+package com.cbgm.sparrow.feature.avatar.domain.repository
 
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAvatarState
+import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatar
+import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatarMetadata
+import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatarState
+import kotlinx.coroutines.flow.Flow
 
 interface GroupAvatarRepository {
+    fun observe(groupId: String): Flow<GroupAvatar>
+
+    fun observeMetadata(groupId: String): Flow<GroupAvatarMetadata>
+
     suspend fun get(groupId: String): Result<GroupAvatarState>
 
     /**

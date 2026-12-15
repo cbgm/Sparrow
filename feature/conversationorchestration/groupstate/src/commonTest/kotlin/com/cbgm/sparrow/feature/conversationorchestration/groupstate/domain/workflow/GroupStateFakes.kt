@@ -11,14 +11,18 @@ import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentRepository
 import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
+import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatar
+import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatarMetadata
+import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatarState
+import com.cbgm.sparrow.feature.avatar.domain.model.LocalProfilePicture
+import com.cbgm.sparrow.feature.avatar.domain.repository.GroupAvatarRepository
+import com.cbgm.sparrow.feature.avatar.domain.repository.ProfilePictureRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAdminContext
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAvatarState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupDescriptionState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupTitleState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupPinPacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupTitlePacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupAvatarRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupDescriptionRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitleRepository
@@ -231,6 +235,10 @@ internal object FakeAvatarRepository : GroupAvatarRepository {
     override suspend fun findPublishPendingGroupIds(): Result<List<String>> = Result.success(emptyList())
 
     override suspend fun deleteLocal(groupId: String): Result<Unit> = error(NOT_USED)
+
+    override fun observe(groupId: String): Flow<GroupAvatar> = error(NOT_USED)
+
+    override fun observeMetadata(groupId: String): Flow<GroupAvatarMetadata> = error(NOT_USED)
 }
 
 /** Unsigned packets: the workflows only hand them to the outbox. */
@@ -576,4 +584,22 @@ internal object FakeLocalProfile : LocalIdentityProfileRepository {
     override suspend fun loadPhoneNumber(): Result<String?> = error(NOT_USED)
 
     override suspend fun deletePhoneName(): Result<Unit> = error(NOT_USED)
+}
+
+/** No profile picture is set. */
+internal object NoProfilePicture : ProfilePictureRepository {
+    override fun observeLocal(): Flow<LocalProfilePicture> = error(NOT_USED)
+
+    override suspend fun getLocal(): Result<LocalProfilePicture> = Result.success(LocalProfilePicture())
+
+    override suspend fun saveLocal(bytes: ByteArray, changedAtEpochMilliseconds: Long): Result<Unit> = error(NOT_USED)
+
+    override suspend fun removeLocal(changedAtEpochMilliseconds: Long): Result<Unit> = error(NOT_USED)
+
+    override suspend fun applyContactPicture(
+        contactId: String,
+        changedAtEpochMilliseconds: Long,
+        hasPicture: Boolean,
+        bytes: ByteArray?
+    ): Result<Unit> = error(NOT_USED)
 }
