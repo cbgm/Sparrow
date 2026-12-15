@@ -80,6 +80,7 @@ import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupDetailsUiS
 import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupMemberVerificationState
 import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupMemberVerificationUiState
 import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupVerificationSummaryUiState
+import com.cbgm.sparrow.feature.chats.presentation.details.model.PhoneBookCandidateUi
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_cancel
 import com.cbgm.sparrow.resources.base_verify_contact
@@ -117,6 +118,7 @@ import com.cbgm.sparrow.resources.feature_chats_group_resend_invitation_name
 import com.cbgm.sparrow.resources.feature_chats_group_verification_pending_note
 import com.cbgm.sparrow.resources.feature_chats_group_verify_admin_description
 import com.cbgm.sparrow.resources.feature_chats_group_verify_admin_title
+import com.cbgm.sparrow.resources.feature_contacts_swipe_add_phonebook
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -351,6 +353,9 @@ private fun Content(
                 },
                 onIdentityReview = { onUiEvent(GroupDetailsUiEvent.IdentityReviewClicked) },
                 onResendDetails = { contactId -> onUiEvent(GroupDetailsUiEvent.ResendDetailsClicked(contactId)) },
+                onAddToPhoneBook = { candidate ->
+                    onUiEvent(GroupDetailsUiEvent.AddToPhoneBookClicked(candidate.contactId, candidate.phoneNumber))
+                },
                 onEditGroupAvatar = onEditGroupAvatar,
                 onSaveGroupDescription = { description ->
                     onUiEvent(GroupDetailsUiEvent.SaveGroupDescriptionClicked(description))
@@ -694,7 +699,8 @@ private fun Content(
     innerPadding: PaddingValues,
     onResendInvitation: (String) -> Unit = {},
     onIdentityReview: () -> Unit = {},
-    onResendDetails: (String) -> Unit = {}
+    onResendDetails: (String) -> Unit = {},
+    onAddToPhoneBook: (PhoneBookCandidateUi) -> Unit = {}
 ) {
     val admin = summary.members.firstOrNull(GroupMemberVerificationUiState::isGroupAdmin)
 
@@ -724,6 +730,7 @@ private fun Content(
             onResendInvitation = onResendInvitation,
             onIdentityReview = onIdentityReview,
             onResendDetails = onResendDetails,
+            onAddToPhoneBook = onAddToPhoneBook,
             modifier = Modifier.weight(1f, fill = false)
         )
     }
@@ -789,7 +796,8 @@ private fun MemberRow(
     onPromote: () -> Unit,
     showResendAction: Boolean = false,
     onResend: () -> Unit = {},
-    onIdentityReview: () -> Unit = {}
+    onIdentityReview: () -> Unit = {},
+    onAddToPhoneBook: () -> Unit = {}
 ) {
     val displayName = member.displayName.takeIf(String::isNotBlank)
         ?: stringResource(Res.string.feature_chats_group_admin)
@@ -805,7 +813,22 @@ private fun MemberRow(
         }
     val identityReviewDescription = stringResource(Res.string.feature_chats_group_identity_review_name, displayName)
 
+    val addToPhoneBookDescription = stringResource(Res.string.feature_contacts_swipe_add_phonebook)
+
     val actions = buildList {
+        if (member.phoneBookCandidate != null) {
+            add(
+                SwipeRevealAction(
+                    tone = SwipeActionTone.PRIMARY,
+                    onClick = onAddToPhoneBook
+                ) {
+                    Icon(
+                        SparrowIcons.ContactCard,
+                        contentDescription = addToPhoneBookDescription
+                    )
+                }
+            )
+        }
         if (showResendAction) {
             add(
                 SwipeRevealAction(
@@ -998,7 +1021,8 @@ private fun MembersCard(
     onAddMembers: (() -> Unit)? = null,
     onResendInvitation: (String) -> Unit = {},
     onIdentityReview: () -> Unit = {},
-    onResendDetails: (String) -> Unit = {}
+    onResendDetails: (String) -> Unit = {},
+    onAddToPhoneBook: (PhoneBookCandidateUi) -> Unit = {}
 ) {
     // Do not add any padding around the member rows: swipe actions extend to the edges.
     Box(modifier = modifier) {
@@ -1052,7 +1076,8 @@ private fun MembersCard(
                                 }
                             }
                         },
-                        onIdentityReview = onIdentityReview
+                        onIdentityReview = onIdentityReview,
+                        onAddToPhoneBook = { member.phoneBookCandidate?.let(onAddToPhoneBook) }
                     )
                 }
             }

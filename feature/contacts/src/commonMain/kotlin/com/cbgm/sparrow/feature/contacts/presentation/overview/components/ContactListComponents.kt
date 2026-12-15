@@ -33,6 +33,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.cbgm.sparrow.core.ui.component.SparrowApprovalButton
 import com.cbgm.sparrow.core.ui.component.SparrowStatusBadge
+import com.cbgm.sparrow.core.ui.component.SparrowSwipeRevealItem
+import com.cbgm.sparrow.core.ui.component.SwipeRevealAction
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.circle
@@ -55,7 +57,8 @@ import org.jetbrains.compose.resources.stringResource
 fun LazyListScope.contactGroups(
     groups: List<ContactGroupUi>,
     onContactClick: (ContactUi) -> Unit,
-    trailingContent: @Composable (ContactUi) -> Unit
+    trailingContent: @Composable (ContactUi) -> Unit,
+    swipeActions: (ContactUi) -> List<SwipeRevealAction> = { emptyList() }
 ) {
     items(
         items = groups,
@@ -64,7 +67,8 @@ fun LazyListScope.contactGroups(
         ContactGroup(
             group = group,
             onContactClick = onContactClick,
-            trailingContent = trailingContent
+            trailingContent = trailingContent,
+            swipeActions = swipeActions
         )
     }
 }
@@ -223,7 +227,8 @@ fun ContactsErrorContent(
 private fun ContactGroup(
     group: ContactGroupUi,
     onContactClick: (ContactUi) -> Unit,
-    trailingContent: @Composable (ContactUi) -> Unit
+    trailingContent: @Composable (ContactUi) -> Unit,
+    swipeActions: (ContactUi) -> List<SwipeRevealAction>
 ) {
     Column {
         Text(
@@ -255,6 +260,7 @@ private fun ContactGroup(
                         trailingContent = {
                             trailingContent(contact)
                         },
+                        swipeActions = swipeActions(contact),
                         showDivider = index < group.contacts.lastIndex
                     )
                 }
@@ -268,52 +274,55 @@ private fun ContactListItem(
     contact: ContactUi,
     onClick: () -> Unit,
     trailingContent: @Composable () -> Unit,
+    swipeActions: List<SwipeRevealAction>,
     showDivider: Boolean
 ) {
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
-        ListItem(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onClick),
-            leadingContent = {
-                SparrowAvatar(
-                    name = contact.displayName ?: "?",
-                    target = AvatarTarget.User(contact.id)
-                )
-            },
-            headlineContent = {
-                Text(
-                    text =
-                        contact.displayName
-                            ?: stringResource(Res.string.feature_contacts_unnamed_contact),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            },
-            supportingContent = {
-                Text(
-                    text =
-                        contact.preferredPhoneNumber
-                            ?: if (contact.hasSparrowIdentity) {
-                                stringResource(Res.string.feature_contacts_sparrow_contact)
-                            } else {
-                                stringResource(Res.string.feature_contacts_no_phone_number)
-                            },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
-            trailingContent = trailingContent,
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-        )
+        SparrowSwipeRevealItem(actions = swipeActions) {
+            ListItem(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onClick),
+                leadingContent = {
+                    SparrowAvatar(
+                        name = contact.displayName ?: "?",
+                        target = AvatarTarget.User(contact.id)
+                    )
+                },
+                headlineContent = {
+                    Text(
+                        text =
+                            contact.displayName
+                                ?: stringResource(Res.string.feature_contacts_unnamed_contact),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                },
+                supportingContent = {
+                    Text(
+                        text =
+                            contact.preferredPhoneNumber
+                                ?: if (contact.hasSparrowIdentity) {
+                                    stringResource(Res.string.feature_contacts_sparrow_contact)
+                                } else {
+                                    stringResource(Res.string.feature_contacts_no_phone_number)
+                                },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                trailingContent = trailingContent,
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+            )
+        }
 
         if (showDivider) {
             HorizontalDivider(

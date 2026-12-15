@@ -1,14 +1,16 @@
 package com.cbgm.sparrow.feature.contacts.domain.repository
 
-import com.cbgm.sparrow.feature.contacts.domain.model.identity.IdentityPeerMerge
+import com.cbgm.sparrow.feature.contacts.domain.model.ContactMerge
 
 /** Contacts-owned peer metadata; no keys or trust state are read by this repository. */
-interface IdentityPeerRepository {
+interface ContactMergeRepository {
     suspend fun getDisplayName(peerId: String): Result<String?>
 
     suspend fun containsPeer(peerId: String): Result<Boolean>
 
     suspend fun isKnownContact(peerId: String): Result<Boolean>
+
+    suspend fun removePeerIdentity(peerId: String): Result<Unit>
 
     suspend fun findEquivalentPhonePeerId(phoneNumber: String): Result<String?>
 
@@ -17,9 +19,11 @@ interface IdentityPeerRepository {
         remotePhoneNumber: String?
     ): Result<Boolean>
 
-    suspend fun applyMerge(merge: IdentityPeerMerge): Result<Unit>
+    suspend fun applyMerge(merge: ContactMerge): Result<Unit>
 
     suspend fun isLinkablePhoneContact(peerId: String): Result<Boolean>
+
+    suspend fun repairPhoneNumberDisplayNames(): Result<Int>
 
     suspend fun linkPhoneContact(
         peerId: String,

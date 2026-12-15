@@ -35,6 +35,16 @@ sealed interface GroupDetailsUiEvent {
         val contactId: String
     ) : GroupDetailsUiEvent
 
+    data class AddToPhoneBookClicked(
+        val contactId: String,
+        val phoneNumber: String
+    ) : GroupDetailsUiEvent
+
+    data class AddedToPhoneBook(
+        val contactId: String,
+        val phoneNumber: String
+    ) : GroupDetailsUiEvent
+
     data object LeaveGroupClicked : GroupDetailsUiEvent
 
     data object VerifySelectedMemberClicked : GroupDetailsUiEvent

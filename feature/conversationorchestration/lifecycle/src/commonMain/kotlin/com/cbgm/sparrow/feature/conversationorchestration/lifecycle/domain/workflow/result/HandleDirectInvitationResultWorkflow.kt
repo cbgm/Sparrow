@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.result
 
 import com.cbgm.sparrow.feature.contacts.domain.usecase.BlockContactUseCase
-import com.cbgm.sparrow.feature.contacts.domain.usecase.identity.LinkPhoneContactUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.LinkPhoneContactUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep

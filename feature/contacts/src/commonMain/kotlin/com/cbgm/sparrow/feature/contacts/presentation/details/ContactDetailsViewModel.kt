@@ -6,6 +6,8 @@ import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
+import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.contacts.domain.usecase.LinkAddedPhoneBookContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactDetailsContextUseCase
 import com.cbgm.sparrow.feature.contacts.presentation.details.mapper.toContactDetailsUiState
 import com.cbgm.sparrow.feature.contacts.presentation.details.mapper.withVerificationState
@@ -33,7 +35,8 @@ import kotlinx.coroutines.launch
 class ContactDetailsViewModel(
     savedStateHandle: SavedStateHandle,
     private val observeContactDetailsContext: ObserveContactDetailsContextUseCase,
-    private val verifyContact: VerifyRemoteIdentityUseCase
+    private val verifyContact: VerifyRemoteIdentityUseCase,
+    private val linkAddedPhoneBookContact: LinkAddedPhoneBookContactUseCase
 ) : BaseViewModel() {
     private val contactId =
         savedStateHandle.requireRouteArgument<String>(AppRoute.ContactDetails::contactId.name)
@@ -64,9 +67,11 @@ class ContactDetailsViewModel(
             ContactDetailsUiEvent.ConfirmVerificationClicked -> confirmVerification()
             ContactDetailsUiEvent.MediaAndFilesClicked ->
                 navigator.navigateTo(AppRoute.AttachmentManagement(conversationId))
+            is ContactDetailsUiEvent.AddedToPhoneBook -> onAddedToPhoneBook(event.phoneNumber)
             ContactDetailsUiEvent.ShareContactClicked,
             ContactDetailsUiEvent.VerifyIdentityClicked,
-            ContactDetailsUiEvent.VerificationBackClicked -> Unit
+            ContactDetailsUiEvent.VerificationBackClicked,
+            ContactDetailsUiEvent.AddToPhoneBookClicked -> Unit
         }
     }
 
@@ -82,7 +87,11 @@ class ContactDetailsViewModel(
                 }.catch { error ->
                     emit(
                         ContactDetailsUiState.Error(
-                            message = userFacingError("ContactDetailsViewModel", error, Res.string.feature_contacts_error_contact_load_failed)
+                            message = userFacingError(
+                                "ContactDetailsViewModel",
+                                error,
+                                Res.string.feature_contacts_error_contact_load_failed
+                            )
                         )
                     )
                 }
@@ -91,6 +100,16 @@ class ContactDetailsViewModel(
     private fun reload() {
         verificationState.value = VerificationActionState()
         reloadRevision.update { revision -> revision + 1 }
+    }
+
+    // The contact details observe the database, so the linked name shows up without a reload.
+    private fun onAddedToPhoneBook(phoneNumber: String) {
+        viewModelScope.launch {
+            linkAddedPhoneBookContact(contactId, phoneNumber)
+                .onFailure { error ->
+                    SparrowLog.error("ContactDetailsViewModel", "Linking the new phone book entry failed", error)
+                }
+        }
     }
 
     private fun confirmVerification() {
@@ -108,7 +127,11 @@ class ContactDetailsViewModel(
                 }.onFailure { error ->
                     verificationState.value =
                         VerificationActionState(
-                            errorMessage = userFacingError("ContactDetailsViewModel", error, Res.string.feature_contacts_error_verify_failed)
+                            errorMessage = userFacingError(
+                                "ContactDetailsViewModel",
+                                error,
+                                Res.string.feature_contacts_error_verify_failed
+                            )
                         )
                 }
         }

@@ -21,16 +21,6 @@ class ContactLocalDataSource(
     suspend fun findContactOnlyByDeviceContactId(deviceContactId: String): ContactWithPhoneNumbersDto? =
         contactDao.findContactWithPhoneNumbersByDeviceContactId(deviceContactId)
 
-    suspend fun usePhoneNumberAsDisplayNameWhenMissing(
-        contactId: String,
-        phoneNumber: String,
-        updatedAtEpochMilliseconds: Long
-    ) = contactDao.usePhoneNumberAsDisplayNameWhenMissing(
-        contactId = contactId,
-        phoneNumber = phoneNumber,
-        updatedAtEpochMilliseconds = updatedAtEpochMilliseconds
-    )
-
     suspend fun upsertContact(contact: ContactEntity) =
         contactDao.upsertContact(contact)
 

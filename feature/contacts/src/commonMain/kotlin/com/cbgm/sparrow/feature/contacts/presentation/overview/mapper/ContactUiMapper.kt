@@ -10,7 +10,8 @@ fun Contact.toContactUi(): ContactUi = ContactUi(
     preferredPhoneNumber = preferredPhoneNumber?.value,
     phoneNumbers = phoneNumbers.map { it.value },
     hasSparrowIdentity = sparrowIdentity != null,
-    deviceContactMissing = deviceContactLinkStatus == DeviceContactLinkStatus.MISSING
+    deviceContactMissing = deviceContactLinkStatus == DeviceContactLinkStatus.MISSING,
+    canAddToPhoneBook = deviceContactLinkStatus != DeviceContactLinkStatus.LINKED
 )
 
 fun List<Contact>.toContactsUi(): List<ContactUi> = map(Contact::toContactUi)

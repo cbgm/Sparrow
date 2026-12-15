@@ -23,6 +23,7 @@ internal fun ContactDetailsBody(
     onShareContact: () -> Unit,
     onVerifyIdentity: () -> Unit,
     onMediaAndFiles: () -> Unit,
+    onAddDeviceContact: () -> Unit,
     onCopyPhoneNumber: (String) -> Unit,
     page: ContactDetailPage = ContactDetailPage.Overview,
     onPageSelected: (ContactDetailPage) -> Unit = {}
@@ -53,6 +54,7 @@ internal fun ContactDetailsBody(
                 onShareContact = onShareContact,
                 onVerifyIdentity = onVerifyIdentity,
                 onMediaAndFiles = onMediaAndFiles,
+                onAddDeviceContact = onAddDeviceContact,
                 page = page,
                 onPageSelected = onPageSelected,
                 scrollState = scrollState,
@@ -79,7 +81,10 @@ internal fun ContactDetailsBody(
 private fun ContactDetailsBodyPreview() {
     SparrowTheme {
         ContactDetailsBody(
-            uiState = ContactDetailsUiState.Content(ContactDetailsPreviewData.contact, ContactDetailsPreviewData.safetyNumber),
+            uiState = ContactDetailsUiState.Content(
+                ContactDetailsPreviewData.contact,
+                ContactDetailsPreviewData.safetyNumber
+            ),
             innerPadding = PaddingValues(),
             scrollState = rememberScrollState(),
             onBack = {},
@@ -87,6 +92,7 @@ private fun ContactDetailsBodyPreview() {
             onShareContact = {},
             onVerifyIdentity = {},
             onMediaAndFiles = {},
+            onAddDeviceContact = {},
             onCopyPhoneNumber = {}
         )
     }

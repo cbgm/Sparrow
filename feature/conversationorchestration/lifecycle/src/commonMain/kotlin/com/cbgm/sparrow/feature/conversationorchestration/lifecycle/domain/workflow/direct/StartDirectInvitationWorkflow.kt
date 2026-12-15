@@ -2,8 +2,8 @@ package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.work
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.phone.LocalPhoneNumberSource
+import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactDisplayNameUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactInvitationRoutingIdUseCase
-import com.cbgm.sparrow.feature.contacts.domain.usecase.identity.GetIdentityPeerDisplayNameUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -31,7 +31,7 @@ class StartDirectInvitationWorkflow internal constructor(
     private val getIdentityPeerState: GetIdentityPeerStateUseCase,
     private val conversationRepository: DirectConversationRepository,
     private val resolveContactInvitationRoutingId: ResolveContactInvitationRoutingIdUseCase,
-    private val getIdentityPeerDisplayName: GetIdentityPeerDisplayNameUseCase,
+    private val getContactDisplayName: GetContactDisplayNameUseCase,
     private val localPhoneNumberSource: LocalPhoneNumberSource,
     private val startIdentityExchange: StartIdentityExchangeUseCase,
     private val recordOutgoingDirectInvitation: RecordOutgoingDirectInvitationUseCase
@@ -70,7 +70,7 @@ class StartDirectInvitationWorkflow internal constructor(
             is Step.LoadLabels ->
                 Outcome.LabelsLoaded(
                     peerDisplayName =
-                        getIdentityPeerDisplayName(step.command.contactId).getOrThrow(),
+                        getContactDisplayName(step.command.contactId).getOrThrow(),
                     senderLabel = localPhoneNumberSource.getLocalPhoneNumber().getOrThrow()
                 )
             is Step.StartExchange -> {

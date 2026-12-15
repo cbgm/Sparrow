@@ -1,7 +1,5 @@
-package com.cbgm.sparrow.feature.contacts.domain.usecase
+package com.cbgm.sparrow.feature.contacts.domain.model
 
-import com.cbgm.sparrow.feature.contacts.domain.model.Contact
-import com.cbgm.sparrow.feature.contacts.domain.model.SparrowIdentity
 import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
 
 /** Compatibility projection for callers migrating from Contact.sparrowIdentity.

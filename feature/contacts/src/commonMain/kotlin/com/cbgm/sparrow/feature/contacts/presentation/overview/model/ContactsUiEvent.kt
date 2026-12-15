@@ -29,4 +29,23 @@ sealed interface ContactsUiEvent {
     ) : ContactsUiEvent
 
     data object SelectionConfirmed : ContactsUiEvent
+
+    data class AddToPhoneBookClicked(
+        val contactId: String,
+        val phoneNumber: String
+    ) : ContactsUiEvent
+
+    data class AddedToPhoneBook(
+        val contactId: String,
+        val phoneNumber: String
+    ) : ContactsUiEvent
+
+    data class RemoveClicked(
+        val contactId: String,
+        val contactName: String?
+    ) : ContactsUiEvent
+
+    data class RemoveConfirmed(
+        val contactId: String
+    ) : ContactsUiEvent
 }

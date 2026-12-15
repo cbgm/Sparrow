@@ -49,12 +49,6 @@ internal object UnusedContacts : ContactRepository {
 
     override suspend fun getContact(contactId: String): Result<Contact?> = error(NOT_USED)
 
-    override suspend fun usePhoneNumberAsDisplayNameWhenMissing(
-        contactId: String,
-        phoneNumber: String,
-        updatedAtEpochMilliseconds: Long
-    ): Result<Unit> = error(NOT_USED)
-
     override suspend fun findOrCreateByPhoneNumber(phoneNumber: String): Result<Contact> = error(NOT_USED)
 
     override suspend fun resolveAuthenticatedPeerContact(senderContactId: String?, phoneNumber: String?): Result<String> =

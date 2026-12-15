@@ -19,9 +19,11 @@ actual fun rememberDeviceContactsPermissionRequest(
 
     val permissionLauncher =
         rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.RequestPermission()
-        ) { granted ->
-            if (granted) {
+            contract = ActivityResultContracts.RequestMultiplePermissions()
+        ) { permissions ->
+            val readGranted = permissions[Manifest.permission.READ_CONTACTS] ?: false
+            val writeGranted = permissions[Manifest.permission.WRITE_CONTACTS] ?: false
+            if (readGranted && writeGranted) {
                 onPermissionGranted()
             } else {
                 onPermissionDenied()
@@ -35,17 +37,26 @@ actual fun rememberDeviceContactsPermissionRequest(
         onPermissionDenied
     ) {
         {
-            val permissionGranted =
+            val readGranted =
                 ContextCompat.checkSelfPermission(
                     context,
                     Manifest.permission.READ_CONTACTS
                 ) == PackageManager.PERMISSION_GRANTED
 
-            if (permissionGranted) {
+            val writeGranted =
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.WRITE_CONTACTS
+                ) == PackageManager.PERMISSION_GRANTED
+
+            if (readGranted && writeGranted) {
                 onPermissionGranted()
             } else {
                 permissionLauncher.launch(
-                    Manifest.permission.READ_CONTACTS
+                    arrayOf(
+                        Manifest.permission.READ_CONTACTS,
+                        Manifest.permission.WRITE_CONTACTS
+                    )
                 )
             }
         }

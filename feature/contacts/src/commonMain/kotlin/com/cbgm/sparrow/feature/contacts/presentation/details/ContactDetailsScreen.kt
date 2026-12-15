@@ -85,6 +85,7 @@ fun ContactDetailsScreen(
                 onShareContact = { onUiEvent(ContactDetailsUiEvent.ShareContactClicked) },
                 onVerifyIdentity = { onUiEvent(ContactDetailsUiEvent.VerifyIdentityClicked) },
                 onMediaAndFiles = { onUiEvent(ContactDetailsUiEvent.MediaAndFilesClicked) },
+                onAddDeviceContact = { onUiEvent(ContactDetailsUiEvent.AddToPhoneBookClicked) },
                 onCopyPhoneNumber = { number ->
                     clipboardWriter.copyText(number)
                     copiedEvent++

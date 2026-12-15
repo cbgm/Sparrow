@@ -21,6 +21,7 @@ kotlin {
             implementation(projects.feature.identity)
             implementation(projects.feature.transport)
             implementation(projects.data.database)
+            implementation(projects.data.datastore)
 
             implementation(libs.bundles.compose)
             implementation(libs.bundles.coroutines)

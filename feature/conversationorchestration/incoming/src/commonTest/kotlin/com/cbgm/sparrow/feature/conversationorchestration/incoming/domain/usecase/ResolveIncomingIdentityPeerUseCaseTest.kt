@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
-import com.cbgm.sparrow.feature.contacts.domain.model.identity.IdentityPeerMerge
+import com.cbgm.sparrow.feature.contacts.domain.model.ContactMerge
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
-import com.cbgm.sparrow.feature.contacts.domain.repository.IdentityPeerRepository
-import com.cbgm.sparrow.feature.contacts.domain.usecase.identity.InspectContactPeerUseCase
+import com.cbgm.sparrow.feature.contacts.domain.repository.ContactMergeRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.InspectContactPeerUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.RemoteIdentityReplacementRequiredException
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
@@ -45,7 +45,7 @@ class ResolveIncomingIdentityPeerUseCaseTest {
         val result = resolve(contacts, identities)("incoming", null, byteArrayOf(1), byteArrayOf(2)).getOrThrow()
         assertEquals("existing", result.peerId)
         assertTrue(result.wasKnownPeer)
-        assertEquals(listOf(IdentityPeerMerge("incoming", "existing", true)), result.merges)
+        assertEquals(listOf(ContactMerge("incoming", "existing", true)), result.merges)
     }
 
     @Test
@@ -97,7 +97,7 @@ class ResolveIncomingIdentityPeerUseCaseTest {
         )
         val resolution = resolve(contacts, identities)("incoming", "+491234567890", byteArrayOf(1), byteArrayOf(2)).getOrThrow()
         assertEquals("existing", resolution.peerId)
-        assertEquals(listOf(IdentityPeerMerge("incoming", "existing", true)), resolution.merges)
+        assertEquals(listOf(ContactMerge("incoming", "existing", true)), resolution.merges)
     }
 
     @Test
@@ -225,7 +225,7 @@ class ResolveIncomingIdentityPeerUseCaseTest {
             byteArrayOf(1),
             byteArrayOf(2)
         ).getOrThrow()
-        assertEquals(listOf(IdentityPeerMerge("incoming", "existing", true)), result.merges)
+        assertEquals(listOf(ContactMerge("incoming", "existing", true)), result.merges)
         assertTrue(result.inheritsBlock)
     }
 
@@ -281,7 +281,7 @@ class ResolveIncomingIdentityPeerUseCaseTest {
         val phonePeerId: String? = null,
         val knownPeerIds: Set<String> = emptySet(),
         val linkablePeerIds: Set<String> = emptySet()
-    ) : IdentityPeerRepository {
+    ) : ContactMergeRepository {
         override suspend fun getDisplayName(peerId: String): Result<String?> = Result.success(null)
 
         override suspend fun containsPeer(peerId: String): Result<Boolean> =
@@ -297,7 +297,11 @@ class ResolveIncomingIdentityPeerUseCaseTest {
             remotePhoneNumber: String?
         ): Result<Boolean> = Result.success(peerId in existingPeerIds)
 
-        override suspend fun applyMerge(merge: IdentityPeerMerge): Result<Unit> = Result.success(Unit)
+        override suspend fun applyMerge(merge: ContactMerge): Result<Unit> = Result.success(Unit)
+
+        override suspend fun removePeerIdentity(peerId: String): Result<Unit> = Result.success(Unit)
+
+        override suspend fun repairPhoneNumberDisplayNames(): Result<Int> = Result.success(0)
 
         override suspend fun isLinkablePhoneContact(peerId: String): Result<Boolean> =
             Result.success(peerId in linkablePeerIds)

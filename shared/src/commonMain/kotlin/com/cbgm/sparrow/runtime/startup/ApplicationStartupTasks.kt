@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.runtime.startup
 
+import com.cbgm.sparrow.feature.contacts.domain.usecase.RepairPhoneNumberDisplayNamesUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.InitAppLanguageUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.InitAppThemeModeUseCase
 import com.cbgm.sparrow.presentation.model.AppInitializationDependencies
@@ -15,6 +16,7 @@ import com.cbgm.sparrow.runtime.startup.task.MaintainControlPlaneDirectoryStartu
 import com.cbgm.sparrow.runtime.startup.task.MaintainControlPlaneHealthStartupTask
 import com.cbgm.sparrow.runtime.startup.task.PublishUnpublishedGroupStateStartupTask
 import com.cbgm.sparrow.runtime.startup.task.RecoverInterruptedDirectSendsStartupTask
+import com.cbgm.sparrow.runtime.startup.task.RepairPhoneNumberDisplayNamesStartupTask
 import com.cbgm.sparrow.runtime.startup.task.ResolveIdentityStatusStartupTask
 import com.cbgm.sparrow.runtime.startup.task.RestoreControlPlaneDirectoryStartupTask
 import com.cbgm.sparrow.runtime.startup.task.StartApprovedIdentityReconnectionObserverStartupTask
@@ -32,11 +34,13 @@ import com.cbgm.sparrow.runtime.startup.task.ValidateConversationWorkflowsStartu
 fun createApplicationStartupTasks(
     initAppLanguageUseCase: InitAppLanguageUseCase,
     initAppThemeModeUseCase: InitAppThemeModeUseCase,
+    repairPhoneNumberDisplayNamesUseCase: RepairPhoneNumberDisplayNamesUseCase,
     initialization: AppInitializationDependencies
 ): List<StartupTask> =
     listOf(
         InitializeAppLanguageStartupTask(initAppLanguageUseCase),
         InitializeAppThemeStartupTask(initAppThemeModeUseCase),
+        RepairPhoneNumberDisplayNamesStartupTask(repairPhoneNumberDisplayNamesUseCase),
         InitializeCryptoRuntimeStartupTask(initialization),
         ValidateConversationWorkflowsStartupTask(initialization),
         LoadControlPlaneConfigurationStartupTask(initialization),

@@ -255,7 +255,8 @@ private fun org.koin.core.module.Module.registerViewModelControllers() {
             getGroupLeaveRequirement = get(),
             observePendingRemoteIdentityChanges = get(),
             deleteConversationDraft = get(),
-            observeWaitingForRoute = get()
+            observeWaitingForRoute = get(),
+            linkAddedPhoneBookContact = get()
         )
     }
 

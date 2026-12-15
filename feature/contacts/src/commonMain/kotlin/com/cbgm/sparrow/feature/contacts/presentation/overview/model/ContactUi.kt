@@ -10,5 +10,7 @@ data class ContactUi(
     val preferredPhoneNumber: String?,
     val phoneNumbers: List<String>,
     val hasSparrowIdentity: Boolean,
-    val deviceContactMissing: Boolean
+    val deviceContactMissing: Boolean,
+    /** Not linked to a phone book entry: the row offers adding it to the phone book. */
+    val canAddToPhoneBook: Boolean = false
 )

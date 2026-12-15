@@ -64,7 +64,7 @@ class ReceiveDirectMessageWorkflow internal constructor(
             is Step.ReadMessage -> Outcome.MessageRead(rejectInvalid { readMessage(step.command) })
             is Step.FindExisting -> findExisting(step)
             is Step.UpdateSenderProfile -> {
-                updateIncomingSenderProfile(context.contactId, packet, context.receivedAtEpochMilliseconds).getOrThrow()
+                updateIncomingSenderProfile(context.contactId, packet).getOrThrow()
                 Outcome.SenderProfileUpdated(step.content)
             }
             is Step.StoreMessage -> {

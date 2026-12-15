@@ -21,7 +21,9 @@ data class GroupMemberVerificationUiState(
     /** The member presented new keys (for example after installing Sparrow anew) that the user has not confirmed yet. */
     val identityReviewPending: Boolean = false,
     /** The local user's own row as admin and creator of the group: shown as verified. */
-    val isLocalCreator: Boolean = false
+    val isLocalCreator: Boolean = false,
+    /** A member whose contact isn't linked to the phone book: the row offers adding it there. */
+    val phoneBookCandidate: PhoneBookCandidateUi? = null
 ) {
     val stableKey: String
         get() =
@@ -46,10 +48,10 @@ data class GroupVerificationSummaryUiState(
     val currentMemberContactIds: Set<String> = emptySet(),
     val requiresAdminPromotionBeforeLeave: Boolean = false,
     val promotableContactIds: Set<String> = emptySet()
-) {
-    val isFullyVerified: Boolean
-        get() =
-            hasAuthoritativeState &&
-                activeParticipantCount > 0 &&
-                mutuallyVerifiedParticipantCount == activeParticipantCount
-}
+)
+
+/** What adding a member to the phone book needs: the contact to link afterwards and the number to pre-fill. */
+data class PhoneBookCandidateUi(
+    val contactId: String,
+    val phoneNumber: String
+)

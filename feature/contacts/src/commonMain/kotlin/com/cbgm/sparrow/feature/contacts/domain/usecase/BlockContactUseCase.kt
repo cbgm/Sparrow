@@ -2,15 +2,15 @@ package com.cbgm.sparrow.feature.contacts.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
+import com.cbgm.sparrow.feature.contacts.domain.repository.ContactMergeRepository
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactRepository
-import com.cbgm.sparrow.feature.contacts.domain.repository.IdentityPeerRepository
 import com.cbgm.sparrow.protocol.mailbox.MailboxCapabilityLifecycle
 import com.cbgm.sparrow.protocol.mailbox.NoOpMailboxCapabilityLifecycle
 
 class BlockContactUseCase(
     private val blocklistRepository: ContactBlocklistRepository,
     private val contactRepository: ContactRepository,
-    private val identityPeerRepository: IdentityPeerRepository,
+    private val contactMergeRepository: ContactMergeRepository,
     private val mailboxCapabilityLifecycle: MailboxCapabilityLifecycle = NoOpMailboxCapabilityLifecycle
 ) {
     suspend operator fun invoke(contactId: String): Result<Unit> =
@@ -24,7 +24,7 @@ class BlockContactUseCase(
     suspend fun byPhoneNumber(phoneNumber: String): Result<Unit> =
         safeSuspendCall(logFailure = false) {
             val contactId =
-                identityPeerRepository.findEquivalentPhonePeerId(phoneNumber).getOrThrow()
+                contactMergeRepository.findEquivalentPhonePeerId(phoneNumber).getOrThrow()
                     ?: contactRepository.findOrCreateByPhoneNumber(phoneNumber).getOrThrow().id
             invoke(contactId).getOrThrow()
         }

@@ -199,20 +199,6 @@ class ContactRepositoryImpl(
                 ?.toContact()
         }
 
-    override suspend fun usePhoneNumberAsDisplayNameWhenMissing(
-        contactId: String,
-        phoneNumber: String,
-        updatedAtEpochMilliseconds: Long
-    ): Result<Unit> = safeSuspendCall {
-        require(contactId.isNotBlank())
-        require(phoneNumber.isNotBlank())
-        contactDataSource.usePhoneNumberAsDisplayNameWhenMissing(
-            contactId = contactId,
-            phoneNumber = phoneNumber,
-            updatedAtEpochMilliseconds = updatedAtEpochMilliseconds
-        )
-    }
-
     override suspend fun resolveAuthenticatedPeerContact(
         senderContactId: String?,
         phoneNumber: String?
@@ -229,11 +215,6 @@ class ContactRepositoryImpl(
                             preferredPhoneNumberId = phoneNumberId,
                             updatedAtEpochMilliseconds = now
                         )
-                    )
-                    contactDataSource.usePhoneNumberAsDisplayNameWhenMissing(
-                        contactId = senderContactId,
-                        phoneNumber = number,
-                        updatedAtEpochMilliseconds = now
                     )
                     contactDataSource.upsertPhoneNumbers(
                         listOf(
@@ -264,7 +245,7 @@ class ContactRepositoryImpl(
         contactDataSource.upsertContact(
             ContactEntity(
                 id = contactId,
-                displayName = number,
+                displayName = null,
                 deviceContactId = null,
                 deviceContactLinkStatus = DeviceContactLinkStatus.NOT_LINKED.name,
                 preferredPhoneNumberId = phoneNumberId,

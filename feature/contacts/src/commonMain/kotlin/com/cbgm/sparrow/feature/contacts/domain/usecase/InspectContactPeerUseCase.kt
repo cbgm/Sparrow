@@ -1,10 +1,10 @@
-package com.cbgm.sparrow.feature.contacts.domain.usecase.identity
+package com.cbgm.sparrow.feature.contacts.domain.usecase
 
-import com.cbgm.sparrow.feature.contacts.domain.repository.IdentityPeerRepository
+import com.cbgm.sparrow.feature.contacts.domain.repository.ContactMergeRepository
 
 /** Exposes Contacts-owned facts to cross-feature lifecycle orchestration. */
 class InspectContactPeerUseCase(
-    private val repository: IdentityPeerRepository
+    private val repository: ContactMergeRepository
 ) {
     suspend fun containsPeer(peerId: String): Result<Boolean> = repository.containsPeer(peerId)
 

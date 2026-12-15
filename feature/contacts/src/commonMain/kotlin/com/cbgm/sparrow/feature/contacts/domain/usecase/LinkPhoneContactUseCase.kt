@@ -1,9 +1,9 @@
-package com.cbgm.sparrow.feature.contacts.domain.usecase.identity
+package com.cbgm.sparrow.feature.contacts.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
-import com.cbgm.sparrow.feature.contacts.domain.repository.IdentityPeerRepository
+import com.cbgm.sparrow.feature.contacts.domain.repository.ContactMergeRepository
 
 /**
  * Links an accepted Sparrow contact to the phone book contact whose number it claimed. The user chose this by
@@ -11,7 +11,7 @@ import com.cbgm.sparrow.feature.contacts.domain.repository.IdentityPeerRepositor
  * blocked, is left alone, so linking never carries a contact out of the blocklist.
  */
 class LinkPhoneContactUseCase(
-    private val repository: IdentityPeerRepository,
+    private val repository: ContactMergeRepository,
     private val blocklistRepository: ContactBlocklistRepository
 ) {
     suspend operator fun invoke(

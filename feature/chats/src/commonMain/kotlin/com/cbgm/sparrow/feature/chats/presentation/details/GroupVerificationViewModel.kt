@@ -23,7 +23,10 @@ import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupLeaveUiSta
 import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupTitleUiState
 import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupVerificationSummaryUiState
 import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupVerificationUiState
+import com.cbgm.sparrow.feature.contacts.domain.model.Contact
+import com.cbgm.sparrow.feature.contacts.domain.model.DeviceContactLinkStatus
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactSafetyNumberUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.LinkAddedPhoneBookContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.ConversationOrchestrator
 import com.cbgm.sparrow.feature.conversationorchestration.api.awaitResult
@@ -68,7 +71,8 @@ class GroupVerificationViewModel(
     private val getGroupLeaveRequirement: GetGroupLeaveRequirementUseCase,
     observePendingRemoteIdentityChanges: ObservePendingRemoteIdentityChangesUseCase,
     private val deleteConversationDraft: DeleteConversationDraftUseCase,
-    observeWaitingForRoute: ObserveWaitingForRouteUseCase
+    observeWaitingForRoute: ObserveWaitingForRouteUseCase,
+    private val linkAddedPhoneBookContact: LinkAddedPhoneBookContactUseCase
 ) : BaseViewModel() {
     /** Name, description and picture changes wait for a route like messages; the banner says so. */
     val waitingForRoute: StateFlow<Boolean> =
@@ -108,8 +112,10 @@ class GroupVerificationViewModel(
             avatarActionState,
             titleActionState,
             descriptionActionState,
-            observePendingRemoteIdentityChanges()
-        ) { context, avatarAction, titleAction, descriptionAction, identityChanges ->
+            combine(observePendingRemoteIdentityChanges(), contacts) { changes, contacts ->
+                changes to contacts.toPhoneBookCandidates()
+            }
+        ) { context, avatarAction, titleAction, descriptionAction, (identityChanges, phoneBookCandidates) ->
             val groupState = context.verification
             val administration = context.administration
             val summary =
@@ -125,7 +131,8 @@ class GroupVerificationViewModel(
                     remoteAdminContactIds = administration.adminContactIds,
                     currentMemberContactIds = administration.currentMemberContactIds,
                     promotableContactIds = administration.promotableContactIds,
-                    requiresAdminPromotionBeforeLeave = administration.requiresPromotionBeforeLeave
+                    requiresAdminPromotionBeforeLeave = administration.requiresPromotionBeforeLeave,
+                    phoneBookCandidates = phoneBookCandidates
                 ).withIdentityReviews(identityChanges.mapTo(mutableSetOf()) { change -> change.peerId })
 
             GroupOverviewSnapshot(
@@ -219,11 +226,29 @@ class GroupVerificationViewModel(
             GroupDetailsUiEvent.RemoveGroupAvatarClicked -> removeCurrentGroupAvatar()
             is GroupDetailsUiEvent.SaveGroupTitleClicked -> saveGroupTitle(event.title)
             is GroupDetailsUiEvent.SaveGroupDescriptionClicked -> saveGroupDescription(event.description)
-            GroupDetailsUiEvent.AddMembersClicked -> Unit
+            is GroupDetailsUiEvent.AddedToPhoneBook -> linkPhoneBookEntry(event.contactId, event.phoneNumber)
+            GroupDetailsUiEvent.AddMembersClicked,
+            is GroupDetailsUiEvent.AddToPhoneBookClicked -> Unit
             GroupDetailsUiEvent.MediaAndFilesClicked ->
                 navigator.navigateTo(AppRoute.AttachmentManagement(conversationId))
         }
     }
+
+    // The member list observes the contacts, so the linked name replaces the number on its own.
+    private fun linkPhoneBookEntry(contactId: String, phoneNumber: String) {
+        viewModelScope.launch {
+            linkAddedPhoneBookContact(contactId, phoneNumber)
+                .onFailure { error ->
+                    SparrowLog.error("GroupVerificationViewModel", "Linking the new phone book entry failed", error)
+                }
+        }
+    }
+
+    private fun List<Contact>.toPhoneBookCandidates(): Map<String, String> =
+        filter { contact -> contact.deviceContactLinkStatus != DeviceContactLinkStatus.LINKED }
+            .associate { contact ->
+                contact.id to (contact.preferredPhoneNumber?.value?.takeIf(String::isNotBlank) ?: contact.displayName.orEmpty())
+            }
 
     fun onUiEvent(event: AddGroupMembersUiEvent) {
         when (event) {

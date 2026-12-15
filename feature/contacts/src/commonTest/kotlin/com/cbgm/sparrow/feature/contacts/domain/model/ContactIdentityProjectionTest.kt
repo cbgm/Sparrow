@@ -1,10 +1,8 @@
-package com.cbgm.sparrow.feature.contacts.domain.usecase
+package com.cbgm.sparrow.feature.contacts.domain.model
 
-import com.cbgm.sparrow.feature.contacts.domain.model.Contact
-import com.cbgm.sparrow.feature.contacts.domain.model.DeviceContactLinkStatus
-import com.cbgm.sparrow.feature.contacts.domain.model.ImportContactRequest
-import com.cbgm.sparrow.feature.contacts.domain.model.ImportDeviceContactRequest
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactsUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
@@ -116,12 +114,6 @@ class ContactIdentityProjectionTest {
 
         override suspend fun upsertImportedContact(request: ImportContactRequest): Result<Contact> =
             error("Not used")
-
-        override suspend fun usePhoneNumberAsDisplayNameWhenMissing(
-            contactId: String,
-            phoneNumber: String,
-            updatedAtEpochMilliseconds: Long
-        ): Result<Unit> = error("Not used")
 
         override suspend fun findOrCreateByPhoneNumber(phoneNumber: String): Result<Contact> = error("Not used")
 

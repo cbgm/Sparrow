@@ -36,6 +36,7 @@ import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupDetailsUiS
 import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupLeavePrompt
 import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupMemberVerificationUiState
 import com.cbgm.sparrow.feature.chats.presentation.verification.GroupMemberVerificationFlow
+import com.cbgm.sparrow.feature.contacts.device.rememberDeviceContactInsertLauncher
 import com.cbgm.sparrow.feature.identity.presentation.verification.IdentityVerificationScreen
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_cancel
@@ -90,6 +91,17 @@ fun GroupDetailsFlow(
         }
     }
 
+    var addingContactId by rememberSaveable { mutableStateOf<String?>(null) }
+    val addToPhoneBook =
+        rememberDeviceContactInsertLauncher(
+            onContactInserted = { phoneNumber ->
+                addingContactId?.let { contactId ->
+                    verificationViewModel.onUiEvent(GroupDetailsUiEvent.AddedToPhoneBook(contactId, phoneNumber))
+                }
+                addingContactId = null
+            }
+        )
+
     val visibleContent =
         when {
             content == DetailsContent.VerifyIdentity && uiState.selectedMember == null ->
@@ -140,6 +152,10 @@ fun GroupDetailsFlow(
                             onContentChanged = { content = it },
                             onLeaveRequested = {
                                 verificationViewModel.onUiEvent(GroupDetailsUiEvent.LeaveGroupClicked)
+                            },
+                            onAddToPhoneBook = { request ->
+                                addingContactId = request.contactId
+                                addToPhoneBook(request.phoneNumber)
                             }
                         )
                     }
@@ -244,11 +260,13 @@ private fun handleOverviewUiEvent(
     event: GroupDetailsUiEvent,
     viewModel: GroupVerificationViewModel,
     onContentChanged: (DetailsContent) -> Unit,
-    onLeaveRequested: () -> Unit
+    onLeaveRequested: () -> Unit,
+    onAddToPhoneBook: (GroupDetailsUiEvent.AddToPhoneBookClicked) -> Unit
 ) {
     when (event) {
         GroupDetailsUiEvent.AddMembersClicked -> onContentChanged(DetailsContent.AddMembers)
         GroupDetailsUiEvent.LeaveGroupClicked -> onLeaveRequested()
+        is GroupDetailsUiEvent.AddToPhoneBookClicked -> onAddToPhoneBook(event)
         is GroupDetailsUiEvent.VerifyMemberClicked -> {
             viewModel.onUiEvent(event)
             onContentChanged(DetailsContent.VerifyIdentity)

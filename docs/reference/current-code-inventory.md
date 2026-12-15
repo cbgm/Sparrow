@@ -496,7 +496,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ContactRepositoryImpl` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/data/repository/ContactRepositoryImpl.kt` |
 | `ResolvedContactImportDto` | data class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/data/repository/ContactRepositoryImpl.kt` |
 | `ContactTransportRepositoryImpl` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/data/repository/ContactTransportRepositoryImpl.kt` |
-| `IdentityPeerRepositoryImpl` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/data/repository/IdentityPeerRepositoryImpl.kt` |
+| `ContactMergeRepositoryImpl` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/data/repository/ContactMergeRepositoryImpl.kt` |
 | `BlockedContactsContext` | data class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/model/BlockedContactsContext.kt` |
 | `Contact` | data class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/model/Contact.kt` |
 | `ContactBlocklist` | data class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/model/ContactBlocklist.kt` |
@@ -523,15 +523,15 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DeviceContact` | data class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/model/device/DeviceContact.kt` |
 | `DevicePhoneNumber` | data class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/model/device/DevicePhoneNumber.kt` |
 | `DevicePhoneNumberType` | enum class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/model/device/DevicePhoneNumberType.kt` |
-| `IdentityPeerMerge` | data class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/model/identity/IdentityPeerResolution.kt` |
-| `IdentityPeerResolution` | data class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/model/identity/IdentityPeerResolution.kt` |
+| `ContactMerge` | data class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/model/IncomingContactResolution.kt` |
+| `IncomingContactResolution` | data class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/model/IncomingContactResolution.kt` |
 | `ContactBlocklistRepository` | interface | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/repository/ContactBlocklistRepository.kt` |
 | `ContactRepository` | interface | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/repository/ContactRepository.kt` |
 | `ContactTransportRepository` | interface | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/repository/ContactTransportRepository.kt` |
 | `DeviceContactWriterRepository` | interface | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/repository/DeviceContactWriterRepository.kt` |
 | `DeviceContactsPermissionRepository` | interface | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/repository/DeviceContactsPermissionRepository.kt` |
 | `DeviceContactsRepository` | interface | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/repository/DeviceContactsRepository.kt` |
-| `IdentityPeerRepository` | interface | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/repository/IdentityPeerRepository.kt` |
+| `ContactMergeRepository` | interface | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/repository/ContactMergeRepository.kt` |
 | `AddDeviceContactUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/AddDeviceContactUseCase.kt` |
 | `BlockContactUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/BlockContactUseCase.kt` |
 | `GetContactSafetyNumberUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/GetContactSafetyNumberUseCase.kt` |
@@ -544,7 +544,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ObserveContactDetailsContextUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ObserveContactDetailsContextUseCase.kt` |
 | `ObserveContactUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ObserveContactUseCase.kt` |
 | `ObserveContactsUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ObserveContactsUseCase.kt` |
-| `ObserveIdentitySetupModeUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ObserveIdentitySetupModeUseCase.kt` |
 | `ReconcileContactTransportRoutingUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ReconcileContactTransportRoutingUseCase.kt` |
 | `ResolveContactBootstrapRoutingIdUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ResolveContactBootstrapRoutingIdUseCase.kt` |
 | `ResolveContactIdByRoutingIdUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ResolveContactIdByRoutingIdUseCase.kt` |
@@ -552,11 +551,13 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ResolveContactTransportRoutingIdUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ResolveContactTransportRoutingIdUseCase.kt` |
 | `ResolveIncomingPeerContactsUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ResolveIncomingPeerContactsUseCase.kt` |
 | `UnblockContactUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/UnblockContactUseCase.kt` |
-| `ApplyIdentityPeerMergeUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/identity/ApplyIdentityPeerMergeUseCase.kt` |
-| `GetIdentityPeerDisplayNameUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/identity/GetIdentityPeerDisplayNameUseCase.kt` |
-| `InspectContactPeerUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/identity/InspectContactPeerUseCase.kt` |
-| `LinkPhoneContactUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/identity/LinkPhoneContactUseCase.kt` |
-| `UpdateIncomingIdentityPeerMetadataUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/identity/UpdateIncomingIdentityPeerMetadataUseCase.kt` |
+| `MergeDuplicateContactsUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/MergeDuplicateContactsUseCase.kt` |
+| `GetContactDisplayNameUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/GetContactDisplayNameUseCase.kt` |
+| `InspectContactPeerUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/InspectContactPeerUseCase.kt` |
+| `LinkPhoneContactUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/LinkPhoneContactUseCase.kt` |
+| `LinkAddedPhoneBookContactUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/LinkAddedPhoneBookContactUseCase.kt` |
+| `DeleteContactUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/DeleteContactUseCase.kt` |
+| `UpdateIncomingContactPhoneNumberUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/UpdateIncomingContactPhoneNumberUseCase.kt` |
 | `BlockedContactsActionState` | data class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/presentation/blocklist/BlockedContactsViewModel.kt` |
 | `BlockedContactsFormState` | data class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/presentation/blocklist/BlockedContactsViewModel.kt` |
 | `BlockedContactsViewModel` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/presentation/blocklist/BlockedContactsViewModel.kt` |
@@ -1119,6 +1120,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GroupTitleUiState` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/details/model/GroupTitleUiState.kt` |
 | `GroupMemberVerificationState` | enum class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/details/model/GroupVerificationSummaryUiState.kt` |
 | `GroupMemberVerificationUiState` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/details/model/GroupVerificationSummaryUiState.kt` |
+| `PhoneBookCandidateUi` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/details/model/GroupVerificationSummaryUiState.kt` |
 | `GroupVerificationSummaryUiState` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/details/model/GroupVerificationSummaryUiState.kt` |
 | `GroupVerificationUiState` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/details/model/GroupVerificationUiState.kt` |
 | `DirectConversationActionsController` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/direct/DirectConversationActionsController.kt` |

@@ -48,6 +48,7 @@ internal fun ContactDetailsContent(
     onShareContact: () -> Unit,
     onVerifyIdentity: () -> Unit,
     onMediaAndFiles: () -> Unit,
+    onAddDeviceContact: () -> Unit,
     scrollState: ScrollState,
     innerPadding: PaddingValues,
     onCopyPhoneNumber: (String) -> Unit,
@@ -74,18 +75,24 @@ internal fun ContactDetailsContent(
                         title = stringResource(Res.string.base_phone_numbers),
                         subtitle = contact.preferredPhoneNumber,
                         onClick = { onPageSelected(ContactDetailPage.Phones) },
-                        onLongClick = contact.preferredPhoneNumber?.let { number -> { onCopyPhoneNumber(number) } }
+                        onLongClick = contact.preferredPhoneNumber?.let { number ->
+                            {
+                                onCopyPhoneNumber(
+                                    number
+                                )
+                            }
+                        }
                     )
                     SparrowDetailRow(
                         icon = SparrowIcons.ContactCard,
                         title = stringResource(Res.string.feature_contacts_device_contact),
-                        showChevron = false,
+                        showChevron = contact.deviceContactLinkStatus != DeviceContactLinkUi.LINKED,
                         subtitle = when (contact.deviceContactLinkStatus) {
                             DeviceContactLinkUi.LINKED -> stringResource(Res.string.base_linked)
                             DeviceContactLinkUi.NOT_LINKED -> stringResource(Res.string.feature_contacts_not_linked)
                             DeviceContactLinkUi.MISSING -> stringResource(Res.string.feature_contacts_device_contact_missing)
                         },
-                        onClick = null
+                        onClick = { if (contact.deviceContactLinkStatus != DeviceContactLinkUi.LINKED) onAddDeviceContact() }
                     )
                     SparrowDetailRow(
                         icon = SparrowIcons.Shield,
@@ -94,9 +101,11 @@ internal fun ContactDetailsContent(
                             identity == null -> stringResource(Res.string.feature_contacts_no_sparrow_identity)
                             identity.verifiedByMe && identity.mutualKeyExchange && identity.verifiedByContact ->
                                 stringResource(Res.string.feature_contacts_verified_sparrow_contact)
+
                             identity.verifiedByMe -> stringResource(Res.string.feature_contacts_verified_by_you)
                             identity.mutualKeyExchange && identity.verifiedByContact ->
                                 stringResource(Res.string.feature_contacts_verified_by_contact)
+
                             else -> stringResource(Res.string.feature_contacts_sparrow_contact_not_verified)
                         },
                         onClick = { onPageSelected(ContactDetailPage.Identity) }
@@ -124,6 +133,7 @@ internal fun ContactDetailsContent(
                     )
                 }
             }
+
             ContactDetailPage.Phones -> {
                 Column(modifier = Modifier.padding(vertical = MaterialTheme.spacing.small)) {
                     ContactPhoneNumbersSection(
@@ -134,6 +144,7 @@ internal fun ContactDetailsContent(
                     )
                 }
             }
+
             ContactDetailPage.Identity -> {
                 Column(modifier = Modifier.padding(vertical = MaterialTheme.spacing.small)) {
                     val identity = contact.sparrowIdentity
@@ -164,6 +175,7 @@ private fun ContactDetailsContentPreview() {
             onShareContact = {},
             onVerifyIdentity = {},
             onMediaAndFiles = {},
+            onAddDeviceContact = {},
             scrollState = rememberScrollState(),
             innerPadding = PaddingValues(),
             onCopyPhoneNumber = {},

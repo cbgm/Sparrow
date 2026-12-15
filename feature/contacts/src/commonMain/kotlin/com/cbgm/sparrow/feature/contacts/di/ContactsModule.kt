@@ -4,41 +4,44 @@ import com.cbgm.sparrow.core.util.phone.PhoneNumberNormalizer
 import com.cbgm.sparrow.feature.contacts.crypto.SafetyNumberGenerator
 import com.cbgm.sparrow.feature.contacts.data.datasource.ContactByRoutingIdDataSource
 import com.cbgm.sparrow.feature.contacts.data.datasource.ContactLocalDataSource
+import com.cbgm.sparrow.feature.contacts.data.datasource.ContactMaintenanceDataSource
 import com.cbgm.sparrow.feature.contacts.data.datasource.ContactRoutingDataSource
 import com.cbgm.sparrow.feature.contacts.data.datasource.ContactRoutingIdDataSource
 import com.cbgm.sparrow.feature.contacts.data.datasource.ContactRoutingReconciliationDataSource
 import com.cbgm.sparrow.feature.contacts.data.datasource.MailboxContactDataSource
+import com.cbgm.sparrow.feature.contacts.data.repository.ContactMergeRepositoryImpl
 import com.cbgm.sparrow.feature.contacts.data.repository.ContactRepositoryImpl
 import com.cbgm.sparrow.feature.contacts.data.repository.ContactTransportRepositoryImpl
-import com.cbgm.sparrow.feature.contacts.data.repository.IdentityPeerRepositoryImpl
+import com.cbgm.sparrow.feature.contacts.domain.repository.ContactMergeRepository
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactRepository
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactTransportRepository
-import com.cbgm.sparrow.feature.contacts.domain.repository.IdentityPeerRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.AddDeviceContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.BlockContactUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.DeleteContactUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactDisplayNameUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactSafetyNumberUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxContactStatesUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxRouteSigningPublicKeyUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ImportDeviceContactsUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.InspectContactPeerUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.LinkAddedPhoneBookContactUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.LinkPhoneContactUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.MergeDuplicateContactsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveBlockedContactsContextUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactBlocklistUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactDetailsContextUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactsUseCase
-import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ReconcileContactTransportRoutingUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.RepairPhoneNumberDisplayNamesUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactBootstrapRoutingIdUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactIdByRoutingIdUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactInvitationRoutingIdUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactTransportRoutingIdUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveIncomingPeerContactsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.UnblockContactUseCase
-import com.cbgm.sparrow.feature.contacts.domain.usecase.identity.ApplyIdentityPeerMergeUseCase
-import com.cbgm.sparrow.feature.contacts.domain.usecase.identity.GetIdentityPeerDisplayNameUseCase
-import com.cbgm.sparrow.feature.contacts.domain.usecase.identity.InspectContactPeerUseCase
-import com.cbgm.sparrow.feature.contacts.domain.usecase.identity.LinkPhoneContactUseCase
-import com.cbgm.sparrow.feature.contacts.domain.usecase.identity.UpdateIncomingIdentityPeerMetadataUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.UpdateIncomingContactPhoneNumberUseCase
 import com.cbgm.sparrow.feature.contacts.presentation.blocklist.BlockedContactsViewModel
 import com.cbgm.sparrow.feature.contacts.presentation.details.ContactDetailsViewModel
 import com.cbgm.sparrow.feature.contacts.presentation.overview.ContactsViewModel
@@ -53,7 +56,14 @@ val contactsModule =
 
         singleOf(::ContactLocalDataSource)
         singleOf(::ContactRoutingIdDataSource)
-        single { ContactRoutingDataSource(contactDao = get(), contactRoutingIdDao = get(), routingIdGenerator = get()) }
+        singleOf(::ContactMaintenanceDataSource)
+        single {
+            ContactRoutingDataSource(
+                contactDao = get(),
+                contactRoutingIdDao = get(),
+                routingIdGenerator = get()
+            )
+        }
         single {
             ContactByRoutingIdDataSource(
                 contactDao = get(),
@@ -70,7 +80,12 @@ val contactsModule =
         }
         single { MailboxContactDataSource(contactDao = get(), contactRoutingIdDao = get()) }
         single<ContactTransportRepository> {
-            ContactTransportRepositoryImpl(contactRouting = get(), contactByRoutingId = get(), reconciliation = get(), mailboxContacts = get())
+            ContactTransportRepositoryImpl(
+                contactRouting = get(),
+                contactByRoutingId = get(),
+                reconciliation = get(),
+                mailboxContacts = get()
+            )
         }
         factory { ResolveContactTransportRoutingIdUseCase(repository = get()) }
         factory { ResolveContactBootstrapRoutingIdUseCase(repository = get()) }
@@ -78,14 +93,26 @@ val contactsModule =
         factory { ResolveContactIdByRoutingIdUseCase(repository = get()) }
         factory { ReconcileContactTransportRoutingUseCase(repository = get()) }
         factory { GetMailboxContactStatesUseCase(repository = get(), getIdentityPeerState = get()) }
-        factory { GetMailboxRouteSigningPublicKeyUseCase(repository = get(), getIdentityPeerState = get()) }
+        factory {
+            GetMailboxRouteSigningPublicKeyUseCase(
+                repository = get(),
+                getIdentityPeerState = get()
+            )
+        }
 
-        singleOf(::IdentityPeerRepositoryImpl) { bind<IdentityPeerRepository>() }
-        factory { GetIdentityPeerDisplayNameUseCase(repository = get()) }
+        singleOf(::ContactMergeRepositoryImpl) { bind<ContactMergeRepository>() }
+        factory { GetContactDisplayNameUseCase(repository = get()) }
         factory { InspectContactPeerUseCase(repository = get()) }
-        factory { ApplyIdentityPeerMergeUseCase(repository = get()) }
+        factory { MergeDuplicateContactsUseCase(repository = get()) }
         factory { LinkPhoneContactUseCase(repository = get(), blocklistRepository = get()) }
-        factory { UpdateIncomingIdentityPeerMetadataUseCase(repository = get()) }
+        factory {
+            LinkAddedPhoneBookContactUseCase(
+                importDeviceContacts = get(),
+                inspectContactPeer = get(),
+                linkPhoneContact = get()
+            )
+        }
+        factory { UpdateIncomingContactPhoneNumberUseCase(repository = get()) }
 
         single<ContactRepository> {
             ContactRepositoryImpl(
@@ -137,7 +164,7 @@ val contactsModule =
             BlockContactUseCase(
                 blocklistRepository = get(),
                 contactRepository = get(),
-                identityPeerRepository = get(),
+                contactMergeRepository = get(),
                 mailboxCapabilityLifecycle = get()
             )
         }
@@ -148,7 +175,8 @@ val contactsModule =
             UnblockContactUseCase(repository = get())
         }
 
-        factory { ObserveIdentitySetupModeUseCase(repository = get()) }
+        factory { RepairPhoneNumberDisplayNamesUseCase(repository = get()) }
+
         factory {
             ObserveContactDetailsContextUseCase(
                 observeContact = get(),
@@ -160,6 +188,8 @@ val contactsModule =
                 observeContactBlocklist = get()
             )
         }
+
+        factory { DeleteContactUseCase(repository = get()) }
 
         viewModel {
             BlockedContactsViewModel(
@@ -174,7 +204,9 @@ val contactsModule =
             ContactsViewModel(
                 savedStateHandle = get(),
                 observeContacts = get(),
-                importDeviceContacts = get()
+                importDeviceContacts = get(),
+                linkAddedPhoneBookContact = get(),
+                deleteContact = get()
             )
         }
 
@@ -182,7 +214,8 @@ val contactsModule =
             ContactDetailsViewModel(
                 savedStateHandle = get(),
                 observeContactDetailsContext = get(),
-                verifyContact = get()
+                verifyContact = get(),
+                linkAddedPhoneBookContact = get()
             )
         }
     }

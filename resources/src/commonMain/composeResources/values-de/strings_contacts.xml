@@ -62,4 +62,10 @@
     <string name="feature_contacts_error_phone_block_failed">Die Telefonnummer konnte nicht blockiert werden.</string>
     <string name="feature_contacts_error_contact_load_failed">Der Kontakt konnte nicht geladen werden.</string>
     <string name="feature_contacts_error_verify_failed">Die Identität konnte nicht verifiziert werden.</string>
+    <string name="feature_contacts_remove_dialog_title">%1$s entfernen?</string>
+    <string name="feature_contacts_remove_dialog_message">Damit wird der Kontakt aus Sparrow gelöscht, zusammen mit eurem Chat und allen Nachrichten, seiner Mitgliedschaft in deinen Gruppen und seinen Schlüsseln. Das lässt sich nicht rückgängig machen. Dein Telefonbuch bleibt unverändert: Ist der Kontakt dort noch gespeichert, erscheint er wieder als Telefonbuch-Kontakt.</string>
+    <string name="feature_contacts_remove_dialog_confirm">Entfernen</string>
+    <string name="feature_contacts_remove_dialog_cancel">Abbrechen</string>
+    <string name="feature_contacts_swipe_remove">Entfernen</string>
+    <string name="feature_contacts_swipe_add_phonebook">Zum Telefonbuch hinzufügen</string>
 </resources>

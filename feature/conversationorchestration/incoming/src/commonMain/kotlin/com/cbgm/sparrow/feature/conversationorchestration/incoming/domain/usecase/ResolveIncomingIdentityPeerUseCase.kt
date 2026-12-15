@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.contacts.domain.model.identity.IdentityPeerMerge
-import com.cbgm.sparrow.feature.contacts.domain.model.identity.IdentityPeerResolution
+import com.cbgm.sparrow.feature.contacts.domain.model.ContactMerge
+import com.cbgm.sparrow.feature.contacts.domain.model.IncomingContactResolution
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
-import com.cbgm.sparrow.feature.contacts.domain.usecase.identity.InspectContactPeerUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.InspectContactPeerUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.RemoteIdentityReplacementRequiredException
 import com.cbgm.sparrow.feature.identity.domain.model.hasKeys
 import com.cbgm.sparrow.feature.identity.domain.usecase.FindRemoteIdentityPeerIdUseCase
@@ -22,7 +22,7 @@ class ResolveIncomingIdentityPeerUseCase(
         remotePhoneNumber: String?,
         remoteEncryptionPublicKey: ByteArray,
         remoteSigningPublicKey: ByteArray
-    ): Result<IdentityPeerResolution> =
+    ): Result<IncomingContactResolution> =
         safeSuspendCall(logFailure = false) {
             resolve(
                 resolvedPeerId = resolvedPeerId,
@@ -37,7 +37,7 @@ class ResolveIncomingIdentityPeerUseCase(
         remotePhoneNumber: String?,
         remoteEncryptionPublicKey: ByteArray,
         remoteSigningPublicKey: ByteArray
-    ): IdentityPeerResolution {
+    ): IncomingContactResolution {
         val phonePeerId =
             remotePhoneNumber?.let { inspectContactPeer.findEquivalentPhonePeerId(it).getOrThrow() }
         // An orphaned Identity record must not be selected as a nonexistent Contacts peer.
@@ -70,7 +70,7 @@ class ResolveIncomingIdentityPeerUseCase(
         val canMergeResolved = targetPeerId != resolvedPeerId && mayMerge(resolvedPeerId)
         val merges =
             listOfNotNull(
-                IdentityPeerMerge(resolvedPeerId, targetPeerId, moveBootstrapRouting = true).takeIf { canMergeResolved }
+                ContactMerge(resolvedPeerId, targetPeerId, moveBootstrapRouting = true).takeIf { canMergeResolved }
             )
         // A claim is enough to block: an honest sender never claims a blocked contact's number. Keys that prove a
         // known contact outweigh the claim. A merged-away contact hands its block to the contact that remains.
@@ -79,7 +79,7 @@ class ResolveIncomingIdentityPeerUseCase(
         val mergesBlockedContact = merges.any { merge -> blocklistRepository.isBlocked(merge.fromPeerId).getOrThrow() }
         val keysProveKnownContact =
             targetPeerId == identityPeerId && inspectContactPeer.isKnownContact(targetPeerId).getOrThrow()
-        return IdentityPeerResolution(
+        return IncomingContactResolution(
             peerId = targetPeerId,
             wasKnownPeer = keysProveKnownContact || identities[targetPeerId]?.locallyImported == true,
             merges = merges,

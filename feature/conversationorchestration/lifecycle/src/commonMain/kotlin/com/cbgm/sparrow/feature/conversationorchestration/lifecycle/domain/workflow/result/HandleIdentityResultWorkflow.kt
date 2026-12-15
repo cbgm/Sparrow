@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.result
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.contacts.domain.usecase.identity.GetIdentityPeerDisplayNameUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactDisplayNameUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -32,7 +32,7 @@ import kotlin.reflect.KClass
  */
 class HandleIdentityResultWorkflow internal constructor(
     private val engine: WorkflowEngine,
-    private val getIdentityPeerDisplayName: GetIdentityPeerDisplayNameUseCase,
+    private val getContactDisplayName: GetContactDisplayNameUseCase,
     private val handleInvitationResponse: HandleInvitationResponseUseCase,
     private val identitySetupModeRepository: DirectIdentitySetupModeRepository,
     private val sendIdentityVerificationReceipt: SendIdentityVerificationReceiptUseCase,
@@ -61,7 +61,7 @@ class HandleIdentityResultWorkflow internal constructor(
         val result = step.command.result
         return when (step) {
             is Step.ResolveDisplayName ->
-                Outcome.DisplayNameResolved(getIdentityPeerDisplayName(result.peerId).getOrThrow())
+                Outcome.DisplayNameResolved(getContactDisplayName(result.peerId).getOrThrow())
             is Step.RecordIncomingInvitation -> {
                 engine.run(
                     LifecycleCommand.RecordIncomingDirectInvitation(

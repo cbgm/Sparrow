@@ -14,4 +14,10 @@ sealed interface ContactDetailsUiEvent {
     data object ConfirmVerificationClicked : ContactDetailsUiEvent
 
     data object VerificationBackClicked : ContactDetailsUiEvent
+
+    data object AddToPhoneBookClicked : ContactDetailsUiEvent
+
+    data class AddedToPhoneBook(
+        val phoneNumber: String
+    ) : ContactDetailsUiEvent
 }

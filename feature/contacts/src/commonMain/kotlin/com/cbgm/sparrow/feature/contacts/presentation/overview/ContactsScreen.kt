@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +21,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
+import com.cbgm.sparrow.core.ui.component.SwipeActionTone
+import com.cbgm.sparrow.core.ui.component.SwipeRevealAction
+import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.contacts.presentation.overview.components.ContactSelectionCircle
@@ -40,6 +45,8 @@ import com.cbgm.sparrow.feature.contacts.presentation.overview.model.ContactsUiE
 import com.cbgm.sparrow.feature.contacts.presentation.overview.model.ContactsUiState
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_import_contact
+import com.cbgm.sparrow.resources.feature_contacts_swipe_add_phonebook
+import com.cbgm.sparrow.resources.feature_contacts_swipe_remove
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -181,8 +188,8 @@ private fun ContactsContent(
     listState: LazyListState,
     onUiEvent: (ContactsUiEvent) -> Unit,
     onContactSelected: (ContactUi) -> Unit,
-    currentMode: androidx.compose.runtime.State<ContactsScreenMode>,
-    selectedIds: androidx.compose.runtime.State<Set<String>>
+    currentMode: State<ContactsScreenMode>,
+    selectedIds: State<Set<String>>
 ) {
     when (uiState) {
         is ContactsUiState.Loading -> {
@@ -249,8 +256,8 @@ private fun ContactsList(
     listState: LazyListState,
     onUiEvent: (ContactsUiEvent) -> Unit,
     onContactSelected: (ContactUi) -> Unit,
-    currentMode: androidx.compose.runtime.State<ContactsScreenMode>,
-    selectedIds: androidx.compose.runtime.State<Set<String>>
+    currentMode: State<ContactsScreenMode>,
+    selectedIds: State<Set<String>>
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -303,12 +310,44 @@ private fun ContactsList(
                         selectedIds = selectedIds
                     )
                 }
+            },
+            swipeActions = { contact ->
+                if (listMode == ContactsListMode.OVERVIEW) contact.overviewSwipeActions(onUiEvent) else emptyList()
             }
         )
     }
 }
 
 private enum class ContactsListMode { OVERVIEW, ATTACHMENT, SELECTION }
+
+private fun ContactUi.overviewSwipeActions(onUiEvent: (ContactsUiEvent) -> Unit): List<SwipeRevealAction> =
+    buildList {
+        if (canAddToPhoneBook) {
+            val phoneNumber = preferredPhoneNumber?.takeIf { it.isNotBlank() } ?: displayName.orEmpty()
+            add(
+                SwipeRevealAction(
+                    tone = SwipeActionTone.PRIMARY,
+                    onClick = { onUiEvent(ContactsUiEvent.AddToPhoneBookClicked(id, phoneNumber)) }
+                ) {
+                    Icon(
+                        imageVector = SparrowIcons.ContactCard,
+                        contentDescription = stringResource(Res.string.feature_contacts_swipe_add_phonebook)
+                    )
+                }
+            )
+        }
+        add(
+            SwipeRevealAction(
+                tone = SwipeActionTone.DESTRUCTIVE,
+                onClick = { onUiEvent(ContactsUiEvent.RemoveClicked(id, displayName)) }
+            ) {
+                Icon(
+                    imageVector = SparrowIcons.Delete,
+                    contentDescription = stringResource(Res.string.feature_contacts_swipe_remove)
+                )
+            }
+        )
+    }
 
 private fun ContactsScreenMode.toListMode(): ContactsListMode = when (this) {
     is ContactsScreenMode.Overview -> ContactsListMode.OVERVIEW
@@ -319,7 +358,7 @@ private fun ContactsScreenMode.toListMode(): ContactsListMode = when (this) {
 @Composable
 private fun ContactSelectionIndicator(
     contactId: String,
-    selectedIds: androidx.compose.runtime.State<Set<String>>
+    selectedIds: State<Set<String>>
 ) {
     val selected = remember(contactId, selectedIds) {
         derivedStateOf { contactId in selectedIds.value }

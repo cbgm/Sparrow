@@ -220,7 +220,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveContactInvite`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/identity/ReceiveContactInviteWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `VerifyIncomingContactInvitationUseCase`, `ResolveIncomingIdentityPeerUseCase`, `StageIncomingIdentityReviewUseCase`, `MergeIncomingIdentityPeersUseCase`, `UpdateIncomingIdentityPeerMetadataUseCase`, `ReceiveIdentityExchangeUseCase`, `ApplyPeerProfilePictureUseCase`, `ResolveContactInvitationDisplayNameUseCase`
+- **Uses:** `WorkflowEngine`, `VerifyIncomingContactInvitationUseCase`, `ResolveIncomingIdentityPeerUseCase`, `StageIncomingIdentityReviewUseCase`, `MergeIncomingIdentityPeersUseCase`, `UpdateIncomingContactPhoneNumberUseCase`, `ReceiveIdentityExchangeUseCase`, `ApplyPeerProfilePictureUseCase`, `ResolveContactInvitationDisplayNameUseCase`
 
 ```text
 VerifyInvitation -> ResolvePeer -> MergePeers -> [UpdatePeerPhoneNumber] -> ReceiveExchange -> ApplyProfilePicture

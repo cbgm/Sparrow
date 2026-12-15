@@ -14,13 +14,6 @@ interface ContactRepository {
 
     suspend fun getContact(contactId: String): Result<Contact?>
 
-    /** A validated incoming sender phone number is used only if the contact has no display name. */
-    suspend fun usePhoneNumberAsDisplayNameWhenMissing(
-        contactId: String,
-        phoneNumber: String,
-        updatedAtEpochMilliseconds: Long
-    ): Result<Unit>
-
     suspend fun findOrCreateByPhoneNumber(phoneNumber: String): Result<Contact>
 
     /** The packet was already authenticated; update the sender or create an address-book contact. */

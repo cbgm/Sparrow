@@ -92,6 +92,7 @@ val sharedModule =
                     createApplicationStartupTasks(
                         initAppLanguageUseCase = get(),
                         initAppThemeModeUseCase = get(),
+                        repairPhoneNumberDisplayNamesUseCase = get(),
                         initialization = initialization
                     ),
                 backgroundScope = get<ApplicationCoroutineScope>(),

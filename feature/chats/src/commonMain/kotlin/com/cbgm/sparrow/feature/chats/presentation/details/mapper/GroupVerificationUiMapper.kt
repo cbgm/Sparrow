@@ -11,6 +11,7 @@ import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupMemberVeri
 import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupTitleUiState
 import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupVerificationSummaryUiState
 import com.cbgm.sparrow.feature.chats.presentation.details.model.GroupVerificationUiState
+import com.cbgm.sparrow.feature.chats.presentation.details.model.PhoneBookCandidateUi
 import com.cbgm.sparrow.feature.contacts.domain.model.Contact
 import com.cbgm.sparrow.feature.contacts.presentation.overview.mapper.filterContacts
 import com.cbgm.sparrow.feature.contacts.presentation.overview.mapper.toContactGroups
@@ -27,7 +28,8 @@ internal fun buildGroupVerificationSummary(
     remoteAdminContactIds: Set<String> = emptySet(),
     currentMemberContactIds: Set<String> = emptySet(),
     promotableContactIds: Set<String> = emptySet(),
-    requiresAdminPromotionBeforeLeave: Boolean = false
+    requiresAdminPromotionBeforeLeave: Boolean = false,
+    phoneBookCandidates: Map<String, String> = emptyMap()
 ): GroupVerificationSummaryUiState {
     val participantRows =
         rows
@@ -61,7 +63,8 @@ internal fun buildGroupVerificationSummary(
                     isLocalAdmin &&
                         isActive &&
                         row.contactId != null &&
-                        !row.adminVerifiedParticipant
+                        !row.adminVerifiedParticipant,
+                phoneBookCandidate = row.contactId.toPhoneBookCandidate(phoneBookCandidates)
             )
         }
 
@@ -93,7 +96,9 @@ internal fun buildGroupVerificationSummary(
                         ownPair != null &&
                         ownPair.isActive() &&
                         !ownPair.participantVerifiedAdmin,
-                isLocalCreator = isLocalAdmin && isLocalCreator
+                isLocalCreator = isLocalAdmin && isLocalCreator,
+                // The local admin's own row is never offered for the phone book.
+                phoneBookCandidate = if (isLocalAdmin) null else ownerContactId.toPhoneBookCandidate(phoneBookCandidates)
             )
         } else {
             null
@@ -126,6 +131,9 @@ internal fun buildGroupVerificationSummary(
             }
     )
 }
+
+private fun String?.toPhoneBookCandidate(phoneBookCandidates: Map<String, String>): PhoneBookCandidateUi? =
+    this?.let { contactId -> phoneBookCandidates[contactId]?.let { number -> PhoneBookCandidateUi(contactId, number) } }
 
 private fun GroupVerificationPair.isActive(): Boolean =
     membershipStatus == GroupVerificationMembershipStatus.ACTIVE

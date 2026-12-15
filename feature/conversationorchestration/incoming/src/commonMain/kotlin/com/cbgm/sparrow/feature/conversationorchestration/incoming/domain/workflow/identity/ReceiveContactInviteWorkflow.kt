@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.identity
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.contacts.domain.model.identity.IdentityPeerResolution
-import com.cbgm.sparrow.feature.contacts.domain.usecase.identity.UpdateIncomingIdentityPeerMetadataUseCase
+import com.cbgm.sparrow.feature.contacts.domain.model.IncomingContactResolution
+import com.cbgm.sparrow.feature.contacts.domain.usecase.UpdateIncomingContactPhoneNumberUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -42,7 +42,7 @@ class ReceiveContactInviteWorkflow internal constructor(
     private val resolveIncomingIdentityPeer: ResolveIncomingIdentityPeerUseCase,
     private val stageIncomingIdentityReview: StageIncomingIdentityReviewUseCase,
     private val mergeIncomingIdentityPeers: MergeIncomingIdentityPeersUseCase,
-    private val updateIncomingIdentityPeerMetadata: UpdateIncomingIdentityPeerMetadataUseCase,
+    private val updateIncomingContactPhoneNumber: UpdateIncomingContactPhoneNumberUseCase,
     private val receiveIdentityExchange: ReceiveIdentityExchangeUseCase,
     private val applyPeerProfilePicture: ApplyPeerProfilePictureUseCase,
     private val resolveContactInvitationDisplayName: ResolveContactInvitationDisplayNameUseCase
@@ -106,7 +106,7 @@ class ReceiveContactInviteWorkflow internal constructor(
                 Outcome.PeersMerged(step.resolution, step.remotePhoneNumber)
             }
             is Step.UpdatePeerPhoneNumber -> {
-                updateIncomingIdentityPeerMetadata(
+                updateIncomingContactPhoneNumber(
                     step.resolution.peerId,
                     step.phoneNumber,
                     step.resolution.wasKnownPeer,
@@ -188,7 +188,7 @@ class ReceiveContactInviteWorkflow internal constructor(
         }
 
     private fun IncomingCommand.ReceiveContactInvite.toIdentityResult(
-        resolution: IdentityPeerResolution
+        resolution: IncomingContactResolution
     ): IdentityResult =
         IdentityResult(
             exchangeId = packet.invitationId,
@@ -219,34 +219,34 @@ class ReceiveContactInviteWorkflow internal constructor(
         ) : Step
 
         data class MergePeers(
-            val resolution: IdentityPeerResolution,
+            val resolution: IncomingContactResolution,
             val remotePhoneNumber: String?,
             override val command: IncomingCommand.ReceiveContactInvite
         ) : Step
 
         data class UpdatePeerPhoneNumber(
-            val resolution: IdentityPeerResolution,
+            val resolution: IncomingContactResolution,
             val phoneNumber: String,
             override val command: IncomingCommand.ReceiveContactInvite
         ) : Step
 
         data class ReceiveExchange(
-            val resolution: IdentityPeerResolution,
+            val resolution: IncomingContactResolution,
             override val command: IncomingCommand.ReceiveContactInvite
         ) : Step
 
         data class ApplyProfilePicture(
-            val resolution: IdentityPeerResolution,
+            val resolution: IncomingContactResolution,
             override val command: IncomingCommand.ReceiveContactInvite
         ) : Step
 
         data class ResolveDisplayName(
-            val resolution: IdentityPeerResolution,
+            val resolution: IncomingContactResolution,
             override val command: IncomingCommand.ReceiveContactInvite
         ) : Step
 
         data class RecordInvitation(
-            val resolution: IdentityPeerResolution,
+            val resolution: IncomingContactResolution,
             val peerDisplayName: String?,
             val phoneContactName: String?,
             override val command: IncomingCommand.ReceiveContactInvite
@@ -259,7 +259,7 @@ class ReceiveContactInviteWorkflow internal constructor(
         ) : Outcome
 
         data class PeerResolved(
-            val resolution: IdentityPeerResolution,
+            val resolution: IncomingContactResolution,
             val remotePhoneNumber: String?
         ) : Outcome
 
@@ -269,24 +269,24 @@ class ReceiveContactInviteWorkflow internal constructor(
         ) : Outcome
 
         data class PeersMerged(
-            val resolution: IdentityPeerResolution,
+            val resolution: IncomingContactResolution,
             val remotePhoneNumber: String?
         ) : Outcome
 
         data class PeerUpdated(
-            val resolution: IdentityPeerResolution
+            val resolution: IncomingContactResolution
         ) : Outcome
 
         data class ExchangeReceived(
-            val resolution: IdentityPeerResolution
+            val resolution: IncomingContactResolution
         ) : Outcome
 
         data class ProfilePictureApplied(
-            val resolution: IdentityPeerResolution
+            val resolution: IncomingContactResolution
         ) : Outcome
 
         data class DisplayNameResolved(
-            val resolution: IdentityPeerResolution,
+            val resolution: IncomingContactResolution,
             val peerDisplayName: String?,
             val phoneContactName: String?
         ) : Outcome

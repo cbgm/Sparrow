@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.contacts.domain.usecase.DeleteContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ImportDeviceContactsUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.LinkAddedPhoneBookContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactsUseCase
 import com.cbgm.sparrow.feature.contacts.presentation.overview.mapper.toContactsUiState
 import com.cbgm.sparrow.feature.contacts.presentation.overview.model.ContactsEffect
@@ -25,7 +27,9 @@ import kotlinx.coroutines.launch
 class ContactsViewModel(
     savedStateHandle: SavedStateHandle,
     observeContacts: ObserveContactsUseCase,
-    private val importDeviceContacts: ImportDeviceContactsUseCase
+    private val importDeviceContacts: ImportDeviceContactsUseCase,
+    private val linkAddedPhoneBookContact: LinkAddedPhoneBookContactUseCase,
+    private val deleteContact: DeleteContactUseCase
 ) : BaseViewModel() {
     private val searchQuery = savedStateHandle.getMutableStateFlow(SEARCH_QUERY_KEY, "")
 
@@ -63,6 +67,10 @@ class ContactsViewModel(
                     )
                 )
             }
+            is ContactsUiEvent.AddedToPhoneBook -> linkPhoneBookEntry(event.contactId, event.phoneNumber)
+            is ContactsUiEvent.RemoveConfirmed -> removeContact(event.contactId)
+            is ContactsUiEvent.AddToPhoneBookClicked,
+            is ContactsUiEvent.RemoveClicked,
             is ContactsUiEvent.SelectionTitleChanged,
             is ContactsUiEvent.ContactSelectionToggled,
             ContactsUiEvent.SelectionConfirmed -> Unit
@@ -76,6 +84,25 @@ class ContactsViewModel(
             importDeviceContacts()
                 .onFailure { error ->
                     SparrowLog.error("ContactsViewModel", "Failed to import contacts", error)
+                }
+        }
+    }
+
+    // The list observes the database, so a linked name or a removed row shows up on its own.
+    private fun linkPhoneBookEntry(contactId: String, phoneNumber: String) {
+        viewModelScope.launch {
+            linkAddedPhoneBookContact(contactId, phoneNumber)
+                .onFailure { error ->
+                    SparrowLog.error("ContactsViewModel", "Linking the new phone book entry failed", error)
+                }
+        }
+    }
+
+    private fun removeContact(contactId: String) {
+        viewModelScope.launch {
+            deleteContact(contactId)
+                .onFailure { error ->
+                    SparrowLog.error("ContactsViewModel", "Removing the contact failed", error)
                 }
         }
     }

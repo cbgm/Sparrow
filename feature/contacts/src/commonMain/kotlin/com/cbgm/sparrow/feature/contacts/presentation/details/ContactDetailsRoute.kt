@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cbgm.sparrow.feature.contacts.device.rememberDeviceContactInsertLauncher
 import com.cbgm.sparrow.feature.contacts.presentation.details.model.ContactDetailsContactUi
 import com.cbgm.sparrow.feature.contacts.presentation.details.model.ContactDetailsUiEvent
 import com.cbgm.sparrow.feature.contacts.presentation.details.model.ContactDetailsUiState
@@ -73,6 +74,10 @@ fun ContactDetailsRoute(
         }
     }
 
+    val addToPhoneBook = rememberDeviceContactInsertLauncher(
+        onContactInserted = { phoneNumber -> viewModel.onUiEvent(ContactDetailsUiEvent.AddedToPhoneBook(phoneNumber)) }
+    )
+
     AnimatedContent(
         targetState = visibleContent,
         modifier = modifier,
@@ -109,6 +114,12 @@ fun ContactDetailsRoute(
                             }
                             ContactDetailsUiEvent.VerifyIdentityClicked ->
                                 content = content.afterVerifyClicked(canVerify = contentState?.canVerify == true)
+                            ContactDetailsUiEvent.AddToPhoneBookClicked ->
+                                addToPhoneBook(
+                                    contentState?.contact?.let { contact ->
+                                        contact.preferredPhoneNumber?.takeIf { it.isNotBlank() } ?: contact.displayName
+                                    }.orEmpty()
+                                )
                             else -> viewModel.onUiEvent(event)
                         }
                     }

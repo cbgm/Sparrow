@@ -6,8 +6,8 @@ import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.extensions.toFingerprint
 import com.cbgm.sparrow.feature.contacts.domain.usecase.BlockContactUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactDisplayNameUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
-import com.cbgm.sparrow.feature.contacts.domain.usecase.identity.GetIdentityPeerDisplayNameUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApprovePendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.DeclinePendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.DismissPendingRemoteIdentityChangeUseCase
@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
  */
 class RecoveryInboxViewModel(
     observeRequests: ObservePendingRemoteIdentityChangesUseCase,
-    private val getPeerDisplayName: GetIdentityPeerDisplayNameUseCase,
+    private val getPeerDisplayName: GetContactDisplayNameUseCase,
     private val getContact: GetContactUseCase,
     private val approveReplacement: ApprovePendingRemoteIdentityChangeUseCase,
     private val dismissReplacement: DismissPendingRemoteIdentityChangeUseCase,
