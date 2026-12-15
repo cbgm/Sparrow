@@ -36,6 +36,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.work
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.runtime.UnpublishedGroupStateRunner
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EnqueueGroupPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordPacketSendFailureUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadataUseCase
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
@@ -197,7 +198,7 @@ class GroupStateRetryTest {
     private val admin =
         RequireGroupAdminContextUseCase(
             AuthorizeGroupMetadataUseCase(FakeGroupMembershipRepository(recipients = RECIPIENTS)),
-            FakeSigningKeys
+            GetLocalSigningKeyPairUseCase(FakeSigningKeys)
         )
     private val findUnpublished =
         FindUnpublishedGroupStateUseCase(titles, FakeDescriptionRepository, FakeAvatarRepository, pins)

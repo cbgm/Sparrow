@@ -19,6 +19,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.U
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.GroupMessagePlaintextCodec
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
+import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityKeyRepository
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
@@ -40,8 +41,8 @@ import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessageDto
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
+import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.message.OperationMessage
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
@@ -269,8 +270,14 @@ internal object UnusedGroupSecurity : GroupSecurityRepository {
         error(NOT_USED)
 }
 
-internal object UnusedSigningKeys : LocalSigningKeyPairSource {
+internal object UnusedSigningKeys : LocalIdentityKeyRepository {
     override suspend fun getSigningKeyPair(): Result<LocalSigningKeyPair> = error(NOT_USED)
+
+    override suspend fun getLocalPublicIdentity(): Result<LocalPublicIdentity> = error("Not used")
+
+    override suspend fun getEncryptionKeyPair(): Result<LocalEncryptionKeyPair> = error("Not used")
+
+    override suspend fun getSigningPublicKey(): Result<ByteArray> = error("Not used")
 }
 
 internal object UnusedProfilePictures : LocalProfilePictureMetadataSource {

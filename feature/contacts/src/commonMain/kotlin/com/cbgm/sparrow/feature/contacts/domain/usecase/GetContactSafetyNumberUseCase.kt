@@ -5,11 +5,11 @@ import com.cbgm.sparrow.feature.contacts.crypto.SafetyNumber
 import com.cbgm.sparrow.feature.contacts.crypto.SafetyNumberGenerator
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactRepository
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
 
 class GetContactSafetyNumberUseCase(
-    private val localPublicIdentitySource: LocalPublicIdentitySource,
+    private val getLocalPublicIdentity: GetLocalPublicIdentityUseCase,
     private val contactRepository: ContactRepository,
     private val getRemoteIdentity: GetRemoteIdentityUseCase,
     private val safetyNumberGenerator: SafetyNumberGenerator
@@ -20,7 +20,7 @@ class GetContactSafetyNumberUseCase(
                 "Contact ID must not be blank"
             }
 
-            val localIdentity = localPublicIdentitySource.getLocalPublicIdentity().getOrThrow()
+            val localIdentity = getLocalPublicIdentity().getOrThrow()
 
             val contact =
                 contactRepository.getContact(contactId = contactId).getOrThrow()

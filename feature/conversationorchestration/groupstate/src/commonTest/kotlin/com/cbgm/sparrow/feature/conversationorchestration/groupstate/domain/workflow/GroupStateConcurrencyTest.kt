@@ -19,6 +19,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SaveGroupPinUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SaveGroupTitleUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.expense.ActivateGroupExpensesWorkflow
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadataUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -107,7 +108,7 @@ class GroupStateConcurrencyTest {
             requireGroupAdminContext =
                 RequireGroupAdminContextUseCase(
                     AuthorizeGroupMetadataUseCase(FakeGroupMembershipRepository()),
-                    FakeSigningKeys
+                    GetLocalSigningKeyPairUseCase(FakeSigningKeys)
                 ),
             createExpenseBoard = CreateExpenseBoardUseCase()
         )

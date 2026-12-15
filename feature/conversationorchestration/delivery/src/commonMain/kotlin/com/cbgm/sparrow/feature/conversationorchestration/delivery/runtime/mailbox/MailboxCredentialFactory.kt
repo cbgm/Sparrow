@@ -1,14 +1,14 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox
 
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.mailbox.MailboxRoutePayloadEncoder
 import com.cbgm.sparrow.feature.transport.domain.usecase.CreateMailboxUseCase
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 
 class MailboxCredentialFactory(
     private val createMailbox: CreateMailboxUseCase,
-    private val signingKeyPairSource: LocalSigningKeyPairSource,
+    private val getLocalSigningKeyPair: GetLocalSigningKeyPairUseCase,
     private val signatureCrypto: DetachedSignatureCrypto,
     private val payloadEncoder: MailboxRoutePayloadEncoder
 ) {
@@ -29,7 +29,7 @@ class MailboxCredentialFactory(
                 sequence = sequence,
                 expiresAtEpochMilliseconds = expiresAtEpochMilliseconds
             ).getOrThrow()
-        val keyPair = signingKeyPairSource.getSigningKeyPair().getOrThrow()
+        val keyPair = getLocalSigningKeyPair().getOrThrow()
         val unsignedRoute = created.deliveryRoute.copy(identitySignature = byteArrayOf())
         val signature =
             signatureCrypto

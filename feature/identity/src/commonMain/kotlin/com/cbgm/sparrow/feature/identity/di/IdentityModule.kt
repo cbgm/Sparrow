@@ -30,6 +30,7 @@ import com.cbgm.sparrow.feature.identity.data.repository.IdentityExchangeReposit
 import com.cbgm.sparrow.feature.identity.data.repository.IdentityRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.IdentityShareRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.IdentityVerificationRepositoryImpl
+import com.cbgm.sparrow.feature.identity.data.repository.LocalIdentityKeyRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.LocalIdentityProfileRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.LocalIdentitySharingRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.LocalProfilePictureRepositoryImpl
@@ -45,6 +46,7 @@ import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepos
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityShareRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityVerificationRepository
+import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityKeyRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityProfileRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentitySharingRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalProfilePictureRepository
@@ -83,8 +85,12 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeBindi
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeClosureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityStatusUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalEncryptionKeyPairUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalIdentityNameUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPhoneNumberUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningPublicKeyUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetTrustedGroupAuthorityUseCase
@@ -329,6 +335,11 @@ val identityModule =
         single<LocalPublicIdentitySource> { get<LocalIdentityKeyDataSource>() }
         single<LocalEncryptionKeyPairSource> { get<LocalIdentityKeyDataSource>() }
         single<LocalSigningPublicKeySource> { get<LocalIdentityKeyDataSource>() }
+        single<LocalIdentityKeyRepository> { LocalIdentityKeyRepositoryImpl(keyDataSource = get()) }
+        factory { GetLocalPublicIdentityUseCase(repository = get()) }
+        factory { GetLocalSigningKeyPairUseCase(repository = get()) }
+        factory { GetLocalEncryptionKeyPairUseCase(repository = get()) }
+        factory { GetLocalSigningPublicKeyUseCase(repository = get()) }
 
         single {
             CreateIdentityUseCase(repository = get<IdentityRepository>())

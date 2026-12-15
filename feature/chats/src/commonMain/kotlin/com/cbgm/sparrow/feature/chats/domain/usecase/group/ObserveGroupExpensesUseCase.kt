@@ -10,9 +10,9 @@ import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactsUseCase
 import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseGroup
 import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseMember
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalIdentityNameUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupTransportRoutingMembersUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministrationUseCase
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -30,7 +30,7 @@ class ObserveGroupExpensesUseCase(
     private val getGroupTransportRoutingMembers: GetGroupTransportRoutingMembersUseCase,
     private val observeGroupAdministration: ObserveGroupAdministrationUseCase,
     private val observeContacts: ObserveContactsUseCase,
-    private val localIdentity: LocalPublicIdentitySource,
+    private val getLocalPublicIdentity: GetLocalPublicIdentityUseCase,
     private val getLocalIdentityName: GetLocalIdentityNameUseCase,
     private val observeExpenseState: ObserveExpenseStateUseCase
 ) {
@@ -44,7 +44,7 @@ class ObserveGroupExpensesUseCase(
             .flatMapLatest { board ->
                 if (board == null) return@flatMapLatest flowOf(null)
                 flow {
-                    val localMemberId = localIdentity.getLocalPublicIdentity().getOrNull()
+                    val localMemberId = getLocalPublicIdentity().getOrNull()
                         ?.signingPublicKey
                         ?.let(ExpenseMemberId::fromSigningPublicKey)
                     emitAll(

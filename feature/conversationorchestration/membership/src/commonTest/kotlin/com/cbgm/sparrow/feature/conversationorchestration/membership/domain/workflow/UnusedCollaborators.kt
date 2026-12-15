@@ -5,6 +5,7 @@ import com.cbgm.sparrow.feature.contacts.domain.model.DeviceContactLinkStatus
 import com.cbgm.sparrow.feature.contacts.domain.model.ImportContactRequest
 import com.cbgm.sparrow.feature.contacts.domain.model.ImportDeviceContactRequest
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactRepository
+import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityKeyRepository
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
@@ -26,8 +27,8 @@ import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessageDto
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
+import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
@@ -109,8 +110,14 @@ internal object UnusedGroupSecurity : GroupSecurityRepository {
         error(NOT_USED)
 }
 
-internal object UnusedSigningKeys : LocalSigningKeyPairSource {
+internal object UnusedSigningKeys : LocalIdentityKeyRepository {
     override suspend fun getSigningKeyPair(): Result<LocalSigningKeyPair> = error(NOT_USED)
+
+    override suspend fun getLocalPublicIdentity(): Result<LocalPublicIdentity> = error("Not used")
+
+    override suspend fun getEncryptionKeyPair(): Result<LocalEncryptionKeyPair> = error("Not used")
+
+    override suspend fun getSigningPublicKey(): Result<ByteArray> = error("Not used")
 }
 
 internal object UnusedGroupMembership : GroupMembershipRepository {

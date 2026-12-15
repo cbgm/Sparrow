@@ -214,7 +214,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `LifecycleCommand.CompleteApprovedAcceptance`
 - **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/recovery/CompleteApprovedAcceptanceWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `LocalPublicIdentitySource`, `ReceiveIdentityExchangeAcceptedUseCase`, `HandleInvitationResponseUseCase`
+- **Uses:** `WorkflowEngine`, `GetLocalPublicIdentityUseCase`, `ReceiveIdentityExchangeAcceptedUseCase`, `HandleInvitationResponseUseCase`
 
 ```text
 BuildAcceptance -> ReceiveAcceptance -> ActivateConversation -> MarkInvitationAccepted

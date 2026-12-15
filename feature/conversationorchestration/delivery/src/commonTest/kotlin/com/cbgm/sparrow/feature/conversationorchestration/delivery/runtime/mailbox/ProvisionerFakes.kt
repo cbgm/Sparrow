@@ -17,8 +17,10 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityPeerState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
 import com.cbgm.sparrow.feature.identity.domain.model.PendingRemoteIdentityChange
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
+import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityKeyRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.mailbox.MailboxRoutePayloadEncoder
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.transport.domain.model.NodeEndpoint
@@ -31,8 +33,9 @@ import com.cbgm.sparrow.feature.transport.domain.usecase.GetPendingMailboxEnvelo
 import com.cbgm.sparrow.feature.transport.domain.usecase.ResolveNodeEndpointsUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.RevokeMailboxUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
+import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
+import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
@@ -111,7 +114,7 @@ internal class ProvisionerFakes {
             credentialFactory =
                 MailboxCredentialFactory(
                     CreateMailboxUseCase(mailboxRepository),
-                    FakeSigningKeys,
+                    GetLocalSigningKeyPairUseCase(FakeSigningKeys),
                     FakeSignatures,
                     MailboxRoutePayloadEncoder()
                 ),
@@ -457,9 +460,15 @@ private object NoBlockedContacts : ContactBlocklistRepository {
     override suspend fun clear(): Result<Unit> = Result.success(Unit)
 }
 
-private object FakeSigningKeys : LocalSigningKeyPairSource {
+private object FakeSigningKeys : LocalIdentityKeyRepository {
     override suspend fun getSigningKeyPair(): Result<LocalSigningKeyPair> =
         Result.success(LocalSigningKeyPair(publicKey = ByteArray(32), privateKey = ByteArray(64)))
+
+    override suspend fun getLocalPublicIdentity(): Result<LocalPublicIdentity> = error("Not used")
+
+    override suspend fun getEncryptionKeyPair(): Result<LocalEncryptionKeyPair> = error("Not used")
+
+    override suspend fun getSigningPublicKey(): Result<ByteArray> = error("Not used")
 }
 
 private object FakeSignatures : DetachedSignatureCrypto {

@@ -11,11 +11,11 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.ParkedEnvelope
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.repository.ParkedEnvelopeRepository
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ReplayParkedEnvelopesUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalEncryptionKeyPairUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessingResult
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessor
 import com.cbgm.sparrow.protocol.handler.IncomingMessageHandler
 import com.cbgm.sparrow.protocol.handler.IncomingMessageRejectedException
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
 
 /**
  * Processes envelopes of every transport (live, push store, mailboxes). An envelope whose packet arrived too
@@ -29,7 +29,7 @@ internal class ParkingIncomingEnvelopeProcessor(
     private val resolveContactIdByRoutingId: ResolveContactIdByRoutingIdUseCase,
     private val groupRoutingResolver: GroupRoutingResolver,
     private val reconcileContactTransportRouting: ReconcileContactTransportRoutingUseCase,
-    private val localEncryptionKeyPairSource: LocalEncryptionKeyPairSource,
+    private val getLocalEncryptionKeyPair: GetLocalEncryptionKeyPairUseCase,
     private val incomingMessageHandler: IncomingMessageHandler,
     private val parkedEnvelopes: ParkedEnvelopeRepository,
     private val replayParkedEnvelopes: ReplayParkedEnvelopesUseCase
@@ -63,8 +63,7 @@ internal class ParkingIncomingEnvelopeProcessor(
                 ?: return parkUntilSenderIsKnown(envelopeId, senderRoutingId, encodedTransportPayload)
 
         val keyPair =
-            localEncryptionKeyPairSource
-                .getEncryptionKeyPair()
+            getLocalEncryptionKeyPair()
                 .getOrThrow()
 
         try {

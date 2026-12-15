@@ -150,7 +150,7 @@ val contactsModule =
 
         factory {
             GetContactSafetyNumberUseCase(
-                localPublicIdentitySource = get(),
+                getLocalPublicIdentity = get(),
                 contactRepository = get(),
                 getRemoteIdentity = get(),
                 safetyNumberGenerator = get()

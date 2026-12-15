@@ -24,6 +24,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.work
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.workflow.administration.CreateGroupWorkflow
 import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityReadRepository
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLocalMembershipEnd
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
@@ -66,7 +67,7 @@ class GroupAdministrationFixesTest {
                 engine = engine,
                 conversationRepository = UnusedConversations,
                 initializeOwnedGroupSecurity = InitializeOwnedGroupSecurityUseCase(UnusedGroupSecurity),
-                localSigningKeyPairSource = UnusedSigningKeys,
+                getLocalSigningKeyPair = GetLocalSigningKeyPairUseCase(UnusedSigningKeys),
                 refreshOwnedGroupVerification = RefreshOwnedGroupVerificationUseCase(UnusedVerificationRows, inputs)
             )
         val command = GroupAdministrationCommand.CreateGroup("Trip", linkedSetOf("alice", FAILING_CONTACT, "carol"))

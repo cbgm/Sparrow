@@ -34,6 +34,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflo
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedPlaintextCodec
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedProfilePictures
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedSigningKeys
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupMessageMembershipAccessUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.SecureGroupMessageUseCase
 import kotlin.test.Test
@@ -51,7 +52,7 @@ class GroupEditLockTest {
     private val encrypt =
         EncryptGroupOperationUseCase(
             UnusedPlaintextCodec,
-            EncryptGroupPayloadUseCase(SecureGroupMessageUseCase(UnusedGroupSecurity), UnusedSigningKeys, UnusedProfilePictures)
+            EncryptGroupPayloadUseCase(SecureGroupMessageUseCase(UnusedGroupSecurity), GetLocalSigningKeyPairUseCase(UnusedSigningKeys), UnusedProfilePictures)
         )
     private val enqueue = EnqueueGroupPacketsUseCase(UnusedOutbox, RecordPacketSendFailureUseCase(engine))
     private val access =
