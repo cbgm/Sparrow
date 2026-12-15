@@ -6,7 +6,6 @@ import com.cbgm.sparrow.feature.membership.data.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPeerDto
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
-import com.cbgm.sparrow.feature.membership.data.security.GroupSecurityRepositoryImpl
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 
 /** Persists owner epoch and queues signed welcomes after a verified join request. */
@@ -14,7 +13,7 @@ internal class GroupOwnerWelcomeDataSource(
     private val store: GroupMembershipStoreDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
     private val epoch: GroupEpochDataSource,
-    private val initialSecurity: GroupSecurityRepositoryImpl,
+    private val ownerSecurity: GroupOwnerSecurityDataSource,
     private val epochSecurity: GroupEpochSecurityDataSource,
     private val broadcaster: GroupPacketBroadcaster,
     private val lock: GroupMembershipLock
@@ -72,7 +71,7 @@ internal class GroupOwnerWelcomeDataSource(
         val payloads = epoch.createMemberPayloads(handshake.groupId, identity, phone, participants)
         val recipients = epoch.createRecipients(handshake.groupId, participants)
         if (currentState == null) {
-            initialSecurity.createOwnedGroup(
+            ownerSecurity.createOwnedGroup(
                 groupId = handshake.groupId,
                 title = title,
                 createdAtEpochMilliseconds = groupCreatedAtEpochMilliseconds,
@@ -85,7 +84,7 @@ internal class GroupOwnerWelcomeDataSource(
             // Creation has already persisted the owner-only first epoch and key.
             // Admit the first member to that SAME epoch, including recovery if
             // the initial welcome was committed before it was enqueued.
-            initialSecurity.createOwnedGroup(
+            ownerSecurity.createOwnedGroup(
                 groupId = handshake.groupId,
                 title = title,
                 createdAtEpochMilliseconds = groupCreatedAtEpochMilliseconds,

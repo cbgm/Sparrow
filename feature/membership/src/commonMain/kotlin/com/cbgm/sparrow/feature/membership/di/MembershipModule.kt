@@ -18,6 +18,7 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipAdmini
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipDeletionDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLifecycleDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerWelcomeDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupPacketBroadcaster
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupReadyAcknowledgementDataSource
@@ -116,6 +117,7 @@ val membershipModule =
         singleOf(::GroupSecurityStoreDataSource)
         singleOf(::GroupEpochDataSource)
         singleOf(::GroupEpochSecurityDataSource)
+        singleOf(::GroupOwnerSecurityDataSource)
         singleOf(::GroupWelcomeSecurity)
         singleOf(::GroupSecurityRepositoryImpl) { bind<GroupSecurityRepository>() }
         singleOf(::VerifyGroupKeyConfirmationUseCase)

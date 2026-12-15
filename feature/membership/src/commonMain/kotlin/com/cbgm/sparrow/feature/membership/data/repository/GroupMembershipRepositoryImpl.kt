@@ -12,6 +12,7 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingRemovalD
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingWelcomeDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLifecycleDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupReadyAcknowledgementDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.mapper.toDomain
@@ -21,7 +22,6 @@ import com.cbgm.sparrow.feature.membership.data.model.GroupLeaveRequirementDto
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
 import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.security.GroupSecurityRepositoryImpl
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipSnapshot
@@ -65,7 +65,7 @@ internal class GroupMembershipRepositoryImpl(
     private val incomingRemoval: GroupIncomingRemovalDataSource,
     private val operations: GroupMembershipLifecycleDataSource,
     private val membershipStore: GroupMembershipStoreDataSource,
-    private val groupSecurityRepository: GroupSecurityRepositoryImpl,
+    private val ownerSecurity: GroupOwnerSecurityDataSource,
     private val membershipLock: GroupMembershipLock,
     private val conversationMembership: GroupConversationMembershipDataSource
 ) : GroupMembershipRepository {
@@ -399,7 +399,7 @@ internal class GroupMembershipRepositoryImpl(
             check(signingKeyPair.publicKey.contentEquals(localSigningPublicKey)) {
                 "Local group signing identity does not match"
             }
-            groupSecurityRepository.initializeOwnedGroup(
+            ownerSecurity.initializeOwnedGroup(
                 groupId = groupId,
                 createdAtEpochMilliseconds = rows.minOf { it.createdAtEpochMilliseconds },
                 localSigningKeyPair = signingKeyPair
