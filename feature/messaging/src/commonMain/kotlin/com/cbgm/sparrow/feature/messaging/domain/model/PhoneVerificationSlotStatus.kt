@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.identity.domain.model
+package com.cbgm.sparrow.feature.messaging.domain.model
 
 /** Whether a sign-up may send its SMS today, asked before the SMS is sent. */
 sealed interface PhoneVerificationSlotStatus {

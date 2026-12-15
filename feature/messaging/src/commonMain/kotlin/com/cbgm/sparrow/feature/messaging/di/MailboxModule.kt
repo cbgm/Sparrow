@@ -10,6 +10,7 @@ import com.cbgm.sparrow.feature.messaging.data.blob.HttpBlobRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.controlplane.AliasClaimRegistrar
 import com.cbgm.sparrow.feature.messaging.data.controlplane.InvitationRouteRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource
 import com.cbgm.sparrow.feature.messaging.data.mailbox.DataStoreInvitationMailboxStore
 import com.cbgm.sparrow.feature.messaging.data.mailbox.HttpMailboxRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationLetterDataSource
@@ -33,8 +34,6 @@ import com.cbgm.sparrow.feature.messaging.domain.repository.OutgoingWireReposito
 import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneAliasOwnerRepository
 import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
 import com.cbgm.sparrow.protocol.attachment.BlobTransferSource
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import io.ktor.client.HttpClient
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -61,8 +60,7 @@ internal val mailboxModule =
             InvitationLetterDataSource(
                 routes = get<InvitationRouteRemoteDataSource>(),
                 mailboxDataSource = get<MailboxRemoteDataSource>(),
-                signingKeyPairSource = get<LocalSigningKeyPairSource>(),
-                encryptionKeyPairSource = get<LocalEncryptionKeyPairSource>(),
+                localIdentity = get<LocalTransportIdentityDataSource>(),
                 signatureCrypto = get<DetachedSignatureCrypto>(),
                 transportCipher = get<TransportMessageCipher>(),
                 payloadCodec = get<TransportPayloadCodec>(),

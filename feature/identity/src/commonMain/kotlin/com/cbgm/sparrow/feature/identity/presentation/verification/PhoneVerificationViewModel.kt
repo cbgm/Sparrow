@@ -4,15 +4,15 @@ import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.flow.countdown
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.identity.domain.model.PhoneVerificationSlotStatus
 import com.cbgm.sparrow.feature.identity.domain.model.PhoneVerificationStep
 import com.cbgm.sparrow.feature.identity.domain.usecase.ConfirmPhoneVerificationCodeUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ReservePhoneVerificationSlotUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.SendPhoneVerificationCodeUseCase
 import com.cbgm.sparrow.feature.identity.presentation.verification.model.PhoneVerificationResultUi
 import com.cbgm.sparrow.feature.identity.presentation.verification.model.PhoneVerificationStageUi
 import com.cbgm.sparrow.feature.identity.presentation.verification.model.PhoneVerificationUiEvent
 import com.cbgm.sparrow.feature.identity.presentation.verification.model.PhoneVerificationUiState
+import com.cbgm.sparrow.feature.messaging.domain.model.PhoneVerificationSlotStatus
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ReservePhoneVerificationSlotUseCase
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_identity_phone_verification_send_failed
 import com.cbgm.sparrow.resources.feature_identity_phone_verification_wrong_code

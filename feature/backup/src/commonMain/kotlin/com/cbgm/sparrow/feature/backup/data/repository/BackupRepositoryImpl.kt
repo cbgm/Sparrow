@@ -26,8 +26,8 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityKeyMaterial
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
 import com.cbgm.sparrow.protocol.backup.BackupStatus
 import com.cbgm.sparrow.protocol.backup.GroupKeyBackupSource
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
+import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
+import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -43,8 +43,6 @@ internal class BackupRepositoryImpl(
     private val preferences: BackupPreferencesDataSource,
     private val status: BackupStatusDataSource,
     private val documents: BackupDocumentDataSource,
-    private val encryptionKeys: LocalEncryptionKeyPairSource,
-    private val signingKeys: LocalSigningKeyPairSource,
     private val groupKeys: GroupKeyBackupSource,
     private val cipher: BackupArchiveCipher,
     private val restore: BackupRestoreDataSource,
@@ -71,14 +69,20 @@ internal class BackupRepositoryImpl(
             )
         }
 
-    override suspend fun create(content: BackupContent, password: CharArray, destination: String): Result<Unit> =
+    override suspend fun create(
+        content: BackupContent,
+        password: CharArray,
+        destination: String,
+        encryptionKeyPair: LocalEncryptionKeyPair,
+        signingKeyPair: LocalSigningKeyPair
+    ): Result<Unit> =
         safeSuspendCall {
             withContext(Dispatchers.IO) {
                 val databaseCopy = snapshot.temporaryDirectory / "${IdGenerator.generate(prefix = "backup")}.db"
                 try {
                     val createdAt = SystemClock.nowEpochMilliseconds()
                     cipher.encryptingSink(documents.openSink(destination), password).buffer().use { archive ->
-                        writeArchive(archive, content, databaseCopy, createdAt)
+                        writeArchive(archive, content, databaseCopy, createdAt, encryptionKeyPair, signingKeyPair)
                     }
                     status.save(BackupStatus(createdAt, content.includeMessages, content.includeAttachments))
                 } catch (error: Throwable) {
@@ -96,7 +100,9 @@ internal class BackupRepositoryImpl(
         archive: BufferedSink,
         content: BackupContent,
         databaseCopy: okio.Path,
-        createdAt: Long
+        createdAt: Long,
+        encryptionKeyPair: LocalEncryptionKeyPair,
+        signingKeyPair: LocalSigningKeyPair
     ) {
         val database = snapshot.exportDatabase(databaseCopy, content.includeMessages, content.includeAttachments)
         try {
@@ -109,7 +115,7 @@ internal class BackupRepositoryImpl(
                 conversationCount = snapshot.conversationCount()
             )
             archive.writeEntry(BackupArchiveFormat.MANIFEST, json.encodeToString(manifest).encodeToByteArray())
-            writeIdentityKeys(archive)
+            writeIdentityKeys(archive, encryptionKeyPair, signingKeyPair)
             writeGroupKeys(archive)
             archive.writeEntry(BackupArchiveFormat.PREFERENCES, json.encodeToString(preferences.export()).encodeToByteArray())
             archive.writeEntry(BackupArchiveFormat.DATABASE_KEY, database.key)
@@ -155,9 +161,11 @@ internal class BackupRepositoryImpl(
     override fun restartApp() = restarter.restart()
 
     /** Public and private keys in the order: encryption public, signing public, encryption private, signing private. */
-    private suspend fun writeIdentityKeys(archive: BufferedSink) {
-        val encryption = encryptionKeys.getEncryptionKeyPair().getOrThrow()
-        val signing = signingKeys.getSigningKeyPair().getOrThrow()
+    private fun writeIdentityKeys(
+        archive: BufferedSink,
+        encryption: LocalEncryptionKeyPair,
+        signing: LocalSigningKeyPair
+    ) {
         val material = encryption.publicKey + signing.publicKey + encryption.privateKey + signing.privateKey
         try {
             archive.writeEntry(BackupArchiveFormat.IDENTITY_KEYS, material)

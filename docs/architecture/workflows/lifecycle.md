@@ -130,7 +130,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `LifecycleCommand.RevokePeerExchange`
 - **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/RevokePeerExchangeWorkflow.kt`
 - **Lock:** none
-- **Uses:** `GetIdentityExchangeClosureUseCase`, `DeclineIdentityExchangeUseCase`, `DirectChatAuthorizationRevocationSender`, `CloseIdentityExchangeUseCase`
+- **Uses:** `GetIdentityExchangeClosureUseCase`, `DeclineIdentityExchangeUseCase`, `DirectChatAuthorizationRevocationSender`, `GetLocalSigningKeyPairUseCase`, `CloseIdentityExchangeUseCase`
 
 ```text
 FindExchange -> DeclineExchange -> CloseExchange   (an incoming invitation is still pending)

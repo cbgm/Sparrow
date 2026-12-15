@@ -6,14 +6,13 @@ import com.cbgm.sparrow.core.crypto.transport.TransportMessageCipher
 import com.cbgm.sparrow.core.crypto.transport.TransportPayloadCodec
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.messaging.data.controlplane.InvitationRouteRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource
 import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.InvalidInvitationLetterException
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationLetterContent
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationRouteMissingException
 import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -21,8 +20,7 @@ import kotlinx.serialization.json.Json
 internal class InvitationLetterDataSource(
     private val routes: InvitationRouteRemoteDataSource,
     private val mailboxDataSource: MailboxRemoteDataSource,
-    private val signingKeyPairSource: LocalSigningKeyPairSource,
-    private val encryptionKeyPairSource: LocalEncryptionKeyPairSource,
+    private val localIdentity: LocalTransportIdentityDataSource,
     private val signatureCrypto: DetachedSignatureCrypto,
     private val transportCipher: TransportMessageCipher,
     private val payloadCodec: TransportPayloadCodec,
@@ -39,7 +37,7 @@ internal class InvitationLetterDataSource(
     ): Result<Long> =
         safeSuspendCall(logFailure = false) {
             val invitation = (routes.find(recipientRoutingId).getOrThrow() ?: throw InvitationRouteMissingException()).invitationRoute
-            val keyPair = signingKeyPairSource.getSigningKeyPair().getOrThrow()
+            val keyPair = localIdentity.require().signingKeyPair
             val unsigned = UnsignedInvitationLetterDto(senderRoutingId, recipientRoutingId, keyPair.publicKey, payload, createdAtEpochMilliseconds)
             val signature = signatureCrypto.sign(unsigned.signedBytes(), keyPair.privateKey).getOrThrow()
             val letter = json.encodeToString(unsigned.signed(signature)).encodeToByteArray()
@@ -78,7 +76,7 @@ internal class InvitationLetterDataSource(
         }
 
     private suspend fun read(encryptedPayload: String): InvitationLetterDto {
-        val keys = encryptionKeyPairSource.getEncryptionKeyPair().getOrThrow()
+        val keys = localIdentity.require().encryptionKeyPair
         val sealed =
             payloadCodec
                 .decode(encryptedPayload)

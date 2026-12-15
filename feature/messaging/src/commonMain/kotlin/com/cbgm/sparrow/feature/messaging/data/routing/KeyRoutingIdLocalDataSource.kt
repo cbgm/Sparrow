@@ -1,28 +1,24 @@
 package com.cbgm.sparrow.feature.messaging.data.routing
 
-import com.cbgm.sparrow.core.util.phone.LocalPhoneNumberSource
+import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource
 import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
-import com.cbgm.sparrow.protocol.identity.LocalSigningPublicKeySource
 
 /** Derives this device's routing ID from its signing key and its phone alias from its phone number. */
 internal class KeyRoutingIdLocalDataSource(
-    private val localSigningPublicKeySource: LocalSigningPublicKeySource,
-    private val localPhoneNumberSource: LocalPhoneNumberSource,
+    private val localIdentity: LocalTransportIdentityDataSource,
     private val routingIdGenerator: RoutingIdGenerator
 ) : RoutingIdLocalDataSource {
     override suspend fun getLocalRoutingId(): Result<String> =
         runCatching {
-            val signingPublicKey =
-                localSigningPublicKeySource.getSigningPublicKey().getOrThrow()
-
             routingIdGenerator
-                .deriveFromSigningPublicKey(signingPublicKey = signingPublicKey)
+                .deriveFromSigningPublicKey(signingPublicKey = localIdentity.require().signingKeyPair.publicKey)
                 .getOrThrow()
         }
 
     override suspend fun getLocalBootstrapRoutingId(): Result<String> =
         runCatching {
-            val localPhoneNumber = localPhoneNumberSource.getLocalPhoneNumber().getOrThrow()
+            val localPhoneNumber =
+                checkNotNull(localIdentity.require().phoneNumber) { "Local phone number has not been configured" }
             routingIdGenerator.deriveFromPhoneNumber(localPhoneNumber).getOrThrow()
         }
 }

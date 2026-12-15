@@ -1,7 +1,7 @@
-package com.cbgm.sparrow.feature.identity.domain.usecase
+package com.cbgm.sparrow.feature.messaging.domain.usecase
 
-import com.cbgm.sparrow.feature.identity.domain.model.PhoneNumberBindingStatus
-import com.cbgm.sparrow.feature.identity.domain.repository.PhoneNumberBindingRepository
+import com.cbgm.sparrow.feature.messaging.domain.model.PhoneNumberBindingStatus
+import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneNumberBindingRepository
 import kotlinx.coroutines.flow.Flow
 
 /** Whether the phone number has to be verified again on the current network. */

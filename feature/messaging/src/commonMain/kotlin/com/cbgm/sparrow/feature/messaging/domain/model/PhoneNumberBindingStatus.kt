@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.identity.domain.model
+package com.cbgm.sparrow.feature.messaging.domain.model
 
 /** Whether the current network's Control Planes bound the phone number to this device. */
 enum class PhoneNumberBindingStatus {

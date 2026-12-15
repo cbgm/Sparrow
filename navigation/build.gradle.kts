@@ -35,6 +35,7 @@ kotlin {
             implementation(projects.feature.search)
             implementation(projects.feature.safety)
             implementation(projects.feature.notification)
+            implementation(projects.feature.messaging)
             implementation(projects.startup)
 
             implementation(libs.bundles.compose)

@@ -9,6 +9,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeClosurePha
 import com.cbgm.sparrow.feature.identity.domain.usecase.CloseIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.DeclineIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeClosureUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
 import com.cbgm.sparrow.protocol.authorization.DirectChatAuthorizationRevocationSender
 import kotlin.reflect.KClass
 
@@ -23,6 +24,7 @@ class RevokePeerExchangeWorkflow internal constructor(
     private val getIdentityExchangeClosure: GetIdentityExchangeClosureUseCase,
     private val declineIdentityExchange: DeclineIdentityExchangeUseCase,
     private val revocationSender: DirectChatAuthorizationRevocationSender,
+    private val getLocalSigningKeyPair: GetLocalSigningKeyPairUseCase,
     private val closeIdentityExchange: CloseIdentityExchangeUseCase
 ) : WorkflowStateMachine<
         LifecycleCommand.RevokePeerExchange,
@@ -47,7 +49,8 @@ class RevokePeerExchangeWorkflow internal constructor(
                 revocationSender.enqueueOrResend(
                     peerId = step.exchange.peerId,
                     exchangeId = step.exchange.exchangeId,
-                    inviteChallenge = step.exchange.inviteChallenge
+                    inviteChallenge = step.exchange.inviteChallenge,
+                    signingKeyPair = getLocalSigningKeyPair().getOrThrow()
                 ).getOrThrow()
                 Outcome.ExchangeEnded(step.exchange)
             }

@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.identity.di
 
-import com.cbgm.sparrow.core.util.phone.LocalPhoneNumberSource
 import com.cbgm.sparrow.core.util.phone.PhoneNumberNormalizer
 import com.cbgm.sparrow.feature.identity.crypto.IdentityAcknowledgementCrypto
 import com.cbgm.sparrow.feature.identity.crypto.IdentityAcknowledgementPayloadEncoder
@@ -35,8 +34,6 @@ import com.cbgm.sparrow.feature.identity.data.repository.LocalIdentityProfileRep
 import com.cbgm.sparrow.feature.identity.data.repository.LocalIdentitySharingRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.LocalProfilePictureRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.PendingRemoteIdentityChangeRepositoryImpl
-import com.cbgm.sparrow.feature.identity.data.repository.PhoneNumberBindingRepositoryImpl
-import com.cbgm.sparrow.feature.identity.data.repository.PhoneVerificationSlotRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteIdentityImportRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteIdentityReadRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteProfilePictureRepositoryImpl
@@ -46,13 +43,12 @@ import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepos
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityShareRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityVerificationRepository
+import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityChangeHandler
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityKeyRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityProfileRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentitySharingRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalProfilePictureRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
-import com.cbgm.sparrow.feature.identity.domain.repository.PhoneNumberBindingRepository
-import com.cbgm.sparrow.feature.identity.domain.repository.PhoneVerificationSlotRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityImportRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityReadRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteProfilePictureRepository
@@ -64,7 +60,6 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyRemoteProfilePictur
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApprovePendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CancelIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CheckDirectPeerAuthorizedUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ClaimPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CloseIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ConfirmPhoneVerificationCodeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CreateIdentityUseCase
@@ -107,12 +102,11 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityHandshake
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityKeysUsableUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityResultsUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLastBackupAtUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalDeviceIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentityReadyUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentitySharedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePendingRemoteIdentityChangesUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneNumberBindingUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneVerificationLimitReachedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveRemoteIdentitiesUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ReassignIdentityExchangePeerUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ReceiveIdentityAcknowledgementUseCase
@@ -127,7 +121,6 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.RecoverManualIdentityExc
 import com.cbgm.sparrow.feature.identity.domain.usecase.RemoveLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireApprovedIdentityPinnedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ReservePhoneVerificationSlotUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ResetDirectIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ResolveIdentityStatusUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.SaveLocalPhoneNameUseCase
@@ -149,11 +142,6 @@ import com.cbgm.sparrow.feature.identity.presentation.overview.IdentityOverviewV
 import com.cbgm.sparrow.feature.identity.presentation.repair.IdentityRepairViewModel
 import com.cbgm.sparrow.feature.identity.presentation.share.ShareIdentityViewModel
 import com.cbgm.sparrow.feature.identity.presentation.verification.PhoneVerificationViewModel
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
-import com.cbgm.sparrow.protocol.identity.LocalIdentityChangeHandler
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
-import com.cbgm.sparrow.protocol.identity.LocalSigningPublicKeySource
 import com.cbgm.sparrow.protocol.profile.LocalProfilePictureMetadataSource
 import com.cbgm.sparrow.protocol.profile.LocalProfilePictureSource
 import com.cbgm.sparrow.protocol.profile.RemoteProfilePictureMetadataProcessor
@@ -256,30 +244,19 @@ val identityModule =
             )
         }
 
-        single<LocalPhoneNumberSource> {
-            get<LocalIdentityProfileDataSource>()
-        }
-
         // PhoneVerificationRepository is bound by the platform module (Firebase on Android).
         factory {
             SendPhoneVerificationCodeUseCase(
                 repository = get(),
-                localIdentityProfileRepository = get()
+                keepPhoneVerificationToken = get()
             )
         }
         factory {
             ConfirmPhoneVerificationCodeUseCase(
                 repository = get(),
-                localIdentityProfileRepository = get<LocalIdentityProfileRepository>()
+                keepPhoneVerificationToken = get()
             )
         }
-        single<PhoneVerificationSlotRepository> {
-            PhoneVerificationSlotRepositoryImpl(slotSource = get(), profileDataSource = get())
-        }
-        factory { ReservePhoneVerificationSlotUseCase(repository = get()) }
-        single<PhoneNumberBindingRepository> { PhoneNumberBindingRepositoryImpl(bindingSource = get()) }
-        factory { ObservePhoneNumberBindingUseCase(repository = get()) }
-        factory { ClaimPhoneNumberUseCase(repository = get()) }
         viewModel {
             PhoneVerificationViewModel(
                 reserveSlot = get(),
@@ -334,16 +311,13 @@ val identityModule =
                 keyDataSource = get<LocalIdentityKeyDataSource>()
             )
         }
-        single<LocalSigningKeyPairSource> { get<LocalIdentityKeyDataSource>() }
-        single<LocalPublicIdentitySource> { get<LocalIdentityKeyDataSource>() }
-        single<LocalEncryptionKeyPairSource> { get<LocalIdentityKeyDataSource>() }
-        single<LocalSigningPublicKeySource> { get<LocalIdentityKeyDataSource>() }
         single<LocalIdentityKeyRepository> { LocalIdentityKeyRepositoryImpl(keyDataSource = get()) }
         factory { GetLocalPublicIdentityUseCase(repository = get()) }
         factory { GetLocalSigningKeyPairUseCase(repository = get()) }
         factory { GetLocalEncryptionKeyPairUseCase(repository = get()) }
         factory { GetLocalSigningPublicKeyUseCase(repository = get()) }
         factory { RequireLocalPhoneNumberUseCase(repository = get()) }
+        factory { ObserveLocalDeviceIdentityUseCase(identityRepository = get(), keyRepository = get(), profileRepository = get()) }
         factory { GetInviteProfilePictureMetadataUseCase(repository = get()) }
         factory { GetMessageProfilePictureMetadataUseCase(repository = get()) }
 
@@ -388,9 +362,6 @@ val identityModule =
 
         single {
             GetLocalPhoneNumberUseCase(localIdentityProfileRepository = get<LocalIdentityProfileRepository>())
-        }
-        factory {
-            ObservePhoneVerificationLimitReachedUseCase(localIdentityProfileRepository = get<LocalIdentityProfileRepository>())
         }
 
         factory {

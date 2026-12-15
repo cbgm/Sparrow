@@ -5,6 +5,7 @@ import com.cbgm.sparrow.feature.applock.domain.usecase.EncryptStoredFilesUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.draft.DeleteUnusedComposerMediaUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.CanReadDeviceContactsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ImportDeviceContactsUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.identity.LocalDeviceIdentityRelay
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowRegistry
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.runtime.UnpublishedGroupStateRunner
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.ApprovedIdentityReconnectionObserver
@@ -44,6 +45,7 @@ data class AppInitializationDependencies(
     val directIdentityResultObserver: IdentityResultObserver,
     val approvedIdentityReconnectionObserver: ApprovedIdentityReconnectionObserver,
     val contactBlockObserver: ContactBlockObserver,
+    val localDeviceIdentityRelay: LocalDeviceIdentityRelay,
     val pendingAuthorizationCleanupRunner: PendingAuthorizationCleanupRunner,
     val recoverInterruptedDirectSends: RecoverInterruptedDirectSendsUseCase,
     val unpublishedGroupStateRunner: UnpublishedGroupStateRunner,

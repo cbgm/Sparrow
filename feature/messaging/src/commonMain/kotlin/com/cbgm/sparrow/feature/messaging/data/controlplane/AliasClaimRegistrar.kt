@@ -3,20 +3,17 @@ package com.cbgm.sparrow.feature.messaging.data.controlplane
 import com.cbgm.sparrow.core.crypto.sealing.SealedMessageCipher
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.core.util.phone.LocalPhoneNumberSource
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.messaging.data.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryVerifier
 import com.cbgm.sparrow.feature.messaging.data.directory.SignedNodeDirectoryDto
+import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource
 import com.cbgm.sparrow.feature.messaging.data.route.relay.ControlPlaneRelayPolicy
 import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
+import com.cbgm.sparrow.feature.messaging.domain.model.PhoneNumberBindingStatus
 import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationMailboxRepository
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
-import com.cbgm.sparrow.protocol.phone.PhoneNumberBinding
-import com.cbgm.sparrow.protocol.phone.PhoneNumberBindingSource
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
@@ -53,33 +50,31 @@ internal class AliasClaimRegistrar(
     private val relayPolicy: ControlPlaneRelayPolicy,
     private val directoryVerifier: NodeDirectoryVerifier,
     private val transportConfig: TransportConfig,
-    private val signingKeyPairSource: LocalSigningKeyPairSource,
+    private val localIdentity: LocalTransportIdentityDataSource,
     private val signatureCrypto: DetachedSignatureCrypto,
     private val cipher: SealedMessageCipher,
     private val routingIdDataSource: RoutingIdLocalDataSource,
-    private val localPhoneNumberSource: LocalPhoneNumberSource,
+    private val phoneAttestationState: PhoneAttestationStateDataSource,
     private val phoneAttestationRemoteDataSource: PhoneAttestationRemoteDataSource,
     private val invitationMailbox: InvitationMailboxRepository,
-    private val encryptionKeyPairSource: LocalEncryptionKeyPairSource,
     private val json: Json,
     private val now: () -> Long = SystemClock::nowEpochMilliseconds
-) : PhoneAliasBinding,
-    PhoneNumberBindingSource {
+) : PhoneAliasBinding {
     private val logger = SparrowLog.withTag("AliasClaimRegistrar")
 
     /** The aliases at least one Control Plane bound to this device at the latest claim; kept in memory only. */
     private val boundAliases = MutableStateFlow<Set<String>>(emptySet())
-    private val bindingState = MutableStateFlow(PhoneNumberBinding.UNKNOWN)
+    private val bindingState = MutableStateFlow(PhoneNumberBindingStatus.UNKNOWN)
     private val claimRequests = Channel<Unit>(Channel.CONFLATED)
 
-    override val binding: StateFlow<PhoneNumberBinding> = bindingState.asStateFlow()
+    val binding: StateFlow<PhoneNumberBindingStatus> = bindingState.asStateFlow()
 
     /** Suspends until a claim is asked for before the next scheduled one ([requestClaim]); a request is never lost. */
     suspend fun awaitClaimRequest() {
         claimRequests.receive()
     }
 
-    override fun requestClaim() {
+    fun requestClaim() {
         claimRequests.trySend(Unit)
     }
 
@@ -94,7 +89,7 @@ internal class AliasClaimRegistrar(
     suspend fun claim(routingId: String): Set<String> {
         val alias = routingIdDataSource.getLocalBootstrapRoutingId().getOrNull() ?: return emptySet()
         val attestation = phoneAttestation(routingId)
-        val signingKeyPair = signingKeyPairSource.getSigningKeyPair().getOrThrow()
+        val signingKeyPair = localIdentity.require().signingKeyPair
         val invitationRoute = invitationRoute()
         val results =
             controlPlaneConfiguration.endpoints.value.distinctBy(ControlPlaneEndpoint::baseUrl).map { endpoint ->
@@ -102,14 +97,14 @@ internal class AliasClaimRegistrar(
             }
         // The token proves the number once; it is not used again after a Control Plane answered its attestation.
         if (attestation != null && results.any { result -> result != ClaimOutcome.Unreachable }) {
-            localPhoneNumberSource.clearPhoneVerificationToken()
+            phoneAttestationState.clearToken()
         }
         val bound = results.filterIsInstance<ClaimOutcome.Bound>()
         bindingState.value =
             when {
-                bound.any { result -> result.aliases.isNotEmpty() } -> PhoneNumberBinding.BOUND
+                bound.any { result -> result.aliases.isNotEmpty() } -> PhoneNumberBindingStatus.BOUND
                 // Answered, but nobody bound it (or refused its attestation): the number is not proven on this network.
-                results.any { result -> result != ClaimOutcome.Unreachable } -> PhoneNumberBinding.NEEDS_VERIFICATION
+                results.any { result -> result != ClaimOutcome.Unreachable } -> PhoneNumberBindingStatus.NEEDS_VERIFICATION
                 else -> bindingState.value
             }
         logger.info {
@@ -121,8 +116,8 @@ internal class AliasClaimRegistrar(
 
     /** The verifier's attestation while the sign-up token and slot are still in memory; null without them or when it failed. */
     private suspend fun phoneAttestation(routingId: String): String? {
-        val token = localPhoneNumberSource.getPhoneVerificationToken().getOrNull() ?: return null
-        val slot = localPhoneNumberSource.getPhoneVerificationSlot().getOrNull() ?: return null
+        val token = phoneAttestationState.token() ?: return null
+        val slot = phoneAttestationState.slot() ?: return null
         return phoneAttestationRemoteDataSource
             .attest(token, slot, routingId)
             .onFailure { failure -> logger.warn { "Phone attestation failed: ${failure::class.simpleName}" } }
@@ -142,11 +137,11 @@ internal class AliasClaimRegistrar(
                 .getOrNull()
                 ?: invitationMailbox.receiving().getOrNull()?.firstOrNull()
                 ?: return null
-        return InvitationRouteDto(mailbox.deliveryRoute, encryptionKeyPairSource.getEncryptionKeyPair().getOrThrow().publicKey)
+        return InvitationRouteDto(mailbox.deliveryRoute, localIdentity.require().encryptionKeyPair.publicKey)
     }
 
     private suspend fun Throwable.reportLimit() {
-        if (this is PhoneVerificationLimitReachedException) localPhoneNumberSource.reportPhoneVerificationLimitReached()
+        if (this is PhoneVerificationLimitReachedException) phoneAttestationState.reportLimitReached()
     }
 
     private suspend fun claimAt(

@@ -1,15 +1,7 @@
-package com.cbgm.sparrow.protocol.phone
+package com.cbgm.sparrow.feature.messaging.data.controlplane
 
-/**
- * Sign-up slots of the phone verifier next to the Control Plane Directory. A slot is reserved before the SMS is sent,
- * so a full day costs no SMS; the phone attestation uses it up.
- */
-interface PhoneVerificationSlotSource {
-    /** Throws when the verifier cannot be reached. */
-    suspend fun reserve(): PhoneVerificationSlot
-}
-
-sealed interface PhoneVerificationSlot {
+/** The phone verifier's answer to a sign-up slot request. */
+internal sealed interface PhoneVerificationSlot {
     /** [slot] goes with the attestation; the SMS code may be sent [resends] more times. */
     data class Reserved(
         val slot: String,

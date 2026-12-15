@@ -38,6 +38,7 @@ val sharedModule =
                 directIdentityResultObserver = get(),
                 approvedIdentityReconnectionObserver = get(),
                 contactBlockObserver = get(),
+                localDeviceIdentityRelay = get(),
                 pendingAuthorizationCleanupRunner = get(),
                 recoverInterruptedDirectSends = get(),
                 unpublishedGroupStateRunner = get(),

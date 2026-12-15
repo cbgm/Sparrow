@@ -19,6 +19,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.decoy
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.decoy.DecoyEnvelopes
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.decoy.DecoySealer
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.delivery.OutboxDeliveryStateRouter
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.identity.LocalDeviceIdentityRelay
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.indicator.IndicatorPacketHandler
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.indicator.MailboxMessagingIndicators
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.indicator.TransportConversationIndicatorObserver
@@ -147,6 +148,7 @@ private fun Module.registerOutbox() {
 }
 
 private fun Module.registerMailbox() {
+    singleOf(::LocalDeviceIdentityRelay)
     single<MailboxCapabilityLifecycle> {
         NodeMailboxCapabilityLifecycle(repository = get(), revokeMailbox = get())
     }

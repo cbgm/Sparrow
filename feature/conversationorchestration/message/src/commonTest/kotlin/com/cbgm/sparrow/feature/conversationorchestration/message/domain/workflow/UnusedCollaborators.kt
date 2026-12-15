@@ -307,10 +307,6 @@ internal object TestLocalProfile : LocalIdentityProfileRepository {
 
     override suspend fun savePhoneName(phoneNumber: String, name: String): Result<Unit> = error(NOT_USED)
 
-    override fun keepPhoneVerificationToken(token: String) = error(NOT_USED)
-
-    override fun observePhoneVerificationLimitReached(): Flow<Boolean> = error(NOT_USED)
-
     override suspend fun loadPhoneNumber(): Result<String?> = error(NOT_USED)
 
     override suspend fun deletePhoneName(): Result<Unit> = error(NOT_USED)

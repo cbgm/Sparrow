@@ -4,7 +4,7 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResolution
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityStatus
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityRepository
-import com.cbgm.sparrow.protocol.identity.LocalIdentityChangeHandler
+import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityChangeHandler
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 

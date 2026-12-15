@@ -3,24 +3,17 @@ package com.cbgm.sparrow.feature.identity.data.datasource
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.device.PrivateKeyStorage
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
 import com.cbgm.sparrow.protocol.identity.LocalIdentityUnavailableException
 import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
-import com.cbgm.sparrow.protocol.identity.LocalSigningPublicKeySource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** The keys of this device's identity, for the identity repository and for every other module that signs or decrypts. */
+/** The keys of this device's identity; other modules get them through identity's use cases. */
 class LocalIdentityKeyDataSource(
     private val privateKeyStorage: PrivateKeyStorage,
     private val publicIdentityDataSource: PublicIdentityDataSource
-) : LocalPublicIdentitySource,
-    LocalSigningKeyPairSource,
-    LocalEncryptionKeyPairSource,
-    LocalSigningPublicKeySource {
+) {
     // False once the stored identity's private keys turned out to be gone while the app runs.
     private val keysUsable = MutableStateFlow(true)
 
@@ -43,7 +36,7 @@ class LocalIdentityKeyDataSource(
             privateKeyStorage.loadSigningPrivateKey()?.toByteArray() ?: throw keysUnavailable()
         }
 
-    override suspend fun getLocalPublicIdentity(): Result<LocalPublicIdentity> =
+    suspend fun getLocalPublicIdentity(): Result<LocalPublicIdentity> =
         runCatching {
             val identity = publicIdentityDataSource.load() ?: error("Local Sparrow identity does not exist")
             LocalPublicIdentity(
@@ -52,7 +45,7 @@ class LocalIdentityKeyDataSource(
             )
         }
 
-    override suspend fun getSigningKeyPair(): Result<LocalSigningKeyPair> =
+    suspend fun getSigningKeyPair(): Result<LocalSigningKeyPair> =
         runCatching {
             val identity = publicIdentityDataSource.load() ?: error("Local Sparrow identity does not exist")
             LocalSigningKeyPair(
@@ -61,7 +54,7 @@ class LocalIdentityKeyDataSource(
             )
         }
 
-    override suspend fun getEncryptionKeyPair(): Result<LocalEncryptionKeyPair> =
+    suspend fun getEncryptionKeyPair(): Result<LocalEncryptionKeyPair> =
         runCatching {
             val identity = publicIdentityDataSource.load() ?: error("Local Sparrow identity does not exist")
             val privateKey = getEncryptionPrivateKey().getOrThrow()
@@ -73,7 +66,7 @@ class LocalIdentityKeyDataSource(
             )
         }
 
-    override suspend fun getSigningPublicKey(): Result<ByteArray> =
+    suspend fun getSigningPublicKey(): Result<ByteArray> =
         runCatching {
             // Background work may ask before onboarding has created the identity. The typed absence
             // signal lets it wait without publishing an expected startup state as a global error.

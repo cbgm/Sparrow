@@ -26,9 +26,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityResultStatus
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationDeclineProtocol
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationHandshakeProtocol
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationRequestProtocol
@@ -49,8 +47,8 @@ import kotlinx.coroutines.sync.withLock
 internal class IdentityExchangeDataSource(
     private val store: IdentityExchangeStoreDataSource,
     private val remoteIdentityDataSource: RemoteIdentityDataSource,
-    private val localPublicIdentitySource: LocalPublicIdentitySource,
-    private val localSigningKeyPairSource: LocalSigningKeyPairSource,
+    private val localPublicIdentitySource: LocalIdentityKeyDataSource,
+    private val localSigningKeyPairSource: LocalIdentityKeyDataSource,
     private val secureRandomGenerator: SecureRandomGenerator,
     private val invitationRequestProtocol: ContactInvitationRequestProtocol,
     private val invitationHandshakeProtocol: ContactInvitationHandshakeProtocol,

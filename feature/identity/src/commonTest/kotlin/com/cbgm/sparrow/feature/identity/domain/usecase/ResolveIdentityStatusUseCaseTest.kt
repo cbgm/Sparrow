@@ -5,7 +5,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityResolution
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityStatus
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityRepository
-import com.cbgm.sparrow.protocol.identity.LocalIdentityChangeHandler
+import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityChangeHandler
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test

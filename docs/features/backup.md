@@ -51,7 +51,7 @@ sequenceDiagram
 - `LocalDataSnapshot` (`:data:database`) copies the SQLCipher database through a second connection with
   `sqlcipher_export` into a temporary file encrypted with a fresh random key, and reads the stored files decrypted through
   `EncryptedFileSystem`. Without messages it empties the message tables in the copy.
-- Identity keys come from `LocalEncryptionKeyPairSource` / `LocalSigningKeyPairSource`, group keys from
+- Identity keys come from identity's `GetLocalEncryptionKeyPairUseCase` / `GetLocalSigningKeyPairUseCase`, which `CreateBackupUseCase` passes into the repository; group keys from
   `GroupKeyBackupSource` (`:feature:membership`); both are locked to the device key store otherwise.
 - `SodiumBackupArchiveCipher` (`:core:crypto`) derives the key with Argon2id (64 MiB, 3 passes) and encrypts with
   libsodium's XChaCha20-Poly1305 secret stream in 64 KiB frames; a wrong password and a cut-off or changed file are told

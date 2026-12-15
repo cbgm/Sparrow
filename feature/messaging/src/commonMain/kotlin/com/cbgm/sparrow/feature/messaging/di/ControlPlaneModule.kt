@@ -3,7 +3,6 @@ package com.cbgm.sparrow.feature.messaging.di
 import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.core.crypto.sealing.SealedMessageCipher
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
-import com.cbgm.sparrow.core.util.phone.LocalPhoneNumberSource
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.messaging.data.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.controlplane.AliasClaimRegistrar
@@ -23,13 +22,17 @@ import com.cbgm.sparrow.feature.messaging.data.controlplane.KEY_TRUSTED_DIRECTOR
 import com.cbgm.sparrow.feature.messaging.data.controlplane.NodeControlPlaneDirectoryRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.controlplane.NodeControlPlaneDiscoverySynchronizer
 import com.cbgm.sparrow.feature.messaging.data.controlplane.PhoneAttestationRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.controlplane.PhoneAttestationStateDataSource
 import com.cbgm.sparrow.feature.messaging.data.controlplane.SignedControlPlaneDirectoryVerifier
 import com.cbgm.sparrow.feature.messaging.data.controlplane.SignedDirectoryControlPlaneCandidateVerifier
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryCache
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryVerifier
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource
 import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxCreationWorkSolver
+import com.cbgm.sparrow.feature.messaging.data.repository.PhoneAttestationRepositoryImpl
+import com.cbgm.sparrow.feature.messaging.data.repository.PhoneNumberBindingRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.route.RelaySelector
 import com.cbgm.sparrow.feature.messaging.data.route.relay.ControlPlaneRelayPolicy
 import com.cbgm.sparrow.feature.messaging.data.route.relay.NodeDirectoryRelayLoader
@@ -41,13 +44,10 @@ import com.cbgm.sparrow.feature.messaging.domain.repository.ControlPlaneConfigur
 import com.cbgm.sparrow.feature.messaging.domain.repository.ControlPlaneDirectoryRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.ControlPlaneStatusRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationMailboxRepository
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
-import com.cbgm.sparrow.protocol.phone.PhoneNumberBindingSource
-import com.cbgm.sparrow.protocol.phone.PhoneVerificationSlotSource
+import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneAttestationRepository
+import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneNumberBindingRepository
 import io.ktor.client.HttpClient
 import org.koin.core.qualifier.named
-import org.koin.dsl.bind
 import org.koin.dsl.module
 
 /** The Control Planes: their addresses, health, directory and the requests that go to them through relays. */
@@ -90,17 +90,21 @@ internal val controlPlaneModule =
                 relayPolicy = get<ControlPlaneRelayPolicy>(),
                 directoryVerifier = get<NodeDirectoryVerifier>(),
                 transportConfig = get<TransportConfig>(),
-                signingKeyPairSource = get<LocalSigningKeyPairSource>(),
+                localIdentity = get<LocalTransportIdentityDataSource>(),
                 signatureCrypto = get<DetachedSignatureCrypto>(),
                 cipher = get<SealedMessageCipher>(),
                 routingIdDataSource = get<RoutingIdLocalDataSource>(),
-                localPhoneNumberSource = get<LocalPhoneNumberSource>(),
+                phoneAttestationState = get<PhoneAttestationStateDataSource>(),
                 phoneAttestationRemoteDataSource = get<PhoneAttestationRemoteDataSource>(),
                 invitationMailbox = get<InvitationMailboxRepository>(),
-                encryptionKeyPairSource = get<LocalEncryptionKeyPairSource>(),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER))
             )
-        } bind PhoneNumberBindingSource::class
+        }
+        single { PhoneAttestationStateDataSource() }
+        single<PhoneNumberBindingRepository> { PhoneNumberBindingRepositoryImpl(aliasClaims = get()) }
+        single<PhoneAttestationRepository> {
+            PhoneAttestationRepositoryImpl(remoteDataSource = get(), stateDataSource = get())
+        }
 
         single {
             InvitationRouteRemoteDataSource(
@@ -122,7 +126,7 @@ internal val controlPlaneModule =
                 work = MailboxCreationWorkSolver(get<CryptoHash>()),
                 relays = NodeDirectoryRelayLoader(get<RelaySelector>(), get<NodeEndpointRemoteDataSource>())
             )
-        } bind PhoneVerificationSlotSource::class
+        }
 
         single<ControlPlaneStatusRepository> {
             ControlPlaneStatusRepositoryImpl(

@@ -5,8 +5,6 @@ import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxCreationWorkSolver
 import com.cbgm.sparrow.feature.messaging.data.route.relay.RelayDirectoryLoader
-import com.cbgm.sparrow.protocol.phone.PhoneVerificationSlot
-import com.cbgm.sparrow.protocol.phone.PhoneVerificationSlotSource
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
@@ -42,7 +40,7 @@ internal class PhoneAttestationRemoteDataSource(
     private val json: Json,
     private val work: MailboxCreationWorkSolver,
     private val relays: RelayDirectoryLoader
-) : PhoneVerificationSlotSource {
+) {
     /** The attestation that the number of [token] belongs to [routingId], as the verifier signed it; uses up [slot]. */
     suspend fun attest(
         token: String,
@@ -59,7 +57,7 @@ internal class PhoneAttestationRemoteDataSource(
             checkNotNull(attestation) { "Phone attestation does not open" }.decodeToString()
         }
 
-    override suspend fun reserve(): PhoneVerificationSlot {
+    suspend fun reserve(): PhoneVerificationSlot {
         val directoryUrl = controlPlaneConfiguration.directoryUrl.value?.trimEnd('/') ?: return PhoneVerificationSlot.NotOffered
         relays.ensureRelays()
         val proof = work.solve()

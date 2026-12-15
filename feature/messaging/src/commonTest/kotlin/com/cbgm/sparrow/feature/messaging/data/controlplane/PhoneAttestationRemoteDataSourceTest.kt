@@ -7,7 +7,6 @@ import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxCreationWorkSolver
 import com.cbgm.sparrow.feature.messaging.data.route.relay.RelayDirectoryLoader
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpointStatus
-import com.cbgm.sparrow.protocol.phone.PhoneVerificationSlot
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond

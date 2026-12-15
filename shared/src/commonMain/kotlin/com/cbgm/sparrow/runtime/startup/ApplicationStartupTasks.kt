@@ -16,6 +16,7 @@ import com.cbgm.sparrow.runtime.startup.task.MaintainControlPlaneDirectoryStartu
 import com.cbgm.sparrow.runtime.startup.task.MaintainControlPlaneHealthStartupTask
 import com.cbgm.sparrow.runtime.startup.task.PublishUnpublishedGroupStateStartupTask
 import com.cbgm.sparrow.runtime.startup.task.RecoverInterruptedDirectSendsStartupTask
+import com.cbgm.sparrow.runtime.startup.task.RelayLocalDeviceIdentityStartupTask
 import com.cbgm.sparrow.runtime.startup.task.RepairPhoneNumberDisplayNamesStartupTask
 import com.cbgm.sparrow.runtime.startup.task.ResolveIdentityStatusStartupTask
 import com.cbgm.sparrow.runtime.startup.task.RestoreControlPlaneDirectoryStartupTask
@@ -44,6 +45,7 @@ fun createApplicationStartupTasks(
         InitializeCryptoRuntimeStartupTask(initialization),
         ValidateConversationWorkflowsStartupTask(initialization),
         LoadControlPlaneConfigurationStartupTask(initialization),
+        RelayLocalDeviceIdentityStartupTask(initialization),
         ResolveIdentityStatusStartupTask(initialization),
         RestoreControlPlaneDirectoryStartupTask(initialization),
         InitializeNotificationRuntimeStartupTask(initialization),

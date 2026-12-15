@@ -41,8 +41,6 @@ val backupModule =
                 preferences = get(),
                 status = get(),
                 documents = get(),
-                encryptionKeys = get(),
-                signingKeys = get(),
                 groupKeys = get(),
                 cipher = get(),
                 restore = get(),
@@ -52,7 +50,7 @@ val backupModule =
 
         factory { ObserveLastBackupUseCase(repository = get()) }
         factory { LoadBackupOverviewUseCase(repository = get()) }
-        factory { CreateBackupUseCase(repository = get()) }
+        factory { CreateBackupUseCase(repository = get(), getLocalEncryptionKeyPair = get(), getLocalSigningKeyPair = get()) }
         factory { OpenBackupForRestoreUseCase(repository = get(), checkRestorableIdentity = get()) }
         factory { RestoreBackupDataUseCase(repository = get()) }
 

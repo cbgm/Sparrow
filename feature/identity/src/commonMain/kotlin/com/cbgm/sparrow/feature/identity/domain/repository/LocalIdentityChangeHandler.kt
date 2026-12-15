@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.protocol.identity
+package com.cbgm.sparrow.feature.identity.domain.repository
 
 interface LocalIdentityChangeHandler {
     suspend fun onLocalIdentityChanged(): Result<Unit>

@@ -29,9 +29,9 @@ import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockRequiredUseCase
-import com.cbgm.sparrow.feature.identity.domain.model.PhoneNumberBindingStatus
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityKeysUsableUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneNumberBindingUseCase
+import com.cbgm.sparrow.feature.messaging.domain.model.PhoneNumberBindingStatus
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObservePhoneNumberBindingUseCase
 import com.cbgm.sparrow.feature.notification.domain.model.NotificationConversationTarget
 import com.cbgm.sparrow.feature.notification.domain.usecase.ResolveNotificationConversationUseCase
 import com.cbgm.sparrow.feature.notification.presentation.navigation.NotificationNavigationController

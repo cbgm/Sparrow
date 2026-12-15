@@ -9,14 +9,10 @@ import com.cbgm.sparrow.core.util.result.flatMap
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.avatar.domain.model.AvatarEditResult
 import com.cbgm.sparrow.feature.avatar.domain.usecase.ConsumeAvatarEditResultUseCase
-import com.cbgm.sparrow.feature.identity.domain.model.PhoneNumberBindingStatus
-import com.cbgm.sparrow.feature.identity.domain.usecase.ClaimPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLastBackupAtUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalProfilePictureUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneNumberBindingUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneVerificationLimitReachedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RemoveLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.SetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.presentation.overview.mapper.toUi
@@ -24,6 +20,10 @@ import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOve
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiState
 import com.cbgm.sparrow.feature.identity.presentation.overview.profile.IdentityProfilePictureUiState
 import com.cbgm.sparrow.feature.identity.presentation.verification.model.PhoneVerificationResultUi
+import com.cbgm.sparrow.feature.messaging.domain.model.PhoneNumberBindingStatus
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ClaimPhoneNumberUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObservePhoneNumberBindingUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObservePhoneVerificationLimitReachedUseCase
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_identity_overview_load_failed
 import com.cbgm.sparrow.resources.feature_identity_picture_remove_failed

@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.messaging.di
 import com.cbgm.sparrow.feature.messaging.domain.usecase.AcknowledgeMailboxEnvelopeUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.AddManualControlPlaneUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.CanConnectWhileClosedUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ClaimPhoneNumberUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ClearControlPlaneListCacheUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ClearControlPlaneListUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.CreateMailboxUseCase
@@ -16,6 +17,7 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalRoutingIdUseCas
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetPendingMailboxEnvelopesUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetReceivingInvitationMailboxesUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ImportControlPlaneListUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.KeepPhoneVerificationTokenUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.LoadControlPlaneConfigurationUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveCircuitCountUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveCircuitFallbackUseCase
@@ -25,6 +27,8 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveConnectionModeUs
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveControlPlaneSourcesUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveDecoyCountUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveLocalNetworkNeededUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObservePhoneNumberBindingUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObservePhoneVerificationLimitReachedUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObservePreferredNodeUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveRouteProtectionUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveTransportDiagnosticsUseCase
@@ -35,6 +39,7 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.RefreshControlPlaneDire
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RefreshControlPlaneHealthUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RefreshTransportDiagnosticsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RemoveManualControlPlaneUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ReservePhoneVerificationSlotUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ResolveNodeEndpointsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RestoreControlPlaneDirectoryUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeMailboxUseCase
@@ -46,6 +51,7 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.SetCircuitHopCountUseCa
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SetConnectionModeUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SetControlPlaneDirectoryUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SetDecoyCountUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.SetLocalTransportIdentityUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SetPreferredNodeUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SynchronizeControlPlaneDirectoryUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.WaitForMailboxEnvelopesUseCase
@@ -107,6 +113,12 @@ internal val transportUseCaseModule =
         singleOf(::SynchronizeControlPlaneDirectoryUseCase)
         singleOf(::SendEncodedTransportUseCase)
         singleOf(::FindPhoneAliasOwnerUseCase)
+        singleOf(::KeepPhoneVerificationTokenUseCase)
+        singleOf(::ReservePhoneVerificationSlotUseCase)
+        singleOf(::ObservePhoneVerificationLimitReachedUseCase)
+        singleOf(::ObservePhoneNumberBindingUseCase)
+        singleOf(::ClaimPhoneNumberUseCase)
+        singleOf(::SetLocalTransportIdentityUseCase)
         singleOf(::LoadControlPlaneConfigurationUseCase)
         singleOf(::RestoreControlPlaneDirectoryUseCase)
         singleOf(::GetControlPlaneConfigurationSummaryUseCase)

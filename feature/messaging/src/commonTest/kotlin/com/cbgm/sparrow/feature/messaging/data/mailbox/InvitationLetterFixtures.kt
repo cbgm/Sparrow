@@ -11,16 +11,16 @@ import com.cbgm.sparrow.feature.messaging.data.controlplane.InvitationRouteDto
 import com.cbgm.sparrow.feature.messaging.data.controlplane.InvitationRouteLookupDto
 import com.cbgm.sparrow.feature.messaging.data.controlplane.InvitationRouteRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.controlplane.InvitationRouteResultDto
+import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource
 import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpointStatus
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalTransportIdentity
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository
 import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import io.ktor.client.HttpClient
@@ -58,8 +58,7 @@ internal class InvitationTestWorld {
         InvitationLetterDataSource(
             routes = InvitationRouteRemoteDataSource(presenceClient(), Configuration, MailboxCreationWorkSolver(ZeroHash, bits = 0), json),
             mailboxDataSource = mailboxes,
-            signingKeyPairSource = SigningKeys(device.key),
-            encryptionKeyPairSource = EncryptionKeys(device.key),
+            localIdentity = identityOf(device),
             signatureCrypto = ReadableSignatures,
             transportCipher = ReadableTransportCipher,
             payloadCodec = Base64TransportPayloadCodec(),
@@ -180,17 +179,16 @@ internal class InvitationTestWorld {
         override fun sha256(input: ByteArray): ByteArray = ByteArray(32)
     }
 
-    private class SigningKeys(
-        private val key: ByteArray
-    ) : LocalSigningKeyPairSource {
-        override suspend fun getSigningKeyPair(): Result<LocalSigningKeyPair> = Result.success(LocalSigningKeyPair(key, key))
-    }
-
-    private class EncryptionKeys(
-        private val key: ByteArray
-    ) : LocalEncryptionKeyPairSource {
-        override suspend fun getEncryptionKeyPair(): Result<LocalEncryptionKeyPair> = Result.success(LocalEncryptionKeyPair(key, key))
-    }
+    private fun identityOf(device: Device): LocalTransportIdentityDataSource =
+        LocalTransportIdentityDataSource().apply {
+            set(
+                LocalTransportIdentity(
+                    signingKeyPair = LocalSigningKeyPair(device.key, device.key),
+                    encryptionKeyPair = LocalEncryptionKeyPair(device.key, device.key),
+                    phoneNumber = null
+                )
+            )
+        }
 
     private object NameRoutingIds : RoutingIdGenerator {
         override fun deriveFromPhoneNumber(phoneNumber: String): Result<String> = error("Not used")
