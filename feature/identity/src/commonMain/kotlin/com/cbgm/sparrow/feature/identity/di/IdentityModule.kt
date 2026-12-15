@@ -85,12 +85,14 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeBindi
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeClosureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityStatusUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetInviteProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalEncryptionKeyPairUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalIdentityNameUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningPublicKeyUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetTrustedGroupAuthorityUseCase
@@ -124,6 +126,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.RecoverIncompleteIdentit
 import com.cbgm.sparrow.feature.identity.domain.usecase.RecoverManualIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RemoveLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireApprovedIdentityPinnedUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ReservePhoneVerificationSlotUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ResetDirectIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ResolveIdentityStatusUseCase
@@ -340,6 +343,9 @@ val identityModule =
         factory { GetLocalSigningKeyPairUseCase(repository = get()) }
         factory { GetLocalEncryptionKeyPairUseCase(repository = get()) }
         factory { GetLocalSigningPublicKeyUseCase(repository = get()) }
+        factory { RequireLocalPhoneNumberUseCase(repository = get()) }
+        factory { GetInviteProfilePictureMetadataUseCase(repository = get()) }
+        factory { GetMessageProfilePictureMetadataUseCase(repository = get()) }
 
         single {
             CreateIdentityUseCase(repository = get<IdentityRepository>())

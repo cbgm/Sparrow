@@ -5,7 +5,7 @@ import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 
 class AuthorizeIncomingGroupActivationUseCase(
     private val repository: GroupMembershipRepository,
-    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
+    private val getLocalGroupIdentity: GetLocalGroupIdentityUseCase
 ) {
     suspend operator fun invoke(
         packet: GroupMemberActivatedPacket,
@@ -13,13 +13,13 @@ class AuthorizeIncomingGroupActivationUseCase(
         ownerSigningPublicKey: ByteArray,
         transportMode: String
     ): Result<Boolean> =
-        getLocalGroupSigner().mapCatching { signer ->
+        getLocalGroupIdentity().mapCatching { localIdentity ->
             repository.authorizeIncomingActivation(
                 packet,
                 ownerContactId,
                 ownerSigningPublicKey,
                 transportMode,
-                signer = signer
+                localIdentity = localIdentity
             ).getOrThrow()
         }
 }

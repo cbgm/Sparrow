@@ -38,8 +38,9 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordPacketSendFailureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadataUseCase
-import com.cbgm.sparrow.feature.membership.domain.usecase.GetLocalGroupSignerUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.GetLocalGroupIdentityUseCase
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
 import kotlinx.coroutines.CompletableDeferred
@@ -201,7 +202,11 @@ class GroupStateRetryTest {
         RequireGroupAdminContextUseCase(
             AuthorizeGroupMetadataUseCase(
                 FakeGroupMembershipRepository(recipients = RECIPIENTS),
-                GetLocalGroupSignerUseCase(GetLocalPublicIdentityUseCase(FakeSigningKeys), GetLocalSigningKeyPairUseCase(FakeSigningKeys))
+                GetLocalGroupIdentityUseCase(
+                    GetLocalPublicIdentityUseCase(FakeSigningKeys),
+                    GetLocalSigningKeyPairUseCase(FakeSigningKeys),
+                    RequireLocalPhoneNumberUseCase(FakeLocalProfile)
+                )
             ),
             GetLocalSigningKeyPairUseCase(FakeSigningKeys)
         )

@@ -16,7 +16,7 @@ import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
-import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipDeclineDisposition
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipDeclineResult
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipHandshake
@@ -54,7 +54,7 @@ internal class MembershipRepositoryImpl(
         groupId: String,
         title: String,
         peerId: String,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<StartedMembershipHandshake> =
         runCatching {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
@@ -66,8 +66,8 @@ internal class MembershipRepositoryImpl(
 
             val sourceId = IdGenerator.generate(prefix = MembershipSourceIds.PREFIX)
             val expiresAt = now + MembershipHandshake.VALIDITY_MILLISECONDS
-            val localIdentity = signer.publicIdentity
-            val signingKeyPair = signer.signingKeyPair
+            val localPublicIdentity = localIdentity.publicIdentity
+            val signingKeyPair = localIdentity.signingKeyPair
             val packet =
                 membershipPacketProtocol
                     .createInvite(
@@ -76,7 +76,7 @@ internal class MembershipRepositoryImpl(
                         title = title,
                         createdAtEpochMilliseconds = now,
                         expiresAtEpochMilliseconds = expiresAt,
-                        ownerIdentity = localIdentity,
+                        ownerIdentity = localPublicIdentity,
                         ownerSigningKeyPair = signingKeyPair
                     ).getOrThrow()
 
@@ -126,14 +126,14 @@ internal class MembershipRepositoryImpl(
         packet: GroupInvitePacket,
         receivedAtEpochMilliseconds: Long,
         shouldStage: Boolean,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         runCatching {
             membershipPacketProtocol.verifyInvite(packet).getOrThrow()
             val existing = membershipStore.findBySourceInvitationId(packet.invitationId)
             if (existing != null) {
                 validateExistingIncoming(existing, peerId, packet)
-                acknowledgeIncomingOffer(peerId, packet, receivedAtEpochMilliseconds, signer = signer)
+                acknowledgeIncomingOffer(peerId, packet, receivedAtEpochMilliseconds, localIdentity = localIdentity)
                 return@runCatching
             }
 
@@ -145,7 +145,7 @@ internal class MembershipRepositoryImpl(
                 )
             }
 
-            acknowledgeIncomingOffer(peerId, packet, receivedAtEpochMilliseconds, signer = signer)
+            acknowledgeIncomingOffer(peerId, packet, receivedAtEpochMilliseconds, localIdentity = localIdentity)
         }
 
     override suspend fun discardSupersededIncomingHandshakes(
@@ -166,22 +166,22 @@ internal class MembershipRepositoryImpl(
             membershipStore.findBySourceInvitationId(sourceId)?.toDomainHandshake()
         }
 
-    override suspend fun acceptHandshake(sourceId: String, signer: LocalGroupSigner): Result<Unit> =
+    override suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> =
         runCatching {
             val membership = requireMemberHandshake(sourceId)
             check(membership.status == GroupMembershipStatus.STAGED.name) {
                 "Membership cannot be accepted from status ${membership.status}"
             }
 
-            val localIdentity = signer.publicIdentity
-            val signingKeyPair = signer.signingKeyPair
+            val localPublicIdentity = localIdentity.publicIdentity
+            val signingKeyPair = localIdentity.signingKeyPair
             val packet =
                 membershipPacketProtocol
                     .createJoinRequest(
                         invitationId = membership.sourceInvitationId,
                         groupId = membership.groupId,
                         challenge = membership.challenge,
-                        memberIdentity = localIdentity,
+                        memberIdentity = localPublicIdentity,
                         memberSigningKeyPair = signingKeyPair
                     ).getOrThrow()
 
@@ -202,14 +202,14 @@ internal class MembershipRepositoryImpl(
             }
         }
 
-    override suspend fun declineHandshake(sourceId: String, signer: LocalGroupSigner): Result<Unit> =
+    override suspend fun declineHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> =
         runCatching {
             val membership = requireMemberHandshake(sourceId)
             check(membership.status == GroupMembershipStatus.STAGED.name) {
                 "Membership cannot be declined from status ${membership.status}"
             }
 
-            val signingKeyPair = signer.signingKeyPair
+            val signingKeyPair = localIdentity.signingKeyPair
             val packet =
                 membershipPacketProtocol
                     .createDecline(
@@ -327,7 +327,7 @@ internal class MembershipRepositoryImpl(
         memberEncryptionPublicKey: ByteArray,
         memberSigningPublicKey: ByteArray,
         memberPhoneNumber: String,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         runCatching {
             val membership = requireNotNull(membershipStore.findBySourceInvitationId(sourceId)) {
@@ -358,7 +358,7 @@ internal class MembershipRepositoryImpl(
                 memberSigningPublicKey = memberSigningPublicKey,
                 memberPhoneNumber = memberPhoneNumber,
                 updatedAtEpochMilliseconds = updatedAtEpochMilliseconds,
-                signer = signer
+                localIdentity = localIdentity
             )
         }
 
@@ -488,9 +488,9 @@ internal class MembershipRepositoryImpl(
         peerId: String,
         packet: GroupInvitePacket,
         receivedAtEpochMilliseconds: Long,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ) {
-        val signingKeyPair = signer.signingKeyPair
+        val signingKeyPair = localIdentity.signingKeyPair
         val acknowledgement =
             membershipPacketProtocol
                 .createInviteReceived(

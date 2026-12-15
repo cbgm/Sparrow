@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.membership.domain.repository
 
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
-import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipDeclineResult
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipHandshake
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipJoinRequest
@@ -22,7 +22,7 @@ interface MembershipRepository {
         groupId: String,
         title: String,
         peerId: String,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<StartedMembershipHandshake>
 
     suspend fun inspectIncomingOffer(
@@ -35,7 +35,7 @@ interface MembershipRepository {
         packet: GroupInvitePacket,
         receivedAtEpochMilliseconds: Long,
         shouldStage: Boolean,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<Unit>
 
     suspend fun discardSupersededIncomingHandshakes(
@@ -45,9 +45,9 @@ interface MembershipRepository {
 
     suspend fun getHandshake(sourceId: String): Result<MembershipHandshake?>
 
-    suspend fun acceptHandshake(sourceId: String, signer: LocalGroupSigner): Result<Unit>
+    suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit>
 
-    suspend fun declineHandshake(sourceId: String, signer: LocalGroupSigner): Result<Unit>
+    suspend fun declineHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit>
 
     suspend fun receiveOfferReceipt(
         peerId: String,
@@ -71,7 +71,7 @@ interface MembershipRepository {
         memberEncryptionPublicKey: ByteArray,
         memberSigningPublicKey: ByteArray,
         memberPhoneNumber: String,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<Unit>
 
     suspend fun markRemoved(

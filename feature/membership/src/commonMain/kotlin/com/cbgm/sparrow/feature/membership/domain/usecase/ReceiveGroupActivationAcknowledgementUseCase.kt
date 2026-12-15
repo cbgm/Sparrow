@@ -5,14 +5,14 @@ import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPack
 
 class ReceiveGroupActivationAcknowledgementUseCase(
     private val repository: GroupMembershipRepository,
-    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
+    private val getLocalGroupIdentity: GetLocalGroupIdentityUseCase
 ) {
     suspend operator fun invoke(
         packet: GroupMemberActivationAcknowledgementPacket,
         acknowledgingContactId: String,
         transportMode: String
     ): Result<Unit> =
-        getLocalGroupSigner().mapCatching { signer ->
-            repository.receiveMemberActivationAcknowledgement(packet, acknowledgingContactId, transportMode, signer = signer).getOrThrow()
+        getLocalGroupIdentity().mapCatching { localIdentity ->
+            repository.receiveMemberActivationAcknowledgement(packet, acknowledgingContactId, transportMode, localIdentity = localIdentity).getOrThrow()
         }
 }

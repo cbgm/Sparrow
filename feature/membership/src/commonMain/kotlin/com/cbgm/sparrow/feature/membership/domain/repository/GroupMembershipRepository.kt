@@ -14,7 +14,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupMetadataMessageSend
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMetadataSendContext
 import com.cbgm.sparrow.feature.membership.domain.model.GroupTransportRoutingMember
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMembershipContext
-import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipVerificationSnapshot
 import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
@@ -41,7 +41,7 @@ interface GroupMembershipRepository {
         epoch: Int,
         welcomePacketId: String,
         recipientContactId: String,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<Unit>
 
     suspend fun completeIncomingWelcome(
@@ -57,7 +57,7 @@ interface GroupMembershipRepository {
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<Boolean>
 
     suspend fun applyIncomingActivation(
@@ -67,13 +67,13 @@ interface GroupMembershipRepository {
         transportMode: String,
         memberContactId: String?,
         receivedAtEpochMilliseconds: Long,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<Boolean>
 
     suspend fun authorizeIncomingGroupRemoval(
         packet: GroupMemberRemovedPacket,
         senderContactId: String,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<Boolean>
 
     suspend fun completeIncomingGroupRemoval(packet: GroupMemberRemovedPacket): Result<Unit>
@@ -93,21 +93,21 @@ interface GroupMembershipRepository {
         memberContactId: String,
         packet: GroupReadyAcknowledgementPacket,
         receivedAtEpochMilliseconds: Long,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<Unit>
 
     suspend fun receiveMemberActivationAcknowledgement(
         packet: GroupMemberActivationAcknowledgementPacket,
         acknowledgingContactId: String,
         transportMode: String,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<Unit>
 
     suspend fun receiveLeaveRequest(
         memberContactId: String,
         packet: GroupLeaveRequestPacket,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult>
 
     suspend fun resolveMetadataMessageSender(
@@ -165,7 +165,7 @@ interface GroupMembershipRepository {
         groupId: String,
         localSigningPublicKey: ByteArray,
         action: String,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<GroupMetadataSendContext>
 
     /** Returns false for a stale epoch; rejects future epochs or unauthorized signers. */
@@ -188,14 +188,14 @@ interface GroupMembershipRepository {
         groupId: String,
         contactId: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult>
 
     suspend fun promoteMember(
         groupId: String,
         contactId: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<GroupMemberPromotionResult>
 
     /** Gives the group a key the departed admin does not know; a no-op unless this device is the admin on [expectedEpoch]. */
@@ -203,14 +203,14 @@ interface GroupMembershipRepository {
         groupId: String,
         expectedEpoch: Int,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<Unit>
 
     suspend fun transferAdminAndLeave(
         groupId: String,
         contactId: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<GroupLocalMembershipEnd>
 
     suspend fun getLeaveRequirement(groupId: String): Result<GroupLeaveRequirement>
@@ -218,12 +218,12 @@ interface GroupMembershipRepository {
     suspend fun leave(
         groupId: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<GroupLocalMembershipEnd>
 
     suspend fun delete(
         groupId: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<Long>
 }

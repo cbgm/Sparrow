@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.core.util.phone.LocalPhoneNumberSource
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactDisplayNameUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactInvitationRoutingIdUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
@@ -14,6 +13,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.useca
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectConversationIdUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchange
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.StartIdentityExchangeUseCase
 import kotlin.reflect.KClass
 
@@ -32,7 +32,7 @@ class StartDirectInvitationWorkflow internal constructor(
     private val findDirectConversationId: FindDirectConversationIdUseCase,
     private val resolveContactInvitationRoutingId: ResolveContactInvitationRoutingIdUseCase,
     private val getContactDisplayName: GetContactDisplayNameUseCase,
-    private val localPhoneNumberSource: LocalPhoneNumberSource,
+    private val requireLocalPhoneNumber: RequireLocalPhoneNumberUseCase,
     private val startIdentityExchange: StartIdentityExchangeUseCase,
     private val recordOutgoingDirectInvitation: RecordOutgoingDirectInvitationUseCase
 ) : WorkflowStateMachine<
@@ -71,7 +71,7 @@ class StartDirectInvitationWorkflow internal constructor(
                 Outcome.LabelsLoaded(
                     peerDisplayName =
                         getContactDisplayName(step.command.contactId).getOrThrow(),
-                    senderLabel = localPhoneNumberSource.getLocalPhoneNumber().getOrThrow()
+                    senderLabel = requireLocalPhoneNumber().getOrThrow()
                 )
             is Step.StartExchange -> {
                 val exchange =

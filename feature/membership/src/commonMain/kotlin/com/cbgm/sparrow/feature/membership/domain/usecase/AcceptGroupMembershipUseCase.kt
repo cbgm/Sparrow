@@ -4,10 +4,10 @@ import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepositor
 
 class AcceptGroupMembershipUseCase(
     private val repository: MembershipRepository,
-    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
+    private val getLocalGroupIdentity: GetLocalGroupIdentityUseCase
 ) {
     suspend operator fun invoke(sourceId: String): Result<Unit> =
-        getLocalGroupSigner().mapCatching { signer ->
-            repository.acceptHandshake(sourceId, signer = signer).getOrThrow()
+        getLocalGroupIdentity().mapCatching { localIdentity ->
+            repository.acceptHandshake(sourceId, localIdentity = localIdentity).getOrThrow()
         }
 }

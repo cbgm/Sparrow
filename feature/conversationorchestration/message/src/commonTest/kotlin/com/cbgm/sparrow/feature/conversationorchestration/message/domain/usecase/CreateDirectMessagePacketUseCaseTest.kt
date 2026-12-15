@@ -13,7 +13,12 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.S
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UnreadIncomingMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.DirectMessagePacketFactory
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.TestLocalProfile
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedProfilePictures
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
+import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
@@ -23,7 +28,14 @@ import kotlin.test.assertEquals
 class CreateDirectMessagePacketUseCaseTest {
     private val attachments = FakeAttachments()
     private val packetFactory = RecordingPacketFactory()
-    private val useCase = CreateDirectMessagePacketUseCase(FakeMessages(), PrepareOutgoingAttachmentsUseCase(attachments), packetFactory)
+    private val useCase =
+        CreateDirectMessagePacketUseCase(
+            FakeMessages(),
+            PrepareOutgoingAttachmentsUseCase(attachments),
+            packetFactory,
+            RequireLocalPhoneNumberUseCase(TestLocalProfile),
+            GetMessageProfilePictureMetadataUseCase(UnusedProfilePictures)
+        )
 
     @Test
     fun releasedMessageUploadsItsAttachmentsBeforeThePacketIsBuilt() = runBlocking {
@@ -63,7 +75,9 @@ class CreateDirectMessagePacketUseCaseTest {
             messageId: String,
             text: String,
             parts: List<MessagePart>,
-            replyToMessageId: String?
+            replyToMessageId: String?,
+            senderPhoneNumber: String,
+            profilePicture: ProfilePictureMetadata
         ): Result<ChatMessagePacket> {
             this.parts = parts
             return Result.failure(IllegalStateException("Packet not needed"))

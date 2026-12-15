@@ -7,7 +7,7 @@ import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentity
 import com.cbgm.sparrow.feature.identity.domain.usecase.StagePendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
-import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipDeclineResult
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipHandshake
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipJoinRequest
@@ -132,7 +132,7 @@ class StageIncomingIdentityReviewUseCaseTest {
             groupId: String,
             title: String,
             peerId: String,
-            signer: LocalGroupSigner
+            localIdentity: LocalGroupIdentity
         ): Result<StartedMembershipHandshake> = error(NOT_USED)
 
         override suspend fun inspectIncomingOffer(
@@ -145,7 +145,7 @@ class StageIncomingIdentityReviewUseCaseTest {
             packet: GroupInvitePacket,
             receivedAtEpochMilliseconds: Long,
             shouldStage: Boolean,
-            signer: LocalGroupSigner
+            localIdentity: LocalGroupIdentity
         ): Result<Unit> = error(NOT_USED)
 
         override suspend fun discardSupersededIncomingHandshakes(
@@ -153,9 +153,9 @@ class StageIncomingIdentityReviewUseCaseTest {
             currentSourceId: String
         ): Result<Unit> = error(NOT_USED)
 
-        override suspend fun acceptHandshake(sourceId: String, signer: LocalGroupSigner): Result<Unit> = error(NOT_USED)
+        override suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> = error(NOT_USED)
 
-        override suspend fun declineHandshake(sourceId: String, signer: LocalGroupSigner): Result<Unit> = error(NOT_USED)
+        override suspend fun declineHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> = error(NOT_USED)
 
         override suspend fun receiveOfferReceipt(
             peerId: String,
@@ -179,7 +179,7 @@ class StageIncomingIdentityReviewUseCaseTest {
             memberEncryptionPublicKey: ByteArray,
             memberSigningPublicKey: ByteArray,
             memberPhoneNumber: String,
-            signer: LocalGroupSigner
+            localIdentity: LocalGroupIdentity
         ): Result<Unit> = error(NOT_USED)
 
         override suspend fun markRemoved(sourceId: String, updatedAtEpochMilliseconds: Long): Result<Unit> =

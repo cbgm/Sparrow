@@ -9,7 +9,7 @@ import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
-import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 
@@ -27,14 +27,14 @@ internal class GroupMembershipDeletionDataSource(
     suspend fun deleteGroupConversation(
         groupId: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<Long> =
         runCatching {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             val localRole = securityStore.findLocalRole(groupId)
             if (localRole != null) {
                 if (localRole != GROUP_LEFT_ROLE) {
-                    administration.leaveGroup(groupId, context, signer = signer).getOrThrow()
+                    administration.leaveGroup(groupId, context, localIdentity = localIdentity).getOrThrow()
                 }
                 membershipStore.deleteByGroupId(groupId)
                 return@runCatching SystemClock.nowEpochMilliseconds()
@@ -46,16 +46,16 @@ internal class GroupMembershipDeletionDataSource(
                     membership.perspective == GroupMembershipPerspective.OWNER.name
                 }
             if (hasOwnerMembership) {
-                deleteOwnedGroupConversation(groupId, memberships, signer = signer)
+                deleteOwnedGroupConversation(groupId, memberships, localIdentity = localIdentity)
             } else {
-                deleteJoinedGroupConversation(groupId, memberships, context, signer = signer)
+                deleteJoinedGroupConversation(groupId, memberships, context, localIdentity = localIdentity)
             }
         }
 
     private suspend fun deleteOwnedGroupConversation(
         groupId: String,
         memberships: List<GroupMembershipEntity>,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Long =
         membershipLock.withLock {
             val now =
@@ -66,7 +66,7 @@ internal class GroupMembershipDeletionDataSource(
             val epoch =
                 securityStore.findOwnedGroupEpoch(groupId)
                     ?: GroupConversationDeletedPacket.PENDING_GROUP_EPOCH
-            val signingKeyPair = signer.signingKeyPair
+            val signingKeyPair = localIdentity.signingKeyPair
 
             val packetsByContactId =
                 memberships
@@ -95,7 +95,7 @@ internal class GroupMembershipDeletionDataSource(
         groupId: String,
         memberships: List<GroupMembershipEntity>,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Long {
         val membership =
             memberships
@@ -108,7 +108,7 @@ internal class GroupMembershipDeletionDataSource(
                 }.maxByOrNull(GroupMembershipEntity::updatedAtEpochMilliseconds)
         if (membership != null) {
             when (membership.status) {
-                GroupMembershipStatus.ACTIVE.name -> administration.leaveGroup(groupId, context, signer = signer).getOrThrow()
+                GroupMembershipStatus.ACTIVE.name -> administration.leaveGroup(groupId, context, localIdentity = localIdentity).getOrThrow()
                 GroupMembershipStatus.STAGED.name,
                 GroupMembershipStatus.JOIN_REQUEST_SENT.name,
                 GroupMembershipStatus.WAITING_FOR_ACTIVATION.name -> {
@@ -119,7 +119,7 @@ internal class GroupMembershipDeletionDataSource(
                                 groupId = groupId,
                                 challenge = membership.challenge,
                                 memberSigningKeyPair =
-                                    signer.signingKeyPair
+                                    localIdentity.signingKeyPair
                             ).getOrThrow()
                     protocolOutbox.enqueue(membership.contactId, decline).getOrThrow()
                 }

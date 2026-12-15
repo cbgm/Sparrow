@@ -10,7 +10,7 @@ import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
 import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.policy.PendingGroupRemovalPolicy
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
-import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 
 /** Membership alone validates removal authority and advances its persisted membership state. */
@@ -24,7 +24,7 @@ internal class GroupIncomingRemovalDataSource(
     suspend fun authorize(
         packet: GroupMemberRemovedPacket,
         senderContactId: String,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Boolean {
         if (packet.epoch == GroupMemberRemovedPacket.PENDING_INVITATION_EPOCH) {
             val membership = groupMembershipDao.findBySourceInvitationId(packet.invitationId)
@@ -41,7 +41,7 @@ internal class GroupIncomingRemovalDataSource(
         val expectedSigningKey = authority.signingPublicKey
         packetProtocol.verifyMemberRemoved(packet, expectedSigningKey).getOrThrow()
         val active = securityStore.findState(packet.groupId)
-        val localSigningPublicKey = signer.publicIdentity.signingPublicKey
+        val localSigningPublicKey = localIdentity.publicIdentity.signingPublicKey
         if (active != null) {
             check(packet.epoch > active.currentEpoch) { "Group removal must reference a later epoch" }
             check(active.localSigningPublicKey.contentEquals(localSigningPublicKey)) {

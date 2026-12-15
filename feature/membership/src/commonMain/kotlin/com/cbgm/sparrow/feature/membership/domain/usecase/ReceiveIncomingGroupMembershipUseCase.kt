@@ -5,7 +5,7 @@ import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
 
 class ReceiveIncomingGroupMembershipUseCase(
     private val repository: MembershipRepository,
-    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
+    private val getLocalGroupIdentity: GetLocalGroupIdentityUseCase
 ) {
     suspend operator fun invoke(
         peerId: String,
@@ -13,13 +13,13 @@ class ReceiveIncomingGroupMembershipUseCase(
         receivedAtEpochMilliseconds: Long,
         shouldStage: Boolean
     ): Result<Unit> =
-        getLocalGroupSigner().mapCatching { signer ->
+        getLocalGroupIdentity().mapCatching { localIdentity ->
             repository.receiveIncomingOffer(
                 peerId = peerId,
                 packet = packet,
                 receivedAtEpochMilliseconds = receivedAtEpochMilliseconds,
                 shouldStage = shouldStage,
-                signer = signer
+                localIdentity = localIdentity
             ).getOrThrow()
         }
 }

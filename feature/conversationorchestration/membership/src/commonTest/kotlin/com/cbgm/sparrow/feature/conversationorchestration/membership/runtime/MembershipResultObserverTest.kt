@@ -9,7 +9,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.Workflow
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.command.MembershipCommand
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
-import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipDeclineResult
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipHandshake
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipJoinRequest
@@ -137,7 +137,7 @@ class MembershipResultObserverTest {
             groupId: String,
             title: String,
             peerId: String,
-            signer: LocalGroupSigner
+            localIdentity: LocalGroupIdentity
         ): Result<StartedMembershipHandshake> = error(NOT_USED)
 
         override suspend fun inspectIncomingOffer(
@@ -150,7 +150,7 @@ class MembershipResultObserverTest {
             packet: GroupInvitePacket,
             receivedAtEpochMilliseconds: Long,
             shouldStage: Boolean,
-            signer: LocalGroupSigner
+            localIdentity: LocalGroupIdentity
         ): Result<Unit> = error(NOT_USED)
 
         override suspend fun discardSupersededIncomingHandshakes(peerId: String, currentSourceId: String): Result<Unit> =
@@ -158,9 +158,9 @@ class MembershipResultObserverTest {
 
         override suspend fun getHandshake(sourceId: String): Result<MembershipHandshake?> = error(NOT_USED)
 
-        override suspend fun acceptHandshake(sourceId: String, signer: LocalGroupSigner): Result<Unit> = error(NOT_USED)
+        override suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> = error(NOT_USED)
 
-        override suspend fun declineHandshake(sourceId: String, signer: LocalGroupSigner): Result<Unit> = error(NOT_USED)
+        override suspend fun declineHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> = error(NOT_USED)
 
         override suspend fun receiveOfferReceipt(
             peerId: String,
@@ -184,7 +184,7 @@ class MembershipResultObserverTest {
             memberEncryptionPublicKey: ByteArray,
             memberSigningPublicKey: ByteArray,
             memberPhoneNumber: String,
-            signer: LocalGroupSigner
+            localIdentity: LocalGroupIdentity
         ): Result<Unit> = error(NOT_USED)
 
         override suspend fun markRemoved(sourceId: String, updatedAtEpochMilliseconds: Long): Result<Unit> =

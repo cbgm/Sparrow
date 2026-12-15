@@ -6,13 +6,13 @@ import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepo
 
 class LeaveGroupUseCase(
     private val repository: GroupMembershipRepository,
-    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
+    private val getLocalGroupIdentity: GetLocalGroupIdentityUseCase
 ) {
     suspend operator fun invoke(
         groupId: String,
         context: GroupMembershipContext
     ): Result<GroupLocalMembershipEnd> =
-        getLocalGroupSigner().mapCatching { signer ->
-            repository.leave(groupId, context, signer = signer).getOrThrow()
+        getLocalGroupIdentity().mapCatching { localIdentity ->
+            repository.leave(groupId, context, localIdentity = localIdentity).getOrThrow()
         }
 }

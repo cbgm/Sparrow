@@ -12,18 +12,18 @@ import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
  */
 class RotateGroupKeyAfterAdminLeftUseCase(
     private val repository: GroupMembershipRepository,
-    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
+    private val getLocalGroupIdentity: GetLocalGroupIdentityUseCase
 ) {
     suspend operator fun invoke(welcome: OpenedIncomingGroupWelcome, packet: GroupCreatedPacket): Result<Unit> {
         val continuingAdmin = packet.members.firstOrNull { member -> member.role.isGroupAdminRole() }
         val isLocalAdmin = continuingAdmin?.signingPublicKey?.contentEquals(welcome.localSigningPublicKey) == true
         if (!welcome.authorityLeft || !isLocalAdmin) return Result.success(Unit)
-        return getLocalGroupSigner().mapCatching { signer ->
+        return getLocalGroupIdentity().mapCatching { localIdentity ->
             repository.rotateAfterAdminLeft(
                 groupId = packet.groupId,
                 expectedEpoch = packet.epoch,
                 context = GroupMembershipContext(packet.title, packet.createdAtEpochMilliseconds),
-                signer = signer
+                localIdentity = localIdentity
             ).getOrThrow()
         }
     }

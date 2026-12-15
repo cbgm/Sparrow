@@ -13,6 +13,8 @@ class LocalIdentityProfileRepositoryImpl(
     override suspend fun loadPhoneName(): Result<Pair<String, String>?> =
         safeSuspendCall { dataSource.loadPhoneName() }
 
+    override suspend fun requirePhoneNumber(): Result<String> = dataSource.getLocalPhoneNumber()
+
     override suspend fun loadPhoneNumber(): Result<String?> =
         safeSuspendCall { dataSource.loadPhoneNumber() }
 

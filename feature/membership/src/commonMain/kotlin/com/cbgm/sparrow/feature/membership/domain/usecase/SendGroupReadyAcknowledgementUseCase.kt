@@ -4,7 +4,7 @@ import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepo
 
 class SendGroupReadyAcknowledgementUseCase(
     private val repository: GroupMembershipRepository,
-    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
+    private val getLocalGroupIdentity: GetLocalGroupIdentityUseCase
 ) {
     suspend operator fun invoke(
         groupId: String,
@@ -12,13 +12,13 @@ class SendGroupReadyAcknowledgementUseCase(
         welcomePacketId: String,
         recipientContactId: String
     ): Result<Unit> =
-        getLocalGroupSigner().mapCatching { signer ->
+        getLocalGroupIdentity().mapCatching { localIdentity ->
             repository.sendGroupReadyAcknowledgement(
                 groupId = groupId,
                 epoch = epoch,
                 welcomePacketId = welcomePacketId,
                 recipientContactId = recipientContactId,
-                signer = signer
+                localIdentity = localIdentity
             ).getOrThrow()
         }
 }

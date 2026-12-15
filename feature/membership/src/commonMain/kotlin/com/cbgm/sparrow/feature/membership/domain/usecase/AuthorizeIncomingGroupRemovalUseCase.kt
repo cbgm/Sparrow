@@ -5,17 +5,17 @@ import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 
 class AuthorizeIncomingGroupRemovalUseCase(
     private val repository: GroupMembershipRepository,
-    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
+    private val getLocalGroupIdentity: GetLocalGroupIdentityUseCase
 ) {
     suspend operator fun invoke(
         packet: GroupMemberRemovedPacket,
         senderContactId: String
     ): Result<Boolean> =
-        getLocalGroupSigner().mapCatching { signer ->
+        getLocalGroupIdentity().mapCatching { localIdentity ->
             repository.authorizeIncomingGroupRemoval(
                 packet,
                 senderContactId,
-                signer = signer
+                localIdentity = localIdentity
             ).getOrThrow()
         }
 }

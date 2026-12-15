@@ -2,9 +2,9 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecas
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.SecureGroupMessageUseCase
 import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
-import com.cbgm.sparrow.protocol.profile.LocalProfilePictureMetadataSource
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 /**
@@ -14,7 +14,7 @@ import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 class EncryptGroupPayloadUseCase(
     private val secureGroupMessage: SecureGroupMessageUseCase,
     private val getLocalSigningKeyPair: GetLocalSigningKeyPairUseCase,
-    private val localProfilePictureMetadataSource: LocalProfilePictureMetadataSource
+    private val getMessageProfilePictureMetadata: GetMessageProfilePictureMetadataUseCase
 ) {
     suspend operator fun invoke(
         groupId: String,
@@ -26,7 +26,7 @@ class EncryptGroupPayloadUseCase(
     ): Result<Map<String, GroupChatMessagePacket>> =
         safeSuspendCall(logFailure = false) {
             val localSigningKeyPair = getLocalSigningKeyPair().getOrThrow()
-            val profilePicture = localProfilePictureMetadataSource.forMessage().getOrElse { ProfilePictureMetadata() }
+            val profilePicture = getMessageProfilePictureMetadata().getOrElse { ProfilePictureMetadata() }
             val secured =
                 secureGroupMessage(
                     groupId = groupId,

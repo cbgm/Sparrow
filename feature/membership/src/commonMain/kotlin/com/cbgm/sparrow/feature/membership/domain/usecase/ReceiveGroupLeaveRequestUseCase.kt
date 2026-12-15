@@ -7,14 +7,14 @@ import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 
 class ReceiveGroupLeaveRequestUseCase(
     private val repository: GroupMembershipRepository,
-    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
+    private val getLocalGroupIdentity: GetLocalGroupIdentityUseCase
 ) {
     suspend operator fun invoke(
         memberContactId: String,
         packet: GroupLeaveRequestPacket,
         context: GroupMembershipContext
     ): Result<GroupMemberRemovalResult> =
-        getLocalGroupSigner().mapCatching { signer ->
-            repository.receiveLeaveRequest(memberContactId, packet, context, signer = signer).getOrThrow()
+        getLocalGroupIdentity().mapCatching { localIdentity ->
+            repository.receiveLeaveRequest(memberContactId, packet, context, localIdentity = localIdentity).getOrThrow()
         }
 }

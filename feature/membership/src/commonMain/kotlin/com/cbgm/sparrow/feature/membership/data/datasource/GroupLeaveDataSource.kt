@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
-import com.cbgm.sparrow.core.util.phone.LocalPhoneNumberSource
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.GroupMembershipEvent
@@ -14,7 +13,7 @@ import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
 import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
-import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
@@ -22,7 +21,6 @@ import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
 @Suppress("LongParameterList")
 internal class GroupLeaveDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
-    private val localPhoneNumberSource: LocalPhoneNumberSource,
     private val protocolOutbox: ProtocolOutbox,
     private val membershipPacketProtocol: GroupMembershipPacketProtocol,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
@@ -35,7 +33,7 @@ internal class GroupLeaveDataSource(
         groupId: String,
         contactId: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<GroupLocalMembershipEndDto> =
         runCatching {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
@@ -44,23 +42,23 @@ internal class GroupLeaveDataSource(
                 check(securityStore.findLocalRole(groupId)?.isGroupAdminRole() == true) {
                     "Only a group admin can transfer administration before leaving"
                 }
-                leaveAsAdmin(groupId, promoteContactId = contactId, context = context, signer = signer)
+                leaveAsAdmin(groupId, promoteContactId = contactId, context = context, localIdentity = localIdentity)
             }
         }
 
     suspend fun leaveGroup(
         groupId: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<GroupLocalMembershipEndDto> =
         runCatching {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             membershipLock.withLock {
                 val localRole = securityStore.findLocalRole(groupId)
                 if (localRole?.isGroupAdminRole() == true) {
-                    leaveAsAdmin(groupId, promoteContactId = null, context = context, signer = signer)
+                    leaveAsAdmin(groupId, promoteContactId = null, context = context, localIdentity = localIdentity)
                 } else {
-                    leaveAsMember(groupId, signer = signer)
+                    leaveAsMember(groupId, localIdentity = localIdentity)
                 }
             }
         }
@@ -69,7 +67,7 @@ internal class GroupLeaveDataSource(
         groupId: String,
         promoteContactId: String?,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): GroupLocalMembershipEndDto {
         val participants = epochDataSource.findCurrentParticipants(groupId)
         if (participants.isEmpty()) {
@@ -87,7 +85,7 @@ internal class GroupLeaveDataSource(
         if (promotedParticipant == null) {
             requireAnotherValidAdmin(groupId, participants)
         }
-        return rotateGroupBeforeAdminLeaves(groupId, promotedParticipant, context, signer = signer)
+        return rotateGroupBeforeAdminLeaves(groupId, promotedParticipant, context, localIdentity = localIdentity)
     }
 
     private suspend fun resolvePromotedParticipant(
@@ -120,7 +118,7 @@ internal class GroupLeaveDataSource(
         groupId: String,
         promotedParticipant: GroupMembershipParticipantDto?,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): GroupLocalMembershipEndDto {
         val currentEpoch =
             securityStore.findOwnedGroupEpoch(groupId)
@@ -129,9 +127,9 @@ internal class GroupLeaveDataSource(
             epochDataSource
                 .loadCurrentParticipantContacts(groupId)
                 .sortedBy(GroupMembershipPeerDto::id)
-        val localIdentity = signer.publicIdentity
-        val localSigningKeyPair = signer.signingKeyPair
-        val localPhoneNumber = localPhoneNumberSource.getLocalPhoneNumber().getOrThrow()
+        val localPublicIdentity = localIdentity.publicIdentity
+        val localSigningKeyPair = localIdentity.signingKeyPair
+        val localPhoneNumber = localIdentity.phoneNumber
         val now = maxOf(context.createdAtEpochMilliseconds, SystemClock.nowEpochMilliseconds())
         val roleOverrides =
             promotedParticipant
@@ -147,7 +145,7 @@ internal class GroupLeaveDataSource(
                 memberPayloads =
                     epochDataSource.createMemberPayloads(
                         groupId = groupId,
-                        localIdentity = localIdentity,
+                        localIdentity = localPublicIdentity,
                         localPhoneNumber = localPhoneNumber,
                         contacts = contacts,
                         roleOverrides = roleOverrides
@@ -171,7 +169,7 @@ internal class GroupLeaveDataSource(
         )
     }
 
-    private suspend fun leaveAsMember(groupId: String, signer: LocalGroupSigner): GroupLocalMembershipEndDto {
+    private suspend fun leaveAsMember(groupId: String, localIdentity: LocalGroupIdentity): GroupLocalMembershipEndDto {
         val participants = epochDataSource.findCurrentParticipants(groupId)
         val adminParticipant =
             participants
@@ -194,7 +192,7 @@ internal class GroupLeaveDataSource(
             securityStore.findCurrentEpoch(groupId)
                 ?: error("Active group security state was not found")
         val now = SystemClock.nowEpochMilliseconds()
-        val localSigningKeyPair = signer.signingKeyPair
+        val localSigningKeyPair = localIdentity.signingKeyPair
         val leaveRequest =
             membershipPacketProtocol
                 .createLeaveRequest(

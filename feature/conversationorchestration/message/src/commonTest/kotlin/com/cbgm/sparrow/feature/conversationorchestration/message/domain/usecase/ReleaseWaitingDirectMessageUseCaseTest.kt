@@ -13,7 +13,12 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.S
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UnreadIncomingMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.DirectMessagePacketFactory
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.TestLocalProfile
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedProfilePictures
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
+import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
@@ -28,7 +33,13 @@ class ReleaseWaitingDirectMessageUseCaseTest {
     private val useCase =
         ReleaseWaitingDirectMessageUseCase(
             messages,
-            CreateDirectMessagePacketUseCase(messages, PrepareOutgoingAttachmentsUseCase(NoAttachments), packets)
+            CreateDirectMessagePacketUseCase(
+                messages,
+                PrepareOutgoingAttachmentsUseCase(NoAttachments),
+                packets,
+                RequireLocalPhoneNumberUseCase(TestLocalProfile),
+                GetMessageProfilePictureMetadataUseCase(UnusedProfilePictures)
+            )
         )
 
     @Test
@@ -97,7 +108,9 @@ class ReleaseWaitingDirectMessageUseCaseTest {
             messageId: String,
             text: String,
             parts: List<MessagePart>,
-            replyToMessageId: String?
+            replyToMessageId: String?,
+            senderPhoneNumber: String,
+            profilePicture: ProfilePictureMetadata
         ): Result<ChatMessagePacket> {
             texts += text
             beforeReturn()

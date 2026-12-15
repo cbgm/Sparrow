@@ -21,8 +21,9 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.expense.ActivateGroupExpensesWorkflow
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadataUseCase
-import com.cbgm.sparrow.feature.membership.domain.usecase.GetLocalGroupSignerUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.GetLocalGroupIdentityUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -111,7 +112,11 @@ class GroupStateConcurrencyTest {
                 RequireGroupAdminContextUseCase(
                     AuthorizeGroupMetadataUseCase(
                         FakeGroupMembershipRepository(),
-                        GetLocalGroupSignerUseCase(GetLocalPublicIdentityUseCase(FakeSigningKeys), GetLocalSigningKeyPairUseCase(FakeSigningKeys))
+                        GetLocalGroupIdentityUseCase(
+                            GetLocalPublicIdentityUseCase(FakeSigningKeys),
+                            GetLocalSigningKeyPairUseCase(FakeSigningKeys),
+                            RequireLocalPhoneNumberUseCase(FakeLocalProfile)
+                        )
                     ),
                     GetLocalSigningKeyPairUseCase(FakeSigningKeys)
                 ),

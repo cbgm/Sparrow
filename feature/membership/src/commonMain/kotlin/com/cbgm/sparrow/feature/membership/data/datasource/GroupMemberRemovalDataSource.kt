@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
-import com.cbgm.sparrow.core.util.phone.LocalPhoneNumberSource
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
@@ -13,7 +12,7 @@ import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketPr
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalReason
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
-import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
@@ -22,7 +21,6 @@ import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
 @Suppress("LongParameterList")
 internal class GroupMemberRemovalDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
-    private val localPhoneNumberSource: LocalPhoneNumberSource,
     private val protocolOutbox: ProtocolOutbox,
     private val membershipPacketProtocol: GroupMembershipPacketProtocol,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
@@ -34,21 +32,21 @@ internal class GroupMemberRemovalDataSource(
         groupId: String,
         contactId: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> =
         removeWithReason(
             groupId = groupId,
             contactId = contactId,
             reason = GroupMemberRemovedPacket.REASON_REMOVED_BY_OWNER,
             context = context,
-            signer = signer
+            localIdentity = localIdentity
         )
 
     suspend fun receiveLeaveRequest(
         memberContactId: String,
         packet: GroupLeaveRequestPacket,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> =
         runCatching {
             membershipLock.withLock {
@@ -73,7 +71,7 @@ internal class GroupMemberRemovalDataSource(
                     contactId = memberContactId,
                     reason = GroupMemberRemovedPacket.REASON_MEMBER_LEFT,
                     context = context,
-                    signer = signer
+                    localIdentity = localIdentity
                 )
             }
         }
@@ -83,13 +81,13 @@ internal class GroupMemberRemovalDataSource(
         contactId: String,
         reason: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> =
         runCatching {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             require(contactId.isNotBlank()) { "Contact ID must not be blank" }
             membershipLock.withLock {
-                removeMemberLocked(groupId, contactId, reason, context, signer = signer)
+                removeMemberLocked(groupId, contactId, reason, context, localIdentity = localIdentity)
             }
         }
 
@@ -98,11 +96,11 @@ internal class GroupMemberRemovalDataSource(
         contactId: String,
         reason: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): GroupMemberRemovalResult {
         val removal = loadMemberRemoval(groupId, contactId)
-        val removalEpoch = rotateForRemovalIfNeeded(groupId, contactId, reason, removal, context, signer = signer)
-        sendMemberRemovalPacket(groupId, contactId, reason, removalEpoch, removal, signer = signer)
+        val removalEpoch = rotateForRemovalIfNeeded(groupId, contactId, reason, removal, context, localIdentity = localIdentity)
+        sendMemberRemovalPacket(groupId, contactId, reason, removalEpoch, removal, localIdentity = localIdentity)
         markMembershipRemoved(removal.membership, removal.removedAt)
         return GroupMemberRemovalResult(
             groupId = groupId,
@@ -155,7 +153,7 @@ internal class GroupMemberRemovalDataSource(
         reason: String,
         removal: MemberRemovalDto,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Int {
         if (removal.currentMemberKey == null) {
             return GroupMemberRemovedPacket.PENDING_INVITATION_EPOCH
@@ -170,7 +168,7 @@ internal class GroupMemberRemovalDataSource(
                     memberSigningPublicKey = removal.signingPublicKey.copyOf()
                 ),
             context = context,
-            signer = signer
+            localIdentity = localIdentity
         )
     }
 
@@ -180,7 +178,7 @@ internal class GroupMemberRemovalDataSource(
         reason: String,
         removalEpoch: Int,
         removal: MemberRemovalDto,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ) {
         val packet =
             membershipPacketProtocol
@@ -192,7 +190,7 @@ internal class GroupMemberRemovalDataSource(
                     challenge = removal.membership?.challenge ?: byteArrayOf(),
                     removedMemberSigningPublicKey = removal.signingPublicKey.copyOf(),
                     removedAtEpochMilliseconds = removal.removedAt,
-                    ownerSigningKeyPair = signer.signingKeyPair
+                    ownerSigningKeyPair = localIdentity.signingKeyPair
                 ).getOrThrow()
         protocolOutbox.enqueue(contactId, packet).getOrThrow()
     }
@@ -220,7 +218,7 @@ internal class GroupMemberRemovalDataSource(
         updatedAtEpochMilliseconds: Long,
         membershipChange: GroupMembershipChangePayload?,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Int {
         val currentEpoch =
             securityStore.findOwnedGroupEpoch(groupId)
@@ -229,9 +227,9 @@ internal class GroupMemberRemovalDataSource(
             epochDataSource
                 .loadCurrentParticipantContacts(groupId)
                 .filterNot { contact -> contact.id == removedContactId }
-        val localIdentity = signer.publicIdentity
-        val localSigningKeyPair = signer.signingKeyPair
-        val localPhoneNumber = localPhoneNumberSource.getLocalPhoneNumber().getOrThrow()
+        val localPublicIdentity = localIdentity.publicIdentity
+        val localSigningKeyPair = localIdentity.signingKeyPair
+        val localPhoneNumber = localIdentity.phoneNumber
         val nextEpoch = currentEpoch + 1
         groupEpochSecurity
             .rotateOwnedGroup(
@@ -242,7 +240,7 @@ internal class GroupMemberRemovalDataSource(
                 memberPayloads =
                     epochDataSource.createMemberPayloads(
                         groupId = groupId,
-                        localIdentity = localIdentity,
+                        localIdentity = localPublicIdentity,
                         localPhoneNumber = localPhoneNumber,
                         contacts = remainingContacts
                     ),

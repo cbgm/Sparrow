@@ -4,7 +4,7 @@ import com.cbgm.sparrow.feature.membership.data.model.GroupLocalMembershipEndDto
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
-import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 
 internal class GroupMembershipAdministrationDataSource(
@@ -16,41 +16,41 @@ internal class GroupMembershipAdministrationDataSource(
         groupId: String,
         contactId: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
-    ): Result<GroupMemberRemovalResult> = removalDataSource.removeMember(groupId, contactId, context, signer = signer)
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupMemberRemovalResult> = removalDataSource.removeMember(groupId, contactId, context, localIdentity = localIdentity)
 
     suspend fun promoteMember(
         groupId: String,
         contactId: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
-    ): Result<GroupMemberPromotionResult> = promotionDataSource.promoteMember(groupId, contactId, context, signer = signer)
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupMemberPromotionResult> = promotionDataSource.promoteMember(groupId, contactId, context, localIdentity = localIdentity)
 
     suspend fun rotateAfterAdminLeft(
         groupId: String,
         expectedEpoch: Int,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
-    ): Result<Unit> = promotionDataSource.rotateAfterAdminLeft(groupId, expectedEpoch, context, signer = signer)
+        localIdentity: LocalGroupIdentity
+    ): Result<Unit> = promotionDataSource.rotateAfterAdminLeft(groupId, expectedEpoch, context, localIdentity = localIdentity)
 
     suspend fun transferAdminAndLeave(
         groupId: String,
         contactId: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
-    ): Result<GroupLocalMembershipEndDto> = leaveDataSource.transferAdminAndLeave(groupId, contactId, context, signer = signer)
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupLocalMembershipEndDto> = leaveDataSource.transferAdminAndLeave(groupId, contactId, context, localIdentity = localIdentity)
 
     suspend fun leaveGroup(
         groupId: String,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
-    ): Result<GroupLocalMembershipEndDto> = leaveDataSource.leaveGroup(groupId, context, signer = signer)
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupLocalMembershipEndDto> = leaveDataSource.leaveGroup(groupId, context, localIdentity = localIdentity)
 
     suspend fun receiveLeaveRequest(
         memberContactId: String,
         packet: GroupLeaveRequestPacket,
         context: GroupMembershipContext,
-        signer: LocalGroupSigner
+        localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> =
-        removalDataSource.receiveLeaveRequest(memberContactId, packet, context, signer = signer)
+        removalDataSource.receiveLeaveRequest(memberContactId, packet, context, localIdentity = localIdentity)
 }

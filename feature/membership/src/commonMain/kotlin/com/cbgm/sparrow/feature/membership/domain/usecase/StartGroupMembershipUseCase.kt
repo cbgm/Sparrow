@@ -9,7 +9,7 @@ import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepositor
 class StartGroupMembershipUseCase(
     private val repository: MembershipRepository,
     private val groupMembershipRepository: GroupMembershipRepository,
-    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
+    private val getLocalGroupIdentity: GetLocalGroupIdentityUseCase
 ) {
     suspend operator fun invoke(
         groupId: String,
@@ -19,8 +19,8 @@ class StartGroupMembershipUseCase(
         safeSuspendCall(logFailure = false) {
             val security = groupMembershipRepository.getVerificationMembershipContext(groupId).getOrThrow().security
             check(security?.isLocalAdmin == true) { "Only a group admin can add members" }
-            getLocalGroupSigner().mapCatching { signer ->
-                repository.startHandshake(groupId, title, peerId, signer = signer).getOrThrow()
+            getLocalGroupIdentity().mapCatching { localIdentity ->
+                repository.startHandshake(groupId, title, peerId, localIdentity = localIdentity).getOrThrow()
             }.getOrThrow()
         }
 }

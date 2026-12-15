@@ -4,6 +4,7 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.data.datasource.LocalProfilePictureDataSource
 import com.cbgm.sparrow.feature.identity.domain.model.LocalProfilePicture
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalProfilePictureRepository
+import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 
 class LocalProfilePictureRepositoryImpl(
@@ -25,4 +26,8 @@ class LocalProfilePictureRepositoryImpl(
 
     override suspend fun remove(changedAtEpochMilliseconds: Long): Result<Unit> =
         safeSuspendCall { dataSource.remove(changedAtEpochMilliseconds) }
+
+    override suspend fun getInviteMetadata(): Result<ProfilePictureMetadata> = dataSource.forInvite()
+
+    override suspend fun getMessageMetadata(): Result<ProfilePictureMetadata> = dataSource.forMessage()
 }

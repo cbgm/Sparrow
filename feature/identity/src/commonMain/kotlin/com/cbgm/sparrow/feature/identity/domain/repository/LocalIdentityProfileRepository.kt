@@ -20,5 +20,8 @@ interface LocalIdentityProfileRepository {
 
     suspend fun loadPhoneNumber(): Result<String?>
 
+    /** The configured phone number, normalized; fails when none is configured yet. */
+    suspend fun requirePhoneNumber(): Result<String>
+
     suspend fun deletePhoneName(): Result<Unit>
 }
