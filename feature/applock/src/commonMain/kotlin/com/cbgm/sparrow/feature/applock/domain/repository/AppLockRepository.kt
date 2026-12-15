@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.applock.domain.repository
 
 import com.cbgm.sparrow.core.util.result.ExpectedFailure
-import com.cbgm.sparrow.feature.applock.domain.model.AppLockSettings
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockConfiguration
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
 import kotlinx.coroutines.flow.Flow
 
@@ -10,7 +10,7 @@ interface AppLockRepository {
 
     fun observeSettingsIntegrity(): Flow<Unit>
 
-    fun observeSettings(): Flow<AppLockSettings>
+    fun observeConfiguration(): Flow<AppLockConfiguration>
 
     suspend fun setTimeout(timeout: AppLockTimeout): Result<Unit>
 

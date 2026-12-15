@@ -4,6 +4,7 @@ import com.cbgm.sparrow.feature.media.data.repository.MediaSelectionFileReposito
 import com.cbgm.sparrow.feature.media.data.repository.PickedFileRepositoryImpl
 import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
 import com.cbgm.sparrow.feature.media.domain.repository.PickedFileRepository
+import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFilesUseCase
 import com.cbgm.sparrow.feature.media.domain.usecase.PrepareMediaSelectionUseCase
 import com.cbgm.sparrow.feature.media.domain.usecase.ReadPickedFileUseCase
 import com.cbgm.sparrow.feature.media.presentation.filepicker.FilePickerLauncher
@@ -22,6 +23,7 @@ val mediaModule =
         }
         factory { ReadPickedFileUseCase(repository = get()) }
         factory { PrepareMediaSelectionUseCase(files = get()) }
+        factory { DeleteMediaSelectionFilesUseCase(files = get()) }
 
         singleOf(::FilePickerSessionController)
         singleOf(::FilePickerLauncher)
@@ -30,7 +32,7 @@ val mediaModule =
                 savedStateHandle = get(),
                 sessions = get(),
                 readFile = get(),
-                mediaFiles = get(),
+                deleteMediaSelectionFiles = get(),
                 prepareMediaSelection = get()
             )
         }

@@ -30,7 +30,7 @@ import com.cbgm.sparrow.feature.expenses.presentation.create.mapper.withSplitMod
 import com.cbgm.sparrow.feature.expenses.presentation.create.model.CreateExpenseUiEvent
 import com.cbgm.sparrow.feature.expenses.presentation.create.model.CreateExpenseUiState
 import com.cbgm.sparrow.feature.expenses.presentation.create.model.ExpenseDraftUi
-import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
+import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFilesUseCase
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionResultUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaTypeUi
 import com.cbgm.sparrow.feature.media.presentation.model.VisualMediaSelectionUi
@@ -59,7 +59,7 @@ class CreateExpenseViewModel(
     private val scanReceipt: ScanReceiptUseCase,
     private val observeExchangeRates: ObserveExchangeRatesUseCase,
     private val refreshExchangeRates: RefreshExchangeRatesUseCase,
-    private val mediaFiles: MediaSelectionFileRepository
+    private val deleteMediaSelectionFiles: DeleteMediaSelectionFilesUseCase
 ) : BaseViewModel() {
     private val groupId = savedStateHandle.requireRouteArgument<String>(AppRoute.CreateExpense::groupId.name)
     private val expenseId = savedStateHandle.get<String>(AppRoute.CreateExpense::expenseId.name)
@@ -215,9 +215,7 @@ class CreateExpenseViewModel(
         val pending = media.filterNot { it.id == storedReceiptId }
         if (pending.isEmpty()) return
         mediaCleanupScope.launch {
-            pending.flatMap { it.localFilePaths }
-                .distinct()
-                .forEach { path -> mediaFiles.delete(path) }
+            deleteMediaSelectionFiles(pending.flatMap { it.localFilePaths })
         }
     }
 

@@ -375,7 +375,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AppLockFailedAttemptLimit` | enum class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/model/AppLockFailedAttemptLimit.kt` |
 | `AppLockPattern` | object | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/model/AppLockPattern.kt` |
 | `AppLockUnlockResult` | enum class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/model/AppLockUnlockResult.kt` |
-| `AppLockSettings` | data class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/model/AppLockTimeout.kt` |
+| `AppLockConfiguration` | data class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/model/AppLockTimeout.kt` |
 | `AppLockTimeout` | enum class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/model/AppLockTimeout.kt` |
 | `AppLockRepository` | interface | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/repository/AppLockRepository.kt` |
 | `AppLockPatternMatch` | enum class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/repository/AppLockRepository.kt` |
@@ -384,7 +384,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AppDataWipeRepository` | interface | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/repository/AppDataWipeRepository.kt` |
 | `ObserveAppLockEnabledUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/ObserveAppLockEnabledUseCase.kt` |
 | `ObserveAppLockRequiredUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/ObserveAppLockRequiredUseCase.kt` |
-| `ObserveAppLockSettingsUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/ObserveAppLockSettingsUseCase.kt` |
+| `ObserveAppLockConfigurationUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/ObserveAppLockConfigurationUseCase.kt` |
 | `RecordAppHiddenUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/RecordAppHiddenUseCase.kt` |
 | `RecordAppVisibleUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/RecordAppVisibleUseCase.kt` |
 | `SetAppLockTimeoutUseCase` | class | `commonMain` | `feature/applock/src/commonMain/kotlin/com/cbgm/sparrow/feature/applock/domain/usecase/SetAppLockTimeoutUseCase.kt` |
@@ -870,15 +870,13 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 |---|---|---|---|
 | `AvatarDataSource` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/datasource/AvatarDataSource.kt` |
 | `LocalAvatarEditorDataSource` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/datasource/LocalAvatarEditorDataSource.kt` |
-| `CachedAvatarImage` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/datasource/LocalAvatarImageDataSource.kt` |
-| `LocalAvatarImageDataSource` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/datasource/LocalAvatarImageDataSource.kt` |
 | `AvatarEditorRepositoryImpl` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/repository/AvatarEditorRepositoryImpl.kt` |
 | `AvatarRepositoryImpl` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/data/repository/AvatarRepositoryImpl.kt` |
 | `ImagePickerLauncher` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/device/ImagePicker.kt` |
 | `Avatar` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/Avatar.kt` |
 | `AvatarEditResult` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarEditResult.kt` |
-| `AvatarEditorImage` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarEditorImage.kt` |
-| `AvatarImage` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarImage.kt` |
+| `AvatarImage` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarImage.kt` |
+| `DecodedAvatarCache` | object | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/presentation/DecodedAvatarCache.kt` |
 | `AvatarTarget` | interface | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarTarget.kt` |
 | `Group` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarTarget.kt` |
 | `LocalUser` | object | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarTarget.kt` |
@@ -3688,6 +3686,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `VisualMediaSelection` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/model/MediaSelection.kt` |
 | `StoredMediaSelectionPaths` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/model/StoredMediaSelectionPaths.kt` |
 | `MediaSelectionFileRepository` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/repository/MediaSelectionFileRepository.kt` |
+| `DeleteMediaSelectionFilesUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/DeleteMediaSelectionFilesUseCase.kt` |
 | `PrepareMediaSelectionUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/PrepareMediaSelectionUseCase.kt` |
 | `DocumentCaptureControls` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/camera/CameraScannerControls.kt` |
 | `ScanGuideShape` | enum class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/camera/CameraScannerControls.kt` |
@@ -4030,6 +4029,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | Declaration | Kind | Source set | Path |
 |---|---|---|---|
 | `EncryptedBlobReferenceDto` | data class | `commonMain` | `core/base/src/commonMain/kotlin/com/cbgm/sparrow/core/base/blob/data/model/EncryptedBlobReferenceDto.kt` |
+| `EncryptedBlobReference` | class | `commonMain` | `core/base/src/commonMain/kotlin/com/cbgm/sparrow/core/base/messagepart/domain/model/EncryptedBlobReference.kt` |
 | `GroupMetadataPolicy` | object | `commonMain` | `core/base/src/commonMain/kotlin/com/cbgm/sparrow/core/base/group/domain/model/GroupMetadataPolicy.kt` |
 | `GroupDeliveryStatusAggregation` | object | `commonMain` | `core/base/src/commonMain/kotlin/com/cbgm/sparrow/core/base/message/domain/model/GroupDeliveryStatusAggregation.kt` |
 | `MessageContentStatus` | enum class | `commonMain` | `core/base/src/commonMain/kotlin/com/cbgm/sparrow/core/base/message/domain/model/MessageContentStatus.kt` |

@@ -13,10 +13,10 @@ import com.cbgm.sparrow.feature.applock.domain.repository.StoredFileRepository
 import com.cbgm.sparrow.feature.applock.domain.usecase.EncryptStoredFilesUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.KeepAppLockSettingsCurrentUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.LockAppUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockConfigurationUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockEnabledUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockIntegrityUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockRequiredUseCase
-import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockSettingsUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RecordAppHiddenUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RecordAppVisibleUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockUnlockPatternUseCase
@@ -65,7 +65,7 @@ val appLockModule =
 
         factory { ObserveAppLockEnabledUseCase(repository = get()) }
 
-        factory { ObserveAppLockSettingsUseCase(repository = get()) }
+        factory { ObserveAppLockConfigurationUseCase(repository = get()) }
 
         factory { SetAppLockTimeoutUseCase(repository = get()) }
 

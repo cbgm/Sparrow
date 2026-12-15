@@ -47,7 +47,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import java.util.concurrent.ConcurrentHashMap
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 internal class MessageAttachmentDataSource(
     private val attachmentDao: MessageAttachmentDao,
@@ -61,7 +62,9 @@ internal class MessageAttachmentDataSource(
     private val logger = SparrowLog.withTag("MessageAttachmentDataSource")
 
     // Cache files of pinned parts whose message never arrived here; downloaded again after a restart.
-    private val pinnedFileNames = ConcurrentHashMap<String, String>()
+    // Copy-on-write map in an atomic reference: java.util.concurrent is not available on iOS.
+    @OptIn(ExperimentalAtomicApi::class)
+    private val pinnedFileNames = AtomicReference(emptyMap<String, String>())
 
     override suspend fun contact(partId: String): Contact? =
         runCatching { ContactAttachmentPayload.decode(loadBytes(partId)) }
@@ -180,13 +183,24 @@ internal class MessageAttachmentDataSource(
      */
     suspend fun loadPinnedBytes(partId: String, blob: EncryptedBlobReferenceDto): ByteArray =
         withContext(Dispatchers.IO) {
-            pinnedFileNames[partId]?.let(fileDataSource::read)?.let { bytes -> return@withContext bytes }
+            pinnedFileName(partId)?.let(fileDataSource::read)?.let { bytes -> return@withContext bytes }
             val bytes = blobTransferDataSource.download(blob)
-            pinnedFileNames[partId] = fileDataSource.write(bytes)
+            rememberPinnedFileName(partId, fileDataSource.write(bytes))
             bytes
         }
 
-    fun resolvePinnedFilePath(partId: String): String? = pinnedFileNames[partId]?.let(fileDataSource::resolveCacheFilePath)
+    fun resolvePinnedFilePath(partId: String): String? = pinnedFileName(partId)?.let(fileDataSource::resolveCacheFilePath)
+
+    @OptIn(ExperimentalAtomicApi::class)
+    private fun pinnedFileName(partId: String): String? = pinnedFileNames.load()[partId]
+
+    @OptIn(ExperimentalAtomicApi::class)
+    private fun rememberPinnedFileName(partId: String, fileName: String) {
+        while (true) {
+            val current = pinnedFileNames.load()
+            if (pinnedFileNames.compareAndSet(current, current + (partId to fileName))) return
+        }
+    }
 
     suspend fun loadDetachedBytes(partId: String): ByteArray =
         withContext(Dispatchers.IO) {

@@ -7,7 +7,7 @@ import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
+import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFilesUseCase
 import com.cbgm.sparrow.feature.media.domain.usecase.PrepareMediaSelectionUseCase
 import com.cbgm.sparrow.feature.media.filebrowser.domain.model.FileBrowserDirectory
 import com.cbgm.sparrow.feature.media.filebrowser.domain.model.FileBrowserEntry
@@ -43,7 +43,7 @@ class FileBrowserViewModel(
     private val getRoot: GetFileBrowserRootUseCase,
     private val browseDirectory: BrowseFileDirectoryUseCase,
     private val readFile: ReadFileBrowserEntryUseCase,
-    private val mediaFiles: MediaSelectionFileRepository,
+    private val deleteMediaSelectionFiles: DeleteMediaSelectionFilesUseCase,
     private val prepareMediaSelection: PrepareMediaSelectionUseCase
 ) : BaseViewModel() {
     private val sessionId = savedStateHandle.requireRouteArgument<String>(AppRoute.FilePicker::sessionId.name)
@@ -262,11 +262,7 @@ class FileBrowserViewModel(
                             .toUi()
                     }
                 } catch (error: Exception) {
-                    prepared.forEach { selection ->
-                        selection.localFilePaths.forEach { path ->
-                            mediaFiles.delete(path)
-                        }
-                    }
+                    deleteMediaSelectionFiles(prepared.flatMap { selection -> selection.localFilePaths })
                     throw error
                 }
                 prepared

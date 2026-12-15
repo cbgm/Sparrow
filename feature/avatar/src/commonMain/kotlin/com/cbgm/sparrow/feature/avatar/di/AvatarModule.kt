@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.avatar.di
 
 import com.cbgm.sparrow.feature.avatar.data.datasource.AvatarDataSource
 import com.cbgm.sparrow.feature.avatar.data.datasource.LocalAvatarEditorDataSource
-import com.cbgm.sparrow.feature.avatar.data.datasource.LocalAvatarImageDataSource
 import com.cbgm.sparrow.feature.avatar.data.repository.AvatarEditorRepositoryImpl
 import com.cbgm.sparrow.feature.avatar.data.repository.AvatarRepositoryImpl
 import com.cbgm.sparrow.feature.avatar.domain.model.AvatarTarget
@@ -28,7 +27,6 @@ val avatarModule =
             )
         }
 
-        single { LocalAvatarImageDataSource() }
         single { LocalAvatarEditorDataSource() }
 
         single<AvatarEditorRepository> {
@@ -43,7 +41,6 @@ val avatarModule =
         single<AvatarRepository> {
             AvatarRepositoryImpl(
                 dataSource = get(),
-                localAvatarImageDataSource = get(),
                 applicationScope = get()
             )
         }

@@ -43,9 +43,7 @@ data class ImageDto(
 ) : MessagePartDto {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as ImageDto
+        if (other !is ImageDto) return false
 
         if (byteSize != other.byteSize) return false
         if (width != other.width) return false
@@ -96,9 +94,7 @@ data class VideoDto(
 ) : MessagePartDto {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as VideoDto
+        if (other !is VideoDto) return false
 
         if (byteSize != other.byteSize) return false
         if (width != other.width) return false
@@ -146,9 +142,7 @@ data class FileDto(
 ) : MessagePartDto {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as FileDto
+        if (other !is FileDto) return false
 
         if (byteSize != other.byteSize) return false
         if (id != other.id) return false
@@ -188,9 +182,7 @@ data class VoiceDto(
 ) : MessagePartDto {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as VoiceDto
+        if (other !is VoiceDto) return false
 
         if (byteSize != other.byteSize) return false
         if (durationMilliseconds != other.durationMilliseconds) return false
@@ -230,9 +222,7 @@ data class LocationDto(
 ) : MessagePartDto {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as LocationDto
+        if (other !is LocationDto) return false
 
         if (byteSize != other.byteSize) return false
         if (id != other.id) return false
@@ -272,9 +262,7 @@ data class ContactDto(
 ) : MessagePartDto {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as ContactDto
+        if (other !is ContactDto) return false
 
         if (byteSize != other.byteSize) return false
         if (id != other.id) return false

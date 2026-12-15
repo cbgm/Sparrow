@@ -7,7 +7,7 @@ import com.cbgm.sparrow.feature.applock.domain.model.AppLockPattern
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
 import com.cbgm.sparrow.feature.applock.domain.repository.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.repository.WipePatternMustDifferException
-import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockSettingsUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockConfigurationUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockUnlockPatternUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockWipePatternUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.SaveAppLockUnlockPatternUseCase
@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class AppLockSettingsViewModel(
-    observeAppLockSettings: ObserveAppLockSettingsUseCase,
+    observeAppLockConfiguration: ObserveAppLockConfigurationUseCase,
     private val setAppLockTimeout: SetAppLockTimeoutUseCase,
     private val setAppLockWipeAfterFailedAttempts: SetAppLockWipeAfterFailedAttemptsUseCase,
     private val saveUnlockPattern: SaveAppLockUnlockPatternUseCase,
@@ -44,7 +44,7 @@ class AppLockSettingsViewModel(
 
     init {
         viewModelScope.launch {
-            observeAppLockSettings().collect { settings ->
+            observeAppLockConfiguration().collect { settings ->
                 _uiState.update { it.copy(settings = settings) }
             }
         }

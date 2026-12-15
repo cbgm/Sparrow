@@ -11,11 +11,11 @@ Important types:
 - `AvatarTarget` identifies what is being rendered: the local user, another user, or a group.
 - `AvatarRepository` / `AvatarRepositoryImpl` expose observable avatar state.
 - `AvatarEditorRepository` / `AvatarEditorRepositoryImpl` own editor input/output state.
-- `AvatarDataSource`, `LocalAvatarImageDataSource` and `LocalAvatarEditorDataSource` implement local data access.
+- `AvatarDataSource` and `LocalAvatarEditorDataSource` implement local data access. The domain carries pictures as encoded bytes (`AvatarImage`).
 - `ObserveAvatarUseCase` is the read-side domain entry point.
 - `PrepareAvatarEditorSourceUseCase`, `CropAvatarEditorSourceUseCase`, `ConsumeAvatarEditResultUseCase` and `ClearAvatarEditorUseCase` implement the editor flow.
-- `AvatarViewModel` maps repository state to `AvatarUiState`.
-- `AvatarEditorViewModel` maps the edit workflow to `AvatarEditorUiState`.
+- `AvatarViewModel` maps repository state to `AvatarUiState`; it decodes the bytes through `DecodedAvatarCache`, which keeps one decoded picture per target for the whole app.
+- `AvatarEditorViewModel` maps the edit workflow to `AvatarEditorUiState` and decodes the chosen picture for the crop screen.
 - `SparrowAvatar` is the reusable presentation component.
 - `ImagePicker` is the multiplatform picker abstraction; `cropAndEncodeProfilePicture()` (declared in `ProfilePictureCropper.kt`) is the expect/actual crop/encode boundary with Android/iOS implementations.
 

@@ -12,7 +12,7 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.core.util.time.formatMessageTimestamp
 import com.cbgm.sparrow.feature.media.domain.model.VisualMediaSelection
-import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
+import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFilesUseCase
 import com.cbgm.sparrow.feature.media.presentation.mapper.toDomain
 import com.cbgm.sparrow.feature.media.presentation.mapper.toUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionResultUi
@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Creates a poll for one group. What is entered is kept as the group's poll draft: saved about a second after the last
@@ -55,7 +56,7 @@ import kotlinx.coroutines.launch
 @OptIn(FlowPreview::class)
 class CreatePollViewModel(
     savedStateHandle: SavedStateHandle,
-    private val mediaFiles: MediaSelectionFileRepository,
+    private val deleteMediaSelectionFiles: DeleteMediaSelectionFilesUseCase,
     private val finishPoll: FinishPollUseCase,
     private val getDraft: GetPollDraftUseCase,
     private val saveDraft: SavePollDraftUseCase,
@@ -87,7 +88,7 @@ class CreatePollViewModel(
             _uiState.map { it.toDraft() }
                 .distinctUntilChanged()
                 .drop(1)
-                .debounce(SAVE_DELAY_MILLISECONDS)
+                .debounce(SAVE_DELAY_MILLISECONDS.milliseconds)
                 .collect(::persist)
         }
     }
@@ -258,9 +259,7 @@ class CreatePollViewModel(
     private fun deletePendingSelections(media: List<VisualMediaSelectionUi>) {
         if (media.isEmpty()) return
         applicationScope.launch {
-            media.flatMap { it.localFilePaths }
-                .distinct()
-                .forEach { path -> mediaFiles.delete(path) }
+            deleteMediaSelectionFiles(media.flatMap { it.localFilePaths })
         }
     }
 

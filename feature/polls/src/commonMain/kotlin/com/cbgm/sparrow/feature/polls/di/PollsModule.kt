@@ -34,7 +34,7 @@ val pollsModule =
         viewModel {
             CreatePollViewModel(
                 savedStateHandle = get(),
-                mediaFiles = get(),
+                deleteMediaSelectionFiles = get(),
                 finishPoll = get(),
                 getDraft = get(),
                 saveDraft = get(),

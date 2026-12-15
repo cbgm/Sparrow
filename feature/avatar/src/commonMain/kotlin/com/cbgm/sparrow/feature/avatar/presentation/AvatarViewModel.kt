@@ -31,8 +31,8 @@ internal class AvatarViewModel(
         }
     }
 
-    private fun AvatarImage.toUiState(): AvatarUiState =
-        image?.let { bitmap ->
+    private suspend fun AvatarImage.toUiState(): AvatarUiState =
+        DecodedAvatarCache.decode(target, this)?.let { bitmap ->
             AvatarUiState.Ready(
                 image = bitmap,
                 changedAtEpochMilliseconds = changedAtEpochMilliseconds

@@ -5,29 +5,19 @@ import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.avatar.data.datasource.LocalAvatarEditorDataSource
 import com.cbgm.sparrow.feature.avatar.device.cropAndEncodeProfilePicture
 import com.cbgm.sparrow.feature.avatar.domain.model.AvatarEditResult
-import com.cbgm.sparrow.feature.avatar.domain.model.AvatarEditorImage
 import com.cbgm.sparrow.feature.avatar.domain.model.ProfilePictureCropRegion
 import com.cbgm.sparrow.feature.avatar.domain.repository.AvatarEditorRepository
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.decodeToImageBitmap
 
 internal class AvatarEditorRepositoryImpl(
     private val localDataSource: LocalAvatarEditorDataSource
 ) : AvatarEditorRepository {
     private val logger = SparrowLog.withTag("AvatarEditorRepository")
 
-    override suspend fun prepareSource(bytes: ByteArray): Result<AvatarEditorImage> =
+    override suspend fun prepareSource(bytes: ByteArray): Result<Unit> =
         runLogged("Failed to prepare avatar source") {
             require(bytes.isNotEmpty()) { "Avatar source must not be empty" }
             localDataSource.setSource(bytes)
-            AvatarEditorImage(
-                image =
-                    withContext(Dispatchers.Default) {
-                        bytes.decodeToImageBitmap()
-                    }
-            )
         }
 
     override suspend fun crop(cropRegion: ProfilePictureCropRegion): Result<AvatarEditResult> =

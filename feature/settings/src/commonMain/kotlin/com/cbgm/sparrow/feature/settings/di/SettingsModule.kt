@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.settings.di
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockSettingsUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockConfigurationUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockUnlockPatternUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockWipePatternUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.SaveAppLockUnlockPatternUseCase
@@ -181,7 +181,7 @@ val settingsModule =
 
         viewModel {
             AppLockSettingsViewModel(
-                observeAppLockSettings = get<ObserveAppLockSettingsUseCase>(),
+                observeAppLockConfiguration = get<ObserveAppLockConfigurationUseCase>(),
                 setAppLockTimeout = get<SetAppLockTimeoutUseCase>(),
                 setAppLockWipeAfterFailedAttempts = get<SetAppLockWipeAfterFailedAttemptsUseCase>(),
                 saveUnlockPattern = get<SaveAppLockUnlockPatternUseCase>(),

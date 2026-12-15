@@ -69,7 +69,7 @@ val expensesModule =
                 scanReceipt = get(),
                 observeExchangeRates = get(),
                 refreshExchangeRates = get(),
-                mediaFiles = get()
+                deleteMediaSelectionFiles = get()
             )
         }
         viewModel {

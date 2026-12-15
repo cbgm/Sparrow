@@ -80,10 +80,10 @@ class AppLockRepositoryImplTest {
 
             repository.saveWipePattern(wipePattern).getOrThrow()
             assertEquals(AppLockPatternMatch.WIPE, repository.verifyPattern(wipePattern).getOrThrow())
-            assertTrue(repository.observeSettings().first().hasWipePattern)
+            assertTrue(repository.observeConfiguration().first().hasWipePattern)
 
             repository.setWipeAfterFailedAttempts(3).getOrThrow()
-            assertEquals(3, repository.observeSettings().first().wipeAfterFailedAttempts)
+            assertEquals(3, repository.observeConfiguration().first().wipeAfterFailedAttempts)
             assertEquals("3", settingsStorage.getWipeAfterFailedAttempts())
             assertEquals(false, repository.recordAttempt().getOrThrow())
             assertTrue(store.getString("security.app_lock_failed_attempts")!!.startsWith(ENCRYPTED_VALUE_PREFIX))
@@ -99,8 +99,8 @@ class AppLockRepositoryImplTest {
             repository.saveWipePattern(wipePattern).getOrThrow()
             repository.removeUnlockPattern().getOrThrow()
             assertTrue(!repository.observeEnabled().first())
-            assertTrue(!repository.observeSettings().first().hasWipePattern)
-            assertEquals(null, repository.observeSettings().first().wipeAfterFailedAttempts)
+            assertTrue(!repository.observeConfiguration().first().hasWipePattern)
+            assertEquals(null, repository.observeConfiguration().first().wipeAfterFailedAttempts)
             assertEquals(AppLockPatternMatch.NO_MATCH, repository.verifyPattern(wipePattern).getOrThrow())
         }
 
