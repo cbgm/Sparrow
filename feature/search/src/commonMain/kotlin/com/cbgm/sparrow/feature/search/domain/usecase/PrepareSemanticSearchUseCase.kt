@@ -24,17 +24,27 @@ class PrepareSemanticSearchUseCase(
                     repository.updateState(SemanticSearchState.Preparing)
                     repository.deleteOutdatedIndex().getOrThrow()
                     indexMissingMessages { processed, total ->
+                        if (repository.state.value is SemanticSearchState.Disabled) throw PreparationStopped()
                         repository.updateState(SemanticSearchState.BuildingIndex(processed, total))
                     }.getOrThrow()
+                    if (repository.state.value is SemanticSearchState.Disabled) throw PreparationStopped()
                     repository.updateState(SemanticSearchState.Ready)
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (throwable: Throwable) {
-                    SparrowLog.error("PrepareSemanticSearchUseCase", "Semantic search setup failed", throwable)
-                    repository.updateState(
-                        SemanticSearchState.Failed(throwable.message ?: "Semantic search setup failed")
-                    )
+                    if (throwable is PreparationStopped) {
+                        // Switched off meanwhile: drop what this run indexed after the index was cleared.
+                        repository.disable().getOrThrow()
+                    } else {
+                        SparrowLog.error("PrepareSemanticSearchUseCase", "Semantic search setup failed", throwable)
+                        repository.updateState(
+                            SemanticSearchState.Failed(throwable.message ?: "Semantic search setup failed")
+                        )
+                    }
                 }
             }
         }
+
+    /** Semantic search was switched off while the index was being built. */
+    private class PreparationStopped : IllegalStateException("Semantic search was switched off")
 }

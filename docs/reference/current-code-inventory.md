@@ -98,6 +98,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `EmbeddingInputType` | enum class | `commonMain` | `feature/embedding/src/commonMain/kotlin/com/cbgm/sparrow/feature/embedding/domain/model/EmbeddingInputType.kt` |
 | `LocalEmbeddingModel` | object | `commonMain` | `feature/embedding/src/commonMain/kotlin/com/cbgm/sparrow/feature/embedding/domain/model/LocalEmbeddingModel.kt` |
 | `EmbedTextUseCase` | class | `commonMain` | `feature/embedding/src/commonMain/kotlin/com/cbgm/sparrow/feature/embedding/domain/usecase/EmbedTextUseCase.kt` |
+| `EmbeddingGemmaParityDeviceTest` | class | `androidDeviceTest` | `feature/embedding/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/embedding/data/platform/EmbeddingGemmaParityDeviceTest.kt` |
+| `Reference` | data class | `androidDeviceTest` | `feature/embedding/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/embedding/data/platform/EmbeddingGemmaParityDeviceTest.kt` |
 
 ### `:feature:identity`
 
@@ -5317,8 +5319,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `MessageSafetyUiMapperTest` | class | `commonTest` | `feature/safety/src/commonTest/kotlin/com/cbgm/sparrow/feature/safety/presentation/details/mapper/MessageSafetyUiMapperTest.kt` |
 | `MessageSafetyClassifierTest` | class | `commonTest` | `feature/safety/src/commonTest/kotlin/com/cbgm/sparrow/feature/safety/util/MessageSafetyClassifierTest.kt` |
 | `MessageSafetyStructuralAnalyzerTest` | class | `commonTest` | `feature/safety/src/commonTest/kotlin/com/cbgm/sparrow/feature/safety/util/MessageSafetyStructuralAnalyzerTest.kt` |
-| `EmbeddingGemmaParityDeviceTest` | class | `androidDeviceTest` | `feature/safety/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/safety/device/EmbeddingGemmaParityDeviceTest.kt` |
-| `Reference` | data class | `androidDeviceTest` | `feature/safety/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/safety/device/EmbeddingGemmaParityDeviceTest.kt` |
 | `GeneratedMessageSafetyMlpModelTest` | class | `commonTest` | `feature/safety/src/commonTest/kotlin/com/cbgm/sparrow/feature/safety/data/model/GeneratedMessageSafetyMlpModelTest.kt` |
 
 ### `:quality:detekt-rules`

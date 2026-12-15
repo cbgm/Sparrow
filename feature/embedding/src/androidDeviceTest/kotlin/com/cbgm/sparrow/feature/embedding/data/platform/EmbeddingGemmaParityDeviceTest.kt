@@ -1,12 +1,9 @@
-package com.cbgm.sparrow.feature.safety.device
+package com.cbgm.sparrow.feature.embedding.data.platform
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cbgm.sparrow.feature.embedding.data.model.normalizedPrefix
-import com.cbgm.sparrow.feature.embedding.data.platform.AndroidEmbeddingModelLocalDataSource
-import com.cbgm.sparrow.feature.embedding.data.platform.AndroidLocalEmbeddingModelFiles
-import com.cbgm.sparrow.feature.embedding.data.platform.MediaPipeLocalTextEmbedder
 import com.cbgm.sparrow.feature.embedding.domain.model.EmbeddingInputType
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModel
 import kotlinx.coroutines.Dispatchers
