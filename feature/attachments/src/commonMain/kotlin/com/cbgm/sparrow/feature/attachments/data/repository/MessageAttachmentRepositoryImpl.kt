@@ -47,13 +47,6 @@ internal class MessageAttachmentRepositoryImpl(
             logger.error(error) { "Could not load contact message part $partId" }
         }
 
-    override suspend fun loadBytes(partId: String, groupId: String?): Result<ByteArray> =
-        safeSuspendCall {
-            dataSource.loadBytes(partId, groupId)
-        }.onFailure { error ->
-            logger.error(error) { "Could not load message-part bytes $partId" }
-        }
-
     override fun observeLocalAttachments(conversationId: String): Flow<List<LocalAttachment>> =
         dataSource.observeLocalByConversation(conversationId)
             .map { attachments ->

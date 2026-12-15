@@ -64,7 +64,7 @@ val voiceModule =
         factory { ToggleVoicePreviewUseCase(repository = get()) }
         factory { CancelVoiceRecordingUseCase(repository = get()) }
         factory { ResetVoiceComposerUseCase(repository = get()) }
-        factory { GetRecordedVoiceAttachmentUseCase(repository = get(), mediaFiles = get()) }
+        factory { GetRecordedVoiceAttachmentUseCase(repository = get(), saveMediaSelectionFile = get()) }
         factory { ObserveVoicePlaybackUseCase(repository = get()) }
         factory {
             ToggleVoiceMessagePlaybackUseCase(

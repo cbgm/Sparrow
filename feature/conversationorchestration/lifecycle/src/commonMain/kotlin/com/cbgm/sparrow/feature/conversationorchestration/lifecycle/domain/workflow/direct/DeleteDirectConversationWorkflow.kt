@@ -6,14 +6,16 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transit
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.command.LifecycleCommand
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DeleteDirectConversationUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectConversationContactIdUseCase
 import com.cbgm.sparrow.protocol.mailbox.MailboxCapabilityLifecycle
 import kotlin.reflect.KClass
 
 /** FindContact -> RevokeExchange -> RevokeMailbox -> DeleteConversation. */
 class DeleteDirectConversationWorkflow internal constructor(
     private val engine: WorkflowEngine,
-    private val conversationRepository: DirectConversationRepository,
+    private val deleteDirectConversation: DeleteDirectConversationUseCase,
+    private val findDirectConversationContactId: FindDirectConversationContactIdUseCase,
     private val mailboxCapabilityLifecycle: MailboxCapabilityLifecycle
 ) : ConversationWorkflow<
         DirectConversationCommand.DeleteConversation,
@@ -28,7 +30,7 @@ class DeleteDirectConversationWorkflow internal constructor(
     override suspend fun perform(step: Step): Outcome =
         when (step) {
             is Step.FindContact ->
-                conversationRepository.findContactId(step.command.conversationId).getOrThrow()
+                findDirectConversationContactId(step.command.conversationId).getOrThrow()
                     ?.let(Outcome::ContactFound)
                     ?: Outcome.ConversationAlreadyGone
             is Step.RevokeExchange -> {
@@ -40,7 +42,7 @@ class DeleteDirectConversationWorkflow internal constructor(
                 Outcome.MailboxRevoked
             }
             is Step.DeleteConversation -> {
-                conversationRepository.delete(step.command.conversationId).getOrThrow()
+                deleteDirectConversation(step.command.conversationId).getOrThrow()
                 Outcome.ConversationDeleted
             }
         }

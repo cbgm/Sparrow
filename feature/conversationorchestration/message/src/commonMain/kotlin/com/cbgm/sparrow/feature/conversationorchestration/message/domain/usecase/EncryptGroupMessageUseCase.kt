@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecas
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.PrepareOutgoingAttachmentsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.GroupMessagePlaintextCodec
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
@@ -11,7 +11,7 @@ import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 /** Encrypts a stored group message for its recipients; every recipient gets its own packet ID. */
 class EncryptGroupMessageUseCase(
     private val messageRepository: GroupMessageRepository,
-    private val attachmentRepository: MessageAttachmentOperationsRepository,
+    private val prepareOutgoingAttachments: PrepareOutgoingAttachmentsUseCase,
     private val plaintextCodec: GroupMessagePlaintextCodec,
     private val encryptGroupPayload: EncryptGroupPayloadUseCase
 ) {
@@ -24,7 +24,7 @@ class EncryptGroupMessageUseCase(
             invoke(
                 message = message,
                 text = messageRepository.findText(message.id).getOrThrow().orEmpty(),
-                parts = attachmentRepository.prepareOutgoing(message.id).getOrThrow(),
+                parts = prepareOutgoingAttachments(message.id).getOrThrow(),
                 recipients = recipients
             ).getOrThrow()
         }

@@ -131,7 +131,7 @@ private fun Module.registerOutbox() {
             hasProtectingCircuit = get<DirectSendingPort>()::hasProtectingCircuit,
             mailboxRouteRepository = get(),
             sealer = get(),
-            mailboxRepository = get()
+            deliverMailboxEnvelope = get()
         )
     }
     singleOf(::CoverEnvelopeSealer) { bind<DecoySealer>() }
@@ -148,13 +148,18 @@ private fun Module.registerOutbox() {
 
 private fun Module.registerMailbox() {
     single<MailboxCapabilityLifecycle> {
-        NodeMailboxCapabilityLifecycle(repository = get(), mailboxRepository = get())
+        NodeMailboxCapabilityLifecycle(repository = get(), revokeMailbox = get())
     }
     singleOf(::MailboxCredentialFactory)
     singleOf(::MailboxSyncStateDataSource) { bind<MailboxSyncSource>() }
     singleOf(::MailboxPendingSynchronizer)
     single {
-        MailboxArrivalListener(mailboxRepository = get(), mailboxRouteRepository = get(), pendingSynchronizer = get(), invitationMailbox = get())
+        MailboxArrivalListener(
+            waitForMailboxEnvelopes = get(),
+            mailboxRouteRepository = get(),
+            pendingSynchronizer = get(),
+            getReceivingInvitationMailboxes = get()
+        )
     }
     singleOf(::MailboxRouteProvisioner)
     single<MailboxPort> {

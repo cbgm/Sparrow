@@ -2,6 +2,10 @@ package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.wor
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoard
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalAttachmentsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalExpenseReceiptsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.FindExpenseBoardClosureUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveExpensesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
@@ -18,7 +22,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.pack
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CompletePinnedContentUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateExpenseBoardUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupTitlePacketsUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindExpenseBoardClosureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindUnpublishedGroupStateUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.PrepareEmptyGroupPinUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.PrepareGroupTitleUseCase
@@ -31,7 +34,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.work
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.pin.PublishGroupPinWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.pin.UnpinGroupMessageWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.runtime.UnpublishedGroupStateRunner
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DeleteLocalExpenseReceiptsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EnqueueGroupPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordPacketSendFailureUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadataUseCase
@@ -251,7 +253,7 @@ class GroupStateRetryTest {
                         createGroupPinPackets = createGroupPinPackets(),
                         enqueueGroupPackets = enqueue,
                         saveGroupPin = SaveGroupPinUseCase(pins),
-                        deleteLocalExpenseReceipts = DeleteLocalExpenseReceiptsUseCase(attachments, FakeAttachmentFiles)
+                        deleteLocalExpenseReceipts = DeleteLocalExpenseReceiptsUseCase(ObserveExpensesUseCase(attachments), DeleteLocalAttachmentsUseCase(FakeAttachmentFiles))
                     ),
                     RecordingSendMessageWorkflow()
                 )

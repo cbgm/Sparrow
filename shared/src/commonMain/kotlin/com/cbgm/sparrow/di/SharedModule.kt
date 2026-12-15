@@ -19,7 +19,7 @@ val sharedModule =
     module {
         single<PhoneNumberNormalizer> { DigitPhoneNumberNormalizer() }
         single {
-            AttachmentConversationNameObserver(conversationRepository = get(), contacts = get(), attachments = get())
+            AttachmentConversationNameObserver(observeConversationOverviews = get(), observeContacts = get(), updateAttachmentConversationName = get())
         }
         single { ApplicationCoroutineScope() }
         single {
@@ -42,12 +42,14 @@ val sharedModule =
                 recoverInterruptedDirectSends = get(),
                 unpublishedGroupStateRunner = get(),
                 workflowRegistry = get(),
-                controlPlaneConfiguration = get(),
-                controlPlaneStatus = get(),
-                controlPlaneDirectorySynchronizer = get(),
+                loadControlPlaneConfiguration = get(),
+                restoreControlPlaneDirectory = get(),
+                getControlPlaneConfigurationSummary = get(),
+                refreshControlPlaneDirectory = get(),
+                refreshControlPlaneHealth = get(),
                 observeLocalIdentityReady = get(),
                 importDeviceContacts = get(),
-                deviceContactsPermissionChecker = get(),
+                canReadDeviceContacts = get(),
                 deleteUnusedComposerMedia = get(),
                 encryptStoredFiles = get()
             )

@@ -4,7 +4,9 @@ import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.CacheIncomingAttachmentsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteReplacedExpenseReceiptsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.PersistIncomingAttachmentsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -13,17 +15,17 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.comman
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectUnless
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.OperationConversation
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.AuthorizeIncomingExpensesUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.DeleteReplacedExpenseReceiptsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.SendDeliveryReceiptUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.ApplyPeerProfilePictureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.ConversationInfo
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.GroupMessagePlaintext
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.GroupMessagePlaintextCodec
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetGroupMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireGroupConversationUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveIncomingGroupMessageUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyPeerProfilePictureUseCase
 import com.cbgm.sparrow.feature.linkpreview.domain.usecase.PrefetchLinkPreviewsUseCase
-import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
+import com.cbgm.sparrow.feature.membership.domain.usecase.DecryptGroupMessageUseCase
 import com.cbgm.sparrow.protocol.message.OperationMessage
 import kotlin.reflect.KClass
 
@@ -38,13 +40,15 @@ import kotlin.reflect.KClass
  */
 class ReceiveGroupMessageWorkflow internal constructor(
     private val engine: WorkflowEngine,
-    private val messageRepository: GroupMessageRepository,
+    private val getGroupMessage: GetGroupMessageUseCase,
+    private val saveIncomingGroupMessage: SaveIncomingGroupMessageUseCase,
     private val requireGroupConversation: RequireGroupConversationUseCase,
-    private val groupSecurityRepository: GroupSecurityRepository,
+    private val decryptGroupMessage: DecryptGroupMessageUseCase,
     private val plaintextCodec: GroupMessagePlaintextCodec,
     private val applyPeerProfilePicture: ApplyPeerProfilePictureUseCase,
     private val prefetchLinkPreviews: PrefetchLinkPreviewsUseCase,
-    private val attachmentRepository: MessageAttachmentOperationsRepository,
+    private val cacheIncomingAttachments: CacheIncomingAttachmentsUseCase,
+    private val persistIncomingAttachments: PersistIncomingAttachmentsUseCase,
     private val sendDeliveryReceipt: SendDeliveryReceiptUseCase,
     private val authorizeExpenses: AuthorizeIncomingExpensesUseCase,
     private val deleteReplacedExpenseReceipts: DeleteReplacedExpenseReceiptsUseCase
@@ -64,7 +68,7 @@ class ReceiveGroupMessageWorkflow internal constructor(
             is Step.FindConversation ->
                 Outcome.ConversationFound(requireGroupConversation(packet.groupId).getOrThrow())
             is Step.DecryptMessage -> {
-                val plaintext = groupSecurityRepository.decryptMessage(packet, context.contactId).getOrThrow()
+                val plaintext = decryptGroupMessage(packet, context.contactId).getOrThrow()
                 when (val decoded = plaintextCodec.decode(plaintext)) {
                     is GroupMessagePlaintext.Operation -> Outcome.OperationDecrypted(decoded.message)
                     is GroupMessagePlaintext.Message ->
@@ -97,7 +101,7 @@ class ReceiveGroupMessageWorkflow internal constructor(
                 Outcome.ProfilePictureApplied(step.message)
             }
             is Step.StoreMessage -> {
-                messageRepository.saveIncoming(
+                saveIncomingGroupMessage(
                     step.command.toStoredMessage(step.message),
                     step.message.content.text,
                     context.receivedAtEpochMilliseconds
@@ -110,7 +114,7 @@ class ReceiveGroupMessageWorkflow internal constructor(
                 Outcome.LinkPreviewsRequested(step.message)
             }
             is Step.StoreAttachments -> {
-                attachmentRepository.persistIncoming(
+                persistIncomingAttachments(
                     messageId = packet.messageId,
                     parts = step.message.content.attachments,
                     context =
@@ -133,7 +137,7 @@ class ReceiveGroupMessageWorkflow internal constructor(
                 Outcome.DeliveryReceiptSent
             }
             is Step.CacheAttachments -> {
-                attachmentRepository.cacheIncoming(packet.messageId).getOrThrow()
+                cacheIncomingAttachments(packet.messageId).getOrThrow()
                 Outcome.AttachmentsCached
             }
             is Step.ApplyParkedOperations -> {
@@ -165,7 +169,7 @@ class ReceiveGroupMessageWorkflow internal constructor(
     /** A redelivered message keeps its row; a message ID that belongs to another message is rejected. */
     private suspend fun findExisting(step: Step.FindExisting): Outcome {
         val packet = step.command.packet
-        val existing = messageRepository.find(packet.messageId).getOrThrow() ?: return Outcome.NewMessage(step.message)
+        val existing = getGroupMessage(packet.messageId).getOrThrow() ?: return Outcome.NewMessage(step.message)
         rejectUnless(existing.isRedeliveryOf(packet.groupId, packet.packetId, step.command.context.contactId)) {
             "Group message ID conflicts with an existing message"
         }

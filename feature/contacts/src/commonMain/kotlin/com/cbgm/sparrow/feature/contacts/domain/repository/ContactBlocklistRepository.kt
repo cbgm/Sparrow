@@ -18,4 +18,6 @@ interface ContactBlocklistRepository {
     suspend fun block(contactId: String): Result<Unit>
 
     suspend fun unblock(contactId: String): Result<Unit>
+
+    suspend fun clear(): Result<Unit>
 }

@@ -5,6 +5,10 @@ import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PollOption
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteMessageAttachmentsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.RequireMessageWithoutPaymentUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.UpdateMessagePartUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowLocks
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowRegistry
@@ -18,12 +22,17 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.P
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckMessageEditableUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckPollClosePermissionUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DeleteMessageReactionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DiscardDirectMessagesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DiscardGroupMessagesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollHolderUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireMessageWithoutPaymentUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetDirectMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetGroupMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.ReplaceDirectMessageTextIfNewerUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.ReplaceGroupMessageTextIfNewerUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveGroupPollUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveMessageReactionUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministrationUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingMessageRejectedException
 import com.cbgm.sparrow.protocol.message.MessageOperation
@@ -198,22 +207,23 @@ class ParkedMessageOperationsTest {
                     ApplyRemoteMessageOperationWorkflow(
                         authorizeOperation =
                             AuthorizeRemoteMessageOperationUseCase(
-                                findOperationTarget = FindOperationTargetUseCase(direct, group),
-                                checkMessageEditable = CheckMessageEditableUseCase(direct, group, attachments),
+                                findOperationTarget = FindOperationTargetUseCase(GetDirectMessageUseCase(direct), GetGroupMessageUseCase(group)),
+                                checkMessageEditable = CheckMessageEditableUseCase(direct, group, GetMessagePartsUseCase(attachments)),
                                 requireMessageWithoutPayment = RequireMessageWithoutPaymentUseCase(attachments),
                                 checkPollClosePermission =
                                     CheckPollClosePermissionUseCase(
                                         ObserveGroupAdministrationUseCase(FakeGroupMembershipRepository())
                                     )
                             ),
-                        directMessageRepository = direct,
-                        groupMessageRepository = group,
-                        reactionRepository = FakeMessageReactionRepository(store),
-                        discardDirectMessages = DiscardDirectMessagesUseCase(direct, attachments),
-                        discardGroupMessages = DiscardGroupMessagesUseCase(group, attachments),
-                        findGroupPoll = FindGroupPollUseCase(attachments, pinnedPolls),
+                        replaceDirectMessageTextIfNewer = ReplaceDirectMessageTextIfNewerUseCase(direct),
+                        replaceGroupMessageTextIfNewer = ReplaceGroupMessageTextIfNewerUseCase(group),
+                        deleteMessageReaction = DeleteMessageReactionUseCase(FakeMessageReactionRepository(store)),
+                        saveMessageReaction = SaveMessageReactionUseCase(FakeMessageReactionRepository(store)),
+                        discardDirectMessages = DiscardDirectMessagesUseCase(direct, DeleteMessageAttachmentsUseCase(attachments)),
+                        discardGroupMessages = DiscardGroupMessagesUseCase(group, DeleteMessageAttachmentsUseCase(attachments)),
+                        findGroupPoll = FindGroupPollUseCase(GetMessagePartsUseCase(attachments), pinnedPolls),
                         findGroupPollHolder = FindGroupPollHolderUseCase(group, pinnedPolls),
-                        saveGroupPoll = SaveGroupPollUseCase(attachments, pinnedPolls),
+                        saveGroupPoll = SaveGroupPollUseCase(UpdateMessagePartUseCase(attachments), pinnedPolls),
                         parkedOperations = parked
                     ),
                     ApplyParkedMessageOperationsWorkflow(engine, parked)

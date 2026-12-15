@@ -10,9 +10,15 @@ import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProce
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.transport.domain.model.InvalidInvitationLetterException
 import com.cbgm.sparrow.feature.transport.domain.model.InvitationLetterContent
+import com.cbgm.sparrow.feature.transport.domain.model.InvitationMailbox
 import com.cbgm.sparrow.feature.transport.domain.repository.InvitationLetterRepository
 import com.cbgm.sparrow.feature.transport.domain.repository.InvitationMailboxRepository
 import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
+import com.cbgm.sparrow.feature.transport.domain.usecase.AcknowledgeMailboxEnvelopeUseCase
+import com.cbgm.sparrow.feature.transport.domain.usecase.GetPendingMailboxEnvelopesUseCase
+import com.cbgm.sparrow.feature.transport.domain.usecase.GetReceivingInvitationMailboxesUseCase
+import com.cbgm.sparrow.feature.transport.domain.usecase.OpenInvitationLetterUseCase
+import com.cbgm.sparrow.feature.transport.domain.usecase.WaitForMailboxEnvelopesUseCase
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
@@ -39,12 +45,13 @@ class MailboxPendingSynchronizerTest {
                 )
             val synchronizer =
                 MailboxPendingSynchronizer(
-                    mailboxRepository = mailboxRepository,
+                    getPendingMailboxEnvelopes = GetPendingMailboxEnvelopesUseCase(mailboxRepository),
+                    acknowledgeMailboxEnvelope = AcknowledgeMailboxEnvelopeUseCase(mailboxRepository),
                     mailboxRouteRepository = FakeMailboxRouteRepository(listOf(credential(UNREACHABLE), credential(REACHABLE))),
                     incomingEnvelopeProcessor = FakeProcessor,
                     resolveContactRoutingId = ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
-                    invitationMailbox = invitationMailbox(),
-                    invitationLetters = FakeLetters,
+                    getReceivingInvitationMailboxes = GetReceivingInvitationMailboxesUseCase(invitationMailbox()),
+                    openInvitationLetter = OpenInvitationLetterUseCase(FakeLetters),
                     syncState = MailboxSyncStateDataSource()
                 )
 
@@ -62,7 +69,8 @@ class MailboxPendingSynchronizerTest {
                 )
             val synchronizer =
                 MailboxPendingSynchronizer(
-                    mailboxRepository = mailboxRepository,
+                    getPendingMailboxEnvelopes = GetPendingMailboxEnvelopesUseCase(mailboxRepository),
+                    acknowledgeMailboxEnvelope = AcknowledgeMailboxEnvelopeUseCase(mailboxRepository),
                     mailboxRouteRepository =
                         FakeMailboxRouteRepository(
                             credentials = listOf(credential(REACHABLE)),
@@ -70,8 +78,8 @@ class MailboxPendingSynchronizerTest {
                         ),
                     incomingEnvelopeProcessor = FakeProcessor,
                     resolveContactRoutingId = ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
-                    invitationMailbox = invitationMailbox(),
-                    invitationLetters = FakeLetters,
+                    getReceivingInvitationMailboxes = GetReceivingInvitationMailboxesUseCase(invitationMailbox()),
+                    openInvitationLetter = OpenInvitationLetterUseCase(FakeLetters),
                     syncState = MailboxSyncStateDataSource()
                 )
 
@@ -91,15 +99,16 @@ class MailboxPendingSynchronizerTest {
             val routes = FakeMailboxRouteRepository(listOf(credential(UNREACHABLE), credential(REACHABLE)))
             val synchronizer =
                 MailboxPendingSynchronizer(
-                    mailboxRepository,
+                    AcknowledgeMailboxEnvelopeUseCase(mailboxRepository),
+                    GetPendingMailboxEnvelopesUseCase(mailboxRepository),
                     routes,
                     FakeProcessor,
                     ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
-                    invitationMailbox(),
-                    FakeLetters,
+                    GetReceivingInvitationMailboxesUseCase(invitationMailbox()),
+                    OpenInvitationLetterUseCase(FakeLetters),
                     MailboxSyncStateDataSource()
                 )
-            val listener = MailboxArrivalListener(mailboxRepository, routes, synchronizer, invitationMailbox())
+            val listener = MailboxArrivalListener(WaitForMailboxEnvelopesUseCase(mailboxRepository), routes, synchronizer, GetReceivingInvitationMailboxesUseCase(invitationMailbox()))
 
             val listening = backgroundScope.launch { listener.listen() }
             advanceTimeBy(20_000.milliseconds)
@@ -122,15 +131,16 @@ class MailboxPendingSynchronizerTest {
             val routes = FakeMailboxRouteRepository(listOf(credential(UNREACHABLE, "http://silent"), credential(REACHABLE)))
             val synchronizer =
                 MailboxPendingSynchronizer(
-                    mailboxRepository,
+                    AcknowledgeMailboxEnvelopeUseCase(mailboxRepository),
+                    GetPendingMailboxEnvelopesUseCase(mailboxRepository),
                     routes,
                     FakeProcessor,
                     ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
-                    invitationMailbox(),
-                    FakeLetters,
+                    GetReceivingInvitationMailboxesUseCase(invitationMailbox()),
+                    OpenInvitationLetterUseCase(FakeLetters),
                     MailboxSyncStateDataSource()
                 )
-            val listener = MailboxArrivalListener(mailboxRepository, routes, synchronizer, invitationMailbox())
+            val listener = MailboxArrivalListener(WaitForMailboxEnvelopesUseCase(mailboxRepository), routes, synchronizer, GetReceivingInvitationMailboxesUseCase(invitationMailbox()))
 
             val listening = backgroundScope.launch { listener.listen() }
             advanceTimeBy(1_000.milliseconds)
@@ -148,12 +158,13 @@ class MailboxPendingSynchronizerTest {
                 )
             val synchronizer =
                 MailboxPendingSynchronizer(
-                    mailboxRepository = mailboxRepository,
+                    getPendingMailboxEnvelopes = GetPendingMailboxEnvelopesUseCase(mailboxRepository),
+                    acknowledgeMailboxEnvelope = AcknowledgeMailboxEnvelopeUseCase(mailboxRepository),
                     mailboxRouteRepository = FakeMailboxRouteRepository(listOf(credential(REACHABLE))),
                     incomingEnvelopeProcessor = FakeProcessor,
                     resolveContactRoutingId = ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
-                    invitationMailbox = invitationMailbox(),
-                    invitationLetters = FakeLetters,
+                    getReceivingInvitationMailboxes = GetReceivingInvitationMailboxesUseCase(invitationMailbox()),
+                    openInvitationLetter = OpenInvitationLetterUseCase(FakeLetters),
                     syncState = MailboxSyncStateDataSource()
                 )
             FakeProcessor.senders.clear()
@@ -165,10 +176,10 @@ class MailboxPendingSynchronizerTest {
     @Test
     fun aProvenLetterFromTheInvitationMailboxIsProcessedAsItsSender() =
         runTest {
-            val mailboxRepository = FakeMailboxRepository(pending = mapOf(InvitationMailboxRepository.CONTACT_ID to listOf(envelope(LETTER))))
+            val mailboxRepository = FakeMailboxRepository(pending = mapOf(InvitationMailbox.CONTACT_ID to listOf(envelope(LETTER))))
             FakeProcessor.senders.clear()
 
-            assertEquals(1, synchronizer(mailboxRepository, invitations = listOf(credential(InvitationMailboxRepository.CONTACT_ID))).synchronize().getOrThrow())
+            assertEquals(1, synchronizer(mailboxRepository, invitations = listOf(credential(InvitationMailbox.CONTACT_ID))).synchronize().getOrThrow())
             assertEquals(listOf("scphone1_alice"), FakeProcessor.senders)
             assertEquals(listOf(LETTER), mailboxRepository.acknowledged)
         }
@@ -177,10 +188,10 @@ class MailboxPendingSynchronizerTest {
     fun aLetterThatCanNeverBeAcceptedIsDroppedAndOneThatCannotBeCheckedYetStays() =
         runTest {
             val mailboxRepository =
-                FakeMailboxRepository(pending = mapOf(InvitationMailboxRepository.CONTACT_ID to listOf(envelope(SPOOFED_LETTER), envelope(UNCHECKED_LETTER))))
+                FakeMailboxRepository(pending = mapOf(InvitationMailbox.CONTACT_ID to listOf(envelope(SPOOFED_LETTER), envelope(UNCHECKED_LETTER))))
             FakeProcessor.senders.clear()
 
-            assertEquals(0, synchronizer(mailboxRepository, invitations = listOf(credential(InvitationMailboxRepository.CONTACT_ID))).synchronize().getOrThrow())
+            assertEquals(0, synchronizer(mailboxRepository, invitations = listOf(credential(InvitationMailbox.CONTACT_ID))).synchronize().getOrThrow())
             assertEquals(emptyList(), FakeProcessor.senders)
             assertEquals(listOf(SPOOFED_LETTER), mailboxRepository.acknowledged)
         }
@@ -189,12 +200,13 @@ class MailboxPendingSynchronizerTest {
         mailboxRepository: FakeMailboxRepository,
         invitations: List<LocalMailboxCredential>
     ) = MailboxPendingSynchronizer(
-        mailboxRepository = mailboxRepository,
+        getPendingMailboxEnvelopes = GetPendingMailboxEnvelopesUseCase(mailboxRepository),
+        acknowledgeMailboxEnvelope = AcknowledgeMailboxEnvelopeUseCase(mailboxRepository),
         mailboxRouteRepository = FakeMailboxRouteRepository(emptyList()),
         incomingEnvelopeProcessor = FakeProcessor,
         resolveContactRoutingId = ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
-        invitationMailbox = invitationMailbox(invitations),
-        invitationLetters = FakeLetters,
+        getReceivingInvitationMailboxes = GetReceivingInvitationMailboxesUseCase(invitationMailbox(invitations)),
+        openInvitationLetter = OpenInvitationLetterUseCase(FakeLetters),
         syncState = MailboxSyncStateDataSource()
     )
 

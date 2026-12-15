@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.result
 
+import com.cbgm.sparrow.feature.contacts.domain.usecase.CheckIncomingInvitationAllowedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.command.LifecycleCommand
-import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.CheckIncomingInvitationAllowedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.RecordIncomingDirectInvitationUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.DeclineIdentityExchangeUseCase
 import kotlin.reflect.KClass

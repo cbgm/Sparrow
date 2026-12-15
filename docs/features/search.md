@@ -20,7 +20,7 @@ The same local embedding runtime can be required by semantic search and message 
 
 ## Indexing and navigation
 
-Semantic search builds a local message embedding index. Search results preserve Direct/Group conversation identity and message IDs, allowing result selection to navigate to the matching conversation/message.
+Semantic search builds a local message embedding index. Search never touches the embedding runtime directly: `IndexMissingMessagesUseCase` and `SearchMessagesUseCase` get vectors from embedding's `EmbedTextUseCase` and hand them to `SemanticSearchRepository`, which only stores and compares them. Search results preserve Direct/Group conversation identity and message IDs, allowing result selection to navigate to the matching conversation/message.
 
 ## Important classes
 
@@ -28,6 +28,8 @@ Semantic search builds a local message embedding index. Search results preserve 
 - `InitializeSemanticSearchUseCase`
 - `ObserveSemanticSearchStateUseCase`
 - `SetSemanticSearchEnabledUseCase`
+- `PrepareSemanticSearchUseCase`
+- `IndexMissingMessagesUseCase`
 - `MessageSearchRepository` / `MessageSearchRepositoryImpl`
 - `SemanticSearchRepository` / `SemanticSearchRepositoryImpl`
 - `MessageSearchIndexDataSource`

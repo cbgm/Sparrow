@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
+import com.cbgm.sparrow.feature.membership.domain.usecase.SecureGroupMessageUseCase
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 import com.cbgm.sparrow.protocol.profile.LocalProfilePictureMetadataSource
@@ -12,7 +12,7 @@ import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
  * Message and operation packets differ only in their IDs, which the caller provides.
  */
 class EncryptGroupPayloadUseCase(
-    private val groupSecurityRepository: GroupSecurityRepository,
+    private val secureGroupMessage: SecureGroupMessageUseCase,
     private val localSigningKeyPairSource: LocalSigningKeyPairSource,
     private val localProfilePictureMetadataSource: LocalProfilePictureMetadataSource
 ) {
@@ -28,7 +28,7 @@ class EncryptGroupPayloadUseCase(
             val localSigningKeyPair = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
             val profilePicture = localProfilePictureMetadataSource.forMessage().getOrElse { ProfilePictureMetadata() }
             val secured =
-                groupSecurityRepository.encryptMessage(
+                secureGroupMessage(
                     groupId = groupId,
                     messageId = messageId,
                     sentAtEpochMilliseconds = sentAtEpochMilliseconds,

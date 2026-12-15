@@ -10,10 +10,10 @@ import com.cbgm.sparrow.feature.applock.data.security.AppLockPatternHasher
 import com.cbgm.sparrow.feature.applock.data.storage.AppLockSettingsCipher
 import com.cbgm.sparrow.feature.applock.data.storage.AppLockSettingsStorage
 import com.cbgm.sparrow.feature.applock.data.storage.ENCRYPTED_VALUE_PREFIX
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockPatternMatch
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockSettingsTamperedException
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockPatternMatch
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockSettingsTamperedException
-import com.cbgm.sparrow.feature.applock.domain.repository.WipePatternMustDifferException
+import com.cbgm.sparrow.feature.applock.domain.model.WipePatternMustDifferException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import java.nio.file.Files

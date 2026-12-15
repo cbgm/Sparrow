@@ -4,7 +4,7 @@ import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModelState
-import com.cbgm.sparrow.feature.embedding.domain.repository.LocalEmbeddingRepository
+import com.cbgm.sparrow.feature.embedding.domain.usecase.ObserveLocalEmbeddingStateUseCase
 import com.cbgm.sparrow.feature.safety.domain.model.MessageSafetyState
 import com.cbgm.sparrow.feature.safety.domain.repository.MessageSafetyRepository
 import kotlinx.coroutines.CancellationException
@@ -22,7 +22,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class InitializeMessageSafetyUseCase(
     private val repository: MessageSafetyRepository,
-    private val localEmbeddingRepository: LocalEmbeddingRepository,
+    private val observeLocalEmbeddingState: ObserveLocalEmbeddingStateUseCase,
     private val processMessageSafetyBatch: ProcessMessageSafetyBatchUseCase,
     private val applicationScope: ApplicationCoroutineScope
 ) {
@@ -35,7 +35,7 @@ class InitializeMessageSafetyUseCase(
 
             processingJob =
                 applicationScope.launch {
-                    localEmbeddingRepository.state
+                    observeLocalEmbeddingState()
                         .map { localState ->
                             SafetyRuntimeState(
                                 enabled = localState.messageSafetyEnabled,

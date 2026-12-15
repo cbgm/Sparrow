@@ -4,6 +4,7 @@ import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.feature.contacts.domain.model.MailboxContactFacts
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactTransportRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.GetBlockedContactIdsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxContactStatesUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchange
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeAcceptance
@@ -24,6 +25,11 @@ import com.cbgm.sparrow.feature.transport.domain.model.NodeEndpoint
 import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
 import com.cbgm.sparrow.feature.transport.domain.repository.NodeEndpointRepository
 import com.cbgm.sparrow.feature.transport.domain.repository.RoutingIdRepository
+import com.cbgm.sparrow.feature.transport.domain.usecase.CreateMailboxUseCase
+import com.cbgm.sparrow.feature.transport.domain.usecase.GetLocalRoutingIdUseCase
+import com.cbgm.sparrow.feature.transport.domain.usecase.GetPendingMailboxEnvelopesUseCase
+import com.cbgm.sparrow.feature.transport.domain.usecase.ResolveNodeEndpointsUseCase
+import com.cbgm.sparrow.feature.transport.domain.usecase.RevokeMailboxUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
@@ -95,15 +101,16 @@ internal class ProvisionerFakes {
         MailboxRouteProvisioner(
             getMailboxContactStates =
                 GetMailboxContactStatesUseCase(contacts, GetIdentityPeerStateUseCase(identity, NoPendingChanges)),
-            routingIdRepository = FakeRoutingIds,
-            nodeEndpointResolver = SingleNodeResolver,
-            mailboxRepository = mailboxRepository,
+            getLocalRoutingId = GetLocalRoutingIdUseCase(FakeRoutingIds),
+            resolveNodeEndpoints = ResolveNodeEndpointsUseCase(SingleNodeResolver),
+            getPendingMailboxEnvelopes = GetPendingMailboxEnvelopesUseCase(mailboxRepository),
+            revokeMailbox = RevokeMailboxUseCase(mailboxRepository),
             mailboxRouteRepository = routes,
             mailboxCapabilityLifecycle = NoOpMailboxCapabilityLifecycle,
-            contactBlocklistRepository = NoBlockedContacts,
+            getBlockedContactIds = GetBlockedContactIdsUseCase(NoBlockedContacts),
             credentialFactory =
                 MailboxCredentialFactory(
-                    mailboxRepository,
+                    CreateMailboxUseCase(mailboxRepository),
                     FakeSigningKeys,
                     FakeSignatures,
                     MailboxRoutePayloadEncoder()
@@ -446,6 +453,8 @@ private object NoBlockedContacts : ContactBlocklistRepository {
     override suspend fun block(contactId: String): Result<Unit> = error(NOT_USED)
 
     override suspend fun unblock(contactId: String): Result<Unit> = error(NOT_USED)
+
+    override suspend fun clear(): Result<Unit> = Result.success(Unit)
 }
 
 private object FakeSigningKeys : LocalSigningKeyPairSource {

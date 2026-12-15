@@ -13,7 +13,7 @@ import com.cbgm.sparrow.feature.messaging.domain.port.MessagingIndicatorPort
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.transport.domain.model.MailboxNodeUnavailableException
 import com.cbgm.sparrow.feature.transport.domain.port.DirectSendingPort
-import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
+import com.cbgm.sparrow.feature.transport.domain.usecase.DeliverMailboxEnvelopeUseCase
 import com.cbgm.sparrow.protocol.codec.PacketCodec
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import com.cbgm.sparrow.protocol.packet.IndicatorPacket
@@ -35,7 +35,7 @@ class MailboxMessagingIndicators(
     private val packetCodec: PacketCodec,
     private val transportPayloadFactory: OutgoingTransportPayloadFactory,
     private val transportPayloadCodec: TransportPayloadCodec,
-    private val mailboxRepository: MailboxRepository,
+    private val deliverMailboxEnvelope: DeliverMailboxEnvelopeUseCase,
     private val sendingPolicy: DirectSendingPort
 ) : MessagingIndicatorPort {
     private val logger = SparrowLog.withTag("MailboxMessagingIndicators")
@@ -76,7 +76,7 @@ class MailboxMessagingIndicators(
             val packet = IndicatorPacket(packetId = IdGenerator.generate(), indicatorType = indicatorType, groupId = groupId, sentAtEpochMilliseconds = now)
             val payload = transportPayloadFactory.create(packetCodec.encode(packet).getOrThrow(), packet, contact).getOrThrow()
             val delivered =
-                mailboxRepository.deliver(
+                deliverMailboxEnvelope(
                     FederatedEnvelope(
                         envelopeId = IdGenerator.generate(),
                         senderRoutingId = FederatedEnvelope.HIDDEN_ROUTING_ID,

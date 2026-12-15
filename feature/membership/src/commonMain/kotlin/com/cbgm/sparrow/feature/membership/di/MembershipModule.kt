@@ -46,6 +46,7 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.CompleteIncomingGroupR
 import com.cbgm.sparrow.feature.membership.domain.usecase.CompleteIncomingGroupWelcomeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ConfirmGroupMembershipIdentityUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeclineGroupMembershipUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.DecryptGroupMessageUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeleteGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DiscardSupersededMembershipsUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindCommittedGroupMemberRemovalUseCase
@@ -56,13 +57,16 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupLeaveRequireme
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupMessageMembershipAccessUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupPinSenderSigningKeyUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupTransportRoutingMembersUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupVerificationMembershipContextUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetMembershipHandshakeUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.InitializeOwnedGroupSecurityUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.InspectGroupInvitationTargetUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.InspectIncomingGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.LeaveGroupUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.MarkMembershipRemovedUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministrationUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveMembershipResultsUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveMembershipVerificationSnapshotUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.OpenIncomingGroupWelcomeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.PersistIncomingGroupWelcomeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.PromoteGroupMemberUseCase
@@ -76,6 +80,7 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveIncomingGroupMe
 import com.cbgm.sparrow.feature.membership.domain.usecase.RemoveGroupMemberUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ResolveGroupTransportEncryptionPublicKeyUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.RotateGroupKeyAfterAdminLeftUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.SecureGroupMessageUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.SendGroupReadyAcknowledgementUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.StartGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.TransferGroupAdminAndLeaveUseCase
@@ -176,6 +181,11 @@ val membershipModule =
         singleOf(::FindReadyAcknowledgedMembershipUseCase)
         singleOf(::ResolveGroupTransportEncryptionPublicKeyUseCase)
         singleOf(::GetGroupTransportRoutingMembersUseCase)
+        singleOf(::ObserveMembershipVerificationSnapshotUseCase)
+        singleOf(::GetGroupVerificationMembershipContextUseCase)
+        singleOf(::InitializeOwnedGroupSecurityUseCase)
+        singleOf(::SecureGroupMessageUseCase)
+        singleOf(::DecryptGroupMessageUseCase)
         singleOf(::DeclineGroupMembershipUseCase)
         singleOf(::DeleteGroupMembershipUseCase)
         singleOf(::ReceiveGroupMembershipReceiptUseCase)

@@ -8,6 +8,7 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Text
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.PrepareOutgoingAttachmentsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UnreadIncomingMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.DirectMessagePacketFactory
@@ -22,7 +23,7 @@ import kotlin.test.assertEquals
 class CreateDirectMessagePacketUseCaseTest {
     private val attachments = FakeAttachments()
     private val packetFactory = RecordingPacketFactory()
-    private val useCase = CreateDirectMessagePacketUseCase(FakeMessages(), attachments, packetFactory)
+    private val useCase = CreateDirectMessagePacketUseCase(FakeMessages(), PrepareOutgoingAttachmentsUseCase(attachments), packetFactory)
 
     @Test
     fun releasedMessageUploadsItsAttachmentsBeforeThePacketIsBuilt() = runBlocking {

@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.feature.invite.di
 
 import com.cbgm.sparrow.feature.invite.data.datasource.InvitationLifecycleDataSource
-import com.cbgm.sparrow.feature.invite.data.outbox.InvitationOutboxDeliveryHandler
 import com.cbgm.sparrow.feature.invite.data.repository.InvitationRepositoryImpl
 import com.cbgm.sparrow.feature.invite.domain.repository.InvitationRepository
 import com.cbgm.sparrow.feature.invite.domain.usecase.AcceptInvitationUseCase
@@ -41,7 +40,6 @@ val inviteModule =
         factory { ValidatePendingInvitationUseCase(repository = get()) }
         factory { MarkInvitationTransportFailedUseCase(repository = get()) }
         factory { InvalidatePendingInvitationUseCase(repository = get()) }
-        singleOf(::InvitationOutboxDeliveryHandler)
         factory { MarkInvitationsViewedUseCase(repository = get()) }
         factory { ObserveInvitationsUseCase(repository = get()) }
         factory { ObserveInvitationLifecycleStatusUseCase(repository = get()) }

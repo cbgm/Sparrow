@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mail
 
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
+import com.cbgm.sparrow.feature.transport.domain.usecase.RevokeMailboxUseCase
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
@@ -18,7 +19,7 @@ class NodeMailboxCapabilityLifecycleTest {
         runTest {
             val repository = FakeMailboxRouteRepository(credential())
             val mailboxRepository = FakeMailboxRepository(failRevocation = true)
-            val lifecycle = NodeMailboxCapabilityLifecycle(repository, mailboxRepository)
+            val lifecycle = NodeMailboxCapabilityLifecycle(repository, RevokeMailboxUseCase(mailboxRepository))
 
             assertTrue(lifecycle.revokeForContact(CONTACT_ID).isSuccess)
             assertTrue(repository.remoteDeleted)
@@ -38,7 +39,7 @@ class NodeMailboxCapabilityLifecycleTest {
         runTest {
             val repository = FakeMailboxRouteRepository(credential())
             val mailboxRepository = FakeMailboxRepository(failRevocation = true, failure = ConnectTimeoutException())
-            val lifecycle = NodeMailboxCapabilityLifecycle(repository, mailboxRepository)
+            val lifecycle = NodeMailboxCapabilityLifecycle(repository, RevokeMailboxUseCase(mailboxRepository))
 
             assertTrue(lifecycle.revokeForContact(CONTACT_ID).isSuccess)
             assertTrue(repository.credential?.revocationPending == true)
@@ -49,7 +50,7 @@ class NodeMailboxCapabilityLifecycleTest {
         runTest {
             val repository = FakeMailboxRouteRepository(credential())
             val mailboxRepository = FakeMailboxRepository(failRevocation = false)
-            val lifecycle = NodeMailboxCapabilityLifecycle(repository, mailboxRepository)
+            val lifecycle = NodeMailboxCapabilityLifecycle(repository, RevokeMailboxUseCase(mailboxRepository))
 
             lifecycle.revokeForContact(CONTACT_ID).getOrThrow()
 
@@ -65,7 +66,7 @@ class NodeMailboxCapabilityLifecycleTest {
             val old = credential().let { it.copy(deliveryRoute = it.deliveryRoute.copy(routeId = "old-route")) }
             val repository = FakeMailboxRouteRepository(credential(), mutableListOf(old))
             val mailboxRepository = FakeMailboxRepository(failRevocation = true)
-            val lifecycle = NodeMailboxCapabilityLifecycle(repository, mailboxRepository)
+            val lifecycle = NodeMailboxCapabilityLifecycle(repository, RevokeMailboxUseCase(mailboxRepository))
 
             assertTrue(lifecycle.revokeForContact(CONTACT_ID).isSuccess)
             // A failed revocation stays pending, so the retiring mailbox is no longer read.

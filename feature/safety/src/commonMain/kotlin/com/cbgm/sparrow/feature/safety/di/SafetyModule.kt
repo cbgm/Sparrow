@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.safety.di
 
-import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyEmbeddingDataSource
 import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyLocalDataSource
 import com.cbgm.sparrow.feature.safety.data.repository.MessageSafetyAnalysisRepositoryImpl
 import com.cbgm.sparrow.feature.safety.data.repository.MessageSafetyRepositoryImpl
@@ -22,12 +21,9 @@ val safetyModule =
         single { MessageSafetyLocalDataSource(dao = get()) }
         single { MessageSafetyStructuralAnalyzer() }
         single { MessageSafetyClassifier() }
-        single { MessageSafetyEmbeddingDataSource(embedder = get()) }
-
         single<MessageSafetyAnalysisRepository> {
             MessageSafetyAnalysisRepositoryImpl(
                 structuralAnalyzer = get(),
-                embeddingDataSource = get(),
                 classifier = get()
             )
         }
@@ -38,7 +34,7 @@ val safetyModule =
             )
         }
 
-        factory { AnalyzeMessageSafetyUseCase(repository = get()) }
+        factory { AnalyzeMessageSafetyUseCase(repository = get(), embedText = get()) }
         factory {
             ProcessMessageSafetyBatchUseCase(
                 repository = get(),
@@ -48,7 +44,7 @@ val safetyModule =
         single {
             InitializeMessageSafetyUseCase(
                 repository = get(),
-                localEmbeddingRepository = get(),
+                observeLocalEmbeddingState = get(),
                 processMessageSafetyBatch = get(),
                 applicationScope = get()
             )

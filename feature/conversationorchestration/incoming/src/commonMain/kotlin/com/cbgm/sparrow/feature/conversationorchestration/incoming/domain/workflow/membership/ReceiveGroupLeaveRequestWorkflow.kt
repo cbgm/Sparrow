@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership
 
+import com.cbgm.sparrow.feature.contacts.domain.usecase.FindMemberDisplayNameUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -7,8 +8,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.Workflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.command.MembershipCommand
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupParticipantRemoval
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupConversationRepository
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.FindMemberDisplayNameUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.GetGroupMembershipContextUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.RemoveGroupParticipantUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveGroupLeaveRequestUseCase
@@ -17,7 +18,8 @@ import kotlin.reflect.KClass
 /** LoadContext -> ReceiveLeaveRequest -> ResolveMemberName -> RemoveParticipant -> RefreshVerification. */
 class ReceiveGroupLeaveRequestWorkflow internal constructor(
     private val engine: WorkflowEngine,
-    private val conversationRepository: GroupConversationRepository,
+    private val getGroupMembershipContext: GetGroupMembershipContextUseCase,
+    private val removeGroupParticipant: RemoveGroupParticipantUseCase,
     private val receiveGroupLeaveRequest: ReceiveGroupLeaveRequestUseCase,
     private val findMemberDisplayName: FindMemberDisplayNameUseCase
 ) : WorkflowStateMachine<
@@ -34,7 +36,7 @@ class ReceiveGroupLeaveRequestWorkflow internal constructor(
         val packet = step.command.packet
         return when (step) {
             is Step.LoadContext ->
-                Outcome.ContextLoaded(conversationRepository.getMembershipContext(packet.groupId).getOrThrow())
+                Outcome.ContextLoaded(getGroupMembershipContext(packet.groupId).getOrThrow())
             is Step.ReceiveLeaveRequest ->
                 Outcome.MemberLeft(
                     receiveGroupLeaveRequest(step.command.context.contactId, packet, step.context).getOrThrow()
@@ -44,7 +46,7 @@ class ReceiveGroupLeaveRequestWorkflow internal constructor(
                     GroupParticipantRemoval(step.removal, findMemberDisplayName(step.removal.contactId).getOrThrow())
                 )
             is Step.RemoveParticipant -> {
-                conversationRepository.removeParticipant(step.removal).getOrThrow()
+                removeGroupParticipant(step.removal).getOrThrow()
                 Outcome.ParticipantRemoved(step.removal.result.groupId)
             }
             is Step.RefreshVerification -> {

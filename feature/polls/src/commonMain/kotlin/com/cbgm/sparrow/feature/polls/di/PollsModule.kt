@@ -26,9 +26,9 @@ val pollsModule =
         factory { FinishPollUseCase(repository = get()) }
         factory { ObserveFinishedPollUseCase(repository = get()) }
         factory { ClearFinishedPollUseCase(repository = get()) }
-        factory { GetPollDraftUseCase(drafts = get(), mediaFiles = get()) }
+        factory { GetPollDraftUseCase(drafts = get(), mediaSelectionFileExists = get()) }
         factory { SavePollDraftUseCase(drafts = get()) }
-        factory { DeletePollDraftUseCase(drafts = get(), mediaFiles = get()) }
+        factory { DeletePollDraftUseCase(drafts = get(), deleteMediaSelectionFile = get()) }
         factory { FindKeptPollDraftMediaUseCase(drafts = get()) }
 
         viewModel {

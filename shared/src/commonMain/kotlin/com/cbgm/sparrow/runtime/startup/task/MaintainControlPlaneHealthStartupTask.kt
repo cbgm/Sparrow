@@ -16,7 +16,7 @@ class MaintainControlPlaneHealthStartupTask(
 
     override suspend fun run(): StartupTaskResult {
         while (currentCoroutineContext().isActive) {
-            initialization.controlPlaneStatus.refreshHealth()
+            initialization.refreshControlPlaneHealth()
             delay(CONTROL_PLANE_HEALTH_REFRESH_MILLISECONDS.milliseconds)
         }
 

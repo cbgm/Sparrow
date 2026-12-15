@@ -7,10 +7,6 @@ class InMemorySettingsLocalDataSource : SettingsLocalDataSource {
 
     private var developerModeEnabled: Boolean = false
 
-    private var blockUnknownContactInvites: Boolean = false
-
-    private var blockedContactIds: String? = null
-
     override suspend fun getLanguageTag(): String? = languageTag
 
     override suspend fun setLanguageTag(
@@ -33,26 +29,8 @@ class InMemorySettingsLocalDataSource : SettingsLocalDataSource {
         developerModeEnabled = enabled
     }
 
-    override suspend fun getBlockUnknownContactInvites(): Boolean = blockUnknownContactInvites
-
-    override suspend fun setBlockUnknownContactInvites(
-        enabled: Boolean
-    ) {
-        blockUnknownContactInvites = enabled
-    }
-
-    override suspend fun getBlockedContactIds(): String? = blockedContactIds
-
-    override suspend fun setBlockedContactIds(
-        contactIds: String
-    ) {
-        blockedContactIds = contactIds
-    }
-
     override suspend fun clear() {
         languageTag = null
         developerModeEnabled = false
-        blockUnknownContactInvites = false
-        blockedContactIds = null
     }
 }

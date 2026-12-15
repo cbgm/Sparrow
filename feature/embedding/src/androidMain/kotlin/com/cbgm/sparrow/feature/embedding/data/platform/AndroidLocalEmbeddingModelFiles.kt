@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.embedding.data.platform
 
 import android.content.Context
-import com.cbgm.sparrow.feature.embedding.data.model.LocalEmbeddingModel
+import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

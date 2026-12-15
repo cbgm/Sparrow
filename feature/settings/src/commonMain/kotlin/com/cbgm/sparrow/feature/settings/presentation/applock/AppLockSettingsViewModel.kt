@@ -4,9 +4,9 @@ import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockPattern
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockPatternMatch
-import com.cbgm.sparrow.feature.applock.domain.repository.WipePatternMustDifferException
+import com.cbgm.sparrow.feature.applock.domain.model.WipePatternMustDifferException
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockConfigurationUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockUnlockPatternUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockWipePatternUseCase

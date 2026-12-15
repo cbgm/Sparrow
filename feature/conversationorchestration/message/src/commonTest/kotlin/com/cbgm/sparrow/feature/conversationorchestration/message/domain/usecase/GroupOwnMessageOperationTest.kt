@@ -10,6 +10,9 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PollOption
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteMessageAttachmentsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.UpdateMessagePartUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.ConversationInfo
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.GroupRecipientState
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.PollHolder
@@ -57,14 +60,14 @@ class GroupOwnMessageOperationTest {
     @Test
     fun deletedQueuedMessageIsNotFlushed() = runBlocking<Unit> {
         messages.queued += queuedMessage()
-        DiscardGroupMessagesUseCase(messages, attachments)(listOf(queuedMessage())).getOrThrow()
+        DiscardGroupMessagesUseCase(messages, DeleteMessageAttachmentsUseCase(attachments))(listOf(queuedMessage())).getOrThrow()
         assertTrue(FindGroupMessagesToFlushUseCase(messages)(GROUP_ID).getOrThrow().isEmpty())
     }
 
     @Test
     fun closedPollIsRefusedBeforeTheCloseIsSent() = runBlocking<Unit> {
         attachments.parts = listOf(poll(closedAt = 5L))
-        val error = FindGroupPollUseCase(attachments, pinnedPolls).closing(PollHolder.Message(queuedMessage()), POLL_ID, 9L).exceptionOrNull()
+        val error = FindGroupPollUseCase(GetMessagePartsUseCase(attachments), pinnedPolls).closing(PollHolder.Message(queuedMessage()), POLL_ID, 9L).exceptionOrNull()
         assertIs<IllegalArgumentException>(error)
         assertEquals("Poll is already closed", error.message)
     }
@@ -72,7 +75,7 @@ class GroupOwnMessageOperationTest {
     @Test
     fun openPollIsClosedInMemoryOnly() = runBlocking<Unit> {
         attachments.parts = listOf(poll(closedAt = null))
-        val closed = FindGroupPollUseCase(attachments, pinnedPolls).closing(PollHolder.Message(queuedMessage()), POLL_ID, 9L).getOrThrow()
+        val closed = FindGroupPollUseCase(GetMessagePartsUseCase(attachments), pinnedPolls).closing(PollHolder.Message(queuedMessage()), POLL_ID, 9L).getOrThrow()
         assertEquals(9L, closed.closedAtEpochMilliseconds)
         assertTrue(attachments.updated.isEmpty())
     }
@@ -84,8 +87,8 @@ class GroupOwnMessageOperationTest {
 
         val holder = FindGroupPollHolderUseCase(messages, pinnedPolls)(GROUP_ID, MESSAGE_ID).getOrThrow()
         assertIs<PollHolder.Pin>(holder)
-        val closed = FindGroupPollUseCase(attachments, pinnedPolls).closing(holder, POLL_ID, 9L).getOrThrow()
-        SaveGroupPollUseCase(attachments, pinnedPolls)(holder, closed).getOrThrow()
+        val closed = FindGroupPollUseCase(GetMessagePartsUseCase(attachments), pinnedPolls).closing(holder, POLL_ID, 9L).getOrThrow()
+        SaveGroupPollUseCase(UpdateMessagePartUseCase(attachments), pinnedPolls)(holder, closed).getOrThrow()
 
         assertEquals(9L, pinnedPolls.poll?.closedAtEpochMilliseconds)
         assertTrue(attachments.updated.isEmpty())

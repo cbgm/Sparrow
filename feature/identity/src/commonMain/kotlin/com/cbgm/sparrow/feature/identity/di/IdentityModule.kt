@@ -57,9 +57,11 @@ import com.cbgm.sparrow.feature.identity.domain.repository.RemoteProfilePictureR
 import com.cbgm.sparrow.feature.identity.domain.usecase.AcceptIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.AcceptRemoteIdentityHandshakeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.AcknowledgeQueuedRecoveryInvitationUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyPeerProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyRemoteProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApprovePendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CancelIdentityExchangeUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.CheckDirectPeerAuthorizedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ClaimPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CloseIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ConfirmPhoneVerificationCodeUseCase
@@ -70,10 +72,13 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.DeclinePendingRemoteIden
 import com.cbgm.sparrow.feature.identity.domain.usecase.DecodeSharedIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.DiscardIdentityKeyStoreKeyUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.DismissPendingRemoteIdentityChangeUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.EncodeSharedIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.EnsureRemoteSigningIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.EstablishMutualIdentityUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.FindDirectAuthorizationBlockUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.FindRemoteIdentityPeerIdUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetApprovedIdentityReconnectionUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetDirectIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeBindingUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeClosureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
@@ -82,11 +87,14 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalIdentityNameUseC
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetTrustedGroupAuthorityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.HandleIdentityVerificationReceiptUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ImportRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.InvalidateIdentityExchangeUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.LoadMutualMemberIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.NormalizeLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveApprovedIdentityReconnectionsUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveDirectIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityHandshakeStateUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityKeysUsableUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityResultsUseCase
@@ -109,11 +117,14 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.RecordRemoteIdentityDecl
 import com.cbgm.sparrow.feature.identity.domain.usecase.RecoverIncompleteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RecoverManualIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RemoveLocalProfilePictureUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.RequireApprovedIdentityPinnedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ReservePhoneVerificationSlotUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ResetDirectIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ResolveIdentityStatusUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.SaveLocalPhoneNameUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.SendIdentityVerificationReceiptUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.SendPhoneVerificationCodeUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.SetDirectIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.SetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.StagePendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.StageRemoteIdentityUseCase
@@ -407,6 +418,9 @@ val identityModule =
         factory {
             DecodeSharedIdentityUseCase(identityShareRepository = get<IdentityShareRepository>())
         }
+        factory { EncodeSharedIdentityUseCase(repository = get<IdentityShareRepository>()) }
+        factory { GetDirectIdentitySetupModeUseCase(repository = get()) }
+        factory { ResetDirectIdentitySetupModeUseCase(repository = get()) }
 
         factory {
             CreateSharedIdentityUseCase(
@@ -468,4 +482,13 @@ val identityModule =
                 createSharedIdentity = get<CreateSharedIdentityUseCase>()
             )
         }
+
+        singleOf(::ObserveDirectIdentitySetupModeUseCase)
+        singleOf(::SetDirectIdentitySetupModeUseCase)
+        singleOf(::CheckDirectPeerAuthorizedUseCase)
+        singleOf(::ApplyPeerProfilePictureUseCase)
+        singleOf(::RequireApprovedIdentityPinnedUseCase)
+        singleOf(::GetTrustedGroupAuthorityUseCase)
+        singleOf(::LoadMutualMemberIdentityUseCase)
+        singleOf(::FindDirectAuthorizationBlockUseCase)
     }

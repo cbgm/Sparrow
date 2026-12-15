@@ -2,10 +2,14 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.useca
 
 import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.crypto.hash.Sha256CryptoHash
+import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.operation.FakeDirectMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.operation.MessageStore
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.DirectConversationTarget
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectConversationIdUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetDirectMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveIncomingDirectMessageUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityPeerState
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
 import kotlinx.coroutines.runBlocking
@@ -27,10 +31,11 @@ class StoreUnreadableMessageUseCaseTest {
             resolveDirectPeerAccess =
                 ResolveDirectPeerAccessUseCase(
                     GetIdentityPeerStateUseCase(identities, ParkedEnvelopesTest.NoPendingChanges()),
-                    ParkedEnvelopesTest.FakeBlocklist()
+                    IsContactBlockedUseCase(ParkedEnvelopesTest.FakeBlocklist())
                 ),
-            conversationRepository = conversations,
-            messageRepository = FakeDirectMessageRepository(store),
+            findDirectConversationId = FindDirectConversationIdUseCase(conversations),
+            getDirectMessage = GetDirectMessageUseCase(FakeDirectMessageRepository(store)),
+            saveIncomingDirectMessage = SaveIncomingDirectMessageUseCase(FakeDirectMessageRepository(store)),
             cryptoHash = Sha256CryptoHash()
         )
 

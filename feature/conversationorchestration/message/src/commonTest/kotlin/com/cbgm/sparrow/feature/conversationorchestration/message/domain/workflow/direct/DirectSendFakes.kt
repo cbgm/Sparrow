@@ -1,11 +1,13 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.direct
 
+import com.cbgm.sparrow.feature.attachments.domain.usecase.PersistOutgoingAttachmentsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.DirectConversationTarget
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.DirectReauthorizationPort
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.PeerDevicePort
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectAuthorizationBlockUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.InspectDirectInvitationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.LoadDirectRecipientUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireDirectChatAuthorizationUseCase
@@ -31,6 +33,8 @@ import com.cbgm.sparrow.feature.identity.domain.repository.DirectIdentitySetupMo
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityReadRepository
+import com.cbgm.sparrow.feature.identity.domain.usecase.FindDirectAuthorizationBlockUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetDirectIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityHandshakeStateUseCase
@@ -75,14 +79,14 @@ internal class DirectAuthorizationFakes(
             ObservePendingRemoteIdentityChangesUseCase(pending)
         )
 
-    val requireDirectChatAuthorization = RequireDirectChatAuthorizationUseCase(NoBlockedContacts, findDirectAuthorizationBlock)
+    val requireDirectChatAuthorization = RequireDirectChatAuthorizationUseCase(IsContactBlockedUseCase(NoBlockedContacts), findDirectAuthorizationBlock)
 
     /** Never asked: the tests use authorized contacts or contacts with a pending identity change. */
     val inspectDirectInvitation =
         InspectDirectInvitationUseCase(
             ObserveInvitationLifecycleStatusUseCase(NoInvitations),
             ObserveIdentityHandshakeStateUseCase(identities),
-            NoSetupMode
+            GetDirectIdentitySetupModeUseCase(NoSetupMode)
         )
 
     fun startIdentityChange(peerId: String) {
@@ -106,9 +110,9 @@ internal class DirectAuthorizationFakes(
 }
 
 /** Storing a waiting message is not reached by the tests; they stop at the authorization check under the lock. */
-internal val unusedLoadDirectRecipient = LoadDirectRecipientUseCase(UnusedContacts)
+internal val unusedLoadDirectRecipient = LoadDirectRecipientUseCase(GetContactUseCase(UnusedContacts, GetRemoteIdentityUseCase(FakeRemoteIdentities(emptySet()))))
 internal val unusedStoreOutgoingDirectMessage =
-    StoreOutgoingDirectMessageUseCase(UnusedDirectMessages, UnusedAttachments)
+    StoreOutgoingDirectMessageUseCase(UnusedDirectMessages, PersistOutgoingAttachmentsUseCase(UnusedAttachments))
 
 /** Every contact has the conversation [CONVERSATION_ID]; [resolved] completes once a send looked it up. */
 internal class FakeDirectConversations : DirectConversationRepository {
@@ -192,6 +196,8 @@ private object NoBlockedContacts : ContactBlocklistRepository {
     override suspend fun block(contactId: String): Result<Unit> = error(NOT_USED)
 
     override suspend fun unblock(contactId: String): Result<Unit> = error(NOT_USED)
+
+    override suspend fun clear(): Result<Unit> = Result.success(Unit)
 }
 
 private object NoSetupMode : DirectIdentitySetupModeRepository {

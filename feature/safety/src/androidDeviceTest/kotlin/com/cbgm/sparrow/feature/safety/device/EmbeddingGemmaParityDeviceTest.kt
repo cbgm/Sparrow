@@ -3,19 +3,19 @@ package com.cbgm.sparrow.feature.safety.device
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
-import com.cbgm.sparrow.feature.embedding.data.model.LocalEmbeddingModel
-import com.cbgm.sparrow.feature.embedding.data.model.cosineSimilarity
 import com.cbgm.sparrow.feature.embedding.data.model.normalizedPrefix
 import com.cbgm.sparrow.feature.embedding.data.platform.AndroidEmbeddingModelLocalDataSource
 import com.cbgm.sparrow.feature.embedding.data.platform.AndroidLocalEmbeddingModelFiles
-import com.cbgm.sparrow.feature.embedding.data.platform.EmbeddingInputType
 import com.cbgm.sparrow.feature.embedding.data.platform.MediaPipeLocalTextEmbedder
+import com.cbgm.sparrow.feature.embedding.domain.model.EmbeddingInputType
+import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.abs
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -1223,4 +1223,24 @@ class EmbeddingGemmaParityDeviceTest {
                 )
             )
     }
+}
+
+private fun cosineSimilarity(
+    first: FloatArray,
+    second: FloatArray
+): Float {
+    val size = minOf(first.size, second.size)
+    if (size == 0) return 0f
+    var dot = 0f
+    var firstNorm = 0f
+    var secondNorm = 0f
+    for (index in 0 until size) {
+        val a = first[index]
+        val b = second[index]
+        dot += a * b
+        firstNorm += a * a
+        secondNorm += b * b
+    }
+    if (firstNorm == 0f || secondNorm == 0f) return 0f
+    return dot / (sqrt(firstNorm) * sqrt(secondNorm))
 }

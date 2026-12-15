@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.PendingRemoteIdentityChange
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
 import com.cbgm.sparrow.feature.identity.domain.usecase.StagePendingRemoteIdentityChangeUseCase
@@ -52,7 +53,7 @@ class StageIncomingIdentityReviewUseCaseTest {
 
     private fun useCase(blocked: Set<String>) =
         StageIncomingIdentityReviewUseCase(
-            blocklistRepository = FakeBlocklist(blocked),
+            isContactBlocked = IsContactBlockedUseCase(FakeBlocklist(blocked)),
             getMembershipHandshake = GetMembershipHandshakeUseCase(FakeMemberships(handshake())),
             stagePendingRemoteIdentityChange = StagePendingRemoteIdentityChangeUseCase(staged)
         )
@@ -95,6 +96,8 @@ class StageIncomingIdentityReviewUseCaseTest {
         override suspend fun block(contactId: String): Result<Unit> = error(NOT_USED)
 
         override suspend fun unblock(contactId: String): Result<Unit> = error(NOT_USED)
+
+        override suspend fun clear(): Result<Unit> = Result.success(Unit)
     }
 
     private class FakePendingChanges : PendingRemoteIdentityChangeRepository {

@@ -9,9 +9,4 @@ interface InvitationMailboxRepository {
 
     /** Every invitation mailbox that may still hold envelopes. */
     suspend fun receiving(): Result<List<LocalMailboxCredential>>
-
-    companion object {
-        /** Names the invitation mailboxes where a mailbox credential names its contact. */
-        const val CONTACT_ID = "invitation-mailbox"
-    }
 }

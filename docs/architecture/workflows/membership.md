@@ -54,7 +54,7 @@ stateDiagram-v2
 - **Kind:** public — Chats submits `GroupAdministrationCommand.CreateGroup`
 - **Source:** `feature/conversationorchestration/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/domain/workflow/administration/CreateGroupWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `GroupConversationRepository`, `GroupSecurityRepository`, `LocalSigningKeyPairSource`, `RefreshOwnedGroupVerificationUseCase`
+- **Uses:** `WorkflowEngine`, `GroupConversationRepository`, `InitializeOwnedGroupSecurityUseCase`, `LocalSigningKeyPairSource`, `RefreshOwnedGroupVerificationUseCase`
 
 ```text
 CreateConversation -> InitializeSecurity -> InitializeVerification -> InviteMember for every contact.
@@ -80,7 +80,7 @@ stateDiagram-v2
 - **Kind:** public — Chats submits `GroupAdministrationCommand.DeleteGroup`
 - **Source:** `feature/conversationorchestration/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/domain/workflow/administration/DeleteGroupWorkflow.kt`
 - **Lock:** `groupAdministrationLockKey(command.groupId)`
-- **Uses:** `GroupConversationRepository`, `MessageAttachmentRepository`, `DeleteGroupMembershipUseCase`, `ClearGroupStateUseCase`
+- **Uses:** `GroupConversationRepository`, `DeleteConversationAttachmentsUseCase`, `DeleteGroupMembershipUseCase`, `ClearGroupStateUseCase`
 
 ```text
 LoadContext -> DeleteMembership -> DeleteAttachments -> DeleteLocalConversation -> ClearGroupState.

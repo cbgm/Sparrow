@@ -27,7 +27,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckMessageEditableUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckPollClosePermissionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CreateDirectMessagePacketUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DeleteLocalExpenseReceiptsUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DeleteDirectConversationUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DeleteMessageReactionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DiscardDirectMessagesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DiscardExpiredWaitingDirectMessagesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DiscardGroupMessagesUseCase
@@ -37,7 +38,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EnqueueGroupPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDeletableDirectMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDeletableGroupMessageUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectAuthorizationBlockUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectConversationContactIdUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectConversationIdUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindEditableDirectMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindEditableGroupMessageUseCase
@@ -49,6 +51,11 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindRetryableDirectMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindRetryableGroupRecipientsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindUndeliveredGroupRecipientsUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetDirectMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetGroupMessageTextUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetGroupMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetOrCreateDirectConversationUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.HasGroupMessageWithTransportModeUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.InspectDirectInvitationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.KeepUnsentDirectMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.LoadDirectRecipientUseCase
@@ -56,11 +63,15 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordRetryRequestedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecoverInterruptedDirectSendsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.ReleaseWaitingDirectMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.ReplaceDirectMessageTextIfNewerUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.ReplaceGroupMessageTextIfNewerUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireDirectChatAuthorizationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireGroupConversationUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireMessageWithoutPaymentUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RestoreWaitingDirectMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveGroupPollUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveIncomingDirectMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveIncomingGroupMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveMessageReactionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveQueuedGroupRecipientsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SendDirectOperationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SendReadReceiptUseCase
@@ -127,16 +138,13 @@ private fun Module.registerData() {
 }
 
 private fun Module.registerUseCases() {
-    singleOf(::RequireMessageWithoutPaymentUseCase)
     singleOf(::CheckGroupMessageAccessUseCase)
     singleOf(::DiscardDirectMessagesUseCase)
     singleOf(::DiscardGroupMessagesUseCase)
-    singleOf(::DeleteLocalExpenseReceiptsUseCase)
     singleOf(::EncryptGroupMessageUseCase)
     singleOf(::EncryptGroupOperationUseCase)
     singleOf(::EncryptGroupPayloadUseCase)
     singleOf(::EnqueueGroupPacketsUseCase)
-    singleOf(::FindDirectAuthorizationBlockUseCase)
     singleOf(::FindGroupMessageUseCase)
     singleOf(::FindGroupPollUseCase)
     singleOf(::FindGroupRecipientsUseCase)
@@ -173,6 +181,20 @@ private fun Module.registerUseCases() {
     singleOf(::RestoreWaitingDirectMessageUseCase)
     singleOf(::SaveQueuedGroupRecipientsUseCase)
     singleOf(::ToggleLocalReactionUseCase)
+    singleOf(::GetGroupMessageUseCase)
+    singleOf(::GetGroupMessageTextUseCase)
+    singleOf(::HasGroupMessageWithTransportModeUseCase)
+    singleOf(::SaveIncomingGroupMessageUseCase)
+    singleOf(::ReplaceGroupMessageTextIfNewerUseCase)
+    singleOf(::GetDirectMessageUseCase)
+    singleOf(::SaveIncomingDirectMessageUseCase)
+    singleOf(::ReplaceDirectMessageTextIfNewerUseCase)
+    singleOf(::FindDirectConversationIdUseCase)
+    singleOf(::GetOrCreateDirectConversationUseCase)
+    singleOf(::DeleteDirectConversationUseCase)
+    singleOf(::FindDirectConversationContactIdUseCase)
+    singleOf(::SaveMessageReactionUseCase)
+    singleOf(::DeleteMessageReactionUseCase)
 }
 
 private fun Module.registerInternalWorkflows() {

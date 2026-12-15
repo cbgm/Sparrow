@@ -4,6 +4,7 @@ import com.cbgm.sparrow.feature.contacts.domain.model.ContactMerge
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactMergeRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.InspectContactPeerUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.RemoteIdentityReplacementRequiredException
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
@@ -234,7 +235,7 @@ class ResolveIncomingIdentityPeerUseCaseTest {
             InspectContactPeerUseCase(contacts),
             FindRemoteIdentityPeerIdUseCase(identities),
             GetRemoteIdentityUseCase(identities),
-            FakeBlocklist(blocked)
+            IsContactBlockedUseCase(FakeBlocklist(blocked))
         )
 
     private class FakeBlocklist(
@@ -255,6 +256,8 @@ class ResolveIncomingIdentityPeerUseCaseTest {
         override suspend fun block(contactId: String): Result<Unit> = Result.success(Unit)
 
         override suspend fun unblock(contactId: String): Result<Unit> = Result.success(Unit)
+
+        override suspend fun clear(): Result<Unit> = Result.success(Unit)
     }
 
     private fun identity(

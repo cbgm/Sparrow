@@ -10,6 +10,7 @@ import com.cbgm.sparrow.feature.attachments.domain.model.LocalAttachment
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAdminContext
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAvatarState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupDescriptionState
@@ -281,7 +282,7 @@ internal fun createGroupPinPackets(codec: GroupPinPacketCodec = FakePinCodec): C
     CreateGroupPinPacketsUseCase(
         codec,
         SharePinnedPollVotersUseCase(
-            FakeAttachmentOperations(),
+            GetMessagePartsUseCase(FakeAttachmentOperations()),
             ResolveGroupMemberSigningKeyUseCase(
                 GetGroupPinSenderSigningKeyUseCase(FakeGroupMembershipRepository()),
                 GetRemoteIdentityUseCase(NoRemoteIdentities)
@@ -337,8 +338,6 @@ internal object FakeAttachmentFiles : MessageAttachmentRepository {
     override suspend fun loadLocation(partId: String, groupId: String?): Result<CurrentLocation> = error(NOT_USED)
 
     override suspend fun loadContact(partId: String, groupId: String?): Result<SharedContact> = error(NOT_USED)
-
-    override suspend fun loadBytes(partId: String, groupId: String?): Result<ByteArray> = error(NOT_USED)
 
     override fun observeLocalAttachments(conversationId: String): Flow<List<LocalAttachment>> = error(NOT_USED)
 

@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.applock.data.storage
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockFailedAttemptLimit
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockSettingsTamperedException
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockSettingsTamperedException
 import com.cbgm.sparrow.protocol.backup.DeviceBoundPreferenceSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow

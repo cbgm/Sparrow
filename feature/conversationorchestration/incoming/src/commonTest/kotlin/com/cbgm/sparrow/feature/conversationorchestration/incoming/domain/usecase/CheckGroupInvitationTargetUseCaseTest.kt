@@ -6,6 +6,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.mode
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupParticipantAddition
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupParticipantRemoval
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.FindGroupConversationKindUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLocalMembershipEnd
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
@@ -58,7 +59,7 @@ class CheckGroupInvitationTargetUseCaseTest {
 
     private suspend fun check(kind: GroupConversationKind, target: GroupInvitationTarget): Result<Unit> =
         CheckGroupInvitationTargetUseCase(
-            conversationRepository = FakeConversations(kind),
+            findGroupConversationKind = FindGroupConversationKindUseCase(FakeConversations(kind)),
             inspectGroupInvitationTarget = InspectGroupInvitationTargetUseCase(
                 FakeGroupMembershipRepository(invitationTargets = mutableMapOf(GROUP_ID to target))
             )

@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.applock.domain.usecase
 
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockUnlockResult
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.repository.AppLockRepository
 
 /**

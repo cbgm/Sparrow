@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.transport.data.mailbox
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.transport.data.route.circuit.CircuitKey
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
-import com.cbgm.sparrow.feature.transport.domain.repository.InvitationMailboxRepository
+import com.cbgm.sparrow.feature.transport.domain.model.InvitationMailbox
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -54,7 +54,7 @@ internal class HttpMailboxRemoteDataSource internal constructor(
         expiresAtEpochMilliseconds: Long
     ): Result<LocalMailboxCredential> =
         runCatching {
-            open(InvitationMailboxRepository.CONTACT_ID, accessEndpoint) { work ->
+            open(InvitationMailbox.CONTACT_ID, accessEndpoint) { work ->
                 CreateMailboxRequestDto(nodeId, routeEndpoint, routeSequence = 0L, expiresAtEpochMilliseconds, work, invitation = true)
             }
         }

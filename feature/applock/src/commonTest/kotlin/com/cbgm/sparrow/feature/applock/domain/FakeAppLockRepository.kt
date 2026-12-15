@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.applock.domain
 
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockConfiguration
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.repository.AppLockRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf

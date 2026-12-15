@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.use
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PollPolicy
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.PinnedPollVoterPolicy
 
@@ -13,7 +13,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.mode
  * whose key is unknown here is left out.
  */
 class SharePinnedPollVotersUseCase(
-    private val attachmentRepository: MessageAttachmentOperationsRepository,
+    private val getMessageParts: GetMessagePartsUseCase,
     private val resolveGroupMemberSigningKey: ResolveGroupMemberSigningKeyUseCase
 ) {
     suspend operator fun invoke(pin: GroupPinState): Result<GroupPinState> =
@@ -21,7 +21,7 @@ class SharePinnedPollVotersUseCase(
             val messageId = pin.messageId
             val parts = pin.parts
             if (messageId == null || parts == null || parts.none { part -> part is Poll }) return@safeSuspendCall pin
-            val stored = attachmentRepository.messageParts(messageId).getOrThrow().filterIsInstance<Poll>().associateBy(Poll::id)
+            val stored = getMessageParts(messageId).getOrThrow().filterIsInstance<Poll>().associateBy(Poll::id)
             pin.copy(parts = parts.map { part -> if (part is Poll) shared(pin.groupId, stored[part.id] ?: part) else part })
         }
 

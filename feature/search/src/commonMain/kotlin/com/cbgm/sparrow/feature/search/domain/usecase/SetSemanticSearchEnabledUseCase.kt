@@ -3,16 +3,19 @@ package com.cbgm.sparrow.feature.search.domain.usecase
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingFeature
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModelState
-import com.cbgm.sparrow.feature.embedding.domain.repository.LocalEmbeddingRepository
+import com.cbgm.sparrow.feature.embedding.domain.usecase.ObserveLocalEmbeddingStateUseCase
+import com.cbgm.sparrow.feature.embedding.domain.usecase.SetLocalEmbeddingFeatureEnabledUseCase
 import com.cbgm.sparrow.feature.search.domain.repository.SemanticSearchRepository
 
 class SetSemanticSearchEnabledUseCase(
-    private val localEmbeddingRepository: LocalEmbeddingRepository,
-    private val semanticSearchRepository: SemanticSearchRepository
+    private val setLocalEmbeddingFeatureEnabled: SetLocalEmbeddingFeatureEnabledUseCase,
+    private val observeLocalEmbeddingState: ObserveLocalEmbeddingStateUseCase,
+    private val semanticSearchRepository: SemanticSearchRepository,
+    private val prepareSemanticSearch: PrepareSemanticSearchUseCase
 ) {
     suspend operator fun invoke(enabled: Boolean): Result<Unit> =
         safeSuspendCall(logFailure = false) {
-            localEmbeddingRepository.setFeatureEnabled(
+            setLocalEmbeddingFeatureEnabled(
                 LocalEmbeddingFeature.MESSAGE_SEARCH,
                 enabled
             ).getOrThrow()
@@ -22,8 +25,8 @@ class SetSemanticSearchEnabledUseCase(
                 return@safeSuspendCall
             }
 
-            if (localEmbeddingRepository.state.value.modelState is LocalEmbeddingModelState.Ready) {
-                semanticSearchRepository.prepare().getOrThrow()
+            if (observeLocalEmbeddingState().value.modelState is LocalEmbeddingModelState.Ready) {
+                prepareSemanticSearch().getOrThrow()
             }
         }
 }

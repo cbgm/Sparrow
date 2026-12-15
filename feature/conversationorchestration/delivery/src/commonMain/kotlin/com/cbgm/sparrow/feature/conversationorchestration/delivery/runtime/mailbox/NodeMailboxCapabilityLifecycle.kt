@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mail
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
+import com.cbgm.sparrow.feature.transport.domain.usecase.RevokeMailboxUseCase
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxCapabilityLifecycle
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
@@ -14,7 +14,7 @@ import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
  */
 class NodeMailboxCapabilityLifecycle(
     private val repository: MailboxRouteRepository,
-    private val mailboxRepository: MailboxRepository
+    private val revokeMailbox: RevokeMailboxUseCase
 ) : MailboxCapabilityLifecycle {
     private val logger = SparrowLog.withTag("NodeMailboxCapabilityLifecycle")
 
@@ -84,13 +84,13 @@ class NodeMailboxCapabilityLifecycle(
 
     private suspend fun revokeAndDelete(credential: LocalMailboxCredential): Result<Unit> =
         safeSuspendCall(logFailure = false) {
-            mailboxRepository.revoke(credential).getOrThrow()
+            revokeMailbox(credential).getOrThrow()
             repository.deleteLocal(credential.contactId).getOrThrow()
         }
 
     private suspend fun revokeAndDeleteRetiring(credential: LocalMailboxCredential): Result<Unit> =
         safeSuspendCall(logFailure = false) {
-            mailboxRepository.revoke(credential).getOrThrow()
+            revokeMailbox(credential).getOrThrow()
             repository.deleteRetiring(credential.deliveryRoute.routeId).getOrThrow()
         }
 }

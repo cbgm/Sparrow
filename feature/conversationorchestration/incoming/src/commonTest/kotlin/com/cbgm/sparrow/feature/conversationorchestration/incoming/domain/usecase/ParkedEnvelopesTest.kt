@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.useca
 import com.cbgm.sparrow.feature.contacts.domain.model.MailboxContactFacts
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactTransportRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactIdByRoutingIdUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DeferredPacketWait
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DirectPeerAccess
@@ -52,7 +53,7 @@ class ParkedEnvelopesTest {
     private val findEpoch = FindGroupCurrentEpochUseCase(memberships)
     private val checkGroupReady = CheckGroupPacketReadyUseCase(findEpoch)
     private val resolveAccess =
-        ResolveDirectPeerAccessUseCase(GetIdentityPeerStateUseCase(identities, NoPendingChanges()), blocklist)
+        ResolveDirectPeerAccessUseCase(GetIdentityPeerStateUseCase(identities, NoPendingChanges()), IsContactBlockedUseCase(blocklist))
     private val replay =
         ReplayParkedEnvelopesUseCase(
             parked,
@@ -405,6 +406,8 @@ class ParkedEnvelopesTest {
         override suspend fun block(contactId: String): Result<Unit> = error(NOT_USED)
 
         override suspend fun unblock(contactId: String): Result<Unit> = error(NOT_USED)
+
+        override suspend fun clear(): Result<Unit> = Result.success(Unit)
     }
 
     private companion object {

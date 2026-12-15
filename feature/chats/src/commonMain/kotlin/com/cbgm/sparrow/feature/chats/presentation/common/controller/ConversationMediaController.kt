@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.chats.presentation.common.controller
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessageAttachmentPolicy
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
+import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFileUseCase
 import com.cbgm.sparrow.feature.media.presentation.model.FileMediaSelectionUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaTypeUi
@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class ConversationMediaController(
-    private val mediaFiles: MediaSelectionFileRepository,
+    private val deleteMediaSelectionFile: DeleteMediaSelectionFileUseCase,
     private val applicationScope: ApplicationCoroutineScope
 ) {
     private val _selected = MutableStateFlow<List<MediaSelectionUi>>(emptyList())
@@ -49,7 +49,7 @@ class ConversationMediaController(
         applicationScope.launch {
             for (item in media) {
                 for (path in item.localFilePaths) {
-                    mediaFiles.delete(path)
+                    deleteMediaSelectionFile(path)
                         .onFailure { logger.error(it) { "Could not clean up pending media" } }
                 }
             }
@@ -60,7 +60,7 @@ class ConversationMediaController(
         if (paths.isEmpty()) return
         applicationScope.launch {
             for (path in paths.distinct()) {
-                mediaFiles.delete(path)
+                deleteMediaSelectionFile(path)
                     .onFailure { logger.error(it) { "Could not clean up attachment media" } }
             }
         }

@@ -7,7 +7,7 @@ import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.PersistOutgoingAttachmentsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.OutgoingMessageContent
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredOutgoingMessage
@@ -16,7 +16,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.reposit
 /** Persists a new queued group message and its attachments; on attachment failure the row is removed again. */
 class StoreOutgoingGroupMessageUseCase(
     private val messageRepository: GroupMessageRepository,
-    private val attachmentRepository: MessageAttachmentOperationsRepository
+    private val persistOutgoingAttachments: PersistOutgoingAttachmentsUseCase
 ) {
     suspend operator fun invoke(
         groupId: String,
@@ -44,7 +44,7 @@ class StoreOutgoingGroupMessageUseCase(
                 safeSuspendCall(logFailure = false) {
                     val conversation = messageRepository.findConversation(groupId).getOrThrow()
                         ?: error("Group conversation was not found")
-                    attachmentRepository.persistOutgoing(
+                    persistOutgoingAttachments(
                         messageId = message.id,
                         parts = content.attachments,
                         context = AttachmentMessageContext(

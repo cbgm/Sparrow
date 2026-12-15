@@ -3,6 +3,9 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workfl
 import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteMessageAttachmentsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.RequireMessageWithoutPaymentUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
@@ -22,7 +25,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupRecipientsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordPacketSendFailureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireGroupConversationUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireMessageWithoutPaymentUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedAttachments
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedDirectMessages
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedGroupMembership
@@ -33,6 +35,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflo
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedProfilePictures
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedSigningKeys
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupMessageMembershipAccessUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.SecureGroupMessageUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -48,7 +51,7 @@ class GroupEditLockTest {
     private val encrypt =
         EncryptGroupOperationUseCase(
             UnusedPlaintextCodec,
-            EncryptGroupPayloadUseCase(UnusedGroupSecurity, UnusedSigningKeys, UnusedProfilePictures)
+            EncryptGroupPayloadUseCase(SecureGroupMessageUseCase(UnusedGroupSecurity), UnusedSigningKeys, UnusedProfilePictures)
         )
     private val enqueue = EnqueueGroupPacketsUseCase(UnusedOutbox, RecordPacketSendFailureUseCase(engine))
     private val access =
@@ -61,14 +64,14 @@ class GroupEditLockTest {
         FindEditableGroupMessageUseCase(
             UnusedGroupMessages,
             FindGroupMessageUseCase(UnusedGroupMessages),
-            CheckMessageEditableUseCase(UnusedDirectMessages, UnusedGroupMessages, UnusedAttachments)
+            CheckMessageEditableUseCase(UnusedDirectMessages, UnusedGroupMessages, GetMessagePartsUseCase(UnusedAttachments))
         )
     private val findDeletable =
         FindDeletableGroupMessageUseCase(
             FindGroupMessageUseCase(UnusedGroupMessages),
             RequireMessageWithoutPaymentUseCase(UnusedAttachments)
         )
-    private val discard = DiscardGroupMessagesUseCase(UnusedGroupMessages, UnusedAttachments)
+    private val discard = DiscardGroupMessagesUseCase(UnusedGroupMessages, DeleteMessageAttachmentsUseCase(UnusedAttachments))
 
     private val edit =
         EditGroupMessageWorkflow(engine, UnusedGroupMessages, access, findEditable, recipients, encrypt, enqueue)

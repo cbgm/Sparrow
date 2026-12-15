@@ -67,6 +67,11 @@ di                   Koin modules
 - **Data of another module** comes through a datasource contract in `:protocol` (`…Source`), implemented by a datasource
   of the owning module, never by a repository. Or a use case fetches the value and hands it to the repository.
 - **ViewModels** only use use cases: no repository, datasource, DAO or port directly.
+- **Another feature's data is used through that feature's use cases**, never its repository. Logic that only works on
+  that feature's data (filtering, finding, deleting what belongs to it) is a use case *in that feature*, one job per use
+  case, and the consumer calls it directly. No thin wrapper use case in the consumer around another feature's call, and
+  no multi-purpose "facade" use case that only forwards several repository methods. Before handing over, check every
+  changed consumer for this, not only the one example someone pointed out.
 - Cross-feature sequences belong in a workflow, not in a repository or datasource.
 
 ## Naming

@@ -17,8 +17,10 @@ import com.cbgm.sparrow.feature.contacts.domain.model.device.AddDeviceContactRes
 import com.cbgm.sparrow.feature.contacts.domain.model.device.DeviceContact
 import com.cbgm.sparrow.feature.contacts.domain.repository.DeviceContactWriterRepository
 import com.cbgm.sparrow.feature.contacts.domain.repository.DeviceContactsRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.AddDeviceContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ImportDeviceContactsUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.UpsertImportedContactUseCase
 import com.cbgm.sparrow.feature.identity.data.repository.IdentityShareRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteIdentityImportRepositoryImpl
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
@@ -37,6 +39,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.SharedIdentityPayload
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityReadRepository
 import com.cbgm.sparrow.feature.identity.domain.usecase.CancelIdentityExchangeUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.DecodeSharedIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.FindRemoteIdentityPeerIdUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ImportRemoteIdentityUseCase
@@ -108,15 +111,15 @@ class ImportSharedIdentityIntegrationTest {
 
         importSharedIdentity =
             ImportSharedIdentityUseCase(
-                identityShareRepository = identityShareRepository,
-                contactRepository = contactRepository,
+                decodeSharedIdentity = DecodeSharedIdentityUseCase(identityShareRepository),
+                upsertImportedContact = UpsertImportedContactUseCase(contactRepository),
                 cancelIdentityExchange = CancelIdentityExchangeUseCase(TestIdentityExchangeRepository),
                 importRemoteIdentity = ImportRemoteIdentityUseCase(
                     RemoteIdentityImportRepositoryImpl(database.remoteIdentityDao())
                 ),
                 findRemoteIdentityPeerId = FindRemoteIdentityPeerIdUseCase(identityReads),
                 startManualIdentityExchange = StartManualIdentityExchangeUseCase(TestIdentityExchangeRepository),
-                deviceContactWriterRepository = TestDeviceContactWriterRepository,
+                addDeviceContact = AddDeviceContactUseCase(TestDeviceContactWriterRepository),
                 importDeviceContacts = ImportDeviceContactsUseCase(TestDeviceContactsRepository, contactRepository),
                 getContact = GetContactUseCase(contactRepository, GetRemoteIdentityUseCase(identityReads))
             )

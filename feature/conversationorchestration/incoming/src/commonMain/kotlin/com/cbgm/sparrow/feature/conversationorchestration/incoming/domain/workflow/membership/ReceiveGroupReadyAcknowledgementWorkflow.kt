@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.contacts.domain.usecase.FindMemberDisplayNameUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -9,8 +10,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.comm
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.command.MembershipCommand
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupParticipantAddition
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupConversationRepository
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.FindMemberDisplayNameUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.AddGroupParticipantUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.command.MessageCommand
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipHandshake
 import com.cbgm.sparrow.feature.membership.domain.usecase.CheckReadyAcknowledgementEpochUseCase
@@ -33,7 +33,7 @@ class ReceiveGroupReadyAcknowledgementWorkflow internal constructor(
     private val receiveGroupReadyAcknowledgement: ReceiveGroupReadyAcknowledgementUseCase,
     private val findReadyAcknowledgedMembership: FindReadyAcknowledgedMembershipUseCase,
     private val findMemberDisplayName: FindMemberDisplayNameUseCase,
-    private val conversationRepository: GroupConversationRepository
+    private val addGroupParticipant: AddGroupParticipantUseCase
 ) : WorkflowStateMachine<
         IncomingCommand.ReceiveGroupReadyAcknowledgement,
         ReceiveGroupReadyAcknowledgementWorkflow.Step,
@@ -68,7 +68,7 @@ class ReceiveGroupReadyAcknowledgementWorkflow internal constructor(
             is Step.ResolveMemberName ->
                 Outcome.MemberNameResolved(step.membership, findMemberDisplayName(context.contactId).getOrThrow())
             is Step.AddParticipant -> {
-                conversationRepository.addParticipant(
+                addGroupParticipant(
                     GroupParticipantAddition(
                         groupId = packet.groupId,
                         contactId = context.contactId,

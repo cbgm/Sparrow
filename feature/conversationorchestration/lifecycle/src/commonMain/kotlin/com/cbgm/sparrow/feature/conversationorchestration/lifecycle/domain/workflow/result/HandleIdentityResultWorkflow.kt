@@ -11,7 +11,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.command
 import com.cbgm.sparrow.feature.identity.domain.model.DirectIdentitySetupMode
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeDirection
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResultStatus
-import com.cbgm.sparrow.feature.identity.domain.repository.DirectIdentitySetupModeRepository
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetDirectIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.SendIdentityVerificationReceiptUseCase
 import com.cbgm.sparrow.feature.invite.domain.model.InvitationPayloadType
 import com.cbgm.sparrow.feature.invite.domain.model.InvitationResponse
@@ -34,7 +34,7 @@ class HandleIdentityResultWorkflow internal constructor(
     private val engine: WorkflowEngine,
     private val getContactDisplayName: GetContactDisplayNameUseCase,
     private val handleInvitationResponse: HandleInvitationResponseUseCase,
-    private val identitySetupModeRepository: DirectIdentitySetupModeRepository,
+    private val getDirectIdentitySetupMode: GetDirectIdentitySetupModeUseCase,
     private val sendIdentityVerificationReceipt: SendIdentityVerificationReceiptUseCase,
     private val markInvitationTransportFailed: MarkInvitationTransportFailedUseCase,
     private val invalidatePendingInvitation: InvalidatePendingInvitationUseCase
@@ -85,7 +85,7 @@ class HandleIdentityResultWorkflow internal constructor(
                 Outcome.ConversationActivated
             }
             is Step.LoadSetupMode ->
-                Outcome.SetupModeLoaded(identitySetupModeRepository.getMode().getOrThrow())
+                Outcome.SetupModeLoaded(getDirectIdentitySetupMode().getOrThrow())
             is Step.SendVerificationReceipt -> {
                 sendIdentityVerificationReceipt(result.peerId)
                     .onFailure { error ->

@@ -29,7 +29,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupDescriptionPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupPinPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupTitlePacketsUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindExpenseBoardClosureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindGroupExpenseMembersUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindPinnableGroupMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindUnpublishedGroupStateUseCase
@@ -120,7 +119,6 @@ private fun Module.registerUseCases() {
     singleOf(::SendCurrentGroupDescriptionUseCase)
     singleOf(::SendCurrentGroupTitleUseCase)
     singleOf(::CreateExpenseBoardUseCase)
-    singleOf(::FindExpenseBoardClosureUseCase)
     singleOf(::FindPinnableGroupMessageUseCase)
     singleOf(::FindUnpublishedGroupStateUseCase)
     singleOf(::CompletePinnedContentUseCase)

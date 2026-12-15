@@ -12,10 +12,10 @@ import com.cbgm.sparrow.feature.applock.data.storage.AppLockSettingsStorage
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockConfiguration
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockFailedAttemptLimit
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockPattern
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockPatternMatch
+import com.cbgm.sparrow.feature.applock.domain.model.WipePatternMustDifferException
 import com.cbgm.sparrow.feature.applock.domain.repository.AppLockRepository
-import com.cbgm.sparrow.feature.applock.domain.repository.WipePatternMustDifferException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 

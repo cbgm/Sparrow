@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.PrepareOutgoingAttachmentsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredOutgoingMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.DirectMessagePacketFactory
@@ -11,7 +11,7 @@ import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 /** Builds a new packet for a persisted direct message. */
 class CreateDirectMessagePacketUseCase(
     private val messageRepository: DirectMessageRepository,
-    private val attachmentRepository: MessageAttachmentOperationsRepository,
+    private val prepareOutgoingAttachments: PrepareOutgoingAttachmentsUseCase,
     private val packetFactory: DirectMessagePacketFactory
 ) {
     /**
@@ -24,7 +24,7 @@ class CreateDirectMessagePacketUseCase(
                 packetFactory.create(
                     messageId = stored.message.id,
                     text = stored.text,
-                    parts = attachmentRepository.prepareOutgoing(stored.message.id).getOrThrow(),
+                    parts = prepareOutgoingAttachments(stored.message.id).getOrThrow(),
                     replyToMessageId = stored.message.replyToMessageId
                 ).getOrThrow()
             link(stored.message.id, packet, missingMessage = "Stored direct message was not found")
@@ -55,7 +55,7 @@ class CreateDirectMessagePacketUseCase(
         packetFactory.create(
             messageId = message.id,
             text = messageRepository.findText(message.id).getOrThrow().orEmpty(),
-            parts = attachmentRepository.prepareOutgoing(message.id).getOrThrow(),
+            parts = prepareOutgoingAttachments(message.id).getOrThrow(),
             replyToMessageId = message.replyToMessageId
         ).getOrThrow()
 

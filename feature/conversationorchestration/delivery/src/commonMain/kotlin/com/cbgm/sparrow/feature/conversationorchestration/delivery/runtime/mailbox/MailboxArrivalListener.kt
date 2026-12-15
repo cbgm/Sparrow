@@ -2,8 +2,8 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mail
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.transport.domain.repository.InvitationMailboxRepository
-import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
+import com.cbgm.sparrow.feature.transport.domain.usecase.GetReceivingInvitationMailboxesUseCase
+import com.cbgm.sparrow.feature.transport.domain.usecase.WaitForMailboxEnvelopesUseCase
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import kotlinx.coroutines.CancellationException
@@ -26,10 +26,10 @@ import kotlin.time.Duration.Companion.milliseconds
  * holds back what another node reports. Which nodes there are is looked at again every [pauseMilliseconds].
  */
 class MailboxArrivalListener(
-    private val mailboxRepository: MailboxRepository,
+    private val waitForMailboxEnvelopes: WaitForMailboxEnvelopesUseCase,
     private val mailboxRouteRepository: MailboxRouteRepository,
     private val pendingSynchronizer: MailboxPendingSynchronizer,
-    private val invitationMailbox: InvitationMailboxRepository,
+    private val getReceivingInvitationMailboxes: GetReceivingInvitationMailboxesUseCase,
     private val pauseMilliseconds: Long = DEFAULT_PAUSE_MILLISECONDS
 ) {
     private val logger = SparrowLog.withTag("MailboxArrivalListener")
@@ -64,7 +64,7 @@ class MailboxArrivalListener(
 
     private suspend fun credentials(): Result<List<LocalMailboxCredential>> =
         safeSuspendCall(logFailure = false) {
-            mailboxRouteRepository.receiving().getOrThrow() + invitationMailbox.receiving().getOrThrow()
+            mailboxRouteRepository.receiving().getOrThrow() + getReceivingInvitationMailboxes().getOrThrow()
         }
 
     /** A cancellation that is not the listener's own (a closed circuit) fails this wait only; listening goes on. */
@@ -84,7 +84,7 @@ class MailboxArrivalListener(
         accessEndpoint: String,
         atNode: List<LocalMailboxCredential>
     ): Int {
-        val ready = mailboxRepository.ready(accessEndpoint, atNode).getOrThrow()
+        val ready = waitForMailboxEnvelopes(accessEndpoint, atNode).getOrThrow()
         if (ready.isEmpty()) return 0
         val processed = pendingSynchronizer.synchronize(atNode.filter { it.deliveryRoute.mailboxId in ready }).getOrThrow()
         // Envelopes that stay (an unknown sender) would make the next wait answer at once.

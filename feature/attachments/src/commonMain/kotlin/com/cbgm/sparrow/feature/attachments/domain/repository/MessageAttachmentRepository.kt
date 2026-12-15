@@ -13,8 +13,6 @@ interface MessageAttachmentRepository {
 
     suspend fun loadContact(partId: String, groupId: String? = null): Result<SharedContact>
 
-    suspend fun loadBytes(partId: String, groupId: String? = null): Result<ByteArray>
-
     fun observeLocalAttachments(conversationId: String): Flow<List<LocalAttachment>>
 
     fun observeStorageSummaries(): Flow<List<AttachmentStorageSummary>>

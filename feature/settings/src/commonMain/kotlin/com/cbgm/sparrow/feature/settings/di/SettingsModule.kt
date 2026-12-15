@@ -9,11 +9,9 @@ import com.cbgm.sparrow.feature.applock.domain.usecase.SaveAppLockWipePatternUse
 import com.cbgm.sparrow.feature.applock.domain.usecase.SetAppLockTimeoutUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.SetAppLockWipeAfterFailedAttemptsUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.VerifyAppLockPatternUseCase
-import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.settings.data.datasource.DataStoreSettingsLocalDataSource
 import com.cbgm.sparrow.feature.settings.data.datasource.DeveloperErrorLogStorageDataSource
 import com.cbgm.sparrow.feature.settings.data.datasource.SettingsLocalDataSource
-import com.cbgm.sparrow.feature.settings.data.repository.ContactBlocklistRepositoryImpl
 import com.cbgm.sparrow.feature.settings.data.repository.DeveloperErrorLogRepositoryImpl
 import com.cbgm.sparrow.feature.settings.data.repository.LicencesRepositoryImpl
 import com.cbgm.sparrow.feature.settings.data.repository.SettingsRepositoryImpl
@@ -29,18 +27,12 @@ import com.cbgm.sparrow.feature.settings.domain.usecase.GetDeveloperEnabledUseCa
 import com.cbgm.sparrow.feature.settings.domain.usecase.GetLicensesUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.InitAppLanguageUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.InitAppThemeModeUseCase
-import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveBlockUnknownContactInvitesUseCase
-import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveBlockedContactIdsUseCase
-import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveControlPlaneSettingsContextUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveDeveloperErrorsUseCase
-import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveDirectIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveLastBackupAtUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveSettingsDomainContextUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.SetAppLanguageUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.SetAppThemeModeUseCase
-import com.cbgm.sparrow.feature.settings.domain.usecase.SetBlockUnknownContactInvitesUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.SetDeveloperEnabledUseCase
-import com.cbgm.sparrow.feature.settings.domain.usecase.SetDirectIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.settings.presentation.applock.AppLockSettingsViewModel
 import com.cbgm.sparrow.feature.settings.presentation.developer.DeveloperMenuViewModel
 import com.cbgm.sparrow.feature.settings.presentation.developer.nodes.DeveloperNodesViewModel
@@ -75,10 +67,6 @@ val settingsModule =
                 systemLanguageDataSource = get(),
                 backupStatus = get()
             )
-        }
-
-        single<ContactBlocklistRepository> {
-            ContactBlocklistRepositoryImpl(settingsDataSource = get())
         }
 
         single<LicensesRepository> {
@@ -121,25 +109,6 @@ val settingsModule =
             SetDeveloperEnabledUseCase(settingsRepository = get())
         }
 
-        factory {
-            ObserveDirectIdentitySetupModeUseCase(repository = get())
-        }
-
-        factory {
-            SetDirectIdentitySetupModeUseCase(repository = get())
-        }
-
-        factory {
-            ObserveBlockUnknownContactInvitesUseCase(repository = get())
-        }
-
-        factory {
-            SetBlockUnknownContactInvitesUseCase(repository = get())
-        }
-
-        factory {
-            ObserveBlockedContactIdsUseCase(repository = get())
-        }
         factory { ObserveLastBackupAtUseCase(repository = get()) }
 
         factory {
@@ -155,14 +124,7 @@ val settingsModule =
         }
 
         factory {
-            ObserveControlPlaneSettingsContextUseCase(
-                configuration = get(),
-                statusStore = get()
-            )
-        }
-
-        factory {
-            ClearLocalDataUseCase(settingsRepository = get(), directIdentitySetupModeRepository = get())
+            ClearLocalDataUseCase(settingsRepository = get(), resetDirectIdentitySetupMode = get(), clearContactBlocklist = get())
         }
 
         factory {
@@ -215,7 +177,7 @@ val settingsModule =
         viewModel {
             ControlPlaneSettingsViewModel(
                 savedStateHandle = get(),
-                observeControlPlaneSettingsContext = get(),
+                observeControlPlaneSources = get(),
                 refreshControlPlaneHealth = get(),
                 addManualControlPlane = get(),
                 removeManualControlPlane = get(),

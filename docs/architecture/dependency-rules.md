@@ -37,6 +37,7 @@ quality/*
 15. **No dependency cycles.** A lower-level module must not reach upward for convenience.
 16. **No slot or callback parameters to get around a dependency direction.** When a feature needs UI from a module that already depends on it, reverse that dependency: the lower module reads the other feature's data through a `…Source` in `:protocol`, implemented there by a datasource, and the feature that shows the UI depends on it directly (example: `VoiceAttachmentSource` lets `:feature:attachments` depend on `:feature:voice`).
 17. **Code moves with its meaning.** When what a feature does changes, its code moves to the module that owns the new meaning, and every class, file, string key and doc that still carries the old meaning is renamed. Example: restoring backups moved from `:feature:identity` to `:feature:backup` when the identity-only backup became a full backup.
+18. **Another feature's data goes through that feature's use cases.** A consumer never injects another feature's repository. Logic that only works on that feature's data is a single-purpose use case in that feature, called directly; the consumer keeps only the logic that combines several features. Example: `FindExpenseBoardClosureUseCase` and `DeleteLocalExpenseReceiptsUseCase` live in `:feature:attachments`, and the group-state workflows call them.
 
 ## Correct orchestration example
 

@@ -60,7 +60,7 @@ Presentation:
 
 Outbox integration:
 
-- `InvitationOutboxDeliveryHandler`
+- `InvitationTransportFailureHandler` (orchestration lifecycle) calls `MarkInvitationTransportFailedUseCase` when an invitation packet fails
 
 ## Incoming Direct invitation
 

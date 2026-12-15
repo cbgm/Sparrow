@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.transport.data.mailbox
 
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
-import com.cbgm.sparrow.feature.transport.domain.repository.InvitationMailboxRepository
+import com.cbgm.sparrow.feature.transport.domain.model.InvitationMailbox
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import kotlinx.serialization.Serializable
@@ -44,7 +44,7 @@ internal class DataStoreInvitationMailboxStore(
 
         fun credential(): LocalMailboxCredential =
             LocalMailboxCredential(
-                contactId = InvitationMailboxRepository.CONTACT_ID,
+                contactId = InvitationMailbox.CONTACT_ID,
                 deliveryRoute = deliveryRoute,
                 accessEndpoint = accessEndpoint,
                 retrievalCapability = retrievalCapability

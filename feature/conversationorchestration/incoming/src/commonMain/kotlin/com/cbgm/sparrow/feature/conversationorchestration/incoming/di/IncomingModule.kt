@@ -14,11 +14,9 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.reposi
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.AuthorizeIncomingExpensesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.AuthorizeRemoteMessageOperationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.CheckDeferredPacketReadyUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.CheckDirectPeerAuthorizedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.CheckGroupInvitationTargetUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.CheckGroupPacketAcceptedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.CheckGroupPacketReadyUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.DeleteReplacedExpenseReceiptsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.EvaluateGroupInvitationIdentityUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.FindOperationTargetUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.InspectIncomingGroupOfferUseCase
@@ -28,12 +26,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecas
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ResolveControlConversationIdUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ResolveDirectPeerAccessUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ResolveIncomingIdentityPeerUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ResolveSenderDisplayNameUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.SendDeliveryReceiptUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.StageIncomingIdentityReviewUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.StoreIncomingDirectAttachmentsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.StoreUnreadableMessageUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.UpdateIncomingSenderProfileUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.VerifyIncomingContactInvitationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.direct.ReceiveDirectMessageWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.group.ReceiveGroupMessageWorkflow
@@ -98,27 +94,23 @@ private fun Module.registerUseCases() {
     singleOf(::AuthorizeIncomingExpensesUseCase)
     singleOf(::AuthorizeRemoteMessageOperationUseCase)
     singleOf(::CheckDeferredPacketReadyUseCase)
-    singleOf(::CheckDirectPeerAuthorizedUseCase)
     singleOf(::CheckGroupPacketAcceptedUseCase)
     singleOf(::CheckGroupPacketReadyUseCase)
-    singleOf(::DeleteReplacedExpenseReceiptsUseCase)
     singleOf(::EvaluateGroupInvitationIdentityUseCase)
     singleOf(::FindOperationTargetUseCase)
     singleOf(::CheckGroupInvitationTargetUseCase)
     singleOf(::InspectIncomingGroupOfferUseCase)
     singleOf(::MergeIncomingIdentityPeersUseCase)
     singleOf(::ReplayParkedEnvelopesUseCase)
-    singleOf(::ResolveContactInvitationDisplayNameUseCase)
     singleOf(::ResolveControlConversationIdUseCase)
     singleOf(::ResolveDirectPeerAccessUseCase)
     singleOf(::ResolveIncomingIdentityPeerUseCase)
-    singleOf(::ResolveSenderDisplayNameUseCase)
     singleOf(::SendDeliveryReceiptUseCase)
     singleOf(::StageIncomingIdentityReviewUseCase)
     singleOf(::StoreIncomingDirectAttachmentsUseCase)
     singleOf(::StoreUnreadableMessageUseCase)
-    singleOf(::UpdateIncomingSenderProfileUseCase)
     singleOf(::VerifyIncomingContactInvitationUseCase)
+    singleOf(::ResolveContactInvitationDisplayNameUseCase)
 }
 
 private fun Module.registerInternalWorkflows() {

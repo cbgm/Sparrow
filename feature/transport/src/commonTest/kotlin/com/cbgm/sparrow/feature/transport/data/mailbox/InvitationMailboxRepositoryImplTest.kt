@@ -3,8 +3,8 @@ package com.cbgm.sparrow.feature.transport.data.mailbox
 import com.cbgm.sparrow.feature.transport.data.directory.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
+import com.cbgm.sparrow.feature.transport.domain.model.InvitationMailbox
 import com.cbgm.sparrow.feature.transport.domain.model.NodeEndpoint
-import com.cbgm.sparrow.feature.transport.domain.repository.InvitationMailboxRepository
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import kotlinx.coroutines.test.runTest
@@ -45,7 +45,7 @@ class InvitationMailboxRepositoryImplTest {
         runTest {
             val opened = renewal.current().getOrThrow()
 
-            assertEquals(InvitationMailboxRepository.CONTACT_ID, opened.contactId)
+            assertEquals(InvitationMailbox.CONTACT_ID, opened.contactId)
             assertEquals(30L * DAY, opened.deliveryRoute.expiresAtEpochMilliseconds)
             assertEquals(listOf(opened), store.mailboxes)
             assertEquals(opened, renewal.current().getOrThrow())
@@ -127,7 +127,7 @@ class InvitationMailboxRepositoryImplTest {
             opened += 1
             return Result.success(
                 LocalMailboxCredential(
-                    contactId = InvitationMailboxRepository.CONTACT_ID,
+                    contactId = InvitationMailbox.CONTACT_ID,
                     deliveryRoute =
                         MailboxDeliveryRoute(
                             routeId = "route-$opened",

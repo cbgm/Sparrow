@@ -31,7 +31,7 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 - **Kind:** public — Chats submits `DirectConversationCommand.DeleteConversation`
 - **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/DeleteDirectConversationWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `DirectConversationRepository`, `MailboxCapabilityLifecycle`
+- **Uses:** `WorkflowEngine`, `DeleteDirectConversationUseCase`, `FindDirectConversationContactIdUseCase`, `MailboxCapabilityLifecycle`
 
 ```text
 FindContact -> RevokeExchange -> RevokeMailbox -> DeleteConversation.
@@ -52,7 +52,7 @@ stateDiagram-v2
 - **Kind:** public — Chats submits `DirectConversationCommand.OpenConversation`
 - **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/OpenDirectConversationWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `DirectConversationRepository`, `RequireDirectChatAuthorizationUseCase`
+- **Uses:** `WorkflowEngine`, `FindDirectConversationIdUseCase`, `RequireDirectChatAuthorizationUseCase`
 
 ```text
 FindConversation -> CheckAuthorization                 (opens the authorized chat)
@@ -104,7 +104,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `LifecycleCommand.RequestReauthorization`
 - **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/RequestReauthorizationWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `DirectConversationRepository`, `GetIdentityPeerStateUseCase`
+- **Uses:** `WorkflowEngine`, `FindDirectConversationIdUseCase`, `GetIdentityPeerStateUseCase`
 
 ```text
 FindConversation -> LoadAuthorization -> Reconnect        (a retained chat with stale authorization)
@@ -158,7 +158,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `LifecycleCommand.StartDirectInvitation`
 - **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/StartDirectInvitationWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `RequireContactInvitableUseCase`, `GetIdentityPeerStateUseCase`, `DirectConversationRepository`, `ResolveContactInvitationRoutingIdUseCase`, `GetContactDisplayNameUseCase`, `LocalPhoneNumberSource`, `StartIdentityExchangeUseCase`, `RecordOutgoingDirectInvitationUseCase`
+- **Uses:** `WorkflowEngine`, `RequireContactInvitableUseCase`, `GetIdentityPeerStateUseCase`, `FindDirectConversationIdUseCase`, `ResolveContactInvitationRoutingIdUseCase`, `GetContactDisplayNameUseCase`, `LocalPhoneNumberSource`, `StartIdentityExchangeUseCase`, `RecordOutgoingDirectInvitationUseCase`
 
 ```text
 CheckNotBlocked -> LoadAuthorization -> LoadLabels -> StartExchange -> RecordInvitation
@@ -257,7 +257,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `LifecycleCommand.RecoverAuthorizedConversation`
 - **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/recovery/RecoverAuthorizedConversationWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `GetIdentityPeerStateUseCase`, `DirectConversationRepository`, `GetIdentityExchangeClosureUseCase`
+- **Uses:** `WorkflowEngine`, `GetIdentityPeerStateUseCase`, `FindDirectConversationIdUseCase`, `GetIdentityExchangeClosureUseCase`
 
 ```text
 LoadAuthorization -> FindConversation -> ActivateConversation
@@ -285,7 +285,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `LifecycleCommand.StartRecoveryInvitation`
 - **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/recovery/StartRecoveryInvitationWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `GetMembershipHandshakeUseCase`, `DirectConversationRepository`
+- **Uses:** `WorkflowEngine`, `GetMembershipHandshakeUseCase`, `GetOrCreateDirectConversationUseCase`
 
 ```text
 group, owner side:  FindGroupMembership -> ResumeGroupJoin
@@ -322,7 +322,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `LifecycleCommand.HandleContactBlocked`
 - **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/result/HandleContactBlockedWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `ContactBlocklistRepository`
+- **Uses:** `WorkflowEngine`, `IsContactBlockedUseCase`
 
 ```text
 CheckStillBlocked -> RevokeExchange. An unblocked contact keeps its authorization.
@@ -374,7 +374,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `LifecycleCommand.HandleIdentityResult`
 - **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/result/HandleIdentityResultWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `GetContactDisplayNameUseCase`, `HandleInvitationResponseUseCase`, `DirectIdentitySetupModeRepository`, `SendIdentityVerificationReceiptUseCase`, `MarkInvitationTransportFailedUseCase`, `InvalidatePendingInvitationUseCase`
+- **Uses:** `WorkflowEngine`, `GetContactDisplayNameUseCase`, `HandleInvitationResponseUseCase`, `GetDirectIdentitySetupModeUseCase`, `SendIdentityVerificationReceiptUseCase`, `MarkInvitationTransportFailedUseCase`, `InvalidatePendingInvitationUseCase`
 
 ```text
 INCOMING_EXCHANGE:    ResolveDisplayName -> RecordIncomingInvitation

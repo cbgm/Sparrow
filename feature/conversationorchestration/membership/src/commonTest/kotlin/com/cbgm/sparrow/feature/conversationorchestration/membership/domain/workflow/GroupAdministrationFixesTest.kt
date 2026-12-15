@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.workflow
 
+import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationResult
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
@@ -30,6 +31,8 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMemberK
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationSecurityState
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
+import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupVerificationMembershipContextUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.InitializeOwnedGroupSecurityUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
 import kotlin.reflect.KClass
@@ -52,7 +55,7 @@ class GroupAdministrationFixesTest {
             ): Result<GroupVerificationMembershipContext> = Result.success(context)
         }
     private val inputs =
-        GroupVerificationInputsUseCase(memberships, UnusedContacts, GetRemoteIdentityUseCase(UnusedIdentities))
+        GroupVerificationInputsUseCase(GetGroupVerificationMembershipContextUseCase(memberships), GetContactUseCase(UnusedContacts, GetRemoteIdentityUseCase(UnusedIdentities)), GetRemoteIdentityUseCase(UnusedIdentities))
 
     @Test
     fun failedInvitationStillReportsTheCreatedGroupAndInvitesTheOthers() = runBlocking {
@@ -62,7 +65,7 @@ class GroupAdministrationFixesTest {
             CreateGroupWorkflow(
                 engine = engine,
                 conversationRepository = UnusedConversations,
-                groupSecurityRepository = UnusedGroupSecurity,
+                initializeOwnedGroupSecurity = InitializeOwnedGroupSecurityUseCase(UnusedGroupSecurity),
                 localSigningKeyPairSource = UnusedSigningKeys,
                 refreshOwnedGroupVerification = RefreshOwnedGroupVerificationUseCase(UnusedVerificationRows, inputs)
             )

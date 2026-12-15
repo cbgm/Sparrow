@@ -4,8 +4,8 @@ import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockPattern
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockSettingsTamperedException
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockUnlockResult
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockSettingsTamperedException
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockIntegrityUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockRequiredUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.UnlockAppUseCase

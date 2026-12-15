@@ -10,7 +10,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupConversationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.RefreshOwnedGroupVerificationUseCase
-import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
+import com.cbgm.sparrow.feature.membership.domain.usecase.InitializeOwnedGroupSecurityUseCase
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import kotlin.reflect.KClass
 
@@ -24,7 +24,7 @@ import kotlin.reflect.KClass
 class CreateGroupWorkflow internal constructor(
     private val engine: WorkflowEngine,
     private val conversationRepository: GroupConversationRepository,
-    private val groupSecurityRepository: GroupSecurityRepository,
+    private val initializeOwnedGroupSecurity: InitializeOwnedGroupSecurityUseCase,
     private val localSigningKeyPairSource: LocalSigningKeyPairSource,
     private val refreshOwnedGroupVerification: RefreshOwnedGroupVerificationUseCase
 ) : ConversationWorkflow<
@@ -47,7 +47,7 @@ class CreateGroupWorkflow internal constructor(
                 Outcome.ConversationCreated(conversationRepository.create(title).getOrThrow())
             }
             is Step.InitializeSecurity -> {
-                groupSecurityRepository.initializeOwnedGroup(
+                initializeOwnedGroupSecurity(
                     groupId = step.groupId,
                     createdAtEpochMilliseconds =
                         conversationRepository.getMembershipContext(step.groupId).getOrThrow().createdAtEpochMilliseconds,

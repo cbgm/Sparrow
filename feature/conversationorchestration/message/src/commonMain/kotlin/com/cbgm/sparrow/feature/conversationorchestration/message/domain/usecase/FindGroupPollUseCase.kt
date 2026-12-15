@@ -3,13 +3,13 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecas
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PollPolicy
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.PollHolder
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.PinnedGroupPollRepository
 
 /** Loads one poll part of a group message, or of the group's pin when only the pin holds it ([PollHolder]). */
 class FindGroupPollUseCase(
-    private val attachmentRepository: MessageAttachmentOperationsRepository,
+    private val getMessageParts: GetMessagePartsUseCase,
     private val pinnedGroupPollRepository: PinnedGroupPollRepository
 ) {
     suspend operator fun invoke(holder: PollHolder, pollId: String): Result<Poll> =
@@ -17,8 +17,7 @@ class FindGroupPollUseCase(
             require(pollId.isNotBlank()) { "Poll ID must not be blank" }
             when (holder) {
                 is PollHolder.Message ->
-                    attachmentRepository
-                        .messageParts(holder.messageId)
+                    getMessageParts(holder.messageId)
                         .getOrThrow()
                         .filterIsInstance<Poll>()
                         .singleOrNull { poll -> poll.id == pollId }

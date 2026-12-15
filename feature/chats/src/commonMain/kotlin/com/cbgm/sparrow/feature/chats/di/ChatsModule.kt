@@ -42,7 +42,6 @@ import com.cbgm.sparrow.feature.chats.domain.usecase.draft.DeleteConversationDra
 import com.cbgm.sparrow.feature.chats.domain.usecase.draft.DeleteUnusedComposerMediaUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.draft.GetConversationDraftUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.draft.SaveConversationDraftUseCase
-import com.cbgm.sparrow.feature.chats.domain.usecase.group.LoadGroupPinnedAttachmentUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupChatContextUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupConversationUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupDetailsContextUseCase
@@ -156,7 +155,6 @@ private fun org.koin.core.module.Module.registerUseCases() {
     singleOf(::ObserveGroupExpensesUseCase)
     singleOf(::ObserveGroupChatContextUseCase)
     singleOf(::ObserveGroupDetailsContextUseCase)
-    singleOf(::LoadGroupPinnedAttachmentUseCase)
     singleOf(::ObserveGroupVerificationContextUseCase)
     singleOf(::ObserveGroupVerificationUseCase)
 

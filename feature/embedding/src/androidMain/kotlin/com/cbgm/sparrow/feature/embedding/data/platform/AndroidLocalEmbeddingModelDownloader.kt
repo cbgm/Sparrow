@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.embedding.data.platform
 
-import com.cbgm.sparrow.feature.embedding.data.model.LocalEmbeddingModel
+import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
