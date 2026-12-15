@@ -3,9 +3,9 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mail
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetReceivingInvitationMailboxesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetReceivingMailboxCredentialsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.WaitForMailboxEnvelopesUseCase
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -27,7 +27,7 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 class MailboxArrivalListener(
     private val waitForMailboxEnvelopes: WaitForMailboxEnvelopesUseCase,
-    private val mailboxRouteRepository: MailboxRouteRepository,
+    private val getReceivingMailboxCredentials: GetReceivingMailboxCredentialsUseCase,
     private val pendingSynchronizer: MailboxPendingSynchronizer,
     private val getReceivingInvitationMailboxes: GetReceivingInvitationMailboxesUseCase,
     private val pauseMilliseconds: Long = DEFAULT_PAUSE_MILLISECONDS
@@ -64,7 +64,7 @@ class MailboxArrivalListener(
 
     private suspend fun credentials(): Result<List<LocalMailboxCredential>> =
         safeSuspendCall(logFailure = false) {
-            mailboxRouteRepository.receiving().getOrThrow() + getReceivingInvitationMailboxes().getOrThrow()
+            getReceivingMailboxCredentials().getOrThrow() + getReceivingInvitationMailboxes().getOrThrow()
         }
 
     /** A cancellation that is not the listener's own (a closed circuit) fails this wait only; listening goes on. */

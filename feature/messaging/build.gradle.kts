@@ -23,6 +23,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.util)
+            implementation(projects.data.database)
             implementation(projects.data.datastore)
             implementation(projects.core.crypto)
             implementation(projects.protocol)

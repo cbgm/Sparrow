@@ -5,8 +5,8 @@ import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingTransportPayloadFactory
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetContactMailboxRouteUseCase
 import com.cbgm.sparrow.protocol.codec.PacketCodec
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import com.cbgm.sparrow.protocol.packet.CoverPacket
 
 /** Seals a decoy for one contact; null when the contact has no route that lasts or cannot be found. */
@@ -19,7 +19,7 @@ fun interface DecoySealer {
 
 /** A [CoverPacket] for the contact's mailbox, encrypted, padded and given the lifetime of a message. */
 class CoverEnvelopeSealer(
-    private val mailboxRouteRepository: MailboxRouteRepository,
+    private val getContactMailboxRoute: GetContactMailboxRouteUseCase,
     private val getContact: GetContactUseCase,
     private val packetCodec: PacketCodec,
     private val transportPayloadFactory: OutgoingTransportPayloadFactory,
@@ -30,8 +30,7 @@ class CoverEnvelopeSealer(
         createdAtEpochMilliseconds: Long
     ): FederatedEnvelope? {
         val route =
-            mailboxRouteRepository
-                .remoteForContact(contactId)
+            getContactMailboxRoute(contactId)
                 .getOrThrow()
                 ?.takeIf { route -> route.expiresAtEpochMilliseconds > createdAtEpochMilliseconds }
                 ?: return null

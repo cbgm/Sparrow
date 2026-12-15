@@ -31,7 +31,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailb
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxRoutePacketHandler
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxRouteProvisioner
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxRuntime
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.NodeMailboxCapabilityLifecycle
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.StaleMailboxRouteFilter
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingPacketSender
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingPacketTransportPolicy
@@ -47,7 +46,6 @@ import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SendEncodedTransportUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.outbox.PersistentOutboxProcessor
 import com.cbgm.sparrow.protocol.handler.TypedProtocolPacketHandler
-import com.cbgm.sparrow.protocol.mailbox.MailboxCapabilityLifecycle
 import com.cbgm.sparrow.protocol.outbox.OutboxDeliveryStateListener
 import com.cbgm.sparrow.protocol.outbox.OutboxProcessor
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
@@ -124,7 +122,8 @@ private fun Module.registerOutbox() {
     single {
         StaleMailboxRouteFilter(
             getRouteSigningPublicKey = get(),
-            repository = get(),
+            deleteContactMailboxRoute = get(),
+            getContactMailboxRoute = get(),
             signatureCrypto = get(),
             payloadEncoder = get()
         )
@@ -133,7 +132,7 @@ private fun Module.registerOutbox() {
         DecoyEnvelopes(
             observeDecoyCount = get(),
             hasProtectingCircuit = get<DirectSendingPort>()::hasProtectingCircuit,
-            mailboxRouteRepository = get(),
+            getLocalMailboxCredentials = get(),
             sealer = get(),
             deliverMailboxEnvelope = get()
         )
@@ -152,16 +151,13 @@ private fun Module.registerOutbox() {
 
 private fun Module.registerMailbox() {
     singleOf(::LocalDeviceIdentityRelay)
-    single<MailboxCapabilityLifecycle> {
-        NodeMailboxCapabilityLifecycle(repository = get(), revokeMailbox = get())
-    }
     singleOf(::MailboxCredentialFactory)
     singleOf(::MailboxSyncStateDataSource) { bind<MailboxSyncObserver>() }
     singleOf(::MailboxPendingSynchronizer)
     single {
         MailboxArrivalListener(
             waitForMailboxEnvelopes = get(),
-            mailboxRouteRepository = get(),
+            getReceivingMailboxCredentials = get(),
             pendingSynchronizer = get(),
             getReceivingInvitationMailboxes = get()
         )

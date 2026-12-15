@@ -11,13 +11,15 @@ import com.cbgm.sparrow.feature.messaging.domain.model.MailboxGoneException
 import com.cbgm.sparrow.feature.messaging.domain.model.MailboxNodeUnavailableException
 import com.cbgm.sparrow.feature.messaging.domain.rule.isWaitingForRoute
 import com.cbgm.sparrow.feature.messaging.domain.usecase.AcknowledgeMailboxEnvelopeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteRetiringMailboxCredentialUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetPendingMailboxEnvelopesUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetReceivingInvitationMailboxesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetReceivingMailboxCredentialsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetRetiringMailboxCredentialsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.OpenInvitationLetterUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessingResult
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessor
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -34,7 +36,9 @@ import kotlinx.coroutines.sync.withLock
 class MailboxPendingSynchronizer(
     private val acknowledgeMailboxEnvelope: AcknowledgeMailboxEnvelopeUseCase,
     private val getPendingMailboxEnvelopes: GetPendingMailboxEnvelopesUseCase,
-    private val mailboxRouteRepository: MailboxRouteRepository,
+    private val getRetiringMailboxCredentials: GetRetiringMailboxCredentialsUseCase,
+    private val getReceivingMailboxCredentials: GetReceivingMailboxCredentialsUseCase,
+    private val deleteRetiringMailboxCredential: DeleteRetiringMailboxCredentialUseCase,
     private val incomingEnvelopeProcessor: IncomingEnvelopeProcessor,
     private val resolveContactRoutingId: ResolveContactTransportRoutingIdUseCase,
     private val getReceivingInvitationMailboxes: GetReceivingInvitationMailboxesUseCase,
@@ -50,7 +54,7 @@ class MailboxPendingSynchronizer(
             synchronizing.withLock {
                 syncState.whileSynchronizing {
                     val credentials =
-                        mailboxRouteRepository.receiving().getOrThrow() + getReceivingInvitationMailboxes().getOrThrow()
+                        getReceivingMailboxCredentials().getOrThrow() + getReceivingInvitationMailboxes().getOrThrow()
                     credentials.sumOf { credential -> synchronize(credential) }
                 }
             }
@@ -177,13 +181,12 @@ class MailboxPendingSynchronizer(
     /** Only a retiring mailbox is dropped: a replaced one whose node was installed anew. */
     private suspend fun dropGone(credential: LocalMailboxCredential) {
         val routeId = credential.deliveryRoute.routeId
-        val retiring = mailboxRouteRepository.allRetiring().getOrDefault(emptyList()).any { mailbox -> mailbox.deliveryRoute.routeId == routeId }
+        val retiring = getRetiringMailboxCredentials().getOrDefault(emptyList()).any { mailbox -> mailbox.deliveryRoute.routeId == routeId }
         if (!retiring) {
             logger.warn { "Mailbox of contact ${credential.contactId} is gone at its node" }
             return
         }
-        mailboxRouteRepository
-            .deleteRetiring(routeId)
+        deleteRetiringMailboxCredential(routeId)
             .onSuccess { logger.info { "Replaced mailbox of contact ${credential.contactId} is gone at its node; no longer read" } }
     }
 

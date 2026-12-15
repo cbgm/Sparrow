@@ -38,6 +38,7 @@ kotlin {
             implementation(libs.bundles.android.device.testing)
             implementation(libs.bundles.room.runtime)
             implementation(projects.data.database)
+            implementation(projects.feature.messaging)
             implementation(projects.protocol)
         }
     }

@@ -104,7 +104,7 @@ the datasource, not the repository.
 
 There is no push service; see [Receiving messages](../push-notifications.md).
 
-Mailbox provisioning, renewal and revocation are driven from `:feature:conversationorchestration:delivery` (`MailboxRouteProvisioner`, `NodeMailboxCapabilityLifecycle`); see [Offline mailbox](message-transport-flow.md#offline-mailbox).
+Mailbox routes (`MailboxRouteRepository`, stored by `RoomMailboxRouteLocalDataSource`) and their revocation (`RevokeContactMailboxesUseCase`, `RevokeAllMailboxesUseCase`, `RetryPendingMailboxRevocationsUseCase`) belong to messaging; provisioning and renewal are driven from `:feature:conversationorchestration:delivery` (`MailboxRouteProvisioner`); see [Offline mailbox](message-transport-flow.md#offline-mailbox).
 
 ## Home node and connection state
 

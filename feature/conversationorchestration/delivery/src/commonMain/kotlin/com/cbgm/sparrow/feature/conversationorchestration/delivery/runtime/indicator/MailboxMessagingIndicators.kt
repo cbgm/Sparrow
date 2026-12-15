@@ -14,8 +14,8 @@ import com.cbgm.sparrow.feature.messaging.domain.model.MessagingIndicator
 import com.cbgm.sparrow.feature.messaging.domain.port.DirectSendingPort
 import com.cbgm.sparrow.feature.messaging.domain.port.MessagingIndicatorPort
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeliverMailboxEnvelopeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetContactMailboxRouteUseCase
 import com.cbgm.sparrow.protocol.codec.PacketCodec
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import com.cbgm.sparrow.protocol.packet.IndicatorPacket
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.asSharedFlow
  * [LIFETIME_MILLISECONDS], and the mailbox does not wake the recipient for it.
  */
 class MailboxMessagingIndicators(
-    private val mailboxRouteRepository: MailboxRouteRepository,
+    private val getContactMailboxRoute: GetContactMailboxRouteUseCase,
     private val getContact: GetContactUseCase,
     private val packetCodec: PacketCodec,
     private val transportPayloadFactory: OutgoingTransportPayloadFactory,
@@ -60,8 +60,7 @@ class MailboxMessagingIndicators(
             }
             val now = SystemClock.nowEpochMilliseconds()
             val route =
-                mailboxRouteRepository
-                    .remoteForContact(recipientContactId)
+                getContactMailboxRoute(recipientContactId)
                     .getOrThrow()
                     ?.takeIf { route -> route.expiresAtEpochMilliseconds > now + LIFETIME_MILLISECONDS }
             if (route == null) {

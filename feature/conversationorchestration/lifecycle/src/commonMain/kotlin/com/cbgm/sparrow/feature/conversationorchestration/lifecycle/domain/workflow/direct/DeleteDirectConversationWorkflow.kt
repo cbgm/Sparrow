@@ -8,7 +8,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.Workflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.command.LifecycleCommand
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DeleteDirectConversationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectConversationContactIdUseCase
-import com.cbgm.sparrow.protocol.mailbox.MailboxCapabilityLifecycle
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeContactMailboxesUseCase
 import kotlin.reflect.KClass
 
 /** FindContact -> RevokeExchange -> RevokeMailbox -> DeleteConversation. */
@@ -16,7 +16,7 @@ class DeleteDirectConversationWorkflow internal constructor(
     private val engine: WorkflowEngine,
     private val deleteDirectConversation: DeleteDirectConversationUseCase,
     private val findDirectConversationContactId: FindDirectConversationContactIdUseCase,
-    private val mailboxCapabilityLifecycle: MailboxCapabilityLifecycle
+    private val revokeContactMailboxes: RevokeContactMailboxesUseCase
 ) : ConversationWorkflow<
         DirectConversationCommand.DeleteConversation,
         DeleteDirectConversationWorkflow.Step,
@@ -38,7 +38,7 @@ class DeleteDirectConversationWorkflow internal constructor(
                 Outcome.ExchangeRevoked(step.contactId)
             }
             is Step.RevokeMailbox -> {
-                mailboxCapabilityLifecycle.revokeForContact(step.contactId).getOrThrow()
+                revokeContactMailboxes(step.contactId).getOrThrow()
                 Outcome.MailboxRevoked
             }
             is Step.DeleteConversation -> {

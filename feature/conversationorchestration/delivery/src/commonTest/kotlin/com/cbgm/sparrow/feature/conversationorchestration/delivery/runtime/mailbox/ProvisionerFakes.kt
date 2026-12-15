@@ -24,13 +24,23 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUs
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository
+import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRouteRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.NodeEndpointRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.RoutingIdRepository
 import com.cbgm.sparrow.feature.messaging.domain.usecase.CreateMailboxUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteRetiringMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalRoutingIdUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetPendingMailboxEnvelopesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetRetiringMailboxCredentialsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ResolveNodeEndpointsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RetireLocalMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RetryPendingMailboxRevocationsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeContactMailboxesUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeMailboxUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveLocalMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveRetiringMailboxCredentialUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.mailbox.MailboxRoutePayloadEncoder
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
@@ -38,8 +48,6 @@ import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
-import com.cbgm.sparrow.protocol.mailbox.NoOpMailboxCapabilityLifecycle
 import com.cbgm.sparrow.protocol.outbox.OutboxStatus
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
@@ -108,8 +116,15 @@ internal class ProvisionerFakes {
             resolveNodeEndpoints = ResolveNodeEndpointsUseCase(SingleNodeResolver),
             getPendingMailboxEnvelopes = GetPendingMailboxEnvelopesUseCase(mailboxRepository),
             revokeMailbox = RevokeMailboxUseCase(mailboxRepository),
-            mailboxRouteRepository = routes,
-            mailboxCapabilityLifecycle = NoOpMailboxCapabilityLifecycle,
+            deleteRetiringMailboxCredential = DeleteRetiringMailboxCredentialUseCase(routes),
+            getLocalMailboxCredentials = GetLocalMailboxCredentialsUseCase(routes),
+            retireLocalMailboxCredential = RetireLocalMailboxCredentialUseCase(routes),
+            saveRetiringMailboxCredential = SaveRetiringMailboxCredentialUseCase(routes),
+            saveLocalMailboxCredential = SaveLocalMailboxCredentialUseCase(routes),
+            getRetiringMailboxCredentials = GetRetiringMailboxCredentialsUseCase(routes),
+            getLocalMailboxCredential = GetLocalMailboxCredentialUseCase(routes),
+            retryPendingMailboxRevocations = RetryPendingMailboxRevocationsUseCase(routes),
+            revokeContactMailboxes = RevokeContactMailboxesUseCase(routes),
             getBlockedContactIds = GetBlockedContactIdsUseCase(NoBlockedContacts),
             credentialFactory =
                 MailboxCredentialFactory(
@@ -175,6 +190,13 @@ internal class InMemoryMailboxRoutes : MailboxRouteRepository {
         retiring.remove(routeId)
         return Result.success(Unit)
     }
+
+    // Revocation is not part of these tests: nothing to revoke, nothing pending.
+    override suspend fun revokeForContact(contactId: String) = Result.success(Unit)
+
+    override suspend fun revokeAll() = Result.success(Unit)
+
+    override suspend fun retryPendingRevocations() = Result.success(0)
 }
 
 /** Creates mailboxes on node-a; routes in [pendingRoutes] still hold envelopes. */
@@ -412,12 +434,14 @@ private object NoPendingChanges : PendingRemoteIdentityChangeRepository {
 
     override suspend fun discard(peerId: String, invitationId: String): Result<Unit> = error(NOT_USED)
 
-    override suspend fun approveReplacement(
+    override suspend fun confirmReplacement(
         peerId: String,
         invitationId: String,
         presentedSigningFingerprint: String,
         presentedEncryptionFingerprint: String
     ): Result<Unit> = error(NOT_USED)
+
+    override suspend fun replaceConfirmedIdentity(peerId: String, invitationId: String): Result<Unit> = error(NOT_USED)
 }
 
 private object FakeRoutingIds : RoutingIdRepository {

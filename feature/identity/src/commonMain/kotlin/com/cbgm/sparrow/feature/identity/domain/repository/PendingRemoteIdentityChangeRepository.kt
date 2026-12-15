@@ -15,10 +15,16 @@ interface PendingRemoteIdentityChangeRepository {
      * The signature on the incoming invitation is verified before it is staged.
      * Never silently promote a request based on a matching phone number.
      */
-    suspend fun approveReplacement(
+    suspend fun confirmReplacement(
         peerId: String,
         invitationId: String,
         presentedSigningFingerprint: String,
         presentedEncryptionFingerprint: String
     ): Result<Unit>
+
+    /**
+     * Replaces the contact's keys with the confirmed proposal. The contact's mailboxes have to be revoked between
+     * [confirmReplacement] and this, so a failed revocation leaves the confirmed change pending for a retry.
+     */
+    suspend fun replaceConfirmedIdentity(peerId: String, invitationId: String): Result<Unit>
 }

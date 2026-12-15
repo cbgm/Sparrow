@@ -5,6 +5,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityStatus
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityChangeHandler
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeAllMailboxesUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -19,7 +20,7 @@ class ResolveIdentityStatusUseCaseTest {
         ResolveIdentityStatusUseCase(
             identityRepository = repository,
             localIdentityChangeHandler = handler,
-            recoverIncompleteIdentity = RecoverIncompleteIdentityUseCase(repository, handler),
+            recoverIncompleteIdentity = RecoverIncompleteIdentityUseCase(repository, handler, RevokeAllMailboxesUseCase(NoMailboxRoutes)),
             retryDelayMilliseconds = 0L
         )
 

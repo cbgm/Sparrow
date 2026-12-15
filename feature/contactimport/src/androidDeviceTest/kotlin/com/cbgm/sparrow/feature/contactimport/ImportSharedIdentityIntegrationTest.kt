@@ -44,7 +44,11 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.FindRemoteIdentityPeerId
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ImportRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.StartManualIdentityExchangeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRouteRepository
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeContactMailboxesUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
+import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
+import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
 import kotlinx.coroutines.Dispatchers
@@ -115,7 +119,9 @@ class ImportSharedIdentityIntegrationTest {
                 upsertImportedContact = UpsertImportedContactUseCase(contactRepository),
                 cancelIdentityExchange = CancelIdentityExchangeUseCase(TestIdentityExchangeRepository),
                 importRemoteIdentity = ImportRemoteIdentityUseCase(
-                    RemoteIdentityImportRepositoryImpl(database.remoteIdentityDao())
+                    RemoteIdentityImportRepositoryImpl(database.remoteIdentityDao()),
+                    GetRemoteIdentityUseCase(identityReads),
+                    RevokeContactMailboxesUseCase(NoMailboxRoutes)
                 ),
                 findRemoteIdentityPeerId = FindRemoteIdentityPeerIdUseCase(identityReads),
                 startManualIdentityExchange = StartManualIdentityExchangeUseCase(TestIdentityExchangeRepository),
@@ -374,4 +380,43 @@ private object TestDeviceContactWriterRepository : DeviceContactWriterRepository
 
 private object TestDeviceContactsRepository : DeviceContactsRepository {
     override suspend fun getContacts(): Result<List<DeviceContact>> = Result.success(emptyList())
+}
+
+/** No mailboxes: every revocation succeeds at once. */
+private object NoMailboxRoutes : MailboxRouteRepository {
+    override suspend fun localForContact(contactId: String) = Result.success<LocalMailboxCredential?>(null)
+
+    override suspend fun remoteForRecipientRoutingId(routingId: String) = Result.success<MailboxDeliveryRoute?>(null)
+
+    override suspend fun remoteForContact(contactId: String) = Result.success<MailboxDeliveryRoute?>(null)
+
+    override suspend fun allLocal() = Result.success(emptyList<LocalMailboxCredential>())
+
+    override suspend fun saveLocal(credential: LocalMailboxCredential) = Result.success(Unit)
+
+    override suspend fun saveRemote(contactId: String, route: MailboxDeliveryRoute) = Result.success(Unit)
+
+    override suspend fun markLocalRevocationPending(contactId: String) = Result.success(Unit)
+
+    override suspend fun deleteLocal(contactId: String) = Result.success(Unit)
+
+    override suspend fun deleteRemote(contactId: String) = Result.success(Unit)
+
+    override suspend fun deleteAllRemote() = Result.success(Unit)
+
+    override suspend fun allRetiring() = Result.success(emptyList<LocalMailboxCredential>())
+
+    override suspend fun retireLocal(retiring: LocalMailboxCredential, replacement: LocalMailboxCredential) = Result.success(Unit)
+
+    override suspend fun saveRetiring(credential: LocalMailboxCredential) = Result.success(Unit)
+
+    override suspend fun markRetiringRevocationPending(contactId: String) = Result.success(Unit)
+
+    override suspend fun deleteRetiring(routeId: String) = Result.success(Unit)
+
+    override suspend fun revokeForContact(contactId: String) = Result.success(Unit)
+
+    override suspend fun revokeAll() = Result.success(Unit)
+
+    override suspend fun retryPendingRevocations() = Result.success(0)
 }

@@ -9,6 +9,7 @@ import com.cbgm.sparrow.feature.messaging.domain.model.InvitationMailbox
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.TransportPreferencesRepository
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeliverMailboxEnvelopeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveDecoyCountUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -105,7 +106,7 @@ class DecoyEnvelopesTest {
     ) = DecoyEnvelopes(
         observeDecoyCount = ObserveDecoyCountUseCase(DecoyPreferences(count)),
         hasProtectingCircuit = { protecting },
-        mailboxRouteRepository = routes,
+        getLocalMailboxCredentials = GetLocalMailboxCredentialsUseCase(routes),
         sealer =
             { contactId, createdAt ->
                 sealed += contactId

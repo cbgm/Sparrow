@@ -31,7 +31,7 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 - **Kind:** public — Chats submits `DirectConversationCommand.DeleteConversation`
 - **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/DeleteDirectConversationWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `DeleteDirectConversationUseCase`, `FindDirectConversationContactIdUseCase`, `MailboxCapabilityLifecycle`
+- **Uses:** `WorkflowEngine`, `DeleteDirectConversationUseCase`, `FindDirectConversationContactIdUseCase`, `RevokeContactMailboxesUseCase`
 
 ```text
 FindContact -> RevokeExchange -> RevokeMailbox -> DeleteConversation.

@@ -1,11 +1,10 @@
-package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox
+package com.cbgm.sparrow.feature.messaging.data.repository
 
+import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxRouteLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
-import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository
-import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeMailboxUseCase
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,75 +12,75 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class NodeMailboxCapabilityLifecycleTest {
+class MailboxRouteRepositoryImplTest {
     @Test
     fun failedRevocationIsPersistedAndRetriedWithoutFailingTheCaller() =
         runTest {
-            val repository = FakeMailboxRouteRepository(credential())
-            val mailboxRepository = FakeMailboxRepository(failRevocation = true)
-            val lifecycle = NodeMailboxCapabilityLifecycle(repository, RevokeMailboxUseCase(mailboxRepository))
+            val routes = FakeMailboxRouteLocalDataSource(credential())
+            val mailboxes = FakeMailboxRemoteDataSource(failRevocation = true)
+            val repository = MailboxRouteRepositoryImpl(routes, mailboxes)
 
-            assertTrue(lifecycle.revokeForContact(CONTACT_ID).isSuccess)
-            assertTrue(repository.remoteDeleted)
-            assertTrue(repository.credential?.revocationPending == true)
+            assertTrue(repository.revokeForContact(CONTACT_ID).isSuccess)
+            assertTrue(routes.remoteDeleted)
+            assertTrue(routes.credential?.revocationPending == true)
 
-            assertEquals(0, lifecycle.retryPendingRevocations().getOrThrow())
-            assertTrue(repository.credential?.revocationPending == true)
+            assertEquals(0, repository.retryPendingRevocations().getOrThrow())
+            assertTrue(routes.credential?.revocationPending == true)
 
-            mailboxRepository.failRevocation = false
-            assertEquals(1, lifecycle.retryPendingRevocations().getOrThrow())
-            assertNull(repository.credential)
-            assertEquals(3, mailboxRepository.revocationAttempts)
+            mailboxes.failRevocation = false
+            assertEquals(1, repository.retryPendingRevocations().getOrThrow())
+            assertNull(routes.credential)
+            assertEquals(3, mailboxes.revocationAttempts)
         }
 
     @Test
     fun unreachableNodeDefersRevocation() =
         runTest {
-            val repository = FakeMailboxRouteRepository(credential())
-            val mailboxRepository = FakeMailboxRepository(failRevocation = true, failure = ConnectTimeoutException())
-            val lifecycle = NodeMailboxCapabilityLifecycle(repository, RevokeMailboxUseCase(mailboxRepository))
+            val routes = FakeMailboxRouteLocalDataSource(credential())
+            val mailboxes = FakeMailboxRemoteDataSource(failRevocation = true, failure = ConnectTimeoutException())
+            val repository = MailboxRouteRepositoryImpl(routes, mailboxes)
 
-            assertTrue(lifecycle.revokeForContact(CONTACT_ID).isSuccess)
-            assertTrue(repository.credential?.revocationPending == true)
+            assertTrue(repository.revokeForContact(CONTACT_ID).isSuccess)
+            assertTrue(routes.credential?.revocationPending == true)
         }
 
     @Test
     fun successfulRevocationRemovesLocalAndRemoteRoutes() =
         runTest {
-            val repository = FakeMailboxRouteRepository(credential())
-            val mailboxRepository = FakeMailboxRepository(failRevocation = false)
-            val lifecycle = NodeMailboxCapabilityLifecycle(repository, RevokeMailboxUseCase(mailboxRepository))
+            val routes = FakeMailboxRouteLocalDataSource(credential())
+            val mailboxes = FakeMailboxRemoteDataSource(failRevocation = false)
+            val repository = MailboxRouteRepositoryImpl(routes, mailboxes)
 
-            lifecycle.revokeForContact(CONTACT_ID).getOrThrow()
+            repository.revokeForContact(CONTACT_ID).getOrThrow()
 
-            assertTrue(repository.remoteDeleted)
-            assertNull(repository.credential)
-            assertEquals(1, mailboxRepository.revocationAttempts)
-            assertFalse(lifecycle.retryPendingRevocations().isFailure)
+            assertTrue(routes.remoteDeleted)
+            assertNull(routes.credential)
+            assertEquals(1, mailboxes.revocationAttempts)
+            assertFalse(repository.retryPendingRevocations().isFailure)
         }
 
     @Test
     fun revokingAContactAlsoRevokesItsRetiringMailbox() =
         runTest {
             val old = credential().let { it.copy(deliveryRoute = it.deliveryRoute.copy(routeId = "old-route")) }
-            val repository = FakeMailboxRouteRepository(credential(), mutableListOf(old))
-            val mailboxRepository = FakeMailboxRepository(failRevocation = true)
-            val lifecycle = NodeMailboxCapabilityLifecycle(repository, RevokeMailboxUseCase(mailboxRepository))
+            val routes = FakeMailboxRouteLocalDataSource(credential(), mutableListOf(old))
+            val mailboxes = FakeMailboxRemoteDataSource(failRevocation = true)
+            val repository = MailboxRouteRepositoryImpl(routes, mailboxes)
 
-            assertTrue(lifecycle.revokeForContact(CONTACT_ID).isSuccess)
+            assertTrue(repository.revokeForContact(CONTACT_ID).isSuccess)
             // A failed revocation stays pending, so the retiring mailbox is no longer read.
-            assertTrue(repository.retiring.single().revocationPending)
+            assertTrue(routes.retiring.single().revocationPending)
 
-            mailboxRepository.failRevocation = false
-            assertEquals(2, lifecycle.retryPendingRevocations().getOrThrow())
-            assertTrue(repository.retiring.isEmpty())
-            assertNull(repository.credential)
+            mailboxes.failRevocation = false
+            assertEquals(2, repository.retryPendingRevocations().getOrThrow())
+            assertTrue(routes.retiring.isEmpty())
+            assertNull(routes.credential)
         }
 
-    private class FakeMailboxRouteRepository(
+    private class FakeMailboxRouteLocalDataSource(
         var credential: LocalMailboxCredential?,
         val retiring: MutableList<LocalMailboxCredential> = mutableListOf()
-    ) : MailboxRouteRepository {
+    ) : MailboxRouteLocalDataSource {
         var remoteDeleted = false
 
         override suspend fun allRetiring() = Result.success(retiring.toList())
@@ -146,10 +145,10 @@ class NodeMailboxCapabilityLifecycleTest {
     // Named like the platform exception that a connect timeout raises.
     private class ConnectTimeoutException : Exception("connect timeout")
 
-    private class FakeMailboxRepository(
+    private class FakeMailboxRemoteDataSource(
         var failRevocation: Boolean,
         private val failure: Exception = IllegalStateException("offline")
-    ) : MailboxRepository {
+    ) : MailboxRemoteDataSource {
         var revocationAttempts = 0
 
         override suspend fun create(

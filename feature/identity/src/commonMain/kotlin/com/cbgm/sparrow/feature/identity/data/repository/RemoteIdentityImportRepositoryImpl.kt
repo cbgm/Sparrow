@@ -9,15 +9,12 @@ import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.feature.identity.domain.model.RemoteIdentityOrigin
 import com.cbgm.sparrow.feature.identity.domain.model.RemoteIdentityUpdate
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityImportRepository
-import com.cbgm.sparrow.protocol.mailbox.MailboxCapabilityLifecycle
-import com.cbgm.sparrow.protocol.mailbox.NoOpMailboxCapabilityLifecycle
 
 /** Identity owns persistence and trust transitions; Contacts only persists address-book metadata. */
 class RemoteIdentityImportRepositoryImpl(
-    remoteIdentityDao: RemoteIdentityDao,
-    mailboxCapabilityLifecycle: MailboxCapabilityLifecycle = NoOpMailboxCapabilityLifecycle
+    remoteIdentityDao: RemoteIdentityDao
 ) : RemoteIdentityImportRepository {
-    private val source = RemoteIdentityDataSource(remoteIdentityDao, mailboxCapabilityLifecycle)
+    private val source = RemoteIdentityDataSource(remoteIdentityDao)
 
     override suspend fun storeRemoteIdentity(
         contactId: String,

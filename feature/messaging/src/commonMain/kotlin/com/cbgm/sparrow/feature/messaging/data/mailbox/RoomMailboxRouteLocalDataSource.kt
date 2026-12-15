@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.data.database.mailbox
+package com.cbgm.sparrow.feature.messaging.data.mailbox
 
 import com.cbgm.sparrow.data.database.dao.MailboxRouteDao
 import com.cbgm.sparrow.data.database.entity.LocalMailboxCredentialEntity
@@ -6,11 +6,10 @@ import com.cbgm.sparrow.data.database.entity.RemoteMailboxRouteEntity
 import com.cbgm.sparrow.data.database.entity.RetiringMailboxCredentialEntity
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 
-class RoomMailboxRouteRepository(
+internal class RoomMailboxRouteLocalDataSource(
     private val dao: MailboxRouteDao
-) : MailboxRouteRepository {
+) : MailboxRouteLocalDataSource {
     override suspend fun localForContact(contactId: String): Result<LocalMailboxCredential?> = runCatching { dao.findLocal(contactId)?.toLocalMailboxCredential() }
 
     override suspend fun remoteForRecipientRoutingId(routingId: String): Result<MailboxDeliveryRoute?> = runCatching { dao.findRemoteByRoutingId(routingId)?.toMailboxDeliveryRoute() }

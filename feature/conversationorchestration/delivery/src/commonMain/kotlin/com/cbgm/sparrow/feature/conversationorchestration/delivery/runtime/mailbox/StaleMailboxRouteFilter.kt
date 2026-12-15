@@ -3,8 +3,9 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mail
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxRouteSigningPublicKeyUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteContactMailboxRouteUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetContactMailboxRouteUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.mailbox.MailboxRoutePayloadEncoder
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 
 /**
  * A contact who installed Sparrow anew no longer reads the mailbox its old installation gave us. Once the user accepted
@@ -14,14 +15,15 @@ import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
  */
 class StaleMailboxRouteFilter(
     private val getRouteSigningPublicKey: GetMailboxRouteSigningPublicKeyUseCase,
-    private val repository: MailboxRouteRepository,
+    private val deleteContactMailboxRoute: DeleteContactMailboxRouteUseCase,
+    private val getContactMailboxRoute: GetContactMailboxRouteUseCase,
     private val signatureCrypto: DetachedSignatureCrypto,
     private val payloadEncoder: MailboxRoutePayloadEncoder
 ) {
     private val logger = SparrowLog.withTag("StaleMailboxRouteFilter")
 
     suspend fun forgetStaleRoute(contactId: String) {
-        val route = repository.remoteForContact(contactId).getOrNull() ?: return
+        val route = getContactMailboxRoute(contactId).getOrNull() ?: return
         // Without a key (handshake not complete) the route is kept: nothing proves it stale.
         val signingPublicKey = getRouteSigningPublicKey(contactId).getOrNull() ?: return
         val signedByContact =
@@ -32,8 +34,7 @@ class StaleMailboxRouteFilter(
                     signature = route.identitySignature
                 ).isSuccess
         if (signedByContact) return
-        repository
-            .deleteRemote(contactId)
+        deleteContactMailboxRoute(contactId)
             .onSuccess { logger.info { "Mailbox route of contact $contactId came from its former installation; forgotten" } }
     }
 }

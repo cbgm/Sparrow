@@ -184,7 +184,7 @@ val contactsModule =
                 blocklistRepository = get(),
                 contactRepository = get(),
                 contactMergeRepository = get(),
-                mailboxCapabilityLifecycle = get()
+                revokeContactMailboxes = get()
             )
         }
 

@@ -7,8 +7,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.decoy
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationMailbox
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeliverMailboxEnvelopeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveDecoyCountUseCase
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,7 +29,7 @@ import kotlin.random.Random
 class DecoyEnvelopes(
     private val observeDecoyCount: ObserveDecoyCountUseCase,
     private val hasProtectingCircuit: () -> Boolean,
-    private val mailboxRouteRepository: MailboxRouteRepository,
+    private val getLocalMailboxCredentials: GetLocalMailboxCredentialsUseCase,
     private val sealer: DecoySealer,
     private val deliverMailboxEnvelope: DeliverMailboxEnvelopeUseCase,
     private val random: Random = Random.Default,
@@ -45,8 +45,7 @@ class DecoyEnvelopes(
             val count = observeDecoyCount().first()
             if (count == 0 || !hasProtectingCircuit() || !startsBurst()) return@safeSuspendCall emptyList()
             val createdAt = now()
-            mailboxRouteRepository
-                .allLocal()
+            getLocalMailboxCredentials()
                 .getOrThrow()
                 .map { credential -> credential.contactId }
                 .filter { contactId -> contactId != recipientContactId && contactId != InvitationMailbox.CONTACT_ID }

@@ -10,7 +10,6 @@ import com.cbgm.sparrow.feature.messaging.domain.model.InvitationRouteMissingExc
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
@@ -30,7 +29,7 @@ class MailboxOutgoingWireSenderTest {
     @Test
     fun aContactWithAMailboxGetsTheEnvelopePutIntoIt() =
         runTest {
-            val acceptance = sender(FakeMailboxRouteRepository(ROUTE)).sendWithAcceptance("recipient-routing-id", "encoded-payload").getOrThrow()
+            val acceptance = sender(FakeMailboxRouteLocalDataSource(ROUTE)).sendWithAcceptance("recipient-routing-id", "encoded-payload").getOrThrow()
 
             val delivered = mailboxes.delivered.single()
             assertEquals(ROUTE, delivered.mailboxRoute)
@@ -45,7 +44,7 @@ class MailboxOutgoingWireSenderTest {
     @Test
     fun theContactsRouteIsFoundByTheContactEvenWhenTheRoutingTableDoesNotKnowTheAddress() =
         runTest {
-            sender(FakeMailboxRouteRepository(ROUTE, knowsAddress = false))
+            sender(FakeMailboxRouteLocalDataSource(ROUTE, knowsAddress = false))
                 .sendWithAcceptance("scrouting1_contact", "encoded-payload", recipientContactId = "contact")
                 .getOrThrow()
 
@@ -57,7 +56,7 @@ class MailboxOutgoingWireSenderTest {
         runTest {
             mailboxes.fails = true
 
-            assertTrue(sender(FakeMailboxRouteRepository(ROUTE)).send("recipient-routing-id", "encoded-payload").isFailure)
+            assertTrue(sender(FakeMailboxRouteLocalDataSource(ROUTE)).send("recipient-routing-id", "encoded-payload").isFailure)
             assertTrue(world.mailboxes.deposited.isEmpty())
         }
 
@@ -66,7 +65,7 @@ class MailboxOutgoingWireSenderTest {
         runTest {
             world.publish(bob)
 
-            sender(FakeMailboxRouteRepository(ROUTE), nodes = listOf(NodeEndpoint("node-of-the-new-network", "wss://new.test/v1/gateway")))
+            sender(FakeMailboxRouteLocalDataSource(ROUTE), nodes = listOf(NodeEndpoint("node-of-the-new-network", "wss://new.test/v1/gateway")))
                 .sendWithAcceptance(bob.routingId, "encoded-payload")
                 .getOrThrow()
 
@@ -77,7 +76,7 @@ class MailboxOutgoingWireSenderTest {
     @Test
     fun withoutANodeDirectoryTheKnownRouteIsKept() =
         runTest {
-            sender(FakeMailboxRouteRepository(ROUTE), nodes = null).send("recipient-routing-id", "encoded-payload").getOrThrow()
+            sender(FakeMailboxRouteLocalDataSource(ROUTE), nodes = null).send("recipient-routing-id", "encoded-payload").getOrThrow()
 
             assertEquals(ROUTE, mailboxes.delivered.single().mailboxRoute)
         }
@@ -113,7 +112,7 @@ class MailboxOutgoingWireSenderTest {
         runTest {
             world.publish(bob)
 
-            sender(FakeMailboxRouteRepository(ROUTE)).sendWithAcceptance(bob.alias, "encoded-payload", recipientContactId = "contact").getOrThrow()
+            sender(FakeMailboxRouteLocalDataSource(ROUTE)).sendWithAcceptance(bob.alias, "encoded-payload", recipientContactId = "contact").getOrThrow()
 
             assertEquals(bob.route, world.mailboxes.deposited.single().mailboxRoute)
             assertTrue(mailboxes.delivered.isEmpty())
@@ -152,7 +151,7 @@ class MailboxOutgoingWireSenderTest {
         }
 
     private fun sender(
-        routes: MailboxRouteRepository = FakeMailboxRouteRepository(route = null),
+        routes: MailboxRouteLocalDataSource = FakeMailboxRouteLocalDataSource(route = null),
         binding: PhoneAliasBinding = PhoneAliasBinding { _, _ -> },
         localRoutingId: Result<String> = Result.success("local-routing-id"),
         nodes: List<NodeEndpoint>? = listOf(NodeEndpoint("node-b", "wss://b.test/v1/gateway"))
@@ -164,7 +163,7 @@ class MailboxOutgoingWireSenderTest {
                 override suspend fun getLocalBootstrapRoutingId(): Result<String> = Result.success("local-bootstrap-routing-id")
             },
         transportConfig = TransportConfig(acknowledgementTimeoutMilliseconds = 2_500L),
-        mailboxRouteRepository = routes,
+        mailboxRoutes = routes,
         mailboxDataSource = mailboxes,
         invitationLetters = world.letters(world.device("alice")),
         aliasBinding = binding,
@@ -225,10 +224,10 @@ class MailboxOutgoingWireSenderTest {
     }
 
     /** Like the app's table: with [knowsAddress] false, only the lookup by contact finds the route. */
-    private class FakeMailboxRouteRepository(
+    private class FakeMailboxRouteLocalDataSource(
         private val route: MailboxDeliveryRoute?,
         private val knowsAddress: Boolean = true
-    ) : MailboxRouteRepository {
+    ) : MailboxRouteLocalDataSource {
         override suspend fun localForContact(contactId: String) = Result.success<LocalMailboxCredential?>(null)
 
         override suspend fun remoteForRecipientRoutingId(routingId: String) = Result.success(route.takeIf { knowsAddress })

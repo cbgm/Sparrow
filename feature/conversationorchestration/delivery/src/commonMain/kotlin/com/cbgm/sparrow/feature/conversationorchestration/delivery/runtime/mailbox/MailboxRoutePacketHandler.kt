@@ -4,17 +4,17 @@ import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxRouteSigningPublicKeyUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveContactMailboxRouteUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.mailbox.MailboxRoutePayloadEncoder
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.handler.TypedProtocolPacketHandler
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import com.cbgm.sparrow.protocol.packet.MailboxRoutePacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 class MailboxRoutePacketHandler(
     private val getRouteSigningPublicKey: GetMailboxRouteSigningPublicKeyUseCase,
-    private val repository: MailboxRouteRepository,
+    private val saveContactMailboxRoute: SaveContactMailboxRouteUseCase,
     private val signatureCrypto: DetachedSignatureCrypto,
     private val payloadEncoder: MailboxRoutePayloadEncoder
 ) : TypedProtocolPacketHandler {
@@ -38,7 +38,7 @@ class MailboxRoutePacketHandler(
                     signingPublicKey = signingPublicKey,
                     signature = route.identitySignature
                 ).getOrThrow()
-            repository.saveRemote(context.contactId, route).getOrThrow()
+            saveContactMailboxRoute(context.contactId, route).getOrThrow()
             logger.info { "Mailbox route of contact ${context.contactId} saved; messages to them now go into their mailbox" }
         }
 

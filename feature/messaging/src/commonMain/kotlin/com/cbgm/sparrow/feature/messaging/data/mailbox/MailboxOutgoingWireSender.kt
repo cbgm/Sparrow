@@ -11,7 +11,6 @@ import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.OutgoingWireAcceptance
 import com.cbgm.sparrow.feature.messaging.domain.repository.OutgoingWireRepository
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import kotlinx.coroutines.TimeoutCancellationException
 
 /**
@@ -25,7 +24,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 internal class MailboxOutgoingWireSender(
     private val routingIdDataSource: RoutingIdLocalDataSource,
     private val transportConfig: TransportConfig,
-    private val mailboxRouteRepository: MailboxRouteRepository,
+    private val mailboxRoutes: MailboxRouteLocalDataSource,
     private val mailboxDataSource: MailboxRemoteDataSource,
     private val invitationLetters: InvitationLetterDataSource,
     private val aliasBinding: PhoneAliasBinding,
@@ -60,7 +59,7 @@ internal class MailboxOutgoingWireSender(
                 if (recipientAddress.startsWith(BOOTSTRAP_ROUTING_ID_PREFIX)) {
                     null
                 } else {
-                    (recipientContactId?.let { mailboxRouteRepository.remoteForContact(it) } ?: mailboxRouteRepository.remoteForRecipientRoutingId(recipientAddress))
+                    (recipientContactId?.let { mailboxRoutes.remoteForContact(it) } ?: mailboxRoutes.remoteForRecipientRoutingId(recipientAddress))
                         .getOrThrow()
                         ?.takeIf { it.expiresAtEpochMilliseconds > createdAt }
                         ?.takeIf { it.isOnCurrentNetwork() }

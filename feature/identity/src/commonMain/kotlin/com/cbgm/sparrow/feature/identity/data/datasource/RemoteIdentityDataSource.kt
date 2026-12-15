@@ -6,12 +6,10 @@ import com.cbgm.sparrow.data.database.entity.ContactPublicIdentityEntity
 import com.cbgm.sparrow.feature.identity.data.model.RemoteIdentityImportOriginDto
 import com.cbgm.sparrow.feature.identity.data.model.StoredKeyExchangeStatusDto
 import com.cbgm.sparrow.feature.identity.data.model.StoredVerificationStatusDto
-import com.cbgm.sparrow.protocol.mailbox.MailboxCapabilityLifecycle
 import kotlinx.coroutines.flow.Flow
 
 internal class RemoteIdentityDataSource(
-    private val remoteIdentityDao: RemoteIdentityDao,
-    private val mailboxCapabilityLifecycle: MailboxCapabilityLifecycle
+    private val remoteIdentityDao: RemoteIdentityDao
 ) {
     fun observeAll(): Flow<List<ContactPublicIdentityEntity>> = remoteIdentityDao.observeAll()
 
@@ -46,7 +44,6 @@ internal class RemoteIdentityDataSource(
             check(!identityIsPinned) {
                 "Stored mutual or verified identity cannot be replaced without an explicit reset"
             }
-            mailboxCapabilityLifecycle.revokeForContact(peerId).getOrThrow()
         }
 
         if (sameIdentity) {
@@ -95,7 +92,6 @@ internal class RemoteIdentityDataSource(
                 previous.keyExchangeStatus != StoredKeyExchangeStatusDto.MUTUAL.name &&
                     previous.verificationStatus != StoredVerificationStatusDto.VERIFIED.name
             ) { "Stored mutual or verified identity cannot be replaced without an explicit reset" }
-            mailboxCapabilityLifecycle.revokeForContact(peerId).getOrThrow()
         }
         val locallyImported = (sameIdentity && existing.locallyImported == true) ||
             origin == RemoteIdentityImportOriginDto.LOCAL_IMPORT || origin == RemoteIdentityImportOriginDto.TRUSTED_QR_IMPORT
@@ -220,7 +216,6 @@ internal class RemoteIdentityDataSource(
                 ) {
                     "Stored mutual or verified identity cannot be replaced without an explicit reset"
                 }
-                mailboxCapabilityLifecycle.revokeForContact(peerId).getOrThrow()
             }
             remoteIdentityDao.upsert(
                 ContactPublicIdentityEntity(

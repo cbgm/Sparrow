@@ -22,6 +22,9 @@ import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxCreationWorkSolver
 import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxOutgoingWireSender
 import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxRepositoryImpl
+import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxRouteLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.mailbox.RoomMailboxRouteLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.repository.MailboxRouteRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.repository.PhoneAliasOwnerRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.route.circuit.CircuitMailboxEngine
 import com.cbgm.sparrow.feature.messaging.data.route.circuit.CircuitRunner
@@ -31,6 +34,7 @@ import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationLetterRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationMailboxRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository
+import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRouteRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.OutgoingWireRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneAliasOwnerRepository
 import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
@@ -42,6 +46,15 @@ import org.koin.dsl.module
 /** Mailboxes, invitation letters and file transfers, all through the circuits. */
 internal val mailboxModule =
     module {
+        single<MailboxRouteLocalDataSource> { RoomMailboxRouteLocalDataSource(dao = get()) }
+
+        single<MailboxRouteRepository> {
+            MailboxRouteRepositoryImpl(
+                dataSource = get<MailboxRouteLocalDataSource>(),
+                mailboxDataSource = get<MailboxRemoteDataSource>()
+            )
+        }
+
         single<InvitationMailboxStore> {
             DataStoreInvitationMailboxStore(dataStore = get(), json = get(qualifier = named(GATEWAY_JSON_QUALIFIER)))
         }
@@ -117,7 +130,7 @@ internal val mailboxModule =
             MailboxOutgoingWireSender(
                 routingIdDataSource = get<RoutingIdLocalDataSource>(),
                 transportConfig = get<TransportConfig>(),
-                mailboxRouteRepository = get(),
+                mailboxRoutes = get<MailboxRouteLocalDataSource>(),
                 mailboxDataSource = get<MailboxRemoteDataSource>(),
                 invitationLetters = get<InvitationLetterDataSource>(),
                 aliasBinding = get<AliasClaimRegistrar>(),

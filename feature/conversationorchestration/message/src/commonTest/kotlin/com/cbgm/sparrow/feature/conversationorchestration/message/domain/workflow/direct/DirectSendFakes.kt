@@ -172,12 +172,14 @@ private class FakePendingChanges(
 
     override suspend fun discard(peerId: String, invitationId: String): Result<Unit> = error(NOT_USED)
 
-    override suspend fun approveReplacement(
+    override suspend fun confirmReplacement(
         peerId: String,
         invitationId: String,
         presentedSigningFingerprint: String,
         presentedEncryptionFingerprint: String
     ): Result<Unit> = error(NOT_USED)
+
+    override suspend fun replaceConfirmedIdentity(peerId: String, invitationId: String): Result<Unit> = error(NOT_USED)
 }
 
 private object NoBlockedContacts : ContactBlocklistRepository {

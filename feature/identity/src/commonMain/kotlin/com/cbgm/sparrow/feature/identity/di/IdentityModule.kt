@@ -157,10 +157,7 @@ val identityModule =
         }
         single<IdentityKeyGenerator> { SodiumIdentityKeyGenerator() }
         single<LocalIdentityChangeHandler> {
-            IdentityLocalResetHandler(
-                mailboxCapabilityLifecycle = get(),
-                localIdentityDataResetter = get()
-            )
+            IdentityLocalResetHandler(localIdentityDataResetter = get())
         }
         singleOf(::LocalIdentitySharingDataSource)
         singleOf(::LocalIdentitySharingRepositoryImpl) { bind<LocalIdentitySharingRepository>() }
@@ -184,15 +181,15 @@ val identityModule =
         factory { ObservePendingRemoteIdentityChangesUseCase(repository = get()) }
         factory { DismissPendingRemoteIdentityChangeUseCase(repository = get()) }
         factory { DeclinePendingRemoteIdentityChangeUseCase(get(), get(), get(), get(), get()) }
-        factory { ApprovePendingRemoteIdentityChangeUseCase(repository = get()) }
+        factory { ApprovePendingRemoteIdentityChangeUseCase(repository = get(), revokeContactMailboxes = get()) }
         singleOf(::RemoteIdentityReadRepositoryImpl) { bind<RemoteIdentityReadRepository>() }
         factory { GetRemoteIdentityUseCase(repository = get()) }
         factory { FindRemoteIdentityPeerIdUseCase(repository = get()) }
         factory { ObserveRemoteIdentitiesUseCase(repository = get()) }
         single<RemoteIdentityImportRepository> {
-            RemoteIdentityImportRepositoryImpl(remoteIdentityDao = get(), mailboxCapabilityLifecycle = get())
+            RemoteIdentityImportRepositoryImpl(remoteIdentityDao = get())
         }
-        factory { ImportRemoteIdentityUseCase(repository = get()) }
+        factory { ImportRemoteIdentityUseCase(repository = get(), getRemoteIdentity = get(), revokeContactMailboxes = get()) }
         singleOf(::IdentityVerificationReceiptEncoder)
         singleOf(::IdentityVerificationDataSource)
         singleOf(::IdentityVerificationRepositoryImpl) { bind<IdentityVerificationRepository>() }
@@ -218,16 +215,16 @@ val identityModule =
         factory { InvalidateIdentityExchangeUseCase(repository = get()) }
         factory { GetIdentityExchangeClosureUseCase(repository = get()) }
         factory { CloseIdentityExchangeUseCase(repository = get()) }
-        factory { ReceiveIdentityExchangeUseCase(repository = get()) }
+        factory { ReceiveIdentityExchangeUseCase(repository = get(), getRemoteIdentity = get(), revokeContactMailboxes = get()) }
         factory { ReceiveManualIdentityUseCase(repository = get()) }
         factory { ReceiveIdentityAcknowledgementUseCase(repository = get()) }
         factory { ReassignIdentityExchangePeerUseCase(repository = get()) }
-        factory { ReceiveIdentityExchangeAcceptedUseCase(repository = get()) }
+        factory { ReceiveIdentityExchangeAcceptedUseCase(repository = get(), getRemoteIdentity = get(), revokeContactMailboxes = get()) }
         factory { RecordRemoteIdentityDeclineUseCase(repository = get()) }
         factory { ReceiveIdentityReadyUseCase(repository = get()) }
-        factory { StageRemoteIdentityUseCase(repository = get()) }
-        factory { AcceptRemoteIdentityHandshakeUseCase(repository = get()) }
-        factory { EstablishMutualIdentityUseCase(repository = get()) }
+        factory { StageRemoteIdentityUseCase(repository = get(), getRemoteIdentity = get(), revokeContactMailboxes = get()) }
+        factory { AcceptRemoteIdentityHandshakeUseCase(repository = get(), getRemoteIdentity = get(), revokeContactMailboxes = get()) }
+        factory { EstablishMutualIdentityUseCase(repository = get(), getRemoteIdentity = get(), revokeContactMailboxes = get()) }
         factory { EnsureRemoteSigningIdentityUseCase(repository = get()) }
         factory { ApplyRemoteProfilePictureMetadataUseCase(processor = get()) }
 
@@ -328,7 +325,8 @@ val identityModule =
         single {
             RecoverIncompleteIdentityUseCase(
                 identityRepository = get<IdentityRepository>(),
-                localIdentityChangeHandler = get()
+                localIdentityChangeHandler = get(),
+                revokeAllMailboxes = get()
             )
         }
 
