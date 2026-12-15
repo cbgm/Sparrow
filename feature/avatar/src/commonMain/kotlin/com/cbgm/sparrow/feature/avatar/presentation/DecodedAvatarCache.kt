@@ -13,7 +13,7 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
  * Decoded avatar pictures for the whole app, one per target, so a list showing the same avatar many times decodes it
  * once. A new picture (other change time) replaces the old one.
  */
-internal object DecodedAvatarCache {
+internal class DecodedAvatarCache {
     private val mutex = Mutex()
     private val entries = mutableMapOf<AvatarTarget, Pair<Long, ImageBitmap?>>()
 

@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.di
 
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.feature.messaging.domain.usecase.AcknowledgeMessagingFailureUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveMessagingFailureEventsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveMessagingIndicatorsUseCase
@@ -20,7 +21,8 @@ val messagingModule =
         single<OutboxRunner> {
             RetryingOutboxRunner(
                 protocolOutbox = get<ProtocolOutbox>(),
-                outboxProcessor = get<OutboxProcessor>()
+                outboxProcessor = get<OutboxProcessor>(),
+                runnerScope = get<ApplicationCoroutineScope>()
             )
         }
         single { MailboxRoutePayloadEncoder() }

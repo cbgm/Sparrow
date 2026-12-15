@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.expenses.di
 
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.feature.expenses.data.datasource.LocalExchangeRateDataSource
 import com.cbgm.sparrow.feature.expenses.data.datasource.RemoteExchangeRateDataSource
 import com.cbgm.sparrow.feature.expenses.data.repository.ExchangeRateRepositoryImpl
@@ -69,7 +70,8 @@ val expensesModule =
                 scanReceipt = get(),
                 observeExchangeRates = get(),
                 refreshExchangeRates = get(),
-                deleteMediaSelectionFiles = get()
+                deleteMediaSelectionFiles = get(),
+                applicationScope = get<ApplicationCoroutineScope>()
             )
         }
         viewModel {

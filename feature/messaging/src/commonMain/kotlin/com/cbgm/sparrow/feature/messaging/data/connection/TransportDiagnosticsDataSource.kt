@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.connection
 
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.messaging.data.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.directory.FailedNodeTracker
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint

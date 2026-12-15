@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.voice.di
 
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.feature.voice.device.AndroidVoicePlayer
 import com.cbgm.sparrow.feature.voice.device.AndroidVoiceRecorder
 import com.cbgm.sparrow.feature.voice.device.AndroidVoiceTranscriptionRepository
@@ -12,7 +13,7 @@ import org.koin.dsl.module
 
 actual val platformVoiceModule =
     module {
-        single<VoiceRecorder> { AndroidVoiceRecorder(context = androidContext()) }
+        single<VoiceRecorder> { AndroidVoiceRecorder(context = androidContext(), applicationScope = get<ApplicationCoroutineScope>()) }
         single<VoicePlayer> { AndroidVoicePlayer() }
         single { AndroidWhisperModelStore(context = androidContext()) }
         single<VoiceTranscriptionRepository> { AndroidVoiceTranscriptionRepository(modelStore = get()) }

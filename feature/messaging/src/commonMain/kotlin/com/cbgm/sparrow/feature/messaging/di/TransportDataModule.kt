@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.messaging.di
 
 import com.cbgm.sparrow.core.util.phone.PhoneNumberNormalizer
-import com.cbgm.sparrow.feature.messaging.data.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.connection.CountingConnectionKeepAlive
+import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.http.createPlatformHttpClient
 import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource
 import com.cbgm.sparrow.feature.messaging.data.mailbox.createGatewayJson

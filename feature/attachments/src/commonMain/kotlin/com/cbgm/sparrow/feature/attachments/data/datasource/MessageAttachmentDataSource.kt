@@ -18,6 +18,8 @@ import com.cbgm.sparrow.data.database.dao.VoiceTranscriptDao
 import com.cbgm.sparrow.data.database.entity.MessageBlobEntity
 import com.cbgm.sparrow.data.database.entity.MessagePartEntity
 import com.cbgm.sparrow.data.database.entity.VoiceTranscriptEntity
+import com.cbgm.sparrow.feature.attachments.data.mapper.ContactAttachmentPayload
+import com.cbgm.sparrow.feature.attachments.data.mapper.LocationAttachmentPayload
 import com.cbgm.sparrow.feature.attachments.data.mapper.flattenForPersistence
 import com.cbgm.sparrow.feature.attachments.data.mapper.toDto
 import com.cbgm.sparrow.feature.attachments.data.mapper.toDtos
@@ -31,8 +33,6 @@ import com.cbgm.sparrow.feature.attachments.data.mapper.toVoiceAttachmentTranscr
 import com.cbgm.sparrow.feature.attachments.data.model.AttachmentMessageContextDto
 import com.cbgm.sparrow.feature.attachments.data.model.AttachmentStorageSummaryDto
 import com.cbgm.sparrow.feature.attachments.data.model.LocalAttachmentDto
-import com.cbgm.sparrow.feature.attachments.util.ContactAttachmentPayload
-import com.cbgm.sparrow.feature.attachments.util.LocationAttachmentPayload
 import com.cbgm.sparrow.protocol.attachment.GroupPinnedAttachmentSource
 import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 import com.cbgm.sparrow.protocol.attachment.MessagePartContentSource
@@ -45,6 +45,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -63,6 +65,8 @@ internal class MessageAttachmentDataSource(
     // Copy-on-write map in an atomic reference: java.util.concurrent is not available on iOS.
     @OptIn(ExperimentalAtomicApi::class)
     private val pinnedFileNames = AtomicReference(emptyMap<String, String>())
+    private val cachingMessageIds = mutableSetOf<String>()
+    private val cachingMessageIdsMutex = Mutex()
 
     override suspend fun contact(partId: String): Contact? =
         runCatching { ContactAttachmentPayload.decode(loadBytes(partId)) }
@@ -207,6 +211,17 @@ internal class MessageAttachmentDataSource(
         }
 
     suspend fun cacheIncoming(messageId: String) {
+        if (messageId.isBlank()) return
+        val shouldCache = cachingMessageIdsMutex.withLock { cachingMessageIds.add(messageId) }
+        if (!shouldCache) return
+        try {
+            cacheIncomingParts(messageId)
+        } finally {
+            cachingMessageIdsMutex.withLock { cachingMessageIds.remove(messageId) }
+        }
+    }
+
+    private suspend fun cacheIncomingParts(messageId: String) {
         coroutineScope {
             attachmentDao.findBlobPartsByMessageId(messageId)
                 .map { part ->

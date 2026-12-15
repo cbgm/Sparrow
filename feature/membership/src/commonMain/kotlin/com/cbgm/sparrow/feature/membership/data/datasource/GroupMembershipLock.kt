@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.membership.data
+package com.cbgm.sparrow.feature.membership.data.datasource
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

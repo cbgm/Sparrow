@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.messaging.data
+package com.cbgm.sparrow.feature.messaging.data.connection
 
 internal data class TransportConfig(
     val trustedRegistryRootNodeId: String? = null,

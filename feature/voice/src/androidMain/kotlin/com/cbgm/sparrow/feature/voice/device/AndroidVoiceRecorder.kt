@@ -7,20 +7,19 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import androidx.core.content.ContextCompat
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.feature.voice.domain.model.VoiceRecording
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
 
 class AndroidVoiceRecorder(
-    private val context: Context
+    private val context: Context,
+    private val applicationScope: ApplicationCoroutineScope
 ) : VoiceRecorder {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var audioRecord: AudioRecord? = null
     private var readJob: Job? = null
     private var output: ByteArrayOutputStream? = null
@@ -65,7 +64,7 @@ class AndroidVoiceRecorder(
         recordedPcmBytes = 0L
         recorder.startRecording()
         readJob =
-            scope.launch {
+            applicationScope.launch(Dispatchers.IO) {
                 val buffer = ByteArray(minBufferSize)
                 while (isActive && recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
                     val read = recorder.read(buffer, 0, buffer.size)

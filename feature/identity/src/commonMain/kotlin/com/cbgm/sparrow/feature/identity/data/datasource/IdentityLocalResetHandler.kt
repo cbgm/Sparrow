@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.identity.data
+package com.cbgm.sparrow.feature.identity.data.datasource
 
 import com.cbgm.sparrow.data.database.identity.LocalIdentityDataResetter
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityChangeHandler

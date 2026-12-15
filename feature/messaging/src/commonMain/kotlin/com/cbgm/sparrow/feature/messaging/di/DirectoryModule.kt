@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.di
 
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
-import com.cbgm.sparrow.feature.messaging.data.TransportConfig
+import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneDirectorySynchronizer
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.directory.DataStoreNodeDirectoryCache

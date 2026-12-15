@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.messaging.di
 
 import com.cbgm.sparrow.core.crypto.circuit.CircuitCipher
 import com.cbgm.sparrow.core.crypto.sealing.SealedMessageCipher
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryCache
 import com.cbgm.sparrow.feature.messaging.data.route.DirectSendingPolicy
 import com.cbgm.sparrow.feature.messaging.data.route.RelaySelector
@@ -41,7 +42,7 @@ internal val routeModule =
             )
         } bind CircuitPort::class
 
-        single { RouteStateSource(circuits = get(), preferences = get()) }
+        single { RouteStateSource(circuits = get(), preferences = get(), scope = get<ApplicationCoroutineScope>()) }
 
         single<DirectSendingPort> { DirectSendingPolicy(circuits = get(), preferences = get(), routeState = get()) }
 
@@ -54,5 +55,5 @@ internal val routeModule =
             )
         }
 
-        single<RouteProtectionRepository> { RouteProtectionRepositoryImpl(routeState = get()) }
+        single<RouteProtectionRepository> { RouteProtectionRepositoryImpl(routeState = get(), scope = get<ApplicationCoroutineScope>()) }
     }

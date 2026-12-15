@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.attachments.util
+package com.cbgm.sparrow.feature.attachments.data.mapper
 
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 

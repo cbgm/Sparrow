@@ -6,11 +6,11 @@ import com.cbgm.sparrow.feature.identity.crypto.IdentityAcknowledgementPayloadEn
 import com.cbgm.sparrow.feature.identity.crypto.IdentityKeyGenerator
 import com.cbgm.sparrow.feature.identity.crypto.SodiumIdentityAcknowledgementCrypto
 import com.cbgm.sparrow.feature.identity.crypto.SodiumIdentityKeyGenerator
-import com.cbgm.sparrow.feature.identity.data.IdentityLocalResetHandler
 import com.cbgm.sparrow.feature.identity.data.datasource.ApprovedIdentityReconnectionDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.DirectIdentitySetupModeLocalDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityExchangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityExchangeStoreDataSource
+import com.cbgm.sparrow.feature.identity.data.datasource.IdentityLocalResetHandler
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityVerificationDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentityKeyDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentityProfileDataSource

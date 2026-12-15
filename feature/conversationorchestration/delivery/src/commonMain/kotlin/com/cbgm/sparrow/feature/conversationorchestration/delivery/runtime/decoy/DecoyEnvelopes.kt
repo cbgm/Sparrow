@@ -10,8 +10,6 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.DeliverMailboxEnvelopeU
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveDecoyCountUseCase
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.getAndUpdate
@@ -34,7 +32,7 @@ class DecoyEnvelopes(
     private val deliverMailboxEnvelope: DeliverMailboxEnvelopeUseCase,
     private val random: Random = Random.Default,
     private val now: () -> Long = SystemClock::nowEpochMilliseconds,
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope: CoroutineScope
 ) {
     private val logger = SparrowLog.withTag("DecoyEnvelopes")
     private val lastBurstAt = MutableStateFlow(NO_BURST)

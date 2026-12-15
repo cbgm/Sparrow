@@ -2,11 +2,11 @@ package com.cbgm.sparrow.feature.safety.data.repository
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModel
+import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyClassifier
+import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyStructuralAnalyzer
 import com.cbgm.sparrow.feature.safety.data.model.GeneratedMessageSafetyMlpModel
 import com.cbgm.sparrow.feature.safety.domain.model.MessageSafetyReason
 import com.cbgm.sparrow.feature.safety.domain.repository.MessageSafetyAnalysisRepository
-import com.cbgm.sparrow.feature.safety.util.MessageSafetyClassifier
-import com.cbgm.sparrow.feature.safety.util.MessageSafetyStructuralAnalyzer
 
 class MessageSafetyAnalysisRepositoryImpl(
     private val structuralAnalyzer: MessageSafetyStructuralAnalyzer,

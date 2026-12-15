@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.expenses.domain.usecase
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
-import com.cbgm.sparrow.feature.expenses.domain.ExpenseRevisions
 import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseGroup
+import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseRevisions
 import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseSummary
 import com.cbgm.sparrow.feature.expenses.domain.repository.ExpenseComposerRepository
 import kotlinx.coroutines.flow.Flow

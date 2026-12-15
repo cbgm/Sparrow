@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.expenses.domain
+package com.cbgm.sparrow.feature.expenses.domain.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

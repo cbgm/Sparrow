@@ -4,7 +4,7 @@ import com.cbgm.sparrow.core.crypto.sealing.SealedMessageCipher
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.messaging.data.TransportConfig
+import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryVerifier
 import com.cbgm.sparrow.feature.messaging.data.directory.SignedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource

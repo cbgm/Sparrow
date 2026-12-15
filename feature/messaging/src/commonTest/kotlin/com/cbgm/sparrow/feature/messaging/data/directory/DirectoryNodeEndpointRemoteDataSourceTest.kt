@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.messaging.data.directory
 
 import com.cbgm.sparrow.core.crypto.hash.Sha256CryptoHash
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
-import com.cbgm.sparrow.feature.messaging.data.TransportConfig
+import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.mailbox.createGatewayJson
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint

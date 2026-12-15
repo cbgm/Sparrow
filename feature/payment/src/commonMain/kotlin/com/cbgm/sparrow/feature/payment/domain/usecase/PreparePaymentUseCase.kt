@@ -2,13 +2,13 @@ package com.cbgm.sparrow.feature.payment.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.flatMap
 import com.cbgm.sparrow.core.util.result.safeCall
-import com.cbgm.sparrow.feature.payment.domain.SepaPaymentPolicy
 import com.cbgm.sparrow.feature.payment.domain.model.BankDetails
 import com.cbgm.sparrow.feature.payment.domain.model.InvalidPaymentDetailsException
 import com.cbgm.sparrow.feature.payment.domain.model.PaymentSelection
 import com.cbgm.sparrow.feature.payment.domain.model.PaymentUnavailableException
 import com.cbgm.sparrow.feature.payment.domain.model.PreparedPayment
 import com.cbgm.sparrow.feature.payment.domain.model.SepaPayment
+import com.cbgm.sparrow.feature.payment.domain.model.SepaPaymentPolicy
 import kotlinx.coroutines.flow.first
 
 class PreparePaymentUseCase(

@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.messaging.data.directory
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.messaging.data.TransportConfig
+import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneDirectorySynchronizer
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.preferences.TransportPreferencesLocalDataSource

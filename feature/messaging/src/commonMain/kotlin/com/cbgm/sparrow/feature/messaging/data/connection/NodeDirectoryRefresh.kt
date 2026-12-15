@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.connection
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.messaging.data.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.controlplane.NodeControlPlaneDiscoverySynchronizer
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint

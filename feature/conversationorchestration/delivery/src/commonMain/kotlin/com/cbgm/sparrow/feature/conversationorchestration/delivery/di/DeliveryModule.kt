@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.di
 
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.feature.conversationorchestration.api.observer.ConversationIndicatorObserver
 import com.cbgm.sparrow.feature.conversationorchestration.api.observer.MailboxSyncObserver
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.datasource.DirectDeliveryDataSource
@@ -134,7 +135,8 @@ private fun Module.registerOutbox() {
             hasProtectingCircuit = get<DirectSendingPort>()::hasProtectingCircuit,
             getLocalMailboxCredentials = get(),
             sealer = get(),
-            deliverMailboxEnvelope = get()
+            deliverMailboxEnvelope = get(),
+            scope = get<ApplicationCoroutineScope>()
         )
     }
     singleOf(::CoverEnvelopeSealer) { bind<DecoySealer>() }

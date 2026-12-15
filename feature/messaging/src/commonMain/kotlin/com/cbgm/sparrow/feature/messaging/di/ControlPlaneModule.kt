@@ -4,7 +4,7 @@ import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.core.crypto.sealing.SealedMessageCipher
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
-import com.cbgm.sparrow.feature.messaging.data.TransportConfig
+import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.controlplane.AliasClaimRegistrar
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneCandidateVerifier
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneConfigurationRepositoryImpl

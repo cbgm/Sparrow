@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.controlplane
 
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.messaging.data.TransportConfig
+import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryVerifier
 import com.cbgm.sparrow.feature.messaging.data.directory.SignedNodeDirectoryDto

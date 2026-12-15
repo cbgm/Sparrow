@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.directory
 
-import com.cbgm.sparrow.feature.messaging.data.TransportConfig
+import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.domain.model.GatewayNode
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.model.toGatewayNode

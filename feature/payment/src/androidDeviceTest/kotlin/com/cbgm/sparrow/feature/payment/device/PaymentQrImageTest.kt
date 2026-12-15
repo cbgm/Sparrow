@@ -4,9 +4,9 @@ import android.graphics.BitmapFactory
 import com.cbgm.sparrow.feature.media.device.QrCodeRenderRequest
 import com.cbgm.sparrow.feature.media.device.renderQrCode
 import com.cbgm.sparrow.feature.payment.device.mapper.toQrCodeRenderRequest
-import com.cbgm.sparrow.feature.payment.domain.SepaPaymentPolicy
 import com.cbgm.sparrow.feature.payment.domain.model.BankDetails
 import com.cbgm.sparrow.feature.payment.domain.model.SepaPayment
+import com.cbgm.sparrow.feature.payment.domain.model.SepaPaymentPolicy
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
 import com.google.zxing.MultiFormatReader

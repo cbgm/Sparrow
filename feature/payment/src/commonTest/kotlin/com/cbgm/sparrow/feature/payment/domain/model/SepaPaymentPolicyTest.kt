@@ -1,7 +1,5 @@
-package com.cbgm.sparrow.feature.payment.domain
+package com.cbgm.sparrow.feature.payment.domain.model
 
-import com.cbgm.sparrow.feature.payment.domain.model.BankDetails
-import com.cbgm.sparrow.feature.payment.domain.model.SepaPayment
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

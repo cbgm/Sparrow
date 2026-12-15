@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.connection
 
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.preferences.TransportPreferencesLocalDataSource
@@ -13,14 +14,13 @@ import com.cbgm.sparrow.feature.messaging.domain.rule.PreferredNodeReturnPolicy
 import com.cbgm.sparrow.feature.messaging.domain.rule.isRecoverableConnectivityFailure
 import com.cbgm.sparrow.feature.messaging.domain.rule.isUnavailableNodeDirectory
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,12 +50,12 @@ internal class HomeNodeConnection(
     private val nodeEndpointDataSource: NodeEndpointRemoteDataSource,
     private val directoryRefresh: NodeDirectoryRefresh,
     private val diagnostics: TransportDiagnosticsDataSource,
+    private val applicationScope: ApplicationCoroutineScope,
     private val preferences: TransportPreferencesLocalDataSource? = null
 ) : TransportConnectionPort {
     private val logger = SparrowLog.withTag("HomeNodeConnection")
 
     // IO, not Default: the many CPU-heavy startup tasks share Default and would delay connecting.
-    private val connectionScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var connectionLoopJob: Job? = null
     private var aliasClaimJob: Job? = null
 
@@ -77,8 +77,8 @@ internal class HomeNodeConnection(
             return
         }
 
-        connectionLoopJob = connectionScope.launch { runConnectionLoop() }
-        aliasClaimJob = connectionScope.launch { aliasClaims.run() }
+        connectionLoopJob = applicationScope.launch(Dispatchers.IO) { runConnectionLoop() }
+        aliasClaimJob = applicationScope.launch(Dispatchers.IO) { aliasClaims.run() }
     }
 
     override suspend fun stop() {
@@ -126,7 +126,7 @@ internal class HomeNodeConnection(
         // so a removed or changed node is not retried from stale data.
         var useCachedDirectory = true
 
-        while (connectionScope.isActive) {
+        while (currentCoroutineContext().isActive) {
             val connected = runConnectionAttempt(useCachedDirectory)
             useCachedDirectory = connected
 
@@ -204,7 +204,7 @@ internal class HomeNodeConnection(
             if (useCachedDirectory) nodeEndpointDataSource.resolveCached(routingId).getOrNull() else null
         val endpoints =
             if (cachedEndpoints != null) {
-                directoryRefresh.refreshInBackground(connectionScope, routingId)
+                directoryRefresh.refreshInBackground(applicationScope, routingId)
                 cachedEndpoints
             } else {
                 // resolveCached already rejected the cache, so skip checking it again and fetch.

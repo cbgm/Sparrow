@@ -5,14 +5,14 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.attachments.data.datasource.MessageAttachmentDataSource
+import com.cbgm.sparrow.feature.attachments.data.mapper.ContactAttachmentPayload
+import com.cbgm.sparrow.feature.attachments.data.mapper.LocationAttachmentPayload
 import com.cbgm.sparrow.feature.attachments.data.mapper.toAttachmentStorageSummary
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentStorageSummary
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
 import com.cbgm.sparrow.feature.attachments.domain.model.LocalAttachment
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentRepository
-import com.cbgm.sparrow.feature.attachments.util.ContactAttachmentPayload
-import com.cbgm.sparrow.feature.attachments.util.LocationAttachmentPayload
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

@@ -1,9 +1,10 @@
 package com.cbgm.sparrow.feature.messaging.di
 
-import com.cbgm.sparrow.feature.messaging.data.TransportConfig
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.feature.messaging.data.connection.AliasClaimSchedule
 import com.cbgm.sparrow.feature.messaging.data.connection.HomeNodeConnection
 import com.cbgm.sparrow.feature.messaging.data.connection.NodeDirectoryRefresh
+import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.connection.TransportDiagnosticsDataSource
 import com.cbgm.sparrow.feature.messaging.data.connection.TransportDiagnosticsRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.controlplane.AliasClaimRegistrar
@@ -40,6 +41,7 @@ internal val connectionModule =
                         diagnostics = get<TransportDiagnosticsDataSource>()
                     ),
                 diagnostics = get<TransportDiagnosticsDataSource>(),
+                applicationScope = get<ApplicationCoroutineScope>(),
                 preferences = get()
             )
         }

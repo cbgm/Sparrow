@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.polls.util
+package com.cbgm.sparrow.feature.polls.domain.model
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessageAttachmentPolicy
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PollPolicy

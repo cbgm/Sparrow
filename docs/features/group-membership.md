@@ -19,8 +19,6 @@ State/protocol/security:
 - `GroupMembershipPayloadEncoder`
 - `GroupSecurityRepositoryImpl`
 - `GroupWelcomeSecurity`
-- `GroupActivationPolicy`
-- `resolveInvitationUpdatedAt()` (in `GroupInvitationTimestampPolicy.kt`)
 
 Repositories/datasources:
 

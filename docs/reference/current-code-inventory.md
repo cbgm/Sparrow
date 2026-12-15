@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5345**
+- Declarations detected: **5343**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -113,7 +113,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `IdentityKeyPair` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/crypto/IdentityKeyPair.kt` |
 | `SodiumIdentityAcknowledgementCrypto` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/crypto/SodiumIdentityAcknowledgementCrypto.kt` |
 | `SodiumIdentityKeyGenerator` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/crypto/SodiumIdentityKeyGenerator.kt` |
-| `IdentityLocalResetHandler` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/IdentityLocalResetHandler.kt` |
 | `ApprovedIdentityReconnectionDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/ApprovedIdentityReconnectionDataSource.kt` |
 | `DirectIdentitySetupModeLocalDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/DirectIdentitySetupModeLocalDataSource.kt` |
 | `IdentityExchangeDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/IdentityExchangeDataSource.kt` |
@@ -328,6 +327,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `RemoteIdentityImportRepositoryImplIntegrationTest` | class | `androidDeviceTest` | `feature/identity/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/identity/data/repository/RemoteIdentityImportRepositoryImplIntegrationTest.kt` |
 | `AndroidPrivateKeyStorageTest` | class | `androidDeviceTest` | `feature/identity/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/identity/device/AndroidPrivateKeyStorageTest.kt` |
 | `IdentityCryptoTest` | class | `androidDeviceTest` | `feature/identity/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/identity/device/IdentityCryptoTest.kt` |
+| `IdentityLocalResetHandler` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/IdentityLocalResetHandler.kt` |
 | `LocalIdentityKeyRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/LocalIdentityKeyRepositoryImpl.kt` |
 | `LocalDeviceIdentity` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/LocalDeviceIdentity.kt` |
 | `LocalIdentityChangeHandler` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/LocalIdentityChangeHandler.kt` |
@@ -904,7 +904,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `Avatar` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/Avatar.kt` |
 | `AvatarEditResult` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarEditResult.kt` |
 | `AvatarImage` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarImage.kt` |
-| `DecodedAvatarCache` | object | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/presentation/DecodedAvatarCache.kt` |
+| `DecodedAvatarCache` | class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/presentation/DecodedAvatarCache.kt` |
 | `AvatarTarget` | interface | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarTarget.kt` |
 | `Group` | data class | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarTarget.kt` |
 | `LocalUser` | object | `commonMain` | `feature/avatar/src/commonMain/kotlin/com/cbgm/sparrow/feature/avatar/domain/model/AvatarTarget.kt` |
@@ -3464,9 +3464,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GroupKeyConfirmation` | object | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/crypto/GroupKeyConfirmation.kt` |
 | `GroupKeyStore` | interface | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/crypto/GroupKeyStore.kt` |
 | `SodiumGroupCrypto` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/crypto/SodiumGroupCrypto.kt` |
-| `GroupMembershipLock` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/GroupMembershipLock.kt` |
-| `GroupMembershipEvent` | enum class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/GroupMembershipStateMachine.kt` |
-| `GroupMembershipStateMachine` | object | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/GroupMembershipStateMachine.kt` |
 | `GroupConversationMembershipDataSource` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupConversationMembershipDataSource.kt` |
 | `GroupEpochDataSource` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupEpochDataSource.kt` |
 | `MemberIdentityDto` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupEpochDataSource.kt` |
@@ -3607,8 +3604,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `VerifyGroupKeyConfirmationUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/VerifyGroupKeyConfirmationUseCase.kt` |
 | `WasGroupMembershipDeletedUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/WasGroupMembershipDeletedUseCase.kt` |
 | `AndroidGroupKeyStore` | class | `androidMain` | `feature/membership/src/androidMain/kotlin/com/cbgm/sparrow/feature/membership/device/AndroidGroupKeyStore.kt` |
-| `GroupActivationPolicyTest` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/GroupActivationPolicyTest.kt` |
-| `GroupMembershipStateMachineTest` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/GroupMembershipStateMachineTest.kt` |
 | `GroupPacketBroadcasterTest` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupPacketBroadcasterTest.kt` |
 | `RecordingProtocolOutbox` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupPacketBroadcasterTest.kt` |
 | `PendingGroupRemovalPolicyTest` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/policy/PendingGroupRemovalPolicyTest.kt` |
@@ -3626,7 +3621,10 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SodiumGroupCryptoTest` | class | `androidDeviceTest` | `feature/membership/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/membership/crypto/SodiumGroupCryptoTest.kt` |
 | `TestIdentityKeys` | class | `androidDeviceTest` | `feature/membership/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/membership/crypto/SodiumGroupCryptoTest.kt` |
 | `AndroidGroupKeyStoreTest` | class | `androidDeviceTest` | `feature/membership/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/membership/device/AndroidGroupKeyStoreTest.kt` |
+| `GroupMembershipLock` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupMembershipLock.kt` |
 | `GroupOwnerSecurityDataSource` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupOwnerSecurityDataSource.kt` |
+| `GroupMembershipStateMachine` | object | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/policy/GroupMembershipStateMachine.kt` |
+| `GroupMembershipEvent` | enum class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/policy/GroupMembershipStateMachine.kt` |
 | `GroupMemberLifecycleSnapshot` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/GroupConversationMembershipSnapshot.kt` |
 | `GroupConversationMembershipSnapshot` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/GroupConversationMembershipSnapshot.kt` |
 | `GroupKeyMaterial` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/GroupKeyMaterial.kt` |
@@ -3640,6 +3638,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ObserveMembershipVerificationSnapshotUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/ObserveMembershipVerificationSnapshotUseCase.kt` |
 | `RestoreGroupKeysUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/RestoreGroupKeysUseCase.kt` |
 | `SecureGroupMessageUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/SecureGroupMessageUseCase.kt` |
+| `GroupMembershipStateMachineTest` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/policy/GroupMembershipStateMachineTest.kt` |
 
 ### `:feature:attachments`
 
@@ -3712,15 +3711,14 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `Content` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/storage/model/AttachmentStorageUiState.kt` |
 | `Error` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/storage/model/AttachmentStorageUiState.kt` |
 | `Loading` | object | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/presentation/storage/model/AttachmentStorageUiState.kt` |
-| `MessageAttachmentCacheQueue` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/runtime/MessageAttachmentCacheQueue.kt` |
-| `ContactAttachmentPayload` | object | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/util/ContactAttachmentPayload.kt` |
-| `LocationAttachmentPayload` | object | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/util/LocationAttachmentPayload.kt` |
 | `AndroidLocationOpener` | class | `androidMain` | `feature/attachments/src/androidMain/kotlin/com/cbgm/sparrow/feature/attachments/device/LocationOpener.android.kt` |
 | `CurrentLocationDelegate` | class | `iosMain` | `feature/attachments/src/iosMain/kotlin/com/cbgm/sparrow/feature/attachments/device/CurrentLocationLauncher.ios.kt` |
 | `IosLocationOpener` | class | `iosMain` | `feature/attachments/src/iosMain/kotlin/com/cbgm/sparrow/feature/attachments/device/LocationOpener.ios.kt` |
 | `MessagePartPersistenceMapperTest` | class | `commonTest` | `feature/attachments/src/commonTest/kotlin/com/cbgm/sparrow/feature/attachments/data/mapper/MessagePartPersistenceMapperTest.kt` |
 | `MessagePartMediaMapperTest` | class | `commonTest` | `feature/attachments/src/commonTest/kotlin/com/cbgm/sparrow/feature/attachments/presentation/mapper/MessagePartMediaMapperTest.kt` |
 | `MessageAttachmentFileDataSourceTest` | class | `androidDeviceTest` | `feature/attachments/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/attachments/data/datasource/MessageAttachmentFileDataSourceTest.kt` |
+| `ContactAttachmentPayload` | object | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/mapper/ContactAttachmentPayload.kt` |
+| `LocationAttachmentPayload` | object | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/mapper/LocationAttachmentPayload.kt` |
 | `CacheIncomingAttachmentsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/CacheIncomingAttachmentsUseCase.kt` |
 | `DeleteConversationAttachmentsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/DeleteConversationAttachmentsUseCase.kt` |
 | `DeleteLocalExpenseReceiptsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/DeleteLocalExpenseReceiptsUseCase.kt` |
@@ -3910,6 +3908,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | Declaration | Kind | Source set | Path |
 |---|---|---|---|
 | `PollComposerRepositoryImpl` | class | `commonMain` | `feature/polls/src/commonMain/kotlin/com/cbgm/sparrow/feature/polls/data/repository/PollComposerRepositoryImpl.kt` |
+| `PollConstants` | object | `commonMain` | `feature/polls/src/commonMain/kotlin/com/cbgm/sparrow/feature/polls/domain/model/PollConstants.kt` |
 | `PollComposerRepository` | interface | `commonMain` | `feature/polls/src/commonMain/kotlin/com/cbgm/sparrow/feature/polls/domain/repository/PollComposerRepository.kt` |
 | `ClearFinishedPollUseCase` | class | `commonMain` | `feature/polls/src/commonMain/kotlin/com/cbgm/sparrow/feature/polls/domain/usecase/ClearFinishedPollUseCase.kt` |
 | `DeletePollDraftUseCase` | class | `commonMain` | `feature/polls/src/commonMain/kotlin/com/cbgm/sparrow/feature/polls/domain/usecase/DeletePollDraftUseCase.kt` |
@@ -3939,7 +3938,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `PollVoterUi` | data class | `commonMain` | `feature/polls/src/commonMain/kotlin/com/cbgm/sparrow/feature/polls/presentation/model/PollVoterUi.kt` |
 | `PollVoterSectionUi` | data class | `commonMain` | `feature/polls/src/commonMain/kotlin/com/cbgm/sparrow/feature/polls/presentation/voters/model/PollVotersUiState.kt` |
 | `PollVotersUiState` | data class | `commonMain` | `feature/polls/src/commonMain/kotlin/com/cbgm/sparrow/feature/polls/presentation/voters/model/PollVotersUiState.kt` |
-| `PollConstants` | object | `commonMain` | `feature/polls/src/commonMain/kotlin/com/cbgm/sparrow/feature/polls/util/PollConstants.kt` |
 | `PollDraftUseCasesTest` | class | `commonTest` | `feature/polls/src/commonTest/kotlin/com/cbgm/sparrow/feature/polls/domain/usecase/PollDraftUseCasesTest.kt` |
 
 ### `:feature:expenses`
@@ -3952,21 +3950,21 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ExchangeRatesCacheDto` | data class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/data/model/ExchangeRateDto.kt` |
 | `ExchangeRateRepositoryImpl` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/data/repository/ExchangeRateRepositoryImpl.kt` |
 | `ExpenseComposerRepositoryImpl` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/data/repository/ExpenseComposerRepositoryImpl.kt` |
-| `ExpenseCurrencies` | object | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/ExpenseCurrencies.kt` |
-| `ExpenseMoney` | object | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/ExpenseMoney.kt` |
-| `ExpensePayments` | object | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/ExpensePayments.kt` |
-| `ExpenseRevisions` | object | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/ExpenseRevisions.kt` |
 | `ExchangeRates` | data class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExchangeRates.kt` |
 | `ExpenseBalance` | data class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpenseBalance.kt` |
 | `ExpenseSettlementSuggestion` | data class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpenseBalance.kt` |
 | `ExpenseCreationContext` | data class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpenseCreationContext.kt` |
 | `ExpenseMember` | data class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpenseCreationContext.kt` |
+| `ExpenseCurrencies` | object | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpenseCurrencies.kt` |
 | `ExpenseGroup` | data class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpenseGroup.kt` |
+| `ExpenseMoney` | object | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpenseMoney.kt` |
 | `ExpenseOverview` | data class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpenseOverview.kt` |
+| `ExpensePayments` | object | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpensePayments.kt` |
 | `Create` | data class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpenseRequest.kt` |
 | `Delete` | data class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpenseRequest.kt` |
 | `Edit` | data class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpenseRequest.kt` |
 | `ExpenseRequest` | interface | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpenseRequest.kt` |
+| `ExpenseRevisions` | object | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpenseRevisions.kt` |
 | `ExpenseSummary` | data class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/model/ExpenseSummary.kt` |
 | `ExchangeRateRepository` | interface | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/repository/ExchangeRateRepository.kt` |
 | `ExpenseComposerRepository` | interface | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/repository/ExpenseComposerRepository.kt` |
@@ -4069,7 +4067,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `BankDetailsStorage` | interface | `commonMain` | `feature/payment/src/commonMain/kotlin/com/cbgm/sparrow/feature/payment/device/BankDetailsStorage.kt` |
 | `PaymentImageLabels` | data class | `commonMain` | `feature/payment/src/commonMain/kotlin/com/cbgm/sparrow/feature/payment/device/PaymentImageLabels.kt` |
 | `PaymentImageRequest` | data class | `commonMain` | `feature/payment/src/commonMain/kotlin/com/cbgm/sparrow/feature/payment/device/PaymentImageLauncher.kt` |
-| `SepaPaymentPolicy` | object | `commonMain` | `feature/payment/src/commonMain/kotlin/com/cbgm/sparrow/feature/payment/domain/SepaPaymentPolicy.kt` |
 | `BankDetails` | data class | `commonMain` | `feature/payment/src/commonMain/kotlin/com/cbgm/sparrow/feature/payment/domain/model/BankDetails.kt` |
 | `PaymentContext` | data class | `commonMain` | `feature/payment/src/commonMain/kotlin/com/cbgm/sparrow/feature/payment/domain/model/PaymentContext.kt` |
 | `PaymentMember` | data class | `commonMain` | `feature/payment/src/commonMain/kotlin/com/cbgm/sparrow/feature/payment/domain/model/PaymentContext.kt` |
@@ -4125,6 +4122,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `TestBankDetailsRepository` | class | `commonTest` | `feature/payment/src/commonTest/kotlin/com/cbgm/sparrow/feature/payment/domain/usecase/PaymentSessionUseCasesTest.kt` |
 | `AndroidBankDetailsStorageTest` | class | `androidDeviceTest` | `feature/payment/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/payment/device/AndroidBankDetailsStorageTest.kt` |
 | `PaymentQrImageTest` | class | `androidDeviceTest` | `feature/payment/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/payment/device/PaymentQrImageTest.kt` |
+| `SepaPaymentPolicy` | object | `commonMain` | `feature/payment/src/commonMain/kotlin/com/cbgm/sparrow/feature/payment/domain/model/SepaPaymentPolicy.kt` |
 
 ### `:core:base`
 
@@ -4445,7 +4443,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `FakeProtocolOutbox` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/runtime/outbox/RetryingOutboxRunnerTest.kt` |
 | `RecordingOutboxProcessor` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/runtime/outbox/RetryingOutboxRunnerTest.kt` |
 | `RetryingOutboxRunnerTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/runtime/outbox/RetryingOutboxRunnerTest.kt` |
-| `TransportConfig` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/TransportConfig.kt` |
 | `BlobChunkStoredDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSource.kt` |
 | `BlobChunksResponseDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSource.kt` |
 | `BlobRejectedException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSource.kt` |
@@ -4684,7 +4681,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SetPreferredNodeUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/SetPreferredNodeUseCase.kt` |
 | `SynchronizeControlPlaneDirectoryUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/SynchronizeControlPlaneDirectoryUseCase.kt` |
 | `FakeTransportPreferencesRepository` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/FakeTransportPreferencesRepository.kt` |
-| `TransportConfigTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/TransportConfigTest.kt` |
 | `CountingTransfers` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSourceTest.kt` |
 | `FakeBlobNode` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSourceTest.kt` |
 | `HttpBlobRemoteDataSourceTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSourceTest.kt` |
@@ -4746,6 +4742,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `FakeDirectory` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/PrepareControlPlaneUseCaseTest.kt` |
 | `PrepareControlPlaneUseCaseTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/PrepareControlPlaneUseCaseTest.kt` |
 | `ControlPlaneReaddAfterRemoveTest` | class | `androidDeviceTest` | `feature/messaging/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneReaddAfterRemoveTest.kt` |
+| `TransportConfig` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/connection/TransportConfig.kt` |
 | `TransportDiagnosticsDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/connection/TransportDiagnosticsDataSource.kt` |
 | `PhoneAttestationStateDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationStateDataSource.kt` |
 | `PhoneVerificationSlot` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneVerificationSlot.kt` |
@@ -4817,6 +4814,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SaveRetiringMailboxCredentialUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/SaveRetiringMailboxCredentialUseCase.kt` |
 | `SetLocalTransportIdentityUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/SetLocalTransportIdentityUseCase.kt` |
 | `WaitForMailboxEnvelopesUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/WaitForMailboxEnvelopesUseCase.kt` |
+| `TransportConfigTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/connection/TransportConfigTest.kt` |
 | `InvitationMailboxDataSourceTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationMailboxDataSourceTest.kt` |
 | `MailboxRouteRepositoryImplTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/repository/MailboxRouteRepositoryImplTest.kt` |
 | `DirectSendingPolicyTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/route/DirectSendingPolicyTest.kt` |
@@ -5310,7 +5308,9 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 | Declaration | Kind | Source set | Path |
 |---|---|---|---|
+| `MessageSafetyClassifier` | class | `commonMain` | `feature/safety/src/commonMain/kotlin/com/cbgm/sparrow/feature/safety/data/datasource/MessageSafetyClassifier.kt` |
 | `MessageSafetyLocalDataSource` | class | `commonMain` | `feature/safety/src/commonMain/kotlin/com/cbgm/sparrow/feature/safety/data/datasource/MessageSafetyLocalDataSource.kt` |
+| `MessageSafetyStructuralAnalyzer` | class | `commonMain` | `feature/safety/src/commonMain/kotlin/com/cbgm/sparrow/feature/safety/data/datasource/MessageSafetyStructuralAnalyzer.kt` |
 | `GeneratedMessageSafetyMlpModel` | object | `commonMain` | `feature/safety/src/commonMain/kotlin/com/cbgm/sparrow/feature/safety/data/model/GeneratedMessageSafetyMlpModel.kt` |
 | `HeadDto` | data class | `commonMain` | `feature/safety/src/commonMain/kotlin/com/cbgm/sparrow/feature/safety/data/model/GeneratedMessageSafetyMlpModel.kt` |
 | `MessageSafetyAnalysisRepositoryImpl` | class | `commonMain` | `feature/safety/src/commonMain/kotlin/com/cbgm/sparrow/feature/safety/data/repository/MessageSafetyAnalysisRepositoryImpl.kt` |
@@ -5341,13 +5341,11 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `MessageSafetyWarningLevel` | enum class | `commonMain` | `feature/safety/src/commonMain/kotlin/com/cbgm/sparrow/feature/safety/presentation/details/model/MessageSafetyWarningLevel.kt` |
 | `MessageSafetyWarningReason` | enum class | `commonMain` | `feature/safety/src/commonMain/kotlin/com/cbgm/sparrow/feature/safety/presentation/details/model/MessageSafetyWarningReason.kt` |
 | `MessageSafetyWarningUi` | data class | `commonMain` | `feature/safety/src/commonMain/kotlin/com/cbgm/sparrow/feature/safety/presentation/details/model/MessageSafetyWarningUi.kt` |
-| `MessageSafetyClassifier` | class | `commonMain` | `feature/safety/src/commonMain/kotlin/com/cbgm/sparrow/feature/safety/util/MessageSafetyClassifier.kt` |
-| `MessageSafetyStructuralAnalyzer` | class | `commonMain` | `feature/safety/src/commonMain/kotlin/com/cbgm/sparrow/feature/safety/util/MessageSafetyStructuralAnalyzer.kt` |
+| `MessageSafetyClassifierTest` | class | `commonTest` | `feature/safety/src/commonTest/kotlin/com/cbgm/sparrow/feature/safety/data/datasource/MessageSafetyClassifierTest.kt` |
+| `MessageSafetyStructuralAnalyzerTest` | class | `commonTest` | `feature/safety/src/commonTest/kotlin/com/cbgm/sparrow/feature/safety/data/datasource/MessageSafetyStructuralAnalyzerTest.kt` |
 | `AnalyzeMessageSafetyUseCaseTest` | class | `commonTest` | `feature/safety/src/commonTest/kotlin/com/cbgm/sparrow/feature/safety/domain/usecase/AnalyzeMessageSafetyUseCaseTest.kt` |
 | `FakeAnalysisRepository` | class | `commonTest` | `feature/safety/src/commonTest/kotlin/com/cbgm/sparrow/feature/safety/domain/usecase/AnalyzeMessageSafetyUseCaseTest.kt` |
 | `MessageSafetyUiMapperTest` | class | `commonTest` | `feature/safety/src/commonTest/kotlin/com/cbgm/sparrow/feature/safety/presentation/details/mapper/MessageSafetyUiMapperTest.kt` |
-| `MessageSafetyClassifierTest` | class | `commonTest` | `feature/safety/src/commonTest/kotlin/com/cbgm/sparrow/feature/safety/util/MessageSafetyClassifierTest.kt` |
-| `MessageSafetyStructuralAnalyzerTest` | class | `commonTest` | `feature/safety/src/commonTest/kotlin/com/cbgm/sparrow/feature/safety/util/MessageSafetyStructuralAnalyzerTest.kt` |
 | `GeneratedMessageSafetyMlpModelTest` | class | `commonTest` | `feature/safety/src/commonTest/kotlin/com/cbgm/sparrow/feature/safety/data/model/GeneratedMessageSafetyMlpModelTest.kt` |
 
 ### `:quality:detekt-rules`

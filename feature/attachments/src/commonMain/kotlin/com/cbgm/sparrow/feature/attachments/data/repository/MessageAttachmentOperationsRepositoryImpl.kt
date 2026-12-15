@@ -30,12 +30,15 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Text
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Video
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Voice
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.attachments.data.datasource.BlobTransferDataSource
 import com.cbgm.sparrow.feature.attachments.data.datasource.MessageAttachmentDataSource
 import com.cbgm.sparrow.feature.attachments.data.datasource.MessageAttachmentFileDataSource
+import com.cbgm.sparrow.feature.attachments.data.mapper.ContactAttachmentPayload
+import com.cbgm.sparrow.feature.attachments.data.mapper.LocationAttachmentPayload
 import com.cbgm.sparrow.feature.attachments.data.mapper.flattenForPersistence
 import com.cbgm.sparrow.feature.attachments.data.mapper.toDto
 import com.cbgm.sparrow.feature.attachments.data.mapper.withPersistedParts
@@ -43,19 +46,18 @@ import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContex
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
-import com.cbgm.sparrow.feature.attachments.runtime.MessageAttachmentCacheQueue
-import com.cbgm.sparrow.feature.attachments.util.ContactAttachmentPayload
-import com.cbgm.sparrow.feature.attachments.util.LocationAttachmentPayload
 import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 internal class MessageAttachmentOperationsRepositoryImpl(
     private val dataSource: MessageAttachmentDataSource,
     private val blobTransferDataSource: BlobTransferDataSource,
     private val fileDataSource: MessageAttachmentFileDataSource,
-    private val cacheQueue: MessageAttachmentCacheQueue
+    private val applicationScope: ApplicationCoroutineScope
 ) : MessageAttachmentOperationsRepository {
     private val logger = SparrowLog.withTag("MessageAttachmentOperationsRepository")
 
@@ -198,7 +200,17 @@ internal class MessageAttachmentOperationsRepositoryImpl(
         }
 
     override fun cacheIncoming(messageId: String): Result<Unit> =
-        safeCall { cacheQueue.cache(messageId) }
+        safeCall {
+            applicationScope.launch {
+                try {
+                    dataSource.cacheIncoming(messageId)
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (error: Exception) {
+                    logger.error(error) { "Could not cache attachments for message $messageId" }
+                }
+            }
+        }
 
     private suspend fun createOutgoingDto(part: MessagePart): MessagePartDto =
         when (part) {

@@ -32,6 +32,7 @@ import com.cbgm.sparrow.feature.avatar.domain.usecase.RemoveLocalProfilePictureU
 import com.cbgm.sparrow.feature.avatar.domain.usecase.SaveGroupAvatarIfVersionUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.SetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.avatar.presentation.AvatarViewModel
+import com.cbgm.sparrow.feature.avatar.presentation.DecodedAvatarCache
 import com.cbgm.sparrow.feature.avatar.presentation.editor.AvatarEditorViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
@@ -39,6 +40,7 @@ import org.koin.dsl.module
 
 val avatarModule =
     module {
+        single { DecodedAvatarCache() }
         single { LocalProfilePictureDataSource(dataStore = get(), fileDataSource = get()) }
         single { ContactProfilePictureDataSource(profilePictureDao = get(), fileDataSource = get(), cryptoHash = get()) }
         single { GroupAvatarDataSource(groupMetadataDao = get(), fileStore = get()) }
@@ -88,7 +90,8 @@ val avatarModule =
         viewModel { parameters ->
             AvatarViewModel(
                 target = parameters.get<AvatarTarget>(),
-                observeAvatar = get()
+                observeAvatar = get(),
+                decodedAvatarCache = get()
             )
         }
 

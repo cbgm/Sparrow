@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.expenses.presentation.currency.mapper
 
-import com.cbgm.sparrow.feature.expenses.domain.ExpenseCurrencies
 import com.cbgm.sparrow.feature.expenses.domain.model.ExchangeRates
+import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseCurrencies
 import com.cbgm.sparrow.feature.expenses.presentation.create.model.ExpenseCurrencyUi
 
 internal fun ExchangeRates?.toBaseCurrencyUi(): List<ExpenseCurrencyUi> {

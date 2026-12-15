@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.expenses.domain
+package com.cbgm.sparrow.feature.expenses.domain.model
 
 object ExpenseCurrencies {
     fun fractionDigits(currencyCode: String): Int =

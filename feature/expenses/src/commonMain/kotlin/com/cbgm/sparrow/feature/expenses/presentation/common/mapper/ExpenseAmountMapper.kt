@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.expenses.presentation.common.mapper
 
-import com.cbgm.sparrow.feature.expenses.domain.ExpenseCurrencies
+import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseCurrencies
 import kotlin.math.absoluteValue
 
 /** Formats minor currency units as a grouped amount, e.g. 108650 EUR -> "€1,086.50". */

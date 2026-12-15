@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.membership.data
+package com.cbgm.sparrow.feature.membership.data.policy
 
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.data.model.GroupConversationStateDto

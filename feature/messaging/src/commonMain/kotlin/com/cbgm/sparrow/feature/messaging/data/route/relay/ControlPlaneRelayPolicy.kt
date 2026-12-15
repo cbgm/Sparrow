@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.route.relay
 
-import com.cbgm.sparrow.feature.messaging.data.TransportConfig
+import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryCache
 import io.ktor.http.Url

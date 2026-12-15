@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.safety.util
+package com.cbgm.sparrow.feature.safety.data.datasource
 
 import com.cbgm.sparrow.feature.safety.domain.model.MessageSafetyReason
 

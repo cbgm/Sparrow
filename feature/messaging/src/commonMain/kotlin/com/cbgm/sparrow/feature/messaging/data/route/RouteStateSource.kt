@@ -6,9 +6,7 @@ import com.cbgm.sparrow.feature.messaging.domain.model.CircuitStatus
 import com.cbgm.sparrow.feature.messaging.domain.model.RouteProtection
 import com.cbgm.sparrow.feature.messaging.domain.port.CircuitPort
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -42,7 +40,7 @@ internal data class RouteState(
 internal class RouteStateSource(
     circuits: CircuitPort,
     preferences: TransportPreferencesLocalDataSource,
-    scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    scope: CoroutineScope
 ) {
     val state: StateFlow<RouteState> =
         flow {

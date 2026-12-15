@@ -1,7 +1,4 @@
-package com.cbgm.sparrow.feature.payment.domain
-
-import com.cbgm.sparrow.feature.payment.domain.model.BankDetails
-import com.cbgm.sparrow.feature.payment.domain.model.SepaPayment
+package com.cbgm.sparrow.feature.payment.domain.model
 
 /** EPC069-12 v3.1: version 002, UTF-8, SCT; BIC omitted for EEA transfers. */
 object SepaPaymentPolicy {

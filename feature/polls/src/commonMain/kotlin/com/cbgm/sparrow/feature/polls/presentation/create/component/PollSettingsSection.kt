@@ -22,8 +22,8 @@ import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.divider
 import com.cbgm.sparrow.core.ui.theme.spacing
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MAX_EXPIRY_MINUTES
 import com.cbgm.sparrow.feature.polls.presentation.component.pollDurationLabel
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_EXPIRY_MINUTES
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_polls_allow_multiple
 import com.cbgm.sparrow.resources.feature_polls_allow_vote_change

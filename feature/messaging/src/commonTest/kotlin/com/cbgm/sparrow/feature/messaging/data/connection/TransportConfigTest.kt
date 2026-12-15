@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.messaging.data
+package com.cbgm.sparrow.feature.messaging.data.connection
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -20,6 +20,12 @@ import com.cbgm.sparrow.feature.media.presentation.model.MediaSourceUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaTypeUi
 import com.cbgm.sparrow.feature.media.presentation.model.VisualMediaSelectionUi
 import com.cbgm.sparrow.feature.media.presentation.model.localFilePaths
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MAX_DESCRIPTION_LENGTH
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MAX_EXPIRY_MINUTES
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MAX_MEDIA_ITEMS
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MAX_OPTIONS
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MAX_QUESTION_LENGTH
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MIN_OPTIONS
 import com.cbgm.sparrow.feature.polls.domain.model.PollDraft
 import com.cbgm.sparrow.feature.polls.domain.model.RestoredPollDraft
 import com.cbgm.sparrow.feature.polls.domain.usecase.DeletePollDraftUseCase
@@ -30,12 +36,6 @@ import com.cbgm.sparrow.feature.polls.presentation.create.mapper.toPoll
 import com.cbgm.sparrow.feature.polls.presentation.create.model.CreatePollUiEvent
 import com.cbgm.sparrow.feature.polls.presentation.create.model.CreatePollUiState
 import com.cbgm.sparrow.feature.polls.presentation.create.model.PollOptionEditorUi
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_DESCRIPTION_LENGTH
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_EXPIRY_MINUTES
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_MEDIA_ITEMS
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_OPTIONS
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_QUESTION_LENGTH
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MIN_OPTIONS
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow

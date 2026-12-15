@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.expenses.domain
+package com.cbgm.sparrow.feature.expenses.domain.model
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseSplit
 import kotlin.math.pow

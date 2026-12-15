@@ -42,7 +42,7 @@ import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.divider
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.avatar.presentation.component.SparrowAvatar
-import com.cbgm.sparrow.feature.expenses.domain.ExpenseCurrencies
+import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseCurrencies
 import com.cbgm.sparrow.feature.expenses.presentation.common.mapper.toExpenseAmountLabel
 import com.cbgm.sparrow.feature.expenses.presentation.create.label
 import com.cbgm.sparrow.feature.expenses.presentation.create.mapper.toAvatarTarget

@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.settings.di
 
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockConfigurationUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockUnlockPatternUseCase
@@ -52,7 +53,7 @@ val settingsModule =
         }
 
         single(createdAtStart = true) {
-            DeveloperErrorLogStorageDataSource(dataStore = get()).also(SparrowLog::installErrorSink)
+            DeveloperErrorLogStorageDataSource(dataStore = get(), applicationScope = get<ApplicationCoroutineScope>()).also(SparrowLog::installErrorSink)
         }
 
         single<DeveloperErrorLogRepository> {
