@@ -7,6 +7,7 @@ import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentity
 import com.cbgm.sparrow.feature.identity.domain.usecase.StagePendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipDeclineResult
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipHandshake
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipJoinRequest
@@ -130,7 +131,8 @@ class StageIncomingIdentityReviewUseCaseTest {
         override suspend fun startHandshake(
             groupId: String,
             title: String,
-            peerId: String
+            peerId: String,
+            signer: LocalGroupSigner
         ): Result<StartedMembershipHandshake> = error(NOT_USED)
 
         override suspend fun inspectIncomingOffer(
@@ -142,7 +144,8 @@ class StageIncomingIdentityReviewUseCaseTest {
             peerId: String,
             packet: GroupInvitePacket,
             receivedAtEpochMilliseconds: Long,
-            shouldStage: Boolean
+            shouldStage: Boolean,
+            signer: LocalGroupSigner
         ): Result<Unit> = error(NOT_USED)
 
         override suspend fun discardSupersededIncomingHandshakes(
@@ -150,9 +153,9 @@ class StageIncomingIdentityReviewUseCaseTest {
             currentSourceId: String
         ): Result<Unit> = error(NOT_USED)
 
-        override suspend fun acceptHandshake(sourceId: String): Result<Unit> = error(NOT_USED)
+        override suspend fun acceptHandshake(sourceId: String, signer: LocalGroupSigner): Result<Unit> = error(NOT_USED)
 
-        override suspend fun declineHandshake(sourceId: String): Result<Unit> = error(NOT_USED)
+        override suspend fun declineHandshake(sourceId: String, signer: LocalGroupSigner): Result<Unit> = error(NOT_USED)
 
         override suspend fun receiveOfferReceipt(
             peerId: String,
@@ -175,7 +178,8 @@ class StageIncomingIdentityReviewUseCaseTest {
             context: GroupMembershipContext,
             memberEncryptionPublicKey: ByteArray,
             memberSigningPublicKey: ByteArray,
-            memberPhoneNumber: String
+            memberPhoneNumber: String,
+            signer: LocalGroupSigner
         ): Result<Unit> = error(NOT_USED)
 
         override suspend fun markRemoved(sourceId: String, updatedAtEpochMilliseconds: Long): Result<Unit> =

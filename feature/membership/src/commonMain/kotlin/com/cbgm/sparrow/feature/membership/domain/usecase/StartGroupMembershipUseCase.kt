@@ -8,7 +8,8 @@ import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepositor
 /** Invites a contact into a group; only a group admin invites. */
 class StartGroupMembershipUseCase(
     private val repository: MembershipRepository,
-    private val groupMembershipRepository: GroupMembershipRepository
+    private val groupMembershipRepository: GroupMembershipRepository,
+    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
 ) {
     suspend operator fun invoke(
         groupId: String,
@@ -18,6 +19,8 @@ class StartGroupMembershipUseCase(
         safeSuspendCall(logFailure = false) {
             val security = groupMembershipRepository.getVerificationMembershipContext(groupId).getOrThrow().security
             check(security?.isLocalAdmin == true) { "Only a group admin can add members" }
-            repository.startHandshake(groupId, title, peerId).getOrThrow()
+            getLocalGroupSigner().mapCatching { signer ->
+                repository.startHandshake(groupId, title, peerId, signer = signer).getOrThrow()
+            }.getOrThrow()
         }
 }

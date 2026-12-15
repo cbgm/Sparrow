@@ -8,8 +8,7 @@ import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPeerDto
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
 import com.cbgm.sparrow.feature.membership.data.security.GroupSecurityRepositoryImpl
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
 
 /** Persists owner epoch and queues signed welcomes after a verified join request. */
 internal class GroupOwnerWelcomeDataSource(
@@ -20,8 +19,6 @@ internal class GroupOwnerWelcomeDataSource(
     private val epochSecurity: GroupEpochSecurityDataSource,
     private val broadcaster: GroupPacketBroadcaster,
     private val lock: GroupMembershipLock,
-    private val localIdentitySource: LocalPublicIdentitySource,
-    private val localSigningKeyPairSource: LocalSigningKeyPairSource,
     private val localPhoneNumberSource: LocalPhoneNumberSource
 ) {
     suspend fun sendWelcome(
@@ -31,7 +28,8 @@ internal class GroupOwnerWelcomeDataSource(
         memberEncryptionPublicKey: ByteArray,
         memberSigningPublicKey: ByteArray,
         memberPhoneNumber: String,
-        updatedAtEpochMilliseconds: Long
+        updatedAtEpochMilliseconds: Long,
+        signer: LocalGroupSigner
     ) = lock.withLock {
         val handshake = requireNotNull(store.findBySourceInvitationId(sourceId)) {
             "Group membership handshake was not found"
@@ -70,8 +68,8 @@ internal class GroupOwnerWelcomeDataSource(
         val current = epoch.loadCurrentParticipantContacts(handshake.groupId)
             .filterNot { it.id == peer.id }
         val participants = (current + peer).sortedBy { it.id }
-        val identity = localIdentitySource.getLocalPublicIdentity().getOrThrow()
-        val localSigning = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
+        val identity = signer.publicIdentity
+        val localSigning = signer.signingKeyPair
         val phone = localPhoneNumberSource.getLocalPhoneNumber().getOrThrow()
         val payloads = epoch.createMemberPayloads(handshake.groupId, identity, phone, participants)
         val recipients = epoch.createRecipients(handshake.groupId, participants)

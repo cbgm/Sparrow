@@ -7,8 +7,7 @@ import com.cbgm.sparrow.feature.membership.data.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
 import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 
@@ -17,8 +16,6 @@ internal class GroupIncomingActivationDataSource(
     private val securityStore: GroupSecurityStoreDataSource,
     private val membershipStore: GroupMembershipStoreDataSource,
     private val membershipProtocol: GroupMembershipPacketProtocol,
-    private val localPublicIdentitySource: LocalPublicIdentitySource,
-    private val localSigningKeyPairSource: LocalSigningKeyPairSource,
     private val protocolOutbox: ProtocolOutbox,
     private val lock: GroupMembershipLock
 ) {
@@ -26,7 +23,8 @@ internal class GroupIncomingActivationDataSource(
         packet: GroupMemberActivatedPacket,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray,
-        transportMode: String
+        transportMode: String,
+        signer: LocalGroupSigner
     ): Boolean {
         check(transportMode == "SEALED_BOX") {
             "Group member activation requires encrypted transport"
@@ -43,7 +41,7 @@ internal class GroupIncomingActivationDataSource(
             "Group admin signing identity changed"
         }
         membershipProtocol.verifyMemberActivated(packet, ownerSigningPublicKey).getOrThrow()
-        val localIdentity = localPublicIdentitySource.getLocalPublicIdentity().getOrThrow()
+        val localIdentity = signer.publicIdentity
         return packet.member.encryptionPublicKey.contentEquals(localIdentity.encryptionPublicKey) &&
             packet.member.signingPublicKey.contentEquals(localIdentity.signingPublicKey)
     }
@@ -54,9 +52,10 @@ internal class GroupIncomingActivationDataSource(
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
         memberContactId: String?,
-        receivedAtEpochMilliseconds: Long
+        receivedAtEpochMilliseconds: Long,
+        signer: LocalGroupSigner
     ): Boolean = lock.withLock {
-        val local = authorize(packet, ownerContactId, ownerSigningPublicKey, transportMode)
+        val local = authorize(packet, ownerContactId, ownerSigningPublicKey, transportMode, signer = signer)
         if (local) {
             check(packet.activationRound == GroupMemberActivatedPacket.FINAL_ROUND) {
                 "Local group membership requires a final activation"
@@ -109,7 +108,7 @@ internal class GroupIncomingActivationDataSource(
             val acknowledgement = membershipProtocol.createMemberActivationAcknowledgement(
                 activationPacket = packet,
                 acknowledgedAtEpochMilliseconds = receivedAtEpochMilliseconds,
-                memberSigningKeyPair = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
+                memberSigningKeyPair = signer.signingKeyPair
             ).getOrThrow()
             protocolOutbox.enqueue(ownerContactId, acknowledgement).getOrThrow()
         }

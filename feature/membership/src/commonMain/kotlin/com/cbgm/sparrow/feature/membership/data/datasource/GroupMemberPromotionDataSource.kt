@@ -8,12 +8,9 @@ import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPeerDto
 import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
 
 internal class GroupMemberPromotionDataSource(
-    private val localPublicIdentitySource: LocalPublicIdentitySource,
-    private val localSigningKeyPairSource: LocalSigningKeyPairSource,
     private val localPhoneNumberSource: LocalPhoneNumberSource,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
@@ -23,20 +20,22 @@ internal class GroupMemberPromotionDataSource(
     suspend fun promoteMember(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
     ): Result<GroupMemberPromotionResult> =
         runCatching {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             require(contactId.isNotBlank()) { "Contact ID must not be blank" }
             membershipLock.withLock {
-                promoteMemberLocked(groupId, contactId, context)
+                promoteMemberLocked(groupId, contactId, context, signer = signer)
             }
         }
 
     private suspend fun promoteMemberLocked(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
     ): GroupMemberPromotionResult {
         val currentEpoch =
             securityStore.findOwnedGroupEpoch(groupId)
@@ -56,7 +55,7 @@ internal class GroupMemberPromotionDataSource(
 
         requireCurrentMemberKey(groupId, contactId)
         val updatedAt = maxOf(context.createdAtEpochMilliseconds, SystemClock.nowEpochMilliseconds())
-        rotateLocked(groupId, currentEpoch, context, mapOf(contactId to GROUP_ADMIN_ROLE), updatedAt)
+        rotateLocked(groupId, currentEpoch, context, mapOf(contactId to GROUP_ADMIN_ROLE), updatedAt, signer = signer)
         return GroupMemberPromotionResult(
             groupId = groupId,
             contactId = contactId,
@@ -73,7 +72,8 @@ internal class GroupMemberPromotionDataSource(
     suspend fun rotateAfterAdminLeft(
         groupId: String,
         expectedEpoch: Int,
-        context: GroupMembershipContext
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
     ): Result<Unit> =
         runCatching {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
@@ -81,7 +81,7 @@ internal class GroupMemberPromotionDataSource(
                 val state = securityStore.findState(groupId) ?: return@withLock
                 if (!state.localRole.isGroupAdminRole() || state.currentEpoch != expectedEpoch) return@withLock
                 val updatedAt = maxOf(context.createdAtEpochMilliseconds, SystemClock.nowEpochMilliseconds())
-                rotateLocked(groupId, state.currentEpoch, context, emptyMap(), updatedAt)
+                rotateLocked(groupId, state.currentEpoch, context, emptyMap(), updatedAt, signer = signer)
             }
         }
 
@@ -90,14 +90,15 @@ internal class GroupMemberPromotionDataSource(
         currentEpoch: Int,
         context: GroupMembershipContext,
         roleOverrides: Map<String, String>,
-        updatedAt: Long
+        updatedAt: Long,
+        signer: LocalGroupSigner
     ) {
         val contacts =
             epochDataSource
                 .loadCurrentParticipantContacts(groupId)
                 .sortedBy(GroupMembershipPeerDto::id)
-        val localIdentity = localPublicIdentitySource.getLocalPublicIdentity().getOrThrow()
-        val localSigningKeyPair = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
+        val localIdentity = signer.publicIdentity
+        val localSigningKeyPair = signer.signingKeyPair
         val localPhoneNumber = localPhoneNumberSource.getLocalPhoneNumber().getOrThrow()
         groupEpochSecurity
             .rotateOwnedGroup(

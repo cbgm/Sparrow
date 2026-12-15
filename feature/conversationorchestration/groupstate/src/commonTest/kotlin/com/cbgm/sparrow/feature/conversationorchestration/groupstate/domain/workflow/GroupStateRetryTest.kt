@@ -36,8 +36,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.work
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.runtime.UnpublishedGroupStateRunner
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EnqueueGroupPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordPacketSendFailureUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadataUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.GetLocalGroupSignerUseCase
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
 import kotlinx.coroutines.CompletableDeferred
@@ -197,7 +199,10 @@ class GroupStateRetryTest {
     private val enqueue = EnqueueGroupPacketsUseCase(outbox, RecordPacketSendFailureUseCase(WorkflowEngineStub))
     private val admin =
         RequireGroupAdminContextUseCase(
-            AuthorizeGroupMetadataUseCase(FakeGroupMembershipRepository(recipients = RECIPIENTS)),
+            AuthorizeGroupMetadataUseCase(
+                FakeGroupMembershipRepository(recipients = RECIPIENTS),
+                GetLocalGroupSignerUseCase(GetLocalPublicIdentityUseCase(FakeSigningKeys), GetLocalSigningKeyPairUseCase(FakeSigningKeys))
+            ),
             GetLocalSigningKeyPairUseCase(FakeSigningKeys)
         )
     private val findUnpublished =

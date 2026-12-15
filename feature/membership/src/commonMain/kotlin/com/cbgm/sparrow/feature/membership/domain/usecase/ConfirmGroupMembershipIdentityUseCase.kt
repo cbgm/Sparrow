@@ -4,7 +4,8 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
 
 class ConfirmGroupMembershipIdentityUseCase(
-    private val repository: MembershipRepository
+    private val repository: MembershipRepository,
+    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
 ) {
     suspend operator fun invoke(
         sourceId: String,
@@ -14,12 +15,15 @@ class ConfirmGroupMembershipIdentityUseCase(
         memberSigningPublicKey: ByteArray,
         memberPhoneNumber: String
     ): Result<Unit> =
-        repository.confirmJoinIdentity(
-            sourceId,
-            updatedAtEpochMilliseconds,
-            context,
-            memberEncryptionPublicKey,
-            memberSigningPublicKey,
-            memberPhoneNumber
-        )
+        getLocalGroupSigner().mapCatching { signer ->
+            repository.confirmJoinIdentity(
+                sourceId,
+                updatedAtEpochMilliseconds,
+                context,
+                memberEncryptionPublicKey,
+                memberSigningPublicKey,
+                memberPhoneNumber,
+                signer = signer
+            ).getOrThrow()
+        }
 }

@@ -4,7 +4,8 @@ import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepo
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 
 class ApplyIncomingGroupActivationUseCase(
-    private val repository: GroupMembershipRepository
+    private val repository: GroupMembershipRepository,
+    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
 ) {
     suspend operator fun invoke(
         packet: GroupMemberActivatedPacket,
@@ -13,12 +14,16 @@ class ApplyIncomingGroupActivationUseCase(
         transportMode: String,
         memberContactId: String?,
         receivedAtEpochMilliseconds: Long
-    ): Result<Boolean> = repository.applyIncomingActivation(
-        packet,
-        ownerContactId,
-        ownerSigningPublicKey,
-        transportMode,
-        memberContactId,
-        receivedAtEpochMilliseconds
-    )
+    ): Result<Boolean> =
+        getLocalGroupSigner().mapCatching { signer ->
+            repository.applyIncomingActivation(
+                packet,
+                ownerContactId,
+                ownerSigningPublicKey,
+                transportMode,
+                memberContactId,
+                receivedAtEpochMilliseconds,
+                signer = signer
+            ).getOrThrow()
+        }
 }

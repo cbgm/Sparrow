@@ -58,6 +58,7 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupMessageMembers
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupPinSenderSigningKeyUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupTransportRoutingMembersUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupVerificationMembershipContextUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.GetLocalGroupSignerUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetMembershipHandshakeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.InitializeOwnedGroupSecurityUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.InspectGroupInvitationTargetUseCase
@@ -143,6 +144,7 @@ val membershipModule =
 
         singleOf(::OpenIncomingGroupWelcomeUseCase)
         singleOf(::PersistIncomingGroupWelcomeUseCase)
+        singleOf(::GetLocalGroupSignerUseCase)
         singleOf(::RotateGroupKeyAfterAdminLeftUseCase)
         singleOf(::AuthorizeIncomingGroupWelcomeUseCase)
         singleOf(::CompleteIncomingGroupWelcomeUseCase)

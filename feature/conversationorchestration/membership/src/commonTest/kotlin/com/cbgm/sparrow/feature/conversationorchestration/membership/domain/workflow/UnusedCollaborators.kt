@@ -21,6 +21,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupMetadataSendContext
 import com.cbgm.sparrow.feature.membership.domain.model.GroupTransportRoutingMember
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomeMemberKey
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipVerificationSnapshot
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
 import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessageDto
@@ -136,7 +137,8 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
         groupId: String,
         epoch: Int,
         welcomePacketId: String,
-        recipientContactId: String
+        recipientContactId: String,
+        signer: LocalGroupSigner
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun completeIncomingWelcome(
@@ -151,7 +153,8 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
         packet: GroupMemberActivatedPacket,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray,
-        transportMode: String
+        transportMode: String,
+        signer: LocalGroupSigner
     ): Result<Boolean> = error(NOT_USED)
 
     override suspend fun applyIncomingActivation(
@@ -160,12 +163,14 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
         memberContactId: String?,
-        receivedAtEpochMilliseconds: Long
+        receivedAtEpochMilliseconds: Long,
+        signer: LocalGroupSigner
     ): Result<Boolean> = error(NOT_USED)
 
     override suspend fun authorizeIncomingGroupRemoval(
         packet: GroupMemberRemovedPacket,
-        senderContactId: String
+        senderContactId: String,
+        signer: LocalGroupSigner
     ): Result<Boolean> = error(NOT_USED)
 
     override suspend fun completeIncomingGroupRemoval(
@@ -186,19 +191,22 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
     override suspend fun receiveReadyAcknowledgement(
         memberContactId: String,
         packet: GroupReadyAcknowledgementPacket,
-        receivedAtEpochMilliseconds: Long
+        receivedAtEpochMilliseconds: Long,
+        signer: LocalGroupSigner
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun receiveMemberActivationAcknowledgement(
         packet: GroupMemberActivationAcknowledgementPacket,
         acknowledgingContactId: String,
-        transportMode: String
+        transportMode: String,
+        signer: LocalGroupSigner
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun receiveLeaveRequest(
         memberContactId: String,
         packet: GroupLeaveRequestPacket,
-        context: GroupMembershipContext
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
     ): Result<GroupMemberRemovalResult> = error(NOT_USED)
 
     override suspend fun resolveMetadataMessageSender(
@@ -246,7 +254,8 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
     override suspend fun authorizeMetadataSend(
         groupId: String,
         localSigningPublicKey: ByteArray,
-        action: String
+        action: String,
+        signer: LocalGroupSigner
     ): Result<GroupMetadataSendContext> = error(NOT_USED)
 
     override suspend fun authorizeMetadataReceive(
@@ -271,33 +280,38 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
     override suspend fun removeMember(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
     ): Result<GroupMemberRemovalResult> = error(NOT_USED)
 
     override suspend fun promoteMember(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
     ): Result<GroupMemberPromotionResult> = error(NOT_USED)
 
     override suspend fun rotateAfterAdminLeft(
         groupId: String,
         expectedEpoch: Int,
-        context: GroupMembershipContext
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun transferAdminAndLeave(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
     ): Result<GroupLocalMembershipEnd> = error(NOT_USED)
 
     override suspend fun getLeaveRequirement(groupId: String): Result<GroupLeaveRequirement> = error(NOT_USED)
 
     override suspend fun leave(
         groupId: String,
-        context: GroupMembershipContext
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
     ): Result<GroupLocalMembershipEnd> = error(NOT_USED)
 
-    override suspend fun delete(groupId: String, context: GroupMembershipContext): Result<Long> = error(NOT_USED)
+    override suspend fun delete(groupId: String, context: GroupMembershipContext, signer: LocalGroupSigner): Result<Long> = error(NOT_USED)
 }

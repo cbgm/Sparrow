@@ -6,7 +6,8 @@ import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepo
 
 /** Read-only security decision: no chat persistence and no cross-module workflow. */
 class AuthorizeGroupMetadataUseCase(
-    private val repository: GroupMembershipRepository
+    private val repository: GroupMembershipRepository,
+    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
 ) {
     suspend fun resolveMessageSender(
         groupId: String,
@@ -20,7 +21,9 @@ class AuthorizeGroupMetadataUseCase(
         localSigningPublicKey: ByteArray,
         action: String
     ): Result<GroupMetadataSendContext> =
-        repository.authorizeMetadataSend(groupId, localSigningPublicKey, action)
+        getLocalGroupSigner().mapCatching { signer ->
+            repository.authorizeMetadataSend(groupId, localSigningPublicKey, action, signer = signer).getOrThrow()
+        }
 
     suspend fun receive(
         groupId: String,

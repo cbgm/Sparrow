@@ -39,9 +39,9 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMemberK
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMembership
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationSecurityState
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupSigner
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipVerificationSnapshot
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
@@ -64,7 +64,6 @@ internal class GroupMembershipRepositoryImpl(
     private val operations: GroupMembershipLifecycleDataSource,
     private val membershipStore: GroupMembershipStoreDataSource,
     private val groupSecurityRepository: GroupSecurityRepositoryImpl,
-    private val signingKeyPairSource: LocalSigningKeyPairSource,
     private val membershipLock: GroupMembershipLock
 ) : GroupMembershipRepository {
     override suspend fun getVerificationMembershipContext(groupId: String): Result<GroupVerificationMembershipContext> =
@@ -119,9 +118,10 @@ internal class GroupMembershipRepositoryImpl(
         groupId: String,
         epoch: Int,
         welcomePacketId: String,
-        recipientContactId: String
+        recipientContactId: String,
+        signer: LocalGroupSigner
     ): Result<Unit> = runCatching {
-        readyAcknowledgement.send(groupId, epoch, welcomePacketId, recipientContactId)
+        readyAcknowledgement.send(groupId, epoch, welcomePacketId, recipientContactId, signer = signer)
     }
 
     override suspend fun completeIncomingWelcome(
@@ -138,9 +138,10 @@ internal class GroupMembershipRepositoryImpl(
         packet: GroupMemberActivatedPacket,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray,
-        transportMode: String
+        transportMode: String,
+        signer: LocalGroupSigner
     ): Result<Boolean> = runCatching {
-        incomingActivation.authorize(packet, ownerContactId, ownerSigningPublicKey, transportMode)
+        incomingActivation.authorize(packet, ownerContactId, ownerSigningPublicKey, transportMode, signer = signer)
     }
 
     override suspend fun applyIncomingActivation(
@@ -149,7 +150,8 @@ internal class GroupMembershipRepositoryImpl(
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
         memberContactId: String?,
-        receivedAtEpochMilliseconds: Long
+        receivedAtEpochMilliseconds: Long,
+        signer: LocalGroupSigner
     ): Result<Boolean> = runCatching {
         incomingActivation.apply(
             packet,
@@ -157,15 +159,17 @@ internal class GroupMembershipRepositoryImpl(
             ownerSigningPublicKey,
             transportMode,
             memberContactId,
-            receivedAtEpochMilliseconds
+            receivedAtEpochMilliseconds,
+            signer = signer
         )
     }
 
     override suspend fun authorizeIncomingGroupRemoval(
         packet: GroupMemberRemovedPacket,
-        senderContactId: String
+        senderContactId: String,
+        signer: LocalGroupSigner
     ): Result<Boolean> = runCatching {
-        incomingRemoval.authorize(packet, senderContactId)
+        incomingRemoval.authorize(packet, senderContactId, signer = signer)
     }
 
     override suspend fun completeIncomingGroupRemoval(packet: GroupMemberRemovedPacket): Result<Unit> =
@@ -189,20 +193,23 @@ internal class GroupMembershipRepositoryImpl(
     override suspend fun receiveReadyAcknowledgement(
         memberContactId: String,
         packet: GroupReadyAcknowledgementPacket,
-        receivedAtEpochMilliseconds: Long
-    ): Result<Unit> = operations.receiveReadyAcknowledgement(memberContactId, packet, receivedAtEpochMilliseconds)
+        receivedAtEpochMilliseconds: Long,
+        signer: LocalGroupSigner
+    ): Result<Unit> = operations.receiveReadyAcknowledgement(memberContactId, packet, receivedAtEpochMilliseconds, signer = signer)
 
     override suspend fun receiveMemberActivationAcknowledgement(
         packet: GroupMemberActivationAcknowledgementPacket,
         acknowledgingContactId: String,
-        transportMode: String
-    ): Result<Unit> = operations.receiveMemberActivationAcknowledgement(packet, acknowledgingContactId, transportMode)
+        transportMode: String,
+        signer: LocalGroupSigner
+    ): Result<Unit> = operations.receiveMemberActivationAcknowledgement(packet, acknowledgingContactId, transportMode, signer = signer)
 
     override suspend fun receiveLeaveRequest(
         memberContactId: String,
         packet: GroupLeaveRequestPacket,
-        context: GroupMembershipContext
-    ): Result<GroupMemberRemovalResult> = operations.receiveLeaveRequest(memberContactId, packet, context)
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
+    ): Result<GroupMemberRemovalResult> = operations.receiveLeaveRequest(memberContactId, packet, context, signer = signer)
 
     override suspend fun resolveMetadataMessageSender(
         groupId: String,
@@ -341,10 +348,11 @@ internal class GroupMembershipRepositoryImpl(
     override suspend fun authorizeMetadataSend(
         groupId: String,
         localSigningPublicKey: ByteArray,
-        action: String
+        action: String,
+        signer: LocalGroupSigner
     ): Result<GroupMetadataSendContext> = runCatching {
         val state = securityStore.findState(groupId)
-            ?: recoverPendingOwnerEpoch(groupId, localSigningPublicKey)
+            ?: recoverPendingOwnerEpoch(groupId, localSigningPublicKey, signer = signer)
         check(state.localRole.isGroupAdminRole()) { "Only a group admin may change the $action" }
         check(state.localSigningPublicKey.contentEquals(localSigningPublicKey)) {
             "Local admin signing key does not match the group security state"
@@ -366,7 +374,8 @@ internal class GroupMembershipRepositoryImpl(
      */
     private suspend fun recoverPendingOwnerEpoch(
         groupId: String,
-        localSigningPublicKey: ByteArray
+        localSigningPublicKey: ByteArray,
+        signer: LocalGroupSigner
     ): GroupSecurityStateEntity =
         membershipLock.withLock {
             securityStore.findState(groupId)?.let { return@withLock it }
@@ -380,7 +389,7 @@ internal class GroupMembershipRepositoryImpl(
                         )
                 }
             ) { "Cannot reconstruct a group epoch after membership activation" }
-            val signingKeyPair = signingKeyPairSource.getSigningKeyPair().getOrThrow()
+            val signingKeyPair = signer.signingKeyPair
             check(signingKeyPair.publicKey.contentEquals(localSigningPublicKey)) {
                 "Local group signing identity does not match"
             }
@@ -517,26 +526,30 @@ internal class GroupMembershipRepositoryImpl(
     override suspend fun removeMember(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
-    ): Result<GroupMemberRemovalResult> = operations.removeMember(groupId, contactId, context)
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
+    ): Result<GroupMemberRemovalResult> = operations.removeMember(groupId, contactId, context, signer = signer)
 
     override suspend fun promoteMember(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
-    ): Result<GroupMemberPromotionResult> = operations.promoteMember(groupId, contactId, context)
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
+    ): Result<GroupMemberPromotionResult> = operations.promoteMember(groupId, contactId, context, signer = signer)
 
     override suspend fun rotateAfterAdminLeft(
         groupId: String,
         expectedEpoch: Int,
-        context: GroupMembershipContext
-    ): Result<Unit> = operations.rotateAfterAdminLeft(groupId, expectedEpoch, context)
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
+    ): Result<Unit> = operations.rotateAfterAdminLeft(groupId, expectedEpoch, context, signer = signer)
 
     override suspend fun transferAdminAndLeave(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
-    ): Result<GroupLocalMembershipEnd> = operations.transferAdminAndLeave(groupId, contactId, context).map { it.toDomain() }
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
+    ): Result<GroupLocalMembershipEnd> = operations.transferAdminAndLeave(groupId, contactId, context, signer = signer).map { it.toDomain() }
 
     override suspend fun getLeaveRequirement(groupId: String): Result<GroupLeaveRequirement> =
         runCatching {
@@ -567,13 +580,15 @@ internal class GroupMembershipRepositoryImpl(
 
     override suspend fun leave(
         groupId: String,
-        context: GroupMembershipContext
-    ): Result<GroupLocalMembershipEnd> = operations.leaveGroup(groupId, context).map { it.toDomain() }
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
+    ): Result<GroupLocalMembershipEnd> = operations.leaveGroup(groupId, context, signer = signer).map { it.toDomain() }
 
     override suspend fun delete(
         groupId: String,
-        context: GroupMembershipContext
-    ): Result<Long> = operations.deleteGroupConversation(groupId, context)
+        context: GroupMembershipContext,
+        signer: LocalGroupSigner
+    ): Result<Long> = operations.deleteGroupConversation(groupId, context, signer = signer)
 }
 
 /** Member-side statuses of an invitation the local user has not completed yet. */

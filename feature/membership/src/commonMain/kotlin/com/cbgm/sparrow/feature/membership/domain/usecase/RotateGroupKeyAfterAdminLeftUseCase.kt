@@ -11,16 +11,20 @@ import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
  * welcome rotates once more right away; exactly one member does it, so no two rotations race.
  */
 class RotateGroupKeyAfterAdminLeftUseCase(
-    private val repository: GroupMembershipRepository
+    private val repository: GroupMembershipRepository,
+    private val getLocalGroupSigner: GetLocalGroupSignerUseCase
 ) {
     suspend operator fun invoke(welcome: OpenedIncomingGroupWelcome, packet: GroupCreatedPacket): Result<Unit> {
         val continuingAdmin = packet.members.firstOrNull { member -> member.role.isGroupAdminRole() }
         val isLocalAdmin = continuingAdmin?.signingPublicKey?.contentEquals(welcome.localSigningPublicKey) == true
         if (!welcome.authorityLeft || !isLocalAdmin) return Result.success(Unit)
-        return repository.rotateAfterAdminLeft(
-            groupId = packet.groupId,
-            expectedEpoch = packet.epoch,
-            context = GroupMembershipContext(packet.title, packet.createdAtEpochMilliseconds)
-        )
+        return getLocalGroupSigner().mapCatching { signer ->
+            repository.rotateAfterAdminLeft(
+                groupId = packet.groupId,
+                expectedEpoch = packet.epoch,
+                context = GroupMembershipContext(packet.title, packet.createdAtEpochMilliseconds),
+                signer = signer
+            ).getOrThrow()
+        }
     }
 }
