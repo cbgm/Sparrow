@@ -21,6 +21,7 @@ import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveExpenseBoardCl
 import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveExpenseStateUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveExpensesUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveLocalAttachmentsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveMessageAttachmentPartsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.ObservePaymentTransfersUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.PersistIncomingAttachmentsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.PersistOutgoingAttachmentsUseCase
@@ -32,7 +33,6 @@ import com.cbgm.sparrow.feature.attachments.presentation.AttachmentViewModel
 import com.cbgm.sparrow.feature.attachments.presentation.management.AttachmentManagementViewModel
 import com.cbgm.sparrow.feature.attachments.presentation.storage.AttachmentStorageViewModel
 import com.cbgm.sparrow.feature.attachments.runtime.MessageAttachmentCacheQueue
-import com.cbgm.sparrow.protocol.attachment.MessageAttachmentPartSource
 import com.cbgm.sparrow.protocol.attachment.MessagePartContentSource
 import com.cbgm.sparrow.protocol.attachment.VoiceAttachmentSource
 import org.koin.core.module.dsl.bind
@@ -44,7 +44,6 @@ val attachmentsModule =
     module {
         singleOf(::BlobTransferDataSource)
         singleOf(::MessageAttachmentDataSource) {
-            bind<MessageAttachmentPartSource>()
             bind<MessagePartContentSource>()
             bind<VoiceAttachmentSource>()
         }
@@ -86,6 +85,7 @@ val attachmentsModule =
         factory { UpdateAttachmentConversationNameUseCase(repository = get<MessageAttachmentOperationsRepository>()) }
         factory { FindExpenseMessageIdsUseCase(repository = get<MessageAttachmentOperationsRepository>()) }
         factory { DeleteConversationAttachmentsUseCase(repository = get<MessageAttachmentRepository>()) }
+        factory { ObserveMessageAttachmentPartsUseCase(repository = get()) }
 
         viewModel { parameters ->
             AttachmentViewModel(

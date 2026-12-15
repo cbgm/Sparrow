@@ -25,6 +25,7 @@ import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityProfileR
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalProfilePictureRepository
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipSnapshot
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
@@ -356,6 +357,9 @@ internal object UnusedOutbox : ProtocolOutbox {
 }
 
 internal object UnusedGroupMembership : GroupMembershipRepository {
+    override fun observeConversationMembership(groupId: String): Flow<GroupConversationMembershipSnapshot> =
+        error("Not used")
+
     override suspend fun getVerificationMembershipContext(
         groupId: String
     ): Result<GroupVerificationMembershipContext> = error(NOT_USED)

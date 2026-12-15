@@ -4,6 +4,7 @@ import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
 import com.cbgm.sparrow.feature.membership.data.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.GroupMembershipStateMachine
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupConversationMembershipDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupEpochSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingActivationDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingDeletionDataSource
@@ -23,6 +24,7 @@ import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.security.GroupSecurityRepositoryImpl
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipSnapshot
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
@@ -64,8 +66,12 @@ internal class GroupMembershipRepositoryImpl(
     private val operations: GroupMembershipLifecycleDataSource,
     private val membershipStore: GroupMembershipStoreDataSource,
     private val groupSecurityRepository: GroupSecurityRepositoryImpl,
-    private val membershipLock: GroupMembershipLock
+    private val membershipLock: GroupMembershipLock,
+    private val conversationMembership: GroupConversationMembershipDataSource
 ) : GroupMembershipRepository {
+    override fun observeConversationMembership(groupId: String): Flow<GroupConversationMembershipSnapshot> =
+        conversationMembership.observeConversationMembership(groupId)
+
     override suspend fun getVerificationMembershipContext(groupId: String): Result<GroupVerificationMembershipContext> =
         runCatching {
             val security = securityStore.findState(groupId)

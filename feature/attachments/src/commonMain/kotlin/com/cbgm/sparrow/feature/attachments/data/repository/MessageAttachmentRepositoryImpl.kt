@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.attachments.data.repository
 
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toMessagePart
+import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.attachments.data.datasource.MessageAttachmentDataSource
@@ -19,6 +20,9 @@ internal class MessageAttachmentRepositoryImpl(
     private val dataSource: MessageAttachmentDataSource
 ) : MessageAttachmentRepository {
     private val logger = SparrowLog.withTag("MessageAttachmentRepository")
+
+    override fun observePartsByMessageIds(messageIds: List<String>): Flow<Map<String, List<MessagePart>>> =
+        dataSource.observeByMessageIds(messageIds)
 
     override suspend fun loadLocalFile(partId: String, groupId: String?): Result<String> =
         safeSuspendCall {

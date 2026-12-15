@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.data.datasource
 
-import com.cbgm.sparrow.protocol.mailbox.MailboxSyncSource
+import com.cbgm.sparrow.feature.conversationorchestration.api.observer.MailboxSyncObserver
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Whether the mailboxes are being read ([MailboxSyncSource]); set by the mailbox sync around each run. */
-class MailboxSyncStateDataSource : MailboxSyncSource {
+/** Whether the mailboxes are being read ([MailboxSyncObserver]); set by the mailbox sync around each run. */
+class MailboxSyncStateDataSource : MailboxSyncObserver {
     private val synchronizing = MutableStateFlow(false)
 
     override val isSynchronizing: StateFlow<Boolean> = synchronizing.asStateFlow()

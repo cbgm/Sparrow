@@ -24,7 +24,7 @@ Tapping the pin bar opens `PinnedMessageSheet`, a bottom sheet. Its header says 
 
 ## Catch-up without switching
 
-A pin or expense board changed several times while the app was closed arrives as several updates when the mailboxes are read. `GroupConversationViewModel.pinState` holds them back while the mailbox sync runs (`heldWhile`, `ObserveMailboxSyncUseCase` → `MailboxSyncSource`, set by `MailboxPendingSynchronizer` through `MailboxSyncStateDataSource`), so the bar shows only the newest instead of switching through all of them.
+A pin or expense board changed several times while the app was closed arrives as several updates when the mailboxes are read. `GroupConversationViewModel.pinState` holds them back while the mailbox sync runs (`heldWhile`, `ObserveMailboxSyncUseCase` → `MailboxSyncObserver` in orchestration's api, set by `MailboxPendingSynchronizer` through `MailboxSyncStateDataSource`), so the bar shows only the newest instead of switching through all of them.
 
 ## Who pinned
 

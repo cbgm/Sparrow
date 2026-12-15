@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.chats.domain.usecase.direct
 
+import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveMessageAttachmentPartsUseCase
 import com.cbgm.sparrow.feature.chats.domain.model.MessageHistoryCursor
 import com.cbgm.sparrow.feature.chats.domain.model.direct.DirectChatContext
 import com.cbgm.sparrow.feature.chats.domain.model.direct.hasSameIdentityContent
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.map
 
 class ObserveDirectChatContextUseCase(
     private val conversationRepository: DirectConversationReadRepository,
+    private val observeMessageAttachmentParts: ObserveMessageAttachmentPartsUseCase,
     private val observeContacts: ObserveContactsUseCase,
     private val observeIdentityHandshakeState: ObserveIdentityHandshakeStateUseCase,
     private val observeRemoteIdentities: ObserveRemoteIdentitiesUseCase,
@@ -30,7 +32,7 @@ class ObserveDirectChatContextUseCase(
     ): Flow<DirectChatContext> =
         combine(
             combine(
-                conversationRepository.observe(conversationId, oldestCursor),
+                conversationRepository.observe(conversationId, observeMessageAttachmentParts::invoke, oldestCursor),
                 observeContacts()
                     .map { contacts -> contacts.firstOrNull { contact -> contact.id == contactId } }
                     .distinctUntilChanged(),

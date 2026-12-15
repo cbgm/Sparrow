@@ -17,9 +17,8 @@ import com.cbgm.sparrow.feature.chats.domain.model.MessageHistoryPolicy
 import com.cbgm.sparrow.feature.chats.domain.model.MessageReaction
 import com.cbgm.sparrow.feature.chats.domain.model.group.GroupConversation
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupConversationReadRepository
-import com.cbgm.sparrow.protocol.attachment.MessageAttachmentPartSource
-import com.cbgm.sparrow.protocol.membership.GroupConversationMembershipSource
-import com.cbgm.sparrow.protocol.membership.GroupMemberLifecycleSnapshot
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipSnapshot
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberLifecycleSnapshot
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -35,12 +34,12 @@ import kotlin.time.TimeSource
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 internal class GroupConversationReadRepositoryImpl(
-    private val historyDataSource: GroupConversationHistoryDataSource,
-    private val attachmentPartSource: MessageAttachmentPartSource,
-    private val membershipSource: GroupConversationMembershipSource
+    private val historyDataSource: GroupConversationHistoryDataSource
 ) : GroupConversationReadRepository {
     override fun observe(
         groupId: String,
+        attachmentParts: (messageIds: List<String>) -> Flow<Map<String, List<MessagePart>>>,
+        membership: Flow<GroupConversationMembershipSnapshot>,
         oldestCursor: MessageHistoryCursor?
     ): Flow<GroupConversation?> = flow {
         coroutineScope {
@@ -68,7 +67,7 @@ internal class GroupConversationReadRepositoryImpl(
                     historyDataSource.observeConversation(groupId),
                     sharedMessages,
                     messageIds.flatMapLatest { ids ->
-                        attachmentPartSource.observeByMessageIds(ids)
+                        attachmentParts(ids)
                     },
                     messageIds.flatMapLatest { ids ->
                         historyDataSource.observeTextPartsByMessageIds(ids)
@@ -93,7 +92,7 @@ internal class GroupConversationReadRepositoryImpl(
 
             val groupStateSnapshot =
                 combine(
-                    membershipSource.observeConversationMembership(groupId),
+                    membership,
                     observeRecipientStates(groupId, oldestCursor),
                     historyDataSource.observeVerificationRows(groupId)
                 ) { membership, recipientStates, verificationRows ->

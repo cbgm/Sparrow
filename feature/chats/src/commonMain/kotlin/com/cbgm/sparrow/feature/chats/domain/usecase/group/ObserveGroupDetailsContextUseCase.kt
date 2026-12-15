@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.chats.domain.usecase.group
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveMessageAttachmentPartsUseCase
 import com.cbgm.sparrow.feature.chats.domain.model.group.GroupDetailsContext
 import com.cbgm.sparrow.feature.chats.domain.model.group.GroupVerificationState
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupAvatarReadRepository
@@ -9,6 +10,7 @@ import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupDescriptionRe
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupVerificationReadRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactsUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministrationUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupConversationMembershipUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -18,6 +20,8 @@ class ObserveGroupDetailsContextUseCase(
     private val verificationRepository: GroupVerificationReadRepository,
     private val observeGroupAdministration: ObserveGroupAdministrationUseCase,
     private val conversationRepository: GroupConversationReadRepository,
+    private val observeMessageAttachmentParts: ObserveMessageAttachmentPartsUseCase,
+    private val observeGroupConversationMembership: ObserveGroupConversationMembershipUseCase,
     private val avatarRepository: GroupAvatarReadRepository,
     private val descriptionRepository: GroupDescriptionReadRepository,
     private val observeContacts: ObserveContactsUseCase,
@@ -47,7 +51,7 @@ class ObserveGroupDetailsContextUseCase(
             verificationFlow,
             observeGroupAdministration(groupId),
             conversationRepository
-                .observe(groupId)
+                .observe(groupId, observeMessageAttachmentParts::invoke, observeGroupConversationMembership(groupId))
                 .onStart { emit(null) }
                 .catch { error ->
                     SparrowLog.error("ObserveGroupDetailsContextUseCase", "Could not observe group details", error)

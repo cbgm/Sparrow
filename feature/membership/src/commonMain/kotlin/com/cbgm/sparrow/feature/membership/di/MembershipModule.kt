@@ -66,6 +66,7 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.InspectIncomingGroupMe
 import com.cbgm.sparrow.feature.membership.domain.usecase.LeaveGroupUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.MarkMembershipRemovedUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministrationUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupConversationMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveMembershipResultsUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveMembershipVerificationSnapshotUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.OpenIncomingGroupWelcomeUseCase
@@ -88,7 +89,6 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.TransferGroupAdminAndL
 import com.cbgm.sparrow.feature.membership.domain.usecase.VerifyGroupKeyConfirmationUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.WasGroupMembershipDeletedUseCase
 import com.cbgm.sparrow.protocol.backup.GroupKeyBackupSource
-import com.cbgm.sparrow.protocol.membership.GroupConversationMembershipSource
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
@@ -106,7 +106,7 @@ val membershipModule =
             )
         }
         singleOf(::GroupMembershipStoreDataSource)
-        singleOf(::GroupConversationMembershipDataSource) { bind<GroupConversationMembershipSource>() }
+        singleOf(::GroupConversationMembershipDataSource)
         singleOf(::GroupKeyBackupDataSource) { bind<GroupKeyBackupSource>() }
         singleOf(::GroupIncomingWelcomeDataSource)
         singleOf(::GroupReadyAcknowledgementDataSource)
@@ -145,6 +145,7 @@ val membershipModule =
         singleOf(::OpenIncomingGroupWelcomeUseCase)
         singleOf(::PersistIncomingGroupWelcomeUseCase)
         singleOf(::GetLocalGroupIdentityUseCase)
+        singleOf(::ObserveGroupConversationMembershipUseCase)
         singleOf(::RotateGroupKeyAfterAdminLeftUseCase)
         singleOf(::AuthorizeIncomingGroupWelcomeUseCase)
         singleOf(::CompleteIncomingGroupWelcomeUseCase)

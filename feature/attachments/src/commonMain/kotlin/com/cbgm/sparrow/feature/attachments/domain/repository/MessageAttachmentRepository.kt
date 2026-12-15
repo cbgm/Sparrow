@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.attachments.domain.repository
 
+import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentStorageSummary
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
 import com.cbgm.sparrow.feature.attachments.domain.model.LocalAttachment
@@ -12,6 +13,9 @@ interface MessageAttachmentRepository {
     suspend fun loadLocation(partId: String, groupId: String? = null): Result<CurrentLocation>
 
     suspend fun loadContact(partId: String, groupId: String? = null): Result<SharedContact>
+
+    /** The attachment parts of the visible messages, by message ID; the caller owns paging. */
+    fun observePartsByMessageIds(messageIds: List<String>): Flow<Map<String, List<MessagePart>>>
 
     fun observeLocalAttachments(conversationId: String): Flow<List<LocalAttachment>>
 

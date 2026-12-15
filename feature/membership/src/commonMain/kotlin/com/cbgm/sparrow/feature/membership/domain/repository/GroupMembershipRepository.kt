@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.membership.domain.repository
 
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipSnapshot
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
@@ -180,6 +181,9 @@ interface GroupMembershipRepository {
     fun observeAdministration(groupId: String): Flow<GroupAdministrationState>
 
     fun observeVerificationSnapshot(groupId: String): Flow<MembershipVerificationSnapshot>
+
+    /** Members and membership lifecycle of a group, for rendering the conversation. */
+    fun observeConversationMembership(groupId: String): Flow<GroupConversationMembershipSnapshot>
 
     /** The removal of [contactId] the local admin already committed; null when it still has to be done. */
     suspend fun findCommittedRemoval(groupId: String, contactId: String): Result<GroupCommittedMemberRemoval?>

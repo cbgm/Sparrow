@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5339**
+- Declarations detected: **5342**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -968,6 +968,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 | Declaration | Kind | Source set | Path |
 |---|---|---|---|
+| `MailboxSyncDataSource` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/datasource/MailboxSyncDataSource.kt` |
 | `MessageHistoryDataSource` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/datasource/MessageHistoryDataSource.kt` |
 | `DirectConversationDataSource` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/direct/datasource/DirectConversationDataSource.kt` |
 | `DirectConversationReadRepositoryImpl` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/direct/repository/DirectConversationReadRepositoryImpl.kt` |
@@ -1374,6 +1375,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `Failed` | data class | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/model/ConversationState.kt` |
 | `Running` | data class | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/model/ConversationState.kt` |
 | `ConversationIndicatorObserver` | interface | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/observer/ConversationIndicatorObserver.kt` |
+| `MailboxSyncObserver` | interface | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/observer/MailboxSyncObserver.kt` |
 
 ### `:feature:conversationorchestration:engine`
 
@@ -1421,6 +1423,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 |---|---|---|---|
 | `DirectDeliveryDataSource` | class | `commonMain` | `feature/conversationorchestration/delivery/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/data/datasource/DirectDeliveryDataSource.kt` |
 | `GroupRecipientDeliveryDataSource` | class | `commonMain` | `feature/conversationorchestration/delivery/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/data/datasource/GroupRecipientDeliveryDataSource.kt` |
+| `MailboxSyncStateDataSource` | class | `commonMain` | `feature/conversationorchestration/delivery/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/data/datasource/MailboxSyncStateDataSource.kt` |
 | `MessageConversationDataSource` | class | `commonMain` | `feature/conversationorchestration/delivery/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/data/datasource/MessageConversationDataSource.kt` |
 | `DirectMessageDeliveryRepositoryImpl` | class | `commonMain` | `feature/conversationorchestration/delivery/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/data/repository/DirectMessageDeliveryRepositoryImpl.kt` |
 | `GroupRecipientDeliveryRepositoryImpl` | class | `commonMain` | `feature/conversationorchestration/delivery/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/data/repository/GroupRecipientDeliveryRepositoryImpl.kt` |
@@ -3624,11 +3627,14 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `TestIdentityKeys` | class | `androidDeviceTest` | `feature/membership/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/membership/crypto/SodiumGroupCryptoTest.kt` |
 | `AndroidGroupKeyStoreTest` | class | `androidDeviceTest` | `feature/membership/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/membership/device/AndroidGroupKeyStoreTest.kt` |
 | `GroupKeyBackupDataSource` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupKeyBackupDataSource.kt` |
+| `GroupMemberLifecycleSnapshot` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/GroupConversationMembershipSnapshot.kt` |
+| `GroupConversationMembershipSnapshot` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/GroupConversationMembershipSnapshot.kt` |
 | `LocalGroupIdentity` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/LocalGroupIdentity.kt` |
 | `DecryptGroupMessageUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/DecryptGroupMessageUseCase.kt` |
 | `GetGroupVerificationMembershipContextUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/GetGroupVerificationMembershipContextUseCase.kt` |
 | `GetLocalGroupIdentityUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/GetLocalGroupIdentityUseCase.kt` |
 | `InitializeOwnedGroupSecurityUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/InitializeOwnedGroupSecurityUseCase.kt` |
+| `ObserveGroupConversationMembershipUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/ObserveGroupConversationMembershipUseCase.kt` |
 | `ObserveMembershipVerificationSnapshotUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/ObserveMembershipVerificationSnapshotUseCase.kt` |
 | `SecureGroupMessageUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/SecureGroupMessageUseCase.kt` |
 
@@ -3723,6 +3729,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ObserveExpenseBoardClosuresUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/ObserveExpenseBoardClosuresUseCase.kt` |
 | `ObserveExpenseStateUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/ObserveExpenseStateUseCase.kt` |
 | `ObserveExpensesUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/ObserveExpensesUseCase.kt` |
+| `ObserveMessageAttachmentPartsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/ObserveMessageAttachmentPartsUseCase.kt` |
 | `ObservePaymentTransfersUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/ObservePaymentTransfersUseCase.kt` |
 | `PersistIncomingAttachmentsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/PersistIncomingAttachmentsUseCase.kt` |
 | `PersistOutgoingAttachmentsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/PersistOutgoingAttachmentsUseCase.kt` |
@@ -4288,7 +4295,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `BlobUpload` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/BlobUpload.kt` |
 | `StoredBlob` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/BlobUpload.kt` |
 | `GroupPinnedAttachmentSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/GroupPinnedAttachmentSource.kt` |
-| `MessageAttachmentPartSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/MessageAttachmentPartSource.kt` |
 | `MessageAttachmentType` | enum class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/MessageAttachmentType.kt` |
 | `DirectChatAuthorizationRevocationProtocol` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationProtocol.kt` |
 | `DirectChatAuthorizationRevocationSender` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationSender.kt` |
@@ -4317,9 +4323,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `MailboxDeliveryRoute` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/mailbox/MailboxModels.kt` |
 | `MailboxRouteRepository` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/mailbox/MailboxModels.kt` |
 | `NoOpMailboxCapabilityLifecycle` | object | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/mailbox/MailboxModels.kt` |
-| `GroupConversationMembershipSnapshot` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/membership/GroupConversationMembershipSnapshot.kt` |
-| `GroupMemberLifecycleSnapshot` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/membership/GroupConversationMembershipSnapshot.kt` |
-| `GroupConversationMembershipSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/membership/GroupConversationMembershipSource.kt` |
 | `GroupMessageContent` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/message/GroupMessageContent.kt` |
 | `GroupMessageContentCodec` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/message/GroupMessageContent.kt` |
 | `Delete` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/message/OperationMessage.kt` |

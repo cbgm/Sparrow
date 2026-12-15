@@ -34,7 +34,6 @@ import com.cbgm.sparrow.feature.attachments.data.model.LocalAttachmentDto
 import com.cbgm.sparrow.feature.attachments.util.ContactAttachmentPayload
 import com.cbgm.sparrow.feature.attachments.util.LocationAttachmentPayload
 import com.cbgm.sparrow.protocol.attachment.GroupPinnedAttachmentSource
-import com.cbgm.sparrow.protocol.attachment.MessageAttachmentPartSource
 import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 import com.cbgm.sparrow.protocol.attachment.MessagePartContentSource
 import com.cbgm.sparrow.protocol.attachment.VoiceAttachmentSource
@@ -56,8 +55,7 @@ internal class MessageAttachmentDataSource(
     private val fileDataSource: MessageAttachmentFileDataSource,
     private val blobTransferDataSource: BlobTransferDataSource,
     private val groupPinnedAttachmentSource: GroupPinnedAttachmentSource
-) : MessageAttachmentPartSource,
-    MessagePartContentSource,
+) : MessagePartContentSource,
     VoiceAttachmentSource {
     private val logger = SparrowLog.withTag("MessageAttachmentDataSource")
 
@@ -268,7 +266,7 @@ internal class MessageAttachmentDataSource(
         return bytes
     }
 
-    override fun observeByMessageIds(messageIds: List<String>): Flow<Map<String, List<MessagePart>>> =
+    fun observeByMessageIds(messageIds: List<String>): Flow<Map<String, List<MessagePart>>> =
         attachmentDao.observeMessagePartsByMessageIds(messageIds)
             .map { parts ->
                 val blobs = loadBlobs(parts)

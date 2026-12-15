@@ -32,6 +32,7 @@ import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityReadRep
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipSnapshot
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
@@ -350,6 +351,8 @@ internal object FakeAttachmentFiles : MessageAttachmentRepository {
 
     override suspend fun loadContact(partId: String, groupId: String?): Result<SharedContact> = error(NOT_USED)
 
+    override fun observePartsByMessageIds(messageIds: List<String>): Flow<Map<String, List<MessagePart>>> = error(NOT_USED)
+
     override fun observeLocalAttachments(conversationId: String): Flow<List<LocalAttachment>> = error(NOT_USED)
 
     override fun observeStorageSummaries(): Flow<List<AttachmentStorageSummary>> = error(NOT_USED)
@@ -364,6 +367,9 @@ internal class FakeGroupMembershipRepository(
     private val epoch: Int = 2,
     private val recipients: Set<String> = setOf("alice", "bob")
 ) : GroupMembershipRepository {
+    override fun observeConversationMembership(groupId: String): Flow<GroupConversationMembershipSnapshot> =
+        error("Not used")
+
     override suspend fun getVerificationMembershipContext(
         groupId: String
     ): Result<GroupVerificationMembershipContext> = error(NOT_USED)
