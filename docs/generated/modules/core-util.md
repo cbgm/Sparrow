@@ -10,12 +10,12 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `core` |
 | Directory | `core/util` |
 | Build file | `core/util/build.gradle.kts` |
-| Kotlin files | 36 |
-| Production Kotlin files | 33 |
-| Test Kotlin files | 3 |
+| Kotlin files | 39 |
+| Production Kotlin files | 35 |
+| Test Kotlin files | 4 |
 | Resource files | 1 |
 | Direct dependencies | 0 |
-| Direct dependents | 38 |
+| Direct dependents | 39 |
 
 ## Source sets
 
@@ -36,6 +36,7 @@ None.
 - [`:feature:attachments`](../modules/feature-attachments.md)
 - [`:feature:autoreply`](../modules/feature-autoreply.md)
 - [`:feature:avatar`](../modules/feature-avatar.md)
+- [`:feature:backup`](../modules/feature-backup.md)
 - [`:feature:chats`](../modules/feature-chats.md)
 - [`:feature:contactimport`](../modules/feature-contactimport.md)
 - [`:feature:contacts`](../modules/feature-contacts.md)
@@ -52,6 +53,7 @@ None.
 - [`:feature:invite`](../modules/feature-invite.md)
 - [`:feature:linkpreview`](../modules/feature-linkpreview.md)
 - [`:feature:media`](../modules/feature-media.md)
+- [`:feature:media:filebrowser`](../modules/feature-media-filebrowser.md)
 - [`:feature:membership`](../modules/feature-membership.md)
 - [`:feature:messaging`](../modules/feature-messaging.md)
 - [`:feature:notification`](../modules/feature-notification.md)
@@ -62,7 +64,6 @@ None.
 - [`:feature:safety`](../modules/feature-safety.md)
 - [`:feature:search`](../modules/feature-search.md)
 - [`:feature:settings`](../modules/feature-settings.md)
-- [`:feature:transport`](../modules/feature-transport.md)
 - [`:feature:voice`](../modules/feature-voice.md)
 - [`:navigation`](../modules/navigation.md)
 - [`:protocol`](../modules/protocol.md)

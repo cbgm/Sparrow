@@ -2,6 +2,10 @@ package com.cbgm.sparrow.feature.onboarding.presentation
 
 import com.cbgm.sparrow.core.ui.theme.AppThemeMode
 import com.cbgm.sparrow.core.ui.theme.currentAppThemeMode
+import com.cbgm.sparrow.feature.messaging.domain.model.ConnectionMode
+import com.cbgm.sparrow.feature.messaging.domain.repository.TransportPreferencesRepository
+import com.cbgm.sparrow.feature.messaging.domain.usecase.CanConnectWhileClosedUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.SetConnectionModeUseCase
 import com.cbgm.sparrow.feature.onboarding.device.PermissionRequestResult
 import com.cbgm.sparrow.feature.onboarding.presentation.model.OnboardingPage
 import com.cbgm.sparrow.feature.onboarding.presentation.model.OnboardingUiEvent
@@ -13,10 +17,6 @@ import com.cbgm.sparrow.feature.settings.device.SystemLanguageLocalDataSource
 import com.cbgm.sparrow.feature.settings.domain.model.BuildInfo
 import com.cbgm.sparrow.feature.settings.domain.usecase.GetAppThemeModeUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.SetAppThemeModeUseCase
-import com.cbgm.sparrow.feature.transport.domain.model.ConnectionMode
-import com.cbgm.sparrow.feature.transport.domain.repository.TransportPreferencesRepository
-import com.cbgm.sparrow.feature.transport.domain.usecase.CanConnectWhileClosedUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.SetConnectionModeUseCase
 import com.cbgm.sparrow.protocol.backup.BackupStatus
 import com.cbgm.sparrow.protocol.backup.BackupStatusSource
 import kotlinx.coroutines.Dispatchers

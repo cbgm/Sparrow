@@ -18,15 +18,15 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.runtime.Pendin
 import com.cbgm.sparrow.feature.embedding.domain.usecase.InitializeLocalEmbeddingUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentityReadyUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ResolveIdentityStatusUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetControlPlaneConfigurationSummaryUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.LoadControlPlaneConfigurationUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RefreshControlPlaneDirectoryUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RefreshControlPlaneHealthUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RestoreControlPlaneDirectoryUseCase
 import com.cbgm.sparrow.feature.notification.device.PlatformNotificationRuntime
 import com.cbgm.sparrow.feature.notification.presentation.NotificationDispatcher
 import com.cbgm.sparrow.feature.safety.domain.usecase.InitializeMessageSafetyUseCase
 import com.cbgm.sparrow.feature.search.domain.usecase.InitializeSemanticSearchUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.GetControlPlaneConfigurationSummaryUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.LoadControlPlaneConfigurationUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.RefreshControlPlaneDirectoryUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.RefreshControlPlaneHealthUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.RestoreControlPlaneDirectoryUseCase
 import com.cbgm.sparrow.runtime.AttachmentConversationNameObserver
 
 data class AppInitializationDependencies(

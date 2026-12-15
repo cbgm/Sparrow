@@ -3,7 +3,7 @@ package com.cbgm.sparrow.di
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.phone.DigitPhoneNumberNormalizer
 import com.cbgm.sparrow.core.util.phone.PhoneNumberNormalizer
-import com.cbgm.sparrow.feature.transport.domain.port.HeadlessStartPort
+import com.cbgm.sparrow.feature.messaging.domain.port.HeadlessStartPort
 import com.cbgm.sparrow.presentation.AppViewModel
 import com.cbgm.sparrow.presentation.model.AppInitializationDependencies
 import com.cbgm.sparrow.presentation.model.ForegroundRuntimeDependencies

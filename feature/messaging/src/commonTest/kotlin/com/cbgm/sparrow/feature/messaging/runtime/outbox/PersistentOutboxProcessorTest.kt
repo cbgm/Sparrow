@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.runtime.outbox
 
-import com.cbgm.sparrow.feature.transport.domain.model.OutgoingWireAcceptance
+import com.cbgm.sparrow.feature.messaging.domain.model.OutgoingWireAcceptance
 import com.cbgm.sparrow.protocol.outbox.OutboxDeliveryStateListener
 import com.cbgm.sparrow.protocol.outbox.OutboxStatus
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox

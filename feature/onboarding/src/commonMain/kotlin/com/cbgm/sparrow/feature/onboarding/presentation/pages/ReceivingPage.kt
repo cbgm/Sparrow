@@ -26,6 +26,7 @@ import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.divider
 import com.cbgm.sparrow.core.ui.theme.spacing
+import com.cbgm.sparrow.feature.messaging.domain.model.ConnectionMode
 import com.cbgm.sparrow.feature.onboarding.presentation.model.OnboardingPage
 import com.cbgm.sparrow.feature.onboarding.presentation.model.OnboardingUiState
 import com.cbgm.sparrow.feature.onboarding.presentation.pages.component.FadingText
@@ -36,7 +37,6 @@ import com.cbgm.sparrow.feature.onboarding.presentation.pages.component.onboardi
 import com.cbgm.sparrow.feature.onboarding.presentation.pages.component.progress
 import com.cbgm.sparrow.feature.onboarding.presentation.pages.component.rememberPageClock
 import com.cbgm.sparrow.feature.onboarding.presentation.pages.graphic.ReceivingGraphic
-import com.cbgm.sparrow.feature.transport.domain.model.ConnectionMode
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_onboarding_onion_relay
 import com.cbgm.sparrow.resources.feature_onboarding_onion_you

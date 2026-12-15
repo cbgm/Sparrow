@@ -21,7 +21,7 @@ kotlin {
             implementation(projects.feature.onboarding)
             implementation(projects.feature.search)
             implementation(projects.feature.safety)
-            implementation(projects.feature.transport)
+            implementation(projects.feature.messaging)
 
             implementation(libs.bundles.compose)
             implementation(libs.bundles.coroutines)

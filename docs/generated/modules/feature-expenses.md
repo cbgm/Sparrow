@@ -30,8 +30,8 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:data:datastore`](../modules/data-datastore.md)
 - [`:feature:avatar`](../modules/feature-avatar.md)
 - [`:feature:media`](../modules/feature-media.md)
+- [`:feature:messaging`](../modules/feature-messaging.md)
 - [`:feature:ocr`](../modules/feature-ocr.md)
-- [`:feature:transport`](../modules/feature-transport.md)
 
 ## Dependents
 

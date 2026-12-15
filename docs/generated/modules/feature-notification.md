@@ -10,8 +10,8 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/notification` |
 | Build file | `feature/notification/build.gradle.kts` |
-| Kotlin files | 23 |
-| Production Kotlin files | 22 |
+| Kotlin files | 27 |
+| Production Kotlin files | 26 |
 | Test Kotlin files | 1 |
 | Resource files | 1 |
 | Direct dependencies | 7 |
@@ -28,8 +28,8 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:core:crypto`](../modules/core-crypto.md)
 - [`:core:util`](../modules/core-util.md)
 - [`:feature:chats`](../modules/feature-chats.md)
+- [`:feature:invite`](../modules/feature-invite.md)
 - [`:feature:messaging`](../modules/feature-messaging.md)
-- [`:feature:transport`](../modules/feature-transport.md)
 - [`:protocol`](../modules/protocol.md)
 - [`:resources`](../modules/resources.md)
 

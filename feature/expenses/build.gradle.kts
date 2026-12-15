@@ -21,7 +21,7 @@ kotlin {
             implementation(projects.feature.avatar)
             implementation(projects.feature.media)
             implementation(projects.feature.ocr)
-            implementation(projects.feature.transport)
+            implementation(projects.feature.messaging)
             implementation(libs.bundles.compose)
             implementation(libs.bundles.coroutines)
             implementation(libs.bundles.koin.compose)

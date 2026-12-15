@@ -3,13 +3,13 @@ package com.cbgm.sparrow.feature.settings.presentation.network.node
 import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.messaging.domain.model.GatewayNode
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetGatewayNodesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObservePreferredNodeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.SetPreferredNodeUseCase
 import com.cbgm.sparrow.feature.settings.presentation.network.node.model.GatewayNodeUi
 import com.cbgm.sparrow.feature.settings.presentation.network.node.model.PreferredNodeUiEvent
 import com.cbgm.sparrow.feature.settings.presentation.network.node.model.PreferredNodeUiState
-import com.cbgm.sparrow.feature.transport.domain.model.GatewayNode
-import com.cbgm.sparrow.feature.transport.domain.usecase.GetGatewayNodesUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.ObservePreferredNodeUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.SetPreferredNodeUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

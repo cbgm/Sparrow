@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.messaging.runtime.outbox
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.transport.domain.model.OutgoingWireAcceptance
+import com.cbgm.sparrow.feature.messaging.domain.model.OutgoingWireAcceptance
 import com.cbgm.sparrow.protocol.outbox.OutboxDeliveryStateListener
 import com.cbgm.sparrow.protocol.outbox.OutboxProcessingResult
 import com.cbgm.sparrow.protocol.outbox.OutboxProcessor

@@ -92,7 +92,7 @@ Keep common contracts/models in `commonMain`. Put Android/iOS implementations in
 6. Add routing-ID handling in `:feature:messaging` only if the packet needs a special routing rule.
 7. Add unit/integration tests for decode, policy, outgoing and incoming behavior.
 
-Do not teach `:feature:transport` the business meaning of the packet.
+Do not teach `:feature:messaging` the business meaning of the packet.
 
 ## Add a server endpoint
 

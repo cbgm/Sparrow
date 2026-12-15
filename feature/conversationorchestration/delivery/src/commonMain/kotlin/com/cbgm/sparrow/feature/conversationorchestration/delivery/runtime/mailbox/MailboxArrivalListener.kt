@@ -2,8 +2,8 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mail
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.transport.domain.usecase.GetReceivingInvitationMailboxesUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.WaitForMailboxEnvelopesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetReceivingInvitationMailboxesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.WaitForMailboxEnvelopesUseCase
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import kotlinx.coroutines.CancellationException

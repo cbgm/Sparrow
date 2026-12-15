@@ -25,6 +25,7 @@ import com.cbgm.sparrow.feature.linkpreview.di.linkPreviewModule
 import com.cbgm.sparrow.feature.media.di.mediaModule
 import com.cbgm.sparrow.feature.membership.di.membershipModule
 import com.cbgm.sparrow.feature.messaging.di.messagingModule
+import com.cbgm.sparrow.feature.messaging.di.transportModule
 import com.cbgm.sparrow.feature.notification.di.notificationModule
 import com.cbgm.sparrow.feature.ocr.di.ocrModule
 import com.cbgm.sparrow.feature.onboarding.di.onboardingModule
@@ -34,7 +35,6 @@ import com.cbgm.sparrow.feature.polls.di.pollsModule
 import com.cbgm.sparrow.feature.safety.di.safetyModule
 import com.cbgm.sparrow.feature.search.di.searchModule
 import com.cbgm.sparrow.feature.settings.di.settingsModule
-import com.cbgm.sparrow.feature.transport.di.transportModule
 import com.cbgm.sparrow.feature.voice.di.voiceModule
 import com.cbgm.sparrow.navigation.di.navigationModule
 import com.cbgm.sparrow.protocol.di.protocolModule

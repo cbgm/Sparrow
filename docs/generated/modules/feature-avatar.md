@@ -10,8 +10,8 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/avatar` |
 | Build file | `feature/avatar/build.gradle.kts` |
-| Kotlin files | 37 |
-| Production Kotlin files | 37 |
+| Kotlin files | 36 |
+| Production Kotlin files | 36 |
 | Test Kotlin files | 0 |
 | Resource files | 0 |
 | Direct dependencies | 4 |

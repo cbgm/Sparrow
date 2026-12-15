@@ -4,8 +4,8 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.transport.domain.port.ConnectionKeepAlivePort
-import com.cbgm.sparrow.feature.transport.domain.port.HeadlessStartPort
+import com.cbgm.sparrow.feature.messaging.domain.port.ConnectionKeepAlivePort
+import com.cbgm.sparrow.feature.messaging.domain.port.HeadlessStartPort
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 

@@ -2780,7 +2780,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `CompleteApprovedAcceptanceWorkflow` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/recovery/CompleteApprovedAcceptanceWorkflow.kt` |
 | `WorkflowPeerDeviceCheck` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/WorkflowPeerDeviceCheck.kt` |
 | `PhoneAliasOwnerSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/transport/PhoneAliasOwnerSource.kt` |
-| `PhoneAliasOwnerDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAliasOwnerDataSource.kt` |
+| `PhoneAliasOwnerDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAliasOwnerDataSource.kt` |
 | `AcceptOriginalInvitation` | data class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/recovery/AcceptApprovedIdentityChangeWorkflow.kt` |
 | `ApprovalValid` | data class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/recovery/AcceptApprovedIdentityChangeWorkflow.kt` |
 | `CheckPinnedIdentity` | data class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/recovery/AcceptApprovedIdentityChangeWorkflow.kt` |
@@ -4458,339 +4458,333 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `FakeProtocolOutbox` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/runtime/outbox/RetryingOutboxRunnerTest.kt` |
 | `RecordingOutboxProcessor` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/runtime/outbox/RetryingOutboxRunnerTest.kt` |
 | `RetryingOutboxRunnerTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/runtime/outbox/RetryingOutboxRunnerTest.kt` |
-
-### `:feature:transport`
-
-| Declaration | Kind | Source set | Path |
-|---|---|---|---|
-| `TransportConfig` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/TransportConfig.kt` |
-| `BlobChunkStoredDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/blob/HttpBlobRemoteDataSource.kt` |
-| `BlobChunksResponseDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/blob/HttpBlobRemoteDataSource.kt` |
-| `BlobRejectedException` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/blob/HttpBlobRemoteDataSource.kt` |
-| `HttpBlobRemoteDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/blob/HttpBlobRemoteDataSource.kt` |
-| `OpenBlobRequestDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/blob/HttpBlobRemoteDataSource.kt` |
-| `OpenBlobResponseDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/blob/HttpBlobRemoteDataSource.kt` |
-| `OpenedBlob` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/blob/HttpBlobRemoteDataSource.kt` |
-| `AliasClaimSchedule` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/connection/AliasClaimSchedule.kt` |
-| `CountingConnectionKeepAlive` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/connection/CountingConnectionKeepAlive.kt` |
-| `HomeNodeConnection` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/connection/HomeNodeConnection.kt` |
-| `NodeDirectoryRefresh` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/connection/NodeDirectoryRefresh.kt` |
-| `TransportDiagnosticsRepositoryImpl` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/connection/TransportDiagnosticsRepositoryImpl.kt` |
-| `MissingEndpoint` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/connection/TransportDiagnosticsState.kt` |
-| `TransportDiagnosticsState` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/connection/TransportDiagnosticsState.kt` |
-| `AliasClaimDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/AliasClaimModels.kt` |
-| `AliasClaimRequestDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/AliasClaimModels.kt` |
-| `AliasClaimResultDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/AliasClaimModels.kt` |
-| `UnsignedAliasClaimDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/AliasClaimModels.kt` |
-| `AliasClaimRegistrar` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/AliasClaimRegistrar.kt` |
-| `Bound` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/AliasClaimRegistrar.kt` |
-| `ClaimContent` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/AliasClaimRegistrar.kt` |
-| `ClaimOutcome` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/AliasClaimRegistrar.kt` |
-| `Refused` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/AliasClaimRegistrar.kt` |
-| `Unreachable` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/AliasClaimRegistrar.kt` |
-| `ControlPlaneCandidateVerifier` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneCandidateVerifier.kt` |
-| `SignedDirectoryControlPlaneCandidateVerifier` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneCandidateVerifier.kt` |
-| `ControlPlaneConfigurationRepositoryImpl` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneConfigurationRepositoryImpl.kt` |
-| `ControlPlaneDirectoryRemoteDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneDirectoryRemoteDataSource.kt` |
-| `SignedDirectoryDownload` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneDirectoryRemoteDataSource.kt` |
-| `ControlPlaneDirectoryRepositoryImpl` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneDirectoryRepositoryImpl.kt` |
-| `ControlPlaneDirectorySynchronizer` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneDirectorySynchronizer.kt` |
-| `ControlPlaneHealthRemoteDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneHealthRemoteDataSource.kt` |
-| `ControlPlaneLocalDataSource` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneLocalDataSource.kt` |
-| `ControlPlaneStatusRepositoryImpl` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneStatusRepositoryImpl.kt` |
-| `ControlPlaneStatuses` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneStatuses.kt` |
-| `ControlPlaneKeyEncoding` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneKeyEncoding.kt` |
-| `ControlPlaneVouchRemoteDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouchRemoteDataSource.kt` |
-| `ControlPlaneVouchVerifier` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouches.kt` |
-| `ControlPlaneVouchDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouches.kt` |
-| `ControlPlaneVouchPayloadDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouches.kt` |
-| `ControlPlaneVouchesDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouches.kt` |
-| `TrustedControlPlane` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouches.kt` |
-| `VouchedControlPlane` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouches.kt` |
-| `DataStoreControlPlaneLocalDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/DataStoreControlPlaneLocalDataSource.kt` |
-| `InvitationRouteDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/InvitationRouteModels.kt` |
-| `InvitationRouteLookupDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/InvitationRouteModels.kt` |
-| `InvitationRouteResultDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/InvitationRouteModels.kt` |
-| `Answer` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/InvitationRouteRemoteDataSource.kt` |
-| `Failed` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/InvitationRouteRemoteDataSource.kt` |
-| `Found` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/InvitationRouteRemoteDataSource.kt` |
-| `InvitationRouteRemoteDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/InvitationRouteRemoteDataSource.kt` |
-| `Unknown` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/InvitationRouteRemoteDataSource.kt` |
-| `HttpNodeControlPlaneDirectoryRemoteDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/NodeControlPlaneDirectoryRemoteDataSource.kt` |
-| `NodeControlPlaneDirectoryDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/NodeControlPlaneDirectoryRemoteDataSource.kt` |
-| `NodeControlPlaneDirectoryRemoteDataSource` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/NodeControlPlaneDirectoryRemoteDataSource.kt` |
-| `NodeControlPlaneDiscoverySynchronizer` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/NodeControlPlaneDiscoverySynchronizer.kt` |
-| `PhoneAliasBinding` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAliasBinding.kt` |
-| `PhoneAttestationRemoteDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
-| `PhoneAttestationRequestDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
-| `PhoneKeysDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
-| `PhoneLimitDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
-| `PhoneSlotDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
-| `PhoneSlotRequestDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
-| `PhoneVerificationLimitReachedException` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
-| `SealedPhoneAttestationDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
-| `SealedPhoneAttestationRequestDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
-| `SealedPhoneSlotDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
-| `SignedPhoneKeysDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
-| `DirectoryEnvelopeDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/SignedControlPlaneDirectory.kt` |
-| `DirectoryPayloadDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/SignedControlPlaneDirectory.kt` |
-| `DirectoryPlaneDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/SignedControlPlaneDirectory.kt` |
-| `SignedControlPlaneDirectoryVerifier` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/SignedControlPlaneDirectory.kt` |
-| `StaleDirectoryPlaneDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/VerifiedControlPlaneDirectoryState.kt` |
-| `VerifiedControlPlaneDirectoryState` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/VerifiedControlPlaneDirectoryState.kt` |
-| `DataStoreNodeDirectoryCache` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/DataStoreNodeDirectoryCache.kt` |
-| `DirectoryNodeEndpointRemoteDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/DirectoryNodeEndpointRemoteDataSource.kt` |
-| `FailedNodeTracker` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/FailedNodeTracker.kt` |
-| `CachedNodeDirectoryDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryCache.kt` |
-| `NodeDirectoryCache` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryCache.kt` |
-| `NodeCapabilityDto` | enum class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryModels.kt` |
-| `NodeDirectoryDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryModels.kt` |
-| `RegistryAuthorityCertificateDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryModels.kt` |
-| `RegistrySigningCertificateDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryModels.kt` |
-| `SignedNodeDirectoryDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryModels.kt` |
-| `SparrowNodeDescriptorDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryModels.kt` |
-| `UnsignedNodeDescriptorDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryModels.kt` |
-| `UnsignedRegistryAuthorityCertificateDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryModels.kt` |
-| `UnsignedRegistrySigningCertificateDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryModels.kt` |
-| `HttpNodeDirectoryRemoteDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryRemoteDataSource.kt` |
-| `NodeDirectoryRemoteDataSource` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryRemoteDataSource.kt` |
-| `NodeDirectoryVerifier` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryVerifier.kt` |
-| `NodeEndpointRemoteDataSource` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeEndpointRemoteDataSource.kt` |
-| `NodeEndpointRepositoryImpl` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeEndpointRepositoryImpl.kt` |
-| `NodeEndpointSelector` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeEndpointSelector.kt` |
-| `DecodedEnvelopes` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/EnvelopeDecoding.kt` |
-| `FederatedEnvelopeDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/FederatedEnvelopeDto.kt` |
-| `HttpMailboxRemoteDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/HttpMailboxRemoteDataSource.kt` |
-| `InvitationLetterDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationLetterRepositoryImpl.kt` |
-| `InvitationLetterRepositoryImpl` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationLetterRepositoryImpl.kt` |
-| `UnsignedInvitationLetterDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationLetterRepositoryImpl.kt` |
-| `InvitationMailboxRepositoryImpl` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationMailboxRepositoryImpl.kt` |
-| `DataStoreInvitationMailboxStore` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationMailboxStore.kt` |
-| `InvitationMailboxStore` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationMailboxStore.kt` |
-| `StoredInvitationMailbox` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationMailboxStore.kt` |
-| `MailboxCreationWorkSolver` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxCreationWorkSolver.kt` |
-| `MailboxOutgoingWireSender` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxOutgoingWireSender.kt` |
-| `MailboxRemoteDataSource` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxRemoteDataSource.kt` |
-| `MailboxRepositoryImpl` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxRepositoryImpl.kt` |
-| `CreateMailboxRequestDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxRequests.kt` |
-| `CreateMailboxResponseDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxRequests.kt` |
-| `MailboxCreationWorkDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxRequests.kt` |
-| `MailboxEnvelopeRequestDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxRequests.kt` |
-| `MailboxWaitEntryDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxRequests.kt` |
-| `MailboxWaitRequestDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxRequests.kt` |
-| `MailboxWaitResponseDto` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxRequests.kt` |
-| `DataStoreTransportPreferencesLocalDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/preferences/DataStoreTransportPreferencesLocalDataSource.kt` |
-| `TransportPreferencesLocalDataSource` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/preferences/TransportPreferencesLocalDataSource.kt` |
-| `TransportPreferencesRepositoryImpl` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/preferences/TransportPreferencesRepositoryImpl.kt` |
-| `DirectSendingPolicy` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/DirectSendingPolicy.kt` |
-| `RelayHop` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/RouteHops.kt` |
-| `RelayHopFailedException` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/RouteHops.kt` |
-| `RelaySelector` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/RouteHops.kt` |
-| `RouteProtectionRepositoryImpl` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/RouteProtectionRepositoryImpl.kt` |
-| `Circuit` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/Circuit.kt` |
-| `CircuitHopFailedException` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/Circuit.kt` |
-| `CircuitRequestRefusedException` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/Circuit.kt` |
-| `Hop` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/Circuit.kt` |
-| `CircuitCell` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitCells.kt` |
-| `CircuitHttpRequest` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitCells.kt` |
-| `CircuitHttpResponse` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitCells.kt` |
-| `RelayCommand` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitCells.kt` |
-| `RelayPayload` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitCells.kt` |
-| `CircuitMailboxEngine` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitMailboxEngine.kt` |
-| `CircuitRunner` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitRunner.kt` |
-| `Direct` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/FileTransferCircuits.kt` |
-| `FileTransferCircuits` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/FileTransferCircuits.kt` |
-| `FileTransferRequest` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/FileTransferCircuits.kt` |
-| `FileTransferResponse` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/FileTransferCircuits.kt` |
-| `FileTransferRoute` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/FileTransferCircuits.kt` |
-| `FileTransfers` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/FileTransferCircuits.kt` |
-| `ThroughCircuit` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/FileTransferCircuits.kt` |
-| `ControlPlaneRelayPolicy` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/relay/ControlPlaneRelayPolicy.kt` |
-| `OnionRelayClient` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/relay/OnionRelayClient.kt` |
-| `OnionRelayEngine` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/relay/OnionRelayEngine.kt` |
-| `RelayRequirement` | enum class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/relay/OnionRelayEngine.kt` |
-| `NodeDirectoryRelayLoader` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/relay/RelayDirectoryLoader.kt` |
-| `RelayDirectoryLoader` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/relay/RelayDirectoryLoader.kt` |
-| `RelayExitDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/relay/RelayModels.kt` |
-| `RelayExitResponseDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/relay/RelayModels.kt` |
-| `RelayForwardDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/relay/RelayModels.kt` |
-| `RelayLayerDto` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/route/relay/RelayModels.kt` |
-| `KeyRoutingIdLocalDataSource` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/routing/KeyRoutingIdLocalDataSource.kt` |
-| `RoutingIdLocalDataSource` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/routing/RoutingIdLocalDataSource.kt` |
-| `RoutingIdRepositoryImpl` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/routing/RoutingIdRepositoryImpl.kt` |
-| `Sha256RoutingIdGenerator` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/data/routing/Sha256RoutingIdGenerator.kt` |
-| `Building` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/CircuitStatus.kt` |
-| `CircuitStatus` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/CircuitStatus.kt` |
-| `Connected` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/CircuitStatus.kt` |
-| `Unavailable` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/CircuitStatus.kt` |
-| `ConnectionMode` | enum class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/ConnectionMode.kt` |
-| `ControlPlaneEndpoint` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/ControlPlaneEndpoint.kt` |
-| `ControlPlaneEndpointStatus` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/ControlPlaneEndpoint.kt` |
-| `ControlPlaneReachability` | enum class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/ControlPlaneEndpoint.kt` |
-| `FederatedEnvelope` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/FederatedEnvelope.kt` |
-| `GatewayNode` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/GatewayNode.kt` |
-| `InvitationLetterContent` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/InvitationLetterContent.kt` |
-| `NodeEndpoint` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/NodeEndpoint.kt` |
-| `CircuitCount` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/RouteLimits.kt` |
-| `CircuitHopCount` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/RouteLimits.kt` |
-| `DecoyCount` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/RouteLimits.kt` |
-| `RouteProtection` | enum class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/RouteProtection.kt` |
-| `Connected` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportConnectionState.kt` |
-| `Connecting` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportConnectionState.kt` |
-| `Disconnected` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportConnectionState.kt` |
-| `Failed` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportConnectionState.kt` |
-| `TransportConnectionState` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportConnectionState.kt` |
-| `TransportDiagnosticConnectionState` | enum class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportDiagnostics.kt` |
-| `TransportDiagnostics` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportDiagnostics.kt` |
-| `TransportNodeDiagnostic` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportDiagnostics.kt` |
-| `TransportNodeDiagnosticState` | enum class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportDiagnostics.kt` |
-| `ControlPlaneRequestRejectedException` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportFailures.kt` |
-| `ControlPlaneUnavailableException` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportFailures.kt` |
-| `FileTransferFailedException` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportFailures.kt` |
-| `InvalidInvitationLetterException` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportFailures.kt` |
-| `InvitationRouteMissingException` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportFailures.kt` |
-| `MailboxGoneException` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportFailures.kt` |
-| `MailboxNodeUnavailableException` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportFailures.kt` |
-| `ProtectedRouteMissingException` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/TransportFailures.kt` |
-| `CircuitPort` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/port/CircuitPort.kt` |
-| `ConnectionKeepAlivePort` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/port/ConnectionKeepAlivePort.kt` |
-| `DirectSendingPort` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/port/DirectSendingPort.kt` |
-| `HeadlessStartPort` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/port/HeadlessStartPort.kt` |
-| `TransportConnectionPort` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/port/TransportConnectionPort.kt` |
-| `ControlPlaneConfigurationRepository` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/repository/ControlPlaneConfigurationRepository.kt` |
-| `ControlPlaneDirectoryRepository` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/repository/ControlPlaneDirectoryRepository.kt` |
-| `ControlPlaneStatusRepository` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/repository/ControlPlaneStatusRepository.kt` |
-| `InvitationLetterRepository` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/repository/InvitationLetterRepository.kt` |
-| `InvitationMailboxRepository` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/repository/InvitationMailboxRepository.kt` |
-| `MailboxRepository` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/repository/MailboxRepository.kt` |
-| `NodeEndpointRepository` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/repository/NodeEndpointRepository.kt` |
-| `RouteProtectionRepository` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/repository/RouteProtectionRepository.kt` |
-| `RoutingIdRepository` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/repository/RoutingIdRepository.kt` |
-| `TransportDiagnosticsRepository` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/repository/TransportDiagnosticsRepository.kt` |
-| `TransportPreferencesRepository` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/repository/TransportPreferencesRepository.kt` |
-| `LocalNetworkAddresses` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/rule/LocalNetworkAddresses.kt` |
-| `PreferredNodeReturnPolicy` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/rule/PreferredNodeReturnPolicy.kt` |
-| `RoutingIdGenerator` | interface | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/rule/RoutingIdGenerator.kt` |
-| `AddManualControlPlaneUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/AddManualControlPlaneUseCase.kt` |
-| `CanConnectWhileClosedUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/CanConnectWhileClosedUseCase.kt` |
-| `ClearControlPlaneListCacheUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ClearControlPlaneListCacheUseCase.kt` |
-| `ClearControlPlaneListUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ClearControlPlaneListUseCase.kt` |
-| `ForgetControlPlaneDirectoryTrustUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ForgetControlPlaneDirectoryTrustUseCase.kt` |
-| `GetCurrentNodeBaseUrlUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/GetCurrentNodeBaseUrlUseCase.kt` |
-| `GetGatewayNodesUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/GetGatewayNodesUseCase.kt` |
-| `ImportControlPlaneListUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ImportControlPlaneListUseCase.kt` |
-| `ObserveCircuitCountUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ObserveCircuitCountUseCase.kt` |
-| `ObserveCircuitFallbackUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ObserveCircuitFallbackUseCase.kt` |
-| `ObserveCircuitHopCountUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ObserveCircuitHopCountUseCase.kt` |
-| `ObserveCircuitStatusUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ObserveCircuitStatusUseCase.kt` |
-| `ObserveConnectionModeUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ObserveConnectionModeUseCase.kt` |
-| `ObserveDecoyCountUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ObserveDecoyCountUseCase.kt` |
-| `ObserveLocalNetworkNeededUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ObserveLocalNetworkNeededUseCase.kt` |
-| `ObservePreferredNodeUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ObservePreferredNodeUseCase.kt` |
-| `ObserveRouteProtectionUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ObserveRouteProtectionUseCase.kt` |
-| `ObserveTransportDiagnosticsUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ObserveTransportDiagnosticsUseCase.kt` |
-| `ObserveWaitingForRouteUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ObserveWaitingForRouteUseCase.kt` |
-| `PrepareControlPlaneUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/PrepareControlPlaneUseCase.kt` |
-| `RefreshControlPlaneDirectoryUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/RefreshControlPlaneDirectoryUseCase.kt` |
-| `RefreshControlPlaneHealthUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/RefreshControlPlaneHealthUseCase.kt` |
-| `RefreshTransportDiagnosticsUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/RefreshTransportDiagnosticsUseCase.kt` |
-| `RemoveManualControlPlaneUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/RemoveManualControlPlaneUseCase.kt` |
-| `RunCircuitsUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/RunCircuitsUseCase.kt` |
-| `SetCircuitCountUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/SetCircuitCountUseCase.kt` |
-| `SetCircuitFallbackUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/SetCircuitFallbackUseCase.kt` |
-| `SetCircuitHopCountUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/SetCircuitHopCountUseCase.kt` |
-| `SetConnectionModeUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/SetConnectionModeUseCase.kt` |
-| `SetControlPlaneDirectoryUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/SetControlPlaneDirectoryUseCase.kt` |
-| `SetDecoyCountUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/SetDecoyCountUseCase.kt` |
-| `SetPreferredNodeUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/SetPreferredNodeUseCase.kt` |
-| `SynchronizeControlPlaneDirectoryUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/SynchronizeControlPlaneDirectoryUseCase.kt` |
-| `FakeTransportPreferencesRepository` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/FakeTransportPreferencesRepository.kt` |
-| `TransportConfigTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/TransportConfigTest.kt` |
-| `CountingTransfers` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/blob/HttpBlobRemoteDataSourceTest.kt` |
-| `FakeBlobNode` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/blob/HttpBlobRemoteDataSourceTest.kt` |
-| `HttpBlobRemoteDataSourceTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/blob/HttpBlobRemoteDataSourceTest.kt` |
-| `CountingConnectionKeepAliveTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/connection/CountingConnectionKeepAliveTest.kt` |
-| `TransportDiagnosticsStateTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/connection/TransportDiagnosticsStateTest.kt` |
-| `AliasClaimModelsTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/AliasClaimModelsTest.kt` |
-| `ControlPlaneDirectorySynchronizerTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneDirectorySynchronizerTest.kt` |
-| `ControlPlaneVouchVerifierTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneVouchVerifierTest.kt` |
-| `FakeControlPlaneCandidateVerifier` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/NodeControlPlaneDiscoverySynchronizerTest.kt` |
-| `FakeControlPlaneConfiguration` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/NodeControlPlaneDiscoverySynchronizerTest.kt` |
-| `FakeNodeControlPlaneDirectorySource` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/NodeControlPlaneDiscoverySynchronizerTest.kt` |
-| `NodeControlPlaneDiscoverySynchronizerTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/NodeControlPlaneDiscoverySynchronizerTest.kt` |
-| `DirectoryConfiguration` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSourceTest.kt` |
-| `PhoneAttestationRemoteDataSourceTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSourceTest.kt` |
-| `ReadableTestCipher` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSourceTest.kt` |
-| `RecordingSignatures` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSourceTest.kt` |
-| `Sha256` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/PhoneAttestationRemoteDataSourceTest.kt` |
-| `AcceptingSignatureCrypto` | object | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/directory/DirectoryNodeEndpointRemoteDataSourceTest.kt` |
-| `DirectoryNodeEndpointRemoteDataSourceTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/directory/DirectoryNodeEndpointRemoteDataSourceTest.kt` |
-| `FakeControlPlaneConfiguration` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/directory/DirectoryNodeEndpointRemoteDataSourceTest.kt` |
-| `RecordingNodeDirectoryCache` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/directory/DirectoryNodeEndpointRemoteDataSourceTest.kt` |
-| `RecordingNodeDirectorySource` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/directory/DirectoryNodeEndpointRemoteDataSourceTest.kt` |
-| `RecordingPerPlaneSource` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/directory/DirectoryNodeEndpointRemoteDataSourceTest.kt` |
-| `FailedNodeTrackerTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/directory/FailedNodeTrackerTest.kt` |
-| `AcceptingSignatureCrypto` | object | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryVerifierTest.kt` |
-| `NodeDirectoryVerifierTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryVerifierTest.kt` |
-| `RejectingSignatureCrypto` | object | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/directory/NodeDirectoryVerifierTest.kt` |
-| `PreferredNodeSelectionTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/directory/PreferredNodeSelectionTest.kt` |
-| `HttpMailboxRemoteDataSourceTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/HttpMailboxRemoteDataSourceTest.kt` |
-| `Configuration` | object | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationLetterFixtures.kt` |
-| `Device` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationLetterFixtures.kt` |
-| `EncryptionKeys` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationLetterFixtures.kt` |
-| `InvitationTestWorld` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationLetterFixtures.kt` |
-| `NameRoutingIds` | object | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationLetterFixtures.kt` |
-| `ReadableSignatures` | object | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationLetterFixtures.kt` |
-| `ReadableTransportCipher` | object | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationLetterFixtures.kt` |
-| `RecordingInvitationMailboxRepository` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationLetterFixtures.kt` |
-| `SigningKeys` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationLetterFixtures.kt` |
-| `ZeroHash` | object | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationLetterFixtures.kt` |
-| `InvitationLettersTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationLettersTest.kt` |
-| `InvitationMailboxRepositoryImplTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationMailboxRepositoryImplTest.kt` |
-| `MemoryStore` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationMailboxRepositoryImplTest.kt` |
-| `OpeningMailboxDataSource` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/InvitationMailboxRepositoryImplTest.kt` |
-| `MailboxCreationWorkSolverTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxCreationWorkSolverTest.kt` |
-| `FakeMailboxRouteRepository` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxOutgoingWireSenderTest.kt` |
-| `MailboxOutgoingWireSenderTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxOutgoingWireSenderTest.kt` |
-| `RecordingMailboxRepository` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/mailbox/MailboxOutgoingWireSenderTest.kt` |
-| `ChannelSession` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitFixtures.kt` |
-| `Hop` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitFixtures.kt` |
-| `SimulatedRelays` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitFixtures.kt` |
-| `CircuitMailboxEngineTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitMailboxEngineTest.kt` |
-| `EmptyCache` | object | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitMailboxEngineTest.kt` |
-| `CircuitRunnerTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitRunnerTest.kt` |
-| `CircuitTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitTest.kt` |
-| `ReadableCircuitCipher` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/route/circuit/CircuitTest.kt` |
-| `OnionRelayClientTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/route/relay/OnionRelayClientTest.kt` |
-| `ReadableTestCipher` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/route/relay/OnionRelayClientTest.kt` |
-| `RelayDown` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/route/relay/OnionRelayClientTest.kt` |
-| `Sha256RoutingIdGeneratorTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/data/routing/Sha256RoutingIdGeneratorTest.kt` |
-| `ConnectException` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/domain/rule/FailureCausesTest.kt` |
-| `ConnectTimeoutException` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/domain/rule/FailureCausesTest.kt` |
-| `FailureCausesTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/domain/rule/FailureCausesTest.kt` |
-| `LocalNetworkAddressesTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/domain/rule/LocalNetworkAddressesTest.kt` |
-| `PreferredNodeReturnPolicyTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/domain/rule/PreferredNodeReturnPolicyTest.kt` |
-| `FakeConfiguration` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/PrepareControlPlaneUseCaseTest.kt` |
-| `FakeDirectory` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/PrepareControlPlaneUseCaseTest.kt` |
-| `PrepareControlPlaneUseCaseTest` | class | `commonTest` | `feature/transport/src/commonTest/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/PrepareControlPlaneUseCaseTest.kt` |
-| `ControlPlaneReaddAfterRemoveTest` | class | `androidDeviceTest` | `feature/transport/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/transport/data/controlplane/ControlPlaneReaddAfterRemoveTest.kt` |
-| `ControlPlaneConfigurationSummary` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/ControlPlaneConfigurationSummary.kt` |
-| `ControlPlaneSources` | data class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/ControlPlaneSources.kt` |
-| `InvitationMailbox` | object | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/model/InvitationMailbox.kt` |
-| `AcknowledgeMailboxEnvelopeUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/AcknowledgeMailboxEnvelopeUseCase.kt` |
-| `CreateMailboxUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/CreateMailboxUseCase.kt` |
-| `DeliverMailboxEnvelopeUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/DeliverMailboxEnvelopeUseCase.kt` |
-| `GetControlPlaneConfigurationSummaryUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/GetControlPlaneConfigurationSummaryUseCase.kt` |
-| `GetLocalRoutingIdUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/GetLocalRoutingIdUseCase.kt` |
-| `GetPendingMailboxEnvelopesUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/GetPendingMailboxEnvelopesUseCase.kt` |
-| `GetReceivingInvitationMailboxesUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/GetReceivingInvitationMailboxesUseCase.kt` |
-| `LoadControlPlaneConfigurationUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/LoadControlPlaneConfigurationUseCase.kt` |
-| `ObserveControlPlaneSourcesUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ObserveControlPlaneSourcesUseCase.kt` |
-| `OpenInvitationLetterUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/OpenInvitationLetterUseCase.kt` |
-| `ResolveNodeEndpointsUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/ResolveNodeEndpointsUseCase.kt` |
-| `RestoreControlPlaneDirectoryUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/RestoreControlPlaneDirectoryUseCase.kt` |
-| `RevokeMailboxUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/RevokeMailboxUseCase.kt` |
-| `WaitForMailboxEnvelopesUseCase` | class | `commonMain` | `feature/transport/src/commonMain/kotlin/com/cbgm/sparrow/feature/transport/domain/usecase/WaitForMailboxEnvelopesUseCase.kt` |
+| `TransportConfig` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/TransportConfig.kt` |
+| `BlobChunkStoredDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSource.kt` |
+| `BlobChunksResponseDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSource.kt` |
+| `BlobRejectedException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSource.kt` |
+| `HttpBlobRemoteDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSource.kt` |
+| `OpenBlobRequestDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSource.kt` |
+| `OpenBlobResponseDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSource.kt` |
+| `OpenedBlob` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSource.kt` |
+| `AliasClaimSchedule` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/connection/AliasClaimSchedule.kt` |
+| `CountingConnectionKeepAlive` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/connection/CountingConnectionKeepAlive.kt` |
+| `HomeNodeConnection` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/connection/HomeNodeConnection.kt` |
+| `NodeDirectoryRefresh` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/connection/NodeDirectoryRefresh.kt` |
+| `TransportDiagnosticsRepositoryImpl` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/connection/TransportDiagnosticsRepositoryImpl.kt` |
+| `MissingEndpoint` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/connection/TransportDiagnosticsState.kt` |
+| `TransportDiagnosticsState` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/connection/TransportDiagnosticsState.kt` |
+| `AliasClaimDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/AliasClaimModels.kt` |
+| `AliasClaimRequestDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/AliasClaimModels.kt` |
+| `AliasClaimResultDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/AliasClaimModels.kt` |
+| `UnsignedAliasClaimDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/AliasClaimModels.kt` |
+| `AliasClaimRegistrar` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/AliasClaimRegistrar.kt` |
+| `Bound` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/AliasClaimRegistrar.kt` |
+| `ClaimContent` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/AliasClaimRegistrar.kt` |
+| `ClaimOutcome` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/AliasClaimRegistrar.kt` |
+| `Refused` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/AliasClaimRegistrar.kt` |
+| `Unreachable` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/AliasClaimRegistrar.kt` |
+| `ControlPlaneCandidateVerifier` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneCandidateVerifier.kt` |
+| `SignedDirectoryControlPlaneCandidateVerifier` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneCandidateVerifier.kt` |
+| `ControlPlaneConfigurationRepositoryImpl` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneConfigurationRepositoryImpl.kt` |
+| `ControlPlaneDirectoryRemoteDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneDirectoryRemoteDataSource.kt` |
+| `SignedDirectoryDownload` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneDirectoryRemoteDataSource.kt` |
+| `ControlPlaneDirectoryRepositoryImpl` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneDirectoryRepositoryImpl.kt` |
+| `ControlPlaneDirectorySynchronizer` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneDirectorySynchronizer.kt` |
+| `ControlPlaneHealthRemoteDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneHealthRemoteDataSource.kt` |
+| `ControlPlaneLocalDataSource` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneLocalDataSource.kt` |
+| `ControlPlaneStatusRepositoryImpl` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneStatusRepositoryImpl.kt` |
+| `ControlPlaneStatuses` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneStatuses.kt` |
+| `ControlPlaneKeyEncoding` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneKeyEncoding.kt` |
+| `ControlPlaneVouchRemoteDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneVouchRemoteDataSource.kt` |
+| `ControlPlaneVouchVerifier` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneVouches.kt` |
+| `ControlPlaneVouchDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneVouches.kt` |
+| `ControlPlaneVouchPayloadDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneVouches.kt` |
+| `ControlPlaneVouchesDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneVouches.kt` |
+| `TrustedControlPlane` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneVouches.kt` |
+| `VouchedControlPlane` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneVouches.kt` |
+| `DataStoreControlPlaneLocalDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/DataStoreControlPlaneLocalDataSource.kt` |
+| `InvitationRouteDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/InvitationRouteModels.kt` |
+| `InvitationRouteLookupDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/InvitationRouteModels.kt` |
+| `InvitationRouteResultDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/InvitationRouteModels.kt` |
+| `Answer` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/InvitationRouteRemoteDataSource.kt` |
+| `Failed` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/InvitationRouteRemoteDataSource.kt` |
+| `Found` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/InvitationRouteRemoteDataSource.kt` |
+| `InvitationRouteRemoteDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/InvitationRouteRemoteDataSource.kt` |
+| `Unknown` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/InvitationRouteRemoteDataSource.kt` |
+| `HttpNodeControlPlaneDirectoryRemoteDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/NodeControlPlaneDirectoryRemoteDataSource.kt` |
+| `NodeControlPlaneDirectoryDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/NodeControlPlaneDirectoryRemoteDataSource.kt` |
+| `NodeControlPlaneDirectoryRemoteDataSource` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/NodeControlPlaneDirectoryRemoteDataSource.kt` |
+| `NodeControlPlaneDiscoverySynchronizer` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/NodeControlPlaneDiscoverySynchronizer.kt` |
+| `PhoneAliasBinding` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAliasBinding.kt` |
+| `PhoneAttestationRemoteDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
+| `PhoneAttestationRequestDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
+| `PhoneKeysDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
+| `PhoneLimitDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
+| `PhoneSlotDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
+| `PhoneSlotRequestDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
+| `PhoneVerificationLimitReachedException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
+| `SealedPhoneAttestationDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
+| `SealedPhoneAttestationRequestDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
+| `SealedPhoneSlotDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
+| `SignedPhoneKeysDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSource.kt` |
+| `DirectoryEnvelopeDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/SignedControlPlaneDirectory.kt` |
+| `DirectoryPayloadDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/SignedControlPlaneDirectory.kt` |
+| `DirectoryPlaneDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/SignedControlPlaneDirectory.kt` |
+| `SignedControlPlaneDirectoryVerifier` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/SignedControlPlaneDirectory.kt` |
+| `StaleDirectoryPlaneDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/VerifiedControlPlaneDirectoryState.kt` |
+| `VerifiedControlPlaneDirectoryState` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/VerifiedControlPlaneDirectoryState.kt` |
+| `DataStoreNodeDirectoryCache` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/DataStoreNodeDirectoryCache.kt` |
+| `DirectoryNodeEndpointRemoteDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/DirectoryNodeEndpointRemoteDataSource.kt` |
+| `FailedNodeTracker` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/FailedNodeTracker.kt` |
+| `CachedNodeDirectoryDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryCache.kt` |
+| `NodeDirectoryCache` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryCache.kt` |
+| `NodeCapabilityDto` | enum class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryModels.kt` |
+| `NodeDirectoryDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryModels.kt` |
+| `RegistryAuthorityCertificateDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryModels.kt` |
+| `RegistrySigningCertificateDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryModels.kt` |
+| `SignedNodeDirectoryDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryModels.kt` |
+| `SparrowNodeDescriptorDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryModels.kt` |
+| `UnsignedNodeDescriptorDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryModels.kt` |
+| `UnsignedRegistryAuthorityCertificateDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryModels.kt` |
+| `UnsignedRegistrySigningCertificateDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryModels.kt` |
+| `HttpNodeDirectoryRemoteDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryRemoteDataSource.kt` |
+| `NodeDirectoryRemoteDataSource` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryRemoteDataSource.kt` |
+| `NodeDirectoryVerifier` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryVerifier.kt` |
+| `NodeEndpointRemoteDataSource` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeEndpointRemoteDataSource.kt` |
+| `NodeEndpointRepositoryImpl` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeEndpointRepositoryImpl.kt` |
+| `NodeEndpointSelector` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeEndpointSelector.kt` |
+| `DecodedEnvelopes` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/EnvelopeDecoding.kt` |
+| `FederatedEnvelopeDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/FederatedEnvelopeDto.kt` |
+| `HttpMailboxRemoteDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/HttpMailboxRemoteDataSource.kt` |
+| `InvitationLetterDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationLetterRepositoryImpl.kt` |
+| `InvitationLetterRepositoryImpl` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationLetterRepositoryImpl.kt` |
+| `UnsignedInvitationLetterDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationLetterRepositoryImpl.kt` |
+| `InvitationMailboxRepositoryImpl` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationMailboxRepositoryImpl.kt` |
+| `DataStoreInvitationMailboxStore` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationMailboxStore.kt` |
+| `InvitationMailboxStore` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationMailboxStore.kt` |
+| `StoredInvitationMailbox` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationMailboxStore.kt` |
+| `MailboxCreationWorkSolver` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxCreationWorkSolver.kt` |
+| `MailboxOutgoingWireSender` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxOutgoingWireSender.kt` |
+| `MailboxRemoteDataSource` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxRemoteDataSource.kt` |
+| `MailboxRepositoryImpl` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxRepositoryImpl.kt` |
+| `CreateMailboxRequestDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxRequests.kt` |
+| `CreateMailboxResponseDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxRequests.kt` |
+| `MailboxCreationWorkDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxRequests.kt` |
+| `MailboxEnvelopeRequestDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxRequests.kt` |
+| `MailboxWaitEntryDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxRequests.kt` |
+| `MailboxWaitRequestDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxRequests.kt` |
+| `MailboxWaitResponseDto` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxRequests.kt` |
+| `DataStoreTransportPreferencesLocalDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/preferences/DataStoreTransportPreferencesLocalDataSource.kt` |
+| `TransportPreferencesLocalDataSource` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/preferences/TransportPreferencesLocalDataSource.kt` |
+| `TransportPreferencesRepositoryImpl` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/preferences/TransportPreferencesRepositoryImpl.kt` |
+| `DirectSendingPolicy` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/DirectSendingPolicy.kt` |
+| `RelayHop` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/RouteHops.kt` |
+| `RelayHopFailedException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/RouteHops.kt` |
+| `RelaySelector` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/RouteHops.kt` |
+| `RouteProtectionRepositoryImpl` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/RouteProtectionRepositoryImpl.kt` |
+| `Circuit` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/Circuit.kt` |
+| `CircuitHopFailedException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/Circuit.kt` |
+| `CircuitRequestRefusedException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/Circuit.kt` |
+| `Hop` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/Circuit.kt` |
+| `CircuitCell` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitCells.kt` |
+| `CircuitHttpRequest` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitCells.kt` |
+| `CircuitHttpResponse` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitCells.kt` |
+| `RelayCommand` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitCells.kt` |
+| `RelayPayload` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitCells.kt` |
+| `CircuitMailboxEngine` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitMailboxEngine.kt` |
+| `CircuitRunner` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitRunner.kt` |
+| `Direct` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/FileTransferCircuits.kt` |
+| `FileTransferCircuits` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/FileTransferCircuits.kt` |
+| `FileTransferRequest` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/FileTransferCircuits.kt` |
+| `FileTransferResponse` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/FileTransferCircuits.kt` |
+| `FileTransferRoute` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/FileTransferCircuits.kt` |
+| `FileTransfers` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/FileTransferCircuits.kt` |
+| `ThroughCircuit` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/FileTransferCircuits.kt` |
+| `ControlPlaneRelayPolicy` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/relay/ControlPlaneRelayPolicy.kt` |
+| `OnionRelayClient` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/relay/OnionRelayClient.kt` |
+| `OnionRelayEngine` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/relay/OnionRelayEngine.kt` |
+| `RelayRequirement` | enum class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/relay/OnionRelayEngine.kt` |
+| `NodeDirectoryRelayLoader` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/relay/RelayDirectoryLoader.kt` |
+| `RelayDirectoryLoader` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/relay/RelayDirectoryLoader.kt` |
+| `RelayExitDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/relay/RelayModels.kt` |
+| `RelayExitResponseDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/relay/RelayModels.kt` |
+| `RelayForwardDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/relay/RelayModels.kt` |
+| `RelayLayerDto` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/route/relay/RelayModels.kt` |
+| `KeyRoutingIdLocalDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/routing/KeyRoutingIdLocalDataSource.kt` |
+| `RoutingIdLocalDataSource` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/routing/RoutingIdLocalDataSource.kt` |
+| `RoutingIdRepositoryImpl` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/routing/RoutingIdRepositoryImpl.kt` |
+| `Sha256RoutingIdGenerator` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/routing/Sha256RoutingIdGenerator.kt` |
+| `Building` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/CircuitStatus.kt` |
+| `CircuitStatus` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/CircuitStatus.kt` |
+| `Connected` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/CircuitStatus.kt` |
+| `Unavailable` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/CircuitStatus.kt` |
+| `ConnectionMode` | enum class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ConnectionMode.kt` |
+| `ControlPlaneEndpoint` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ControlPlaneEndpoint.kt` |
+| `ControlPlaneEndpointStatus` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ControlPlaneEndpoint.kt` |
+| `ControlPlaneReachability` | enum class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ControlPlaneEndpoint.kt` |
+| `FederatedEnvelope` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/FederatedEnvelope.kt` |
+| `GatewayNode` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/GatewayNode.kt` |
+| `InvitationLetterContent` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/InvitationLetterContent.kt` |
+| `NodeEndpoint` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/NodeEndpoint.kt` |
+| `CircuitCount` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/RouteLimits.kt` |
+| `CircuitHopCount` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/RouteLimits.kt` |
+| `DecoyCount` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/RouteLimits.kt` |
+| `RouteProtection` | enum class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/RouteProtection.kt` |
+| `Connected` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportConnectionState.kt` |
+| `Connecting` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportConnectionState.kt` |
+| `Disconnected` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportConnectionState.kt` |
+| `Failed` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportConnectionState.kt` |
+| `TransportConnectionState` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportConnectionState.kt` |
+| `TransportDiagnosticConnectionState` | enum class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportDiagnostics.kt` |
+| `TransportDiagnostics` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportDiagnostics.kt` |
+| `TransportNodeDiagnostic` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportDiagnostics.kt` |
+| `TransportNodeDiagnosticState` | enum class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportDiagnostics.kt` |
+| `ControlPlaneUnavailableException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportFailures.kt` |
+| `FileTransferFailedException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportFailures.kt` |
+| `InvalidInvitationLetterException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportFailures.kt` |
+| `InvitationRouteMissingException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportFailures.kt` |
+| `MailboxGoneException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportFailures.kt` |
+| `MailboxNodeUnavailableException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportFailures.kt` |
+| `ProtectedRouteMissingException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/TransportFailures.kt` |
+| `CircuitPort` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/CircuitPort.kt` |
+| `ConnectionKeepAlivePort` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/ConnectionKeepAlivePort.kt` |
+| `DirectSendingPort` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/DirectSendingPort.kt` |
+| `HeadlessStartPort` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/HeadlessStartPort.kt` |
+| `TransportConnectionPort` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/TransportConnectionPort.kt` |
+| `ControlPlaneConfigurationRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/ControlPlaneConfigurationRepository.kt` |
+| `ControlPlaneDirectoryRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/ControlPlaneDirectoryRepository.kt` |
+| `ControlPlaneStatusRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/ControlPlaneStatusRepository.kt` |
+| `InvitationLetterRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/InvitationLetterRepository.kt` |
+| `InvitationMailboxRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/InvitationMailboxRepository.kt` |
+| `MailboxRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/MailboxRepository.kt` |
+| `NodeEndpointRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/NodeEndpointRepository.kt` |
+| `RouteProtectionRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/RouteProtectionRepository.kt` |
+| `RoutingIdRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/RoutingIdRepository.kt` |
+| `TransportDiagnosticsRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/TransportDiagnosticsRepository.kt` |
+| `TransportPreferencesRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/TransportPreferencesRepository.kt` |
+| `LocalNetworkAddresses` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/rule/LocalNetworkAddresses.kt` |
+| `PreferredNodeReturnPolicy` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/rule/PreferredNodeReturnPolicy.kt` |
+| `RoutingIdGenerator` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/rule/RoutingIdGenerator.kt` |
+| `AddManualControlPlaneUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/AddManualControlPlaneUseCase.kt` |
+| `CanConnectWhileClosedUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/CanConnectWhileClosedUseCase.kt` |
+| `ClearControlPlaneListCacheUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ClearControlPlaneListCacheUseCase.kt` |
+| `ClearControlPlaneListUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ClearControlPlaneListUseCase.kt` |
+| `ForgetControlPlaneDirectoryTrustUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ForgetControlPlaneDirectoryTrustUseCase.kt` |
+| `GetCurrentNodeBaseUrlUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/GetCurrentNodeBaseUrlUseCase.kt` |
+| `GetGatewayNodesUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/GetGatewayNodesUseCase.kt` |
+| `ImportControlPlaneListUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ImportControlPlaneListUseCase.kt` |
+| `ObserveCircuitCountUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObserveCircuitCountUseCase.kt` |
+| `ObserveCircuitFallbackUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObserveCircuitFallbackUseCase.kt` |
+| `ObserveCircuitHopCountUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObserveCircuitHopCountUseCase.kt` |
+| `ObserveCircuitStatusUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObserveCircuitStatusUseCase.kt` |
+| `ObserveConnectionModeUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObserveConnectionModeUseCase.kt` |
+| `ObserveDecoyCountUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObserveDecoyCountUseCase.kt` |
+| `ObserveLocalNetworkNeededUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObserveLocalNetworkNeededUseCase.kt` |
+| `ObservePreferredNodeUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObservePreferredNodeUseCase.kt` |
+| `ObserveRouteProtectionUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObserveRouteProtectionUseCase.kt` |
+| `ObserveTransportDiagnosticsUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObserveTransportDiagnosticsUseCase.kt` |
+| `ObserveWaitingForRouteUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObserveWaitingForRouteUseCase.kt` |
+| `PrepareControlPlaneUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/PrepareControlPlaneUseCase.kt` |
+| `RefreshControlPlaneDirectoryUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/RefreshControlPlaneDirectoryUseCase.kt` |
+| `RefreshControlPlaneHealthUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/RefreshControlPlaneHealthUseCase.kt` |
+| `RefreshTransportDiagnosticsUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/RefreshTransportDiagnosticsUseCase.kt` |
+| `RemoveManualControlPlaneUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/RemoveManualControlPlaneUseCase.kt` |
+| `RunCircuitsUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/RunCircuitsUseCase.kt` |
+| `SetCircuitCountUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/SetCircuitCountUseCase.kt` |
+| `SetCircuitFallbackUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/SetCircuitFallbackUseCase.kt` |
+| `SetCircuitHopCountUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/SetCircuitHopCountUseCase.kt` |
+| `SetConnectionModeUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/SetConnectionModeUseCase.kt` |
+| `SetControlPlaneDirectoryUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/SetControlPlaneDirectoryUseCase.kt` |
+| `SetDecoyCountUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/SetDecoyCountUseCase.kt` |
+| `SetPreferredNodeUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/SetPreferredNodeUseCase.kt` |
+| `SynchronizeControlPlaneDirectoryUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/SynchronizeControlPlaneDirectoryUseCase.kt` |
+| `FakeTransportPreferencesRepository` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/FakeTransportPreferencesRepository.kt` |
+| `TransportConfigTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/TransportConfigTest.kt` |
+| `CountingTransfers` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSourceTest.kt` |
+| `FakeBlobNode` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSourceTest.kt` |
+| `HttpBlobRemoteDataSourceTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/blob/HttpBlobRemoteDataSourceTest.kt` |
+| `CountingConnectionKeepAliveTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/connection/CountingConnectionKeepAliveTest.kt` |
+| `TransportDiagnosticsStateTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/connection/TransportDiagnosticsStateTest.kt` |
+| `AliasClaimModelsTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/AliasClaimModelsTest.kt` |
+| `ControlPlaneDirectorySynchronizerTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneDirectorySynchronizerTest.kt` |
+| `ControlPlaneVouchVerifierTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneVouchVerifierTest.kt` |
+| `FakeControlPlaneCandidateVerifier` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/NodeControlPlaneDiscoverySynchronizerTest.kt` |
+| `FakeControlPlaneConfiguration` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/NodeControlPlaneDiscoverySynchronizerTest.kt` |
+| `FakeNodeControlPlaneDirectorySource` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/NodeControlPlaneDiscoverySynchronizerTest.kt` |
+| `NodeControlPlaneDiscoverySynchronizerTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/NodeControlPlaneDiscoverySynchronizerTest.kt` |
+| `DirectoryConfiguration` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSourceTest.kt` |
+| `PhoneAttestationRemoteDataSourceTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSourceTest.kt` |
+| `ReadableTestCipher` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSourceTest.kt` |
+| `RecordingSignatures` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSourceTest.kt` |
+| `Sha256` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/PhoneAttestationRemoteDataSourceTest.kt` |
+| `AcceptingSignatureCrypto` | object | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/DirectoryNodeEndpointRemoteDataSourceTest.kt` |
+| `DirectoryNodeEndpointRemoteDataSourceTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/DirectoryNodeEndpointRemoteDataSourceTest.kt` |
+| `FakeControlPlaneConfiguration` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/DirectoryNodeEndpointRemoteDataSourceTest.kt` |
+| `RecordingNodeDirectoryCache` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/DirectoryNodeEndpointRemoteDataSourceTest.kt` |
+| `RecordingNodeDirectorySource` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/DirectoryNodeEndpointRemoteDataSourceTest.kt` |
+| `RecordingPerPlaneSource` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/DirectoryNodeEndpointRemoteDataSourceTest.kt` |
+| `FailedNodeTrackerTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/FailedNodeTrackerTest.kt` |
+| `AcceptingSignatureCrypto` | object | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryVerifierTest.kt` |
+| `NodeDirectoryVerifierTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryVerifierTest.kt` |
+| `RejectingSignatureCrypto` | object | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/NodeDirectoryVerifierTest.kt` |
+| `PreferredNodeSelectionTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/directory/PreferredNodeSelectionTest.kt` |
+| `HttpMailboxRemoteDataSourceTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/HttpMailboxRemoteDataSourceTest.kt` |
+| `Configuration` | object | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationLetterFixtures.kt` |
+| `Device` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationLetterFixtures.kt` |
+| `EncryptionKeys` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationLetterFixtures.kt` |
+| `InvitationTestWorld` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationLetterFixtures.kt` |
+| `NameRoutingIds` | object | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationLetterFixtures.kt` |
+| `ReadableSignatures` | object | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationLetterFixtures.kt` |
+| `ReadableTransportCipher` | object | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationLetterFixtures.kt` |
+| `RecordingInvitationMailboxRepository` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationLetterFixtures.kt` |
+| `SigningKeys` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationLetterFixtures.kt` |
+| `ZeroHash` | object | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationLetterFixtures.kt` |
+| `InvitationLettersTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationLettersTest.kt` |
+| `InvitationMailboxRepositoryImplTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationMailboxRepositoryImplTest.kt` |
+| `MemoryStore` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationMailboxRepositoryImplTest.kt` |
+| `OpeningMailboxDataSource` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationMailboxRepositoryImplTest.kt` |
+| `MailboxCreationWorkSolverTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxCreationWorkSolverTest.kt` |
+| `FakeMailboxRouteRepository` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxOutgoingWireSenderTest.kt` |
+| `MailboxOutgoingWireSenderTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxOutgoingWireSenderTest.kt` |
+| `RecordingMailboxRepository` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxOutgoingWireSenderTest.kt` |
+| `ChannelSession` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitFixtures.kt` |
+| `Hop` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitFixtures.kt` |
+| `SimulatedRelays` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitFixtures.kt` |
+| `CircuitMailboxEngineTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitMailboxEngineTest.kt` |
+| `EmptyCache` | object | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitMailboxEngineTest.kt` |
+| `CircuitRunnerTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitRunnerTest.kt` |
+| `CircuitTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitTest.kt` |
+| `ReadableCircuitCipher` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/route/circuit/CircuitTest.kt` |
+| `OnionRelayClientTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/route/relay/OnionRelayClientTest.kt` |
+| `ReadableTestCipher` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/route/relay/OnionRelayClientTest.kt` |
+| `RelayDown` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/route/relay/OnionRelayClientTest.kt` |
+| `Sha256RoutingIdGeneratorTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/routing/Sha256RoutingIdGeneratorTest.kt` |
+| `ConnectException` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/domain/rule/FailureCausesTest.kt` |
+| `ConnectTimeoutException` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/domain/rule/FailureCausesTest.kt` |
+| `FailureCausesTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/domain/rule/FailureCausesTest.kt` |
+| `LocalNetworkAddressesTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/domain/rule/LocalNetworkAddressesTest.kt` |
+| `PreferredNodeReturnPolicyTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/domain/rule/PreferredNodeReturnPolicyTest.kt` |
+| `FakeConfiguration` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/PrepareControlPlaneUseCaseTest.kt` |
+| `FakeDirectory` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/PrepareControlPlaneUseCaseTest.kt` |
+| `PrepareControlPlaneUseCaseTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/PrepareControlPlaneUseCaseTest.kt` |
+| `ControlPlaneReaddAfterRemoveTest` | class | `androidDeviceTest` | `feature/messaging/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/messaging/data/controlplane/ControlPlaneReaddAfterRemoveTest.kt` |
+| `ControlPlaneConfigurationSummary` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ControlPlaneConfigurationSummary.kt` |
+| `ControlPlaneSources` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ControlPlaneSources.kt` |
+| `InvitationMailbox` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/InvitationMailbox.kt` |
+| `AcknowledgeMailboxEnvelopeUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/AcknowledgeMailboxEnvelopeUseCase.kt` |
+| `CreateMailboxUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/CreateMailboxUseCase.kt` |
+| `DeliverMailboxEnvelopeUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/DeliverMailboxEnvelopeUseCase.kt` |
+| `GetControlPlaneConfigurationSummaryUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/GetControlPlaneConfigurationSummaryUseCase.kt` |
+| `GetLocalRoutingIdUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/GetLocalRoutingIdUseCase.kt` |
+| `GetPendingMailboxEnvelopesUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/GetPendingMailboxEnvelopesUseCase.kt` |
+| `GetReceivingInvitationMailboxesUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/GetReceivingInvitationMailboxesUseCase.kt` |
+| `LoadControlPlaneConfigurationUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/LoadControlPlaneConfigurationUseCase.kt` |
+| `ObserveControlPlaneSourcesUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObserveControlPlaneSourcesUseCase.kt` |
+| `OpenInvitationLetterUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/OpenInvitationLetterUseCase.kt` |
+| `ResolveNodeEndpointsUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ResolveNodeEndpointsUseCase.kt` |
+| `RestoreControlPlaneDirectoryUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/RestoreControlPlaneDirectoryUseCase.kt` |
+| `RevokeMailboxUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/RevokeMailboxUseCase.kt` |
+| `WaitForMailboxEnvelopesUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/WaitForMailboxEnvelopesUseCase.kt` |
 
 ### `:feature:onboarding`
 

@@ -42,7 +42,7 @@ confirmed (or the platform verified the number by itself), the app signs in with
 credential only to obtain a one-time Firebase ID token and signs out again immediately.
 
 Before the first SMS the dialog reserves a sign-up slot at the phone verifier
-(`PhoneVerificationSlotSource`, implemented by `PhoneAttestationRemoteDataSource` in `:feature:transport`).
+(`PhoneVerificationSlotSource`, implemented by `PhoneAttestationRemoteDataSource` in `:feature:messaging`).
 The request carries only a small proof of work (`MailboxCreationWorkSolver`, 18 bits) and a reply key, sealed
 for the verifier's request key and sent through the relays like the attestation; during onboarding the signed
 node directory is loaded first (`NodeDirectoryRelayLoader`), so the verifier never sees the app's address. The
@@ -55,7 +55,7 @@ The dialog only verifies. `IdentityCreateViewModel` creates the keys, and
 `BackupRestoreViewModel` (`:feature:backup`) saves a restored identity, only after the result is `Verified`.
 
 The token is kept **in memory only** (`LocalIdentityProfileDataSource.keepPhoneVerificationToken`,
-lifetime 50 minutes) and is never persisted. `AliasClaimRegistrar` in `:feature:transport` sends it
+lifetime 50 minutes) and is never persisted. `AliasClaimRegistrar` in `:feature:messaging` sends it
 once, sealed and through two relays, to the phone verifier next to the Control Plane Directory
 (`PhoneAttestationRemoteDataSource`), which checks it with Firebase and answers with an attestation
 signed under the pinned Directory key: this phone alias belongs to this device. The attestation goes

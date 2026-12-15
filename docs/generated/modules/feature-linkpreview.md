@@ -27,7 +27,7 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:core:ui`](../modules/core-ui.md)
 - [`:core:util`](../modules/core-util.md)
 - [`:data:database`](../modules/data-database.md)
-- [`:feature:transport`](../modules/feature-transport.md)
+- [`:feature:messaging`](../modules/feature-messaging.md)
 
 ## Dependents
 

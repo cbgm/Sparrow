@@ -8,7 +8,7 @@ import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactTransportR
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.DirectConversationCommand
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.PeerDevicePort
-import com.cbgm.sparrow.feature.transport.domain.usecase.FindPhoneAliasOwnerUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.FindPhoneAliasOwnerUseCase
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 

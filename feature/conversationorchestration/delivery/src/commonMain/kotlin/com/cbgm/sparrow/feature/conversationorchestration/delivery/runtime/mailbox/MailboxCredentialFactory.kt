@@ -2,8 +2,8 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mail
 
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.CreateMailboxUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.mailbox.MailboxRoutePayloadEncoder
-import com.cbgm.sparrow.feature.transport.domain.usecase.CreateMailboxUseCase
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 
 class MailboxCredentialFactory(

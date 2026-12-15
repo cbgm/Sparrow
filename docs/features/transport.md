@@ -1,6 +1,8 @@
 # Transport and failover
 
-`:feature:transport` is responsible for getting opaque application payloads to/from the server edge. It does not own Direct/Group conversation rules.
+Transport is part of `:feature:messaging` (package `com.cbgm.sparrow.feature.messaging`); there is no separate transport module. Features reach it only through messaging's use cases, chats also through orchestration.
+
+`:feature:messaging` is responsible for getting opaque application payloads to/from the server edge. It does not own Direct/Group conversation rules.
 
 ## Discovery chain
 

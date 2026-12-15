@@ -12,7 +12,7 @@ flowchart TD
     WF --> OP[OperationMessage]
     WF --> OUTBOX[ProtocolOutbox]
     OUTBOX --> MSG[:feature:messaging]
-    MSG --> TX[:feature:transport]
+    MSG --> TX[:feature:messaging]
 ```
 
 `:feature:chats` is read-only: it observes/reads conversation data and submits every write as a `ConversationCommand` (`orchestrator.awaitResult(command)`). It depends only on `:feature:conversationorchestration:api`. See [Conversation orchestration](conversation-orchestration.md).
