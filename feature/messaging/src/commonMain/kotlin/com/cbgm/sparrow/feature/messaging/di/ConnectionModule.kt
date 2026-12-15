@@ -4,6 +4,7 @@ import com.cbgm.sparrow.feature.messaging.data.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.connection.AliasClaimSchedule
 import com.cbgm.sparrow.feature.messaging.data.connection.HomeNodeConnection
 import com.cbgm.sparrow.feature.messaging.data.connection.NodeDirectoryRefresh
+import com.cbgm.sparrow.feature.messaging.data.connection.TransportDiagnosticsDataSource
 import com.cbgm.sparrow.feature.messaging.data.connection.TransportDiagnosticsRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.controlplane.AliasClaimRegistrar
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneLocalDataSource
@@ -19,9 +20,7 @@ import org.koin.dsl.module
 internal val connectionModule =
     module {
         single {
-            TransportDiagnosticsRepositoryImpl(
-                routingIdDataSource = get<RoutingIdLocalDataSource>(),
-                nodeEndpointDataSource = get<NodeEndpointRemoteDataSource>(),
+            TransportDiagnosticsDataSource(
                 controlPlaneConfiguration = get<ControlPlaneLocalDataSource>(),
                 transportConfig = get<TransportConfig>()
             )
@@ -38,9 +37,9 @@ internal val connectionModule =
                         nodeEndpointDataSource = get<NodeEndpointRemoteDataSource>(),
                         controlPlaneDiscoverySynchronizer = get<NodeControlPlaneDiscoverySynchronizer>(),
                         transportConfig = get<TransportConfig>(),
-                        diagnostics = get<TransportDiagnosticsRepositoryImpl>()
+                        diagnostics = get<TransportDiagnosticsDataSource>()
                     ),
-                diagnostics = get<TransportDiagnosticsRepositoryImpl>(),
+                diagnostics = get<TransportDiagnosticsDataSource>(),
                 preferences = get()
             )
         }
@@ -50,6 +49,10 @@ internal val connectionModule =
         }
 
         single<TransportDiagnosticsRepository> {
-            get<TransportDiagnosticsRepositoryImpl>()
+            TransportDiagnosticsRepositoryImpl(
+                routingIdDataSource = get<RoutingIdLocalDataSource>(),
+                nodeEndpointDataSource = get<NodeEndpointRemoteDataSource>(),
+                diagnosticsDataSource = get<TransportDiagnosticsDataSource>()
+            )
         }
     }

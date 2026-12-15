@@ -15,6 +15,7 @@ import com.cbgm.sparrow.feature.messaging.data.mailbox.DataStoreInvitationMailbo
 import com.cbgm.sparrow.feature.messaging.data.mailbox.HttpMailboxRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationLetterDataSource
 import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationLetterRepositoryImpl
+import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationMailboxDataSource
 import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationMailboxRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationMailboxStore
 import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxCreationWorkSolver
@@ -45,14 +46,16 @@ internal val mailboxModule =
             DataStoreInvitationMailboxStore(dataStore = get(), json = get(qualifier = named(GATEWAY_JSON_QUALIFIER)))
         }
 
-        single<InvitationMailboxRepository> {
-            InvitationMailboxRepositoryImpl(
+        single {
+            InvitationMailboxDataSource(
                 nodeEndpointDataSource = get<NodeEndpointRemoteDataSource>(),
                 routingIdDataSource = get<RoutingIdLocalDataSource>(),
                 mailboxDataSource = get<MailboxRemoteDataSource>(),
                 store = get<InvitationMailboxStore>()
             )
         }
+
+        single<InvitationMailboxRepository> { InvitationMailboxRepositoryImpl(dataSource = get<InvitationMailboxDataSource>()) }
 
         single<PhoneAliasOwnerRepository> { PhoneAliasOwnerRepositoryImpl(routes = get<InvitationRouteRemoteDataSource>()) }
 
@@ -115,7 +118,7 @@ internal val mailboxModule =
                 routingIdDataSource = get<RoutingIdLocalDataSource>(),
                 transportConfig = get<TransportConfig>(),
                 mailboxRouteRepository = get(),
-                mailboxRepository = get<MailboxRepository>(),
+                mailboxDataSource = get<MailboxRemoteDataSource>(),
                 invitationLetters = get<InvitationLetterDataSource>(),
                 aliasBinding = get<AliasClaimRegistrar>(),
                 nodeEndpoints = get<NodeEndpointRemoteDataSource>()

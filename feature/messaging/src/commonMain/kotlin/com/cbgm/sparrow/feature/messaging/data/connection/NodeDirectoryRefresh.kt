@@ -25,7 +25,7 @@ internal class NodeDirectoryRefresh(
     private val nodeEndpointDataSource: NodeEndpointRemoteDataSource,
     private val controlPlaneDiscoverySynchronizer: NodeControlPlaneDiscoverySynchronizer,
     private val transportConfig: TransportConfig,
-    private val diagnostics: TransportDiagnosticsRepositoryImpl
+    private val diagnostics: TransportDiagnosticsDataSource
 ) {
     private val logger = SparrowLog.withTag("NodeDirectoryRefresh")
     private var backgroundJob: Job? = null

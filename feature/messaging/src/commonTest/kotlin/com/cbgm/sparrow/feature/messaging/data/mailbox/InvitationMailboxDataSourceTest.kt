@@ -12,14 +12,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-class InvitationMailboxRepositoryImplTest {
+class InvitationMailboxDataSourceTest {
     private var now = 0L
     private var nodes: Result<List<NodeEndpoint>> = Result.success(listOf(NODE_A))
     private var cached: List<NodeEndpoint>? = null
     private val store = MemoryStore()
     private val mailboxes = OpeningMailboxDataSource()
     private val renewal =
-        InvitationMailboxRepositoryImpl(
+        InvitationMailboxDataSource(
             nodeEndpointDataSource =
                 object : NodeEndpointRemoteDataSource {
                     override suspend fun resolve(

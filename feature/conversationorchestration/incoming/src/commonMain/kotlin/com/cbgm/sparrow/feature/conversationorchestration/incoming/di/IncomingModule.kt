@@ -21,6 +21,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecas
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.FindOperationTargetUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.InspectIncomingGroupOfferUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.MergeIncomingIdentityPeersUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ParkEnvelopeUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ReplayParkedEnvelopesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ResolveContactInvitationDisplayNameUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ResolveControlConversationIdUseCase
@@ -102,6 +103,7 @@ private fun Module.registerUseCases() {
     singleOf(::InspectIncomingGroupOfferUseCase)
     singleOf(::MergeIncomingIdentityPeersUseCase)
     singleOf(::ReplayParkedEnvelopesUseCase)
+    singleOf(::ParkEnvelopeUseCase)
     singleOf(::ResolveControlConversationIdUseCase)
     singleOf(::ResolveDirectPeerAccessUseCase)
     singleOf(::ResolveIncomingIdentityPeerUseCase)

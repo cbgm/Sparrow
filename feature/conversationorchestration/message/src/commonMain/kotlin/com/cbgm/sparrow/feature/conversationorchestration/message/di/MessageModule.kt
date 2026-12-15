@@ -59,6 +59,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.InspectDirectInvitationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.KeepUnsentDirectMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.LoadDirectRecipientUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.ObserveMessagesWaitingForAuthorizationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordPacketSendFailureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordRetryRequestedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecoverInterruptedDirectSendsUseCase
@@ -109,6 +110,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflo
 import com.cbgm.sparrow.feature.conversationorchestration.message.runtime.PendingAuthorizationCleanupRunner
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.bind
+import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
@@ -119,6 +121,7 @@ val conversationMessageModule =
         registerInternalWorkflows()
         registerPublicWorkflows()
         singleOf(::PendingAuthorizationCleanupRunner)
+        factoryOf(::ObserveMessagesWaitingForAuthorizationUseCase)
     }
 
 private fun Module.registerData() {

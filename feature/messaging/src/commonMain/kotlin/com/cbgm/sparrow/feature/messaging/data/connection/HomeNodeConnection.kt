@@ -49,7 +49,7 @@ internal class HomeNodeConnection(
     private val routingIdDataSource: RoutingIdLocalDataSource,
     private val nodeEndpointDataSource: NodeEndpointRemoteDataSource,
     private val directoryRefresh: NodeDirectoryRefresh,
-    private val diagnostics: TransportDiagnosticsRepositoryImpl,
+    private val diagnostics: TransportDiagnosticsDataSource,
     private val preferences: TransportPreferencesLocalDataSource? = null
 ) : TransportConnectionPort {
     private val logger = SparrowLog.withTag("HomeNodeConnection")

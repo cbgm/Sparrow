@@ -8,7 +8,6 @@ import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.InvalidInvitationLetterException
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationRouteMissingException
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
-import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
@@ -26,7 +25,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class MailboxOutgoingWireSenderTest {
     private val world = InvitationTestWorld()
     private val bob = world.device("bob")
-    private val mailboxes = RecordingMailboxRepository()
+    private val mailboxes = RecordingMailboxRemoteDataSource()
 
     @Test
     fun aContactWithAMailboxGetsTheEnvelopePutIntoIt() =
@@ -166,7 +165,7 @@ class MailboxOutgoingWireSenderTest {
             },
         transportConfig = TransportConfig(acknowledgementTimeoutMilliseconds = 2_500L),
         mailboxRouteRepository = routes,
-        mailboxRepository = mailboxes,
+        mailboxDataSource = mailboxes,
         invitationLetters = world.letters(world.device("alice")),
         aliasBinding = binding,
         nodeEndpoints =
@@ -180,7 +179,7 @@ class MailboxOutgoingWireSenderTest {
             }
     )
 
-    private class RecordingMailboxRepository : MailboxRepository {
+    private class RecordingMailboxRemoteDataSource : MailboxRemoteDataSource {
         var fails = false
         val delivered = mutableListOf<FederatedEnvelope>()
 

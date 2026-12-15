@@ -8,11 +8,11 @@ import com.cbgm.sparrow.feature.messaging.data.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryVerifier
 import com.cbgm.sparrow.feature.messaging.data.directory.SignedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource
+import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationMailboxDataSource
 import com.cbgm.sparrow.feature.messaging.data.route.relay.ControlPlaneRelayPolicy
 import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.model.PhoneNumberBindingStatus
-import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationMailboxRepository
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -56,7 +56,7 @@ internal class AliasClaimRegistrar(
     private val routingIdDataSource: RoutingIdLocalDataSource,
     private val phoneAttestationState: PhoneAttestationStateDataSource,
     private val phoneAttestationRemoteDataSource: PhoneAttestationRemoteDataSource,
-    private val invitationMailbox: InvitationMailboxRepository,
+    private val invitationMailbox: InvitationMailboxDataSource,
     private val json: Json,
     private val now: () -> Long = SystemClock::nowEpochMilliseconds
 ) : PhoneAliasBinding {

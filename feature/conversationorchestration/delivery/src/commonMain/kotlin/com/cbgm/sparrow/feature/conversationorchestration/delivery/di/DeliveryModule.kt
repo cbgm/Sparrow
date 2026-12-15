@@ -12,6 +12,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.reposito
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.repository.DirectMessageDeliveryRepository
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.repository.GroupRecipientDeliveryRepository
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.repository.MessageConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.FindGroupIdForMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendConversationIndicatorUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.workflow.event.ApplyDeliveryEventWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.workflow.transport.RecordPreparedTransportWorkflow
@@ -52,6 +53,7 @@ import com.cbgm.sparrow.protocol.outbox.OutboxProcessor
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.bind
+import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
@@ -71,6 +73,7 @@ private fun Module.registerDeliveryState() {
     singleOf(::DirectMessageDeliveryRepositoryImpl) { bind<DirectMessageDeliveryRepository>() }
     singleOf(::GroupRecipientDeliveryRepositoryImpl) { bind<GroupRecipientDeliveryRepository>() }
     singleOf(::MessageConversationRepositoryImpl) { bind<MessageConversationRepository>() }
+    factoryOf(::FindGroupIdForMessageUseCase)
     singleOf(::ApplyDeliveryEventWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::RecordPreparedTransportWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::OutboxDeliveryStateRouter) { bind<OutboxDeliveryStateListener>() }
@@ -79,12 +82,12 @@ private fun Module.registerDeliveryState() {
 private fun Module.registerRouting() {
     single {
         GroupRoutingResolver(
-            messageConversationRepository = get(),
+            findGroupIdForMessage = get(),
             getGroupRoutingMembers = get(),
             routingIdGenerator = get<RoutingIdGenerator>()
         )
     }
-    single { GroupTransportKeyResolver(messageConversationRepository = get(), resolveMemberEncryptionKey = get()) }
+    single { GroupTransportKeyResolver(findGroupIdForMessage = get(), resolveMemberEncryptionKey = get()) }
 }
 
 private fun Module.registerOutbox() {

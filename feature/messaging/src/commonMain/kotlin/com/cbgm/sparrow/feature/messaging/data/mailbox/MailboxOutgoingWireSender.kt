@@ -9,7 +9,6 @@ import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataS
 import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.OutgoingWireAcceptance
-import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.OutgoingWireRepository
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
@@ -27,7 +26,7 @@ internal class MailboxOutgoingWireSender(
     private val routingIdDataSource: RoutingIdLocalDataSource,
     private val transportConfig: TransportConfig,
     private val mailboxRouteRepository: MailboxRouteRepository,
-    private val mailboxRepository: MailboxRepository,
+    private val mailboxDataSource: MailboxRemoteDataSource,
     private val invitationLetters: InvitationLetterDataSource,
     private val aliasBinding: PhoneAliasBinding,
     private val nodeEndpoints: NodeEndpointRemoteDataSource
@@ -88,7 +87,7 @@ internal class MailboxOutgoingWireSender(
                                 createdAtEpochMilliseconds = createdAt,
                                 expiresAtEpochMilliseconds = minOf(createdAt + ENVELOPE_LIFETIME_MILLISECONDS, route.expiresAtEpochMilliseconds)
                             )
-                        mailboxRepository.deliver(envelope.withoutRoutingIds()).getOrThrow()
+                        mailboxDataSource.deliver(envelope.withoutRoutingIds()).getOrThrow()
                         logger.debug { "Message put into the contact's mailbox" }
                         envelope.expiresAtEpochMilliseconds
                     }

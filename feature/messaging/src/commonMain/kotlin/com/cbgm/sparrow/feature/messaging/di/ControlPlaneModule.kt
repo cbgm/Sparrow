@@ -30,6 +30,7 @@ import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryRemoteData
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryVerifier
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource
+import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationMailboxDataSource
 import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxCreationWorkSolver
 import com.cbgm.sparrow.feature.messaging.data.repository.PhoneAttestationRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.repository.PhoneNumberBindingRepositoryImpl
@@ -43,7 +44,6 @@ import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.repository.ControlPlaneConfigurationRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.ControlPlaneDirectoryRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.ControlPlaneStatusRepository
-import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationMailboxRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneAttestationRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneNumberBindingRepository
 import io.ktor.client.HttpClient
@@ -96,7 +96,7 @@ internal val controlPlaneModule =
                 routingIdDataSource = get<RoutingIdLocalDataSource>(),
                 phoneAttestationState = get<PhoneAttestationStateDataSource>(),
                 phoneAttestationRemoteDataSource = get<PhoneAttestationRemoteDataSource>(),
-                invitationMailbox = get<InvitationMailboxRepository>(),
+                invitationMailbox = get<InvitationMailboxDataSource>(),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER))
             )
         }
