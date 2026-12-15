@@ -126,6 +126,8 @@
     <string name="feature_chats_group_description_add">Beschreibung hinzufügen</string>
     <string name="feature_chats_group_description_edit">Beschreibung bearbeiten</string>
     <string name="feature_chats_group_description_empty">Noch keine Beschreibung hinzugefügt.</string>
+    <string name="feature_chats_group_description_more">mehr</string>
+    <string name="feature_chats_group_description_less">weniger</string>
     <string name="feature_chats_group_description_placeholder">Beschreibe diese Gruppe</string>
     <string name="feature_chats_group_description_save">Speichern</string>
     <string name="feature_chats_group_details_members">Mitglieder</string>

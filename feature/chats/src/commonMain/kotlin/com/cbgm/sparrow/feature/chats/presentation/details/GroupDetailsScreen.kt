@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.chats.presentation.details
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,6 +96,8 @@ import com.cbgm.sparrow.resources.feature_chats_group_avatar_remove
 import com.cbgm.sparrow.resources.feature_chats_group_avatar_take_photo
 import com.cbgm.sparrow.resources.feature_chats_group_description_edit
 import com.cbgm.sparrow.resources.feature_chats_group_description_empty
+import com.cbgm.sparrow.resources.feature_chats_group_description_less
+import com.cbgm.sparrow.resources.feature_chats_group_description_more
 import com.cbgm.sparrow.resources.feature_chats_group_description_placeholder
 import com.cbgm.sparrow.resources.feature_chats_group_description_save
 import com.cbgm.sparrow.resources.feature_chats_group_details_accepted
@@ -584,6 +588,8 @@ private fun GroupDescriptionSection(
 ) {
     var isEditing by remember(state.description) { mutableStateOf(false) }
     var draft by remember(state.description) { mutableStateOf(state.description) }
+    var isExpanded by rememberSaveable(state.description) { mutableStateOf(false) }
+    var isOverflowing by remember(state.description) { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -658,10 +664,14 @@ private fun GroupDescriptionSection(
                     text = state.description.takeIf(String::isNotBlank)
                         ?: stringResource(Res.string.feature_chats_group_description_empty),
                     modifier = Modifier.fillMaxWidth()
-                        .padding(horizontal = if (state.canEdit) 44.dp else 0.dp),
+                        .padding(horizontal = if (state.canEdit) 44.dp else 0.dp)
+                        .animateContentSize(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    maxLines = if (isExpanded) Int.MAX_VALUE else COLLAPSED_DESCRIPTION_LINES,
+                    overflow = TextOverflow.Ellipsis,
+                    onTextLayout = { layout -> if (!isExpanded) isOverflowing = layout.hasVisualOverflow }
                 )
                 if (state.canEdit) {
                     IconButton(
@@ -681,9 +691,23 @@ private fun GroupDescriptionSection(
                     }
                 }
             }
+            if (isOverflowing || isExpanded) {
+                Text(
+                    text = stringResource(
+                        if (isExpanded) Res.string.feature_chats_group_description_less else Res.string.feature_chats_group_description_more
+                    ),
+                    modifier = Modifier
+                        .clickable(role = Role.Button) { isExpanded = !isExpanded }
+                        .padding(MaterialTheme.spacing.small),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }
+
+private const val COLLAPSED_DESCRIPTION_LINES = 2
 
 @Composable
 private fun Content(
