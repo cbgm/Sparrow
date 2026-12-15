@@ -7,6 +7,7 @@ import com.cbgm.sparrow.feature.transport.domain.usecase.ClearControlPlaneListCa
 import com.cbgm.sparrow.feature.transport.domain.usecase.ClearControlPlaneListUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.CreateMailboxUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.DeliverMailboxEnvelopeUseCase
+import com.cbgm.sparrow.feature.transport.domain.usecase.FindPhoneAliasOwnerUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.ForgetControlPlaneDirectoryTrustUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.GetControlPlaneConfigurationSummaryUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.GetCurrentNodeBaseUrlUseCase
@@ -38,6 +39,7 @@ import com.cbgm.sparrow.feature.transport.domain.usecase.ResolveNodeEndpointsUse
 import com.cbgm.sparrow.feature.transport.domain.usecase.RestoreControlPlaneDirectoryUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.RevokeMailboxUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.RunCircuitsUseCase
+import com.cbgm.sparrow.feature.transport.domain.usecase.SendEncodedTransportUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.SetCircuitCountUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.SetCircuitFallbackUseCase
 import com.cbgm.sparrow.feature.transport.domain.usecase.SetCircuitHopCountUseCase
@@ -103,6 +105,8 @@ internal val transportUseCaseModule =
         singleOf(::ClearControlPlaneListCacheUseCase)
         singleOf(::RefreshControlPlaneDirectoryUseCase)
         singleOf(::SynchronizeControlPlaneDirectoryUseCase)
+        singleOf(::SendEncodedTransportUseCase)
+        singleOf(::FindPhoneAliasOwnerUseCase)
         singleOf(::LoadControlPlaneConfigurationUseCase)
         singleOf(::RestoreControlPlaneDirectoryUseCase)
         singleOf(::GetControlPlaneConfigurationSummaryUseCase)

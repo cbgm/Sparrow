@@ -1,12 +1,12 @@
-package com.cbgm.sparrow.feature.messaging.domain.usecase
+package com.cbgm.sparrow.feature.transport.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.protocol.transport.OutgoingWireAcceptance
-import com.cbgm.sparrow.protocol.transport.OutgoingWireSender
+import com.cbgm.sparrow.feature.transport.domain.model.OutgoingWireAcceptance
+import com.cbgm.sparrow.feature.transport.domain.repository.OutgoingWireRepository
 
 /** A generic transport operation. Routing, packet policy and key selection belong to orchestration. */
 class SendEncodedTransportUseCase(
-    private val outgoingWireSender: OutgoingWireSender
+    private val repository: OutgoingWireRepository
 ) {
     suspend operator fun invoke(
         recipientRoutingId: String,
@@ -17,7 +17,7 @@ class SendEncodedTransportUseCase(
         safeSuspendCall(logFailure = false) {
             require(recipientRoutingId.isNotBlank()) { "Recipient routing ID is required" }
             require(encodedTransportPayload.isNotBlank()) { "Encoded transport payload is required" }
-            outgoingWireSender
+            repository
                 .sendWithAcceptance(recipientRoutingId, encodedTransportPayload, recipientContactId)
                 .getOrThrow()
         }

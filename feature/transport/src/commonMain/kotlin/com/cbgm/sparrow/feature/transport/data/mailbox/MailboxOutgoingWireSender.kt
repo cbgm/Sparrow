@@ -8,12 +8,12 @@ import com.cbgm.sparrow.feature.transport.data.controlplane.PhoneAliasBinding
 import com.cbgm.sparrow.feature.transport.data.directory.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
+import com.cbgm.sparrow.feature.transport.domain.model.OutgoingWireAcceptance
 import com.cbgm.sparrow.feature.transport.domain.repository.InvitationLetterRepository
 import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
+import com.cbgm.sparrow.feature.transport.domain.repository.OutgoingWireRepository
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
-import com.cbgm.sparrow.protocol.transport.OutgoingWireAcceptance
-import com.cbgm.sparrow.protocol.transport.OutgoingWireSender
 import kotlinx.coroutines.TimeoutCancellationException
 
 /**
@@ -32,7 +32,7 @@ internal class MailboxOutgoingWireSender(
     private val invitationLetters: InvitationLetterRepository,
     private val aliasBinding: PhoneAliasBinding,
     private val nodeEndpoints: NodeEndpointRemoteDataSource
-) : OutgoingWireSender {
+) : OutgoingWireRepository {
     private val logger = SparrowLog.withTag("MailboxOutgoingWireSender")
 
     override suspend fun send(

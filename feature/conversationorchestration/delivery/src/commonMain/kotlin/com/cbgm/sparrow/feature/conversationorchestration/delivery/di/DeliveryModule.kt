@@ -39,10 +39,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.routi
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.messaging.domain.port.MailboxPort
 import com.cbgm.sparrow.feature.messaging.domain.port.MessagingIndicatorPort
-import com.cbgm.sparrow.feature.messaging.domain.usecase.SendEncodedTransportUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.outbox.PersistentOutboxProcessor
 import com.cbgm.sparrow.feature.transport.domain.port.DirectSendingPort
 import com.cbgm.sparrow.feature.transport.domain.rule.RoutingIdGenerator
+import com.cbgm.sparrow.feature.transport.domain.usecase.SendEncodedTransportUseCase
 import com.cbgm.sparrow.protocol.handler.TypedProtocolPacketHandler
 import com.cbgm.sparrow.protocol.mailbox.MailboxCapabilityLifecycle
 import com.cbgm.sparrow.protocol.mailbox.MailboxSyncSource

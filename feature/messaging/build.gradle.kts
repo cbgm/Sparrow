@@ -12,6 +12,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.util)
             implementation(projects.protocol)
+            implementation(projects.feature.transport)
 
             implementation(libs.bundles.coroutines)
             implementation(libs.bundles.koin.core)

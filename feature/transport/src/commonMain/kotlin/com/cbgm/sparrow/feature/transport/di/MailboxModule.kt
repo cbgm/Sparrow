@@ -9,7 +9,6 @@ import com.cbgm.sparrow.feature.transport.data.TransportConfig
 import com.cbgm.sparrow.feature.transport.data.blob.HttpBlobRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.controlplane.AliasClaimRegistrar
 import com.cbgm.sparrow.feature.transport.data.controlplane.InvitationRouteRemoteDataSource
-import com.cbgm.sparrow.feature.transport.data.controlplane.PhoneAliasOwnerDataSource
 import com.cbgm.sparrow.feature.transport.data.directory.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.mailbox.DataStoreInvitationMailboxStore
 import com.cbgm.sparrow.feature.transport.data.mailbox.HttpMailboxRemoteDataSource
@@ -20,6 +19,7 @@ import com.cbgm.sparrow.feature.transport.data.mailbox.MailboxCreationWorkSolver
 import com.cbgm.sparrow.feature.transport.data.mailbox.MailboxOutgoingWireSender
 import com.cbgm.sparrow.feature.transport.data.mailbox.MailboxRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.mailbox.MailboxRepositoryImpl
+import com.cbgm.sparrow.feature.transport.data.repository.PhoneAliasOwnerRepositoryImpl
 import com.cbgm.sparrow.feature.transport.data.route.circuit.CircuitMailboxEngine
 import com.cbgm.sparrow.feature.transport.data.route.circuit.CircuitRunner
 import com.cbgm.sparrow.feature.transport.data.route.circuit.FileTransferCircuits
@@ -28,12 +28,12 @@ import com.cbgm.sparrow.feature.transport.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.transport.domain.repository.InvitationLetterRepository
 import com.cbgm.sparrow.feature.transport.domain.repository.InvitationMailboxRepository
 import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
+import com.cbgm.sparrow.feature.transport.domain.repository.OutgoingWireRepository
+import com.cbgm.sparrow.feature.transport.domain.repository.PhoneAliasOwnerRepository
 import com.cbgm.sparrow.feature.transport.domain.rule.RoutingIdGenerator
 import com.cbgm.sparrow.protocol.attachment.BlobTransferSource
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
-import com.cbgm.sparrow.protocol.transport.OutgoingWireSender
-import com.cbgm.sparrow.protocol.transport.PhoneAliasOwnerSource
 import io.ktor.client.HttpClient
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -54,7 +54,7 @@ internal val mailboxModule =
             )
         }
 
-        single<PhoneAliasOwnerSource> { PhoneAliasOwnerDataSource(routes = get<InvitationRouteRemoteDataSource>()) }
+        single<PhoneAliasOwnerRepository> { PhoneAliasOwnerRepositoryImpl(routes = get<InvitationRouteRemoteDataSource>()) }
 
         single<InvitationLetterRepository> {
             InvitationLetterRepositoryImpl(
@@ -110,7 +110,7 @@ internal val mailboxModule =
             )
         }
 
-        single<OutgoingWireSender> {
+        single<OutgoingWireRepository> {
             MailboxOutgoingWireSender(
                 routingIdDataSource = get<RoutingIdLocalDataSource>(),
                 transportConfig = get<TransportConfig>(),

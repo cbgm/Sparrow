@@ -8,7 +8,7 @@ import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactTransportR
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.DirectConversationCommand
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.PeerDevicePort
-import com.cbgm.sparrow.protocol.transport.PhoneAliasOwnerSource
+import com.cbgm.sparrow.feature.transport.domain.usecase.FindPhoneAliasOwnerUseCase
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -25,7 +25,7 @@ internal class WorkflowPeerDeviceCheck(
     private val engine: WorkflowEngine,
     private val resolveContactBootstrapRoutingId: ResolveContactBootstrapRoutingIdUseCase,
     private val resolveContactTransportRoutingId: ResolveContactTransportRoutingIdUseCase,
-    private val phoneAliasOwners: PhoneAliasOwnerSource
+    private val findPhoneAliasOwner: FindPhoneAliasOwnerUseCase
 ) : PeerDevicePort {
     private val logger = SparrowLog.withTag("PeerDeviceCheck")
     private val lock = Mutex()
@@ -38,7 +38,7 @@ internal class WorkflowPeerDeviceCheck(
                 ?.takeIf { routingId -> routingId.startsWith(DEVICE_ROUTING_ID_PREFIX) }
                 ?: return@safeSuspendCall false
             val alias = resolveContactBootstrapRoutingId(contactId).getOrNull() ?: return@safeSuspendCall false
-            val owner = phoneAliasOwners.findOwner(alias).getOrElse { error ->
+            val owner = findPhoneAliasOwner(alias).getOrElse { error ->
                 logger.warn { "Could not check the contact's device: ${error.message}" }
                 return@safeSuspendCall false
             }
