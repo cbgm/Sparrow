@@ -9,7 +9,6 @@ import com.cbgm.sparrow.feature.transport.data.directory.NodeEndpointRemoteDataS
 import com.cbgm.sparrow.feature.transport.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.transport.domain.model.OutgoingWireAcceptance
-import com.cbgm.sparrow.feature.transport.domain.repository.InvitationLetterRepository
 import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
 import com.cbgm.sparrow.feature.transport.domain.repository.OutgoingWireRepository
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
@@ -19,7 +18,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 /**
  * Puts every packet into a mailbox of the recipient, through the circuit ([MailboxRepository] uses it), so no node learns
  * who writes to whom: into the recipient's mailbox for this device when its route is known, otherwise into the
- * recipient's invitation mailbox ([InvitationLetterRepository]). A route whose node is not in the current signed node
+ * recipient's invitation mailbox ([InvitationLetterDataSource]). A route whose node is not in the current signed node
  * directory (the recipient's mailbox stayed on a network this device left, or the node is gone) is not used: the packet goes
  * into the invitation mailbox the recipient registered on the current network. A mailbox that cannot be reached fails the
  * send, and the outbox retries it.
@@ -29,7 +28,7 @@ internal class MailboxOutgoingWireSender(
     private val transportConfig: TransportConfig,
     private val mailboxRouteRepository: MailboxRouteRepository,
     private val mailboxRepository: MailboxRepository,
-    private val invitationLetters: InvitationLetterRepository,
+    private val invitationLetters: InvitationLetterDataSource,
     private val aliasBinding: PhoneAliasBinding,
     private val nodeEndpoints: NodeEndpointRemoteDataSource
 ) : OutgoingWireRepository {

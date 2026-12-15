@@ -15,7 +15,6 @@ import com.cbgm.sparrow.feature.transport.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.transport.domain.model.ControlPlaneEndpoint
 import com.cbgm.sparrow.feature.transport.domain.model.ControlPlaneEndpointStatus
 import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
-import com.cbgm.sparrow.feature.transport.domain.repository.InvitationLetterRepository
 import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
 import com.cbgm.sparrow.feature.transport.domain.rule.RoutingIdGenerator
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
@@ -55,8 +54,8 @@ internal class InvitationTestWorld {
         presence[device.alias] = result
     }
 
-    fun letters(device: Device): InvitationLetterRepository =
-        InvitationLetterRepositoryImpl(
+    fun letters(device: Device): InvitationLetterDataSource =
+        InvitationLetterDataSource(
             routes = InvitationRouteRemoteDataSource(presenceClient(), Configuration, MailboxCreationWorkSolver(ZeroHash, bits = 0), json),
             mailboxDataSource = mailboxes,
             signingKeyPairSource = SigningKeys(device.key),

@@ -12,6 +12,7 @@ import com.cbgm.sparrow.feature.transport.data.controlplane.InvitationRouteRemot
 import com.cbgm.sparrow.feature.transport.data.directory.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.transport.data.mailbox.DataStoreInvitationMailboxStore
 import com.cbgm.sparrow.feature.transport.data.mailbox.HttpMailboxRemoteDataSource
+import com.cbgm.sparrow.feature.transport.data.mailbox.InvitationLetterDataSource
 import com.cbgm.sparrow.feature.transport.data.mailbox.InvitationLetterRepositoryImpl
 import com.cbgm.sparrow.feature.transport.data.mailbox.InvitationMailboxRepositoryImpl
 import com.cbgm.sparrow.feature.transport.data.mailbox.InvitationMailboxStore
@@ -56,8 +57,8 @@ internal val mailboxModule =
 
         single<PhoneAliasOwnerRepository> { PhoneAliasOwnerRepositoryImpl(routes = get<InvitationRouteRemoteDataSource>()) }
 
-        single<InvitationLetterRepository> {
-            InvitationLetterRepositoryImpl(
+        single {
+            InvitationLetterDataSource(
                 routes = get<InvitationRouteRemoteDataSource>(),
                 mailboxDataSource = get<MailboxRemoteDataSource>(),
                 signingKeyPairSource = get<LocalSigningKeyPairSource>(),
@@ -70,6 +71,7 @@ internal val mailboxModule =
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER))
             )
         }
+        single<InvitationLetterRepository> { InvitationLetterRepositoryImpl(dataSource = get()) }
 
         single<MailboxRemoteDataSource> {
             // Mailbox requests go through the circuit, so the mailbox node does not see the device's address.
@@ -116,7 +118,7 @@ internal val mailboxModule =
                 transportConfig = get<TransportConfig>(),
                 mailboxRouteRepository = get(),
                 mailboxRepository = get<MailboxRepository>(),
-                invitationLetters = get<InvitationLetterRepository>(),
+                invitationLetters = get<InvitationLetterDataSource>(),
                 aliasBinding = get<AliasClaimRegistrar>(),
                 nodeEndpoints = get<NodeEndpointRemoteDataSource>()
             )

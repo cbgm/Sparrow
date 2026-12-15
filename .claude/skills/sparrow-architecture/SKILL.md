@@ -73,6 +73,13 @@ di                   Koin modules
   no multi-purpose "facade" use case that only forwards several repository methods. Before handing over, check every
   changed consumer for this, not only the one example someone pointed out.
 - Cross-feature sequences belong in a workflow, not in a repository or datasource.
+- **Transport is only reached through orchestration and messaging.** No other feature depends on
+  `:feature:transport`. Transport moves opaque envelopes and never reads keys, the phone number or other identity data
+  itself; what it needs about the local device is handed to it from above.
+- **Device identity is identity's.** Keys, phone number and phone verification state come from identity's use cases. A
+  data layer that needs them gets them passed in by its use case (e.g. `LocalGroupIdentity` in membership); no
+  interface for them in `:protocol` or `:core:util`.
+- **Commit names** start with Add, Fix, Refactor or Remove.
 
 ## Naming
 
