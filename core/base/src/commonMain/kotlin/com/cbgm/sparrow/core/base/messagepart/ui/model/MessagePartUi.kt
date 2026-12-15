@@ -1,5 +1,7 @@
 package com.cbgm.sparrow.core.base.messagepart.ui.model
 
+import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
+
 sealed interface MessagePartUi {
     val id: String
     val source: MessagePartSourceUi
@@ -104,8 +106,13 @@ data class PollOptionUi(
 sealed interface MessagePartSourceUi {
     data object Message : MessagePartSourceUi
 
+    /**
+     * A part of group [groupId]'s pinned message. [blob] is the blob reference the pin carries for it, so a member who
+     * never received the message can download it.
+     */
     data class GroupPin(
-        val groupId: String
+        val groupId: String,
+        val blob: EncryptedBlobReference? = null
     ) : MessagePartSourceUi {
         init {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }

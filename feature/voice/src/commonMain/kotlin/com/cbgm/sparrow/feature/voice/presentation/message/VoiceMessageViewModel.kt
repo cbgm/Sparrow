@@ -34,7 +34,7 @@ class VoiceMessageViewModel(
     private val _uiState = MutableStateFlow(VoiceMessageUiState())
     val uiState: StateFlow<VoiceMessageUiState> = _uiState.asStateFlow()
     private var transcriptionJob: Job? = null
-    private val groupId = (part.source as? MessagePartSourceUi.GroupPin)?.groupId
+    private val pinnedBlob = (part.source as? MessagePartSourceUi.GroupPin)?.blob
 
     init {
         viewModelScope.launch {
@@ -63,7 +63,7 @@ class VoiceMessageViewModel(
             toggleVoicePlayback(
                 partId = part.id,
                 durationMilliseconds = part.durationMilliseconds,
-                groupId = groupId
+                pinnedBlob = pinnedBlob
             )
         }
     }
@@ -78,7 +78,7 @@ class VoiceMessageViewModel(
                 partId = part.id,
                 durationMilliseconds = part.durationMilliseconds,
                 positionMilliseconds = positionMilliseconds,
-                groupId = groupId
+                pinnedBlob = pinnedBlob
             )
         }
     }
@@ -87,7 +87,7 @@ class VoiceMessageViewModel(
         if (transcriptionJob?.isActive == true) return
         transcriptionJob =
             viewModelScope.launch {
-                transcribeVoiceMessage(part.id, groupId).collect { state ->
+                transcribeVoiceMessage(part.id, pinnedBlob).collect { state ->
                     transcriptionState.value = state
                 }
             }

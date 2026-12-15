@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.voice.data.repository
 
+import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.voice.data.mapper.toVoiceAttachmentTranscript
@@ -15,9 +16,9 @@ class VoiceMessageRepositoryImpl(
 ) : VoiceMessageRepository {
     private val logger = SparrowLog.withTag("VoiceMessageRepository")
 
-    override suspend fun loadAudio(partId: String, groupId: String?): Result<ByteArray> =
+    override suspend fun loadAudio(partId: String, pinnedBlob: EncryptedBlobReference?): Result<ByteArray> =
         safeSuspendCall {
-            source.loadBytes(partId, groupId)
+            source.loadBytes(partId, pinnedBlob)
         }.onFailure { error ->
             logger.error(error) { "Could not load voice message audio $partId" }
         }

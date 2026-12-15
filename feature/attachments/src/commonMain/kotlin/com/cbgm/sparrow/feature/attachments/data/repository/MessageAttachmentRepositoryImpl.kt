@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.attachments.data.repository
 
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toMessagePart
+import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
@@ -24,16 +25,16 @@ internal class MessageAttachmentRepositoryImpl(
     override fun observePartsByMessageIds(messageIds: List<String>): Flow<Map<String, List<MessagePart>>> =
         dataSource.observeByMessageIds(messageIds)
 
-    override suspend fun loadLocalFile(partId: String, groupId: String?): Result<String> =
+    override suspend fun loadLocalFile(partId: String, pinnedBlob: EncryptedBlobReference?): Result<String> =
         safeSuspendCall {
-            dataSource.loadLocalFile(partId, groupId)
+            dataSource.loadLocalFile(partId, pinnedBlob)
         }.onFailure { error ->
             logger.error(error) { "Could not load local message-part content $partId" }
         }
 
-    override suspend fun loadLocation(partId: String, groupId: String?): Result<CurrentLocation> =
+    override suspend fun loadLocation(partId: String, pinnedBlob: EncryptedBlobReference?): Result<CurrentLocation> =
         safeSuspendCall {
-            val bytes = dataSource.loadBytes(partId, groupId)
+            val bytes = dataSource.loadBytes(partId, pinnedBlob)
             requireNotNull(LocationAttachmentPayload.decode(bytes)) {
                 "Location message-part payload is invalid"
             }
@@ -41,9 +42,9 @@ internal class MessageAttachmentRepositoryImpl(
             logger.error(error) { "Could not load location message part $partId" }
         }
 
-    override suspend fun loadContact(partId: String, groupId: String?): Result<SharedContact> =
+    override suspend fun loadContact(partId: String, pinnedBlob: EncryptedBlobReference?): Result<SharedContact> =
         safeSuspendCall {
-            val bytes = dataSource.loadBytes(partId, groupId)
+            val bytes = dataSource.loadBytes(partId, pinnedBlob)
             requireNotNull(ContactAttachmentPayload.decode(bytes)) {
                 "Contact message-part payload is invalid"
             }

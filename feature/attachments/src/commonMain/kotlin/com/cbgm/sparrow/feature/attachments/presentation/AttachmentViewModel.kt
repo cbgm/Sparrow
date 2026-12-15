@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.attachments.presentation
 
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
 import com.cbgm.sparrow.core.base.messagepart.ui.model.ContactUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.LocationUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.MessagePartSourceUi
@@ -39,7 +40,7 @@ class AttachmentViewModel(
             viewModelScope.launch {
                 _localFileState.value = AttachmentUiState.Loading
                 _localFileState.value =
-                    loadAttachmentContent.localFile(part.id, part.sourceGroupId()).fold(
+                    loadAttachmentContent.localFile(part.id, part.pinnedBlob()).fold(
                         onSuccess = { value -> AttachmentUiState.Ready(value) },
                         onFailure = { error -> AttachmentUiState.Error(error) }
                     )
@@ -57,7 +58,7 @@ class AttachmentViewModel(
             viewModelScope.launch {
                 _locationState.value = AttachmentUiState.Loading
                 _locationState.value =
-                    loadAttachmentContent.location(part.id, part.sourceGroupId()).fold(
+                    loadAttachmentContent.location(part.id, part.pinnedBlob()).fold(
                         onSuccess = { value -> AttachmentUiState.Ready(value) },
                         onFailure = { error -> AttachmentUiState.Error(error) }
                     )
@@ -74,7 +75,7 @@ class AttachmentViewModel(
             viewModelScope.launch {
                 _contactState.value = AttachmentUiState.Loading
                 _contactState.value =
-                    loadAttachmentContent.contact(part.id, part.sourceGroupId()).fold(
+                    loadAttachmentContent.contact(part.id, part.pinnedBlob()).fold(
                         onSuccess = { value -> AttachmentUiState.Ready(value) },
                         onFailure = { error -> AttachmentUiState.Error(error) }
                     )
@@ -82,11 +83,7 @@ class AttachmentViewModel(
     }
 }
 
-private fun MessagePartUi.sourceGroupId(): String? =
-    when (val partSource = source) {
-        MessagePartSourceUi.Message -> null
-        is MessagePartSourceUi.GroupPin -> partSource.groupId
-    }
+private fun MessagePartUi.pinnedBlob(): EncryptedBlobReference? = (source as? MessagePartSourceUi.GroupPin)?.blob
 
 private fun LocationUi.carriedLocation(): CurrentLocation? {
     val lat = latitude ?: return null

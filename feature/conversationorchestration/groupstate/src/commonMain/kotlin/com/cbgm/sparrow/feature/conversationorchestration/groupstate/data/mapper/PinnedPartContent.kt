@@ -7,7 +7,6 @@ import com.cbgm.sparrow.core.base.messagepart.data.model.LocationDto
 import com.cbgm.sparrow.core.base.messagepart.data.model.MessagePartDto
 import com.cbgm.sparrow.core.base.messagepart.data.model.VideoDto
 import com.cbgm.sparrow.core.base.messagepart.data.model.VoiceDto
-import com.cbgm.sparrow.protocol.attachment.MessagePartContentSource
 import com.cbgm.sparrow.protocol.message.GroupMessageContent
 
 /**
@@ -27,37 +26,35 @@ internal fun MessagePartDto.lacksPinnedContent(): Boolean =
     }
 
 /**
- * The snapshot [content] of message [messageId] completed from the stored message: blob references of pictures,
- * videos, files and voice messages, and the content of contact cards and locations.
+ * The snapshot [content] completed from the [stored] parts of the pinned message: blob references of pictures, videos,
+ * files and voice messages, and the content of contact cards and locations.
  */
-internal suspend fun completePinnedContent(
+internal fun completePinnedContent(
     content: GroupMessageContent,
-    messageId: String,
-    source: MessagePartContentSource
+    stored: List<MessagePartDto>
 ): GroupMessageContent {
-    val stored = source.parts(messageId).associateBy(MessagePartDto::id)
-    return content.copy(parts = content.parts.map { part -> part.completedFrom(stored[part.id], source) })
+    val storedById = stored.associateBy(MessagePartDto::id)
+    return content.copy(parts = content.parts.map { part -> part.completedFrom(storedById[part.id]) })
 }
 
-private suspend fun MessagePartDto.completedFrom(
-    stored: MessagePartDto?,
-    source: MessagePartContentSource
-): MessagePartDto =
+private fun MessagePartDto.completedFrom(stored: MessagePartDto?): MessagePartDto =
     when (this) {
         is ContactDto -> {
-            val withBlob = (stored as? ContactDto)?.copy(displayName = displayName, phoneNumber = phoneNumber) ?: this
-            if (withBlob.phoneNumber != null) {
+            val storedCard = stored as? ContactDto
+            val withBlob = storedCard?.copy(displayName = displayName, phoneNumber = phoneNumber) ?: this
+            if (withBlob.phoneNumber != null || storedCard?.phoneNumber == null) {
                 withBlob
             } else {
-                source.contact(id)?.let { card -> withBlob.copy(displayName = card.displayName, phoneNumber = card.phoneNumber) } ?: withBlob
+                withBlob.copy(displayName = storedCard.displayName, phoneNumber = storedCard.phoneNumber)
             }
         }
         is LocationDto -> {
-            val withBlob = (stored as? LocationDto)?.copy(latitude = latitude, longitude = longitude) ?: this
-            if (withBlob.latitude != null) {
+            val storedPoint = stored as? LocationDto
+            val withBlob = storedPoint?.copy(latitude = latitude, longitude = longitude) ?: this
+            if (withBlob.latitude != null || storedPoint?.latitude == null) {
                 withBlob
             } else {
-                source.location(id)?.let { point -> withBlob.copy(latitude = point.latitude, longitude = point.longitude) } ?: withBlob
+                withBlob.copy(latitude = storedPoint.latitude, longitude = storedPoint.longitude)
             }
         }
         is ImageDto -> if (blob == null) (stored as? ImageDto) ?: this else this

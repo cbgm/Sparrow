@@ -52,7 +52,7 @@ sequenceDiagram
 
 ## Attachments
 
-Pinned attachment loading uses the same message-part/blob infrastructure. The attachment screens load pinned parts through Attachments (`LoadAttachmentContentUseCase` with the group ID); `MessageAttachmentDataSource` checks through `GroupPinnedAttachmentSource.isPinned` (implemented by Chats' `GroupPinDataSource`, which searches top-level snapshot parts and nested `PollDto.images`) that the attachment belongs to the pin, then resolves the encrypted blob.
+Pinned attachment loading uses the same message-part/blob infrastructure. A pinned part's UI source (`MessagePartSourceUi.GroupPin`) carries the blob reference the pin holds for it; the attachment screens and voice messages pass it to Attachments (`LoadAttachmentContentUseCase`, `pinnedBlob`). `MessageAttachmentDataSource` uses the part's own stored blob when the message arrived here, and otherwise downloads the pinned blob once and keeps it in the cache directory.
 
 The filesystem cache does **not** need separate `writePinned`/`readPinned` APIs; “pinned” is a source context, not a different kind of attachment file.
 

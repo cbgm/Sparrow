@@ -30,6 +30,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindPinnableGroupMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindUnpublishedGroupStateUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LoadGroupExpenseMessagesUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LoadPinnableMessagePartsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LocalizePinnedPollVotersUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.PrepareEmptyGroupPinUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.PrepareGroupAvatarUseCase
@@ -117,6 +118,7 @@ private fun Module.registerUseCases() {
     singleOf(::FindPinnableGroupMessageUseCase)
     singleOf(::FindUnpublishedGroupStateUseCase)
     singleOf(::CompletePinnedContentUseCase)
+    singleOf(::LoadPinnableMessagePartsUseCase)
     singleOf(::LoadGroupExpenseMessagesUseCase)
     singleOf(::PrepareEmptyGroupPinUseCase)
     singleOf(::PrepareGroupAvatarUseCase)

@@ -5,6 +5,8 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalAttachmentsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalExpenseReceiptsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.FindExpenseBoardClosureUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.LoadAttachmentContentUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveExpensesUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.FindPublishPendingGroupAvatarsUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.GetGroupAvatarUseCase
@@ -26,6 +28,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateExpenseBoardUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupTitlePacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindUnpublishedGroupStateUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LoadPinnableMessagePartsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.PrepareEmptyGroupPinUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.PrepareGroupTitleUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.RequireGroupAdminContextUseCase
@@ -242,7 +245,15 @@ class GroupStateRetryTest {
             saveGroupPin = SaveGroupPinUseCase(pins)
         )
 
-    private fun recoveryRunner() = UnpublishedGroupStateRunner(engine, findUnpublished, CompletePinnedContentUseCase(pins, admin))
+    private fun recoveryRunner() = UnpublishedGroupStateRunner(
+        engine,
+        findUnpublished,
+        CompletePinnedContentUseCase(
+            pins,
+            admin,
+            LoadPinnableMessagePartsUseCase(GetMessagePartsUseCase(FakeAttachmentOperations()), LoadAttachmentContentUseCase(FakeAttachmentFiles))
+        )
+    )
 
     private fun workflowEngine(titleCodec: GroupTitlePacketCodec = FakeTitleCodec): WorkflowEngine {
         lateinit var engine: WorkflowEngine

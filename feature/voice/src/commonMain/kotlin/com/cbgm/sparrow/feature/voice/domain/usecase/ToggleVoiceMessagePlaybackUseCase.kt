@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.voice.domain.usecase
 
+import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
 import com.cbgm.sparrow.feature.voice.domain.repository.VoiceRepository
 
 class ToggleVoiceMessagePlaybackUseCase(
@@ -9,9 +10,9 @@ class ToggleVoiceMessagePlaybackUseCase(
     suspend operator fun invoke(
         partId: String,
         durationMilliseconds: Long,
-        groupId: String? = null
+        pinnedBlob: EncryptedBlobReference? = null
     ): Result<Unit> =
-        loadVoiceMessageAudio(partId, groupId)
+        loadVoiceMessageAudio(partId, pinnedBlob)
             .mapCatching { bytes ->
                 repository.toggleMessagePlayback(
                     attachmentId = partId,

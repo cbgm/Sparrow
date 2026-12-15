@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5343**
+- Declarations detected: **5339**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -4040,8 +4040,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `Settled` | object | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/presentation/pin/model/ExpensePinUi.kt` |
 | `Unavailable` | object | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/presentation/pin/model/ExpensePinUi.kt` |
 | `ExchangeRateMapperTest` | class | `commonTest` | `feature/expenses/src/commonTest/kotlin/com/cbgm/sparrow/feature/expenses/data/mapper/ExchangeRateMapperTest.kt` |
-| `ExpenseMoneyTest` | class | `commonTest` | `feature/expenses/src/commonTest/kotlin/com/cbgm/sparrow/feature/expenses/domain/ExpenseMoneyTest.kt` |
-| `ExpenseRevisionsTest` | class | `commonTest` | `feature/expenses/src/commonTest/kotlin/com/cbgm/sparrow/feature/expenses/domain/ExpenseRevisionsTest.kt` |
 | `ExpenseCalculationTest` | class | `commonTest` | `feature/expenses/src/commonTest/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/ExpenseCalculationTest.kt` |
 | `ExpensePaymentUpdatesTest` | class | `commonTest` | `feature/expenses/src/commonTest/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/ExpensePaymentUpdatesTest.kt` |
 | `ObserveExpenseSummaryUseCaseTest` | class | `commonTest` | `feature/expenses/src/commonTest/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/ObserveExpenseSummaryUseCaseTest.kt` |
@@ -4116,7 +4114,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `PaymentFileProvider` | class | `androidMain` | `feature/payment/src/androidMain/kotlin/com/cbgm/sparrow/feature/payment/device/PaymentFileProvider.kt` |
 | `IosBankDetailsStorage` | class | `iosMain` | `feature/payment/src/iosMain/kotlin/com/cbgm/sparrow/feature/payment/device/IosBankDetailsStorage.kt` |
 | `PaymentComposerRepositoryTest` | class | `commonTest` | `feature/payment/src/commonTest/kotlin/com/cbgm/sparrow/feature/payment/data/repository/PaymentComposerRepositoryTest.kt` |
-| `SepaPaymentPolicyTest` | class | `commonTest` | `feature/payment/src/commonTest/kotlin/com/cbgm/sparrow/feature/payment/domain/SepaPaymentPolicyTest.kt` |
 | `PaymentFixture` | class | `commonTest` | `feature/payment/src/commonTest/kotlin/com/cbgm/sparrow/feature/payment/domain/usecase/PaymentSessionUseCasesTest.kt` |
 | `PaymentSessionUseCasesTest` | class | `commonTest` | `feature/payment/src/commonTest/kotlin/com/cbgm/sparrow/feature/payment/domain/usecase/PaymentSessionUseCasesTest.kt` |
 | `TestBankDetailsRepository` | class | `commonTest` | `feature/payment/src/commonTest/kotlin/com/cbgm/sparrow/feature/payment/domain/usecase/PaymentSessionUseCasesTest.kt` |
@@ -4295,7 +4292,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `BlobTransferSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/BlobTransferSource.kt` |
 | `BlobUpload` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/BlobUpload.kt` |
 | `StoredBlob` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/BlobUpload.kt` |
-| `GroupPinnedAttachmentSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/GroupPinnedAttachmentSource.kt` |
 | `MessageAttachmentType` | enum class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/MessageAttachmentType.kt` |
 | `DirectChatAuthorizationRevocationProtocol` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationProtocol.kt` |
 | `DirectChatAuthorizationRevocationSender` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationSender.kt` |

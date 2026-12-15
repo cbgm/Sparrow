@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow
 
+import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
@@ -11,6 +12,7 @@ import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentRepository
 import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.LoadAttachmentContentUseCase
 import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatar
 import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatarMetadata
 import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatarState
@@ -21,12 +23,14 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.mode
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupDescriptionState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupTitleState
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.IncompleteGroupPin
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupPinPacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupTitlePacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupDescriptionRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitleRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupPinPacketsUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LoadPinnableMessagePartsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveGroupMemberSigningKeyUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SharePinnedPollVotersUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
@@ -76,14 +80,18 @@ import kotlinx.coroutines.flow.flowOf
 private const val NOT_USED = "Not used by the group state workflows"
 
 const val GROUP_ID = "group-1"
-val ADMIN_KEYS = LocalSigningKeyPair(publicKey = ByteArray(32) { 7 }, privateKey = ByteArray(64) { 8 })
+val ADMIN_KEYS =
+    LocalSigningKeyPair(publicKey = ByteArray(32) { 7 }, privateKey = ByteArray(64) { 8 })
 
 /** The outbox; while [failures] is positive, every enqueue fails and counts it down. */
 internal class FakeOutbox : ProtocolOutbox {
     var failures = 0
     val enqueued = mutableListOf<Pair<String, SparrowPacket>>()
 
-    override suspend fun enqueue(contactId: String, packet: SparrowPacket): Result<ProtocolOutboxItem> {
+    override suspend fun enqueue(
+        contactId: String,
+        packet: SparrowPacket
+    ): Result<ProtocolOutboxItem> {
         if (failures > 0) {
             failures--
             return Result.failure(IllegalStateException("Outbox is not available"))
@@ -108,7 +116,8 @@ internal class FakeOutbox : ProtocolOutbox {
 
     override fun observeTransportStates(): Flow<List<ProtocolOutboxItem>> = error(NOT_USED)
 
-    override fun observeUnacknowledgedFailures(): Flow<List<ProtocolOutboxFailureEvent>> = error(NOT_USED)
+    override fun observeUnacknowledgedFailures(): Flow<List<ProtocolOutboxFailureEvent>> =
+        error(NOT_USED)
 
     override suspend fun acknowledgeFailure(eventId: String): Result<Unit> = error(NOT_USED)
 
@@ -118,7 +127,8 @@ internal class FakeOutbox : ProtocolOutbox {
 
     override suspend fun markSent(itemId: String): Result<Unit> = error(NOT_USED)
 
-    override suspend fun markFailed(itemId: String, errorMessage: String): Result<Unit> = error(NOT_USED)
+    override suspend fun markFailed(itemId: String, errorMessage: String): Result<Unit> =
+        error(NOT_USED)
 
     override suspend fun retry(itemId: String): Result<Unit> = error(NOT_USED)
 
@@ -128,14 +138,21 @@ internal class FakeOutbox : ProtocolOutbox {
 
     override suspend fun retryFailed(): Result<Unit> = error(NOT_USED)
 
-    override suspend fun findByPacketId(packetId: String): Result<ProtocolOutboxItem?> = error(NOT_USED)
+    override suspend fun findByPacketId(packetId: String): Result<ProtocolOutboxItem?> =
+        error(NOT_USED)
 }
 
 internal object FakeSigningKeys : LocalIdentityKeyRepository {
-    override suspend fun getSigningKeyPair(): Result<LocalSigningKeyPair> = Result.success(ADMIN_KEYS)
+    override suspend fun getSigningKeyPair(): Result<LocalSigningKeyPair> =
+        Result.success(ADMIN_KEYS)
 
     override suspend fun getLocalPublicIdentity(): Result<LocalPublicIdentity> =
-        Result.success(LocalPublicIdentity(encryptionPublicKey = ByteArray(32) { 1 }, signingPublicKey = ADMIN_KEYS.publicKey))
+        Result.success(
+            LocalPublicIdentity(
+                encryptionPublicKey = ByteArray(32) { 1 },
+                signingPublicKey = ADMIN_KEYS.publicKey
+            )
+        )
 
     override suspend fun getEncryptionKeyPair(): Result<LocalEncryptionKeyPair> = error("Not used")
 
@@ -152,13 +169,23 @@ internal class FakeTitleRepository(
         state: GroupTitleState,
         expectedChangedAtEpochMilliseconds: Long
     ): Result<Boolean> {
-        if (stored.changedAtEpochMilliseconds != expectedChangedAtEpochMilliseconds) return Result.success(false)
+        if (stored.changedAtEpochMilliseconds != expectedChangedAtEpochMilliseconds) {
+            return Result.success(
+                false
+            )
+        }
         stored = state
         return Result.success(true)
     }
 
-    override suspend fun markPublished(groupId: String, changedAtEpochMilliseconds: Long): Result<Unit> {
-        if (stored.changedAtEpochMilliseconds == changedAtEpochMilliseconds) stored = stored.copy(publishPending = false)
+    override suspend fun markPublished(
+        groupId: String,
+        changedAtEpochMilliseconds: Long
+    ): Result<Unit> {
+        if (stored.changedAtEpochMilliseconds == changedAtEpochMilliseconds) {
+            stored =
+                stored.copy(publishPending = false)
+        }
         return Result.success(Unit)
     }
 
@@ -184,9 +211,18 @@ internal class FakePinRepository(
         return Result.success(true)
     }
 
-    override suspend fun markPublished(groupId: String, changedAtEpochMilliseconds: Long): Result<Unit> {
+    override suspend fun markPublished(
+        groupId: String,
+        changedAtEpochMilliseconds: Long
+    ): Result<Unit> {
         stored = stored?.let { pin ->
-            if (pin.changedAtEpochMilliseconds == changedAtEpochMilliseconds) pin.copy(publishPending = false) else pin
+            if (pin.changedAtEpochMilliseconds == changedAtEpochMilliseconds) {
+                pin.copy(
+                    publishPending = false
+                )
+            } else {
+                pin
+            }
         }
         return Result.success(Unit)
     }
@@ -194,9 +230,13 @@ internal class FakePinRepository(
     override suspend fun findPublishPendingGroupIds(): Result<List<String>> =
         Result.success(listOfNotNull(stored?.takeIf { pin -> pin.publishPending }?.groupId))
 
-    override suspend fun findGroupIdsWithIncompleteParts(): Result<List<String>> = Result.success(emptyList())
+    override suspend fun findIncompletePins(): Result<List<IncompleteGroupPin>> =
+        Result.success(emptyList())
 
-    override suspend fun completeParts(groupId: String): Result<Boolean> = Result.success(false)
+    override suspend fun completeParts(
+        groupId: String,
+        storedParts: List<MessagePart>
+    ): Result<Boolean> = Result.success(false)
 
     override suspend fun deleteLocal(groupId: String): Result<Unit> = error(NOT_USED)
 }
@@ -204,17 +244,27 @@ internal class FakePinRepository(
 /** A group without description changes. */
 internal object FakeDescriptionRepository : GroupDescriptionRepository {
     override suspend fun get(groupId: String): Result<GroupDescriptionState> =
-        Result.success(GroupDescriptionState(groupId, description = null, changedAtEpochMilliseconds = 0L))
+        Result.success(
+            GroupDescriptionState(
+                groupId,
+                description = null,
+                changedAtEpochMilliseconds = 0L
+            )
+        )
 
     override suspend fun saveIfVersion(
         state: GroupDescriptionState,
         expectedChangedAtEpochMilliseconds: Long
     ): Result<Boolean> = error(NOT_USED)
 
-    override suspend fun markPublished(groupId: String, changedAtEpochMilliseconds: Long): Result<Unit> =
+    override suspend fun markPublished(
+        groupId: String,
+        changedAtEpochMilliseconds: Long
+    ): Result<Unit> =
         error(NOT_USED)
 
-    override suspend fun findPublishPendingGroupIds(): Result<List<String>> = Result.success(emptyList())
+    override suspend fun findPublishPendingGroupIds(): Result<List<String>> =
+        Result.success(emptyList())
 
     override suspend fun deleteLocal(groupId: String): Result<Unit> = error(NOT_USED)
 }
@@ -229,10 +279,14 @@ internal object FakeAvatarRepository : GroupAvatarRepository {
         expectedChangedAtEpochMilliseconds: Long
     ): Result<Boolean> = error(NOT_USED)
 
-    override suspend fun markPublished(groupId: String, changedAtEpochMilliseconds: Long): Result<Unit> =
+    override suspend fun markPublished(
+        groupId: String,
+        changedAtEpochMilliseconds: Long
+    ): Result<Unit> =
         error(NOT_USED)
 
-    override suspend fun findPublishPendingGroupIds(): Result<List<String>> = Result.success(emptyList())
+    override suspend fun findPublishPendingGroupIds(): Result<List<String>> =
+        Result.success(emptyList())
 
     override suspend fun deleteLocal(groupId: String): Result<Unit> = error(NOT_USED)
 
@@ -245,7 +299,10 @@ internal object FakeAvatarRepository : GroupAvatarRepository {
 internal object FakeTitleCodec : GroupTitlePacketCodec {
     private var next = 0
 
-    override suspend fun create(state: GroupTitleState, context: GroupAdminContext): Result<GroupTitleUpdatedPacket> =
+    override suspend fun create(
+        state: GroupTitleState,
+        context: GroupAdminContext
+    ): Result<GroupTitleUpdatedPacket> =
         Result.success(
             GroupTitleUpdatedPacket(
                 packetId = "title-${next++}",
@@ -264,7 +321,11 @@ internal object FakeTitleCodec : GroupTitlePacketCodec {
 internal object FakePinCodec : GroupPinPacketCodec {
     private var next = 0
 
-    override suspend fun create(pin: GroupPinState, context: GroupAdminContext): Result<GroupPinUpdatedPacket> =
+    override suspend fun create(
+        pin: GroupPinState,
+        context: GroupAdminContext,
+        storedParts: List<MessagePart>
+    ): Result<GroupPinUpdatedPacket> =
         Result.success(
             GroupPinUpdatedPacket(
                 packetId = "pin-${next++}",
@@ -292,7 +353,8 @@ internal object FakePinCodec : GroupPinPacketCodec {
 internal object NoRemoteIdentities : RemoteIdentityReadRepository {
     override suspend fun get(peerId: String): Result<RemotePeerIdentity?> = Result.success(null)
 
-    override suspend fun findPeerIdBySigningPublicKey(signingPublicKey: ByteArray): Result<String?> = Result.success(null)
+    override suspend fun findPeerIdBySigningPublicKey(signingPublicKey: ByteArray): Result<String?> =
+        Result.success(null)
 
     override fun observeAll(): Flow<List<RemotePeerIdentity>> = flowOf(emptyList())
 }
@@ -307,6 +369,10 @@ internal fun createGroupPinPackets(codec: GroupPinPacketCodec = FakePinCodec): C
                 GetGroupPinSenderSigningKeyUseCase(FakeGroupMembershipRepository()),
                 GetRemoteIdentityUseCase(NoRemoteIdentities)
             )
+        ),
+        LoadPinnableMessagePartsUseCase(
+            GetMessagePartsUseCase(FakeAttachmentOperations()),
+            LoadAttachmentContentUseCase(FakeAttachmentFiles)
         )
     )
 
@@ -314,11 +380,13 @@ internal fun createGroupPinPackets(codec: GroupPinPacketCodec = FakePinCodec): C
 internal class FakeAttachmentOperations : MessageAttachmentOperationsRepository {
     val closures = MutableStateFlow<List<ExpenseBoardClosed>>(emptyList())
 
-    override fun observeExpenseBoardClosures(conversationId: String): Flow<List<ExpenseBoardClosed>> = closures
+    override fun observeExpenseBoardClosures(conversationId: String): Flow<List<ExpenseBoardClosed>> =
+        closures
 
     override fun observeExpenses(conversationId: String): Flow<List<Expense>> = flowOf(emptyList())
 
-    override suspend fun messageParts(messageId: String): Result<List<MessagePart>> = error(NOT_USED)
+    override suspend fun messageParts(messageId: String): Result<List<MessagePart>> =
+        error(NOT_USED)
 
     override suspend fun deleteForMessages(messageIds: List<String>): Result<Unit> = error(NOT_USED)
 
@@ -340,34 +408,52 @@ internal class FakeAttachmentOperations : MessageAttachmentOperationsRepository 
         isGroup: Boolean
     ): Result<Unit> = error(NOT_USED)
 
-    override suspend fun updateMessagePart(messageId: String, part: MessagePart): Result<Unit> = error(NOT_USED)
+    override suspend fun updateMessagePart(messageId: String, part: MessagePart): Result<Unit> =
+        error(NOT_USED)
 
-    override suspend fun prepareOutgoing(messageId: String): Result<List<MessagePart>> = error(NOT_USED)
+    override suspend fun prepareOutgoing(messageId: String): Result<List<MessagePart>> =
+        error(NOT_USED)
 
     override suspend fun loadDetachedBytes(part: MessagePart): Result<ByteArray> = error(NOT_USED)
 
-    override suspend fun findExpenseMessageIds(conversationId: String, boardId: String): Result<List<String>> =
+    override suspend fun findExpenseMessageIds(
+        conversationId: String,
+        boardId: String
+    ): Result<List<String>> =
         error(NOT_USED)
 
     override fun cacheIncoming(messageId: String): Result<Unit> = error(NOT_USED)
 }
 
 internal object FakeAttachmentFiles : MessageAttachmentRepository {
-    override suspend fun loadLocalFile(partId: String, groupId: String?): Result<String> = error(NOT_USED)
+    override suspend fun loadLocalFile(
+        partId: String,
+        pinnedBlob: EncryptedBlobReference?
+    ): Result<String> = error(NOT_USED)
 
-    override suspend fun loadLocation(partId: String, groupId: String?): Result<CurrentLocation> = error(NOT_USED)
+    override suspend fun loadLocation(
+        partId: String,
+        pinnedBlob: EncryptedBlobReference?
+    ): Result<CurrentLocation> = error(NOT_USED)
 
-    override suspend fun loadContact(partId: String, groupId: String?): Result<SharedContact> = error(NOT_USED)
+    override suspend fun loadContact(
+        partId: String,
+        pinnedBlob: EncryptedBlobReference?
+    ): Result<SharedContact> = error(NOT_USED)
 
-    override fun observePartsByMessageIds(messageIds: List<String>): Flow<Map<String, List<MessagePart>>> = error(NOT_USED)
+    override fun observePartsByMessageIds(messageIds: List<String>): Flow<Map<String, List<MessagePart>>> =
+        error(NOT_USED)
 
-    override fun observeLocalAttachments(conversationId: String): Flow<List<LocalAttachment>> = error(NOT_USED)
+    override fun observeLocalAttachments(conversationId: String): Flow<List<LocalAttachment>> =
+        error(NOT_USED)
 
     override fun observeStorageSummaries(): Flow<List<AttachmentStorageSummary>> = error(NOT_USED)
 
-    override suspend fun deleteLocalAttachments(attachmentIds: Set<String>): Result<Unit> = error(NOT_USED)
+    override suspend fun deleteLocalAttachments(attachmentIds: Set<String>): Result<Unit> =
+        error(NOT_USED)
 
-    override suspend fun deleteLocalAttachmentsForConversation(conversationId: String): Result<Unit> = error(NOT_USED)
+    override suspend fun deleteLocalAttachmentsForConversation(conversationId: String): Result<Unit> =
+        error(NOT_USED)
 }
 
 /** Membership authorizes the local admin for [epoch] and addresses [recipients]. */
@@ -477,7 +563,8 @@ internal class FakeGroupMembershipRepository(
         groupId: String
     ): Result<GroupMessageMembershipAccess> = error(NOT_USED)
 
-    override suspend fun inspectInvitationTarget(groupId: String): Result<GroupInvitationTarget> = error(NOT_USED)
+    override suspend fun inspectInvitationTarget(groupId: String): Result<GroupInvitationTarget> =
+        error(NOT_USED)
 
     override suspend fun resolvePinnedSenderSigningKey(
         groupId: String,
@@ -495,7 +582,8 @@ internal class FakeGroupMembershipRepository(
         groupId: String
     ): Result<List<GroupTransportRoutingMember>?> = error(NOT_USED)
 
-    override suspend fun getAllCurrentTransportRoutingMembers(): Result<List<GroupTransportRoutingMember>> = error(NOT_USED)
+    override suspend fun getAllCurrentTransportRoutingMembers(): Result<List<GroupTransportRoutingMember>> =
+        error(NOT_USED)
 
     override suspend fun getCurrentEpoch(groupId: String): Result<Int> = error(NOT_USED)
 
@@ -512,7 +600,8 @@ internal class FakeGroupMembershipRepository(
         localSigningPublicKey: ByteArray,
         action: String,
         localIdentity: LocalGroupIdentity
-    ): Result<GroupMetadataSendContext> = Result.success(GroupMetadataSendContext(epoch, recipients))
+    ): Result<GroupMetadataSendContext> =
+        Result.success(GroupMetadataSendContext(epoch, recipients))
 
     override suspend fun authorizeMetadataReceive(
         groupId: String,
@@ -522,7 +611,8 @@ internal class FakeGroupMembershipRepository(
         action: String
     ): Result<Boolean> = error(NOT_USED)
 
-    override fun observeAdministration(groupId: String): Flow<GroupAdministrationState> = error(NOT_USED)
+    override fun observeAdministration(groupId: String): Flow<GroupAdministrationState> =
+        error(NOT_USED)
 
     override fun observeVerificationSnapshot(
         groupId: String
@@ -561,7 +651,8 @@ internal class FakeGroupMembershipRepository(
         localIdentity: LocalGroupIdentity
     ): Result<GroupLocalMembershipEnd> = error(NOT_USED)
 
-    override suspend fun getLeaveRequirement(groupId: String): Result<GroupLeaveRequirement> = error(NOT_USED)
+    override suspend fun getLeaveRequirement(groupId: String): Result<GroupLeaveRequirement> =
+        error(NOT_USED)
 
     override suspend fun leave(
         groupId: String,
@@ -569,7 +660,11 @@ internal class FakeGroupMembershipRepository(
         localIdentity: LocalGroupIdentity
     ): Result<GroupLocalMembershipEnd> = error(NOT_USED)
 
-    override suspend fun delete(groupId: String, context: GroupMembershipContext, localIdentity: LocalGroupIdentity): Result<Long> = error(NOT_USED)
+    override suspend fun delete(
+        groupId: String,
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<Long> = error(NOT_USED)
 }
 
 internal object FakeLocalProfile : LocalIdentityProfileRepository {
@@ -579,7 +674,8 @@ internal object FakeLocalProfile : LocalIdentityProfileRepository {
 
     override suspend fun loadPhoneName(): Result<Pair<String, String>?> = error(NOT_USED)
 
-    override suspend fun savePhoneName(phoneNumber: String, name: String): Result<Unit> = error(NOT_USED)
+    override suspend fun savePhoneName(phoneNumber: String, name: String): Result<Unit> =
+        error(NOT_USED)
 
     override suspend fun loadPhoneNumber(): Result<String?> = error(NOT_USED)
 
@@ -590,11 +686,16 @@ internal object FakeLocalProfile : LocalIdentityProfileRepository {
 internal object NoProfilePicture : ProfilePictureRepository {
     override fun observeLocal(): Flow<LocalProfilePicture> = error(NOT_USED)
 
-    override suspend fun getLocal(): Result<LocalProfilePicture> = Result.success(LocalProfilePicture())
+    override suspend fun getLocal(): Result<LocalProfilePicture> =
+        Result.success(LocalProfilePicture())
 
-    override suspend fun saveLocal(bytes: ByteArray, changedAtEpochMilliseconds: Long): Result<Unit> = error(NOT_USED)
+    override suspend fun saveLocal(
+        bytes: ByteArray,
+        changedAtEpochMilliseconds: Long
+    ): Result<Unit> = error(NOT_USED)
 
-    override suspend fun removeLocal(changedAtEpochMilliseconds: Long): Result<Unit> = error(NOT_USED)
+    override suspend fun removeLocal(changedAtEpochMilliseconds: Long): Result<Unit> =
+        error(NOT_USED)
 
     override suspend fun applyContactPicture(
         contactId: String,

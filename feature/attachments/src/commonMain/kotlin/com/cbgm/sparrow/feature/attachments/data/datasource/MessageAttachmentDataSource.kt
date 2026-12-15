@@ -1,16 +1,14 @@
 package com.cbgm.sparrow.feature.attachments.data.datasource
 
 import com.cbgm.sparrow.core.base.blob.data.model.EncryptedBlobReferenceDto
+import com.cbgm.sparrow.core.base.messagepart.data.mapper.toDto
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toMessagePart
-import com.cbgm.sparrow.core.base.messagepart.data.model.ContactDto
 import com.cbgm.sparrow.core.base.messagepart.data.model.FileDto
 import com.cbgm.sparrow.core.base.messagepart.data.model.ImageDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.LocationDto
 import com.cbgm.sparrow.core.base.messagepart.data.model.MessagePartDto
 import com.cbgm.sparrow.core.base.messagepart.data.model.VideoDto
 import com.cbgm.sparrow.core.base.messagepart.data.model.VoiceDto
-import com.cbgm.sparrow.core.base.messagepart.domain.model.Contact
-import com.cbgm.sparrow.core.base.messagepart.domain.model.Location
+import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.data.database.dao.MessageAttachmentDao
@@ -18,8 +16,6 @@ import com.cbgm.sparrow.data.database.dao.VoiceTranscriptDao
 import com.cbgm.sparrow.data.database.entity.MessageBlobEntity
 import com.cbgm.sparrow.data.database.entity.MessagePartEntity
 import com.cbgm.sparrow.data.database.entity.VoiceTranscriptEntity
-import com.cbgm.sparrow.feature.attachments.data.mapper.ContactAttachmentPayload
-import com.cbgm.sparrow.feature.attachments.data.mapper.LocationAttachmentPayload
 import com.cbgm.sparrow.feature.attachments.data.mapper.flattenForPersistence
 import com.cbgm.sparrow.feature.attachments.data.mapper.toDto
 import com.cbgm.sparrow.feature.attachments.data.mapper.toDtos
@@ -33,12 +29,9 @@ import com.cbgm.sparrow.feature.attachments.data.mapper.toVoiceAttachmentTranscr
 import com.cbgm.sparrow.feature.attachments.data.model.AttachmentMessageContextDto
 import com.cbgm.sparrow.feature.attachments.data.model.AttachmentStorageSummaryDto
 import com.cbgm.sparrow.feature.attachments.data.model.LocalAttachmentDto
-import com.cbgm.sparrow.protocol.attachment.GroupPinnedAttachmentSource
 import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
-import com.cbgm.sparrow.protocol.attachment.MessagePartContentSource
 import com.cbgm.sparrow.protocol.attachment.VoiceAttachmentSource
 import com.cbgm.sparrow.protocol.attachment.VoiceAttachmentTranscript
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -55,10 +48,8 @@ internal class MessageAttachmentDataSource(
     private val attachmentDao: MessageAttachmentDao,
     private val voiceTranscriptDao: VoiceTranscriptDao,
     private val fileDataSource: MessageAttachmentFileDataSource,
-    private val blobTransferDataSource: BlobTransferDataSource,
-    private val groupPinnedAttachmentSource: GroupPinnedAttachmentSource
-) : MessagePartContentSource,
-    VoiceAttachmentSource {
+    private val blobTransferDataSource: BlobTransferDataSource
+) : VoiceAttachmentSource {
     private val logger = SparrowLog.withTag("MessageAttachmentDataSource")
 
     // Cache files of pinned parts whose message never arrived here; downloaded again after a restart.
@@ -67,20 +58,6 @@ internal class MessageAttachmentDataSource(
     private val pinnedFileNames = AtomicReference(emptyMap<String, String>())
     private val cachingMessageIds = mutableSetOf<String>()
     private val cachingMessageIdsMutex = Mutex()
-
-    override suspend fun contact(partId: String): Contact? =
-        runCatching { ContactAttachmentPayload.decode(loadBytes(partId)) }
-            .onFailure { error -> if (error is CancellationException) throw error }
-            .getOrNull()
-            ?.let { card -> Contact(id = partId, displayName = card.displayName, phoneNumber = card.phoneNumber) }
-
-    override suspend fun parts(messageId: String): List<MessagePartDto> = messageParts(messageId)
-
-    override suspend fun location(partId: String): Location? =
-        runCatching { LocationAttachmentPayload.decode(loadBytes(partId)) }
-            .onFailure { error -> if (error is CancellationException) throw error }
-            .getOrNull()
-            ?.let { point -> Location(id = partId, latitude = point.latitude, longitude = point.longitude) }
 
     suspend fun persistOutgoing(
         messageId: String,
@@ -347,47 +324,32 @@ internal class MessageAttachmentDataSource(
         }
 
     // Parts and their files: own messages and group pins.
-    suspend fun loadLocalFile(partId: String, groupId: String?): String {
+
+    /** [pinnedBlob] is the blob a group pin carries for the part, for a member who never received the message. */
+    suspend fun loadLocalFile(partId: String, pinnedBlob: EncryptedBlobReference?): String {
         require(partId.isNotBlank()) { "Message part ID must not be blank" }
-        localFilePath(partId, groupId)?.let { localFilePath ->
+        localFilePath(partId, pinnedBlob)?.let { localFilePath ->
             return localFilePath
         }
 
-        loadBytes(partId, groupId)
+        loadBytes(partId, pinnedBlob)
 
-        return requireNotNull(localFilePath(partId, groupId)) {
+        return requireNotNull(localFilePath(partId, pinnedBlob)) {
             "Message part was loaded but no local cache file exists"
         }
     }
 
-    /** [groupId] reads a part of that group's pinned snapshot, also for a member who never received the message. */
-    override suspend fun loadBytes(partId: String, groupId: String?): ByteArray {
+    /** [pinnedBlob] is the blob a group pin carries for the part, for a member who never received the message. */
+    override suspend fun loadBytes(partId: String, pinnedBlob: EncryptedBlobReference?): ByteArray {
         require(partId.isNotBlank()) { "Message part ID must not be blank" }
-        if (groupId == null) return loadBytes(partId)
-        check(groupPinnedAttachmentSource.isPinned(groupId, partId)) { "Pinned message attachment was not found" }
+        if (pinnedBlob == null) return loadBytes(partId)
         if (hasBlob(partId)) return loadDetachedBytes(partId)
-        // A member who joined after the message was pinned never received it: the pin carries the blob reference.
-        val blob =
-            requireNotNull(groupPinnedAttachmentSource.pinnedPart(groupId, partId)?.blobReference()) {
-                "The pinned message carries no blob for this part"
-            }
-        return loadPinnedBytes(partId, blob)
+        return loadPinnedBytes(partId, pinnedBlob.toDto())
     }
 
-    private suspend fun localFilePath(partId: String, groupId: String?): String? =
+    private suspend fun localFilePath(partId: String, pinnedBlob: EncryptedBlobReference?): String? =
         resolveLocalFilePath(partId)
-            ?: groupId?.let { resolvePinnedFilePath(partId) }
-
-    private fun MessagePartDto.blobReference(): EncryptedBlobReferenceDto? =
-        when (this) {
-            is ImageDto -> blob
-            is VideoDto -> blob
-            is FileDto -> blob
-            is VoiceDto -> blob
-            is LocationDto -> blob
-            is ContactDto -> blob
-            else -> null
-        }
+            ?: pinnedBlob?.let { resolvePinnedFilePath(partId) }
 
     // Copies saved on this device: the Media & files list, storage summary and deletion.
     private suspend fun saveIncomingConversationCopy(

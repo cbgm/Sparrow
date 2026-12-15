@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.core.base.messagepart.ui.mapper
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Contact
+import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoard
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
@@ -48,10 +49,11 @@ fun MessagePart.toMessagePartUi(source: MessagePartSource = MessagePartSource.Me
         is Expense -> toExpenseUi(source)
     }
 
-fun MessagePartSource.toMessagePartSourceUi(): MessagePartSourceUi =
+/** [blob] is the part's blob reference, carried along for a group pin. */
+fun MessagePartSource.toMessagePartSourceUi(blob: EncryptedBlobReference? = null): MessagePartSourceUi =
     when (this) {
         MessagePartSource.Message -> MessagePartSourceUi.Message
-        is MessagePartSource.GroupPin -> MessagePartSourceUi.GroupPin(groupId)
+        is MessagePartSource.GroupPin -> MessagePartSourceUi.GroupPin(groupId, blob)
     }
 
 private fun Text.toTextUi(source: MessagePartSource): TextUi =
@@ -71,7 +73,7 @@ private fun Image.toImageUi(source: MessagePartSource): ImageUi =
         fileName = fileName,
         localFilePath = localFilePath,
         thumbnailFilePath = thumbnailFilePath,
-        source = source.toMessagePartSourceUi()
+        source = source.toMessagePartSourceUi(blob)
     )
 
 private fun Video.toVideoUi(source: MessagePartSource): VideoUi =
@@ -85,7 +87,7 @@ private fun Video.toVideoUi(source: MessagePartSource): VideoUi =
         durationMilliseconds = durationMilliseconds,
         localFilePath = localFilePath,
         thumbnailFilePath = thumbnailFilePath,
-        source = source.toMessagePartSourceUi()
+        source = source.toMessagePartSourceUi(blob)
     )
 
 private fun File.toFileUi(source: MessagePartSource): FileUi =
@@ -95,7 +97,7 @@ private fun File.toFileUi(source: MessagePartSource): FileUi =
         byteSize = byteSize,
         fileName = fileName,
         localFilePath = localFilePath,
-        source = source.toMessagePartSourceUi()
+        source = source.toMessagePartSourceUi(blob)
     )
 
 private fun Voice.toVoiceUi(source: MessagePartSource): VoiceUi =
@@ -104,13 +106,13 @@ private fun Voice.toVoiceUi(source: MessagePartSource): VoiceUi =
         mimeType = mimeType,
         byteSize = byteSize,
         durationMilliseconds = durationMilliseconds,
-        source = source.toMessagePartSourceUi()
+        source = source.toMessagePartSourceUi(blob)
     )
 
 private fun Location.toLocationUi(source: MessagePartSource): LocationUi =
     LocationUi(
         id = id,
-        source = source.toMessagePartSourceUi(),
+        source = source.toMessagePartSourceUi(blob),
         latitude = latitude,
         longitude = longitude
     )
@@ -118,7 +120,7 @@ private fun Location.toLocationUi(source: MessagePartSource): LocationUi =
 private fun Contact.toContactUi(source: MessagePartSource): ContactUi =
     ContactUi(
         id = id,
-        source = source.toMessagePartSourceUi(),
+        source = source.toMessagePartSourceUi(blob),
         displayName = displayName,
         phoneNumber = phoneNumber
     )

@@ -42,7 +42,7 @@ class PrepareGroupExpenseRevisionUseCase(
         val stored = observeExpenses(groupId).first()
         if (stored.none { it.receipt?.id == receipt.id }) return receipt
         val localFilePath =
-            receipt.localFilePath ?: loadAttachmentContent.localFile(receipt.id, groupId).getOrThrow()
+            receipt.localFilePath ?: loadAttachmentContent.localFile(receipt.id, receipt.blob).getOrThrow()
         return receipt.copy(id = IdGenerator.generate(prefix = RECEIPT_ID_PREFIX), localFilePath = localFilePath)
     }
 

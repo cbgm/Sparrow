@@ -274,7 +274,7 @@ private fun ExpenseDto.toExpense(): Expense =
         }
     )
 
-private fun EncryptedBlobReferenceDto.toEncryptedBlobReference(): EncryptedBlobReference =
+fun EncryptedBlobReferenceDto.toEncryptedBlobReference(): EncryptedBlobReference =
     EncryptedBlobReference(
         nodeId = nodeId,
         blobId = blobId,
@@ -286,7 +286,7 @@ private fun EncryptedBlobReferenceDto.toEncryptedBlobReference(): EncryptedBlobR
         ciphertextSha256 = ciphertextSha256.copyOf()
     )
 
-private fun EncryptedBlobReference.toDto(): EncryptedBlobReferenceDto =
+fun EncryptedBlobReference.toDto(): EncryptedBlobReferenceDto =
     EncryptedBlobReferenceDto(
         nodeId = nodeId,
         blobId = blobId,

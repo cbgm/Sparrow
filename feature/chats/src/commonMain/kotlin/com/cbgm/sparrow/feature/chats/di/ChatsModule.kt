@@ -72,7 +72,6 @@ import com.cbgm.sparrow.feature.chats.presentation.group.GroupPollController
 import com.cbgm.sparrow.feature.chats.presentation.overview.OverviewViewModel
 import com.cbgm.sparrow.feature.chats.presentation.verification.GroupMemberQrVerificationViewModel
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactSafetyNumberUseCase
-import com.cbgm.sparrow.protocol.attachment.GroupPinnedAttachmentSource
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.annotation.KoinViewModelScopeApi
 import org.koin.core.module.dsl.bind
@@ -98,7 +97,7 @@ private fun org.koin.core.module.Module.registerDirectData() {
 private fun org.koin.core.module.Module.registerGroupData() {
     singleOf(::GroupConversationHistoryDataSource)
     singleOf(::GroupDescriptionDataSource)
-    singleOf(::GroupPinDataSource) { bind<GroupPinnedAttachmentSource>() }
+    singleOf(::GroupPinDataSource)
     singleOf(::MailboxSyncDataSource)
     singleOf(::MailboxSyncRepositoryImpl) { bind<MailboxSyncRepository>() }
     singleOf(::ObserveMailboxSyncUseCase)
