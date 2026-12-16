@@ -24,6 +24,9 @@ class ContactLocalDataSource(
     suspend fun upsertContact(contact: ContactEntity) =
         contactDao.upsertContact(contact)
 
+    suspend fun updateContact(contact: ContactEntity) =
+        contactDao.updateContact(contact)
+
     suspend fun upsertPhoneNumbers(phoneNumbers: List<ContactPhoneNumberEntity>) =
         contactDao.upsertPhoneNumbers(phoneNumbers)
 
