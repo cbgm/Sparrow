@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.routing
 
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.repository.MessageConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.FindGroupIdForMessageUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupTransportRoutingMember
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupTransportRoutingMembersUseCase
-import com.cbgm.sparrow.feature.transport.domain.rule.RoutingIdGenerator
+import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
 
 class GroupRoutingResolver(
-    private val messageConversationRepository: MessageConversationRepository,
+    private val findGroupIdForMessage: FindGroupIdForMessageUseCase,
     private val getGroupRoutingMembers: GetGroupTransportRoutingMembersUseCase,
     private val routingIdGenerator: RoutingIdGenerator
 ) {
@@ -52,7 +52,7 @@ class GroupRoutingResolver(
         require(messageId.isNotBlank()) { "Message ID must not be blank" }
         require(contactId.isNotBlank()) { "Contact ID must not be blank" }
 
-        val groupId = messageConversationRepository.findGroupIdForMessage(messageId).getOrThrow() ?: return null
+        val groupId = findGroupIdForMessage(messageId).getOrThrow() ?: return null
         return resolve(groupId, contactId)
     }
 

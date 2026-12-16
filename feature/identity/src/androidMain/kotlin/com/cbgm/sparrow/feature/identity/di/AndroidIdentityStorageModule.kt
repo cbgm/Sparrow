@@ -1,13 +1,12 @@
 package com.cbgm.sparrow.feature.identity.di
 
-import com.cbgm.sparrow.feature.identity.data.datasource.ProfilePictureFileDataSource
+import com.cbgm.sparrow.data.datastore.DeviceBoundPreferenceKeys
 import com.cbgm.sparrow.feature.identity.data.repository.FirebasePhoneVerificationRepository
 import com.cbgm.sparrow.feature.identity.data.repository.FirebaseProject
 import com.cbgm.sparrow.feature.identity.device.AndroidPrivateKeyStorage
 import com.cbgm.sparrow.feature.identity.device.DebugSmsNotifier
 import com.cbgm.sparrow.feature.identity.device.PrivateKeyStorage
 import com.cbgm.sparrow.feature.identity.domain.repository.PhoneVerificationRepository
-import com.cbgm.sparrow.protocol.backup.DeviceBoundPreferenceSource
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.binds
 import org.koin.dsl.module
@@ -15,15 +14,8 @@ import org.koin.dsl.module
 val androidIdentityStorageModule =
     module {
         single {
-            ProfilePictureFileDataSource(
-                rootDirectory = androidContext().filesDir.absolutePath,
-                fileSystem = get()
-            )
-        }
-
-        single {
             AndroidPrivateKeyStorage(dataStore = get())
-        } binds arrayOf(PrivateKeyStorage::class, DeviceBoundPreferenceSource::class)
+        } binds arrayOf(PrivateKeyStorage::class, DeviceBoundPreferenceKeys::class)
 
         single {
             FirebasePhoneVerificationRepository(

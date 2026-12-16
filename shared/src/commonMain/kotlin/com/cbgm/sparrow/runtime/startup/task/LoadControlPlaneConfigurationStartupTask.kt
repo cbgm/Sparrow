@@ -16,15 +16,13 @@ class LoadControlPlaneConfigurationStartupTask(
     override val waitForCompletion = true
 
     override suspend fun run(): StartupTaskResult {
-        initialization.controlPlaneConfiguration.initialize()
-        initialization.controlPlaneConfiguration
-            .useDefaultDirectoryUrlIfUnconfigured(
-                BuildKonfig.CONTROL_PLANE_DIRECTORY_URL.trim()
-            ).onFailure { error ->
-                logger.error(error) {
-                    "Initial control-plane directory configuration could not be stored"
-                }
+        initialization.loadControlPlaneConfiguration(
+            defaultDirectoryUrl = BuildKonfig.CONTROL_PLANE_DIRECTORY_URL.trim()
+        ).onFailure { error ->
+            logger.error(error) {
+                "Initial control-plane directory configuration could not be stored"
             }
+        }
 
         return StartupTaskResult.Completed
     }

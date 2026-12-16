@@ -10,12 +10,12 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/search` |
 | Build file | `feature/search/build.gradle.kts` |
-| Kotlin files | 30 |
-| Production Kotlin files | 28 |
-| Test Kotlin files | 2 |
+| Kotlin files | 39 |
+| Production Kotlin files | 36 |
+| Test Kotlin files | 3 |
 | Resource files | 0 |
 | Direct dependencies | 4 |
-| Direct dependents | 4 |
+| Direct dependents | 5 |
 
 ## Source sets
 
@@ -31,6 +31,7 @@ Generated automatically by `./gradlew architectureReport`.
 
 ## Dependents
 
+- [`:feature:chats`](../modules/feature-chats.md)
 - [`:feature:settings`](../modules/feature-settings.md)
 - [`:navigation`](../modules/navigation.md)
 - [`:shared`](../modules/shared.md)

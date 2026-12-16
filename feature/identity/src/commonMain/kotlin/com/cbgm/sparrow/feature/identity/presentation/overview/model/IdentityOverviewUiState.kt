@@ -12,8 +12,6 @@ sealed interface IdentityOverviewUiState {
         val phoneVerificationLimitReached: Boolean = false,
         /** The current network did not bind the number (another network): offer to verify it again. */
         val phoneNeedsVerification: Boolean = false,
-        /** When the last backup was made; null when there is none. */
-        val lastBackupAtEpochMilliseconds: Long? = null,
         val profilePicture: IdentityProfilePictureUiState = IdentityProfilePictureUiState()
     ) : IdentityOverviewUiState
 

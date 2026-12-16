@@ -1,11 +1,13 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.PendingRemoteIdentityChange
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
 import com.cbgm.sparrow.feature.identity.domain.usecase.StagePendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipDeclineResult
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipHandshake
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipJoinRequest
@@ -52,7 +54,7 @@ class StageIncomingIdentityReviewUseCaseTest {
 
     private fun useCase(blocked: Set<String>) =
         StageIncomingIdentityReviewUseCase(
-            blocklistRepository = FakeBlocklist(blocked),
+            isContactBlocked = IsContactBlockedUseCase(FakeBlocklist(blocked)),
             getMembershipHandshake = GetMembershipHandshakeUseCase(FakeMemberships(handshake())),
             stagePendingRemoteIdentityChange = StagePendingRemoteIdentityChangeUseCase(staged)
         )
@@ -95,6 +97,8 @@ class StageIncomingIdentityReviewUseCaseTest {
         override suspend fun block(contactId: String): Result<Unit> = error(NOT_USED)
 
         override suspend fun unblock(contactId: String): Result<Unit> = error(NOT_USED)
+
+        override suspend fun clear(): Result<Unit> = Result.success(Unit)
     }
 
     private class FakePendingChanges : PendingRemoteIdentityChangeRepository {
@@ -109,12 +113,14 @@ class StageIncomingIdentityReviewUseCaseTest {
 
         override suspend fun discard(peerId: String, invitationId: String): Result<Unit> = error(NOT_USED)
 
-        override suspend fun approveReplacement(
+        override suspend fun confirmReplacement(
             peerId: String,
             invitationId: String,
             presentedSigningFingerprint: String,
             presentedEncryptionFingerprint: String
         ): Result<Unit> = error(NOT_USED)
+
+        override suspend fun replaceConfirmedIdentity(peerId: String, invitationId: String): Result<Unit> = error(NOT_USED)
     }
 
     private class FakeMemberships(
@@ -127,7 +133,8 @@ class StageIncomingIdentityReviewUseCaseTest {
         override suspend fun startHandshake(
             groupId: String,
             title: String,
-            peerId: String
+            peerId: String,
+            localIdentity: LocalGroupIdentity
         ): Result<StartedMembershipHandshake> = error(NOT_USED)
 
         override suspend fun inspectIncomingOffer(
@@ -139,17 +146,13 @@ class StageIncomingIdentityReviewUseCaseTest {
             peerId: String,
             packet: GroupInvitePacket,
             receivedAtEpochMilliseconds: Long,
-            shouldStage: Boolean
+            shouldStage: Boolean,
+            localIdentity: LocalGroupIdentity
         ): Result<Unit> = error(NOT_USED)
 
-        override suspend fun discardSupersededIncomingHandshakes(
-            peerId: String,
-            currentSourceId: String
-        ): Result<Unit> = error(NOT_USED)
+        override suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> = error(NOT_USED)
 
-        override suspend fun acceptHandshake(sourceId: String): Result<Unit> = error(NOT_USED)
-
-        override suspend fun declineHandshake(sourceId: String): Result<Unit> = error(NOT_USED)
+        override suspend fun declineHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> = error(NOT_USED)
 
         override suspend fun receiveOfferReceipt(
             peerId: String,
@@ -172,7 +175,8 @@ class StageIncomingIdentityReviewUseCaseTest {
             context: GroupMembershipContext,
             memberEncryptionPublicKey: ByteArray,
             memberSigningPublicKey: ByteArray,
-            memberPhoneNumber: String
+            memberPhoneNumber: String,
+            localIdentity: LocalGroupIdentity
         ): Result<Unit> = error(NOT_USED)
 
         override suspend fun markRemoved(sourceId: String, updatedAtEpochMilliseconds: Long): Result<Unit> =

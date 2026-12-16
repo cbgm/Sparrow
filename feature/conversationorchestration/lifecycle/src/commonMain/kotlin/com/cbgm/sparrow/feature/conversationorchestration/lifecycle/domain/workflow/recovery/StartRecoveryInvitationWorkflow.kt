@@ -7,7 +7,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.command.LifecycleCommand
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.command.MembershipCommand
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetOrCreateDirectConversationUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.ApprovedIdentityReconnection
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipHandshake
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipSourceIds
@@ -28,7 +28,7 @@ import kotlin.reflect.KClass
 class StartRecoveryInvitationWorkflow internal constructor(
     private val engine: WorkflowEngine,
     private val getMembershipHandshake: GetMembershipHandshakeUseCase,
-    private val conversationRepository: DirectConversationRepository
+    private val getOrCreateDirectConversation: GetOrCreateDirectConversationUseCase
 ) : WorkflowStateMachine<
         LifecycleCommand.StartRecoveryInvitation,
         StartRecoveryInvitationWorkflow.Step,
@@ -51,7 +51,7 @@ class StartRecoveryInvitationWorkflow internal constructor(
                 Outcome.Done
             }
             is Step.EnsureConversation -> {
-                conversationRepository.getOrCreate(approval.peerId).getOrThrow()
+                getOrCreateDirectConversation(approval.peerId).getOrThrow()
                 val now = SystemClock.nowEpochMilliseconds()
                 when {
                     approval.hasAcceptedOwnInvitation(now) -> Outcome.AcceptedOwnInvitation

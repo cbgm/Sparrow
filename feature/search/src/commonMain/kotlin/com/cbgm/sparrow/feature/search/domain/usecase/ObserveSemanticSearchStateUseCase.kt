@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.search.domain.usecase
 
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModelState
-import com.cbgm.sparrow.feature.embedding.domain.repository.LocalEmbeddingRepository
+import com.cbgm.sparrow.feature.embedding.domain.usecase.ObserveLocalEmbeddingStateUseCase
 import com.cbgm.sparrow.feature.search.domain.model.SemanticSearchState
 import com.cbgm.sparrow.feature.search.domain.repository.SemanticSearchRepository
 import kotlinx.coroutines.flow.Flow
@@ -9,12 +9,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 class ObserveSemanticSearchStateUseCase(
-    private val localEmbeddingRepository: LocalEmbeddingRepository,
+    private val observeLocalEmbeddingState: ObserveLocalEmbeddingStateUseCase,
     private val semanticSearchRepository: SemanticSearchRepository
 ) {
     operator fun invoke(): Flow<SemanticSearchState> =
         combine(
-            localEmbeddingRepository.state,
+            observeLocalEmbeddingState(),
             semanticSearchRepository.state
         ) { localState, searchState ->
             if (!localState.semanticSearchEnabled) {

@@ -4,18 +4,18 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.model.Contact
 import com.cbgm.sparrow.feature.contacts.domain.model.IdentityImportTrust
 import com.cbgm.sparrow.feature.contacts.domain.model.ImportContactRequest
-import com.cbgm.sparrow.feature.contacts.domain.repository.ContactRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.UpsertImportedContactUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.RemoteIdentityOrigin
-import com.cbgm.sparrow.feature.identity.domain.repository.IdentityShareRepository
 import com.cbgm.sparrow.feature.identity.domain.usecase.CancelIdentityExchangeUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.DecodeSharedIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ImportRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.StartManualIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.VerifyRemoteIdentityUseCase
 
 class VerifyContactByQrUseCase(
-    private val identityShareRepository: IdentityShareRepository,
-    private val contactRepository: ContactRepository,
+    private val decodeSharedIdentity: DecodeSharedIdentityUseCase,
+    private val upsertImportedContact: UpsertImportedContactUseCase,
     private val cancelIdentityExchange: CancelIdentityExchangeUseCase,
     private val importRemoteIdentity: ImportRemoteIdentityUseCase,
     private val startManualIdentityExchange: StartManualIdentityExchangeUseCase,
@@ -32,22 +32,20 @@ class VerifyContactByQrUseCase(
             }
 
             val sharedIdentity =
-                identityShareRepository
-                    .decode(encodedIdentity)
+                decodeSharedIdentity(encodedIdentity)
                     .getOrThrow()
 
             val persistedContact =
-                contactRepository
-                    .upsertImportedContact(
-                        ImportContactRequest(
-                            contactId = contactId,
-                            displayName = null,
-                            phoneNumber = null,
-                            encryptionPublicKey = sharedIdentity.encryptionPublicKey.copyOf(),
-                            signingPublicKey = sharedIdentity.signingPublicKey.copyOf(),
-                            identityImportTrust = IdentityImportTrust.VERIFIED_IN_PERSON
-                        )
-                    ).getOrThrow()
+                upsertImportedContact(
+                    ImportContactRequest(
+                        contactId = contactId,
+                        displayName = null,
+                        phoneNumber = null,
+                        encryptionPublicKey = sharedIdentity.encryptionPublicKey.copyOf(),
+                        signingPublicKey = sharedIdentity.signingPublicKey.copyOf(),
+                        identityImportTrust = IdentityImportTrust.VERIFIED_IN_PERSON
+                    )
+                ).getOrThrow()
 
             importRemoteIdentity(
                 peerId = persistedContact.id,

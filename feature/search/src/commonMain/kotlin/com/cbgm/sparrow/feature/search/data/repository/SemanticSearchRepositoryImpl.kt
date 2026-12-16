@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.search.data.repository
 
-import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.search.data.datasource.MessageSearchIndexDataSource
 import com.cbgm.sparrow.feature.search.data.datasource.MessageSearchLocalDataSource
@@ -8,9 +7,10 @@ import com.cbgm.sparrow.feature.search.data.datasource.SemanticSearchEmbeddingDa
 import com.cbgm.sparrow.feature.search.data.mapper.toMessageSearchResult
 import com.cbgm.sparrow.feature.search.data.model.SemanticSearchIndexConfig
 import com.cbgm.sparrow.feature.search.domain.model.MessageSearchResult
+import com.cbgm.sparrow.feature.search.domain.model.MessageToIndex
+import com.cbgm.sparrow.feature.search.domain.model.SemanticSearchIndexProgress
 import com.cbgm.sparrow.feature.search.domain.model.SemanticSearchState
 import com.cbgm.sparrow.feature.search.domain.repository.SemanticSearchRepository
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,28 +27,21 @@ class SemanticSearchRepositoryImpl(
     override val state: StateFlow<SemanticSearchState> = mutableState
     private val lifecycleMutex = Mutex()
 
-    override suspend fun prepare(): Result<Unit> =
-        safeSuspendCall {
-            lifecycleMutex.withLock {
-                if (mutableState.value is SemanticSearchState.Ready) return@withLock
+    override fun updateState(state: SemanticSearchState) {
+        mutableState.value = state
+    }
 
-                try {
-                    mutableState.value = SemanticSearchState.Preparing
-                    indexDataSource.rebuild { processed, total ->
-                        mutableState.value = SemanticSearchState.BuildingIndex(processed, total)
-                    }
-                    mutableState.value = SemanticSearchState.Ready
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (throwable: Throwable) {
-                    SparrowLog.error("SemanticSearchRepository", "Semantic search setup failed", throwable)
-                    mutableState.value =
-                        SemanticSearchState.Failed(
-                            throwable.message ?: "Semantic search setup failed"
-                        )
-                }
-            }
-        }
+    override suspend fun deleteOutdatedIndex(): Result<Unit> =
+        safeSuspendCall { indexDataSource.deleteOutdated() }
+
+    override suspend fun getIndexProgress(): Result<SemanticSearchIndexProgress> =
+        safeSuspendCall { indexDataSource.progress() }
+
+    override suspend fun getMessagesToIndex(limit: Int): Result<List<MessageToIndex>> =
+        safeSuspendCall { indexDataSource.messagesToIndex(limit) }
+
+    override suspend fun saveEmbedding(messageId: String, embedding: FloatArray): Result<Unit> =
+        safeSuspendCall { indexDataSource.save(messageId, embedding) }
 
     override suspend fun disable(): Result<Unit> =
         safeSuspendCall {
@@ -60,6 +53,7 @@ class SemanticSearchRepositoryImpl(
 
     override suspend fun search(
         query: String,
+        queryEmbedding: FloatArray,
         conversationId: String?,
         limit: Int
     ): Result<List<MessageSearchResult>> =
@@ -68,8 +62,6 @@ class SemanticSearchRepositoryImpl(
                 return@safeSuspendCall emptyList()
             }
 
-            indexDataSource.indexMissing()
-            val queryEmbedding = embeddingDataSource.embedQuery(query)
             val indexedMessages = localDataSource.getIndexedMessages(
                 modelVersion = SemanticSearchIndexConfig.VERSION,
                 conversationId = conversationId

@@ -12,14 +12,15 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.reposi
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.AuthorizeRemoteMessageOperationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.PollHolder
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.MessageReactionRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DeleteMessageReactionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DiscardDirectMessagesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DiscardGroupMessagesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollHolderUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupPollUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.ReplaceDirectMessageTextIfNewerUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.ReplaceGroupMessageTextIfNewerUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveGroupPollUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveMessageReactionUseCase
 import com.cbgm.sparrow.protocol.message.MessageOperation
 import kotlin.reflect.KClass
 
@@ -41,9 +42,10 @@ import kotlin.reflect.KClass
  */
 class ApplyRemoteMessageOperationWorkflow internal constructor(
     private val authorizeOperation: AuthorizeRemoteMessageOperationUseCase,
-    private val directMessageRepository: DirectMessageRepository,
-    private val groupMessageRepository: GroupMessageRepository,
-    private val reactionRepository: MessageReactionRepository,
+    private val replaceDirectMessageTextIfNewer: ReplaceDirectMessageTextIfNewerUseCase,
+    private val replaceGroupMessageTextIfNewer: ReplaceGroupMessageTextIfNewerUseCase,
+    private val deleteMessageReaction: DeleteMessageReactionUseCase,
+    private val saveMessageReaction: SaveMessageReactionUseCase,
     private val discardDirectMessages: DiscardDirectMessagesUseCase,
     private val discardGroupMessages: DiscardGroupMessagesUseCase,
     private val findGroupPoll: FindGroupPollUseCase,
@@ -73,9 +75,9 @@ class ApplyRemoteMessageOperationWorkflow internal constructor(
                 val text = edit.text.trim()
                 when (command.conversation) {
                     OperationConversation.DIRECT ->
-                        directMessageRepository.replaceTextIfNewer(edit.messageId, text, edit.editedAtEpochMilliseconds)
+                        replaceDirectMessageTextIfNewer(edit.messageId, text, edit.editedAtEpochMilliseconds)
                     OperationConversation.GROUP ->
-                        groupMessageRepository.replaceTextIfNewer(edit.messageId, text, edit.editedAtEpochMilliseconds)
+                        replaceGroupMessageTextIfNewer(edit.messageId, text, edit.editedAtEpochMilliseconds)
                 }.getOrThrow()
                 Outcome.Applied
             }
@@ -92,7 +94,7 @@ class ApplyRemoteMessageOperationWorkflow internal constructor(
             }
             is Step.SaveReaction -> {
                 val reaction = step.reaction
-                reactionRepository.save(
+                saveMessageReaction(
                     reaction.messageId,
                     command.conversationId,
                     command.senderContactId,
@@ -102,7 +104,7 @@ class ApplyRemoteMessageOperationWorkflow internal constructor(
             }
             is Step.RemoveReaction -> {
                 val reaction = step.reaction
-                reactionRepository.delete(reaction.messageId, command.senderContactId, reaction.emoji).getOrThrow()
+                deleteMessageReaction(reaction.messageId, command.senderContactId, reaction.emoji).getOrThrow()
                 Outcome.Applied
             }
             is Step.CheckPollCloser -> {

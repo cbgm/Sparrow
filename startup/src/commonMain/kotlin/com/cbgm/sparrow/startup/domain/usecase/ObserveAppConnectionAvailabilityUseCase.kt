@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.startup.domain.usecase
 
-import com.cbgm.sparrow.feature.transport.domain.model.TransportConnectionState
-import com.cbgm.sparrow.feature.transport.domain.port.TransportConnectionPort
+import com.cbgm.sparrow.feature.messaging.domain.model.TransportConnectionState
+import com.cbgm.sparrow.feature.messaging.domain.port.TransportConnectionPort
 import com.cbgm.sparrow.startup.domain.model.AppConnectionAvailability
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged

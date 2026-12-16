@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectConversationIdUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeClosurePhase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeClosureUseCase
 
@@ -11,13 +11,13 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeClosu
  */
 class RequireDirectReconnectAllowedUseCase(
     private val requireContactInvitable: RequireContactInvitableUseCase,
-    private val conversationRepository: DirectConversationRepository,
+    private val findDirectConversationId: FindDirectConversationIdUseCase,
     private val getIdentityExchangeClosure: GetIdentityExchangeClosureUseCase
 ) {
     suspend operator fun invoke(contactId: String): Result<Unit> =
         safeSuspendCall(logFailure = false) {
             requireContactInvitable(contactId).getOrThrow()
-            check(conversationRepository.findConversationId(contactId).getOrThrow() != null) {
+            check(findDirectConversationId(contactId).getOrThrow() != null) {
                 "Reconnection requires an existing direct conversation"
             }
             check(

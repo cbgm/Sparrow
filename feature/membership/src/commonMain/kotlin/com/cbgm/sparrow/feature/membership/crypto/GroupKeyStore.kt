@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.membership.crypto
 
-import com.cbgm.sparrow.protocol.backup.GroupKeyMaterial
+import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 
 interface GroupKeyStore {
     suspend fun save(

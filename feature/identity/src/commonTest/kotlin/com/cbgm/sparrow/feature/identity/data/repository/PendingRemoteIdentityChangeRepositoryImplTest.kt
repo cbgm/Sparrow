@@ -7,8 +7,6 @@ import com.cbgm.sparrow.data.database.entity.ApprovedIdentityReconnectionEntity
 import com.cbgm.sparrow.data.database.entity.PendingRemoteIdentityChangeEntity
 import com.cbgm.sparrow.feature.identity.data.datasource.PendingRemoteIdentityChangeDataSource
 import com.cbgm.sparrow.feature.identity.domain.model.PendingRemoteIdentityChange
-import com.cbgm.sparrow.protocol.mailbox.MailboxCapabilityLifecycle
-import com.cbgm.sparrow.protocol.mailbox.NoOpMailboxCapabilityLifecycle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -21,7 +19,7 @@ class PendingRemoteIdentityChangeRepositoryImplTest {
     @Test
     fun stagesUnsignedContinuityAsCandidateWithoutAnAcceptanceOperation() = runBlocking {
         val dao = FakeDao()
-        val repository = PendingRemoteIdentityChangeRepositoryImpl(PendingRemoteIdentityChangeDataSource(dao), NoOpMailboxCapabilityLifecycle)
+        val repository = PendingRemoteIdentityChangeRepositoryImpl(PendingRemoteIdentityChangeDataSource(dao))
         repository.stage(candidate("new", 100L)).getOrThrow()
         val saved = repository.observeAll().first().single()
         assertEquals("existing", saved.peerId)
@@ -32,7 +30,7 @@ class PendingRemoteIdentityChangeRepositoryImplTest {
     @Test
     fun oldReplayedInvitationDoesNotReplaceNewerCandidate() = runBlocking {
         val dao = FakeDao()
-        val repository = PendingRemoteIdentityChangeRepositoryImpl(PendingRemoteIdentityChangeDataSource(dao), NoOpMailboxCapabilityLifecycle)
+        val repository = PendingRemoteIdentityChangeRepositoryImpl(PendingRemoteIdentityChangeDataSource(dao))
         repository.stage(candidate("new", 200L)).getOrThrow()
         repository.stage(candidate("old", 100L)).getOrThrow()
         assertEquals("new", repository.observeAll().first().single().invitationId)
@@ -41,10 +39,7 @@ class PendingRemoteIdentityChangeRepositoryImplTest {
     @Test
     fun oldInviteReplayDoesNotEraseAnAcceptedProposal() = runBlocking {
         val dao = FakeDao()
-        val repository = PendingRemoteIdentityChangeRepositoryImpl(
-            PendingRemoteIdentityChangeDataSource(dao),
-            NoOpMailboxCapabilityLifecycle
-        )
+        val repository = PendingRemoteIdentityChangeRepositoryImpl(PendingRemoteIdentityChangeDataSource(dao))
         val now = SystemClock.nowEpochMilliseconds()
         repository.stage(candidate("current", now)).getOrThrow()
         dao.confirmFingerprintIfCurrent(
@@ -59,29 +54,17 @@ class PendingRemoteIdentityChangeRepositoryImplTest {
     }
 
     @Test
-    fun failedMailboxRevocationKeepsConfirmedIdentityChangePending() = runBlocking {
+    fun confirmedChangeStaysPendingUntilTheKeysAreReplaced() = runBlocking {
         val dao = FakeDao()
-        val failingMailbox = object : MailboxCapabilityLifecycle {
-            override suspend fun revokeForContact(contactId: String): Result<Unit> =
-                Result.failure(IllegalStateException("Mailbox node is unavailable"))
-
-            override suspend fun revokeAll(): Result<Unit> = Result.success(Unit)
-
-            override suspend fun retryPendingRevocations(): Result<Int> = Result.success(0)
-        }
-        val repository = PendingRemoteIdentityChangeRepositoryImpl(
-            PendingRemoteIdentityChangeDataSource(dao),
-            failingMailbox
-        )
+        val repository = PendingRemoteIdentityChangeRepositoryImpl(PendingRemoteIdentityChangeDataSource(dao))
         repository.stage(candidate("current", SystemClock.nowEpochMilliseconds())).getOrThrow()
-        assertTrue(
-            repository.approveReplacement(
-                "existing",
-                "current",
-                ByteArray(32) { 2 }.toFingerprint(),
-                ByteArray(32) { 1 }.toFingerprint()
-            ).isFailure
-        )
+        // The mailbox revocation between the two steps failed: the confirmation is kept for a retry.
+        repository.confirmReplacement(
+            "existing",
+            "current",
+            ByteArray(32) { 2 }.toFingerprint(),
+            ByteArray(32) { 1 }.toFingerprint()
+        ).getOrThrow()
         val pending = repository.observeAll().first().single()
         assertEquals("current", pending.invitationId)
         assertTrue(pending.fingerprintConfirmedAtEpochMilliseconds != null)
@@ -90,18 +73,16 @@ class PendingRemoteIdentityChangeRepositoryImplTest {
     @Test
     fun oneTapApprovalPinsTheExactShownKeysAndPreservesPreviousKeySnapshot() = runBlocking {
         val dao = FakeDao()
-        val repository = PendingRemoteIdentityChangeRepositoryImpl(
-            PendingRemoteIdentityChangeDataSource(dao),
-            NoOpMailboxCapabilityLifecycle
-        )
+        val repository = PendingRemoteIdentityChangeRepositoryImpl(PendingRemoteIdentityChangeDataSource(dao))
         repository.stage(candidate("current", SystemClock.nowEpochMilliseconds())).getOrThrow()
         val signing = ByteArray(32) { 2 }.toFingerprint()
         val encryption = ByteArray(32) { 1 }.toFingerprint()
-        assertTrue(repository.approveReplacement("existing", "current", signing, "wrong").isFailure)
+        assertTrue(repository.confirmReplacement("existing", "current", signing, "wrong").isFailure)
         assertTrue(repository.observeAll().first().single().fingerprintConfirmedAtEpochMilliseconds == null)
         // There was NO prior out-of-band verification button. This single call is
         // responsible for acknowledgement, safe key cutover and reconnect intent.
-        repository.approveReplacement("existing", "current", signing, encryption).getOrThrow()
+        repository.confirmReplacement("existing", "current", signing, encryption).getOrThrow()
+        repository.replaceConfirmedIdentity("existing", "current").getOrThrow()
         assertTrue(repository.observeAll().first().isEmpty())
         assertEquals("current", dao.approvedInvitationId)
     }
@@ -109,7 +90,7 @@ class PendingRemoteIdentityChangeRepositoryImplTest {
     @Test
     fun discardCannotDeleteDifferentInvitationForSameContact() = runBlocking {
         val dao = FakeDao()
-        val repository = PendingRemoteIdentityChangeRepositoryImpl(PendingRemoteIdentityChangeDataSource(dao), NoOpMailboxCapabilityLifecycle)
+        val repository = PendingRemoteIdentityChangeRepositoryImpl(PendingRemoteIdentityChangeDataSource(dao))
         repository.stage(candidate("new", 200L)).getOrThrow()
         repository.discard("existing", "old").getOrThrow()
         assertEquals("new", repository.observeAll().first().single().invitationId)

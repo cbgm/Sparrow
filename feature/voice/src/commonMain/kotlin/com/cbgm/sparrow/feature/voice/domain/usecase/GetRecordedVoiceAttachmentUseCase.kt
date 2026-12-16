@@ -4,12 +4,12 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.Voice
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
+import com.cbgm.sparrow.feature.media.domain.usecase.SaveMediaSelectionFileUseCase
 import com.cbgm.sparrow.feature.voice.domain.repository.VoiceRepository
 
 class GetRecordedVoiceAttachmentUseCase(
     private val repository: VoiceRepository,
-    private val mediaFiles: MediaSelectionFileRepository
+    private val saveMediaSelectionFile: SaveMediaSelectionFileUseCase
 ) {
     private val logger = SparrowLog.withTag("VoiceRecording")
 
@@ -19,7 +19,7 @@ class GetRecordedVoiceAttachmentUseCase(
                 ?: throw IllegalStateException("No recorded voice message is available")
             val id = IdGenerator.generate(prefix = "voice")
             val stored =
-                mediaFiles.save(id = id, bytes = recording.bytes, previewBytes = null).getOrThrow()
+                saveMediaSelectionFile(id = id, bytes = recording.bytes, previewBytes = null).getOrThrow()
 
             Voice(
                 id = id,

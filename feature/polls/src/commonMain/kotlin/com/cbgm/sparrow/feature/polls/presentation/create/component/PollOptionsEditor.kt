@@ -19,8 +19,8 @@ import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants
 import com.cbgm.sparrow.feature.polls.presentation.create.model.PollOptionEditorUi
-import com.cbgm.sparrow.feature.polls.util.PollConstants
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_polls_add_option
 import com.cbgm.sparrow.resources.feature_polls_option

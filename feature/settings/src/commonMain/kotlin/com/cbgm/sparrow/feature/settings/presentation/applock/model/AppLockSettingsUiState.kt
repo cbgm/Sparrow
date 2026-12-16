@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.settings.presentation.applock.model
 
-import com.cbgm.sparrow.feature.applock.domain.model.AppLockSettings
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockConfiguration
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
 
 data class AppLockSettingsUiState(
-    val settings: AppLockSettings = AppLockSettings(enabled = false, timeout = AppLockTimeout.DEFAULT),
+    val settings: AppLockConfiguration = AppLockConfiguration(enabled = false, timeout = AppLockTimeout.DEFAULT),
     val isTimeoutPickerVisible: Boolean = false,
     val isFailedAttemptLimitPickerVisible: Boolean = false,
     val editor: PatternEditorState? = null,

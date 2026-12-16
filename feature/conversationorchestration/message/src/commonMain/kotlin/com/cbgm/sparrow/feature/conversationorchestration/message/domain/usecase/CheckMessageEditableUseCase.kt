@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
 
@@ -12,7 +12,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.reposit
 class CheckMessageEditableUseCase(
     private val directMessageRepository: DirectMessageRepository,
     private val groupMessageRepository: GroupMessageRepository,
-    private val attachmentRepository: MessageAttachmentOperationsRepository
+    private val getMessageParts: GetMessagePartsUseCase
 ) {
     suspend fun forDirectMessage(messageId: String): Result<String?> =
         check(messageId) { directMessageRepository.findText(messageId).getOrThrow() }
@@ -24,7 +24,7 @@ class CheckMessageEditableUseCase(
         safeSuspendCall(logFailure = false) {
             when {
                 findText().isNullOrBlank() -> NOT_TEXT
-                attachmentRepository.messageParts(messageId).getOrThrow().isNotEmpty() -> HAS_ATTACHMENTS
+                getMessageParts(messageId).getOrThrow().isNotEmpty() -> HAS_ATTACHMENTS
                 else -> null
             }
         }

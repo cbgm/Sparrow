@@ -1,21 +1,21 @@
 {
-  "moduleCount": 63,
+  "moduleCount": 64,
   "groupCount": 11,
-  "dependencyCount": 330,
+  "dependencyCount": 349,
   "moduleWithoutDependenciesCount": 14,
   "moduleWithoutDependentsCount": 13,
   "maximumDirectDependencyCount": 41,
-  "maximumDirectDependentCount": 38,
-  "sourceSetCount": 8,
-  "kotlinSourceFileCount": 2857,
-  "productionKotlinFileCount": 2618,
-  "testKotlinFileCount": 239,
-  "resourceFileCount": 88,
+  "maximumDirectDependentCount": 39,
+  "sourceSetCount": 10,
+  "kotlinSourceFileCount": 3127,
+  "productionKotlinFileCount": 2865,
+  "testKotlinFileCount": 262,
+  "resourceFileCount": 90,
   "modulesByGroup": {
     "androidApp": 1,
     "core": 5,
     "data": 3,
-    "feature": 35,
+    "feature": 36,
     "navigation": 1,
     "protocol": 1,
     "quality": 2,
@@ -25,13 +25,15 @@
     "startup": 1
   },
   "modulesBySourceSet": {
-    "androidDeviceTest": 10,
-    "androidHostTest": 1,
-    "androidMain": 27,
-    "commonMain": 44,
-    "commonTest": 31,
-    "iosMain": 14,
+    "androidDeviceTest": 11,
+    "androidHostTest": 3,
+    "androidMain": 28,
+    "commonMain": 45,
+    "commonTest": 33,
+    "iosMain": 17,
     "main": 13,
-    "test": 10
+    "play": 1,
+    "test": 10,
+    "website": 1
   }
 }

@@ -4,14 +4,12 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.decoy.DecoyEnvelopes.Companion.BURST_WINDOW_MILLISECONDS
-import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
-import com.cbgm.sparrow.feature.transport.domain.repository.InvitationMailboxRepository
-import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
-import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveDecoyCountUseCase
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
+import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
+import com.cbgm.sparrow.feature.messaging.domain.model.InvitationMailbox
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DeliverMailboxEnvelopeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveDecoyCountUseCase
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.getAndUpdate
@@ -29,12 +27,12 @@ import kotlin.random.Random
 class DecoyEnvelopes(
     private val observeDecoyCount: ObserveDecoyCountUseCase,
     private val hasProtectingCircuit: () -> Boolean,
-    private val mailboxRouteRepository: MailboxRouteRepository,
+    private val getLocalMailboxCredentials: GetLocalMailboxCredentialsUseCase,
     private val sealer: DecoySealer,
-    private val mailboxRepository: MailboxRepository,
+    private val deliverMailboxEnvelope: DeliverMailboxEnvelopeUseCase,
     private val random: Random = Random.Default,
     private val now: () -> Long = SystemClock::nowEpochMilliseconds,
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope: CoroutineScope
 ) {
     private val logger = SparrowLog.withTag("DecoyEnvelopes")
     private val lastBurstAt = MutableStateFlow(NO_BURST)
@@ -45,11 +43,10 @@ class DecoyEnvelopes(
             val count = observeDecoyCount().first()
             if (count == 0 || !hasProtectingCircuit() || !startsBurst()) return@safeSuspendCall emptyList()
             val createdAt = now()
-            mailboxRouteRepository
-                .allLocal()
+            getLocalMailboxCredentials()
                 .getOrThrow()
                 .map { credential -> credential.contactId }
-                .filter { contactId -> contactId != recipientContactId && contactId != InvitationMailboxRepository.CONTACT_ID }
+                .filter { contactId -> contactId != recipientContactId && contactId != InvitationMailbox.CONTACT_ID }
                 .distinct()
                 .shuffled(random)
                 .take(count * CANDIDATES_PER_DECOY)
@@ -62,7 +59,7 @@ class DecoyEnvelopes(
     fun depositAlongside(decoys: List<FederatedEnvelope>) {
         decoys.forEach { decoy ->
             scope.launch {
-                mailboxRepository.deliver(decoy).onFailure { error -> logger.debug { "Decoy not deposited: ${error.message}" } }
+                deliverMailboxEnvelope(decoy).onFailure { error -> logger.debug { "Decoy not deposited: ${error.message}" } }
             }
         }
     }

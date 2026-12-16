@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.onboarding.presentation.localnetwork
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveLocalNetworkNeededUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveLocalNetworkNeededUseCase
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn

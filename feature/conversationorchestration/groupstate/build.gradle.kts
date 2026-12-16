@@ -17,7 +17,10 @@ kotlin {
             implementation(projects.protocol)
             implementation(projects.data.database)
             implementation(projects.data.datastore)
+            implementation(projects.feature.avatar)
             implementation(projects.feature.attachments)
+            implementation(projects.feature.payment)
+            implementation(projects.feature.expenses)
             implementation(projects.feature.contacts)
             implementation(projects.feature.identity)
             implementation(projects.feature.invite)
@@ -28,6 +31,7 @@ kotlin {
         }
 
         commonTest.dependencies {
+            implementation(projects.feature.messaging)
             implementation(libs.bundles.kmp.testing)
             implementation(libs.kotlinx.coroutines.test)
         }

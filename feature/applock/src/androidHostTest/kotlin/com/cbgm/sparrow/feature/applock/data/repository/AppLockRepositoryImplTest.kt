@@ -10,10 +10,10 @@ import com.cbgm.sparrow.feature.applock.data.security.AppLockPatternHasher
 import com.cbgm.sparrow.feature.applock.data.storage.AppLockSettingsCipher
 import com.cbgm.sparrow.feature.applock.data.storage.AppLockSettingsStorage
 import com.cbgm.sparrow.feature.applock.data.storage.ENCRYPTED_VALUE_PREFIX
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockPatternMatch
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockSettingsTamperedException
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockPatternMatch
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockSettingsTamperedException
-import com.cbgm.sparrow.feature.applock.domain.repository.WipePatternMustDifferException
+import com.cbgm.sparrow.feature.applock.domain.model.WipePatternMustDifferException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import java.nio.file.Files
@@ -80,10 +80,10 @@ class AppLockRepositoryImplTest {
 
             repository.saveWipePattern(wipePattern).getOrThrow()
             assertEquals(AppLockPatternMatch.WIPE, repository.verifyPattern(wipePattern).getOrThrow())
-            assertTrue(repository.observeSettings().first().hasWipePattern)
+            assertTrue(repository.observeConfiguration().first().hasWipePattern)
 
             repository.setWipeAfterFailedAttempts(3).getOrThrow()
-            assertEquals(3, repository.observeSettings().first().wipeAfterFailedAttempts)
+            assertEquals(3, repository.observeConfiguration().first().wipeAfterFailedAttempts)
             assertEquals("3", settingsStorage.getWipeAfterFailedAttempts())
             assertEquals(false, repository.recordAttempt().getOrThrow())
             assertTrue(store.getString("security.app_lock_failed_attempts")!!.startsWith(ENCRYPTED_VALUE_PREFIX))
@@ -99,8 +99,8 @@ class AppLockRepositoryImplTest {
             repository.saveWipePattern(wipePattern).getOrThrow()
             repository.removeUnlockPattern().getOrThrow()
             assertTrue(!repository.observeEnabled().first())
-            assertTrue(!repository.observeSettings().first().hasWipePattern)
-            assertEquals(null, repository.observeSettings().first().wipeAfterFailedAttempts)
+            assertTrue(!repository.observeConfiguration().first().hasWipePattern)
+            assertEquals(null, repository.observeConfiguration().first().wipeAfterFailedAttempts)
             assertEquals(AppLockPatternMatch.NO_MATCH, repository.verifyPattern(wipePattern).getOrThrow())
         }
 

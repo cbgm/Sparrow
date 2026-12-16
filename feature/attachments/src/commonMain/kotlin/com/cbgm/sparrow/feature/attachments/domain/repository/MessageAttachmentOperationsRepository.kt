@@ -1,15 +1,13 @@
 package com.cbgm.sparrow.feature.attachments.domain.repository
 
-import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
-import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
-import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransfer
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
+import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 import kotlinx.coroutines.flow.Flow
 
-/** Attachment persistence and transfer API; callers never access attachment DAOs or datasources. */
+/** Attachment persistence API; callers never access attachment DAOs or datasources. */
 interface MessageAttachmentOperationsRepository {
-    /** Stores an outgoing message's parts with their files; nothing is uploaded yet ([prepareOutgoing] does that). */
+    /** Stores an outgoing message's parts with their files; nothing is uploaded yet (`PrepareOutgoingAttachmentsUseCase` does that). */
     suspend fun persistOutgoing(
         messageId: String,
         parts: List<MessagePart>,
@@ -33,27 +31,14 @@ interface MessageAttachmentOperationsRepository {
 
     suspend fun messageParts(messageId: String): Result<List<MessagePart>>
 
-    /** Completes interrupted outgoing uploads before queued transport is resumed. */
-    suspend fun prepareOutgoing(messageId: String): Result<List<MessagePart>>
-
-    suspend fun loadDetachedBytes(part: MessagePart): Result<ByteArray>
-
     suspend fun deleteForMessages(messageIds: List<String>): Result<Unit>
 
-    /** Observes a group's expenses in creation order; Chats decides which board they belong to. */
-    fun observeExpenseState(conversationId: String): Flow<List<MessagePart>> =
-        kotlinx.coroutines.flow.combine(observeExpenses(conversationId), observePaymentTransfers(conversationId)) { expenses, transfers ->
-            expenses + transfers
-        }
-
-    fun observePaymentTransfers(conversationId: String): Flow<List<PaymentTransfer>> = kotlinx.coroutines.flow.flowOf(emptyList())
-
-    fun observeExpenses(conversationId: String): Flow<List<Expense>>
-
-    fun observeExpenseBoardClosures(conversationId: String): Flow<List<ExpenseBoardClosed>>
-
-    suspend fun findExpenseMessageIds(conversationId: String, boardId: String): Result<List<String>>
-
-    /** Non-blocking, deduplicated, best-effort caching after a message is received. */
-    fun cacheIncoming(messageId: String): Result<Unit>
+    /**
+     * The stored parts of [types] in conversation [conversationId], by message ID in the order the messages were stored;
+     * for example a group's expenses and payment transfers.
+     */
+    fun observeConversationParts(
+        conversationId: String,
+        types: Set<MessageAttachmentType>
+    ): Flow<Map<String, List<MessagePart>>>
 }

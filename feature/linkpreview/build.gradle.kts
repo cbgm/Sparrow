@@ -17,7 +17,7 @@ kotlin {
             implementation(projects.core.util)
             implementation(projects.core.ui)
             implementation(projects.data.database)
-            implementation(projects.feature.transport)
+            implementation(projects.feature.messaging)
 
             implementation(libs.bundles.compose)
             implementation(libs.bundles.coroutines)

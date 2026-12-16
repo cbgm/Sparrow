@@ -3,14 +3,14 @@ package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.use
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Text
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinPreparation
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinSlotPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupStateVersionPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetGroupMessageTextUseCase
 
 /**
  * Builds the pin of [message] as a still unpublished snapshot signed later with [senderKey]. A pin of the same
@@ -20,9 +20,9 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.reposit
  * was resolved for. An open expense board keeps the slot.
  */
 class PrepareGroupPinUseCase(
-    private val messageRepository: GroupMessageRepository,
+    private val getGroupMessageText: GetGroupMessageTextUseCase,
     private val pinRepository: GroupPinRepository,
-    private val attachmentRepository: MessageAttachmentOperationsRepository,
+    private val getMessageParts: GetMessagePartsUseCase,
     private val findPinnableGroupMessage: FindPinnableGroupMessageUseCase,
     private val resolveGroupMemberSigningKey: ResolveGroupMemberSigningKeyUseCase
 ) {
@@ -54,7 +54,7 @@ class PrepareGroupPinUseCase(
         senderKey: ByteArray,
         previous: GroupPinState?
     ): GroupPinState {
-        val text = messageRepository.findText(message.id).getOrThrow()?.takeIf(String::isNotBlank)
+        val text = getGroupMessageText(message.id).getOrThrow()?.takeIf(String::isNotBlank)
         val changedAt =
             GroupStateVersionPolicy.nextChangedAt(
                 previousChangedAtEpochMilliseconds = previous?.changedAtEpochMilliseconds ?: 0L,
@@ -68,7 +68,7 @@ class PrepareGroupPinUseCase(
             senderContactId = message.senderContactId,
             isMine = message.isMine,
             parts = listOfNotNull(text?.let { Text(id = message.id, text = it) }) +
-                attachmentRepository.messageParts(message.id).getOrThrow(),
+                getMessageParts(message.id).getOrThrow(),
             replyToMessageId = message.replyToMessageId,
             pinnedAtEpochMilliseconds = changedAt,
             changedAtEpochMilliseconds = changedAt,

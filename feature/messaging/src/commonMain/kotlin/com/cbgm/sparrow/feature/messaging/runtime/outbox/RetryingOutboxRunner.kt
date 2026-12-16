@@ -8,9 +8,7 @@ import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -24,11 +22,10 @@ import kotlin.time.Duration.Companion.milliseconds
 class RetryingOutboxRunner(
     private val protocolOutbox: ProtocolOutbox,
     private val outboxProcessor: OutboxProcessor,
+    private val runnerScope: CoroutineScope,
     private val retryIntervalMilliseconds: Long = 15_000L
 ) : OutboxRunner {
     private val logger = SparrowLog.withTag("RetryingOutboxRunner")
-
-    private val runnerScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val processingMutex = Mutex()
 

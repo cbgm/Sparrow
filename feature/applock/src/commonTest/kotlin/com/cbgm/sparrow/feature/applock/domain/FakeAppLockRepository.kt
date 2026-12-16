@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.applock.domain
 
-import com.cbgm.sparrow.feature.applock.domain.model.AppLockSettings
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockConfiguration
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.repository.AppLockRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -20,8 +20,8 @@ internal class FakeAppLockRepository(
 
     override fun observeSettingsIntegrity(): Flow<Unit> = flowOf(Unit)
 
-    override fun observeSettings(): Flow<AppLockSettings> =
-        flowOf(AppLockSettings(enabled = true, timeout = timeout, wipeAfterFailedAttempts = limit))
+    override fun observeConfiguration(): Flow<AppLockConfiguration> =
+        flowOf(AppLockConfiguration(enabled = true, timeout = timeout, wipeAfterFailedAttempts = limit))
 
     override suspend fun recordAttempt(): Result<Boolean> {
         calls += "record"

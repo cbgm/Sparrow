@@ -7,8 +7,8 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.expenseId
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.LoadAttachmentContentUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpensesUseCase
 import kotlinx.coroutines.flow.first
 
 /**
@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.first
  */
 class PrepareGroupExpenseRevisionUseCase(
     private val findGroupExpenseMembers: FindGroupExpenseMembersUseCase,
-    private val attachmentOperations: MessageAttachmentOperationsRepository,
-    private val attachmentRepository: MessageAttachmentRepository
+    private val observeExpenses: ObserveExpensesUseCase,
+    private val loadAttachmentContent: LoadAttachmentContentUseCase
 ) {
     suspend operator fun invoke(groupId: String, expense: Expense): Result<Expense> =
         safeSuspendCall(logFailure = false) {
@@ -39,10 +39,10 @@ class PrepareGroupExpenseRevisionUseCase(
         }
 
     private suspend fun receiptForRevision(groupId: String, receipt: Image): Image {
-        val stored = attachmentOperations.observeExpenses(groupId).first()
+        val stored = observeExpenses(groupId).first()
         if (stored.none { it.receipt?.id == receipt.id }) return receipt
         val localFilePath =
-            receipt.localFilePath ?: attachmentRepository.loadLocalFile(receipt.id, groupId).getOrThrow()
+            receipt.localFilePath ?: loadAttachmentContent.localFile(receipt.id, receipt.blob).getOrThrow()
         return receipt.copy(id = IdGenerator.generate(prefix = RECEIPT_ID_PREFIX), localFilePath = localFilePath)
     }
 

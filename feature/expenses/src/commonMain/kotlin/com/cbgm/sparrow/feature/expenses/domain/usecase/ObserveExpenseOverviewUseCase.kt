@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.expenses.domain.usecase
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
-import com.cbgm.sparrow.feature.expenses.domain.ExpensePayments
-import com.cbgm.sparrow.feature.expenses.domain.ExpenseRevisions
 import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseOverview
+import com.cbgm.sparrow.feature.expenses.domain.model.ExpensePayments
+import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseRevisions
 import com.cbgm.sparrow.feature.expenses.domain.repository.ExpenseComposerRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

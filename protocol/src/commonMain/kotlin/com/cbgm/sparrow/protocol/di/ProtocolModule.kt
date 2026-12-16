@@ -29,7 +29,6 @@ val protocolModule =
         single {
             DirectChatAuthorizationRevocationSender(
                 protocol = get(),
-                signingKeyPairSource = get(),
                 protocolOutbox = get()
             )
         }

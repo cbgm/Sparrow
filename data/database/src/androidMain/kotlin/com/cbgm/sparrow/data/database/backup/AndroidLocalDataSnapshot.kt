@@ -170,7 +170,6 @@ internal class AndroidLocalDataSnapshot(
             "message_recipient_states",
             "message_safety_assessments",
             "message_search_embeddings",
-            "message_structured",
             "message_text",
             "voice_transcripts",
             "link_previews",

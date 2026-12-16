@@ -51,13 +51,13 @@ import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.core.util.time.formatMessageTimestamp
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.chats.domain.model.MessageSecurity
+import com.cbgm.sparrow.feature.chats.presentation.common.history.component.VoiceMessageBubbleBody
 import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.textPartOrNull
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageBubbleUi
 import com.cbgm.sparrow.feature.chats.presentation.group.model.GroupPinUi
 import com.cbgm.sparrow.feature.expenses.presentation.message.ExpenseBoardMessageContent
 import com.cbgm.sparrow.feature.expenses.presentation.pin.ExpensePinContent
 import com.cbgm.sparrow.feature.polls.presentation.message.PollMessageContent
-import com.cbgm.sparrow.feature.voice.presentation.message.VoiceMessageContent
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_close
 import com.cbgm.sparrow.resources.feature_chats_attachment
@@ -336,7 +336,7 @@ private fun PinnedMessageParts(
         PinnedFiles(files = files)
     }
     parts.filterIsInstance<VoiceUi>().forEach { voice ->
-        VoiceMessageContent(
+        VoiceMessageBubbleBody(
             part = voice,
             modifier = Modifier.fillMaxWidth(),
             buttonColor = MaterialTheme.colorScheme.background.darker(0.98f)

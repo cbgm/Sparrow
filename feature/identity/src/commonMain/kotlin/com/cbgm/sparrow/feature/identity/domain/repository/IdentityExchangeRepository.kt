@@ -12,6 +12,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
+import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 
 interface IdentityExchangeRepository {
@@ -38,11 +39,11 @@ interface IdentityExchangeRepository {
         signingPublicKey: ByteArray
     ): Result<Unit>
 
-    suspend fun start(peerId: String, invitationSenderLabel: String): Result<IdentityExchange?>
+    suspend fun start(peerId: String, invitationSenderLabel: String, profilePicture: ProfilePictureMetadata): Result<IdentityExchange?>
 
     suspend fun startManual(peerId: String): Result<Unit>
 
-    suspend fun accept(exchangeId: String): Result<Unit>
+    suspend fun accept(exchangeId: String, profilePicture: ProfilePictureMetadata): Result<Unit>
 
     suspend fun decline(exchangeId: String): Result<Unit>
 
@@ -71,7 +72,8 @@ interface IdentityExchangeRepository {
     suspend fun receiveExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit>
 
     /**
@@ -82,7 +84,8 @@ interface IdentityExchangeRepository {
     suspend fun acceptApprovedIncomingExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit>
 
     suspend fun reassignPeer(
@@ -92,7 +95,8 @@ interface IdentityExchangeRepository {
 
     suspend fun receiveAccepted(
         context: IncomingPacketContext,
-        acceptance: IdentityExchangeAcceptance
+        acceptance: IdentityExchangeAcceptance,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit>
 
     suspend fun recordRemoteDecline(

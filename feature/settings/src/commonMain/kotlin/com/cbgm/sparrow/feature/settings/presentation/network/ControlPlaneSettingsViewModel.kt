@@ -6,8 +6,19 @@ import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.settings.domain.model.ControlPlaneSettingsContext
-import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveControlPlaneSettingsContextUseCase
+import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
+import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneSources
+import com.cbgm.sparrow.feature.messaging.domain.usecase.AddManualControlPlaneUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ClearControlPlaneListCacheUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ClearControlPlaneListUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ForgetControlPlaneDirectoryTrustUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ImportControlPlaneListUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveControlPlaneSourcesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RefreshControlPlaneDirectoryUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RefreshControlPlaneHealthUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RemoveManualControlPlaneUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.SetControlPlaneDirectoryUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.SynchronizeControlPlaneDirectoryUseCase
 import com.cbgm.sparrow.feature.settings.presentation.network.mapper.toControlPlaneSettingsUiState
 import com.cbgm.sparrow.feature.settings.presentation.network.mapper.toControlPlaneUiModels
 import com.cbgm.sparrow.feature.settings.presentation.network.model.ControlPlaneAddSource
@@ -15,17 +26,6 @@ import com.cbgm.sparrow.feature.settings.presentation.network.model.ControlPlane
 import com.cbgm.sparrow.feature.settings.presentation.network.model.ControlPlaneSettingsError
 import com.cbgm.sparrow.feature.settings.presentation.network.model.ControlPlaneSettingsUiEvent
 import com.cbgm.sparrow.feature.settings.presentation.network.model.ControlPlaneSettingsUiState
-import com.cbgm.sparrow.feature.transport.domain.model.ControlPlaneEndpoint
-import com.cbgm.sparrow.feature.transport.domain.usecase.AddManualControlPlaneUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.ClearControlPlaneListCacheUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.ClearControlPlaneListUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.ForgetControlPlaneDirectoryTrustUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.ImportControlPlaneListUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.RefreshControlPlaneDirectoryUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.RefreshControlPlaneHealthUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.RemoveManualControlPlaneUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.SetControlPlaneDirectoryUseCase
-import com.cbgm.sparrow.feature.transport.domain.usecase.SynchronizeControlPlaneDirectoryUseCase
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_settings_error_control_plane_remove_failed
 import kotlinx.coroutines.CancellationException
@@ -45,7 +45,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class ControlPlaneSettingsViewModel(
     private val savedStateHandle: SavedStateHandle,
-    observeControlPlaneSettingsContext: ObserveControlPlaneSettingsContextUseCase,
+    observeControlPlaneSources: ObserveControlPlaneSourcesUseCase,
     private val refreshControlPlaneHealth: RefreshControlPlaneHealthUseCase,
     private val addManualControlPlane: AddManualControlPlaneUseCase,
     private val removeManualControlPlane: RemoveManualControlPlaneUseCase,
@@ -83,7 +83,7 @@ class ControlPlaneSettingsViewModel(
         }
 
     private val configuration =
-        observeControlPlaneSettingsContext().stateIn(viewModelScope, SharingStarted.Eagerly, ControlPlaneSettingsContext.EMPTY)
+        observeControlPlaneSources().stateIn(viewModelScope, SharingStarted.Eagerly, ControlPlaneSources.EMPTY)
 
     val uiState: StateFlow<ControlPlaneSettingsUiState> =
         combine(

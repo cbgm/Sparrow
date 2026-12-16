@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.backup.device
 
 import android.util.Base64
-import com.cbgm.sparrow.protocol.backup.BackupIdentityKeys
+import com.cbgm.sparrow.feature.backup.data.model.BackupIdentityKeys
 import org.json.JSONObject
 import java.nio.ByteBuffer
 import javax.crypto.Cipher

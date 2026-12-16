@@ -28,7 +28,7 @@ import com.cbgm.sparrow.feature.media.presentation.component.MediaSelectionPrevi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSourceUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaTypeUi
 import com.cbgm.sparrow.feature.media.presentation.model.VisualMediaSelectionUi
-import com.cbgm.sparrow.feature.polls.util.PollConstants
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_polls_add_media
 import com.cbgm.sparrow.resources.feature_polls_media_limit

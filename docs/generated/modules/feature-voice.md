@@ -10,12 +10,12 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/voice` |
 | Build file | `feature/voice/build.gradle.kts` |
-| Kotlin files | 50 |
-| Production Kotlin files | 49 |
+| Kotlin files | 56 |
+| Production Kotlin files | 55 |
 | Test Kotlin files | 1 |
 | Resource files | 2 |
-| Direct dependencies | 7 |
-| Direct dependents | 3 |
+| Direct dependencies | 6 |
+| Direct dependents | 4 |
 
 ## Source sets
 
@@ -30,12 +30,12 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:core:ui`](../modules/core-ui.md)
 - [`:core:util`](../modules/core-util.md)
 - [`:data:datastore`](../modules/data-datastore.md)
-- [`:feature:attachments`](../modules/feature-attachments.md)
 - [`:feature:media`](../modules/feature-media.md)
 - [`:protocol`](../modules/protocol.md)
 
 ## Dependents
 
+- [`:feature:attachments`](../modules/feature-attachments.md)
 - [`:feature:chats`](../modules/feature-chats.md)
 - [`:feature:settings`](../modules/feature-settings.md)
 - [`:shared`](../modules/shared.md)

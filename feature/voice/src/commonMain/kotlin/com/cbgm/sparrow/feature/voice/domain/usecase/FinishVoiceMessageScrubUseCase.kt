@@ -10,9 +10,9 @@ class FinishVoiceMessageScrubUseCase(
         partId: String,
         durationMilliseconds: Long,
         positionMilliseconds: Long,
-        groupId: String? = null
+        localFilePath: String
     ): Result<Unit> =
-        loadVoiceMessageAudio(partId, groupId)
+        loadVoiceMessageAudio(localFilePath)
             .mapCatching { bytes ->
                 repository.finishMessageScrub(
                     attachmentId = partId,

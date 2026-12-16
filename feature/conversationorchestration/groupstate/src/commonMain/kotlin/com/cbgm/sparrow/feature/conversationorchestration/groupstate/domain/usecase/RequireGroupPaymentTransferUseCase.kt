@@ -4,12 +4,12 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransfer
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransferPolicy
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransferStatus
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.payment.domain.usecase.ObservePaymentTransfersUseCase
 import kotlinx.coroutines.flow.first
 
 class RequireGroupPaymentTransferUseCase(
     private val findMembers: FindGroupExpenseMembersUseCase,
-    private val attachments: MessageAttachmentOperationsRepository
+    private val observePaymentTransfers: ObservePaymentTransfersUseCase
 ) {
     suspend operator fun invoke(groupId: String, event: PaymentTransfer): Result<Unit> =
         safeSuspendCall(logFailure = false) {
@@ -17,7 +17,7 @@ class RequireGroupPaymentTransferUseCase(
             require(event.boardId == members.board.id && event.currencyCode == members.board.currencyCode)
             require(event.fromMemberId in members.memberIds && event.toMemberId in members.memberIds)
             PaymentTransferPolicy.requireActor(event, members.localMemberId)
-            val stored = attachments.observePaymentTransfers(groupId).first()
+            val stored = observePaymentTransfers(groupId).first()
                 .filter { it.boardId == event.boardId && it.transferId == event.transferId }
             require(stored.none { it.status == event.status }) { "Payment status already recorded" }
             if (event.status == PaymentTransferStatus.RECEIVED) {

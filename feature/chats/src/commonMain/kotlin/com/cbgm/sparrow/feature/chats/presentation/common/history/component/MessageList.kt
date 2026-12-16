@@ -18,7 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -315,11 +318,19 @@ private fun AutoScrollToNewestOwnMessage(
     listState: LazyListState
 ) {
     val newestMessage = messages.firstOrNull()
+    // Survives leaving the screen (e.g. group expenses), so coming back keeps the scroll position
+    // instead of treating the same newest message as new.
+    var lastSeenNewestMessageId by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(newestMessage?.id) {
+        val newestMessageId = newestMessage?.id ?: return@LaunchedEffect
+        val previousNewestMessageId = lastSeenNewestMessageId
+        if (previousNewestMessageId == newestMessageId) return@LaunchedEffect
+        lastSeenNewestMessageId = newestMessageId
         if (
+            previousNewestMessageId != null &&
             searchTargetHandled &&
-            newestMessage?.isMine == true
+            newestMessage.isMine
         ) {
             listState.animateScrollToItem(index = 0)
         }

@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.notification.device
 
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
-import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveConnectionModeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveConnectionModeUseCase
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 

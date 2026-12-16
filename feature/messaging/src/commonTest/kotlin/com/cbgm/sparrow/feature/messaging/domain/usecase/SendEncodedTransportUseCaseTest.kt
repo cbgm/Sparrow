@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.domain.usecase
 
-import com.cbgm.sparrow.protocol.transport.OutgoingWireAcceptance
-import com.cbgm.sparrow.protocol.transport.OutgoingWireSender
+import com.cbgm.sparrow.feature.messaging.domain.model.OutgoingWireAcceptance
+import com.cbgm.sparrow.feature.messaging.domain.repository.OutgoingWireRepository
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,7 +11,7 @@ class SendEncodedTransportUseCaseTest {
     @Test
     fun forwardsPreResolvedEnvelopeWithoutModification() =
         runTest {
-            val wire = FakeOutgoingWireSender()
+            val wire = FakeOutgoingWireRepository()
             val result = SendEncodedTransportUseCase(wire)("routing-1", "encoded-1")
 
             assertEquals(1, wire.callCount)
@@ -23,7 +23,7 @@ class SendEncodedTransportUseCaseTest {
     @Test
     fun preservesTransportFailure() =
         runTest {
-            val wire = FakeOutgoingWireSender(fail = true)
+            val wire = FakeOutgoingWireRepository(fail = true)
             val result = SendEncodedTransportUseCase(wire)("routing-1", "encoded-1")
 
             assertTrue(result.isFailure)
@@ -34,7 +34,7 @@ class SendEncodedTransportUseCaseTest {
     @Test
     fun doesNotSendWithBlankRecipient() =
         runTest {
-            val wire = FakeOutgoingWireSender()
+            val wire = FakeOutgoingWireRepository()
             assertTrue(SendEncodedTransportUseCase(wire)(" ", "encoded-1").isFailure)
             assertEquals(0, wire.callCount)
         }
@@ -42,14 +42,14 @@ class SendEncodedTransportUseCaseTest {
     @Test
     fun doesNotSendWithBlankPayload() =
         runTest {
-            val wire = FakeOutgoingWireSender()
+            val wire = FakeOutgoingWireRepository()
             assertTrue(SendEncodedTransportUseCase(wire)("routing-1", " ").isFailure)
             assertEquals(0, wire.callCount)
         }
 
-    private class FakeOutgoingWireSender(
+    private class FakeOutgoingWireRepository(
         private val fail: Boolean = false
-    ) : OutgoingWireSender {
+    ) : OutgoingWireRepository {
         var callCount = 0
         var lastRoutingId: String? = null
         var lastPayload: String? = null

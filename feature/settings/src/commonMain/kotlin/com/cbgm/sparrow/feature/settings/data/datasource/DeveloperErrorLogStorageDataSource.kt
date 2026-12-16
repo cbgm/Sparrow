@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.settings.data.datasource
 
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowErrorSink
 import com.cbgm.sparrow.core.util.logging.SparrowLog
@@ -7,9 +8,6 @@ import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.settings.data.model.DeveloperErrorDto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -21,7 +19,8 @@ import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.milliseconds
 
 class DeveloperErrorLogStorageDataSource(
-    private val dataStore: SparrowDataStore
+    private val dataStore: SparrowDataStore,
+    applicationScope: ApplicationCoroutineScope
 ) : SparrowErrorSink {
     private val json =
         Json {
@@ -31,10 +30,9 @@ class DeveloperErrorLogStorageDataSource(
     private val serializer = ListSerializer(DeveloperErrorDto.serializer())
     private var corruptDataReported = false
     private val commands = Channel<Command>(capacity = Channel.UNLIMITED)
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     init {
-        scope.launch {
+        applicationScope.launch {
             for (command in commands) {
                 when (command) {
                     is Command.Record -> {

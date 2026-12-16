@@ -26,8 +26,8 @@ import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseSummary
 import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpenseSummaryUseCase
 import com.cbgm.sparrow.feature.expenses.presentation.pin.mapper.toExpensePinUi
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalIdentityNameUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveWaitingForRouteUseCase
 import com.cbgm.sparrow.feature.safety.presentation.details.mapper.toMessageSafetyDetails
-import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveWaitingForRouteUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceRecordingActiveUseCase
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_draft_attachment_missing

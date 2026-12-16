@@ -1,5 +1,7 @@
 package com.cbgm.sparrow.core.base.messagepart.ui.model
 
+import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
+
 sealed interface MessagePartUi {
     val id: String
     val source: MessagePartSourceUi
@@ -60,7 +62,9 @@ data class VoiceUi(
     val mimeType: String,
     val byteSize: Long,
     val durationMilliseconds: Long,
-    override val source: MessagePartSourceUi = MessagePartSourceUi.Message
+    override val source: MessagePartSourceUi = MessagePartSourceUi.Message,
+    /** The audio file on this device; null while it is not downloaded. */
+    val localFilePath: String? = null
 ) : MessagePartUi
 
 data class LocationUi(
@@ -104,8 +108,13 @@ data class PollOptionUi(
 sealed interface MessagePartSourceUi {
     data object Message : MessagePartSourceUi
 
+    /**
+     * A part of group [groupId]'s pinned message. [blob] is the blob reference the pin carries for it, so a member who
+     * never received the message can download it.
+     */
     data class GroupPin(
-        val groupId: String
+        val groupId: String,
+        val blob: EncryptedBlobReference? = null
     ) : MessagePartSourceUi {
         init {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }

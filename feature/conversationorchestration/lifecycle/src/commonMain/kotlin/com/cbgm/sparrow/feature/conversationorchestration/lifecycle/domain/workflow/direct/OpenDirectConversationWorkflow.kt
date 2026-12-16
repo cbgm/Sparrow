@@ -7,7 +7,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transit
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.command.LifecycleCommand
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectConversationIdUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireDirectChatAuthorizationUseCase
 import kotlin.reflect.KClass
 
@@ -20,7 +20,7 @@ import kotlin.reflect.KClass
  */
 class OpenDirectConversationWorkflow internal constructor(
     private val engine: WorkflowEngine,
-    private val conversationRepository: DirectConversationRepository,
+    private val findDirectConversationId: FindDirectConversationIdUseCase,
     private val requireDirectChatAuthorization: RequireDirectChatAuthorizationUseCase
 ) : ConversationWorkflow<
         DirectConversationCommand.OpenConversation,
@@ -36,7 +36,7 @@ class OpenDirectConversationWorkflow internal constructor(
         when (step) {
             is Step.FindConversation -> {
                 require(step.command.contactId.isNotBlank()) { "Peer ID must not be blank" }
-                conversationRepository.findConversationId(step.command.contactId).getOrThrow()
+                findDirectConversationId(step.command.contactId).getOrThrow()
                     ?.let(Outcome::ConversationFound)
                     ?: Outcome.ConversationMissing
             }

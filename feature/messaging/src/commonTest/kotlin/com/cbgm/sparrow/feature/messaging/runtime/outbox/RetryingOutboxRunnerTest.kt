@@ -7,7 +7,9 @@ import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxItem
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +21,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.milliseconds
 
 class RetryingOutboxRunnerTest {
+    private val runnerScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     @Test
     fun startRecoversInterruptedAndFailedItemsBeforeProcessing() =
         runTest {
@@ -28,7 +32,8 @@ class RetryingOutboxRunnerTest {
             val runner =
                 RetryingOutboxRunner(
                     protocolOutbox = outbox,
-                    outboxProcessor = processor
+                    outboxProcessor = processor,
+                    runnerScope = runnerScope
                 )
 
             try {
@@ -51,7 +56,8 @@ class RetryingOutboxRunnerTest {
             outbox.pending.value = listOf(createItem())
             val runner = RetryingOutboxRunner(
                 protocolOutbox = outbox,
-                outboxProcessor = RecordingOutboxProcessor(events)
+                outboxProcessor = RecordingOutboxProcessor(events),
+                runnerScope = runnerScope
             )
             try {
                 runner.start()
@@ -75,7 +81,8 @@ class RetryingOutboxRunnerTest {
             val runner =
                 RetryingOutboxRunner(
                     protocolOutbox = outbox,
-                    outboxProcessor = processor
+                    outboxProcessor = processor,
+                    runnerScope = runnerScope
                 )
 
             try {
@@ -102,7 +109,8 @@ class RetryingOutboxRunnerTest {
             val runner =
                 RetryingOutboxRunner(
                     protocolOutbox = outbox,
-                    outboxProcessor = processor
+                    outboxProcessor = processor,
+                    runnerScope = runnerScope
                 )
 
             try {
@@ -132,7 +140,8 @@ class RetryingOutboxRunnerTest {
             val outbox = FakeProtocolOutbox(events)
             val runner = RetryingOutboxRunner(
                 protocolOutbox = outbox,
-                outboxProcessor = RecordingOutboxProcessor(events)
+                outboxProcessor = RecordingOutboxProcessor(events),
+                runnerScope = runnerScope
             )
             try {
                 runner.start()
@@ -153,6 +162,7 @@ class RetryingOutboxRunnerTest {
             val runner = RetryingOutboxRunner(
                 protocolOutbox = outbox,
                 outboxProcessor = RecordingOutboxProcessor(events),
+                runnerScope = runnerScope,
                 retryIntervalMilliseconds = 30L
             )
             try {

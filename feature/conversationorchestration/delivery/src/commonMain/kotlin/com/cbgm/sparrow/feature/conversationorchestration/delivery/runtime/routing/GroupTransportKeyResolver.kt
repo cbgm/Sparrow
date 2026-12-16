@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.routing
 
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.repository.MessageConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.FindGroupIdForMessageUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ResolveGroupTransportEncryptionPublicKeyUseCase
 import com.cbgm.sparrow.protocol.packet.DeliveryReceiptPacket
 import com.cbgm.sparrow.protocol.packet.GroupAvatarUpdatedPacket
@@ -25,7 +25,7 @@ import com.cbgm.sparrow.protocol.packet.ReadReceiptPacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 class GroupTransportKeyResolver(
-    private val messageConversationRepository: MessageConversationRepository,
+    private val findGroupIdForMessage: FindGroupIdForMessageUseCase,
     private val resolveMemberEncryptionKey: ResolveGroupTransportEncryptionPublicKeyUseCase
 ) {
     suspend fun resolveEncryptionPublicKey(
@@ -45,7 +45,7 @@ class GroupTransportKeyResolver(
     private suspend fun resolveGroupId(packet: SparrowPacket): String? =
         packet.groupIdOrNull()
             ?: packet.receiptMessageIdOrNull()?.let { messageId ->
-                messageConversationRepository.findGroupIdForMessage(messageId).getOrThrow()
+                findGroupIdForMessage(messageId).getOrThrow()
             }
 
     private fun SparrowPacket.receiptMessageIdOrNull(): String? =

@@ -9,21 +9,20 @@ import com.cbgm.sparrow.core.util.result.flatMap
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.avatar.domain.model.AvatarEditResult
 import com.cbgm.sparrow.feature.avatar.domain.usecase.ConsumeAvatarEditResultUseCase
-import com.cbgm.sparrow.feature.identity.domain.model.PhoneNumberBindingStatus
-import com.cbgm.sparrow.feature.identity.domain.usecase.ClaimPhoneNumberUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.ObserveLocalProfilePictureUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.RemoveLocalProfilePictureUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.SetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetPublicIdentityUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLastBackupAtUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalProfilePictureUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneNumberBindingUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneVerificationLimitReachedUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.RemoveLocalProfilePictureUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.SetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.presentation.overview.mapper.toUi
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiEvent
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiState
 import com.cbgm.sparrow.feature.identity.presentation.overview.profile.IdentityProfilePictureUiState
 import com.cbgm.sparrow.feature.identity.presentation.verification.model.PhoneVerificationResultUi
+import com.cbgm.sparrow.feature.messaging.domain.model.PhoneNumberBindingStatus
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ClaimPhoneNumberUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObservePhoneNumberBindingUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObservePhoneVerificationLimitReachedUseCase
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_identity_overview_load_failed
 import com.cbgm.sparrow.resources.feature_identity_picture_remove_failed
@@ -40,7 +39,6 @@ import org.jetbrains.compose.resources.getString
 class IdentityOverviewViewModel(
     private val getPublicIdentity: GetPublicIdentityUseCase,
     private val getLocalPhoneNumber: GetLocalPhoneNumberUseCase,
-    private val observeLastBackupAt: ObserveLastBackupAtUseCase,
     private val observeLocalProfilePicture: ObserveLocalProfilePictureUseCase,
     private val consumeAvatarEditResult: ConsumeAvatarEditResultUseCase,
     private val setLocalProfilePicture: SetLocalProfilePictureUseCase,
@@ -51,7 +49,6 @@ class IdentityOverviewViewModel(
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow<IdentityOverviewUiState>(IdentityOverviewUiState.Loading)
     val uiState = _uiState.asStateFlow()
-    private var lastBackupAt: Long? = null
     private var loadJob: Job? = null
 
     private var pictureState = IdentityProfilePictureUiState()
@@ -68,7 +65,6 @@ class IdentityOverviewViewModel(
         observePhoneVerificationLimit()
         observePhoneBinding()
         observePicture()
-        observeLastBackup()
         load()
     }
 
@@ -161,17 +157,6 @@ class IdentityOverviewViewModel(
         }
     }
 
-    private fun observeLastBackup() {
-        viewModelScope.launch {
-            observeLastBackupAt().collect { createdAt ->
-                lastBackupAt = createdAt
-                _uiState.update { state ->
-                    if (state is IdentityOverviewUiState.Ready) state.copy(lastBackupAtEpochMilliseconds = createdAt) else state
-                }
-            }
-        }
-    }
-
     private fun load() {
         if (loadJob?.isActive == true) return
         _uiState.value = IdentityOverviewUiState.Loading
@@ -194,7 +179,6 @@ class IdentityOverviewViewModel(
                     signingFingerprint = identity.signingPublicKey.toFingerprint(),
                     phoneVerificationLimitReached = phoneVerificationLimitReached,
                     phoneNeedsVerification = phoneNeedsVerification,
-                    lastBackupAtEpochMilliseconds = lastBackupAt,
                     profilePicture = pictureState
                 )
         }

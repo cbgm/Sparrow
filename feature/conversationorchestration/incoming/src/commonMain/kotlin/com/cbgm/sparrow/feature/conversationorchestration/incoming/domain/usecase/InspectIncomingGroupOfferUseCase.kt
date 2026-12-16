@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
 import com.cbgm.sparrow.feature.membership.domain.usecase.InspectIncomingGroupMembershipUseCase
 import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
@@ -12,7 +12,7 @@ import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
  */
 class InspectIncomingGroupOfferUseCase(
     private val inspectIncomingGroupMembership: InspectIncomingGroupMembershipUseCase,
-    private val blocklistRepository: ContactBlocklistRepository
+    private val isContactBlocked: IsContactBlockedUseCase
 ) {
     suspend operator fun invoke(
         ownerContactId: String,
@@ -22,7 +22,7 @@ class InspectIncomingGroupOfferUseCase(
         safeSuspendCall(logFailure = false) {
             val offer = inspectIncomingGroupMembership(ownerContactId, packet).getOrThrow()
             offer.takeUnless {
-                blocklistRepository.isBlocked(ownerContactId).getOrThrow() ||
+                isContactBlocked(ownerContactId).getOrThrow() ||
                     offer.expiresAtEpochMilliseconds <= receivedAtEpochMilliseconds
             }
         }

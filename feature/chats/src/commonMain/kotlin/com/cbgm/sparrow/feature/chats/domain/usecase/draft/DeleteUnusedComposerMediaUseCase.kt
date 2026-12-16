@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.chats.domain.usecase.draft
 
 import com.cbgm.sparrow.feature.chats.domain.repository.draft.ConversationDraftRepository
-import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
+import com.cbgm.sparrow.feature.media.domain.usecase.DeleteStaleMediaSelectionFilesUseCase
 import com.cbgm.sparrow.feature.polls.domain.usecase.FindKeptPollDraftMediaUseCase
 
 /**
@@ -10,13 +10,13 @@ import com.cbgm.sparrow.feature.polls.domain.usecase.FindKeptPollDraftMediaUseCa
  */
 class DeleteUnusedComposerMediaUseCase(
     private val drafts: ConversationDraftRepository,
-    private val mediaFiles: MediaSelectionFileRepository,
+    private val deleteStaleMediaSelectionFiles: DeleteStaleMediaSelectionFilesUseCase,
     private val findKeptPollDraftMedia: FindKeptPollDraftMediaUseCase
 ) {
     suspend operator fun invoke(): Result<Unit> =
         runCatching {
             drafts.deleteWithoutConversation().getOrThrow()
             val kept = drafts.findMediaFilePaths().getOrThrow() + findKeptPollDraftMedia().getOrThrow()
-            mediaFiles.deleteStale(keepPaths = kept).getOrThrow()
+            deleteStaleMediaSelectionFiles(keepPaths = kept).getOrThrow()
         }
 }

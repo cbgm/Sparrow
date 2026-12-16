@@ -1,5 +1,7 @@
 package com.cbgm.sparrow.feature.polls.domain.usecase
 
+import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFileUseCase
+import com.cbgm.sparrow.feature.media.domain.usecase.MediaSelectionFileExistsUseCase
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,7 +13,7 @@ class PollDraftUseCasesTest {
     fun opensDraftAndLeavesOutPicturesWhoseCopyIsGone() =
         runTest {
             val drafts = FakePollDraftRepository(pollDraft(media = listOf(picture("hut"), picture("pizza"))))
-            val useCase = GetPollDraftUseCase(drafts, FakeMediaSelectionFileRepository("hut.content", "hut.preview"))
+            val useCase = GetPollDraftUseCase(drafts, MediaSelectionFileExistsUseCase(FakeMediaSelectionFileRepository("hut.content", "hut.preview")))
 
             val restored = useCase("group").getOrThrow()
 
@@ -24,7 +26,7 @@ class PollDraftUseCasesTest {
     fun aMissingPreviewOnlyDropsThePreview() =
         runTest {
             val useCase =
-                GetPollDraftUseCase(FakePollDraftRepository(pollDraft(media = listOf(picture("hut")))), FakeMediaSelectionFileRepository("hut.content"))
+                GetPollDraftUseCase(FakePollDraftRepository(pollDraft(media = listOf(picture("hut")))), MediaSelectionFileExistsUseCase(FakeMediaSelectionFileRepository("hut.content")))
 
             val restored = useCase("group").getOrThrow()
 
@@ -58,7 +60,7 @@ class PollDraftUseCasesTest {
             val drafts = FakePollDraftRepository(pollDraft(media = listOf(picture("hut"))))
             val files = FakeMediaSelectionFileRepository("hut.content", "hut.preview", "other.content")
 
-            DeletePollDraftUseCase(drafts, files)("group").getOrThrow()
+            DeletePollDraftUseCase(drafts, DeleteMediaSelectionFileUseCase(files))("group").getOrThrow()
 
             assertNull(drafts.drafts["group"])
             assertEquals(setOf("other.content"), files.files)

@@ -12,13 +12,13 @@ val contactImportModule =
     module {
         factory {
             ImportSharedIdentityUseCase(
-                identityShareRepository = get(),
-                contactRepository = get(),
+                decodeSharedIdentity = get(),
+                upsertImportedContact = get(),
                 cancelIdentityExchange = get(),
                 importRemoteIdentity = get(),
                 findRemoteIdentityPeerId = get(),
                 startManualIdentityExchange = get(),
-                deviceContactWriterRepository = get(),
+                addDeviceContact = get(),
                 importDeviceContacts = get(),
                 getContact = get()
             )
@@ -26,8 +26,8 @@ val contactImportModule =
 
         factory {
             VerifyContactByQrUseCase(
-                identityShareRepository = get(),
-                contactRepository = get(),
+                decodeSharedIdentity = get(),
+                upsertImportedContact = get(),
                 cancelIdentityExchange = get(),
                 importRemoteIdentity = get(),
                 startManualIdentityExchange = get(),

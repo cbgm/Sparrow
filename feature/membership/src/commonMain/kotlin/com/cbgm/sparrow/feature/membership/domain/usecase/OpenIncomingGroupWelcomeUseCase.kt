@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalEncryptionKeyPairUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedIncomingGroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPairSource
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
 import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 
@@ -16,8 +16,8 @@ import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
  */
 class OpenIncomingGroupWelcomeUseCase(
     private val security: GroupSecurityRepository,
-    private val localPublicIdentitySource: LocalPublicIdentitySource,
-    private val localEncryptionKeyPairSource: LocalEncryptionKeyPairSource
+    private val getLocalPublicIdentity: GetLocalPublicIdentityUseCase,
+    private val getLocalEncryptionKeyPair: GetLocalEncryptionKeyPairUseCase
 ) {
     suspend operator fun invoke(
         packet: GroupCreatedPacket,
@@ -44,8 +44,8 @@ class OpenIncomingGroupWelcomeUseCase(
                 "Group update sender is not part of the current epoch"
             }
         }
-        val local = localPublicIdentitySource.getLocalPublicIdentity().getOrThrow()
-        val localKeyPair = localEncryptionKeyPairSource.getEncryptionKeyPair().getOrThrow()
+        val local = getLocalPublicIdentity().getOrThrow()
+        val localKeyPair = getLocalEncryptionKeyPair().getOrThrow()
         val opened = security.openWelcome(
             packet = packet,
             senderContactId = senderContactId,

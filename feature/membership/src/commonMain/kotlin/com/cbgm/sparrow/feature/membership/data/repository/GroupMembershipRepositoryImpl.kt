@@ -2,15 +2,15 @@ package com.cbgm.sparrow.feature.membership.data.repository
 
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
-import com.cbgm.sparrow.feature.membership.data.GroupMembershipLock
-import com.cbgm.sparrow.feature.membership.data.GroupMembershipStateMachine
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupEpochSecurityDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupConversationMembershipDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingActivationDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingDeletionDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingRemovalDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingWelcomeDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLifecycleDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupReadyAcknowledgementDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.mapper.toDomain
@@ -20,9 +20,10 @@ import com.cbgm.sparrow.feature.membership.data.model.GroupLeaveRequirementDto
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
 import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.security.GroupSecurityRepositoryImpl
+import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipSnapshot
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
@@ -39,9 +40,9 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMemberK
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMembership
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationSecurityState
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipVerificationSnapshot
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
@@ -55,7 +56,6 @@ import kotlinx.coroutines.flow.transformLatest
 
 internal class GroupMembershipRepositoryImpl(
     private val securityStore: GroupSecurityStoreDataSource,
-    private val epochSecurity: GroupEpochSecurityDataSource,
     private val incomingWelcome: GroupIncomingWelcomeDataSource,
     private val readyAcknowledgement: GroupReadyAcknowledgementDataSource,
     private val incomingActivation: GroupIncomingActivationDataSource,
@@ -63,10 +63,13 @@ internal class GroupMembershipRepositoryImpl(
     private val incomingRemoval: GroupIncomingRemovalDataSource,
     private val operations: GroupMembershipLifecycleDataSource,
     private val membershipStore: GroupMembershipStoreDataSource,
-    private val groupSecurityRepository: GroupSecurityRepositoryImpl,
-    private val signingKeyPairSource: LocalSigningKeyPairSource,
-    private val membershipLock: GroupMembershipLock
+    private val ownerSecurity: GroupOwnerSecurityDataSource,
+    private val membershipLock: GroupMembershipLock,
+    private val conversationMembership: GroupConversationMembershipDataSource
 ) : GroupMembershipRepository {
+    override fun observeConversationMembership(groupId: String): Flow<GroupConversationMembershipSnapshot> =
+        conversationMembership.observeConversationMembership(groupId)
+
     override suspend fun getVerificationMembershipContext(groupId: String): Result<GroupVerificationMembershipContext> =
         runCatching {
             val security = securityStore.findState(groupId)
@@ -119,9 +122,10 @@ internal class GroupMembershipRepositoryImpl(
         groupId: String,
         epoch: Int,
         welcomePacketId: String,
-        recipientContactId: String
+        recipientContactId: String,
+        localIdentity: LocalGroupIdentity
     ): Result<Unit> = runCatching {
-        readyAcknowledgement.send(groupId, epoch, welcomePacketId, recipientContactId)
+        readyAcknowledgement.send(groupId, epoch, welcomePacketId, recipientContactId, localIdentity = localIdentity)
     }
 
     override suspend fun completeIncomingWelcome(
@@ -138,9 +142,10 @@ internal class GroupMembershipRepositoryImpl(
         packet: GroupMemberActivatedPacket,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray,
-        transportMode: String
+        transportMode: String,
+        localIdentity: LocalGroupIdentity
     ): Result<Boolean> = runCatching {
-        incomingActivation.authorize(packet, ownerContactId, ownerSigningPublicKey, transportMode)
+        incomingActivation.authorize(packet, ownerContactId, ownerSigningPublicKey, transportMode, localIdentity = localIdentity)
     }
 
     override suspend fun applyIncomingActivation(
@@ -149,7 +154,8 @@ internal class GroupMembershipRepositoryImpl(
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
         memberContactId: String?,
-        receivedAtEpochMilliseconds: Long
+        receivedAtEpochMilliseconds: Long,
+        localIdentity: LocalGroupIdentity
     ): Result<Boolean> = runCatching {
         incomingActivation.apply(
             packet,
@@ -157,15 +163,17 @@ internal class GroupMembershipRepositoryImpl(
             ownerSigningPublicKey,
             transportMode,
             memberContactId,
-            receivedAtEpochMilliseconds
+            receivedAtEpochMilliseconds,
+            localIdentity = localIdentity
         )
     }
 
     override suspend fun authorizeIncomingGroupRemoval(
         packet: GroupMemberRemovedPacket,
-        senderContactId: String
+        senderContactId: String,
+        localIdentity: LocalGroupIdentity
     ): Result<Boolean> = runCatching {
-        incomingRemoval.authorize(packet, senderContactId)
+        incomingRemoval.authorize(packet, senderContactId, localIdentity = localIdentity)
     }
 
     override suspend fun completeIncomingGroupRemoval(packet: GroupMemberRemovedPacket): Result<Unit> =
@@ -189,20 +197,23 @@ internal class GroupMembershipRepositoryImpl(
     override suspend fun receiveReadyAcknowledgement(
         memberContactId: String,
         packet: GroupReadyAcknowledgementPacket,
-        receivedAtEpochMilliseconds: Long
-    ): Result<Unit> = operations.receiveReadyAcknowledgement(memberContactId, packet, receivedAtEpochMilliseconds)
+        receivedAtEpochMilliseconds: Long,
+        localIdentity: LocalGroupIdentity
+    ): Result<Unit> = operations.receiveReadyAcknowledgement(memberContactId, packet, receivedAtEpochMilliseconds, localIdentity = localIdentity)
 
     override suspend fun receiveMemberActivationAcknowledgement(
         packet: GroupMemberActivationAcknowledgementPacket,
         acknowledgingContactId: String,
-        transportMode: String
-    ): Result<Unit> = operations.receiveMemberActivationAcknowledgement(packet, acknowledgingContactId, transportMode)
+        transportMode: String,
+        localIdentity: LocalGroupIdentity
+    ): Result<Unit> = operations.receiveMemberActivationAcknowledgement(packet, acknowledgingContactId, transportMode, localIdentity = localIdentity)
 
     override suspend fun receiveLeaveRequest(
         memberContactId: String,
         packet: GroupLeaveRequestPacket,
-        context: GroupMembershipContext
-    ): Result<GroupMemberRemovalResult> = operations.receiveLeaveRequest(memberContactId, packet, context)
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupMemberRemovalResult> = operations.receiveLeaveRequest(memberContactId, packet, context, localIdentity = localIdentity)
 
     override suspend fun resolveMetadataMessageSender(
         groupId: String,
@@ -241,14 +252,6 @@ internal class GroupMembershipRepositoryImpl(
                 ?.signingPublicKey
                 ?.copyOf()
         }
-    }
-
-    override suspend fun verifyGroupKeyConfirmation(
-        groupId: String,
-        epoch: Int,
-        confirmation: ByteArray
-    ): Result<Unit> = runCatching {
-        epochSecurity.verifyKeyConfirmation(groupId, epoch, confirmation)
     }
 
     override suspend fun resolveTransportEncryptionPublicKey(
@@ -341,10 +344,11 @@ internal class GroupMembershipRepositoryImpl(
     override suspend fun authorizeMetadataSend(
         groupId: String,
         localSigningPublicKey: ByteArray,
-        action: String
+        action: String,
+        localIdentity: LocalGroupIdentity
     ): Result<GroupMetadataSendContext> = runCatching {
         val state = securityStore.findState(groupId)
-            ?: recoverPendingOwnerEpoch(groupId, localSigningPublicKey)
+            ?: recoverPendingOwnerEpoch(groupId, localSigningPublicKey, localIdentity = localIdentity)
         check(state.localRole.isGroupAdminRole()) { "Only a group admin may change the $action" }
         check(state.localSigningPublicKey.contentEquals(localSigningPublicKey)) {
             "Local admin signing key does not match the group security state"
@@ -366,7 +370,8 @@ internal class GroupMembershipRepositoryImpl(
      */
     private suspend fun recoverPendingOwnerEpoch(
         groupId: String,
-        localSigningPublicKey: ByteArray
+        localSigningPublicKey: ByteArray,
+        localIdentity: LocalGroupIdentity
     ): GroupSecurityStateEntity =
         membershipLock.withLock {
             securityStore.findState(groupId)?.let { return@withLock it }
@@ -380,11 +385,11 @@ internal class GroupMembershipRepositoryImpl(
                         )
                 }
             ) { "Cannot reconstruct a group epoch after membership activation" }
-            val signingKeyPair = signingKeyPairSource.getSigningKeyPair().getOrThrow()
+            val signingKeyPair = localIdentity.signingKeyPair
             check(signingKeyPair.publicKey.contentEquals(localSigningPublicKey)) {
                 "Local group signing identity does not match"
             }
-            groupSecurityRepository.initializeOwnedGroup(
+            ownerSecurity.initializeOwnedGroup(
                 groupId = groupId,
                 createdAtEpochMilliseconds = rows.minOf { it.createdAtEpochMilliseconds },
                 localSigningKeyPair = signingKeyPair
@@ -517,26 +522,30 @@ internal class GroupMembershipRepositoryImpl(
     override suspend fun removeMember(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
-    ): Result<GroupMemberRemovalResult> = operations.removeMember(groupId, contactId, context)
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupMemberRemovalResult> = operations.removeMember(groupId, contactId, context, localIdentity = localIdentity)
 
     override suspend fun promoteMember(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
-    ): Result<GroupMemberPromotionResult> = operations.promoteMember(groupId, contactId, context)
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupMemberPromotionResult> = operations.promoteMember(groupId, contactId, context, localIdentity = localIdentity)
 
     override suspend fun rotateAfterAdminLeft(
         groupId: String,
         expectedEpoch: Int,
-        context: GroupMembershipContext
-    ): Result<Unit> = operations.rotateAfterAdminLeft(groupId, expectedEpoch, context)
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<Unit> = operations.rotateAfterAdminLeft(groupId, expectedEpoch, context, localIdentity = localIdentity)
 
     override suspend fun transferAdminAndLeave(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
-    ): Result<GroupLocalMembershipEnd> = operations.transferAdminAndLeave(groupId, contactId, context).map { it.toDomain() }
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupLocalMembershipEnd> = operations.transferAdminAndLeave(groupId, contactId, context, localIdentity = localIdentity).map { it.toDomain() }
 
     override suspend fun getLeaveRequirement(groupId: String): Result<GroupLeaveRequirement> =
         runCatching {
@@ -567,13 +576,15 @@ internal class GroupMembershipRepositoryImpl(
 
     override suspend fun leave(
         groupId: String,
-        context: GroupMembershipContext
-    ): Result<GroupLocalMembershipEnd> = operations.leaveGroup(groupId, context).map { it.toDomain() }
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupLocalMembershipEnd> = operations.leaveGroup(groupId, context, localIdentity = localIdentity).map { it.toDomain() }
 
     override suspend fun delete(
         groupId: String,
-        context: GroupMembershipContext
-    ): Result<Long> = operations.deleteGroupConversation(groupId, context)
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<Long> = operations.deleteGroupConversation(groupId, context, localIdentity = localIdentity)
 }
 
 /** Member-side statuses of an invitation the local user has not completed yet. */

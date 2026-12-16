@@ -20,7 +20,6 @@ kotlin {
             implementation(projects.feature.identity)
             implementation(projects.feature.membership)
             implementation(projects.feature.messaging)
-            implementation(projects.feature.transport)
 
             implementation(libs.bundles.coroutines)
             implementation(libs.bundles.koin.core)

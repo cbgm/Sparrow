@@ -8,13 +8,13 @@ import com.cbgm.sparrow.feature.membership.crypto.GroupCiphertext
 import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupEpochSecurityDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupPacketBroadcaster
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.model.GROUP_ADMIN_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_LEFT_ROLE
 import com.cbgm.sparrow.feature.membership.data.model.GROUP_MEMBER_ROLE
 import com.cbgm.sparrow.feature.membership.data.model.GroupWelcomeRecipientDto
-import com.cbgm.sparrow.protocol.backup.GroupKeyMaterial
+import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.protocol.handler.IncomingMessageRejectedException
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
@@ -33,7 +33,6 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class GroupSecurityRepositoryImplTest {
@@ -59,6 +58,13 @@ class GroupSecurityRepositoryImplTest {
         packetBroadcaster = GroupPacketBroadcaster(outbox),
         transactions = transactions
     )
+    private val ownerSecurity =
+        GroupOwnerSecurityDataSource(
+            groupCrypto = crypto,
+            payloadEncoder = encoder,
+            securityStore = GroupSecurityStoreDataSource(dao),
+            groupKeyStore = keyStorage
+        )
     private val manager =
         GroupSecurityRepositoryImpl(
             groupCrypto = crypto,
@@ -66,7 +72,8 @@ class GroupSecurityRepositoryImplTest {
             payloadEncoder = encoder,
             groupSecurityStore = GroupSecurityStoreDataSource(dao),
             groupKeyDataSource = keyStorage,
-            groupWelcomeSecurity = groupWelcomeSecurity
+            groupWelcomeSecurity = groupWelcomeSecurity,
+            ownerSecurity = ownerSecurity
         )
 
     @Test
@@ -92,7 +99,7 @@ class GroupSecurityRepositoryImplTest {
                 signingPublicKey = REMOTE_SIGNING_KEY,
                 role = GROUP_MEMBER_ROLE
             )
-            val welcome = manager.createOwnedGroup(
+            val welcome = ownerSecurity.createOwnedGroup(
                 groupId = GROUP_ID,
                 title = "Edited before acceptance",
                 createdAtEpochMilliseconds = 100L,
@@ -127,74 +134,6 @@ class GroupSecurityRepositoryImplTest {
             assertEquals(1, crypto.generatedGroupKeyCount)
             assertContentEquals(originalKey, requireNotNull(keyStorage.load(GROUP_ID, EPOCH)))
             assertTrue(REMOTE_CONTACT_ID in welcome.welcomePacketsByContactId)
-        }
-
-    @Test
-    fun localGroupDeletionClearsSecurityStateAndKeys() =
-        runTest {
-            manager
-                .createOwnedGroup(
-                    groupId = GROUP_ID,
-                    title = "Group",
-                    createdAtEpochMilliseconds = 100L,
-                    memberPayloads = emptyList(),
-                    memberKeys = emptyList(),
-                    recipients = emptyList(),
-                    localSigningKeyPair =
-                        LocalSigningKeyPair(
-                            publicKey = LOCAL_SIGNING_KEY,
-                            privateKey = LOCAL_SIGNING_KEY
-                        )
-                ).getOrThrow()
-
-            assertEquals(true, manager.isOwnedGroup(GROUP_ID).getOrThrow())
-            manager.deleteLocalGroup(GROUP_ID).getOrThrow()
-
-            assertNull(manager.isOwnedGroup(GROUP_ID).getOrThrow())
-            assertNull(keyStorage.load(GROUP_ID, EPOCH))
-        }
-
-    @Test
-    fun retiringMembershipDeletesContentKeyButKeepsRoutingKeysUntilRejoin() =
-        runTest {
-            val memberKey =
-                GroupMemberKeyEntity(
-                    groupId = GROUP_ID,
-                    epoch = EPOCH,
-                    contactId = REMOTE_CONTACT_ID,
-                    encryptionPublicKey = byteArrayOf(5),
-                    signingPublicKey = REMOTE_SIGNING_KEY,
-                    role = GROUP_ADMIN_ROLE
-                )
-            manager
-                .createOwnedGroup(
-                    groupId = GROUP_ID,
-                    title = "Group",
-                    createdAtEpochMilliseconds = 100L,
-                    memberPayloads = emptyList(),
-                    memberKeys = listOf(memberKey),
-                    recipients = emptyList(),
-                    localSigningKeyPair =
-                        LocalSigningKeyPair(
-                            publicKey = LOCAL_SIGNING_KEY,
-                            privateKey = LOCAL_SIGNING_KEY
-                        )
-                ).getOrThrow()
-
-            manager.retireLocalMembership(GROUP_ID, 200L).getOrThrow()
-
-            assertFalse(manager.isOwnedGroup(GROUP_ID).getOrThrow() ?: true)
-            assertNull(keyStorage.load(GROUP_ID, EPOCH))
-            assertEquals(GROUP_LEFT_ROLE, dao.findState(GROUP_ID)?.localRole)
-            assertContentEquals(
-                REMOTE_SIGNING_KEY,
-                dao.findMemberKey(GROUP_ID, EPOCH, REMOTE_CONTACT_ID)?.signingPublicKey
-            )
-
-            manager.clearRetiredMembershipBeforeRejoin(GROUP_ID).getOrThrow()
-
-            assertNull(dao.findState(GROUP_ID))
-            assertNull(dao.findMemberKey(GROUP_ID, EPOCH, REMOTE_CONTACT_ID))
         }
 
     @Test
@@ -233,7 +172,7 @@ class GroupSecurityRepositoryImplTest {
                 )
 
             val first =
-                manager
+                ownerSecurity
                     .createOwnedGroup(
                         groupId = GROUP_ID,
                         title = "Group",
@@ -251,7 +190,7 @@ class GroupSecurityRepositoryImplTest {
                         localSigningKeyPair = signingKeyPair
                     ).getOrThrow()
             val second =
-                manager
+                ownerSecurity
                     .createOwnedGroup(
                         groupId = GROUP_ID,
                         title = "Group",
@@ -308,7 +247,7 @@ class GroupSecurityRepositoryImplTest {
                     encryptionPublicKey = byteArrayOf(5)
                 )
 
-            manager
+            ownerSecurity
                 .createOwnedGroup(
                     groupId = GROUP_ID,
                     title = "Group",
@@ -319,7 +258,7 @@ class GroupSecurityRepositoryImplTest {
                     localSigningKeyPair = signingKeyPair
                 ).getOrThrow()
             val rotated =
-                manager
+                epochSecurity
                     .rotateOwnedGroup(
                         groupId = GROUP_ID,
                         title = "Group",
@@ -336,7 +275,7 @@ class GroupSecurityRepositoryImplTest {
                             )
                     ).getOrThrow()
 
-            assertEquals(EPOCH + 1, manager.findOwnedGroupEpoch(GROUP_ID).getOrThrow())
+            assertEquals(EPOCH + 1, dao.findState(GROUP_ID)?.currentEpoch)
             assertEquals(
                 EPOCH + 1,
                 rotated.welcomePacketsByContactId.getValue(REMOTE_CONTACT_ID).epoch
@@ -357,7 +296,7 @@ class GroupSecurityRepositoryImplTest {
             val localEncryptionKey = byteArrayOf(8)
             val unsignedPacket =
                 GroupCreatedPacket(
-                    packetId = manager.welcomePacketId(GROUP_ID, INVITATION_ID, 3),
+                    packetId = "group-welcome-$GROUP_ID-$INVITATION_ID-3",
                     groupId = GROUP_ID,
                     title = "Group",
                     createdAtEpochMilliseconds = 100L,
@@ -467,7 +406,7 @@ class GroupSecurityRepositoryImplTest {
     private fun contestingWelcome(localEncryptionKey: ByteArray): GroupCreatedPacket {
         val unsigned =
             GroupCreatedPacket(
-                packetId = manager.welcomePacketId(GROUP_ID, INVITATION_ID, 2),
+                packetId = "group-welcome-$GROUP_ID-$INVITATION_ID-2",
                 groupId = GROUP_ID,
                 title = "Group",
                 createdAtEpochMilliseconds = 100L,
@@ -482,18 +421,6 @@ class GroupSecurityRepositoryImplTest {
             )
         return unsigned.copy(ownerSignature = encoder.encodeWelcome(unsigned) + REMOTE_SIGNING_KEY)
     }
-
-    @Test
-    fun retiringThenDeletingLocalMembershipRemovesKeysAndSecurityState() =
-        runTest {
-            seedSecurityState()
-            // Removal packet authorization now belongs to Membership's packet workflow,
-            // not to GroupSecurityRepositoryImpl. Test its local security-state responsibilities.
-            manager.retireLocalMembership(GROUP_ID, 300L).getOrThrow()
-            assertEquals(null, keyStorage.load(GROUP_ID, EPOCH))
-            manager.deleteLocalGroup(GROUP_ID).getOrThrow()
-            assertEquals(null, dao.findState(GROUP_ID))
-        }
 
     @Test
     fun encryptsAndSignsWithCurrentEpochAndDecryptsForStoredMember() =
@@ -579,7 +506,7 @@ class GroupSecurityRepositoryImplTest {
             keyStorage.save(GROUP_ID, EPOCH, GROUP_KEY)
 
             val nextEpoch = EPOCH + 1
-            manager
+            epochSecurity
                 .rotateOwnedGroup(
                     groupId = GROUP_ID,
                     title = "Group",
@@ -619,7 +546,7 @@ class GroupSecurityRepositoryImplTest {
                     membershipChange = null
                 ).getOrThrow()
 
-            assertEquals(nextEpoch, manager.findOwnedGroupEpoch(GROUP_ID).getOrThrow())
+            assertEquals(nextEpoch, dao.findState(GROUP_ID)?.currentEpoch)
         }
 
     @Test
@@ -679,7 +606,7 @@ class GroupSecurityRepositoryImplTest {
             seedSecurityState()
 
             val result =
-                manager.rotateOwnedGroup(
+                epochSecurity.rotateOwnedGroup(
                     groupId = GROUP_ID,
                     title = "Group",
                     createdAtEpochMilliseconds = 100L,
@@ -711,7 +638,7 @@ class GroupSecurityRepositoryImplTest {
                 )
 
             assertTrue(result.isFailure)
-            assertEquals(EPOCH, manager.findCurrentEpoch(GROUP_ID).getOrThrow())
+            assertEquals(EPOCH, dao.findState(GROUP_ID)?.currentEpoch)
         }
 
     private suspend fun seedSecurityState() {

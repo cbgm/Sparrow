@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.linkpreview.domain.usecase
 
 import com.cbgm.sparrow.feature.linkpreview.domain.repository.LinkPreviewRepository
-import com.cbgm.sparrow.feature.transport.domain.usecase.GetCurrentNodeBaseUrlUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetCurrentNodeBaseUrlUseCase
 
 class GetLinkPreviewUseCase(
     private val repository: LinkPreviewRepository,

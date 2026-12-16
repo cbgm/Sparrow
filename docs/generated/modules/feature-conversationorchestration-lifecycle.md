@@ -10,8 +10,8 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/conversationorchestration/lifecycle` |
 | Build file | `feature/conversationorchestration/lifecycle/build.gradle.kts` |
-| Kotlin files | 33 |
-| Production Kotlin files | 31 |
+| Kotlin files | 32 |
+| Production Kotlin files | 30 |
 | Test Kotlin files | 2 |
 | Resource files | 0 |
 | Direct dependencies | 11 |

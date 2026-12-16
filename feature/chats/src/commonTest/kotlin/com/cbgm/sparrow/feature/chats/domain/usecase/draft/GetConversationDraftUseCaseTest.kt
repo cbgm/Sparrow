@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.chats.domain.usecase.draft
 
 import com.cbgm.sparrow.feature.chats.domain.model.draft.ConversationDraft
+import com.cbgm.sparrow.feature.media.domain.usecase.MediaSelectionFileExistsUseCase
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,7 +15,7 @@ class GetConversationDraftUseCaseTest {
             val useCase =
                 GetConversationDraftUseCase(
                     FakeConversationDraftRepository(draft),
-                    FakeMediaSelectionFileRepository("offer.content", "plan.content", "plan.preview")
+                    MediaSelectionFileExistsUseCase(FakeMediaSelectionFileRepository("offer.content", "plan.content", "plan.preview"))
                 )
 
             val restored = useCase("chat").getOrThrow()
@@ -27,7 +28,7 @@ class GetConversationDraftUseCaseTest {
     fun leavesOutAttachmentWhoseCopyIsGoneAndKeepsThatForGood() =
         runTest {
             val drafts = FakeConversationDraftRepository(ConversationDraft("chat", "Here is the offer", null, listOf(file("offer"), picture("plan"))))
-            val useCase = GetConversationDraftUseCase(drafts, FakeMediaSelectionFileRepository("offer.content"))
+            val useCase = GetConversationDraftUseCase(drafts, MediaSelectionFileExistsUseCase(FakeMediaSelectionFileRepository("offer.content")))
 
             val restored = useCase("chat").getOrThrow()
 
@@ -40,7 +41,7 @@ class GetConversationDraftUseCaseTest {
     fun dropsOnlyAMissingPreview() =
         runTest {
             val drafts = FakeConversationDraftRepository(ConversationDraft("chat", "", null, listOf(picture("plan"))))
-            val useCase = GetConversationDraftUseCase(drafts, FakeMediaSelectionFileRepository("plan.content"))
+            val useCase = GetConversationDraftUseCase(drafts, MediaSelectionFileExistsUseCase(FakeMediaSelectionFileRepository("plan.content")))
 
             val restored = useCase("chat").getOrThrow()
 
@@ -52,7 +53,7 @@ class GetConversationDraftUseCaseTest {
     fun removesDraftThatHadOnlyMissingAttachments() =
         runTest {
             val drafts = FakeConversationDraftRepository(ConversationDraft("chat", "", null, listOf(file("offer"))))
-            val useCase = GetConversationDraftUseCase(drafts, FakeMediaSelectionFileRepository())
+            val useCase = GetConversationDraftUseCase(drafts, MediaSelectionFileExistsUseCase(FakeMediaSelectionFileRepository()))
 
             val restored = useCase("chat").getOrThrow()
 
@@ -63,7 +64,7 @@ class GetConversationDraftUseCaseTest {
     @Test
     fun hasNothingWithoutDraft() =
         runTest {
-            val useCase = GetConversationDraftUseCase(FakeConversationDraftRepository(), FakeMediaSelectionFileRepository())
+            val useCase = GetConversationDraftUseCase(FakeConversationDraftRepository(), MediaSelectionFileExistsUseCase(FakeMediaSelectionFileRepository()))
 
             assertNull(useCase("chat").getOrThrow())
         }

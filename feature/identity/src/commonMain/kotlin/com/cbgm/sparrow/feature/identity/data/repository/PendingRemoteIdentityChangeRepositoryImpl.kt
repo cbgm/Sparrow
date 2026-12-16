@@ -8,13 +8,11 @@ import com.cbgm.sparrow.feature.identity.data.datasource.PendingRemoteIdentityCh
 import com.cbgm.sparrow.feature.identity.domain.model.AcceptedOwnInvitation
 import com.cbgm.sparrow.feature.identity.domain.model.PendingRemoteIdentityChange
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
-import com.cbgm.sparrow.protocol.mailbox.MailboxCapabilityLifecycle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 internal class PendingRemoteIdentityChangeRepositoryImpl(
-    private val source: PendingRemoteIdentityChangeDataSource,
-    private val mailboxCapabilityLifecycle: MailboxCapabilityLifecycle
+    private val source: PendingRemoteIdentityChangeDataSource
 ) : PendingRemoteIdentityChangeRepository {
     override suspend fun stage(candidate: PendingRemoteIdentityChange): Result<Unit> = safeSuspendCall {
         require(candidate.peerId.isNotBlank() && candidate.sourcePeerId.isNotBlank())
@@ -45,7 +43,7 @@ internal class PendingRemoteIdentityChangeRepositoryImpl(
     override fun observeAll(): Flow<List<PendingRemoteIdentityChange>> =
         source.observeAll().map { rows -> rows.map { it.toDomain() } }
 
-    override suspend fun approveReplacement(
+    override suspend fun confirmReplacement(
         peerId: String,
         invitationId: String,
         presentedSigningFingerprint: String,
@@ -85,7 +83,9 @@ internal class PendingRemoteIdentityChangeRepositoryImpl(
                     candidate.confirmedPreviousSigningPublicKey != null
             ) { "Identity change has no previous-key binding" }
         }
-        mailboxCapabilityLifecycle.revokeForContact(peerId).getOrThrow()
+    }
+
+    override suspend fun replaceConfirmedIdentity(peerId: String, invitationId: String): Result<Unit> = safeSuspendCall {
         check(source.replaceConfirmedIdentity(peerId, invitationId, SystemClock.nowEpochMilliseconds())) {
             "Identity change is no longer current or an old-identity packet is still being sent; retry later"
         }

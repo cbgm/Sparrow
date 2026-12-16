@@ -16,8 +16,8 @@ engine / delivery / message / groupstate / membership / lifecycle / incoming]
     CHAT[feature:chats]
     POLL[feature:polls]
     ATT[feature:attachments / media / voice]
-    MSG[feature:messaging]
-    TR[feature:transport]
+    MSG[feature:messaging
+outbox runner + transport]
     PROTO[protocol]
     DB[(data:database v55)]
 
@@ -36,7 +36,6 @@ engine / delivery / message / groupstate / membership / lifecycle / incoming]
     ORCH --> DB
     ORCH --> PROTO
     PROTO --> MSG
-    MSG --> TR
 ```
 
 Chats submits every write as a `ConversationCommand` to `ConversationOrchestrator`; the orchestration modules execute it as a workflow state machine. See [Conversation orchestration](conversation-orchestration.md).
@@ -60,7 +59,7 @@ Chats submits every write as a `ConversationCommand` to `ConversationOrchestrato
 | `:feature:membership` | group membership/security/admin lifecycle |
 | `:feature:conversationorchestration:*` | every conversation write and incoming packet as workflow state machines (`api`, `engine`, `delivery`, `message`, `groupstate`, `membership`, `lifecycle`, `incoming`) |
 | `:feature:messaging` | durable outbox/incoming-envelope execution |
-| `:feature:transport` | discovery, circuits, alias claims and mailbox transport |
+| `:feature:messaging` | discovery, circuits, alias claims and mailbox transport |
 | `:feature:applock` | application-lock setting/authentication boundary |
 | `:feature:notification` | app notifications/background synchronization |
 

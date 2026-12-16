@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.applock.domain.repository
 
-import com.cbgm.sparrow.core.util.result.ExpectedFailure
-import com.cbgm.sparrow.feature.applock.domain.model.AppLockSettings
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockConfiguration
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
 import kotlinx.coroutines.flow.Flow
 
@@ -10,7 +10,7 @@ interface AppLockRepository {
 
     fun observeSettingsIntegrity(): Flow<Unit>
 
-    fun observeSettings(): Flow<AppLockSettings>
+    fun observeConfiguration(): Flow<AppLockConfiguration>
 
     suspend fun setTimeout(timeout: AppLockTimeout): Result<Unit>
 
@@ -47,19 +47,3 @@ interface AppLockRepository {
      */
     suspend fun unlockProtectedData(pattern: List<Int>): Result<Unit>
 }
-
-class AppLockSettingsTamperedException(
-    cause: Throwable? = null
-) : IllegalStateException("App Lock settings integrity validation failed", cause)
-
-enum class AppLockPatternMatch {
-    UNLOCK,
-    WIPE,
-    NO_MATCH
-}
-
-class WipePatternMustDifferException :
-    IllegalArgumentException(
-        "The wipe pattern must be different from the unlock pattern"
-    ),
-    ExpectedFailure

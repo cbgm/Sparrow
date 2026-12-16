@@ -46,7 +46,7 @@ The current `settings.gradle.kts` declares **58 Gradle modules**.
 | `:feature:expenses` | group expenses, splits, balances, settlements, exchange rates |
 | `:feature:payment` | settle-up payments: bank details and SEPA payment QR codes |
 | `:feature:messaging` | durable outbox/incoming-envelope execution |
-| `:feature:transport` | discovery, circuits, alias claims and mailbox gateways |
+| `:feature:messaging` | discovery, circuits, alias claims and mailbox gateways |
 | `:feature:onboarding` | onboarding flows |
 | `:feature:notification` | notification/background integration |
 | `:feature:settings` | user/developer/network/AI/app-lock settings |

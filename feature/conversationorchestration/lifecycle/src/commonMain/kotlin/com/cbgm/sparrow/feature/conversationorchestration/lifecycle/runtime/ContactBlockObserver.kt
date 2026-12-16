@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime
 import com.cbgm.sparrow.core.util.flow.collectUntilHandled
 import com.cbgm.sparrow.core.util.flow.retryWithBackoff
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveBlockedContactIdsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.command.LifecycleCommand
 
@@ -13,14 +13,14 @@ import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.comma
  * A contact whose block could not be handled is tried again with backoff, not only when the blocklist changes.
  */
 class ContactBlockObserver internal constructor(
-    private val blocklistRepository: ContactBlocklistRepository,
+    private val observeBlockedContactIds: ObserveBlockedContactIdsUseCase,
     private val engine: WorkflowEngine
 ) {
     private val logger = SparrowLog.withTag("ContactBlockObserver")
 
     suspend fun run() {
         var completed: Set<String> = emptySet()
-        blocklistRepository.observeBlockedContactIds().retryWithBackoff().collectUntilHandled { blocked ->
+        observeBlockedContactIds().retryWithBackoff().collectUntilHandled { blocked ->
             completed = completed.intersect(blocked)
             completed = completed + (blocked - completed).filter { peerId -> handleBlocked(peerId) }
             completed.containsAll(blocked)

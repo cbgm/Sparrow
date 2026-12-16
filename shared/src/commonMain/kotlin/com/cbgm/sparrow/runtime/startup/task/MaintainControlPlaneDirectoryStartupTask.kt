@@ -16,7 +16,7 @@ class MaintainControlPlaneDirectoryStartupTask(
 
     override suspend fun run(): StartupTaskResult {
         while (currentCoroutineContext().isActive) {
-            val result = initialization.controlPlaneDirectorySynchronizer.refresh()
+            val result = initialization.refreshControlPlaneDirectory()
             delay(
                 (
                     if (result.isSuccess) {

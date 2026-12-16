@@ -10,8 +10,8 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/conversationorchestration/message` |
 | Build file | `feature/conversationorchestration/message/build.gradle.kts` |
-| Kotlin files | 130 |
-| Production Kotlin files | 121 |
+| Kotlin files | 141 |
+| Production Kotlin files | 132 |
 | Test Kotlin files | 9 |
 | Resource files | 0 |
 | Direct dependencies | 12 |
@@ -34,7 +34,7 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:identity`](../modules/feature-identity.md)
 - [`:feature:invite`](../modules/feature-invite.md)
 - [`:feature:membership`](../modules/feature-membership.md)
-- [`:feature:transport`](../modules/feature-transport.md)
+- [`:feature:messaging`](../modules/feature-messaging.md)
 - [`:protocol`](../modules/protocol.md)
 
 ## Dependents

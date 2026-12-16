@@ -1,28 +1,21 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
-import com.cbgm.sparrow.core.util.phone.LocalPhoneNumberSource
-import com.cbgm.sparrow.feature.membership.data.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.GroupMembershipLock
-import com.cbgm.sparrow.feature.membership.data.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPeerDto
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
-import com.cbgm.sparrow.feature.membership.data.security.GroupSecurityRepositoryImpl
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
+import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
+import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 
 /** Persists owner epoch and queues signed welcomes after a verified join request. */
 internal class GroupOwnerWelcomeDataSource(
     private val store: GroupMembershipStoreDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
     private val epoch: GroupEpochDataSource,
-    private val initialSecurity: GroupSecurityRepositoryImpl,
+    private val ownerSecurity: GroupOwnerSecurityDataSource,
     private val epochSecurity: GroupEpochSecurityDataSource,
     private val broadcaster: GroupPacketBroadcaster,
-    private val lock: GroupMembershipLock,
-    private val localIdentitySource: LocalPublicIdentitySource,
-    private val localSigningKeyPairSource: LocalSigningKeyPairSource,
-    private val localPhoneNumberSource: LocalPhoneNumberSource
+    private val lock: GroupMembershipLock
 ) {
     suspend fun sendWelcome(
         sourceId: String,
@@ -31,7 +24,8 @@ internal class GroupOwnerWelcomeDataSource(
         memberEncryptionPublicKey: ByteArray,
         memberSigningPublicKey: ByteArray,
         memberPhoneNumber: String,
-        updatedAtEpochMilliseconds: Long
+        updatedAtEpochMilliseconds: Long,
+        localIdentity: LocalGroupIdentity
     ) = lock.withLock {
         val handshake = requireNotNull(store.findBySourceInvitationId(sourceId)) {
             "Group membership handshake was not found"
@@ -70,13 +64,13 @@ internal class GroupOwnerWelcomeDataSource(
         val current = epoch.loadCurrentParticipantContacts(handshake.groupId)
             .filterNot { it.id == peer.id }
         val participants = (current + peer).sortedBy { it.id }
-        val identity = localIdentitySource.getLocalPublicIdentity().getOrThrow()
-        val localSigning = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
-        val phone = localPhoneNumberSource.getLocalPhoneNumber().getOrThrow()
+        val identity = localIdentity.publicIdentity
+        val localSigning = localIdentity.signingKeyPair
+        val phone = localIdentity.phoneNumber
         val payloads = epoch.createMemberPayloads(handshake.groupId, identity, phone, participants)
         val recipients = epoch.createRecipients(handshake.groupId, participants)
         if (currentState == null) {
-            initialSecurity.createOwnedGroup(
+            ownerSecurity.createOwnedGroup(
                 groupId = handshake.groupId,
                 title = title,
                 createdAtEpochMilliseconds = groupCreatedAtEpochMilliseconds,
@@ -89,7 +83,7 @@ internal class GroupOwnerWelcomeDataSource(
             // Creation has already persisted the owner-only first epoch and key.
             // Admit the first member to that SAME epoch, including recovery if
             // the initial welcome was committed before it was enqueued.
-            initialSecurity.createOwnedGroup(
+            ownerSecurity.createOwnedGroup(
                 groupId = handshake.groupId,
                 title = title,
                 createdAtEpochMilliseconds = groupCreatedAtEpochMilliseconds,

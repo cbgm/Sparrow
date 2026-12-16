@@ -24,26 +24,11 @@ class DataStoreSettingsLocalDataSource(
         dataStore.edit { putBoolean(KEY_DEVELOPER_MODE_ENABLED, enabled) }
     }
 
-    override suspend fun getBlockUnknownContactInvites(): Boolean =
-        dataStore.getBoolean(KEY_BLOCK_UNKNOWN_CONTACT_INVITES)
-
-    override suspend fun setBlockUnknownContactInvites(enabled: Boolean) {
-        dataStore.edit { putBoolean(KEY_BLOCK_UNKNOWN_CONTACT_INVITES, enabled) }
-    }
-
-    override suspend fun getBlockedContactIds(): String? = dataStore.getString(KEY_BLOCKED_CONTACT_IDS)
-
-    override suspend fun setBlockedContactIds(contactIds: String) {
-        dataStore.edit { putString(KEY_BLOCKED_CONTACT_IDS, contactIds) }
-    }
-
     override suspend fun clear() {
         dataStore.edit {
             removeString(KEY_LANGUAGE_TAG)
             removeString(KEY_THEME_MODE)
             removeBoolean(KEY_DEVELOPER_MODE_ENABLED)
-            removeBoolean(KEY_BLOCK_UNKNOWN_CONTACT_INVITES)
-            removeString(KEY_BLOCKED_CONTACT_IDS)
         }
     }
 
@@ -52,7 +37,5 @@ class DataStoreSettingsLocalDataSource(
         const val KEY_LANGUAGE_TAG = "${PREFIX}language_tag"
         const val KEY_THEME_MODE = "${PREFIX}theme_mode"
         const val KEY_DEVELOPER_MODE_ENABLED = "${PREFIX}developer_mode_enabled"
-        const val KEY_BLOCK_UNKNOWN_CONTACT_INVITES = "${PREFIX}block_unknown_contact_invites"
-        const val KEY_BLOCKED_CONTACT_IDS = "${PREFIX}blocked_contact_ids"
     }
 }

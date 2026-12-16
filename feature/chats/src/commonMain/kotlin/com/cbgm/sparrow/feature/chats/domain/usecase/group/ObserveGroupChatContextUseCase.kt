@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.chats.domain.usecase.group
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveMessageAttachmentPartsUseCase
 import com.cbgm.sparrow.feature.chats.domain.model.MessageHistoryCursor
 import com.cbgm.sparrow.feature.chats.domain.model.group.GroupChatContext
 import com.cbgm.sparrow.feature.chats.domain.model.group.GroupConversation
@@ -8,9 +9,10 @@ import com.cbgm.sparrow.feature.chats.domain.model.group.GroupPin
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupConversationReadRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupPinReadRepository
 import com.cbgm.sparrow.feature.contacts.domain.model.Contact
-import com.cbgm.sparrow.feature.contacts.domain.repository.ContactRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactsUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
-import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
+import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministrationUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupConversationMembershipUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -19,8 +21,10 @@ import kotlinx.coroutines.flow.onStart
 
 class ObserveGroupChatContextUseCase(
     private val conversationRepository: GroupConversationReadRepository,
-    private val membershipRepository: GroupMembershipRepository,
-    private val contactRepository: ContactRepository,
+    private val observeMessageAttachmentParts: ObserveMessageAttachmentPartsUseCase,
+    private val observeGroupConversationMembership: ObserveGroupConversationMembershipUseCase,
+    private val observeGroupAdministration: ObserveGroupAdministrationUseCase,
+    private val observeContacts: ObserveContactsUseCase,
     private val pinRepository: GroupPinReadRepository
 ) {
     operator fun invoke(
@@ -29,7 +33,12 @@ class ObserveGroupChatContextUseCase(
     ): Flow<GroupChatContext> {
         val conversationFlow =
             conversationRepository
-                .observe(groupId, oldestCursor)
+                .observe(
+                    groupId = groupId,
+                    attachmentParts = observeMessageAttachmentParts::invoke,
+                    membership = observeGroupConversationMembership(groupId),
+                    oldestCursor = oldestCursor
+                )
                 .map { conversation -> ConversationSnapshot(conversation = conversation) }
                 .catch { error ->
                     SparrowLog.error("ObserveGroupChatContextUseCase", "Could not observe group conversation", error)
@@ -37,8 +46,7 @@ class ObserveGroupChatContextUseCase(
                 }
 
         val contactsFlow: Flow<List<Contact>> =
-            contactRepository
-                .observeContacts()
+            observeContacts()
                 .onStart { emit(emptyList()) }
                 .catch { error ->
                     SparrowLog.error("ObserveGroupChatContextUseCase", "Could not observe group contacts", error)
@@ -56,8 +64,7 @@ class ObserveGroupChatContextUseCase(
 
         val metadataFlow =
             combine(
-                membershipRepository
-                    .observeAdministration(groupId)
+                observeGroupAdministration(groupId)
                     .onStart { emit(GroupAdministrationState()) },
                 contactsFlow,
                 pinFlow

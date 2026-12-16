@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.expenses.presentation.create.model
 
-import com.cbgm.sparrow.feature.expenses.domain.ExpenseMoney
+import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseMoney
 import com.cbgm.sparrow.feature.expenses.presentation.common.mapper.toExpenseAmountLabel
 import com.cbgm.sparrow.feature.media.presentation.model.VisualMediaSelectionUi
 

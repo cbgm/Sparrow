@@ -5,8 +5,8 @@ import com.cbgm.sparrow.feature.payment.data.mapper.toBankDetails
 import com.cbgm.sparrow.feature.payment.data.mapper.toDto
 import com.cbgm.sparrow.feature.payment.data.model.BankDetailsDto
 import com.cbgm.sparrow.feature.payment.device.BankDetailsStorage
-import com.cbgm.sparrow.feature.payment.domain.SepaPaymentPolicy
 import com.cbgm.sparrow.feature.payment.domain.model.BankDetails
+import com.cbgm.sparrow.feature.payment.domain.model.SepaPaymentPolicy
 import com.cbgm.sparrow.feature.payment.domain.repository.BankDetailsRepository
 import kotlinx.serialization.json.Json
 

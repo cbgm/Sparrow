@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectIfNull
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectUnless
 import com.cbgm.sparrow.feature.identity.domain.model.PendingRemoteIdentityChange
@@ -15,7 +15,7 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.GetMembershipHandshake
  * proposed keys, so they never replace the trusted ones here.
  */
 class StageIncomingIdentityReviewUseCase(
-    private val blocklistRepository: ContactBlocklistRepository,
+    private val isContactBlocked: IsContactBlockedUseCase,
     private val getMembershipHandshake: GetMembershipHandshakeUseCase,
     private val stagePendingRemoteIdentityChange: StagePendingRemoteIdentityChangeUseCase
 ) {
@@ -25,7 +25,7 @@ class StageIncomingIdentityReviewUseCase(
      */
     suspend fun forContact(change: PendingRemoteIdentityChange, requireSenderPeer: Boolean = false): Result<Unit> =
         safeSuspendCall(logFailure = false) {
-            if (blocklistRepository.isBlocked(change.peerId).getOrThrow()) return@safeSuspendCall
+            if (isContactBlocked(change.peerId).getOrThrow()) return@safeSuspendCall
             if (requireSenderPeer) {
                 check(change.peerId == change.sourcePeerId) { "Identity review does not match the invitation contact" }
             }
@@ -57,7 +57,7 @@ class StageIncomingIdentityReviewUseCase(
      */
     suspend fun forGroupJoin(join: MembershipJoinRequest, receivedAtEpochMilliseconds: Long): Result<Unit> =
         safeSuspendCall(logFailure = false) {
-            if (blocklistRepository.isBlocked(join.peerId).getOrThrow()) return@safeSuspendCall
+            if (isContactBlocked(join.peerId).getOrThrow()) return@safeSuspendCall
             val handshake =
                 rejectIfNull(getMembershipHandshake(join.sourceId).getOrThrow()) {
                     "Verified JOIN has no pending group membership"

@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
-import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveConnectionModeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveConnectionModeUseCase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent

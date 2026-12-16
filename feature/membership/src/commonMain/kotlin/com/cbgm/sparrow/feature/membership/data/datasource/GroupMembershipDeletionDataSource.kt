@@ -3,13 +3,12 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
-import com.cbgm.sparrow.feature.membership.data.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.model.GROUP_LEFT_ROLE
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 
@@ -17,7 +16,6 @@ import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 internal class GroupMembershipDeletionDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val localSigningKeyPairSource: LocalSigningKeyPairSource,
     private val protocolOutbox: ProtocolOutbox,
     private val membershipPacketProtocol: GroupMembershipPacketProtocol,
     private val packetBroadcaster: GroupPacketBroadcaster,
@@ -27,14 +25,15 @@ internal class GroupMembershipDeletionDataSource(
 ) {
     suspend fun deleteGroupConversation(
         groupId: String,
-        context: GroupMembershipContext
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
     ): Result<Long> =
         runCatching {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             val localRole = securityStore.findLocalRole(groupId)
             if (localRole != null) {
                 if (localRole != GROUP_LEFT_ROLE) {
-                    administration.leaveGroup(groupId, context).getOrThrow()
+                    administration.leaveGroup(groupId, context, localIdentity = localIdentity).getOrThrow()
                 }
                 membershipStore.deleteByGroupId(groupId)
                 return@runCatching SystemClock.nowEpochMilliseconds()
@@ -46,15 +45,16 @@ internal class GroupMembershipDeletionDataSource(
                     membership.perspective == GroupMembershipPerspective.OWNER.name
                 }
             if (hasOwnerMembership) {
-                deleteOwnedGroupConversation(groupId, memberships)
+                deleteOwnedGroupConversation(groupId, memberships, localIdentity = localIdentity)
             } else {
-                deleteJoinedGroupConversation(groupId, memberships, context)
+                deleteJoinedGroupConversation(groupId, memberships, context, localIdentity = localIdentity)
             }
         }
 
     private suspend fun deleteOwnedGroupConversation(
         groupId: String,
-        memberships: List<GroupMembershipEntity>
+        memberships: List<GroupMembershipEntity>,
+        localIdentity: LocalGroupIdentity
     ): Long =
         membershipLock.withLock {
             val now =
@@ -65,7 +65,7 @@ internal class GroupMembershipDeletionDataSource(
             val epoch =
                 securityStore.findOwnedGroupEpoch(groupId)
                     ?: GroupConversationDeletedPacket.PENDING_GROUP_EPOCH
-            val signingKeyPair = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
+            val signingKeyPair = localIdentity.signingKeyPair
 
             val packetsByContactId =
                 memberships
@@ -93,7 +93,8 @@ internal class GroupMembershipDeletionDataSource(
     private suspend fun deleteJoinedGroupConversation(
         groupId: String,
         memberships: List<GroupMembershipEntity>,
-        context: GroupMembershipContext
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
     ): Long {
         val membership =
             memberships
@@ -106,7 +107,7 @@ internal class GroupMembershipDeletionDataSource(
                 }.maxByOrNull(GroupMembershipEntity::updatedAtEpochMilliseconds)
         if (membership != null) {
             when (membership.status) {
-                GroupMembershipStatus.ACTIVE.name -> administration.leaveGroup(groupId, context).getOrThrow()
+                GroupMembershipStatus.ACTIVE.name -> administration.leaveGroup(groupId, context, localIdentity = localIdentity).getOrThrow()
                 GroupMembershipStatus.STAGED.name,
                 GroupMembershipStatus.JOIN_REQUEST_SENT.name,
                 GroupMembershipStatus.WAITING_FOR_ACTIVATION.name -> {
@@ -117,7 +118,7 @@ internal class GroupMembershipDeletionDataSource(
                                 groupId = groupId,
                                 challenge = membership.challenge,
                                 memberSigningKeyPair =
-                                    localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
+                                    localIdentity.signingKeyPair
                             ).getOrThrow()
                     protocolOutbox.enqueue(membership.contactId, decline).getOrThrow()
                 }

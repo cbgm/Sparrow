@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -49,7 +50,8 @@ fun VoiceMessageListItem(
         durationMilliseconds = part.durationMilliseconds,
         playbackPositionMilliseconds = uiState.playbackPositionMilliseconds,
         isPlaying = uiState.isPlaying,
-        onPlayPauseClick = viewModel::togglePlayback,
+        isDownloading = part.localFilePath == null,
+        onPlayPauseClick = { part.localFilePath?.let(viewModel::togglePlayback) },
         modifier = modifier
     )
 }
@@ -60,6 +62,7 @@ private fun VoiceMessageListItemBody(
     durationMilliseconds: Long,
     playbackPositionMilliseconds: Long,
     isPlaying: Boolean,
+    isDownloading: Boolean,
     onPlayPauseClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -70,17 +73,25 @@ private fun VoiceMessageListItemBody(
     ) {
         FilledIconButton(
             onClick = onPlayPauseClick,
+            enabled = !isDownloading,
             modifier = Modifier.size(Dimens.VoiceList.playButtonSize),
             shape = CircleShape,
             colors = IconButtonDefaults.filledIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
             )
         ) {
-            Icon(
-                imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
+            if (isDownloading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(Dimens.MessageBubble.progressSize),
+                    strokeWidth = Dimens.MessageBubble.progressStrokeWidth
+                )
+            } else {
+                Icon(
+                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
         }
         Text(
             text = title,
@@ -109,6 +120,7 @@ private fun VoiceMessageListItemPreview() {
             durationMilliseconds = 6_000L,
             playbackPositionMilliseconds = 0L,
             isPlaying = false,
+            isDownloading = false,
             onPlayPauseClick = {}
         )
     }

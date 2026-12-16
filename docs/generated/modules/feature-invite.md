@@ -10,12 +10,12 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/invite` |
 | Build file | `feature/invite/build.gradle.kts` |
-| Kotlin files | 35 |
-| Production Kotlin files | 35 |
+| Kotlin files | 34 |
+| Production Kotlin files | 34 |
 | Test Kotlin files | 0 |
 | Resource files | 0 |
 | Direct dependencies | 4 |
-| Direct dependents | 9 |
+| Direct dependents | 10 |
 
 ## Source sets
 
@@ -37,5 +37,6 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:conversationorchestration:lifecycle`](../modules/feature-conversationorchestration-lifecycle.md)
 - [`:feature:conversationorchestration:membership`](../modules/feature-conversationorchestration-membership.md)
 - [`:feature:conversationorchestration:message`](../modules/feature-conversationorchestration-message.md)
+- [`:feature:notification`](../modules/feature-notification.md)
 - [`:navigation`](../modules/navigation.md)
 - [`:shared`](../modules/shared.md)

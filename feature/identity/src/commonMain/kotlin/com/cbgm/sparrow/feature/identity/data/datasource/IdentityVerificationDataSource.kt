@@ -9,9 +9,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.packet.ContactVerificationReceiptPacket
 import com.cbgm.sparrow.protocol.version.ProtocolVersion
@@ -20,8 +18,8 @@ import kotlinx.coroutines.sync.withLock
 
 internal class IdentityVerificationDataSource(
     private val remoteIdentityDao: RemoteIdentityDao,
-    private val localPublicIdentitySource: LocalPublicIdentitySource,
-    private val localSigningKeyPairSource: LocalSigningKeyPairSource,
+    private val localPublicIdentitySource: LocalIdentityKeyDataSource,
+    private val localSigningKeyPairSource: LocalIdentityKeyDataSource,
     private val detachedSignatureCrypto: DetachedSignatureCrypto,
     private val payloadEncoder: IdentityVerificationReceiptEncoder,
     private val protocolOutbox: ProtocolOutbox

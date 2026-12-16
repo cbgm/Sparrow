@@ -13,6 +13,8 @@ class LocalIdentityProfileRepositoryImpl(
     override suspend fun loadPhoneName(): Result<Pair<String, String>?> =
         safeSuspendCall { dataSource.loadPhoneName() }
 
+    override suspend fun requirePhoneNumber(): Result<String> = dataSource.getLocalPhoneNumber()
+
     override suspend fun loadPhoneNumber(): Result<String?> =
         safeSuspendCall { dataSource.loadPhoneNumber() }
 
@@ -24,12 +26,6 @@ class LocalIdentityProfileRepositoryImpl(
             require(phoneNumber.isNotBlank()) { "Phone number must not be blank" }
             dataSource.savePhoneName(phoneNumber = phoneNumber, name = name)
         }
-
-    override fun keepPhoneVerificationToken(token: String) =
-        dataSource.keepPhoneVerificationToken(token)
-
-    override fun observePhoneVerificationLimitReached(): Flow<Boolean> =
-        dataSource.observePhoneVerificationLimitReached()
 
     override suspend fun deletePhoneName(): Result<Unit> =
         safeSuspendCall { dataSource.deletePhoneName() }

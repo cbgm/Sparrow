@@ -1,5 +1,7 @@
 package com.cbgm.sparrow.feature.settings.presentation.network.mapper
 
+import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpointStatus
+import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneReachability
 import com.cbgm.sparrow.feature.settings.presentation.network.model.ControlPlaneAddSource
 import com.cbgm.sparrow.feature.settings.presentation.network.model.ControlPlaneDirectoryError
 import com.cbgm.sparrow.feature.settings.presentation.network.model.ControlPlaneSettingsError
@@ -7,8 +9,6 @@ import com.cbgm.sparrow.feature.settings.presentation.network.model.ControlPlane
 import com.cbgm.sparrow.feature.settings.presentation.network.model.ControlPlaneUi
 import com.cbgm.sparrow.feature.settings.presentation.network.model.ControlPlaneUiSource
 import com.cbgm.sparrow.feature.settings.presentation.network.model.ControlPlaneUiStatus
-import com.cbgm.sparrow.feature.transport.domain.model.ControlPlaneEndpointStatus
-import com.cbgm.sparrow.feature.transport.domain.model.ControlPlaneReachability
 
 /**
  * A Control Plane may be independently configured by the user AND discovered

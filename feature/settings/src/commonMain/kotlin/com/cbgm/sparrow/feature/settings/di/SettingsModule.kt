@@ -1,7 +1,8 @@
 package com.cbgm.sparrow.feature.settings.di
 
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockSettingsUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockConfigurationUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockUnlockPatternUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockWipePatternUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.SaveAppLockUnlockPatternUseCase
@@ -9,11 +10,9 @@ import com.cbgm.sparrow.feature.applock.domain.usecase.SaveAppLockWipePatternUse
 import com.cbgm.sparrow.feature.applock.domain.usecase.SetAppLockTimeoutUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.SetAppLockWipeAfterFailedAttemptsUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.VerifyAppLockPatternUseCase
-import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.settings.data.datasource.DataStoreSettingsLocalDataSource
 import com.cbgm.sparrow.feature.settings.data.datasource.DeveloperErrorLogStorageDataSource
 import com.cbgm.sparrow.feature.settings.data.datasource.SettingsLocalDataSource
-import com.cbgm.sparrow.feature.settings.data.repository.ContactBlocklistRepositoryImpl
 import com.cbgm.sparrow.feature.settings.data.repository.DeveloperErrorLogRepositoryImpl
 import com.cbgm.sparrow.feature.settings.data.repository.LicencesRepositoryImpl
 import com.cbgm.sparrow.feature.settings.data.repository.SettingsRepositoryImpl
@@ -29,18 +28,11 @@ import com.cbgm.sparrow.feature.settings.domain.usecase.GetDeveloperEnabledUseCa
 import com.cbgm.sparrow.feature.settings.domain.usecase.GetLicensesUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.InitAppLanguageUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.InitAppThemeModeUseCase
-import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveBlockUnknownContactInvitesUseCase
-import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveBlockedContactIdsUseCase
-import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveControlPlaneSettingsContextUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveDeveloperErrorsUseCase
-import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveDirectIdentitySetupModeUseCase
-import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveLastBackupAtUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.ObserveSettingsDomainContextUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.SetAppLanguageUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.SetAppThemeModeUseCase
-import com.cbgm.sparrow.feature.settings.domain.usecase.SetBlockUnknownContactInvitesUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.SetDeveloperEnabledUseCase
-import com.cbgm.sparrow.feature.settings.domain.usecase.SetDirectIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.settings.presentation.applock.AppLockSettingsViewModel
 import com.cbgm.sparrow.feature.settings.presentation.developer.DeveloperMenuViewModel
 import com.cbgm.sparrow.feature.settings.presentation.developer.nodes.DeveloperNodesViewModel
@@ -61,7 +53,7 @@ val settingsModule =
         }
 
         single(createdAtStart = true) {
-            DeveloperErrorLogStorageDataSource(dataStore = get()).also(SparrowLog::installErrorSink)
+            DeveloperErrorLogStorageDataSource(dataStore = get(), applicationScope = get<ApplicationCoroutineScope>()).also(SparrowLog::installErrorSink)
         }
 
         single<DeveloperErrorLogRepository> {
@@ -72,13 +64,8 @@ val settingsModule =
             SettingsRepositoryImpl(
                 buildInfoDataSource = get(),
                 settingsDataSource = get(),
-                systemLanguageDataSource = get(),
-                backupStatus = get()
+                systemLanguageDataSource = get()
             )
-        }
-
-        single<ContactBlocklistRepository> {
-            ContactBlocklistRepositoryImpl(settingsDataSource = get())
         }
 
         single<LicensesRepository> {
@@ -122,32 +109,11 @@ val settingsModule =
         }
 
         factory {
-            ObserveDirectIdentitySetupModeUseCase(repository = get())
-        }
-
-        factory {
-            SetDirectIdentitySetupModeUseCase(repository = get())
-        }
-
-        factory {
-            ObserveBlockUnknownContactInvitesUseCase(repository = get())
-        }
-
-        factory {
-            SetBlockUnknownContactInvitesUseCase(repository = get())
-        }
-
-        factory {
-            ObserveBlockedContactIdsUseCase(repository = get())
-        }
-        factory { ObserveLastBackupAtUseCase(repository = get()) }
-
-        factory {
             ObserveSettingsDomainContextUseCase(
                 observeDirectIdentitySetupMode = get(),
                 observeBlockUnknownContactInvites = get(),
                 observeBlockedContactIds = get(),
-                observeLastBackupAt = get(),
+                observeLastBackup = get(),
                 observeLocalEmbeddingState = get(),
                 observeSemanticSearchState = get(),
                 observeMessageSafetyState = get()
@@ -155,14 +121,7 @@ val settingsModule =
         }
 
         factory {
-            ObserveControlPlaneSettingsContextUseCase(
-                configuration = get(),
-                statusStore = get()
-            )
-        }
-
-        factory {
-            ClearLocalDataUseCase(settingsRepository = get(), directIdentitySetupModeRepository = get())
+            ClearLocalDataUseCase(settingsRepository = get(), resetDirectIdentitySetupMode = get(), clearContactBlocklist = get())
         }
 
         factory {
@@ -181,7 +140,7 @@ val settingsModule =
 
         viewModel {
             AppLockSettingsViewModel(
-                observeAppLockSettings = get<ObserveAppLockSettingsUseCase>(),
+                observeAppLockConfiguration = get<ObserveAppLockConfigurationUseCase>(),
                 setAppLockTimeout = get<SetAppLockTimeoutUseCase>(),
                 setAppLockWipeAfterFailedAttempts = get<SetAppLockWipeAfterFailedAttemptsUseCase>(),
                 saveUnlockPattern = get<SaveAppLockUnlockPatternUseCase>(),
@@ -215,7 +174,7 @@ val settingsModule =
         viewModel {
             ControlPlaneSettingsViewModel(
                 savedStateHandle = get(),
-                observeControlPlaneSettingsContext = get(),
+                observeControlPlaneSources = get(),
                 refreshControlPlaneHealth = get(),
                 addManualControlPlane = get(),
                 removeManualControlPlane = get(),

@@ -12,7 +12,7 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.core.util.time.formatMessageTimestamp
 import com.cbgm.sparrow.feature.media.domain.model.VisualMediaSelection
-import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
+import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFilesUseCase
 import com.cbgm.sparrow.feature.media.presentation.mapper.toDomain
 import com.cbgm.sparrow.feature.media.presentation.mapper.toUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionResultUi
@@ -20,6 +20,12 @@ import com.cbgm.sparrow.feature.media.presentation.model.MediaSourceUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaTypeUi
 import com.cbgm.sparrow.feature.media.presentation.model.VisualMediaSelectionUi
 import com.cbgm.sparrow.feature.media.presentation.model.localFilePaths
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MAX_DESCRIPTION_LENGTH
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MAX_EXPIRY_MINUTES
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MAX_MEDIA_ITEMS
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MAX_OPTIONS
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MAX_QUESTION_LENGTH
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MIN_OPTIONS
 import com.cbgm.sparrow.feature.polls.domain.model.PollDraft
 import com.cbgm.sparrow.feature.polls.domain.model.RestoredPollDraft
 import com.cbgm.sparrow.feature.polls.domain.usecase.DeletePollDraftUseCase
@@ -30,12 +36,6 @@ import com.cbgm.sparrow.feature.polls.presentation.create.mapper.toPoll
 import com.cbgm.sparrow.feature.polls.presentation.create.model.CreatePollUiEvent
 import com.cbgm.sparrow.feature.polls.presentation.create.model.CreatePollUiState
 import com.cbgm.sparrow.feature.polls.presentation.create.model.PollOptionEditorUi
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_DESCRIPTION_LENGTH
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_EXPIRY_MINUTES
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_MEDIA_ITEMS
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_OPTIONS
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_QUESTION_LENGTH
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MIN_OPTIONS
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Creates a poll for one group. What is entered is kept as the group's poll draft: saved about a second after the last
@@ -55,7 +56,7 @@ import kotlinx.coroutines.launch
 @OptIn(FlowPreview::class)
 class CreatePollViewModel(
     savedStateHandle: SavedStateHandle,
-    private val mediaFiles: MediaSelectionFileRepository,
+    private val deleteMediaSelectionFiles: DeleteMediaSelectionFilesUseCase,
     private val finishPoll: FinishPollUseCase,
     private val getDraft: GetPollDraftUseCase,
     private val saveDraft: SavePollDraftUseCase,
@@ -87,7 +88,7 @@ class CreatePollViewModel(
             _uiState.map { it.toDraft() }
                 .distinctUntilChanged()
                 .drop(1)
-                .debounce(SAVE_DELAY_MILLISECONDS)
+                .debounce(SAVE_DELAY_MILLISECONDS.milliseconds)
                 .collect(::persist)
         }
     }
@@ -258,9 +259,7 @@ class CreatePollViewModel(
     private fun deletePendingSelections(media: List<VisualMediaSelectionUi>) {
         if (media.isEmpty()) return
         applicationScope.launch {
-            media.flatMap { it.localFilePaths }
-                .distinct()
-                .forEach { path -> mediaFiles.delete(path) }
+            deleteMediaSelectionFiles(media.flatMap { it.localFilePaths })
         }
     }
 

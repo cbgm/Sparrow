@@ -14,6 +14,7 @@ kotlin {
             implementation(projects.core.crypto)
             implementation(libs.libsodium)
             implementation(projects.protocol)
+            implementation(projects.feature.identity)
             implementation(projects.data.database)
             implementation(projects.data.datastore)
             implementation(libs.bundles.coroutines)

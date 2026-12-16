@@ -3,13 +3,13 @@ package com.cbgm.sparrow.feature.embedding.data.repository
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.embedding.data.model.LocalEmbeddingModel
 import com.cbgm.sparrow.feature.embedding.data.model.normalizedPrefix
-import com.cbgm.sparrow.feature.embedding.data.platform.EmbeddingInputType
 import com.cbgm.sparrow.feature.embedding.data.platform.EmbeddingModelLocalDataSource
 import com.cbgm.sparrow.feature.embedding.data.platform.LocalTextEmbedder
 import com.cbgm.sparrow.feature.embedding.data.storage.LocalEmbeddingSettingsStorage
+import com.cbgm.sparrow.feature.embedding.domain.model.EmbeddingInputType
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingFeature
+import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModel
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModelState
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingState
 import com.cbgm.sparrow.feature.embedding.domain.repository.LocalEmbeddingRepository
@@ -130,6 +130,15 @@ class LocalEmbeddingRepositoryImpl(
             )
         }
     }
+
+    override suspend fun embed(
+        text: String,
+        inputType: EmbeddingInputType,
+        dimensions: Int
+    ): Result<FloatArray> =
+        safeSuspendCall(logFailure = false) {
+            embedder.embed(text = text, inputType = inputType).normalizedPrefix(dimensions)
+        }
 
     private suspend fun validateEmbedder() {
         val embedding =

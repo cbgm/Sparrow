@@ -20,6 +20,7 @@ kotlin {
             implementation(projects.data.datastore)
             implementation(projects.feature.embedding)
             implementation(projects.feature.applock)
+            implementation(projects.feature.backup)
             implementation(projects.core.ui)
             implementation(projects.feature.identity)
             implementation(projects.feature.contacts)
@@ -28,7 +29,7 @@ kotlin {
             implementation(projects.feature.voice)
             implementation(projects.feature.search)
             implementation(projects.feature.safety)
-            implementation(projects.feature.transport)
+            implementation(projects.feature.messaging)
 
             implementation(libs.bundles.compose)
             implementation(libs.bundles.coroutines)

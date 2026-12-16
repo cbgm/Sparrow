@@ -19,6 +19,7 @@ kotlin {
             implementation(projects.core.crypto)
             implementation(libs.libsodium)
             implementation(projects.protocol)
+            implementation(projects.feature.messaging)
             implementation(projects.feature.media)
             implementation(projects.core.ui)
             implementation(projects.feature.avatar)
@@ -26,7 +27,6 @@ kotlin {
             implementation(libs.bundles.compose)
             implementation(libs.bundles.coroutines)
             implementation(libs.bundles.koin.compose)
-            implementation(libs.okio)
         }
 
         androidMain.dependencies {

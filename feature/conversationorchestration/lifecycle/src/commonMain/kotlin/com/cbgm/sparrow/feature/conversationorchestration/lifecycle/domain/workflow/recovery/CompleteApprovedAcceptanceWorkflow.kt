@@ -9,12 +9,12 @@ import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.comma
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.command.MessageCommand
 import com.cbgm.sparrow.feature.identity.domain.model.ApprovedIdentityReconnection
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeAcceptance
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ReceiveIdentityExchangeAcceptedUseCase
 import com.cbgm.sparrow.feature.invite.domain.model.InvitationPayloadType
 import com.cbgm.sparrow.feature.invite.domain.model.InvitationResponse
 import com.cbgm.sparrow.feature.invite.domain.usecase.HandleInvitationResponseUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
 import kotlin.reflect.KClass
 
 /**
@@ -26,7 +26,7 @@ import kotlin.reflect.KClass
  */
 class CompleteApprovedAcceptanceWorkflow internal constructor(
     private val engine: WorkflowEngine,
-    private val localPublicIdentitySource: LocalPublicIdentitySource,
+    private val getLocalPublicIdentity: GetLocalPublicIdentityUseCase,
     private val receiveIdentityExchangeAccepted: ReceiveIdentityExchangeAcceptedUseCase,
     private val handleInvitationResponse: HandleInvitationResponseUseCase
 ) : WorkflowStateMachine<
@@ -75,7 +75,7 @@ class CompleteApprovedAcceptanceWorkflow internal constructor(
             "The approved acceptance is incomplete or its invitation expired"
         }
         val acceptance = requireNotNull(acceptedOwnInvitation)
-        val localIdentity = localPublicIdentitySource.getLocalPublicIdentity().getOrThrow()
+        val localIdentity = getLocalPublicIdentity().getOrThrow()
         return IdentityExchangeAcceptance(
             exchangeId = approvalId,
             acceptedAtEpochMilliseconds = acceptance.acceptedAtEpochMilliseconds,

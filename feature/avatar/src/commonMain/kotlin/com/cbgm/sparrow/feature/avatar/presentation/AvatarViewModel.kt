@@ -14,7 +14,8 @@ import kotlinx.coroutines.launch
 
 internal class AvatarViewModel(
     private val target: AvatarTarget,
-    private val observeAvatar: ObserveAvatarUseCase
+    private val observeAvatar: ObserveAvatarUseCase,
+    private val decodedAvatarCache: DecodedAvatarCache
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow<AvatarUiState>(AvatarUiState.Loading)
     val uiState: StateFlow<AvatarUiState> = _uiState.asStateFlow()
@@ -31,8 +32,8 @@ internal class AvatarViewModel(
         }
     }
 
-    private fun AvatarImage.toUiState(): AvatarUiState =
-        image?.let { bitmap ->
+    private suspend fun AvatarImage.toUiState(): AvatarUiState =
+        decodedAvatarCache.decode(target, this)?.let { bitmap ->
             AvatarUiState.Ready(
                 image = bitmap,
                 changedAtEpochMilliseconds = changedAtEpochMilliseconds

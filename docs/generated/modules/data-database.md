@@ -10,18 +10,20 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `data` |
 | Directory | `data/database` |
 | Build file | `data/database/build.gradle.kts` |
-| Kotlin files | 98 |
-| Production Kotlin files | 97 |
-| Test Kotlin files | 1 |
+| Kotlin files | 120 |
+| Production Kotlin files | 116 |
+| Test Kotlin files | 4 |
 | Resource files | 1 |
 | Direct dependencies | 2 |
-| Direct dependents | 17 |
+| Direct dependents | 20 |
 
 ## Source sets
 
 - `androidDeviceTest`
+- `androidHostTest`
 - `androidMain`
 - `commonMain`
+- `iosMain`
 
 ## Dependencies
 
@@ -30,8 +32,10 @@ Generated automatically by `./gradlew architectureReport`.
 
 ## Dependents
 
+- [`:feature:applock`](../modules/feature-applock.md)
 - [`:feature:attachments`](../modules/feature-attachments.md)
 - [`:feature:autoreply`](../modules/feature-autoreply.md)
+- [`:feature:backup`](../modules/feature-backup.md)
 - [`:feature:chats`](../modules/feature-chats.md)
 - [`:feature:contacts`](../modules/feature-contacts.md)
 - [`:feature:conversationorchestration:delivery`](../modules/feature-conversationorchestration-delivery.md)
@@ -44,6 +48,7 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:invite`](../modules/feature-invite.md)
 - [`:feature:linkpreview`](../modules/feature-linkpreview.md)
 - [`:feature:membership`](../modules/feature-membership.md)
+- [`:feature:polls`](../modules/feature-polls.md)
 - [`:feature:safety`](../modules/feature-safety.md)
 - [`:feature:search`](../modules/feature-search.md)
 - [`:shared`](../modules/shared.md)

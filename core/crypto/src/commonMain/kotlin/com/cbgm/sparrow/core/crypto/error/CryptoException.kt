@@ -8,11 +8,6 @@ sealed class CryptoException(
         cause
     )
 
-class CryptoNotInitializedException :
-    CryptoException(
-        message = "Cryptographic runtime is not initialized"
-    )
-
 class InvalidPublicKeyException(
     message: String = "Public key is invalid"
 ) : CryptoException(

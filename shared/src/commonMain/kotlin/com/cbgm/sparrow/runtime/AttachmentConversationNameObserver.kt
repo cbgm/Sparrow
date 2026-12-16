@@ -1,22 +1,22 @@
 package com.cbgm.sparrow.runtime
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.UpdateAttachmentConversationNameUseCase
 import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverviewType
-import com.cbgm.sparrow.feature.chats.domain.repository.overview.ConversationOverviewRepository
-import com.cbgm.sparrow.feature.contacts.domain.repository.ContactRepository
+import com.cbgm.sparrow.feature.chats.domain.usecase.overview.ObserveConversationOverviewsUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactsUseCase
 import kotlinx.coroutines.flow.combine
 
 /** Publishes Chats-owned display names to Attachments whenever they change, also after restart. */
 class AttachmentConversationNameObserver internal constructor(
-    private val conversationRepository: ConversationOverviewRepository,
-    private val contacts: ContactRepository,
-    private val attachments: MessageAttachmentOperationsRepository
+    private val observeConversationOverviews: ObserveConversationOverviewsUseCase,
+    private val observeContacts: ObserveContactsUseCase,
+    private val updateAttachmentConversationName: UpdateAttachmentConversationNameUseCase
 ) {
     private val logger = SparrowLog.withTag("AttachmentConversationNameObserver")
 
     suspend fun run() {
-        combine(conversationRepository.observeAll(), contacts.observeContacts()) { conversations, knownContacts ->
+        combine(observeConversationOverviews(), observeContacts()) { conversations, knownContacts ->
             val names = knownContacts.associateBy { it.id }
             conversations.map { conversation ->
                 val name = if (conversation.type == ConversationOverviewType.DIRECT) {
@@ -31,7 +31,7 @@ class AttachmentConversationNameObserver internal constructor(
             }
         }.collect { conversations ->
             conversations.forEach { (conversationId, displayName, isGroup) ->
-                attachments.updateConversationDisplayName(
+                updateAttachmentConversationName(
                     conversationId = conversationId,
                     displayName = displayName,
                     isGroup = isGroup

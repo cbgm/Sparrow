@@ -1,10 +1,6 @@
 package com.cbgm.sparrow.feature.embedding.data.platform
 
-enum class EmbeddingInputType {
-    QUERY,
-    DOCUMENT,
-    SEMANTIC_SIMILARITY
-}
+import com.cbgm.sparrow.feature.embedding.domain.model.EmbeddingInputType
 
 interface LocalTextEmbedder {
     suspend fun embed(

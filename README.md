@@ -238,7 +238,7 @@ feature/ocr/                      on-device receipt text recognition
 feature/payment/                  SEPA settle-up and payment status
 feature/applock/                  device-owner application lock
 feature/messaging/                generic durable outbox runner
-feature/transport/                discovery, circuits, alias claims and mailbox gateways
+feature/messaging/                discovery, circuits, alias claims and mailbox gateways
 feature/onboarding/               onboarding flows
 feature/settings/                 settings/network/diagnostics UI
 feature/search/                   exact + local semantic search

@@ -47,7 +47,7 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveDirectMessage`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/direct/ReceiveDirectMessageWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `DirectMessagePacketReader`, `UpdateIncomingSenderProfileUseCase`, `DirectMessageRepository`, `MessageAttachmentOperationsRepository`, `StoreIncomingDirectAttachmentsUseCase`, `SendDeliveryReceiptUseCase`, `ClaimAutoReplyForContactUseCase`, `ReleaseAutoReplyRecipientUseCase`
+- **Uses:** `WorkflowEngine`, `DirectMessagePacketReader`, `ApplyPeerProfilePictureUseCase`, `GetDirectMessageUseCase`, `SaveIncomingDirectMessageUseCase`, `CacheIncomingAttachmentsUseCase`, `StoreIncomingDirectAttachmentsUseCase`, `SendDeliveryReceiptUseCase`, `ClaimAutoReplyForContactUseCase`, `ReleaseAutoReplyRecipientUseCase`
 
 ```text
 ReadMessage -> FindExisting -> [UpdateSenderProfile -> StoreMessage] -> StoreAttachments -> SendDeliveryReceipt
@@ -84,7 +84,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupMessage`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/group/ReceiveGroupMessageWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `GroupMessageRepository`, `RequireGroupConversationUseCase`, `GroupSecurityRepository`, `GroupMessagePlaintextCodec`, `ApplyPeerProfilePictureUseCase`, `PrefetchLinkPreviewsUseCase`, `MessageAttachmentOperationsRepository`, `SendDeliveryReceiptUseCase`, `AuthorizeIncomingExpensesUseCase`, `DeleteReplacedExpenseReceiptsUseCase`
+- **Uses:** `WorkflowEngine`, `GetGroupMessageUseCase`, `SaveIncomingGroupMessageUseCase`, `RequireGroupConversationUseCase`, `DecryptGroupMessageUseCase`, `GroupMessagePlaintextCodec`, `ApplyPeerProfilePictureUseCase`, `PrefetchLinkPreviewsUseCase`, `CacheIncomingAttachmentsUseCase`, `PersistIncomingAttachmentsUseCase`, `SendDeliveryReceiptUseCase`, `AuthorizeIncomingExpensesUseCase`, `DeleteReplacedExpenseReceiptsUseCase`
 
 ```text
 FindConversation -> DecryptMessage -> ApplyOperation                                   (an operation)
@@ -332,7 +332,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupDeletion`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupDeletionWorkflow.kt`
 - **Lock:** none
-- **Uses:** `GetTrustedGroupAuthorityUseCase`, `AuthorizeIncomingGroupDeletionUseCase`, `MessageAttachmentRepository`, `GroupIncomingConversationRepository`, `CompleteIncomingGroupDeletionUseCase`
+- **Uses:** `GetTrustedGroupAuthorityUseCase`, `AuthorizeIncomingGroupDeletionUseCase`, `DeleteConversationAttachmentsUseCase`, `FinishGroupConversationDeletionUseCase`, `PrepareGroupConversationDeletionUseCase`, `CompleteIncomingGroupDeletionUseCase`
 
 ```text
 LoadOwnerKey -> AuthorizeDeletion -> DeleteAttachments -> PrepareDeletion -> CompleteDeletion -> FinishDeletion.
@@ -401,7 +401,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupInvite`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupInviteWorkflow.kt`
 - **Lock:** none
-- **Uses:** `InspectIncomingGroupOfferUseCase`, `ShouldRecordPendingInvitationUseCase`, `ReceiveIncomingGroupMembershipUseCase`, `CheckGroupInvitationTargetUseCase`, `EvaluateGroupInvitationIdentityUseCase`, `GroupConversationRepository`, `StageRemoteIdentityUseCase`, `StageIncomingIdentityReviewUseCase`, `RecordPendingInvitationUseCase`, `ApplyPeerProfilePictureUseCase`
+- **Uses:** `InspectIncomingGroupOfferUseCase`, `ShouldRecordPendingInvitationUseCase`, `ReceiveIncomingGroupMembershipUseCase`, `CheckGroupInvitationTargetUseCase`, `EvaluateGroupInvitationIdentityUseCase`, `StageIncomingGroupConversationUseCase`, `StageRemoteIdentityUseCase`, `StageIncomingIdentityReviewUseCase`, `RecordPendingInvitationUseCase`, `ApplyPeerProfilePictureUseCase`
 
 ```text
 InspectOffer -> CheckRecordable -> CheckTarget -> StageConversation -> EvaluateOwnerIdentity -> [StageOwnerIdentity]
@@ -475,7 +475,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupLeaveRequest`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupLeaveRequestWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `GroupConversationRepository`, `ReceiveGroupLeaveRequestUseCase`, `FindMemberDisplayNameUseCase`
+- **Uses:** `WorkflowEngine`, `GetGroupMembershipContextUseCase`, `RemoveGroupParticipantUseCase`, `ReceiveGroupLeaveRequestUseCase`, `FindMemberDisplayNameUseCase`
 
 ```text
 LoadContext -> ReceiveLeaveRequest -> ResolveMemberName -> RemoveParticipant -> RefreshVerification.
@@ -496,7 +496,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupMemberActivation`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupMemberActivationWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `GetTrustedGroupAuthorityUseCase`, `AuthorizeIncomingGroupActivationUseCase`, `ResolveSigningIdentityContactUseCase`, `ApplyIncomingGroupActivationUseCase`, `FindMemberDisplayNameUseCase`, `GroupConversationRepository`
+- **Uses:** `WorkflowEngine`, `GetTrustedGroupAuthorityUseCase`, `AuthorizeIncomingGroupActivationUseCase`, `ResolveSigningIdentityContactUseCase`, `ApplyIncomingGroupActivationUseCase`, `FindMemberDisplayNameUseCase`, `RecordRemoteGroupMemberAddedUseCase`, `ActivateRemoteGroupParticipantUseCase`
 
 ```text
 LoadOwner -> AuthorizeActivation -> [ResolveMemberContact] -> ApplyActivation, then
@@ -548,7 +548,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupReadyAcknowledgement`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupReadyAcknowledgementWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `CheckReadyAcknowledgementEpochUseCase`, `ReceiveGroupReadyAcknowledgementUseCase`, `FindReadyAcknowledgedMembershipUseCase`, `FindMemberDisplayNameUseCase`, `GroupConversationRepository`
+- **Uses:** `WorkflowEngine`, `CheckReadyAcknowledgementEpochUseCase`, `ReceiveGroupReadyAcknowledgementUseCase`, `FindReadyAcknowledgedMembershipUseCase`, `FindMemberDisplayNameUseCase`, `AddGroupParticipantUseCase`
 
 ```text
 CheckEpochCurrent -> ReceiveAcknowledgement -> CheckEpochStillCurrent -> FindActivatedMembership
@@ -581,7 +581,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupWelcome`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupWelcomeWorkflow.kt`
 - **Lock:** none
-- **Uses:** `AuthorizeIncomingGroupWelcomeUseCase`, `GetTrustedGroupAuthorityUseCase`, `OpenIncomingGroupWelcomeUseCase`, `GroupIncomingConversationRepository`, `ResolveIncomingPeerContactsUseCase`, `PersistIncomingGroupWelcomeUseCase`, `FindMemberDisplayNameUseCase`, `EstablishMutualIdentityUseCase`, `SendGroupReadyAcknowledgementUseCase`, `CompleteIncomingGroupWelcomeUseCase`, `RotateGroupKeyAfterAdminLeftUseCase`
+- **Uses:** `AuthorizeIncomingGroupWelcomeUseCase`, `GetTrustedGroupAuthorityUseCase`, `OpenIncomingGroupWelcomeUseCase`, `RecordGroupConversationWelcomeRestartUseCase`, `InstallGroupConversationWelcomeUseCase`, `GetGroupParticipantIdsUseCase`, `ResolveIncomingPeerContactsUseCase`, `PersistIncomingGroupWelcomeUseCase`, `FindMemberDisplayNameUseCase`, `EstablishMutualIdentityUseCase`, `SendGroupReadyAcknowledgementUseCase`, `CompleteIncomingGroupWelcomeUseCase`, `RotateGroupKeyAfterAdminLeftUseCase`
 
 ```text
 AuthorizeWelcome -> LoadAuthority -> OpenWelcome -> RecordRestart -> ResolveMemberContacts -> PersistWelcome
@@ -738,7 +738,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ApplyRemoteMessageOperation`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/operation/ApplyRemoteMessageOperationWorkflow.kt`
 - **Lock:** none
-- **Uses:** `AuthorizeRemoteMessageOperationUseCase`, `DirectMessageRepository`, `GroupMessageRepository`, `MessageReactionRepository`, `DiscardDirectMessagesUseCase`, `DiscardGroupMessagesUseCase`, `FindGroupPollUseCase`, `FindGroupPollHolderUseCase`, `SaveGroupPollUseCase`, `ParkedMessageOperationRepository`
+- **Uses:** `AuthorizeRemoteMessageOperationUseCase`, `ReplaceDirectMessageTextIfNewerUseCase`, `ReplaceGroupMessageTextIfNewerUseCase`, `DeleteMessageReactionUseCase`, `SaveMessageReactionUseCase`, `DiscardDirectMessagesUseCase`, `DiscardGroupMessagesUseCase`, `FindGroupPollUseCase`, `FindGroupPollHolderUseCase`, `SaveGroupPollUseCase`, `ParkedMessageOperationRepository`
 
 ```text
 FindTarget, then by operation:
@@ -790,7 +790,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.RouteIncomingPacket`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/routing/RouteIncomingPacketWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `ResolveDirectPeerAccessUseCase`, `DirectConversationRepository`, `ResolveControlConversationIdUseCase`, `CheckGroupPacketAcceptedUseCase`, `CheckGroupPacketReadyUseCase`, `GroupPacketDispatcher`, `ControlPacketDispatcher`
+- **Uses:** `WorkflowEngine`, `ResolveDirectPeerAccessUseCase`, `GetOrCreateDirectConversationUseCase`, `ResolveControlConversationIdUseCase`, `CheckGroupPacketAcceptedUseCase`, `CheckGroupPacketReadyUseCase`, `GroupPacketDispatcher`, `ControlPacketDispatcher`
 
 ```text
 direct message:  CheckDirectAuthorization -> EnsureDirectConversation -> ReceiveDirectMessage | ApplyDirectOperation

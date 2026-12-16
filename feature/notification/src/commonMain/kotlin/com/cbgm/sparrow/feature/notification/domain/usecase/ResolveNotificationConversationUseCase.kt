@@ -2,18 +2,17 @@ package com.cbgm.sparrow.feature.notification.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverviewType
-import com.cbgm.sparrow.feature.chats.domain.repository.overview.ConversationOverviewRepository
+import com.cbgm.sparrow.feature.chats.domain.usecase.overview.ObserveConversationOverviewsUseCase
 import com.cbgm.sparrow.feature.notification.domain.model.NotificationConversationTarget
 import kotlinx.coroutines.flow.first
 
 class ResolveNotificationConversationUseCase(
-    private val conversationOverviewRepository: ConversationOverviewRepository
+    private val observeConversationOverviews: ObserveConversationOverviewsUseCase
 ) {
     suspend operator fun invoke(conversationId: String): Result<NotificationConversationTarget?> =
         safeSuspendCall(logFailure = false) {
             val conversation =
-                conversationOverviewRepository
-                    .observeAll()
+                observeConversationOverviews()
                     .first()
                     .firstOrNull { conversation ->
                         conversation.id == conversationId

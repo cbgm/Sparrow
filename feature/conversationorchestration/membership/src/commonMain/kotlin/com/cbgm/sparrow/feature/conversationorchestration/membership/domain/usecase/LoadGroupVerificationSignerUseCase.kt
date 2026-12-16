@@ -2,18 +2,18 @@ package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.use
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupVerificationSigner
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
 
 class LoadGroupVerificationSignerUseCase(
-    private val localPublicIdentitySource: LocalPublicIdentitySource,
-    private val localSigningKeyPairSource: LocalSigningKeyPairSource
+    private val getLocalPublicIdentity: GetLocalPublicIdentityUseCase,
+    private val getLocalSigningKeyPair: GetLocalSigningKeyPairUseCase
 ) {
     suspend operator fun invoke(): Result<GroupVerificationSigner> =
         safeSuspendCall(logFailure = false) {
             GroupVerificationSigner(
-                identity = localPublicIdentitySource.getLocalPublicIdentity().getOrThrow(),
-                signingKeyPair = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
+                identity = getLocalPublicIdentity().getOrThrow(),
+                signingKeyPair = getLocalSigningKeyPair().getOrThrow()
             )
         }
 }

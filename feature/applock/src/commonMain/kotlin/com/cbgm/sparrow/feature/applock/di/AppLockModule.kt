@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.applock.di
 
+import com.cbgm.sparrow.data.datastore.DeviceBoundPreferenceKeys
 import com.cbgm.sparrow.feature.applock.data.repository.AppDataWipeRepositoryImpl
 import com.cbgm.sparrow.feature.applock.data.repository.AppLockRepositoryImpl
 import com.cbgm.sparrow.feature.applock.data.repository.StoredFileRepositoryImpl
@@ -13,10 +14,10 @@ import com.cbgm.sparrow.feature.applock.domain.repository.StoredFileRepository
 import com.cbgm.sparrow.feature.applock.domain.usecase.EncryptStoredFilesUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.KeepAppLockSettingsCurrentUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.LockAppUseCase
+import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockConfigurationUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockEnabledUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockIntegrityUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockRequiredUseCase
-import com.cbgm.sparrow.feature.applock.domain.usecase.ObserveAppLockSettingsUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RecordAppHiddenUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RecordAppVisibleUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.RemoveAppLockUnlockPatternUseCase
@@ -31,7 +32,6 @@ import com.cbgm.sparrow.feature.applock.domain.usecase.UnlockWithPatternUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.VerifyAppLockPatternUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.WipeAppDataUseCase
 import com.cbgm.sparrow.feature.applock.presentation.AppLockViewModel
-import com.cbgm.sparrow.protocol.backup.DeviceBoundPreferenceSource
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -40,7 +40,7 @@ val appLockModule =
     module {
         single {
             AppLockSettingsStorage(dataStore = get(), cipher = get())
-        } bind DeviceBoundPreferenceSource::class
+        } bind DeviceBoundPreferenceKeys::class
 
         single<AppLockPatternHasher> { Argon2idAppLockPatternHasher() }
 
@@ -65,7 +65,7 @@ val appLockModule =
 
         factory { ObserveAppLockEnabledUseCase(repository = get()) }
 
-        factory { ObserveAppLockSettingsUseCase(repository = get()) }
+        factory { ObserveAppLockConfigurationUseCase(repository = get()) }
 
         factory { SetAppLockTimeoutUseCase(repository = get()) }
 

@@ -8,18 +8,14 @@ import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentityKeyDataSou
 import com.cbgm.sparrow.feature.identity.data.datasource.PublicIdentityDataSource
 import com.cbgm.sparrow.feature.identity.device.PrivateKeyState
 import com.cbgm.sparrow.feature.identity.device.PrivateKeyStorage
-import com.cbgm.sparrow.feature.identity.domain.model.IdentityKeyMaterial
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityMismatchException
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityStatus
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityRepository
-import com.cbgm.sparrow.protocol.backup.BackupRestoreSource
-import com.cbgm.sparrow.protocol.backup.BackupStatusSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 
 class IdentityRepositoryImpl(
     private val identityKeyGenerator: IdentityKeyGenerator,
@@ -27,8 +23,6 @@ class IdentityRepositoryImpl(
     private val transportCipher: TransportMessageCipher,
     private val privateKeyStorage: PrivateKeyStorage,
     private val publicIdentityDataSource: PublicIdentityDataSource,
-    private val backupStatus: BackupStatusSource,
-    private val backupRestore: BackupRestoreSource,
     private val keyDataSource: LocalIdentityKeyDataSource = LocalIdentityKeyDataSource(privateKeyStorage, publicIdentityDataSource)
 ) : IdentityRepository {
     private val identityUpdates =
@@ -211,19 +205,6 @@ class IdentityRepositoryImpl(
         identityUpdates.emit(stored)
         stored
     }
-
-    override suspend fun readBackupKeys(document: String, password: CharArray): Result<IdentityKeyMaterial> =
-        safeSuspendCall(logFailure = false) {
-            val keys = backupRestore.readIdentityKeys(document, password)
-            IdentityKeyMaterial(
-                publicIdentity = PublicIdentity(keys.encryptionPublicKey, keys.signingPublicKey),
-                encryptionPrivateKey = keys.encryptionPrivateKey,
-                signingPrivateKey = keys.signingPrivateKey
-            )
-        }
-
-    override fun observeLastBackupAt(): Flow<Long?> =
-        backupStatus.observeLastBackup().map { status -> status?.createdAtEpochMilliseconds }
 
     override suspend fun discardKeyStoreKey(): Result<Unit> =
         safeSuspendCall {

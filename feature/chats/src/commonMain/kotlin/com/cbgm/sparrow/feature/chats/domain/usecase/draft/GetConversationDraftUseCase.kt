@@ -4,7 +4,7 @@ import com.cbgm.sparrow.feature.chats.domain.model.draft.RestoredConversationDra
 import com.cbgm.sparrow.feature.chats.domain.repository.draft.ConversationDraftRepository
 import com.cbgm.sparrow.feature.media.domain.model.MediaSelection
 import com.cbgm.sparrow.feature.media.domain.model.VisualMediaSelection
-import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
+import com.cbgm.sparrow.feature.media.domain.usecase.MediaSelectionFileExistsUseCase
 
 /**
  * Opens a conversation's draft again. An attachment whose private copy is gone (app storage cleared) is left out of
@@ -12,7 +12,7 @@ import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileReposi
  */
 class GetConversationDraftUseCase(
     private val drafts: ConversationDraftRepository,
-    private val mediaFiles: MediaSelectionFileRepository
+    private val mediaSelectionFileExists: MediaSelectionFileExistsUseCase
 ) {
     suspend operator fun invoke(conversationId: String): Result<RestoredConversationDraft?> =
         runCatching {
@@ -29,9 +29,9 @@ class GetConversationDraftUseCase(
         }
 
     private suspend fun MediaSelection.availableOrNull(): MediaSelection? {
-        if (!mediaFiles.exists(localFilePath).getOrDefault(false)) return null
+        if (!mediaSelectionFileExists(localFilePath).getOrDefault(false)) return null
         val visual = this as? VisualMediaSelection ?: return this
         val thumbnail = visual.thumbnailFilePath ?: return this
-        return if (mediaFiles.exists(thumbnail).getOrDefault(false)) this else visual.copy(thumbnailFilePath = null)
+        return if (mediaSelectionFileExists(thumbnail).getOrDefault(false)) this else visual.copy(thumbnailFilePath = null)
     }
 }

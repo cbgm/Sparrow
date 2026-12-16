@@ -5,16 +5,14 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.crypto.IdentityAcknowledgementCrypto
 import com.cbgm.sparrow.feature.identity.data.model.StoredKeyExchangeStatusDto
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
 
 internal class ManualIdentityExchangeDataSource(
     private val remoteIdentityDataSource: RemoteIdentityDataSource,
-    private val localSigningKeyPairSource: LocalSigningKeyPairSource,
-    private val localPublicIdentitySource: LocalPublicIdentitySource,
+    private val localSigningKeyPairSource: LocalIdentityKeyDataSource,
+    private val localPublicIdentitySource: LocalIdentityKeyDataSource,
     private val identityAcknowledgementCrypto: IdentityAcknowledgementCrypto,
     private val protocolOutbox: ProtocolOutbox
 ) {

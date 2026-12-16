@@ -9,6 +9,6 @@ class KeepAppLockSettingsCurrentUseCase(
     private val session: AppLockSession
 ) {
     suspend operator fun invoke() {
-        repository.observeSettings().collect { settings -> session.updateSettings(settings.enabled, settings.timeout) }
+        repository.observeConfiguration().collect { settings -> session.updateSettings(settings.enabled, settings.timeout) }
     }
 }

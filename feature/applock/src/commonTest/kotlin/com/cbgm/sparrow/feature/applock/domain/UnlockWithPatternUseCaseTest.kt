@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.applock.domain
 
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockSession
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockUnlockResult
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.usecase.UnlockAppUseCase
 import com.cbgm.sparrow.feature.applock.domain.usecase.UnlockWithPatternUseCase
 import kotlinx.coroutines.test.runTest

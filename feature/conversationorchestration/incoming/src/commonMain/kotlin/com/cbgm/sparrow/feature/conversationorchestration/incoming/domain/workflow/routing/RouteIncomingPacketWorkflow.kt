@@ -21,7 +21,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecas
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.CheckGroupPacketReadyUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ResolveControlConversationIdUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ResolveDirectPeerAccessUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetOrCreateDirectConversationUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import com.cbgm.sparrow.protocol.packet.DeliveryReceiptPacket
@@ -45,7 +45,7 @@ import kotlin.reflect.KClass
 class RouteIncomingPacketWorkflow internal constructor(
     private val engine: WorkflowEngine,
     private val resolveDirectPeerAccess: ResolveDirectPeerAccessUseCase,
-    private val directConversationRepository: DirectConversationRepository,
+    private val getOrCreateDirectConversation: GetOrCreateDirectConversationUseCase,
     private val resolveControlConversationId: ResolveControlConversationIdUseCase,
     private val checkGroupPacketAccepted: CheckGroupPacketAcceptedUseCase,
     private val checkGroupPacketReady: CheckGroupPacketReadyUseCase,
@@ -75,7 +75,7 @@ class RouteIncomingPacketWorkflow internal constructor(
             is Step.CheckDirectAuthorization -> checkDirectAuthorization(command)
             is Step.EnsureDirectConversation ->
                 Outcome.DirectConversationResolved(
-                    directConversationRepository.getOrCreate(command.contactId).getOrThrow()
+                    getOrCreateDirectConversation(command.contactId).getOrThrow()
                 )
             is Step.ReceiveDirectMessage -> {
                 engine.run(

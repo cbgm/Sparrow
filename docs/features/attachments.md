@@ -29,12 +29,12 @@ Image and video are distinct concrete types. The older combined `ImageVideo` cha
 
 `:feature:attachments` owns:
 
-- `BlobTransferDataSource` — encrypted blob upload/download;
-- `MessageAttachmentDataSource` — the one attachments data source: message parts and their blobs (persist, download, cache), part content for presentation including group pins, the copies saved on this device (Media & files, storage summary, deletion), and voice audio/transcripts for `:feature:voice` (`VoiceAttachmentSource`);
+- `BlobCipherDataSource` — encrypts blobs for upload and verifies/decrypts downloaded ones;
+- `AttachmentBlobRepository` — what has to be downloaded, sent or deleted, and storing the result. The transfer itself is messaging's (`UploadBlobUseCase`, `DownloadBlobUseCase`, `DeleteBlobUseCase`); attachments' use cases (`DownloadAttachmentUseCase`, `PrepareOutgoingAttachmentsUseCase`, `CacheIncomingAttachmentsUseCase`, `DeleteMessageAttachmentsUseCase`) call it between the two steps, so no attachments data class touches the network;
+- `MessageAttachmentDataSource` — the one attachments data source: message parts and their blobs (persist, cache), part content for presentation including group pins, the copies saved on this device (Media & files, storage summary, deletion);
 - `MessageAttachmentFileDataSource` — local cache and saved-copy filesystem access;
 - `MessageAttachmentOperationsRepository` — persistence/update/delete operations used by chats;
 - `MessageAttachmentRepository` — loading content and managing what is saved on this device;
-- `MessageAttachmentCacheQueue` — incoming cache coordination;
 - storage/management screens and `AttachmentViewModel`.
 
 `:feature:media` owns gallery/camera/file selection, `MediaItemUi`, viewers and export. How files are chosen depends on the app build (see [Release process](../development/release-process.md#android-release-apk)): the website APK includes `:feature:media:filebrowser`, Sparrow's own file browser (`FileBrowserRoute`, `FileBrowserViewModel`, `FileBrowserDataSource`), which needs "All files access"; the Play AAB leaves it out and uses the system file picker (`SystemFilePickerRoute`, `rememberSystemFilePickerLauncher`: the Storage Access Framework on Android, the document picker on iOS), which grants access to exactly the chosen files and needs no permission. `FilePickerRoute` shows the browser when a `FileBrowserProvider` is registered. `SystemFilePickerViewModel` reads the chosen files (`ReadPickedFileUseCase`, `PickedFileDataSource`, at most the session's size limit) and hands them to the caller's file picker session; the session belongs to the ViewModel, so an app lock that covers the screen after the picker returned loses nothing. Both deliver `PickedFile`s, prepared by `PrepareMediaSelectionUseCase.fromPickedFile`. `:feature:voice` owns recording/playback/transcription while reusing the shared `Voice` part and attachment persistence.

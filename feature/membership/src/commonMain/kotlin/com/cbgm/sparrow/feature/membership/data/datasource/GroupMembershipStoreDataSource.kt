@@ -38,19 +38,6 @@ internal class GroupMembershipStoreDataSource(
     suspend fun deleteBySourceInvitationId(invitationId: String): Int =
         dao.deleteBySourceInvitationId(invitationId)
 
-    suspend fun deleteSupersededStagedMemberships(
-        contactId: String,
-        currentInvitationId: String,
-        perspective: String,
-        stagedStatus: String
-    ): Int =
-        dao.deleteSupersededStagedMemberships(
-            contactId = contactId,
-            currentInvitationId = currentInvitationId,
-            perspective = perspective,
-            stagedStatus = stagedStatus
-        )
-
     suspend fun updateStatus(
         membershipId: String,
         expectedStatus: String,

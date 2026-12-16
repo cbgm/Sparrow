@@ -7,8 +7,10 @@ import com.cbgm.sparrow.feature.search.data.repository.MessageSearchRepositoryIm
 import com.cbgm.sparrow.feature.search.data.repository.SemanticSearchRepositoryImpl
 import com.cbgm.sparrow.feature.search.domain.repository.MessageSearchRepository
 import com.cbgm.sparrow.feature.search.domain.repository.SemanticSearchRepository
+import com.cbgm.sparrow.feature.search.domain.usecase.IndexMissingMessagesUseCase
 import com.cbgm.sparrow.feature.search.domain.usecase.InitializeSemanticSearchUseCase
 import com.cbgm.sparrow.feature.search.domain.usecase.ObserveSemanticSearchStateUseCase
+import com.cbgm.sparrow.feature.search.domain.usecase.PrepareSemanticSearchUseCase
 import com.cbgm.sparrow.feature.search.domain.usecase.SearchMessagesUseCase
 import com.cbgm.sparrow.feature.search.domain.usecase.SetSemanticSearchEnabledUseCase
 import com.cbgm.sparrow.feature.search.presentation.overview.MessageSearchViewModel
@@ -18,8 +20,8 @@ import org.koin.dsl.module
 val searchModule =
     module {
         single { MessageSearchLocalDataSource(dao = get()) }
-        single { MessageSearchIndexDataSource(dao = get(), embedder = get()) }
-        single { SemanticSearchEmbeddingDataSource(embedder = get()) }
+        single { MessageSearchIndexDataSource(dao = get()) }
+        single { SemanticSearchEmbeddingDataSource() }
 
         single<MessageSearchRepository> {
             MessageSearchRepositoryImpl(localDataSource = get())
@@ -34,29 +36,36 @@ val searchModule =
 
         factory {
             InitializeSemanticSearchUseCase(
-                localEmbeddingRepository = get(),
+                observeLocalEmbeddingState = get(),
                 semanticSearchRepository = get(),
+                prepareSemanticSearch = get(),
                 applicationScope = get()
             )
         }
         factory {
             ObserveSemanticSearchStateUseCase(
-                localEmbeddingRepository = get(),
+                observeLocalEmbeddingState = get(),
                 semanticSearchRepository = get()
             )
         }
         factory {
             SetSemanticSearchEnabledUseCase(
-                localEmbeddingRepository = get(),
-                semanticSearchRepository = get()
+                setLocalEmbeddingFeatureEnabled = get(),
+                observeLocalEmbeddingState = get(),
+                semanticSearchRepository = get(),
+                prepareSemanticSearch = get()
             )
         }
         factory {
             SearchMessagesUseCase(
                 messageSearchRepository = get(),
-                semanticSearchRepository = get()
+                semanticSearchRepository = get(),
+                indexMissingMessages = get(),
+                embedText = get()
             )
         }
+        factory { IndexMissingMessagesUseCase(repository = get(), embedText = get()) }
+        single { PrepareSemanticSearchUseCase(repository = get(), indexMissingMessages = get()) }
         viewModel { parameters ->
             MessageSearchViewModel(
                 savedStateHandle = parameters.getOrNull(),

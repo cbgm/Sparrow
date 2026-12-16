@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.chats.domain.usecase.draft
 
 import com.cbgm.sparrow.feature.chats.domain.model.draft.ConversationDraft
+import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFileUseCase
 import com.cbgm.sparrow.feature.polls.domain.usecase.DeletePollDraftUseCase
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -15,7 +16,7 @@ class DeleteConversationDraftUseCaseTest {
             val pollDrafts = FakePollDraftRepository(pollDraft("chat", listOf(picture("hut"))))
             val files = FakeMediaSelectionFileRepository("plan.content", "plan.preview", "offer.content", "hut.content", "hut.preview", "other.content")
 
-            DeleteConversationDraftUseCase(drafts, files, DeletePollDraftUseCase(pollDrafts, files))("chat").getOrThrow()
+            DeleteConversationDraftUseCase(drafts, DeleteMediaSelectionFileUseCase(files), DeletePollDraftUseCase(pollDrafts, DeleteMediaSelectionFileUseCase(files)))("chat").getOrThrow()
 
             assertNull(drafts.drafts["chat"])
             assertNull(pollDrafts.drafts["chat"])
@@ -29,7 +30,7 @@ class DeleteConversationDraftUseCaseTest {
 
             val files = FakeMediaSelectionFileRepository()
 
-            DeleteConversationDraftUseCase(drafts, files, DeletePollDraftUseCase(FakePollDraftRepository(), files))("chat").getOrThrow()
+            DeleteConversationDraftUseCase(drafts, DeleteMediaSelectionFileUseCase(files), DeletePollDraftUseCase(FakePollDraftRepository(), DeleteMediaSelectionFileUseCase(files)))("chat").getOrThrow()
 
             assertEquals(listOf("chat"), drafts.discarded)
         }

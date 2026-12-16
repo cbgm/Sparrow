@@ -2,8 +2,8 @@ package com.cbgm.sparrow.feature.chats.presentation.common.controller
 
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationFailureException
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationFailureReason
-import com.cbgm.sparrow.feature.transport.domain.rule.isFileTransferFailure
-import com.cbgm.sparrow.feature.transport.domain.rule.isWaitingForRoute
+import com.cbgm.sparrow.feature.messaging.domain.rule.isFileTransferFailure
+import com.cbgm.sparrow.feature.messaging.domain.rule.isWaitingForRoute
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_error_contact_blocked
 import com.cbgm.sparrow.resources.feature_chats_error_needs_acceptance

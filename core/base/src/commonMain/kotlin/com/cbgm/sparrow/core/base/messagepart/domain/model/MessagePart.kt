@@ -17,7 +17,9 @@ data class Image(
     val height: Int? = null,
     val fileName: String? = null,
     val localFilePath: String? = null,
-    val thumbnailFilePath: String? = null
+    val thumbnailFilePath: String? = null,
+    /** The uploaded payload; null until the part was uploaded or for a part that never had one. */
+    val blob: EncryptedBlobReference? = null
 ) : MessagePart
 
 data class Video(
@@ -29,7 +31,9 @@ data class Video(
     val height: Int? = null,
     val durationMilliseconds: Long? = null,
     val localFilePath: String? = null,
-    val thumbnailFilePath: String? = null
+    val thumbnailFilePath: String? = null,
+    /** The uploaded payload; null until the part was uploaded or for a part that never had one. */
+    val blob: EncryptedBlobReference? = null
 ) : MessagePart
 
 data class File(
@@ -37,7 +41,9 @@ data class File(
     val mimeType: String,
     val byteSize: Long,
     val fileName: String,
-    val localFilePath: String? = null
+    val localFilePath: String? = null,
+    /** The uploaded payload; null until the part was uploaded or for a part that never had one. */
+    val blob: EncryptedBlobReference? = null
 ) : MessagePart
 
 data class Voice(
@@ -45,13 +51,18 @@ data class Voice(
     val mimeType: String,
     val byteSize: Long,
     val durationMilliseconds: Long,
-    val localFilePath: String? = null
+    val localFilePath: String? = null,
+    /** The uploaded payload; null until the part was uploaded or for a part that never had one. */
+    val blob: EncryptedBlobReference? = null
 ) : MessagePart
 
 data class Location(
     override val id: String,
     val latitude: Double? = null,
-    val longitude: Double? = null
+    val longitude: Double? = null,
+    val byteSize: Long = 0L,
+    /** The uploaded payload; null until the part was uploaded or for a part that never had one. */
+    val blob: EncryptedBlobReference? = null
 ) : MessagePart {
     init {
         require((latitude == null) == (longitude == null)) { "Location coordinates must either both be present or both be absent" }
@@ -63,7 +74,10 @@ data class Location(
 data class Contact(
     override val id: String,
     val displayName: String? = null,
-    val phoneNumber: String? = null
+    val phoneNumber: String? = null,
+    val byteSize: Long = 0L,
+    /** The uploaded payload; null until the part was uploaded or for a part that never had one. */
+    val blob: EncryptedBlobReference? = null
 ) : MessagePart {
     init {
         require(phoneNumber == null || phoneNumber.isNotBlank()) { "Shared contact phone number must not be blank" }

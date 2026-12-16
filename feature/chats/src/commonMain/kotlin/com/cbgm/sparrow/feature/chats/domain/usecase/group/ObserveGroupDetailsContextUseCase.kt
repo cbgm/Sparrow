@@ -1,14 +1,16 @@
 package com.cbgm.sparrow.feature.chats.domain.usecase.group
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveMessageAttachmentPartsUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.ObserveGroupAvatarMetadataUseCase
 import com.cbgm.sparrow.feature.chats.domain.model.group.GroupDetailsContext
 import com.cbgm.sparrow.feature.chats.domain.model.group.GroupVerificationState
-import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupAvatarReadRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupConversationReadRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupDescriptionReadRepository
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupVerificationReadRepository
-import com.cbgm.sparrow.feature.contacts.domain.repository.ContactRepository
-import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactsUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministrationUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupConversationMembershipUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -16,18 +18,20 @@ import kotlinx.coroutines.flow.onStart
 
 class ObserveGroupDetailsContextUseCase(
     private val verificationRepository: GroupVerificationReadRepository,
-    private val membershipRepository: GroupMembershipRepository,
+    private val observeGroupAdministration: ObserveGroupAdministrationUseCase,
     private val conversationRepository: GroupConversationReadRepository,
-    private val avatarRepository: GroupAvatarReadRepository,
+    private val observeMessageAttachmentParts: ObserveMessageAttachmentPartsUseCase,
+    private val observeGroupConversationMembership: ObserveGroupConversationMembershipUseCase,
+    private val observeGroupAvatarMetadata: ObserveGroupAvatarMetadataUseCase,
     private val descriptionRepository: GroupDescriptionReadRepository,
-    private val contactRepository: ContactRepository,
+    private val observeContacts: ObserveContactsUseCase,
     private val observeVerificationContext: ObserveGroupVerificationContextUseCase
 ) {
     operator fun invoke(groupId: String): Flow<GroupDetailsContext> {
         val verificationFlow =
             combine(
                 verificationRepository.observePairs(groupId),
-                contactRepository.observeContacts(),
+                observeContacts(),
                 observeVerificationContext(groupId)
             ) { pairs, contacts, context ->
                 val ownerDisplayName =
@@ -45,15 +49,15 @@ class ObserveGroupDetailsContextUseCase(
 
         return combine(
             verificationFlow,
-            membershipRepository.observeAdministration(groupId),
+            observeGroupAdministration(groupId),
             conversationRepository
-                .observe(groupId)
+                .observe(groupId, observeMessageAttachmentParts::invoke, observeGroupConversationMembership(groupId))
                 .onStart { emit(null) }
                 .catch { error ->
                     SparrowLog.error("ObserveGroupDetailsContextUseCase", "Could not observe group details", error)
                     emit(null)
                 },
-            avatarRepository.observeMetadata(groupId),
+            observeGroupAvatarMetadata(groupId),
             descriptionRepository.observe(groupId)
         ) { verification, administration, conversation, avatarMetadata, description ->
             GroupDetailsContext(

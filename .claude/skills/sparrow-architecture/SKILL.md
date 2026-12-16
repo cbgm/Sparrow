@@ -19,10 +19,10 @@ touch. Part of this is enforced by the custom detekt rules in `quality/detekt-ru
   `docs/architecture/dependency-rules.md` allows them.
 - Never work around a dependency direction with a slot or callback parameter (e.g. a `@Composable (X) -> Unit` passed
   in from navigation because the feature cannot import the module that owns `X`). Reverse the dependency instead:
-  move what the lower module reads from the other feature into a `…Source` contract in `:protocol`, implement it
-  there with a datasource, and let the feature that needs the UI depend on the other one directly. Example:
-  `:feature:voice` reads audio and transcripts through `VoiceAttachmentSource`, so `:feature:attachments` can use
-  `VoiceMessageListItem` itself.
+  give the lower module the data it needs as plain values (or let it own that data), and let the feature that needs
+  the UI depend on the other one directly; no `…Source` contract in `:protocol`. Example: `:feature:voice` plays the
+  file at `VoiceUi.localFilePath` and owns the transcripts; chats and attachments download the file through
+  attachments and pass the path in, so `:feature:attachments` can use `VoiceMessageListItem` itself.
 - When what a feature does changes, move its code to the module that owns the new meaning and rename every class,
   file, string key and doc that still carries the old one. Example: when the identity-only backup became a full backup,
   restoring moved from `:feature:identity` to `:feature:backup` (`BackupRestoreViewModel`, `OpenBackupForRestoreUseCase`,
@@ -67,7 +67,21 @@ di                   Koin modules
 - **Data of another module** comes through a datasource contract in `:protocol` (`…Source`), implemented by a datasource
   of the owning module, never by a repository. Or a use case fetches the value and hands it to the repository.
 - **ViewModels** only use use cases: no repository, datasource, DAO or port directly.
+- **Another feature's data is used through that feature's use cases**, never its repository. Logic that only works on
+  that feature's data (filtering, finding, deleting what belongs to it) is a use case *in that feature*, one job per use
+  case, and the consumer calls it directly. No thin wrapper use case in the consumer around another feature's call, and
+  no multi-purpose "facade" use case that only forwards several repository methods. Before handing over, check every
+  changed consumer for this, not only the one example someone pointed out.
 - Cross-feature sequences belong in a workflow, not in a repository or datasource.
+- **The network is `:feature:messaging`** (transport merged into it): it moves opaque envelopes, depends on no
+  feature and never reads keys, the phone number or other identity data itself; what it needs about the local device is
+  handed to it from above. Features use messaging's use cases; no pass-through use cases in front of it.
+- **Device identity is identity's.** Keys, phone number and phone verification state come from identity's use cases. A
+  data layer that needs them gets them passed in by its use case (e.g. `LocalGroupIdentity` in membership); no
+  interface for them in `:protocol` or `:core:util`.
+- **Only chats calls orchestration** (through its api module); `:shared` only wires it up. Every other feature reaches
+  the network through messaging.
+- **Commit names** start with Add, Fix, Refactor or Remove.
 
 ## Naming
 

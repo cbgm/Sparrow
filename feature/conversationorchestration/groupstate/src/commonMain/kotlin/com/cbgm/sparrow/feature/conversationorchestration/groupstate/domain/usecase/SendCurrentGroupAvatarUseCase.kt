@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupAvatarRepository
+import com.cbgm.sparrow.feature.avatar.domain.usecase.GetGroupAvatarUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EnqueueGroupPacketsUseCase
 
 /** Replays the published group avatar to one member that just became ready. */
 class SendCurrentGroupAvatarUseCase(
-    private val repository: GroupAvatarRepository,
+    private val getGroupAvatar: GetGroupAvatarUseCase,
     private val requireGroupAdminContext: RequireGroupAdminContextUseCase,
     private val createPackets: CreateGroupAvatarPacketsUseCase,
     private val enqueueGroupPackets: EnqueueGroupPacketsUseCase
@@ -14,7 +14,7 @@ class SendCurrentGroupAvatarUseCase(
     suspend operator fun invoke(groupId: String, contactId: String): Result<Unit> =
         safeSuspendCall(logFailure = false) {
             require(contactId.isNotBlank()) { "Contact ID must not be blank" }
-            val state = repository.get(groupId).getOrThrow()
+            val state = getGroupAvatar(groupId).getOrThrow()
             if (!state.isPublished) return@safeSuspendCall
             val context = requireGroupAdminContext.forRecipient(groupId, ADMIN_ACTION, contactId).getOrThrow()
             val packets = createPackets(state, context, recipients = setOf(contactId)).getOrThrow()

@@ -8,7 +8,8 @@ Key types include:
 
 - `IdentityRepository` / `IdentityRepositoryImpl`
 - `DirectIdentitySetupModeRepository` / `DirectIdentitySetupModeRepositoryImpl` with `DirectIdentitySetupModeLocalDataSource`: whether a new direct contact gets the identity with the invitation or by hand; Settings only shows and changes it
-- `LocalIdentityKeyDataSource`: the device's keys for every other module (`LocalPublicIdentitySource`, `LocalSigningKeyPairSource`, `LocalEncryptionKeyPairSource`, `LocalSigningPublicKeySource`)
+- `LocalIdentityKeyDataSource` behind `LocalIdentityKeyRepository`: the device's keys. Other modules get them only through `GetLocalPublicIdentityUseCase`, `GetLocalSigningKeyPairUseCase` and `GetLocalEncryptionKeyPairUseCase`; the phone number through `RequireLocalPhoneNumberUseCase`
+- `ObserveLocalDeviceIdentityUseCase`: keys and phone number on every change; orchestration's `LocalDeviceIdentityRelay` hands them to the network (`SetLocalTransportIdentityUseCase` in `:feature:messaging`), which never reads identity data itself
 - `PublicIdentity`
 - `CreateIdentityUseCase`
 - `SodiumIdentityKeyGenerator` in `:core:crypto`
@@ -28,9 +29,10 @@ re-verification and no lasting login.
 Key types:
 
 - `PhoneVerificationViewModel`, `PhoneVerificationDialog`, `PhoneVerificationHost`
-- `ReservePhoneVerificationSlotUseCase`, `PhoneVerificationSlotRepository` /
-  `PhoneVerificationSlotRepositoryImpl` and `PhoneVerificationSlotStatus` (`Reserved(resends)`,
-  `DayFull(retryAt)`), over `PhoneVerificationSlotSource` in `:protocol`
+- `ReservePhoneVerificationSlotUseCase` and `PhoneVerificationSlotStatus` (`Reserved(resends)`,
+  `DayFull(retryAt)`) in `:feature:messaging` (`PhoneAttestationRepository`)
+- `KeepPhoneVerificationTokenUseCase` (`:feature:messaging`): the send and confirm use cases hand the verified number's
+  token to the network for the next alias claim
 - `SendPhoneVerificationCodeUseCase`, `ConfirmPhoneVerificationCodeUseCase`
 - `PhoneVerificationRepository` and `PhoneVerificationStep` (`CodeSent`, `CodeReceived`,
   `Verified(token)`)
@@ -42,7 +44,7 @@ confirmed (or the platform verified the number by itself), the app signs in with
 credential only to obtain a one-time Firebase ID token and signs out again immediately.
 
 Before the first SMS the dialog reserves a sign-up slot at the phone verifier
-(`PhoneVerificationSlotSource`, implemented by `PhoneAttestationRemoteDataSource` in `:feature:transport`).
+(messaging's `ReservePhoneVerificationSlotUseCase` over `PhoneAttestationRemoteDataSource`).
 The request carries only a small proof of work (`MailboxCreationWorkSolver`, 18 bits) and a reply key, sealed
 for the verifier's request key and sent through the relays like the attestation; during onboarding the signed
 node directory is loaded first (`NodeDirectoryRelayLoader`), so the verifier never sees the app's address. The
@@ -55,7 +57,7 @@ The dialog only verifies. `IdentityCreateViewModel` creates the keys, and
 `BackupRestoreViewModel` (`:feature:backup`) saves a restored identity, only after the result is `Verified`.
 
 The token is kept **in memory only** (`LocalIdentityProfileDataSource.keepPhoneVerificationToken`,
-lifetime 50 minutes) and is never persisted. `AliasClaimRegistrar` in `:feature:transport` sends it
+lifetime 50 minutes) and is never persisted. `AliasClaimRegistrar` in `:feature:messaging` sends it
 once, sealed and through two relays, to the phone verifier next to the Control Plane Directory
 (`PhoneAttestationRemoteDataSource`), which checks it with Firebase and answers with an attestation
 signed under the pinned Directory key: this phone alias belongs to this device. The attestation goes
@@ -90,11 +92,11 @@ Cross-feature decisions around invitations/conversations are made by the workflo
 
 ## Backup, restore and key replacement
 
-Backups are created and restored by `:feature:backup` ([Backup](backup.md)); identity only checks and stores restored keys and repairs lost keys from a backup. Remote-key replacement has its own review/reconnection path. These are documented in detail in [Identity recovery and reconnection](identity-recovery.md).
+Backups are created and restored by `:feature:backup` ([Backup](backup.md)); identity only checks and stores restored keys and puts back repaired keys (`RepairIdentityKeysUseCase`); the repair screen is backup's. Remote-key replacement has its own review/reconnection path. These are documented in detail in [Identity recovery and reconnection](identity-recovery.md).
 
 Important classes include:
 
-- `CheckRestorableIdentityUseCase`, `SaveRestoredIdentityUseCase`, `RepairIdentityFromBackupUseCase`, `IdentityKeyMaterial`
+- `CheckRestorableIdentityUseCase`, `SaveRestoredIdentityUseCase`, `RepairIdentityKeysUseCase`, `IdentityKeyMaterial`
 - `PendingRemoteIdentityChange`
 - `StagePendingRemoteIdentityChangeUseCase`
 - `ApprovePendingRemoteIdentityChangeUseCase`

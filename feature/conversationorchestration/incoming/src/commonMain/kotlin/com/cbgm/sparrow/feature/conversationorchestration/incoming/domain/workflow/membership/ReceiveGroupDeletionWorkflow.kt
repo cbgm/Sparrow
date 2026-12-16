@@ -1,12 +1,13 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership
 
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteConversationAttachmentsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupIncomingConversationRepository
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.GetTrustedGroupAuthorityUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.FinishGroupConversationDeletionUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.PrepareGroupConversationDeletionUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetTrustedGroupAuthorityUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeIncomingGroupDeletionUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.CompleteIncomingGroupDeletionUseCase
 import kotlin.reflect.KClass
@@ -15,8 +16,9 @@ import kotlin.reflect.KClass
 class ReceiveGroupDeletionWorkflow internal constructor(
     private val getTrustedGroupAuthority: GetTrustedGroupAuthorityUseCase,
     private val authorizeIncomingGroupDeletion: AuthorizeIncomingGroupDeletionUseCase,
-    private val attachmentRepository: MessageAttachmentRepository,
-    private val incomingConversationRepository: GroupIncomingConversationRepository,
+    private val deleteConversationAttachments: DeleteConversationAttachmentsUseCase,
+    private val finishGroupConversationDeletion: FinishGroupConversationDeletionUseCase,
+    private val prepareGroupConversationDeletion: PrepareGroupConversationDeletionUseCase,
     private val completeIncomingGroupDeletion: CompleteIncomingGroupDeletionUseCase
 ) : WorkflowStateMachine<
         IncomingCommand.ReceiveGroupDeletion,
@@ -40,11 +42,11 @@ class ReceiveGroupDeletionWorkflow internal constructor(
                 Outcome.DeletionAuthorized
             }
             is Step.DeleteAttachments -> {
-                attachmentRepository.deleteLocalAttachmentsForConversation(packet.groupId).getOrThrow()
+                deleteConversationAttachments(packet.groupId).getOrThrow()
                 Outcome.AttachmentsDeleted
             }
             is Step.PrepareDeletion -> {
-                incomingConversationRepository.prepareDeletion(packet.groupId).getOrThrow()
+                prepareGroupConversationDeletion(packet.groupId).getOrThrow()
                 Outcome.DeletionPrepared
             }
             is Step.CompleteDeletion -> {
@@ -52,7 +54,7 @@ class ReceiveGroupDeletionWorkflow internal constructor(
                 Outcome.MembershipDeleted
             }
             is Step.FinishDeletion -> {
-                incomingConversationRepository.finishDeletion(
+                finishGroupConversationDeletion(
                     packet.groupId,
                     packet.deletedAtEpochMilliseconds
                 ).getOrThrow()

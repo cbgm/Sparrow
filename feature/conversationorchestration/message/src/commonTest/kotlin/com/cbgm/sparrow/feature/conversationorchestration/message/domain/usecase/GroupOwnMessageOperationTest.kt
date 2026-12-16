@@ -3,13 +3,14 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecas
 import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
-import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
-import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PollOption
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteMessageAttachmentsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.UpdateMessagePartUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.ConversationInfo
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.GroupRecipientState
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.PollHolder
@@ -17,6 +18,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.S
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UnreadIncomingMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.PinnedGroupPollRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoAttachmentBlobs
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoBlobTransfers
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteBlobUseCase
+import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
@@ -57,14 +62,14 @@ class GroupOwnMessageOperationTest {
     @Test
     fun deletedQueuedMessageIsNotFlushed() = runBlocking<Unit> {
         messages.queued += queuedMessage()
-        DiscardGroupMessagesUseCase(messages, attachments)(listOf(queuedMessage())).getOrThrow()
+        DiscardGroupMessagesUseCase(messages, DeleteMessageAttachmentsUseCase(attachments, NoAttachmentBlobs, DeleteBlobUseCase(NoBlobTransfers)))(listOf(queuedMessage())).getOrThrow()
         assertTrue(FindGroupMessagesToFlushUseCase(messages)(GROUP_ID).getOrThrow().isEmpty())
     }
 
     @Test
     fun closedPollIsRefusedBeforeTheCloseIsSent() = runBlocking<Unit> {
         attachments.parts = listOf(poll(closedAt = 5L))
-        val error = FindGroupPollUseCase(attachments, pinnedPolls).closing(PollHolder.Message(queuedMessage()), POLL_ID, 9L).exceptionOrNull()
+        val error = FindGroupPollUseCase(GetMessagePartsUseCase(attachments), pinnedPolls).closing(PollHolder.Message(queuedMessage()), POLL_ID, 9L).exceptionOrNull()
         assertIs<IllegalArgumentException>(error)
         assertEquals("Poll is already closed", error.message)
     }
@@ -72,7 +77,7 @@ class GroupOwnMessageOperationTest {
     @Test
     fun openPollIsClosedInMemoryOnly() = runBlocking<Unit> {
         attachments.parts = listOf(poll(closedAt = null))
-        val closed = FindGroupPollUseCase(attachments, pinnedPolls).closing(PollHolder.Message(queuedMessage()), POLL_ID, 9L).getOrThrow()
+        val closed = FindGroupPollUseCase(GetMessagePartsUseCase(attachments), pinnedPolls).closing(PollHolder.Message(queuedMessage()), POLL_ID, 9L).getOrThrow()
         assertEquals(9L, closed.closedAtEpochMilliseconds)
         assertTrue(attachments.updated.isEmpty())
     }
@@ -84,8 +89,8 @@ class GroupOwnMessageOperationTest {
 
         val holder = FindGroupPollHolderUseCase(messages, pinnedPolls)(GROUP_ID, MESSAGE_ID).getOrThrow()
         assertIs<PollHolder.Pin>(holder)
-        val closed = FindGroupPollUseCase(attachments, pinnedPolls).closing(holder, POLL_ID, 9L).getOrThrow()
-        SaveGroupPollUseCase(attachments, pinnedPolls)(holder, closed).getOrThrow()
+        val closed = FindGroupPollUseCase(GetMessagePartsUseCase(attachments), pinnedPolls).closing(holder, POLL_ID, 9L).getOrThrow()
+        SaveGroupPollUseCase(UpdateMessagePartUseCase(attachments), pinnedPolls)(holder, closed).getOrThrow()
 
         assertEquals(9L, pinnedPolls.poll?.closedAtEpochMilliseconds)
         assertTrue(attachments.updated.isEmpty())
@@ -225,19 +230,10 @@ class GroupOwnMessageOperationTest {
             isGroup: Boolean
         ): Result<Unit> = error(NOT_USED)
 
-        override suspend fun prepareOutgoing(messageId: String): Result<List<MessagePart>> = error(NOT_USED)
-
-        override suspend fun loadDetachedBytes(part: MessagePart): Result<ByteArray> = error(NOT_USED)
-
-        override fun observeExpenses(conversationId: String): Flow<List<Expense>> = error(NOT_USED)
-
-        override fun observeExpenseBoardClosures(conversationId: String): Flow<List<ExpenseBoardClosed>> =
-            error(NOT_USED)
-
-        override suspend fun findExpenseMessageIds(conversationId: String, boardId: String): Result<List<String>> =
-            error(NOT_USED)
-
-        override fun cacheIncoming(messageId: String): Result<Unit> = error(NOT_USED)
+        override fun observeConversationParts(
+            conversationId: String,
+            types: Set<MessageAttachmentType>
+        ): Flow<Map<String, List<MessagePart>>> = error(NOT_USED)
     }
 
     private companion object {

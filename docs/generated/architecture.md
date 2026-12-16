@@ -6,12 +6,12 @@ Generated automatically by `./gradlew architectureReport`.
 
 | Metric | Count |
 |---|---:|
-| Modules | 63 |
+| Modules | 64 |
 | Module groups | 11 |
-| Project dependencies | 330 |
-| Kotlin files | 2857 |
-| Test Kotlin files | 239 |
-| Resource files | 88 |
+| Project dependencies | 349 |
+| Kotlin files | 3127 |
+| Test Kotlin files | 262 |
+| Resource files | 90 |
 
 ## Module groups
 
@@ -40,6 +40,7 @@ Generated automatically by `./gradlew architectureReport`.
 - [**attachments** (`:feature:attachments`)](modules/feature-attachments.md)
 - [**autoreply** (`:feature:autoreply`)](modules/feature-autoreply.md)
 - [**avatar** (`:feature:avatar`)](modules/feature-avatar.md)
+- [**backup** (`:feature:backup`)](modules/feature-backup.md)
 - [**chats** (`:feature:chats`)](modules/feature-chats.md)
 - [**contactimport** (`:feature:contactimport`)](modules/feature-contactimport.md)
 - [**contacts** (`:feature:contacts`)](modules/feature-contacts.md)
@@ -58,6 +59,7 @@ Generated automatically by `./gradlew architectureReport`.
 - [**invite** (`:feature:invite`)](modules/feature-invite.md)
 - [**linkpreview** (`:feature:linkpreview`)](modules/feature-linkpreview.md)
 - [**media** (`:feature:media`)](modules/feature-media.md)
+- [**filebrowser** (`:feature:media:filebrowser`)](modules/feature-media-filebrowser.md)
 - [**membership** (`:feature:membership`)](modules/feature-membership.md)
 - [**messaging** (`:feature:messaging`)](modules/feature-messaging.md)
 - [**notification** (`:feature:notification`)](modules/feature-notification.md)
@@ -68,7 +70,6 @@ Generated automatically by `./gradlew architectureReport`.
 - [**safety** (`:feature:safety`)](modules/feature-safety.md)
 - [**search** (`:feature:search`)](modules/feature-search.md)
 - [**settings** (`:feature:settings`)](modules/feature-settings.md)
-- [**transport** (`:feature:transport`)](modules/feature-transport.md)
 - [**voice** (`:feature:voice`)](modules/feature-voice.md)
 
 ### navigation
@@ -140,6 +141,7 @@ graph TD
         module_feature_attachments[":feature:attachments"]
         module_feature_autoreply[":feature:autoreply"]
         module_feature_avatar[":feature:avatar"]
+        module_feature_backup[":feature:backup"]
         module_feature_chats[":feature:chats"]
         module_feature_contactimport[":feature:contactimport"]
         module_feature_contacts[":feature:contacts"]
@@ -158,6 +160,7 @@ graph TD
         module_feature_invite[":feature:invite"]
         module_feature_linkpreview[":feature:linkpreview"]
         module_feature_media[":feature:media"]
+        module_feature_media_filebrowser[":feature:media:filebrowser"]
         module_feature_membership[":feature:membership"]
         module_feature_messaging[":feature:messaging"]
         module_feature_notification[":feature:notification"]
@@ -168,7 +171,6 @@ graph TD
         module_feature_safety[":feature:safety"]
         module_feature_search[":feature:search"]
         module_feature_settings[":feature:settings"]
-        module_feature_transport[":feature:transport"]
         module_feature_voice[":feature:voice"]
     end
 
@@ -212,22 +214,27 @@ graph TD
         module_startup[":startup"]
     end
 
+    module_androidApp --> module_feature_media_filebrowser
     module_androidApp --> module_shared
     module_core_ui --> module_core_util
     module_core_ui --> module_resources
     module_data_database --> module_core_util
     module_data_database --> module_protocol
     module_data_datastore --> module_core_crypto
+    module_feature_applock --> module_core_crypto
     module_feature_applock --> module_core_ui
     module_feature_applock --> module_core_util
+    module_feature_applock --> module_data_database
     module_feature_applock --> module_data_datastore
+    module_feature_applock --> module_protocol
     module_feature_attachments --> module_core_base
     module_feature_attachments --> module_core_crypto
     module_feature_attachments --> module_core_ui
     module_feature_attachments --> module_core_util
     module_feature_attachments --> module_data_database
     module_feature_attachments --> module_feature_media
-    module_feature_attachments --> module_feature_transport
+    module_feature_attachments --> module_feature_messaging
+    module_feature_attachments --> module_feature_voice
     module_feature_attachments --> module_protocol
     module_feature_autoreply --> module_core_ui
     module_feature_autoreply --> module_core_util
@@ -236,6 +243,13 @@ graph TD
     module_feature_avatar --> module_core_util
     module_feature_avatar --> module_feature_media
     module_feature_avatar --> module_protocol
+    module_feature_backup --> module_core_crypto
+    module_feature_backup --> module_core_ui
+    module_feature_backup --> module_core_util
+    module_feature_backup --> module_data_database
+    module_feature_backup --> module_data_datastore
+    module_feature_backup --> module_feature_identity
+    module_feature_backup --> module_protocol
     module_feature_chats --> module_core_base
     module_feature_chats --> module_core_crypto
     module_feature_chats --> module_core_ui
@@ -254,10 +268,11 @@ graph TD
     module_feature_chats --> module_feature_linkpreview
     module_feature_chats --> module_feature_media
     module_feature_chats --> module_feature_membership
+    module_feature_chats --> module_feature_messaging
     module_feature_chats --> module_feature_payment
     module_feature_chats --> module_feature_polls
     module_feature_chats --> module_feature_safety
-    module_feature_chats --> module_feature_transport
+    module_feature_chats --> module_feature_search
     module_feature_chats --> module_feature_voice
     module_feature_chats --> module_protocol
     module_feature_contactimport --> module_core_ui
@@ -270,9 +285,10 @@ graph TD
     module_feature_contacts --> module_core_ui
     module_feature_contacts --> module_core_util
     module_feature_contacts --> module_data_database
+    module_feature_contacts --> module_data_datastore
     module_feature_contacts --> module_feature_avatar
     module_feature_contacts --> module_feature_identity
-    module_feature_contacts --> module_feature_transport
+    module_feature_contacts --> module_feature_messaging
     module_feature_contacts --> module_protocol
     module_feature_conversationorchestration_api --> module_core_base
     module_feature_conversationorchestration_delivery --> module_core_base
@@ -284,7 +300,6 @@ graph TD
     module_feature_conversationorchestration_delivery --> module_feature_identity
     module_feature_conversationorchestration_delivery --> module_feature_membership
     module_feature_conversationorchestration_delivery --> module_feature_messaging
-    module_feature_conversationorchestration_delivery --> module_feature_transport
     module_feature_conversationorchestration_delivery --> module_protocol
     module_feature_conversationorchestration_engine --> module_core_util
     module_feature_conversationorchestration_engine --> module_feature_conversationorchestration_api
@@ -348,7 +363,7 @@ graph TD
     module_feature_conversationorchestration_message --> module_feature_identity
     module_feature_conversationorchestration_message --> module_feature_invite
     module_feature_conversationorchestration_message --> module_feature_membership
-    module_feature_conversationorchestration_message --> module_feature_transport
+    module_feature_conversationorchestration_message --> module_feature_messaging
     module_feature_conversationorchestration_message --> module_protocol
     module_feature_embedding --> module_core_util
     module_feature_embedding --> module_data_datastore
@@ -358,8 +373,8 @@ graph TD
     module_feature_expenses --> module_data_datastore
     module_feature_expenses --> module_feature_avatar
     module_feature_expenses --> module_feature_media
+    module_feature_expenses --> module_feature_messaging
     module_feature_expenses --> module_feature_ocr
-    module_feature_expenses --> module_feature_transport
     module_feature_identity --> module_core_crypto
     module_feature_identity --> module_core_ui
     module_feature_identity --> module_core_util
@@ -375,36 +390,45 @@ graph TD
     module_feature_linkpreview --> module_core_ui
     module_feature_linkpreview --> module_core_util
     module_feature_linkpreview --> module_data_database
-    module_feature_linkpreview --> module_feature_transport
+    module_feature_linkpreview --> module_feature_messaging
     module_feature_media --> module_core_ui
     module_feature_media --> module_core_util
+    module_feature_media_filebrowser --> module_core_ui
+    module_feature_media_filebrowser --> module_core_util
+    module_feature_media_filebrowser --> module_feature_media
     module_feature_membership --> module_core_crypto
     module_feature_membership --> module_core_util
     module_feature_membership --> module_data_database
     module_feature_membership --> module_data_datastore
+    module_feature_membership --> module_feature_identity
     module_feature_membership --> module_protocol
+    module_feature_messaging --> module_core_crypto
     module_feature_messaging --> module_core_util
+    module_feature_messaging --> module_data_datastore
     module_feature_messaging --> module_protocol
     module_feature_notification --> module_core_crypto
     module_feature_notification --> module_core_util
     module_feature_notification --> module_feature_chats
+    module_feature_notification --> module_feature_invite
     module_feature_notification --> module_feature_messaging
-    module_feature_notification --> module_feature_transport
     module_feature_notification --> module_protocol
     module_feature_notification --> module_resources
     module_feature_ocr --> module_core_util
     module_feature_onboarding --> module_core_ui
     module_feature_onboarding --> module_core_util
     module_feature_onboarding --> module_feature_avatar
+    module_feature_onboarding --> module_feature_backup
     module_feature_onboarding --> module_feature_identity
+    module_feature_onboarding --> module_feature_messaging
     module_feature_onboarding --> module_feature_settings
-    module_feature_onboarding --> module_feature_transport
+    module_feature_onboarding --> module_protocol
     module_feature_payment --> module_core_base
     module_feature_payment --> module_core_ui
     module_feature_payment --> module_core_util
     module_feature_payment --> module_feature_media
     module_feature_polls --> module_core_ui
     module_feature_polls --> module_core_util
+    module_feature_polls --> module_data_database
     module_feature_polls --> module_feature_attachments
     module_feature_polls --> module_feature_avatar
     module_feature_polls --> module_feature_media
@@ -427,19 +451,15 @@ graph TD
     module_feature_settings --> module_feature_contacts
     module_feature_settings --> module_feature_embedding
     module_feature_settings --> module_feature_identity
+    module_feature_settings --> module_feature_messaging
     module_feature_settings --> module_feature_safety
     module_feature_settings --> module_feature_search
-    module_feature_settings --> module_feature_transport
     module_feature_settings --> module_feature_voice
-    module_feature_transport --> module_core_crypto
-    module_feature_transport --> module_core_util
-    module_feature_transport --> module_data_datastore
-    module_feature_transport --> module_protocol
+    module_feature_settings --> module_protocol
     module_feature_voice --> module_core_base
     module_feature_voice --> module_core_ui
     module_feature_voice --> module_core_util
     module_feature_voice --> module_data_datastore
-    module_feature_voice --> module_feature_attachments
     module_feature_voice --> module_feature_media
     module_feature_voice --> module_protocol
     module_navigation --> module_core_ui
@@ -447,6 +467,7 @@ graph TD
     module_navigation --> module_feature_applock
     module_navigation --> module_feature_attachments
     module_navigation --> module_feature_autoreply
+    module_navigation --> module_feature_backup
     module_navigation --> module_feature_chats
     module_navigation --> module_feature_contactimport
     module_navigation --> module_feature_contacts
@@ -501,6 +522,7 @@ graph TD
     module_shared --> module_feature_attachments
     module_shared --> module_feature_autoreply
     module_shared --> module_feature_avatar
+    module_shared --> module_feature_backup
     module_shared --> module_feature_chats
     module_shared --> module_feature_contactimport
     module_shared --> module_feature_contacts
@@ -528,7 +550,6 @@ graph TD
     module_shared --> module_feature_safety
     module_shared --> module_feature_search
     module_shared --> module_feature_settings
-    module_shared --> module_feature_transport
     module_shared --> module_feature_voice
     module_shared --> module_navigation
     module_shared --> module_protocol
@@ -538,8 +559,8 @@ graph TD
     module_startup --> module_feature_applock
     module_startup --> module_feature_embedding
     module_startup --> module_feature_identity
+    module_startup --> module_feature_messaging
     module_startup --> module_feature_onboarding
     module_startup --> module_feature_safety
     module_startup --> module_feature_search
-    module_startup --> module_feature_transport
 ```

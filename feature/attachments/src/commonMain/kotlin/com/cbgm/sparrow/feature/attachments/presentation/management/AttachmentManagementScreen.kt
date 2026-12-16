@@ -72,12 +72,14 @@ import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.core.util.time.formatDate
 import com.cbgm.sparrow.core.util.time.formatMessageTime
 import com.cbgm.sparrow.core.util.time.localEpochDay
+import com.cbgm.sparrow.feature.attachments.presentation.component.rememberLocalFileUiState
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentDateRange
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementTab
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementUiEvent
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementUiState
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentTimeSpan
 import com.cbgm.sparrow.feature.attachments.presentation.mapper.toMediaItemUi
+import com.cbgm.sparrow.feature.attachments.presentation.model.AttachmentUiState
 import com.cbgm.sparrow.feature.media.presentation.component.MediaThumbnail
 import com.cbgm.sparrow.feature.media.presentation.component.MediaViewer
 import com.cbgm.sparrow.feature.media.presentation.model.MediaItemUi
@@ -839,7 +841,11 @@ private fun VoiceRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(modifier = Modifier.weight(1f)) {
-            VoiceMessageListItem(part = attachment, title = title)
+            val fileState = rememberLocalFileUiState(attachment)
+            VoiceMessageListItem(
+                part = attachment.copy(localFilePath = (fileState as? AttachmentUiState.Ready)?.value ?: attachment.localFilePath),
+                title = title
+            )
             if (isSelectionMode) {
                 Box(modifier = Modifier.matchParentSize().clickable(onClick = onClick))
             }
