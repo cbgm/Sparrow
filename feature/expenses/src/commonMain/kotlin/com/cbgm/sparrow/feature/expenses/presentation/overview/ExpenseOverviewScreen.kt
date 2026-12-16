@@ -37,6 +37,9 @@ import com.cbgm.sparrow.core.ui.component.SparrowSwipeRevealItem
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
 import com.cbgm.sparrow.core.ui.component.SwipeActionTone
 import com.cbgm.sparrow.core.ui.component.SwipeRevealAction
+import com.cbgm.sparrow.core.ui.component.screenContentPadding
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -114,7 +117,7 @@ fun ExpenseOverviewScreen(
     ) { innerPadding, listState ->
         if (uiState.isLoading) {
             Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                modifier = Modifier.fillMaxSize().padding(screenContentPadding(innerPadding)),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
@@ -123,9 +126,8 @@ fun ExpenseOverviewScreen(
         }
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize()
-                .padding(horizontal = MaterialTheme.spacing.screenPadding),
-            contentPadding = innerPadding,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = screenListPadding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
         ) {
             item(key = "balance") { YourBalanceSection(uiState.yourBalance) }
@@ -246,7 +248,7 @@ private fun YourBalanceSection(balance: ExpenseYourBalanceUi) {
         collapsible = false
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(screenHorizontalPadding()),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
         ) {
             Text(
@@ -338,6 +340,7 @@ private fun SettleUpSection(settlements: List<ExpenseSettlementUi>, onUiEvent: (
 
             Text(
                 text = stringResource(Res.string.feature_expenses_overview_settle_hint),
+                modifier = Modifier.padding(screenHorizontalPadding()),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -355,6 +358,7 @@ private fun SettlementRow(settlement: ExpenseSettlementUi, onUiEvent: (ExpenseOv
             .clickable(enabled = isClickable) {
                 onUiEvent(ExpenseOverviewUiEvent.PaymentClicked(settlement.from.id, settlement.to.id, settlement.amountMinor, settlement.transferId))
             }
+            .padding(screenHorizontalPadding())
             .padding(
                 vertical = MaterialTheme.spacing.small
             ),
@@ -411,7 +415,7 @@ private fun PaymentsSection(payments: List<ExpensePaymentUi>, onUiEvent: (Expens
                 Column(
                     Modifier.fillMaxWidth().clickable(enabled = payment.canOpen) {
                         onUiEvent(ExpenseOverviewUiEvent.PaymentClicked(payment.from.id, payment.to.id, payment.amountMinor, payment.transferId))
-                    }.padding(vertical = MaterialTheme.spacing.base)
+                    }.padding(screenHorizontalPadding()).padding(vertical = MaterialTheme.spacing.base)
                 ) {
                     Text("${payment.from.label()} → ${payment.to.label()} · ${payment.amountLabel}", style = MaterialTheme.typography.bodyMedium)
                     Text(
@@ -442,6 +446,7 @@ private fun MemberBalanceRow(balance: ExpenseMemberBalanceUi) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(screenHorizontalPadding())
             .padding(
                 vertical = MaterialTheme.spacing.small
             ),
@@ -570,6 +575,7 @@ private fun ExpenseRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
+            .padding(screenHorizontalPadding())
             .padding(
                 vertical = MaterialTheme.spacing.small
             ),
@@ -641,6 +647,7 @@ private fun ExpenseRow(
 @Composable
 private fun RowDivider() {
     HorizontalDivider(
+        modifier = Modifier.padding(screenHorizontalPadding()),
         color = MaterialTheme.colorScheme.divider,
         thickness = Dimens.Base.dividerThickness
     )
@@ -650,6 +657,7 @@ private fun RowDivider() {
 private fun EmptyHint(text: String) {
     Text(
         text = text,
+        modifier = Modifier.padding(screenHorizontalPadding()),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )

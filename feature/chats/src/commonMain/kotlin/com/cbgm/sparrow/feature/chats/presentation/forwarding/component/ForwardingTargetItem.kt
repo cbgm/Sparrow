@@ -23,11 +23,8 @@ internal fun ForwardingTargetItem(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = MaterialTheme.spacing.screenPadding,
-                    vertical = MaterialTheme.spacing.micro
-                )
-                .clickable(onClick = onClick),
+                .clickable(onClick = onClick)
+                .padding(vertical = MaterialTheme.spacing.micro),
         leadingContent = {
             SparrowAvatar(
                 name = target.displayName,

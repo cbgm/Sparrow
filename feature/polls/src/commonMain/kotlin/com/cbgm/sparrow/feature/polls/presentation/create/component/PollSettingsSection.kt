@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.polls.presentation.create.component
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -129,7 +128,6 @@ private fun PollSettingSwitchRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
             .padding(vertical = MaterialTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.base)
@@ -150,7 +148,7 @@ private fun PollSettingSwitchRow(
                 )
             }
         }
-        SparrowSwitch(checked = checked, onCheckedChange = null)
+        SparrowSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
     HorizontalDivider(thickness = Dimens.Base.dividerThickness, color = MaterialTheme.colorScheme.divider)
 }

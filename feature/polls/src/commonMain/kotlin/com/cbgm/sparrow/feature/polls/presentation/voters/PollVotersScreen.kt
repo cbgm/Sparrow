@@ -26,6 +26,8 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.PollPolicy
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -64,13 +66,13 @@ fun PollVotersScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = innerPadding,
+            contentPadding = screenListPadding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
         ) {
             item(key = "poll-voters-header") {
                 PollVotersHeader(
                     uiState = uiState,
-                    modifier = Modifier.padding(horizontal = MaterialTheme.spacing.screenPadding)
+                    modifier = Modifier.padding(screenHorizontalPadding())
                 )
             }
 
@@ -78,10 +80,7 @@ fun PollVotersScreen(
                 items = uiState.sections,
                 key = PollVoterSectionUi::optionId
             ) { section ->
-                PollVoterGroup(
-                    section = section,
-                    modifier = Modifier.padding(horizontal = MaterialTheme.spacing.screenPadding)
-                )
+                PollVoterGroup(section = section)
             }
         }
     }
@@ -120,7 +119,7 @@ private fun PollVoterGroup(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(screenHorizontalPadding()),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
         ) {
@@ -150,6 +149,7 @@ private fun PollVoterGroup(
                     text = stringResource(Res.string.feature_polls_no_votes),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(screenHorizontalPadding())
                         .padding(vertical = MaterialTheme.spacing.base),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -194,6 +194,7 @@ private fun PollVoterRow(
 
         if (showDivider) {
             HorizontalDivider(
+                modifier = Modifier.padding(screenHorizontalPadding()),
                 thickness = Dimens.Base.dividerThickness,
                 color = MaterialTheme.colorScheme.divider
             )

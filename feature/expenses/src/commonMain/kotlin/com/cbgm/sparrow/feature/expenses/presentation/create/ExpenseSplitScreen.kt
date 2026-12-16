@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.expenses.presentation.create
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +31,8 @@ import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSwitch
 import com.cbgm.sparrow.core.ui.component.SparrowTabs
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -100,22 +102,25 @@ fun ExpenseSplitScreen(
     ) { innerPadding, listState ->
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().padding(horizontal = MaterialTheme.spacing.screenPadding),
-            contentPadding = innerPadding,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = screenListPadding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
         ) {
             item(key = "header") {
                 Text(
                     text = stringResource(Res.string.feature_expenses_split_subtitle),
+                    modifier = Modifier.padding(screenHorizontalPadding()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             item(key = "mode") {
-                SplitModeSelector(
-                    selected = draft.splitMode,
-                    onSelected = { onUiEvent(CreateExpenseUiEvent.SplitModeSelected(it)) }
-                )
+                Box(modifier = Modifier.padding(screenHorizontalPadding())) {
+                    SplitModeSelector(
+                        selected = draft.splitMode,
+                        onSelected = { onUiEvent(CreateExpenseUiEvent.SplitModeSelected(it)) }
+                    )
+                }
             }
             item(key = "participants") {
                 Column {
@@ -128,6 +133,7 @@ fun ExpenseSplitScreen(
                             onUiEvent = onUiEvent
                         )
                         HorizontalDivider(
+                            modifier = Modifier.padding(screenHorizontalPadding()),
                             thickness = Dimens.Base.dividerThickness,
                             color = MaterialTheme.colorScheme.divider
                         )
@@ -135,7 +141,9 @@ fun ExpenseSplitScreen(
                 }
             }
             item(key = "summary") {
-                SplitSummary(draft = draft, currencyCode = draft.currencyCode)
+                Box(modifier = Modifier.padding(screenHorizontalPadding())) {
+                    SplitSummary(draft = draft, currencyCode = draft.currencyCode)
+                }
             }
         }
     }
@@ -191,7 +199,7 @@ private fun ParticipantRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onUiEvent(CreateExpenseUiEvent.ParticipantToggled(person.id)) }
+            .padding(screenHorizontalPadding())
             .padding(vertical = MaterialTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
@@ -219,7 +227,7 @@ private fun ParticipantRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        SparrowSwitch(checked = checked, onCheckedChange = null)
+        SparrowSwitch(checked = checked, onCheckedChange = { onUiEvent(CreateExpenseUiEvent.ParticipantToggled(person.id)) })
     }
 }
 

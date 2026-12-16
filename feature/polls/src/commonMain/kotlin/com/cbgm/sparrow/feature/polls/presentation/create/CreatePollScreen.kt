@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,6 +20,7 @@ import com.cbgm.sparrow.core.ui.component.SparrowInputField
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenContentPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
@@ -77,8 +77,8 @@ fun CreatePollScreen(
     ) { innerPadding, listState ->
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().padding(MaterialTheme.spacing.screenPadding),
-            contentPadding = innerPadding,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = screenContentPadding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
         ) {
             uiState.draftSavedAt?.let { savedAt ->

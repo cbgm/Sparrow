@@ -351,6 +351,11 @@ object Dimens {
         val iconBadgeIconSize = 36.dp
     }
 
+    object DetailRow {
+        /** Every detail, switch and checkbox row is at least this high; a longer subtitle makes it grow. */
+        val minHeight = 64.dp
+    }
+
     object SettingsScreen {
         val primaryIconSize = 22.dp
         val secondaryIconSize = 20.dp

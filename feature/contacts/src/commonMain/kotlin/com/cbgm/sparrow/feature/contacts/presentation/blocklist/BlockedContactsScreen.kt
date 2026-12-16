@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cbgm.sparrow.core.ui.component.SparrowFloatingButton
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
@@ -148,20 +149,13 @@ private fun BlockedContactsList(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = listState,
-                contentPadding =
-                    PaddingValues(
-                        top = innerPadding.calculateTopPadding(),
-                        bottom = innerPadding.calculateBottomPadding()
-                    )
+                contentPadding = screenListPadding(innerPadding)
             ) {
                 items(items = contacts, key = ContactUi::id) { contact ->
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(
-                                horizontal = MaterialTheme.spacing.screenPadding,
-                                vertical = MaterialTheme.spacing.micro
-                            ),
+                            .padding(vertical = MaterialTheme.spacing.micro),
                         shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.background
                     ) {

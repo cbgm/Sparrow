@@ -45,6 +45,7 @@ import com.cbgm.sparrow.core.ui.component.SparrowScrollScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSecondaryButton
 import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenContentPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
@@ -111,12 +112,7 @@ fun ShareIdentityScreen(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(
-                        top = innerPadding.calculateTopPadding(),
-                        bottom = innerPadding.calculateBottomPadding(),
-                        start = MaterialTheme.spacing.screenPadding,
-                        end = MaterialTheme.spacing.screenPadding
-                    ).padding(vertical = MaterialTheme.spacing.medium),
+                    .padding(screenContentPadding(innerPadding)),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (uiState.encodedIdentity.isNullOrBlank()) {

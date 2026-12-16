@@ -41,6 +41,8 @@ import com.cbgm.sparrow.core.ui.component.SparrowApprovalButton
 import com.cbgm.sparrow.core.ui.component.SparrowDetailRow
 import com.cbgm.sparrow.core.ui.component.SparrowLink
 import com.cbgm.sparrow.core.ui.component.rememberDelayedVisibility
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.device.clipboard.rememberClipboardWriter
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Alpha
@@ -85,7 +87,6 @@ fun IdentityOverviewScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = MaterialTheme.spacing.screenPadding)
     ) {
         when {
             uiState is IdentityOverviewUiState.Ready -> {
@@ -93,10 +94,7 @@ fun IdentityOverviewScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(scrollState)
-                        .padding(
-                            top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.screenPadding,
-                            bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.screenPadding
-                        )
+                        .padding(screenListPadding(innerPadding))
                 ) {
                     ReadyOverviewContent(
                         localPhoneNumber = uiState.localPhoneNumber,
@@ -180,7 +178,7 @@ private fun ReadyOverviewContent(
     onCopied: () -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(screenHorizontalPadding()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
@@ -317,7 +315,7 @@ private fun ErrorContent(
     onRetry: () -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().padding(screenHorizontalPadding()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {

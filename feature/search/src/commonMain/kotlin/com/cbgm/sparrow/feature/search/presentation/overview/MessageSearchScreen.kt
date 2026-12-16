@@ -29,6 +29,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSearchField
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -92,11 +94,9 @@ private fun SearchList(
     listState: LazyListState
 ) {
     LazyColumn(
-        modifier = Modifier
-            .padding(MaterialTheme.spacing.screenPadding)
-            .fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         state = listState,
-        contentPadding = innerPadding
+        contentPadding = screenListPadding(innerPadding)
     ) {
         when {
             uiState.query.isBlank() ->
@@ -148,7 +148,8 @@ fun LazyListScope.messageSearchResults(
         if (index < messageSearchResults.lastIndex) {
             HorizontalDivider(
                 modifier = Modifier
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .padding(screenHorizontalPadding()),
                 thickness = Dimens.Base.dividerThickness,
                 color = MaterialTheme.colorScheme.divider
             )

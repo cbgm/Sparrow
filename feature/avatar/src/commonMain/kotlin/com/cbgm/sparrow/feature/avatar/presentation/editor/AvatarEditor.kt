@@ -26,6 +26,7 @@ import com.cbgm.sparrow.core.ui.component.SparrowDetailRow
 import com.cbgm.sparrow.core.ui.component.SparrowDialogAction
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.errorBright
+import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.avatar.device.rememberImagePickerLauncher
 import com.cbgm.sparrow.feature.avatar.domain.model.AvatarEditResult
 import com.cbgm.sparrow.feature.media.device.rememberCameraCaptureLauncher
@@ -174,12 +175,14 @@ private fun AvatarSourceDialog(
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 SparrowDetailRow(
+                    contentHorizontalPadding = MaterialTheme.spacing.zero,
                     icon = Icons.Default.PhotoCamera,
                     title = strings.takePhoto,
                     onClick = onTakePhoto,
                     showChevron = false
                 )
                 SparrowDetailRow(
+                    contentHorizontalPadding = MaterialTheme.spacing.zero,
                     icon = Icons.Default.Image,
                     title = strings.chooseFromGallery,
                     onClick = onChooseFromGallery,
@@ -188,6 +191,7 @@ private fun AvatarSourceDialog(
                 )
                 if (strings.remove != null && onRemove != null) {
                     SparrowDetailRow(
+                        contentHorizontalPadding = MaterialTheme.spacing.zero,
                         icon = Icons.Default.DeleteOutline,
                         title = strings.remove,
                         onClick = onRemove,

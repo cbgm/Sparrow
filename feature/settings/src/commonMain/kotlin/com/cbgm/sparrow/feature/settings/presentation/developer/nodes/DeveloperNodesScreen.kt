@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.settings.presentation.developer.nodes
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +20,8 @@ import com.cbgm.sparrow.core.ui.component.SparrowDetailRow
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -57,12 +58,7 @@ fun DeveloperNodesScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = MaterialTheme.spacing.screenPadding,
-                end = MaterialTheme.spacing.screenPadding,
-                top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.small,
-                bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.medium
-            )
+            contentPadding = screenListPadding(innerPadding)
         ) {
             item(key = "preferred-node") {
                 PreferredNodeLink(onClick = onPreferredNodeClicked)
@@ -70,7 +66,7 @@ fun DeveloperNodesScreen(
             item(key = "node-label") {
                 NodesLabel(
                     size = nodes.size,
-                    modifier = Modifier.padding(top = MaterialTheme.spacing.medium)
+                    modifier = Modifier.padding(screenHorizontalPadding()).padding(top = MaterialTheme.spacing.medium)
                 )
             }
             if (nodes.isEmpty()) {
@@ -79,6 +75,7 @@ fun DeveloperNodesScreen(
                         text = stringResource(Res.string.feature_settings_network_no_nodes),
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(screenHorizontalPadding())
                             .padding(vertical = MaterialTheme.spacing.medium),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -92,7 +89,7 @@ fun DeveloperNodesScreen(
                     NodeDiagnosticRow(node = node)
                     if (index < nodes.lastIndex) {
                         HorizontalDivider(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().padding(screenHorizontalPadding()),
                             thickness = Dimens.Base.dividerThickness,
                             color = MaterialTheme.colorScheme.divider
                         )

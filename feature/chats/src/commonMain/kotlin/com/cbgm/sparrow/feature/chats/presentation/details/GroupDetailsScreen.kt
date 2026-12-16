@@ -63,6 +63,8 @@ import com.cbgm.sparrow.core.ui.component.SparrowSwipeRevealItem
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
 import com.cbgm.sparrow.core.ui.component.SwipeActionTone
 import com.cbgm.sparrow.core.ui.component.SwipeRevealAction
+import com.cbgm.sparrow.core.ui.component.screenContentPadding
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -383,8 +385,7 @@ private fun Content(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(MaterialTheme.spacing.medium)
+                        .padding(screenContentPadding(innerPadding))
             )
     }
 }
@@ -920,7 +921,6 @@ private fun MemberRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = MaterialTheme.spacing.screenPadding)
                 .then(
                     when {
                         // New keys wait for the user's confirmation: that comes before verifying.
@@ -941,6 +941,7 @@ private fun MemberRow(
                         else -> Modifier
                     }
                 )
+                .padding(screenHorizontalPadding())
                 .padding(vertical = MaterialTheme.spacing.small),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -996,7 +997,10 @@ private fun MemberRow(
     if (showDivider) {
         HorizontalDivider(
             modifier = Modifier.fillMaxWidth()
-                .padding(start = Dimens.Avatar.defaultSize + MaterialTheme.spacing.small),
+                .padding(
+                    start = MaterialTheme.spacing.screenPadding + Dimens.Avatar.defaultSize + MaterialTheme.spacing.small,
+                    end = MaterialTheme.spacing.screenPadding
+                ),
             thickness = Dimens.Base.dividerThickness,
             color = MaterialTheme.colorScheme.divider
         )
@@ -1170,7 +1174,10 @@ private fun AddMembersRow(onClick: () -> Unit) {
         }
         HorizontalDivider(
             modifier = Modifier.fillMaxWidth()
-                .padding(start = Dimens.Avatar.defaultSize + MaterialTheme.spacing.small),
+                .padding(
+                    start = MaterialTheme.spacing.screenPadding + Dimens.Avatar.defaultSize + MaterialTheme.spacing.small,
+                    end = MaterialTheme.spacing.screenPadding
+                ),
             thickness = Dimens.Base.dividerThickness,
             color = MaterialTheme.colorScheme.divider
         )
@@ -1234,10 +1241,7 @@ private fun GroupDetailsBottomActions(
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
             .navigationBarsPadding()
-            .padding(
-                horizontal = MaterialTheme.spacing.screenPadding,
-                vertical = MaterialTheme.spacing.base
-            )
+            .padding(bottom = MaterialTheme.spacing.screenPadding)
     ) {
         SparrowDetailRow(
             icon = SparrowIcons.Folder,

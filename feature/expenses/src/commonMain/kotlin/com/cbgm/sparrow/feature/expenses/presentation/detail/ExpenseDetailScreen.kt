@@ -38,6 +38,9 @@ import com.cbgm.sparrow.core.ui.component.SparrowImage
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenContentPadding
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
@@ -99,7 +102,7 @@ fun ExpenseDetailScreen(
     ) { innerPadding, listState ->
         if (uiState.isLoading) {
             Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                modifier = Modifier.fillMaxSize().padding(screenContentPadding(innerPadding)),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
@@ -108,14 +111,12 @@ fun ExpenseDetailScreen(
         }
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().padding(
-                horizontal = MaterialTheme.spacing.screenPadding
-            ),
-            contentPadding = innerPadding,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = screenListPadding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
         ) {
-            item(key = "header") { DetailHeader(uiState) }
-            item(key = "split") { SplitSection(uiState) }
+            item(key = "header") { Box(modifier = Modifier.padding(screenHorizontalPadding())) { DetailHeader(uiState) } }
+            item(key = "split") { Box(modifier = Modifier.padding(screenHorizontalPadding())) { SplitSection(uiState) } }
             item(key = "receipt") { ReceiptSection(uiState, onReceiptClick = { showReceipt = true }) }
         }
     }
@@ -265,11 +266,15 @@ private fun ReceiptSection(
 ) {
     val receiptPath = uiState.receiptPath
     Column {
-        SparrowSectionLabel(text = stringResource(Res.string.feature_expenses_receipt))
+        SparrowSectionLabel(
+            text = stringResource(Res.string.feature_expenses_receipt),
+            modifier = Modifier.padding(screenHorizontalPadding())
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(enabled = receiptPath != null, onClick = onReceiptClick)
+                .padding(screenHorizontalPadding())
                 .padding(vertical = MaterialTheme.spacing.small),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
@@ -314,6 +319,7 @@ private fun ReceiptSection(
             }
         }
         HorizontalDivider(
+            modifier = Modifier.padding(screenHorizontalPadding()),
             color = MaterialTheme.colorScheme.divider,
             thickness = Dimens.Base.dividerThickness
         )

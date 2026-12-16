@@ -3,7 +3,6 @@ package com.cbgm.sparrow.feature.autoreply.presentation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +36,8 @@ import com.cbgm.sparrow.core.ui.component.SparrowSwipeRevealItem
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
 import com.cbgm.sparrow.core.ui.component.SwipeActionTone
 import com.cbgm.sparrow.core.ui.component.SwipeRevealAction
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
@@ -96,13 +97,7 @@ fun AutoReplySettingsScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = listState,
-            contentPadding =
-                PaddingValues(
-                    top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.screenPadding,
-                    bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.screenPadding,
-                    start = MaterialTheme.spacing.screenPadding,
-                    end = MaterialTheme.spacing.screenPadding
-                )
+            contentPadding = screenListPadding(innerPadding)
         ) {
             item(key = "auto-reply-settings") {
                 Column {
@@ -112,7 +107,11 @@ fun AutoReplySettingsScreen(
                     )
                     uiState.replies.forEach { reply ->
                         HorizontalDivider(
-                            modifier = Modifier.padding(start = Dimens.SettingsScreen.primaryIconSize + MaterialTheme.spacing.small),
+                            modifier =
+                                Modifier.padding(
+                                    start = MaterialTheme.spacing.screenPadding + Dimens.SettingsScreen.primaryIconSize + MaterialTheme.spacing.small,
+                                    end = MaterialTheme.spacing.screenPadding
+                                ),
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Alpha.divider)
                         )
                         androidx.compose.runtime.key(reply.id) {
@@ -149,6 +148,7 @@ private fun AutoReplyOffItem(selected: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
+            .padding(screenHorizontalPadding())
             .padding(vertical = MaterialTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -202,6 +202,7 @@ private fun AutoReplyItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onActivate)
+                .padding(screenHorizontalPadding())
                 .padding(vertical = MaterialTheme.spacing.small),
             verticalAlignment = Alignment.CenterVertically
         ) {

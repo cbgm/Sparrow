@@ -40,6 +40,7 @@ import com.cbgm.sparrow.core.ui.component.SparrowSwipeRevealItem
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
 import com.cbgm.sparrow.core.ui.component.SwipeActionTone
 import com.cbgm.sparrow.core.ui.component.SwipeRevealAction
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
@@ -141,10 +142,8 @@ fun InvitationsScreen(
                     modifier = Modifier.fillMaxSize(),
                     state = listState,
                     contentPadding = PaddingValues(
-                        top = MaterialTheme.spacing.medium,
-                        bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.screenPadding,
-                        start = MaterialTheme.spacing.screenPadding,
-                        end = MaterialTheme.spacing.screenPadding
+                        top = MaterialTheme.spacing.screenPadding,
+                        bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.screenPadding
                     )
                 ) {
                     if (uiState.selectedTab == InvitationTab.INCOMING) {
@@ -153,7 +152,7 @@ fun InvitationsScreen(
                                 Text(
                                     text = recoveryError,
                                     color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.padding(vertical = MaterialTheme.spacing.medium)
+                                    modifier = Modifier.padding(screenHorizontalPadding()).padding(vertical = MaterialTheme.spacing.medium)
                                 )
                             }
                         }
@@ -244,7 +243,7 @@ private fun IdentityChangeInvitationItem(
         )
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = MaterialTheme.spacing.small),
+            modifier = Modifier.fillMaxWidth().padding(screenHorizontalPadding()).padding(vertical = MaterialTheme.spacing.small),
             verticalAlignment = Alignment.CenterVertically
         ) {
             SparrowAvatar(
@@ -485,7 +484,10 @@ private fun InvitationDivider() {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(start = Dimens.Avatar.defaultSize + MaterialTheme.spacing.small),
+                .padding(
+                    start = MaterialTheme.spacing.screenPadding + Dimens.Avatar.defaultSize + MaterialTheme.spacing.small,
+                    end = MaterialTheme.spacing.screenPadding
+                ),
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Alpha.itemDivider)
     )
 }
@@ -534,7 +536,7 @@ private fun InvitationRow(
             ?: stringResource(Res.string.base_unknown)
 
     Row(
-        modifier = modifier.fillMaxWidth().padding(vertical = MaterialTheme.spacing.small),
+        modifier = modifier.fillMaxWidth().padding(screenHorizontalPadding()).padding(vertical = MaterialTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically
     ) {
         SparrowAvatar(

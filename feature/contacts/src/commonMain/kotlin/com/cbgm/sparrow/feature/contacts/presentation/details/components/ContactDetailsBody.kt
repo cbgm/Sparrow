@@ -5,12 +5,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.cbgm.sparrow.core.ui.component.screenContentPadding
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
-import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.contacts.presentation.details.model.ContactDetailsUiState
 
 @Composable
@@ -43,8 +42,7 @@ internal fun ContactDetailsBody(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(MaterialTheme.spacing.medium)
+                        .padding(screenContentPadding(innerPadding))
             )
 
         is ContactDetailsUiState.Content ->
@@ -70,8 +68,7 @@ internal fun ContactDetailsBody(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(MaterialTheme.spacing.screenPadding)
+                        .padding(screenContentPadding(innerPadding))
             )
     }
 }

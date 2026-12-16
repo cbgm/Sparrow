@@ -5,10 +5,12 @@ import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.ripple.RippleAlpha
@@ -51,28 +53,29 @@ fun SparrowDetailRow(
     iconTint: Color = MaterialTheme.colorScheme.outline,
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    rippleColor: Color = titleColor
+    rippleColor: Color = titleColor,
+    /** The inset of the row's content; zero where the row sits in a dialog, which pads its content itself. */
+    contentHorizontalPadding: Dp = MaterialTheme.spacing.screenPadding
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(
-                    if (onClick != null || onLongClick != null) {
-                        Modifier.combinedClickable(
-                            enabled = enabled,
-                            interactionSource = null,
-                            indication = rememberRowRipple(rippleColor),
-                            onLongClick = onLongClick,
-                            onClick = onClick ?: {}
-                        )
-                    } else {
-                        Modifier
-                    }
-                )
-                .padding(vertical = MaterialTheme.spacing.small),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+    DetailRowFrame(
+        modifier =
+            modifier.then(
+                if (onClick != null || onLongClick != null) {
+                    Modifier.combinedClickable(
+                        enabled = enabled,
+                        interactionSource = null,
+                        indication = rememberRowRipple(rippleColor),
+                        onLongClick = onLongClick,
+                        onClick = onClick ?: {}
+                    )
+                } else {
+                    Modifier
+                }
+            ),
+        hasLeadingContent = icon != null,
+        showDivider = showDivider,
+        contentHorizontalPadding = contentHorizontalPadding,
+        leadingContent = {
             icon?.let {
                 Icon(
                     imageVector = it,
@@ -80,28 +83,9 @@ fun SparrowDetailRow(
                     modifier = Modifier.size(Dimens.SettingsScreen.primaryIconSize),
                     tint = if (enabled) iconTint else iconTint.copy(alpha = 0.45f)
                 )
-                Spacer(Modifier.size(MaterialTheme.spacing.small))
             }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (enabled) {
-                        titleColor
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                )
-                if (!subtitle.isNullOrBlank()) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = subtitleColor,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
+        },
+        trailingContent = {
             if (showChevron) {
                 Icon(
                     imageVector = SparrowIcons.Chevron,
@@ -111,13 +95,13 @@ fun SparrowDetailRow(
                 )
             }
         }
-        if (showDivider) {
-            HorizontalDivider(
-                modifier = Modifier.padding(start = Dimens.SettingsScreen.primaryIconSize + MaterialTheme.spacing.small),
-                thickness = Dimens.Base.dividerThickness,
-                color = MaterialTheme.colorScheme.divider
-            )
-        }
+    ) {
+        DetailRowTexts(
+            title = title,
+            subtitle = subtitle,
+            titleColor = if (enabled) titleColor else MaterialTheme.colorScheme.onSurfaceVariant,
+            subtitleColor = subtitleColor
+        )
     }
 }
 
@@ -132,55 +116,33 @@ fun SparrowSwitchRow(
     enabled: Boolean = true,
     showDivider: Boolean = true
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(
-                    enabled = enabled,
-                    interactionSource = null,
-                    indication = rememberRowRipple(MaterialTheme.colorScheme.onSurface),
-                    onClick = { onCheckedChange(!checked) }
-                )
-                .padding(vertical = MaterialTheme.spacing.small),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+    // Only the switch toggles: the row itself is not clickable and shows no ripple.
+    DetailRowFrame(
+        modifier = modifier,
+        hasLeadingContent = true,
+        showDivider = showDivider,
+        leadingContent = {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(Dimens.SettingsScreen.primaryIconSize),
                 tint = MaterialTheme.colorScheme.outline
             )
-            Spacer(Modifier.size(MaterialTheme.spacing.small))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                if (!subtitle.isNullOrBlank()) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
+        },
+        trailingContent = {
             SparrowSwitch(
                 checked = checked,
-                onCheckedChange = null,
+                onCheckedChange = onCheckedChange,
                 enabled = enabled
             )
         }
-        if (showDivider) {
-            HorizontalDivider(
-                modifier = Modifier.padding(start = Dimens.SettingsScreen.primaryIconSize + MaterialTheme.spacing.small),
-                thickness = Dimens.Base.dividerThickness,
-                color = MaterialTheme.colorScheme.divider
-            )
-        }
+    ) {
+        DetailRowTexts(
+            title = title,
+            subtitle = subtitle,
+            titleColor = MaterialTheme.colorScheme.onSurface,
+            subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -195,19 +157,17 @@ fun SparrowCheckboxRow(
     enabled: Boolean = true,
     showDivider: Boolean = true
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(
-                    enabled = enabled,
-                    interactionSource = null,
-                    indication = rememberRowRipple(MaterialTheme.colorScheme.onSurface),
-                    onClick = { onCheckedChange(!checked) }
-                )
-                .padding(vertical = MaterialTheme.spacing.small),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+    DetailRowFrame(
+        modifier =
+            modifier.clickable(
+                enabled = enabled,
+                interactionSource = null,
+                indication = rememberRowRipple(MaterialTheme.colorScheme.onSurface),
+                onClick = { onCheckedChange(!checked) }
+            ),
+        hasLeadingContent = true,
+        showDivider = showDivider,
+        leadingContent = {
             Checkbox(
                 checked = checked,
                 onCheckedChange = null,
@@ -219,31 +179,89 @@ fun SparrowCheckboxRow(
                 ),
                 modifier = Modifier.size(Dimens.SettingsScreen.primaryIconSize)
             )
-            Spacer(Modifier.size(MaterialTheme.spacing.small))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                if (!subtitle.isNullOrBlank()) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+        },
+        trailingContent = {}
+    ) {
+        DetailRowTexts(
+            title = title,
+            subtitle = subtitle,
+            titleColor = MaterialTheme.colorScheme.onSurface,
+            subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/**
+ * The frame every detail row shares: it reaches the screen border (so the ripple covers the whole row), insets its
+ * content by the screen padding, is at least [Dimens.DetailRow.minHeight] high and centres its content vertically.
+ */
+@Composable
+private fun DetailRowFrame(
+    modifier: Modifier,
+    hasLeadingContent: Boolean,
+    showDivider: Boolean,
+    contentHorizontalPadding: Dp = MaterialTheme.spacing.screenPadding,
+    leadingContent: @Composable () -> Unit,
+    trailingContent: @Composable () -> Unit,
+    texts: @Composable () -> Unit
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Dimens.DetailRow.minHeight)
+                    .padding(horizontal = contentHorizontalPadding, vertical = MaterialTheme.spacing.small),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (hasLeadingContent) {
+                leadingContent()
+                Spacer(Modifier.size(MaterialTheme.spacing.small))
             }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.Center
+            ) {
+                texts()
+            }
+            trailingContent()
         }
         if (showDivider) {
             HorizontalDivider(
-                modifier = Modifier.padding(start = Dimens.SettingsScreen.primaryIconSize + MaterialTheme.spacing.small),
+                modifier =
+                    Modifier.padding(
+                        start =
+                            contentHorizontalPadding +
+                                if (hasLeadingContent) Dimens.SettingsScreen.primaryIconSize + MaterialTheme.spacing.small else MaterialTheme.spacing.zero,
+                        end = contentHorizontalPadding
+                    ),
                 thickness = Dimens.Base.dividerThickness,
                 color = MaterialTheme.colorScheme.divider
             )
         }
+    }
+}
+
+@Composable
+private fun DetailRowTexts(
+    title: String,
+    subtitle: String?,
+    titleColor: Color,
+    subtitleColor: Color
+) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.bodyMedium,
+        color = titleColor
+    )
+    if (!subtitle.isNullOrBlank()) {
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = subtitleColor,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

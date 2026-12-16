@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,9 +23,10 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import com.cbgm.sparrow.core.ui.component.SparrowFloatingButton
+import com.cbgm.sparrow.core.ui.component.SparrowListItem
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
@@ -54,42 +57,40 @@ fun ContactsFloatingActionButton(onClick: () -> Unit) {
 
 @Composable
 fun CreateGroupListItem(onClick: () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.background,
-        tonalElevation = Dimens.Base.zero,
-        shadowElevation = Dimens.Base.zero
-    ) {
-        ListItem(
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-            leadingContent = {
-                Box(
-                    modifier =
-                        Modifier.size(Dimens.ContactsScreen.menuIconContainerSize).background(
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = Alpha.ContactsScreen.actionIconBackground),
-                            shape = MaterialTheme.shapes.circle
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.GroupAdd,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            },
-            headlineContent = {
-                Text(
-                    text = stringResource(Res.string.feature_chats_create_group),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+    SparrowListItem(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        contentPadding = PaddingValues(
+            horizontal = MaterialTheme.spacing.screenPadding,
+            vertical = MaterialTheme.spacing.base
+        ),
+        leadingContent = {
+            Box(
+                modifier = Modifier
+                    .size(Dimens.ContactsScreen.menuIconContainerSize)
+                    .background(
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = Alpha.ContactsScreen.actionIconBackground),
+                        shape = MaterialTheme.shapes.circle
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.GroupAdd,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
                 )
-            },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-        )
-    }
+            }
+        },
+        headlineContent = {
+            Text(
+                text = stringResource(Res.string.feature_chats_create_group),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -99,7 +100,10 @@ fun ImportContactBottomSheet(
     onImportContact: () -> Unit,
     onImportDeviceContacts: () -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
