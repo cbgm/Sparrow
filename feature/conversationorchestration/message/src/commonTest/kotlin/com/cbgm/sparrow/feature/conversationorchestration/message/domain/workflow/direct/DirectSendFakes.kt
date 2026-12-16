@@ -241,15 +241,6 @@ private object NoInvitations : InvitationRepository {
 
     override suspend fun recordPending(record: InvitationLifecycleRecord): Result<Unit> = error(NOT_USED)
 
-    override suspend fun validatePending(
-        payloadType: InvitationPayloadType,
-        invitationId: String,
-        payloadId: String,
-        peerId: String,
-        direction: InvitationDirection,
-        atEpochMilliseconds: Long
-    ): Result<Unit> = error(NOT_USED)
-
     override suspend fun getPayloadType(invitationId: String): Result<InvitationPayloadType> = error(NOT_USED)
 
     override suspend fun accept(invitationId: String): Result<Unit> = error(NOT_USED)

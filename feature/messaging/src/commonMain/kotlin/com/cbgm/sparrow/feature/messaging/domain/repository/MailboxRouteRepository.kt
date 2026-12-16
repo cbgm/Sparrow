@@ -7,8 +7,6 @@ import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 interface MailboxRouteRepository {
     suspend fun localForContact(contactId: String): Result<LocalMailboxCredential?>
 
-    suspend fun remoteForRecipientRoutingId(routingId: String): Result<MailboxDeliveryRoute?>
-
     /**
      * The contact's mailbox route, found by the contact itself: a contact's routing table holds only its phone
      * alias, not the address derived from its key that messages to a verified contact use.
@@ -24,13 +22,9 @@ interface MailboxRouteRepository {
         route: MailboxDeliveryRoute
     ): Result<Unit>
 
-    suspend fun markLocalRevocationPending(contactId: String): Result<Unit>
-
     suspend fun deleteLocal(contactId: String): Result<Unit>
 
     suspend fun deleteRemote(contactId: String): Result<Unit>
-
-    suspend fun deleteAllRemote(): Result<Unit>
 
     /**
      * Local credentials replaced by a renewal. They stay readable until they expire, so envelopes still in them and
@@ -45,8 +39,6 @@ interface MailboxRouteRepository {
     ): Result<Unit>
 
     suspend fun saveRetiring(credential: LocalMailboxCredential): Result<Unit>
-
-    suspend fun markRetiringRevocationPending(contactId: String): Result<Unit>
 
     suspend fun deleteRetiring(routeId: String): Result<Unit>
 

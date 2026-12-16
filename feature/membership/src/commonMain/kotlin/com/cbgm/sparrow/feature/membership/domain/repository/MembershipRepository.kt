@@ -38,11 +38,6 @@ interface MembershipRepository {
         localIdentity: LocalGroupIdentity
     ): Result<Unit>
 
-    suspend fun discardSupersededIncomingHandshakes(
-        peerId: String,
-        currentSourceId: String
-    ): Result<Unit>
-
     suspend fun getHandshake(sourceId: String): Result<MembershipHandshake?>
 
     suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit>

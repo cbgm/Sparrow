@@ -149,19 +149,6 @@ internal class MembershipRepositoryImpl(
             acknowledgeIncomingOffer(peerId, packet, receivedAtEpochMilliseconds, localIdentity = localIdentity)
         }
 
-    override suspend fun discardSupersededIncomingHandshakes(
-        peerId: String,
-        currentSourceId: String
-    ): Result<Unit> =
-        runCatching {
-            membershipStore.deleteSupersededStagedMemberships(
-                contactId = peerId,
-                currentInvitationId = currentSourceId,
-                perspective = GroupMembershipPerspective.MEMBER.name,
-                stagedStatus = GroupMembershipStatus.STAGED.name
-            )
-        }
-
     override suspend fun getHandshake(sourceId: String): Result<MembershipHandshake?> =
         runCatching {
             membershipStore.findBySourceInvitationId(sourceId)?.toDomainHandshake()

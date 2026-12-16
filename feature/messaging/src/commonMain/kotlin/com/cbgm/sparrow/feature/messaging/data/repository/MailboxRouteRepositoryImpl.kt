@@ -22,8 +22,6 @@ internal class MailboxRouteRepositoryImpl(
 
     override suspend fun localForContact(contactId: String): Result<LocalMailboxCredential?> = dataSource.localForContact(contactId)
 
-    override suspend fun remoteForRecipientRoutingId(routingId: String): Result<MailboxDeliveryRoute?> = dataSource.remoteForRecipientRoutingId(routingId)
-
     override suspend fun remoteForContact(contactId: String): Result<MailboxDeliveryRoute?> = dataSource.remoteForContact(contactId)
 
     override suspend fun allLocal(): Result<List<LocalMailboxCredential>> = dataSource.allLocal()
@@ -32,21 +30,15 @@ internal class MailboxRouteRepositoryImpl(
 
     override suspend fun saveRemote(contactId: String, route: MailboxDeliveryRoute): Result<Unit> = dataSource.saveRemote(contactId, route)
 
-    override suspend fun markLocalRevocationPending(contactId: String): Result<Unit> = dataSource.markLocalRevocationPending(contactId)
-
     override suspend fun deleteLocal(contactId: String): Result<Unit> = dataSource.deleteLocal(contactId)
 
     override suspend fun deleteRemote(contactId: String): Result<Unit> = dataSource.deleteRemote(contactId)
-
-    override suspend fun deleteAllRemote(): Result<Unit> = dataSource.deleteAllRemote()
 
     override suspend fun allRetiring(): Result<List<LocalMailboxCredential>> = dataSource.allRetiring()
 
     override suspend fun retireLocal(retiring: LocalMailboxCredential, replacement: LocalMailboxCredential): Result<Unit> = dataSource.retireLocal(retiring, replacement)
 
     override suspend fun saveRetiring(credential: LocalMailboxCredential): Result<Unit> = dataSource.saveRetiring(credential)
-
-    override suspend fun markRetiringRevocationPending(contactId: String): Result<Unit> = dataSource.markRetiringRevocationPending(contactId)
 
     override suspend fun deleteRetiring(routeId: String): Result<Unit> = dataSource.deleteRetiring(routeId)
 

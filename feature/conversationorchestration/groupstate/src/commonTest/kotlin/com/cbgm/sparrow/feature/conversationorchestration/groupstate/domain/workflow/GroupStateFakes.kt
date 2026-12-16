@@ -582,12 +582,6 @@ internal class FakeGroupMembershipRepository(
 
     override suspend fun findCurrentEpoch(groupId: String): Result<Int?> = error(NOT_USED)
 
-    override suspend fun verifyGroupKeyConfirmation(
-        groupId: String,
-        epoch: Int,
-        confirmation: ByteArray
-    ): Result<Unit> = error(NOT_USED)
-
     override suspend fun authorizeMetadataSend(
         groupId: String,
         localSigningPublicKey: ByteArray,

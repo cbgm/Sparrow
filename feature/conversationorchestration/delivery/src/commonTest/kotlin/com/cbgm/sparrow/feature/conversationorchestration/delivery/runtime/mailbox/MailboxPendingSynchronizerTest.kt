@@ -333,8 +333,6 @@ class MailboxPendingSynchronizerTest {
     ) : MailboxRouteRepository {
         override suspend fun localForContact(contactId: String) = error("Not used")
 
-        override suspend fun remoteForRecipientRoutingId(routingId: String) = error("Not used")
-
         override suspend fun remoteForContact(contactId: String) = error("Not used")
 
         override suspend fun allLocal() = Result.success(credentials)
@@ -343,13 +341,9 @@ class MailboxPendingSynchronizerTest {
 
         override suspend fun saveRemote(contactId: String, route: MailboxDeliveryRoute) = error("Not used")
 
-        override suspend fun markLocalRevocationPending(contactId: String) = error("Not used")
-
         override suspend fun deleteLocal(contactId: String) = error("Not used")
 
         override suspend fun deleteRemote(contactId: String) = error("Not used")
-
-        override suspend fun deleteAllRemote() = error("Not used")
 
         override suspend fun allRetiring() = Result.success(retiring)
 
@@ -357,8 +351,6 @@ class MailboxPendingSynchronizerTest {
             error("Not used")
 
         override suspend fun saveRetiring(credential: LocalMailboxCredential) = error("Not used")
-
-        override suspend fun markRetiringRevocationPending(contactId: String) = error("Not used")
 
         override suspend fun deleteRetiring(routeId: String) = error("Not used")
 

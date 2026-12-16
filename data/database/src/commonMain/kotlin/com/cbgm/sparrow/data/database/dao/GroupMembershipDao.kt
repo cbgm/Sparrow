@@ -153,22 +153,6 @@ interface GroupMembershipDao {
 
     @Query(
         """
-        DELETE FROM group_memberships
-        WHERE contactId = :contactId
-          AND sourceInvitationId != :currentInvitationId
-          AND perspective = :perspective
-          AND status = :stagedStatus
-        """
-    )
-    suspend fun deleteSupersededStagedMemberships(
-        contactId: String,
-        currentInvitationId: String,
-        perspective: String,
-        stagedStatus: String
-    ): Int
-
-    @Query(
-        """
         UPDATE group_memberships
         SET status = :activeStatus,
             updatedAtEpochMilliseconds = MAX(createdAtEpochMilliseconds, :updatedAt)

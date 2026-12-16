@@ -150,11 +150,6 @@ class StageIncomingIdentityReviewUseCaseTest {
             localIdentity: LocalGroupIdentity
         ): Result<Unit> = error(NOT_USED)
 
-        override suspend fun discardSupersededIncomingHandshakes(
-            peerId: String,
-            currentSourceId: String
-        ): Result<Unit> = error(NOT_USED)
-
         override suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> = error(NOT_USED)
 
         override suspend fun declineHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> = error(NOT_USED)

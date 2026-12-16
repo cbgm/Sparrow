@@ -144,9 +144,6 @@ internal class InMemoryMailboxRoutes : MailboxRouteRepository {
 
     override suspend fun localForContact(contactId: String) = Result.success(local[contactId])
 
-    override suspend fun remoteForRecipientRoutingId(routingId: String): Result<MailboxDeliveryRoute?> =
-        error(NOT_USED)
-
     override suspend fun remoteForContact(contactId: String): Result<MailboxDeliveryRoute?> = error(NOT_USED)
 
     override suspend fun allLocal() = Result.success(local.values.toList())
@@ -158,16 +155,12 @@ internal class InMemoryMailboxRoutes : MailboxRouteRepository {
 
     override suspend fun saveRemote(contactId: String, route: MailboxDeliveryRoute): Result<Unit> = error(NOT_USED)
 
-    override suspend fun markLocalRevocationPending(contactId: String): Result<Unit> = error(NOT_USED)
-
     override suspend fun deleteLocal(contactId: String): Result<Unit> {
         local.remove(contactId)
         return Result.success(Unit)
     }
 
     override suspend fun deleteRemote(contactId: String): Result<Unit> = error(NOT_USED)
-
-    override suspend fun deleteAllRemote(): Result<Unit> = error(NOT_USED)
 
     override suspend fun allRetiring() = Result.success(retiring.values.toList())
 
@@ -184,8 +177,6 @@ internal class InMemoryMailboxRoutes : MailboxRouteRepository {
         retiring[credential.deliveryRoute.routeId] = credential
         return Result.success(Unit)
     }
-
-    override suspend fun markRetiringRevocationPending(contactId: String): Result<Unit> = error(NOT_USED)
 
     override suspend fun deleteRetiring(routeId: String): Result<Unit> {
         retiring.remove(routeId)

@@ -154,13 +154,6 @@ interface GroupMembershipRepository {
     /** Null while no welcome installed the group's security state. */
     suspend fun findCurrentEpoch(groupId: String): Result<Int?>
 
-    /** Validate the ready acknowledgement against Membership's installed group key. */
-    suspend fun verifyGroupKeyConfirmation(
-        groupId: String,
-        epoch: Int,
-        confirmation: ByteArray
-    ): Result<Unit>
-
     /** Read-only Membership authorization for outbound group metadata packets. */
     suspend fun authorizeMetadataSend(
         groupId: String,

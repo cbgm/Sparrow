@@ -153,9 +153,6 @@ class MembershipResultObserverTest {
             localIdentity: LocalGroupIdentity
         ): Result<Unit> = error(NOT_USED)
 
-        override suspend fun discardSupersededIncomingHandshakes(peerId: String, currentSourceId: String): Result<Unit> =
-            error(NOT_USED)
-
         override suspend fun getHandshake(sourceId: String): Result<MembershipHandshake?> = error(NOT_USED)
 
         override suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> = error(NOT_USED)

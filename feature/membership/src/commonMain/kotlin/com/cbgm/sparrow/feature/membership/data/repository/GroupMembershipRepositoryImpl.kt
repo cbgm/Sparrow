@@ -3,7 +3,6 @@ package com.cbgm.sparrow.feature.membership.data.repository
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupConversationMembershipDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupEpochSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingActivationDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingDeletionDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingRemovalDataSource
@@ -57,7 +56,6 @@ import kotlinx.coroutines.flow.transformLatest
 
 internal class GroupMembershipRepositoryImpl(
     private val securityStore: GroupSecurityStoreDataSource,
-    private val epochSecurity: GroupEpochSecurityDataSource,
     private val incomingWelcome: GroupIncomingWelcomeDataSource,
     private val readyAcknowledgement: GroupReadyAcknowledgementDataSource,
     private val incomingActivation: GroupIncomingActivationDataSource,
@@ -254,14 +252,6 @@ internal class GroupMembershipRepositoryImpl(
                 ?.signingPublicKey
                 ?.copyOf()
         }
-    }
-
-    override suspend fun verifyGroupKeyConfirmation(
-        groupId: String,
-        epoch: Int,
-        confirmation: ByteArray
-    ): Result<Unit> = runCatching {
-        epochSecurity.verifyKeyConfirmation(groupId, epoch, confirmation)
     }
 
     override suspend fun resolveTransportEncryptionPublicKey(
