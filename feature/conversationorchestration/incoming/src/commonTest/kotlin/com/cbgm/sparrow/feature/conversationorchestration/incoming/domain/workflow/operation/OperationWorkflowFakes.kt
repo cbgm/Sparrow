@@ -1,8 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.operation
 
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
-import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
-import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
@@ -37,6 +35,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMembers
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipVerificationSnapshot
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
+import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
@@ -241,13 +240,10 @@ internal class FakeAttachmentRepository : MessageAttachmentOperationsRepository 
 
     override suspend fun updateMessagePart(messageId: String, part: MessagePart): Result<Unit> = error(NOT_USED)
 
-    override fun observeExpenses(conversationId: String): Flow<List<Expense>> = error(NOT_USED)
-
-    override fun observeExpenseBoardClosures(conversationId: String): Flow<List<ExpenseBoardClosed>> =
-        error(NOT_USED)
-
-    override suspend fun findExpenseMessageIds(conversationId: String, boardId: String): Result<List<String>> =
-        error(NOT_USED)
+    override fun observeConversationParts(
+        conversationId: String,
+        types: Set<MessageAttachmentType>
+    ): Flow<Map<String, List<MessagePart>>> = error(NOT_USED)
 }
 
 /** The parked table, ordered like the Room query: by sent time, then by insertion. */

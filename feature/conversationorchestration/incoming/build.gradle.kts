@@ -18,6 +18,8 @@ kotlin {
             implementation(projects.data.database)
             implementation(projects.feature.avatar)
             implementation(projects.feature.attachments)
+            implementation(projects.feature.payment)
+            implementation(projects.feature.expenses)
             implementation(projects.feature.autoreply)
             implementation(projects.feature.contacts)
             implementation(projects.feature.identity)

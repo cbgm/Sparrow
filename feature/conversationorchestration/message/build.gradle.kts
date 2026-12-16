@@ -17,6 +17,7 @@ kotlin {
             implementation(projects.protocol)
             implementation(projects.data.database)
             implementation(projects.feature.attachments)
+            implementation(projects.feature.payment)
             implementation(projects.feature.contacts)
             implementation(projects.feature.identity)
             implementation(projects.feature.invite)

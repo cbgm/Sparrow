@@ -4,11 +4,11 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoard
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseMemberId
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransfer
-import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveExpenseStateUseCase
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupPinReadRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactsUseCase
 import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseGroup
 import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseMember
+import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpenseStateUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalIdentityNameUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupTransportRoutingMembersUseCase

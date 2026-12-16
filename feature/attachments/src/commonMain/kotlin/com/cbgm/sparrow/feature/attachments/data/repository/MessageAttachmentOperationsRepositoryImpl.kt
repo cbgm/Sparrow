@@ -44,7 +44,6 @@ import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 internal class MessageAttachmentOperationsRepositoryImpl(
@@ -136,37 +135,12 @@ internal class MessageAttachmentOperationsRepositoryImpl(
     override suspend fun deleteForMessages(messageIds: List<String>): Result<Unit> =
         safeSuspendCall { dataSource.deleteForMessages(messageIds) }
 
-    override fun observeExpenseState(conversationId: String): Flow<List<MessagePart>> =
-        dataSource.observeExpenseState(conversationId).map { parts -> parts.map { it.toMessagePart() } }
-
-    override fun observePaymentTransfers(conversationId: String): Flow<List<PaymentTransfer>> =
-        dataSource.observeByConversationIdAndType(conversationId, MessageAttachmentType.PAYMENT_TRANSFER)
-            .map { byMessage -> byMessage.values.flatten().map { it.toMessagePart() }.filterIsInstance<PaymentTransfer>() }
-
-    override fun observeExpenses(conversationId: String): Flow<List<Expense>> =
-        dataSource.observeByConversationIdAndType(conversationId, MessageAttachmentType.EXPENSE)
-            .map { partsByMessageId ->
-                partsByMessageId.values.flatMap { parts ->
-                    parts.map { part -> part.toMessagePart() }.filterIsInstance<Expense>()
-                }
-            }
-
-    override fun observeExpenseBoardClosures(conversationId: String): Flow<List<ExpenseBoardClosed>> =
-        dataSource.observeByConversationIdAndType(conversationId, MessageAttachmentType.EXPENSE_BOARD_CLOSED)
-            .map { partsByMessageId ->
-                partsByMessageId.values.flatMap { parts ->
-                    parts.map { part -> part.toMessagePart() }.filterIsInstance<ExpenseBoardClosed>()
-                }
-            }
-
-    override suspend fun findExpenseMessageIds(conversationId: String, boardId: String): Result<List<String>> =
-        safeSuspendCall {
-            dataSource.observeByConversationIdAndType(conversationId, MessageAttachmentType.EXPENSE)
-                .first()
-                .filterValues { parts -> parts.any { part -> part is ExpenseDto && part.boardId == boardId } }
-                .keys
-                .toList()
-        }
+    override fun observeConversationParts(
+        conversationId: String,
+        types: Set<MessageAttachmentType>
+    ): Flow<Map<String, List<MessagePart>>> =
+        dataSource.observeByConversationIdAndTypes(conversationId, types)
+            .map { partsByMessageId -> partsByMessageId.mapValues { (_, parts) -> parts.map { part -> part.toMessagePart() } } }
 
     private suspend fun createOutgoingDto(part: MessagePart): MessagePartDto =
         when (part) {

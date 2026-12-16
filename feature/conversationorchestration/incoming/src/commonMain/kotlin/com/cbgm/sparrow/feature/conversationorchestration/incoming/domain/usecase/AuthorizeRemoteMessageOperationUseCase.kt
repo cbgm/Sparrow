@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.attachments.domain.usecase.RequireMessageWithoutPaymentUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectInvalid
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectUnless
@@ -10,6 +9,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.P
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckMessageEditableUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckPollClosePermissionUseCase
+import com.cbgm.sparrow.feature.payment.domain.usecase.RequireMessageWithoutPaymentUseCase
 import com.cbgm.sparrow.protocol.message.MessageOperation
 
 /**

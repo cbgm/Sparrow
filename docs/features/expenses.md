@@ -7,11 +7,15 @@ server or ledger. Expenses are encrypted and delivered through the normal Group 
 Modules:
 
 - `:feature:expenses` owns the expense screens, balance/settlement calculation, currency
-  conversion and the composer handoff to Chats;
+  conversion, the composer handoff to Chats, and reading a group's stored expenses, board closures and
+  receipts (`ObserveExpensesUseCase`, `ObserveExpenseStateUseCase`, `ObserveExpenseBoardClosuresUseCase`,
+  `FindExpenseBoardClosureUseCase`, `FindExpenseMessageIdsUseCase`, `DeleteLocalExpenseReceiptsUseCase`,
+  `DeleteReplacedExpenseReceiptsUseCase`) through attachments' generic `ObserveConversationPartsUseCase`, since the
+  parts are stored by `:feature:attachments`;
 - `:feature:ocr` reads the total and merchant from a receipt photo (see
   [Receipt scanning](#receipt-scanning));
-- `:feature:payment` prepares SEPA transfers and records settlement status (see
-  [Settle up and payment](payment.md));
+- `:feature:payment` prepares SEPA transfers, records settlement status and reads stored payment transfers
+  (`ObservePaymentTransfersUseCase`, `RequireMessageWithoutPaymentUseCase`) (see [Settle up and payment](payment.md));
 - `:feature:chats` (`GroupExpenseController`) connects the screens to the conversation and submits
   commands through `ConversationOrchestrator`;
 - `:feature:conversationorchestration:groupstate` contains the expense workflows;

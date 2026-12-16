@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
-import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
@@ -59,6 +58,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.MembershipVerificationSn
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupPinSenderSigningKeyUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DownloadBlobUseCase
+import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
 import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
@@ -78,6 +78,7 @@ import com.cbgm.sparrow.protocol.packet.SparrowPacket
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 private const val NOT_USED = "Not used by the group state workflows"
 
@@ -382,10 +383,13 @@ internal fun createGroupPinPackets(codec: GroupPinPacketCodec = FakePinCodec): C
 internal class FakeAttachmentOperations : MessageAttachmentOperationsRepository {
     val closures = MutableStateFlow<List<ExpenseBoardClosed>>(emptyList())
 
-    override fun observeExpenseBoardClosures(conversationId: String): Flow<List<ExpenseBoardClosed>> =
-        closures
-
-    override fun observeExpenses(conversationId: String): Flow<List<Expense>> = flowOf(emptyList())
+    override fun observeConversationParts(
+        conversationId: String,
+        types: Set<MessageAttachmentType>
+    ): Flow<Map<String, List<MessagePart>>> =
+        closures.map { stored ->
+            if (MessageAttachmentType.EXPENSE_BOARD_CLOSED in types) stored.associate { closure -> closure.id to listOf(closure) } else emptyMap()
+        }
 
     override suspend fun messageParts(messageId: String): Result<List<MessagePart>> =
         error(NOT_USED)
@@ -411,12 +415,6 @@ internal class FakeAttachmentOperations : MessageAttachmentOperationsRepository 
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun updateMessagePart(messageId: String, part: MessagePart): Result<Unit> =
-        error(NOT_USED)
-
-    override suspend fun findExpenseMessageIds(
-        conversationId: String,
-        boardId: String
-    ): Result<List<String>> =
         error(NOT_USED)
 }
 

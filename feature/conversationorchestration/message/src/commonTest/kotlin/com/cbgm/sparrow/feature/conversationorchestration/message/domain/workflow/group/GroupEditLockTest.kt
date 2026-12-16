@@ -5,7 +5,6 @@ import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteMessageAttachmentsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
-import com.cbgm.sparrow.feature.attachments.domain.usecase.RequireMessageWithoutPaymentUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
@@ -42,6 +41,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePicture
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupMessageMembershipAccessUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.SecureGroupMessageUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteBlobUseCase
+import com.cbgm.sparrow.feature.payment.domain.usecase.RequireMessageWithoutPaymentUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -75,7 +75,7 @@ class GroupEditLockTest {
     private val findDeletable =
         FindDeletableGroupMessageUseCase(
             FindGroupMessageUseCase(UnusedGroupMessages),
-            RequireMessageWithoutPaymentUseCase(UnusedAttachments)
+            RequireMessageWithoutPaymentUseCase(GetMessagePartsUseCase(UnusedAttachments))
         )
     private val discard = DiscardGroupMessagesUseCase(UnusedGroupMessages, DeleteMessageAttachmentsUseCase(UnusedAttachments, NoAttachmentBlobs, DeleteBlobUseCase(NoBlobTransfers)))
 

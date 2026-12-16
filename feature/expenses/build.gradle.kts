@@ -15,6 +15,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.base)
+            implementation(projects.protocol)
+            implementation(projects.feature.attachments)
             implementation(projects.core.ui)
             implementation(projects.core.util)
             implementation(projects.data.datastore)

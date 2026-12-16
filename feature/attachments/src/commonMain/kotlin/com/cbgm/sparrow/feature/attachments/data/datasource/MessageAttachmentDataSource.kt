@@ -271,22 +271,12 @@ internal class MessageAttachmentDataSource(
                 }
             }
 
-    fun observeExpenseState(conversationId: String): Flow<List<MessagePartDto>> =
-        attachmentDao.observeMessagePartsByConversationIdAndTypes(
-            conversationId,
-            listOf(MessageAttachmentType.EXPENSE.name, MessageAttachmentType.PAYMENT_TRANSFER.name)
-        ).map { parts ->
-            val blobs = loadBlobs(parts)
-            parts.groupBy(MessagePartEntity::messageId).values.flatMap { messageParts ->
-                messageParts.toDtos(blobs, fileDataSource::resolveCacheFilePath)
-            }
-        }
-
-    fun observeByConversationIdAndType(
+    /** The parts of [types] in conversation [conversationId], by message ID in the order the messages were stored. */
+    fun observeByConversationIdAndTypes(
         conversationId: String,
-        type: MessageAttachmentType
+        types: Set<MessageAttachmentType>
     ): Flow<Map<String, List<MessagePartDto>>> =
-        attachmentDao.observeMessagePartsByConversationIdAndType(conversationId, type.name)
+        attachmentDao.observeMessagePartsByConversationIdAndTypes(conversationId, types.map(MessageAttachmentType::name))
             .map { parts ->
                 val blobs = loadBlobs(parts)
                 parts.groupBy(MessagePartEntity::messageId).mapValues { (_, messageParts) ->

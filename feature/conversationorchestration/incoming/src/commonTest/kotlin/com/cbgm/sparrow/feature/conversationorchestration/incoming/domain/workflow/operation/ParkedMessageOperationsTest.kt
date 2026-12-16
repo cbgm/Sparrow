@@ -7,7 +7,6 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PollOption
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteMessageAttachmentsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
-import com.cbgm.sparrow.feature.attachments.domain.usecase.RequireMessageWithoutPaymentUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.UpdateMessagePartUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowLocks
@@ -35,6 +34,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveMessageReactionUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministrationUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteBlobUseCase
+import com.cbgm.sparrow.feature.payment.domain.usecase.RequireMessageWithoutPaymentUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingMessageRejectedException
 import com.cbgm.sparrow.protocol.message.MessageOperation
 import kotlinx.coroutines.runBlocking
@@ -210,7 +210,7 @@ class ParkedMessageOperationsTest {
                             AuthorizeRemoteMessageOperationUseCase(
                                 findOperationTarget = FindOperationTargetUseCase(GetDirectMessageUseCase(direct), GetGroupMessageUseCase(group)),
                                 checkMessageEditable = CheckMessageEditableUseCase(direct, group, GetMessagePartsUseCase(attachments)),
-                                requireMessageWithoutPayment = RequireMessageWithoutPaymentUseCase(attachments),
+                                requireMessageWithoutPayment = RequireMessageWithoutPaymentUseCase(GetMessagePartsUseCase(attachments)),
                                 checkPollClosePermission =
                                     CheckPollClosePermissionUseCase(
                                         ObserveGroupAdministrationUseCase(FakeGroupMembershipRepository())

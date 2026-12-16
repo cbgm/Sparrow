@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.attachments.domain.usecase
+package com.cbgm.sparrow.feature.expenses.domain.usecase
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed

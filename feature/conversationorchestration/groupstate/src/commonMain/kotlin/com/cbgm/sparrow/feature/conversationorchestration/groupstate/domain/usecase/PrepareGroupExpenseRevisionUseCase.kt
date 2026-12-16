@@ -8,7 +8,7 @@ import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.attachments.domain.usecase.LoadAttachmentContentUseCase
-import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveExpensesUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpensesUseCase
 import kotlinx.coroutines.flow.first
 
 /**

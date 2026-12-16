@@ -6,13 +6,13 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransfer
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransferPolicy
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveExpenseBoardClosuresUseCase
-import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveExpensesUseCase
-import com.cbgm.sparrow.feature.attachments.domain.usecase.ObservePaymentTransfersUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectInvalid
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.IncomingExpensePolicy
+import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpenseBoardClosuresUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpensesUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupTransportRoutingMembersUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministrationUseCase
+import com.cbgm.sparrow.feature.payment.domain.usecase.ObservePaymentTransfersUseCase
 import kotlinx.coroutines.flow.first
 
 class AuthorizeIncomingExpensesUseCase(

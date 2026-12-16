@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.attachments.domain.usecase.FindExpenseMessageIdsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupExpenseMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetGroupMessageTextUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetGroupMessageUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.FindExpenseMessageIdsUseCase
 
 /** All stored messages of an expense board in send order, so a new member can replay the board's history. */
 class LoadGroupExpenseMessagesUseCase(

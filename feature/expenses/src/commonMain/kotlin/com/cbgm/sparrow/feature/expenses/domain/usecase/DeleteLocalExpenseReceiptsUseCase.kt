@@ -1,8 +1,9 @@
-package com.cbgm.sparrow.feature.attachments.domain.usecase
+package com.cbgm.sparrow.feature.expenses.domain.usecase
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
 import com.cbgm.sparrow.core.base.messagepart.domain.model.expenseId
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalAttachmentsUseCase
 import kotlinx.coroutines.flow.first
 
 /** Deletes the local receipt files of a group's expenses; the expense messages themselves stay. */

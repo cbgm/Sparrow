@@ -2,8 +2,6 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecas
 
 import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
-import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
-import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Text
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
@@ -21,6 +19,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflo
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.UploadBlobUseCase
+import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
@@ -118,13 +117,10 @@ class CreateDirectMessagePacketUseCaseTest {
 
         override suspend fun deleteForMessages(messageIds: List<String>): Result<Unit> = error(NOT_USED)
 
-        override fun observeExpenses(conversationId: String): Flow<List<Expense>> = error(NOT_USED)
-
-        override fun observeExpenseBoardClosures(conversationId: String): Flow<List<ExpenseBoardClosed>> =
-            error(NOT_USED)
-
-        override suspend fun findExpenseMessageIds(conversationId: String, boardId: String): Result<List<String>> =
-            error(NOT_USED)
+        override fun observeConversationParts(
+            conversationId: String,
+            types: Set<MessageAttachmentType>
+        ): Flow<Map<String, List<MessagePart>>> = error(NOT_USED)
     }
 
     private class FakeMessages : DirectMessageRepository {

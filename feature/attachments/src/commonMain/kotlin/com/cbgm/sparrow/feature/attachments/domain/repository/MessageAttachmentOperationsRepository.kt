@@ -1,10 +1,8 @@
 package com.cbgm.sparrow.feature.attachments.domain.repository
 
-import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
-import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
-import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransfer
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
+import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 import kotlinx.coroutines.flow.Flow
 
 /** Attachment persistence API; callers never access attachment DAOs or datasources. */
@@ -35,17 +33,12 @@ interface MessageAttachmentOperationsRepository {
 
     suspend fun deleteForMessages(messageIds: List<String>): Result<Unit>
 
-    /** Observes a group's expenses in creation order; Chats decides which board they belong to. */
-    fun observeExpenseState(conversationId: String): Flow<List<MessagePart>> =
-        kotlinx.coroutines.flow.combine(observeExpenses(conversationId), observePaymentTransfers(conversationId)) { expenses, transfers ->
-            expenses + transfers
-        }
-
-    fun observePaymentTransfers(conversationId: String): Flow<List<PaymentTransfer>> = kotlinx.coroutines.flow.flowOf(emptyList())
-
-    fun observeExpenses(conversationId: String): Flow<List<Expense>>
-
-    fun observeExpenseBoardClosures(conversationId: String): Flow<List<ExpenseBoardClosed>>
-
-    suspend fun findExpenseMessageIds(conversationId: String, boardId: String): Result<List<String>>
+    /**
+     * The stored parts of [types] in conversation [conversationId], by message ID in the order the messages were stored;
+     * for example a group's expenses and payment transfers.
+     */
+    fun observeConversationParts(
+        conversationId: String,
+        types: Set<MessageAttachmentType>
+    ): Flow<Map<String, List<MessagePart>>>
 }

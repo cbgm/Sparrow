@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5361**
+- Declarations detected: **5362**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -3733,22 +3733,14 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AttachmentBlobRepository` | interface | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/repository/AttachmentBlobRepository.kt` |
 | `CacheIncomingAttachmentsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/CacheIncomingAttachmentsUseCase.kt` |
 | `DeleteConversationAttachmentsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/DeleteConversationAttachmentsUseCase.kt` |
-| `DeleteLocalExpenseReceiptsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/DeleteLocalExpenseReceiptsUseCase.kt` |
 | `DeleteMessageAttachmentsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/DeleteMessageAttachmentsUseCase.kt` |
-| `DeleteReplacedExpenseReceiptsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/DeleteReplacedExpenseReceiptsUseCase.kt` |
 | `DownloadAttachmentUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/DownloadAttachmentUseCase.kt` |
-| `FindExpenseBoardClosureUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/FindExpenseBoardClosureUseCase.kt` |
-| `FindExpenseMessageIdsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/FindExpenseMessageIdsUseCase.kt` |
 | `GetMessagePartsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/GetMessagePartsUseCase.kt` |
-| `ObserveExpenseBoardClosuresUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/ObserveExpenseBoardClosuresUseCase.kt` |
-| `ObserveExpenseStateUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/ObserveExpenseStateUseCase.kt` |
-| `ObserveExpensesUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/ObserveExpensesUseCase.kt` |
+| `ObserveConversationPartsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/ObserveConversationPartsUseCase.kt` |
 | `ObserveMessageAttachmentPartsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/ObserveMessageAttachmentPartsUseCase.kt` |
-| `ObservePaymentTransfersUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/ObservePaymentTransfersUseCase.kt` |
 | `PersistIncomingAttachmentsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/PersistIncomingAttachmentsUseCase.kt` |
 | `PersistOutgoingAttachmentsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/PersistOutgoingAttachmentsUseCase.kt` |
 | `PrepareOutgoingAttachmentsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/PrepareOutgoingAttachmentsUseCase.kt` |
-| `RequireMessageWithoutPaymentUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/RequireMessageWithoutPaymentUseCase.kt` |
 | `UpdateAttachmentConversationNameUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/UpdateAttachmentConversationNameUseCase.kt` |
 | `UpdateMessagePartUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/UpdateMessagePartUseCase.kt` |
 
@@ -3987,11 +3979,18 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `CalculateExpenseSettlementsUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/CalculateExpenseSettlementsUseCase.kt` |
 | `RemainingAmount` | data class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/CalculateExpenseSettlementsUseCase.kt` |
 | `ClearExpenseGroupUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/ClearExpenseGroupUseCase.kt` |
+| `DeleteLocalExpenseReceiptsUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/DeleteLocalExpenseReceiptsUseCase.kt` |
+| `DeleteReplacedExpenseReceiptsUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/DeleteReplacedExpenseReceiptsUseCase.kt` |
+| `FindExpenseBoardClosureUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/FindExpenseBoardClosureUseCase.kt` |
+| `FindExpenseMessageIdsUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/FindExpenseMessageIdsUseCase.kt` |
 | `GetExpenseCreationContextUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/GetExpenseCreationContextUseCase.kt` |
 | `ObserveExchangeRatesUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/ObserveExchangeRatesUseCase.kt` |
+| `ObserveExpenseBoardClosuresUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/ObserveExpenseBoardClosuresUseCase.kt` |
 | `ObserveExpenseOverviewUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/ObserveExpenseOverviewUseCase.kt` |
 | `ObserveExpenseRequestsUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/ObserveExpenseRequestsUseCase.kt` |
+| `ObserveExpenseStateUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/ObserveExpenseStateUseCase.kt` |
 | `ObserveExpenseSummaryUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/ObserveExpenseSummaryUseCase.kt` |
+| `ObserveExpensesUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/ObserveExpensesUseCase.kt` |
 | `PublishExpenseGroupUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/PublishExpenseGroupUseCase.kt` |
 | `RefreshExchangeRatesUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/RefreshExchangeRatesUseCase.kt` |
 | `SubmitExpenseRequestUseCase` | class | `commonMain` | `feature/expenses/src/commonMain/kotlin/com/cbgm/sparrow/feature/expenses/domain/usecase/SubmitExpenseRequestUseCase.kt` |
@@ -4137,6 +4136,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AndroidBankDetailsStorageTest` | class | `androidDeviceTest` | `feature/payment/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/payment/device/AndroidBankDetailsStorageTest.kt` |
 | `PaymentQrImageTest` | class | `androidDeviceTest` | `feature/payment/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/payment/device/PaymentQrImageTest.kt` |
 | `SepaPaymentPolicy` | object | `commonMain` | `feature/payment/src/commonMain/kotlin/com/cbgm/sparrow/feature/payment/domain/model/SepaPaymentPolicy.kt` |
+| `ObservePaymentTransfersUseCase` | class | `commonMain` | `feature/payment/src/commonMain/kotlin/com/cbgm/sparrow/feature/payment/domain/usecase/ObservePaymentTransfersUseCase.kt` |
+| `RequireMessageWithoutPaymentUseCase` | class | `commonMain` | `feature/payment/src/commonMain/kotlin/com/cbgm/sparrow/feature/payment/domain/usecase/RequireMessageWithoutPaymentUseCase.kt` |
 | `SepaPaymentPolicyTest` | class | `commonTest` | `feature/payment/src/commonTest/kotlin/com/cbgm/sparrow/feature/payment/domain/model/SepaPaymentPolicyTest.kt` |
 
 ### `:core:base`

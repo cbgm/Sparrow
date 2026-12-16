@@ -3,12 +3,10 @@ package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.wor
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoard
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalAttachmentsUseCase
-import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalExpenseReceiptsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DownloadAttachmentUseCase
-import com.cbgm.sparrow.feature.attachments.domain.usecase.FindExpenseBoardClosureUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.LoadAttachmentContentUseCase
-import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveExpensesUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveConversationPartsUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.FindPublishPendingGroupAvatarsUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.GetGroupAvatarUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseCase
@@ -43,6 +41,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.work
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.runtime.UnpublishedGroupStateRunner
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EnqueueGroupPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordPacketSendFailureUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.DeleteLocalExpenseReceiptsUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.FindExpenseBoardClosureUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpenseBoardClosuresUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpensesUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetInviteProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
@@ -282,13 +284,16 @@ class GroupStateRetryTest {
                         engine = engine,
                         pinRepository = pins,
                         requireGroupAdminContext = admin,
-                        findExpenseBoardClosure = FindExpenseBoardClosureUseCase(attachments),
+                        findExpenseBoardClosure = FindExpenseBoardClosureUseCase(ObserveExpenseBoardClosuresUseCase(ObserveConversationPartsUseCase(attachments))),
                         createExpenseBoard = CreateExpenseBoardUseCase(),
                         prepareEmptyGroupPin = PrepareEmptyGroupPinUseCase(),
                         createGroupPinPackets = createGroupPinPackets(),
                         enqueueGroupPackets = enqueue,
                         saveGroupPin = SaveGroupPinUseCase(pins),
-                        deleteLocalExpenseReceipts = DeleteLocalExpenseReceiptsUseCase(ObserveExpensesUseCase(attachments), DeleteLocalAttachmentsUseCase(FakeAttachmentFiles))
+                        deleteLocalExpenseReceipts = DeleteLocalExpenseReceiptsUseCase(
+                            ObserveExpensesUseCase(ObserveConversationPartsUseCase(attachments)),
+                            DeleteLocalAttachmentsUseCase(FakeAttachmentFiles)
+                        )
                     ),
                     RecordingSendMessageWorkflow()
                 )

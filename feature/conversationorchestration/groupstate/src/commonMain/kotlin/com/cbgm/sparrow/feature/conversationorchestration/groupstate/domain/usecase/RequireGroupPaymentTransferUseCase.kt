@@ -4,7 +4,7 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransfer
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransferPolicy
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransferStatus
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.attachments.domain.usecase.ObservePaymentTransfersUseCase
+import com.cbgm.sparrow.feature.payment.domain.usecase.ObservePaymentTransfersUseCase
 import kotlinx.coroutines.flow.first
 
 class RequireGroupPaymentTransferUseCase(
