@@ -76,7 +76,6 @@ import com.cbgm.sparrow.feature.linkpreview.presentation.model.TextContentPart
 import com.cbgm.sparrow.feature.linkpreview.presentation.model.toTextContentParts
 import com.cbgm.sparrow.feature.polls.presentation.message.PollMessageContent
 import com.cbgm.sparrow.feature.safety.presentation.details.model.MessageSafetyWarningUi
-import com.cbgm.sparrow.feature.voice.presentation.message.VoiceMessageContent
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_delivered
 import com.cbgm.sparrow.resources.feature_chats_failed_tap_to_retry
@@ -392,7 +391,7 @@ private fun BubbleContent(
                 onReplyPreviewClick = onReplyPreviewClick,
                 onLongPress = onLongPress
             ) {
-                VoiceMessageContent(part = part, buttonColor = state.bubbleColor.darker(0.98f))
+                VoiceMessageBubbleBody(part = part, buttonColor = state.bubbleColor.darker(0.98f))
             }
         }
 

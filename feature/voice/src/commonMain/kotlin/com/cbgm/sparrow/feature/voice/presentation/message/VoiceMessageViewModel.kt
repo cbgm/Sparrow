@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.feature.voice.presentation.message
 
 import androidx.lifecycle.viewModelScope
-import com.cbgm.sparrow.core.base.messagepart.ui.model.MessagePartSourceUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.VoiceUi
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.feature.voice.domain.model.VoiceTranscriptionState
@@ -34,7 +33,6 @@ class VoiceMessageViewModel(
     private val _uiState = MutableStateFlow(VoiceMessageUiState())
     val uiState: StateFlow<VoiceMessageUiState> = _uiState.asStateFlow()
     private var transcriptionJob: Job? = null
-    private val pinnedBlob = (part.source as? MessagePartSourceUi.GroupPin)?.blob
 
     init {
         viewModelScope.launch {
@@ -58,12 +56,13 @@ class VoiceMessageViewModel(
         }
     }
 
-    fun togglePlayback() {
+    /** [localFilePath] is the downloaded audio file. */
+    fun togglePlayback(localFilePath: String) {
         viewModelScope.launch {
             toggleVoicePlayback(
                 partId = part.id,
                 durationMilliseconds = part.durationMilliseconds,
-                pinnedBlob = pinnedBlob
+                localFilePath = localFilePath
             )
         }
     }
@@ -72,22 +71,22 @@ class VoiceMessageViewModel(
         startVoiceScrub(part.id)
     }
 
-    fun finishScrub(positionMilliseconds: Long) {
+    fun finishScrub(positionMilliseconds: Long, localFilePath: String) {
         viewModelScope.launch {
             finishVoiceScrub(
                 partId = part.id,
                 durationMilliseconds = part.durationMilliseconds,
                 positionMilliseconds = positionMilliseconds,
-                pinnedBlob = pinnedBlob
+                localFilePath = localFilePath
             )
         }
     }
 
-    fun transcribe() {
+    fun transcribe(localFilePath: String) {
         if (transcriptionJob?.isActive == true) return
         transcriptionJob =
             viewModelScope.launch {
-                transcribeVoiceMessage(part.id, pinnedBlob).collect { state ->
+                transcribeVoiceMessage(part.id, localFilePath).collect { state ->
                     transcriptionState.value = state
                 }
             }

@@ -13,10 +13,8 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReferenc
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.data.database.dao.MessageAttachmentDao
-import com.cbgm.sparrow.data.database.dao.VoiceTranscriptDao
 import com.cbgm.sparrow.data.database.entity.MessageBlobEntity
 import com.cbgm.sparrow.data.database.entity.MessagePartEntity
-import com.cbgm.sparrow.data.database.entity.VoiceTranscriptEntity
 import com.cbgm.sparrow.feature.attachments.data.mapper.flattenForPersistence
 import com.cbgm.sparrow.feature.attachments.data.mapper.toDto
 import com.cbgm.sparrow.feature.attachments.data.mapper.toDtos
@@ -24,17 +22,13 @@ import com.cbgm.sparrow.feature.attachments.data.mapper.toEncryptedBlobReference
 import com.cbgm.sparrow.feature.attachments.data.mapper.toEntity
 import com.cbgm.sparrow.feature.attachments.data.mapper.toMessageBlobEntityOrNull
 import com.cbgm.sparrow.feature.attachments.data.mapper.toMessagePartEntity
-import com.cbgm.sparrow.feature.attachments.data.mapper.toPersistedTranscript
 import com.cbgm.sparrow.feature.attachments.data.mapper.toSavedFileMetadata
-import com.cbgm.sparrow.feature.attachments.data.mapper.toVoiceAttachmentTranscript
 import com.cbgm.sparrow.feature.attachments.data.model.AttachmentMessageContextDto
 import com.cbgm.sparrow.feature.attachments.data.model.AttachmentStorageSummaryDto
 import com.cbgm.sparrow.feature.attachments.data.model.LocalAttachmentDto
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentBlobDeletion
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentDownload
 import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
-import com.cbgm.sparrow.protocol.attachment.VoiceAttachmentSource
-import com.cbgm.sparrow.protocol.attachment.VoiceAttachmentTranscript
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -46,10 +40,9 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 internal class MessageAttachmentDataSource(
     private val attachmentDao: MessageAttachmentDao,
-    private val voiceTranscriptDao: VoiceTranscriptDao,
     private val fileDataSource: MessageAttachmentFileDataSource,
     private val blobCipherDataSource: BlobCipherDataSource
-) : VoiceAttachmentSource {
+) {
     private val logger = SparrowLog.withTag("MessageAttachmentDataSource")
 
     // Cache files of pinned parts whose message never arrived here; downloaded again after a restart.
@@ -243,18 +236,6 @@ internal class MessageAttachmentDataSource(
         }
     }
 
-    override suspend fun saveTranscript(partId: String, transcript: VoiceAttachmentTranscript) {
-        voiceTranscriptDao.upsert(
-            VoiceTranscriptEntity(
-                partId = partId,
-                transcript = transcript.toPersistedTranscript()
-            )
-        )
-    }
-
-    override fun observeTranscript(partId: String): Flow<VoiceAttachmentTranscript?> =
-        voiceTranscriptDao.observe(partId).map { value -> value?.toVoiceAttachmentTranscript() }
-
     suspend fun resolveLocalFilePath(attachmentId: String): String? =
         withContext(Dispatchers.IO) {
             attachmentDao.findBlobByPartId(attachmentId)
@@ -357,7 +338,7 @@ internal class MessageAttachmentDataSource(
     }
 
     /** [pinnedBlob] is the blob a group pin carries for the part, for a member who never received the message. */
-    override suspend fun loadBytes(partId: String, pinnedBlob: EncryptedBlobReference?): ByteArray {
+    suspend fun loadBytes(partId: String, pinnedBlob: EncryptedBlobReference?): ByteArray {
         require(partId.isNotBlank()) { "Message part ID must not be blank" }
         if (pinnedBlob == null) return loadBytes(partId)
         if (hasBlob(partId)) return loadDetachedBytes(partId)

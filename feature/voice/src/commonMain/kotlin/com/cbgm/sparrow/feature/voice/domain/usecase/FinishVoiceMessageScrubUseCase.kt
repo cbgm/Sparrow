@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.voice.domain.usecase
 
-import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
 import com.cbgm.sparrow.feature.voice.domain.repository.VoiceRepository
 
 class FinishVoiceMessageScrubUseCase(
@@ -11,9 +10,9 @@ class FinishVoiceMessageScrubUseCase(
         partId: String,
         durationMilliseconds: Long,
         positionMilliseconds: Long,
-        pinnedBlob: EncryptedBlobReference? = null
+        localFilePath: String
     ): Result<Unit> =
-        loadVoiceMessageAudio(partId, pinnedBlob)
+        loadVoiceMessageAudio(localFilePath)
             .mapCatching { bytes ->
                 repository.finishMessageScrub(
                     attachmentId = partId,

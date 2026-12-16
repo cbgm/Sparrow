@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.voice.domain.usecase
 
-import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.voice.domain.model.VoiceTranscriptionState
 import kotlinx.coroutines.CancellationException
@@ -22,12 +21,12 @@ class TranscribeVoiceMessageUseCase(
 ) {
     private val logger = SparrowLog.withTag("VoiceTranscription")
 
-    operator fun invoke(partId: String, pinnedBlob: EncryptedBlobReference? = null): Flow<VoiceTranscriptionState> = channelFlow {
+    operator fun invoke(partId: String, localFilePath: String): Flow<VoiceTranscriptionState> = channelFlow {
         var phase = VoiceTranscriptionPhase.DOWNLOADING
         try {
             send(VoiceTranscriptionState.Downloading)
             val bytes = runPhase(phase, DOWNLOAD_TIMEOUT_MILLISECONDS) {
-                loadVoiceMessageAudio(partId, pinnedBlob).getOrThrow()
+                loadVoiceMessageAudio(localFilePath).getOrThrow()
             }
 
             phase = VoiceTranscriptionPhase.PREPARING

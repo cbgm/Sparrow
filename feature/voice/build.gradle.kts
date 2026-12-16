@@ -15,10 +15,11 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.base)
             implementation(projects.core.util)
-            implementation(projects.protocol)
             implementation(projects.core.ui)
+            implementation(projects.data.database)
             implementation(projects.data.datastore)
             implementation(projects.feature.media)
+            implementation(libs.okio)
 
             implementation(libs.bundles.compose)
             implementation(libs.bundles.coroutines)

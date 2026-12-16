@@ -62,7 +62,9 @@ data class VoiceUi(
     val mimeType: String,
     val byteSize: Long,
     val durationMilliseconds: Long,
-    override val source: MessagePartSourceUi = MessagePartSourceUi.Message
+    override val source: MessagePartSourceUi = MessagePartSourceUi.Message,
+    /** The audio file on this device; null while it is not downloaded. */
+    val localFilePath: String? = null
 ) : MessagePartUi
 
 data class LocationUi(

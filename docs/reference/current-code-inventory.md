@@ -1076,6 +1076,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ConversationVoiceController` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/common/controller/ConversationVoiceController.kt` |
 | `DirectIdentityController` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/common/controller/DirectIdentityController.kt` |
 | `SharedContactController` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/common/controller/SharedContactController.kt` |
+| `PinnedMessageSheetUi` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/common/header/component/GroupPinnedMessage.kt` |
 | `HeaderAvatarKind` | enum class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/common/header/model/HeaderUi.kt` |
 | `HeaderUi` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/common/header/model/HeaderUi.kt` |
 | `SecurityBannerState` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/common/header/model/SecurityBannerState.kt` |
@@ -3668,9 +3669,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AttachmentStorageSummary` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/model/AttachmentStorageSummary.kt` |
 | `CurrentLocation` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/model/CurrentLocation.kt` |
 | `LocalAttachment` | data class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/model/LocalAttachment.kt` |
-| `VoiceAttachmentSource` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/VoiceAttachmentSource.kt` |
-| `VoiceAttachmentTranscript` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/VoiceAttachmentSource.kt` |
-| `VoiceAttachmentTranscriptCue` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/VoiceAttachmentSource.kt` |
 | `VoiceMessageRepository` | interface | `commonMain` | `feature/voice/src/commonMain/kotlin/com/cbgm/sparrow/feature/voice/domain/repository/VoiceMessageRepository.kt` |
 | `VoiceMessageRepositoryImpl` | class | `commonMain` | `feature/voice/src/commonMain/kotlin/com/cbgm/sparrow/feature/voice/data/repository/VoiceMessageRepositoryImpl.kt` |
 | `LoadVoiceMessageAudioUseCase` | class | `commonMain` | `feature/voice/src/commonMain/kotlin/com/cbgm/sparrow/feature/voice/domain/usecase/LoadVoiceMessageAudioUseCase.kt` |
@@ -3913,6 +3911,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AndroidWhisperModelStore` | class | `androidMain` | `feature/voice/src/androidMain/kotlin/com/cbgm/sparrow/feature/voice/device/AndroidWhisperModelStore.kt` |
 | `WhisperNative` | class | `androidMain` | `feature/voice/src/androidMain/kotlin/com/cbgm/sparrow/feature/voice/device/WhisperNative.kt` |
 | `WhisperProgressCallback` | interface | `androidMain` | `feature/voice/src/androidMain/kotlin/com/cbgm/sparrow/feature/voice/device/WhisperNative.kt` |
+| `VoiceMessageFileDataSource` | class | `commonMain` | `feature/voice/src/commonMain/kotlin/com/cbgm/sparrow/feature/voice/data/datasource/VoiceMessageFileDataSource.kt` |
+| `VoiceTranscriptLocalDataSource` | class | `commonMain` | `feature/voice/src/commonMain/kotlin/com/cbgm/sparrow/feature/voice/data/datasource/VoiceTranscriptLocalDataSource.kt` |
 | `IosVoicePlayer` | class | `iosMain` | `feature/voice/src/iosMain/kotlin/com/cbgm/sparrow/feature/voice/device/IosVoicePlayer.kt` |
 | `IosVoiceRecorder` | class | `iosMain` | `feature/voice/src/iosMain/kotlin/com/cbgm/sparrow/feature/voice/device/IosVoiceRecorder.kt` |
 | `IosVoiceTranscriptionRepository` | class | `iosMain` | `feature/voice/src/iosMain/kotlin/com/cbgm/sparrow/feature/voice/device/IosVoiceTranscriptionRepository.kt` |

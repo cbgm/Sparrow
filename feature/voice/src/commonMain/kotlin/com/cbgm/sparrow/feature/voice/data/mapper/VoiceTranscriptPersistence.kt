@@ -1,9 +1,10 @@
-package com.cbgm.sparrow.feature.attachments.data.mapper
+package com.cbgm.sparrow.feature.voice.data.mapper
 
-import com.cbgm.sparrow.protocol.attachment.VoiceAttachmentTranscript
-import com.cbgm.sparrow.protocol.attachment.VoiceAttachmentTranscriptCue
+import com.cbgm.sparrow.feature.voice.domain.model.VoiceTranscript
+import com.cbgm.sparrow.feature.voice.domain.model.VoiceTranscriptCue
 
-internal fun VoiceAttachmentTranscript.toPersistedTranscript(): String =
+/** The transcript as it is stored with the voice part. */
+internal fun VoiceTranscript.toPersistedTranscript(): String =
     buildString {
         append(PREFIX)
         append(escape(text))
@@ -17,8 +18,8 @@ internal fun VoiceAttachmentTranscript.toPersistedTranscript(): String =
         }
     }
 
-internal fun String.toVoiceAttachmentTranscript(): VoiceAttachmentTranscript {
-    if (!startsWith(PREFIX)) return VoiceAttachmentTranscript(text = this)
+internal fun String.toVoiceTranscript(): VoiceTranscript {
+    if (!startsWith(PREFIX)) return VoiceTranscript(text = this)
 
     val records = removePrefix(PREFIX).split(RECORD_SEPARATOR)
     val text = records.firstOrNull()?.let(::unescape).orEmpty()
@@ -30,14 +31,14 @@ internal fun String.toVoiceAttachmentTranscript(): VoiceAttachmentTranscript {
             val end = fields[1].toLongOrNull() ?: return@mapNotNull null
             val cueText = unescape(fields[2])
             if (cueText.isEmpty() || end <= start) return@mapNotNull null
-            VoiceAttachmentTranscriptCue(
+            VoiceTranscriptCue(
                 text = cueText,
                 startMilliseconds = start,
                 endMilliseconds = end
             )
         }
 
-    return VoiceAttachmentTranscript(text = text, cues = cues)
+    return VoiceTranscript(text = text, cues = cues)
 }
 
 private fun escape(value: String): String =

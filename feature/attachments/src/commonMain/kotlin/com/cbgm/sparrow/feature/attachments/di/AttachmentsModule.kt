@@ -36,7 +36,6 @@ import com.cbgm.sparrow.feature.attachments.domain.usecase.UpdateMessagePartUseC
 import com.cbgm.sparrow.feature.attachments.presentation.AttachmentViewModel
 import com.cbgm.sparrow.feature.attachments.presentation.management.AttachmentManagementViewModel
 import com.cbgm.sparrow.feature.attachments.presentation.storage.AttachmentStorageViewModel
-import com.cbgm.sparrow.protocol.attachment.VoiceAttachmentSource
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
@@ -45,9 +44,7 @@ import org.koin.dsl.module
 val attachmentsModule =
     module {
         singleOf(::BlobCipherDataSource)
-        singleOf(::MessageAttachmentDataSource) {
-            bind<VoiceAttachmentSource>()
-        }
+        singleOf(::MessageAttachmentDataSource)
         singleOf(::MessageAttachmentOperationsRepositoryImpl) {
             bind<MessageAttachmentOperationsRepository>()
         }

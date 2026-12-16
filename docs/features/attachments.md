@@ -31,7 +31,7 @@ Image and video are distinct concrete types. The older combined `ImageVideo` cha
 
 - `BlobCipherDataSource` — encrypts blobs for upload and verifies/decrypts downloaded ones;
 - `AttachmentBlobRepository` — what has to be downloaded, sent or deleted, and storing the result. The transfer itself is messaging's (`UploadBlobUseCase`, `DownloadBlobUseCase`, `DeleteBlobUseCase`); attachments' use cases (`DownloadAttachmentUseCase`, `PrepareOutgoingAttachmentsUseCase`, `CacheIncomingAttachmentsUseCase`, `DeleteMessageAttachmentsUseCase`) call it between the two steps, so no attachments data class touches the network;
-- `MessageAttachmentDataSource` — the one attachments data source: message parts and their blobs (persist, cache), part content for presentation including group pins, the copies saved on this device (Media & files, storage summary, deletion), and voice audio/transcripts for `:feature:voice` (`VoiceAttachmentSource`);
+- `MessageAttachmentDataSource` — the one attachments data source: message parts and their blobs (persist, cache), part content for presentation including group pins, the copies saved on this device (Media & files, storage summary, deletion);
 - `MessageAttachmentFileDataSource` — local cache and saved-copy filesystem access;
 - `MessageAttachmentOperationsRepository` — persistence/update/delete operations used by chats;
 - `MessageAttachmentRepository` — loading content and managing what is saved on this device;

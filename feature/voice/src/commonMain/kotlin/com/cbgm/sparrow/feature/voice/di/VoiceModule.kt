@@ -1,6 +1,8 @@
 package com.cbgm.sparrow.feature.voice.di
 
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
+import com.cbgm.sparrow.feature.voice.data.datasource.VoiceMessageFileDataSource
+import com.cbgm.sparrow.feature.voice.data.datasource.VoiceTranscriptLocalDataSource
 import com.cbgm.sparrow.feature.voice.data.datasource.VoiceTranscriptionSettingsDataSource
 import com.cbgm.sparrow.feature.voice.data.repository.VoiceMessageRepositoryImpl
 import com.cbgm.sparrow.feature.voice.data.repository.VoiceRepositoryImpl
@@ -33,7 +35,7 @@ import com.cbgm.sparrow.feature.voice.domain.usecase.TranscribeVoiceAudioUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.TranscribeVoiceMessageUseCase
 import com.cbgm.sparrow.feature.voice.presentation.composer.VoiceComposerViewModel
 import com.cbgm.sparrow.feature.voice.presentation.message.VoiceMessageViewModel
-import com.cbgm.sparrow.protocol.attachment.VoiceAttachmentSource
+import okio.FileSystem
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -52,7 +54,9 @@ val voiceModule =
             )
         }
 
-        single<VoiceMessageRepository> { VoiceMessageRepositoryImpl(source = get<VoiceAttachmentSource>()) }
+        single { VoiceMessageFileDataSource(fileSystem = get<FileSystem>()) }
+        single { VoiceTranscriptLocalDataSource(voiceTranscriptDao = get()) }
+        single<VoiceMessageRepository> { VoiceMessageRepositoryImpl(fileDataSource = get(), transcriptDataSource = get()) }
 
         factory { LoadVoiceMessageAudioUseCase(repository = get<VoiceMessageRepository>()) }
         factory { ObserveVoiceMessageTranscriptUseCase(repository = get<VoiceMessageRepository>()) }

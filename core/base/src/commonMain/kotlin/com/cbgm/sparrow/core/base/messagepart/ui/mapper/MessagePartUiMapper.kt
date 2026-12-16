@@ -106,7 +106,8 @@ private fun Voice.toVoiceUi(source: MessagePartSource): VoiceUi =
         mimeType = mimeType,
         byteSize = byteSize,
         durationMilliseconds = durationMilliseconds,
-        source = source.toMessagePartSourceUi(blob)
+        source = source.toMessagePartSourceUi(blob),
+        localFilePath = localFilePath
     )
 
 private fun Location.toLocationUi(source: MessagePartSource): LocationUi =
