@@ -22,6 +22,7 @@ import com.cbgm.sparrow.feature.membership.di.androidMembershipModule
 import com.cbgm.sparrow.feature.notification.di.notificationAndroidModule
 import com.cbgm.sparrow.feature.ocr.di.platformOcrModule
 import com.cbgm.sparrow.feature.settings.di.androidSettingsModule
+import com.cbgm.sparrow.feature.share.di.shareAndroidModule
 import com.cbgm.sparrow.feature.voice.di.platformVoiceModule
 import okio.FileSystem
 import org.koin.android.ext.koin.androidContext
@@ -51,6 +52,7 @@ private val androidApplicationModules: List<Module> =
         platformVoiceModule,
         androidMembershipModule,
         notificationAndroidModule,
+        shareAndroidModule,
         androidSettingsModule
     )
 

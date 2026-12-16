@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.StartupTrace
+import com.cbgm.sparrow.feature.share.domain.usecase.ObservePendingShareUseCase
 import com.cbgm.sparrow.startup.domain.model.StartupResult
 import com.cbgm.sparrow.startup.domain.runner.StartupRunner
 import com.cbgm.sparrow.startup.presentation.start.model.StartupUiEvent
@@ -12,10 +13,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class StartupViewModel(
-    private val startupRunner: StartupRunner
+    private val startupRunner: StartupRunner,
+    private val observePendingShare: ObservePendingShareUseCase
 ) : BaseViewModel() {
     private val mutableUiState = MutableStateFlow<StartupUiState>(StartupUiState.Loading)
     private var startupJob: Job? = null
@@ -39,12 +42,25 @@ class StartupViewModel(
         if (startupCompleted) return
         startupCompleted = true
 
-        StartupTrace.event("StartupViewModel navigation to Main requested")
-        navigator.navigateTo(
-            route = AppRoute.Main,
-            popUpTo = AppRoute.Startup,
-            inclusive = true
-        )
+        viewModelScope.launch {
+            // The app was started by a share: "Send to" opens at once, the chats overview is only put below it.
+            if (observePendingShare().first() != null) {
+                StartupTrace.event("StartupViewModel navigation to Send to requested")
+                navigator.navigateTo(
+                    route = AppRoute.ShareTarget,
+                    popUpTo = AppRoute.Startup,
+                    inclusive = true,
+                    below = listOf(AppRoute.Main)
+                )
+            } else {
+                StartupTrace.event("StartupViewModel navigation to Main requested")
+                navigator.navigateTo(
+                    route = AppRoute.Main,
+                    popUpTo = AppRoute.Startup,
+                    inclusive = true
+                )
+            }
+        }
 
         startupRunner.startPostNavigationRuntime()
     }

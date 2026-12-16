@@ -53,6 +53,7 @@ The current `settings.gradle.kts` declares 58 modules.
 - `:feature:polls` — poll creation and presentation.
 - `:feature:expenses` — group expense creation, splits, balances, settlements and exchange rates.
 - `:feature:payment` — settle-up payments: stored bank details and SEPA payment QR codes.
+- `:feature:share` — receives what other apps share to Sparrow and keeps it until a chat is picked.
 - `:feature:messaging` — durable outbox/incoming-envelope execution.
 - `:feature:messaging` — discovery, circuits, alias claims and mailbox transport.
 - `:feature:onboarding` — onboarding.

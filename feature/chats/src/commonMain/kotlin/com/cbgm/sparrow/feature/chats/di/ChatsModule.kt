@@ -67,6 +67,7 @@ import com.cbgm.sparrow.feature.chats.presentation.group.GroupIndicatorControlle
 import com.cbgm.sparrow.feature.chats.presentation.group.GroupPinController
 import com.cbgm.sparrow.feature.chats.presentation.group.GroupPollController
 import com.cbgm.sparrow.feature.chats.presentation.overview.OverviewViewModel
+import com.cbgm.sparrow.feature.chats.presentation.share.ShareTargetViewModel
 import com.cbgm.sparrow.feature.chats.presentation.verification.GroupMemberQrVerificationViewModel
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactSafetyNumberUseCase
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -196,6 +197,18 @@ private fun org.koin.core.module.Module.registerViewModelControllers() {
         CreateGroupViewModel(
             savedStateHandle = get(),
             observeContacts = get(),
+            orchestrator = get()
+        )
+    }
+
+    viewModel {
+        ShareTargetViewModel(
+            observeConversationContext = get(),
+            observeContacts = get(),
+            observePendingShare = get(),
+            assignPendingShare = get(),
+            discardPendingShare = get(),
+            removePendingShareMedia = get(),
             orchestrator = get()
         )
     }

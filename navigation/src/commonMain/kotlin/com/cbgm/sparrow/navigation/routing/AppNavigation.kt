@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -36,6 +37,7 @@ import com.cbgm.sparrow.feature.notification.domain.model.NotificationConversati
 import com.cbgm.sparrow.feature.notification.domain.usecase.ResolveNotificationConversationUseCase
 import com.cbgm.sparrow.feature.notification.presentation.navigation.NotificationNavigationController
 import com.cbgm.sparrow.feature.notification.presentation.navigation.NotificationNavigationTarget
+import com.cbgm.sparrow.feature.share.domain.usecase.ObservePendingShareUseCase
 import com.cbgm.sparrow.navigation.routing.graph.attachmentsNavGraph
 import com.cbgm.sparrow.navigation.routing.graph.chatsNavGraph
 import com.cbgm.sparrow.navigation.routing.graph.contactsNavGraph
@@ -87,7 +89,8 @@ fun AppNavigation(
     observeAppConnectionAvailability: ObserveAppConnectionAvailabilityUseCase = koinInject(),
     observeAppLockRequired: ObserveAppLockRequiredUseCase = koinInject(),
     observeIdentityKeysUsable: ObserveIdentityKeysUsableUseCase = koinInject(),
-    observePhoneNumberBinding: ObservePhoneNumberBindingUseCase = koinInject()
+    observePhoneNumberBinding: ObservePhoneNumberBindingUseCase = koinInject(),
+    observePendingShare: ObservePendingShareUseCase = koinInject()
 ) {
     val navController = rememberNavController()
 
@@ -137,14 +140,26 @@ fun AppNavigation(
         SparrowLog.hint(phoneUnverifiedHint)
     }
 
+    val unlocked = startupComplete && !lockRequired && !lockShown
+
     // A notification opens its chat only once the app is unlocked.
     HandlePendingNotificationNavigation(
         pendingNotificationTarget = pendingNotificationTarget,
-        startupComplete = startupComplete && !lockRequired && !lockShown,
+        startupComplete = unlocked,
+        navController = navController,
         notificationNavigationController = notificationNavigationController,
         resolveNotificationConversation = resolveNotificationConversation,
         navigator = navigator
     )
+
+    // What another app shared opens "Send to", also only once the app is unlocked.
+    val pendingShare by remember { observePendingShare() }.collectAsStateWithLifecycle(initialValue = null)
+    LaunchedEffect(pendingShare?.id, unlocked) {
+        if (pendingShare == null || !unlocked) return@LaunchedEffect
+        navController.awaitCurrentEntryResumed()
+        if (navController.currentDestination?.hasRoute<AppRoute.ShareTarget>() == true) return@LaunchedEffect
+        navigator.navigateTo(AppRoute.ShareTarget, popUpTo = AppRoute.Main)
+    }
 
     Box(
         modifier = Modifier.fillMaxSize()
@@ -158,7 +173,15 @@ fun AppNavigation(
         ) {
             startupNavGraph(
                 onStartupReady = { startupComplete = true },
-                onStartupContentReady = onStartupContentReady
+                onStartupContentReady = onStartupContentReady,
+                // A share waiting behind the lock opens right away instead of showing the screen below first.
+                onAppLockUnlocked = {
+                    if (pendingShare != null) {
+                        navigator.navigateTo(AppRoute.ShareTarget, popUpTo = AppRoute.Main)
+                    } else {
+                        navigator.popBackStack()
+                    }
+                }
             )
 
             mainNavGraph(onContentReady = onStartupContentReady)
@@ -296,6 +319,7 @@ private fun ObserveConnectionSnackbar(
 private fun HandlePendingNotificationNavigation(
     pendingNotificationTarget: NotificationNavigationTarget?,
     startupComplete: Boolean,
+    navController: NavHostController,
     notificationNavigationController: NotificationNavigationController,
     resolveNotificationConversation: ResolveNotificationConversationUseCase,
     navigator: AppNavigator
@@ -308,6 +332,8 @@ private fun HandlePendingNotificationNavigation(
             ?: return@LaunchedEffect
 
         if (!startupComplete) return@LaunchedEffect
+
+        navController.awaitCurrentEntryResumed()
 
         when (target) {
             is NotificationNavigationTarget.Conversation -> {

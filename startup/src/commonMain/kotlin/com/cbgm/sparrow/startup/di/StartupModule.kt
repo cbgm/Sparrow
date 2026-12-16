@@ -15,7 +15,8 @@ val startupModule =
 
         viewModel {
             StartupViewModel(
-                startupRunner = get()
+                startupRunner = get(),
+                observePendingShare = get()
             )
         }
     }
