@@ -7,12 +7,9 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.ClaimPhoneNumberUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ClearControlPlaneListCacheUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ClearControlPlaneListUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.CreateMailboxUseCase
-import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteAllContactMailboxRoutesUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteContactMailboxRouteUseCase
-import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteLocalMailboxCredentialUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteRetiringMailboxCredentialUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeliverMailboxEnvelopeUseCase
-import com.cbgm.sparrow.feature.messaging.domain.usecase.FindMailboxRouteByRoutingIdUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.FindPhoneAliasOwnerUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ForgetControlPlaneDirectoryTrustUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetContactMailboxRouteUseCase
@@ -29,8 +26,6 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.GetRetiringMailboxCrede
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ImportControlPlaneListUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.KeepPhoneVerificationTokenUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.LoadControlPlaneConfigurationUseCase
-import com.cbgm.sparrow.feature.messaging.domain.usecase.MarkLocalMailboxRevocationPendingUseCase
-import com.cbgm.sparrow.feature.messaging.domain.usecase.MarkRetiringMailboxRevocationPendingUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveCircuitCountUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveCircuitFallbackUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveCircuitHopCountUseCase
@@ -46,7 +41,6 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveRouteProtectionU
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveTransportDiagnosticsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveWaitingForRouteUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.OpenInvitationLetterUseCase
-import com.cbgm.sparrow.feature.messaging.domain.usecase.PrepareControlPlaneUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RefreshControlPlaneDirectoryUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RefreshControlPlaneHealthUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RefreshTransportDiagnosticsUseCase
@@ -116,8 +110,6 @@ internal val transportUseCaseModule =
 
         singleOf(::CanConnectWhileClosedUseCase)
 
-        singleOf(::PrepareControlPlaneUseCase)
-
         singleOf(::RunCircuitsUseCase)
         singleOf(::ObserveTransportDiagnosticsUseCase)
         singleOf(::RefreshTransportDiagnosticsUseCase)
@@ -155,19 +147,14 @@ internal val transportUseCaseModule =
         singleOf(::ImportControlPlaneListUseCase)
         singleOf(::ForgetControlPlaneDirectoryTrustUseCase)
         singleOf(::GetLocalMailboxCredentialUseCase)
-        singleOf(::FindMailboxRouteByRoutingIdUseCase)
         singleOf(::GetContactMailboxRouteUseCase)
         singleOf(::GetLocalMailboxCredentialsUseCase)
         singleOf(::SaveLocalMailboxCredentialUseCase)
         singleOf(::SaveContactMailboxRouteUseCase)
-        singleOf(::MarkLocalMailboxRevocationPendingUseCase)
-        singleOf(::DeleteLocalMailboxCredentialUseCase)
         singleOf(::DeleteContactMailboxRouteUseCase)
-        singleOf(::DeleteAllContactMailboxRoutesUseCase)
         singleOf(::GetRetiringMailboxCredentialsUseCase)
         singleOf(::RetireLocalMailboxCredentialUseCase)
         singleOf(::SaveRetiringMailboxCredentialUseCase)
-        singleOf(::MarkRetiringMailboxRevocationPendingUseCase)
         singleOf(::DeleteRetiringMailboxCredentialUseCase)
         singleOf(::GetReceivingMailboxCredentialsUseCase)
         singleOf(::RevokeContactMailboxesUseCase)

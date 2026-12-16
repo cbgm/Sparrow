@@ -19,7 +19,6 @@ import com.cbgm.sparrow.feature.invite.domain.usecase.ObservePendingInvitationCo
 import com.cbgm.sparrow.feature.invite.domain.usecase.ObservePendingInvitationsUseCase
 import com.cbgm.sparrow.feature.invite.domain.usecase.RecordPendingInvitationUseCase
 import com.cbgm.sparrow.feature.invite.domain.usecase.ShouldRecordPendingInvitationUseCase
-import com.cbgm.sparrow.feature.invite.domain.usecase.ValidatePendingInvitationUseCase
 import com.cbgm.sparrow.feature.invite.presentation.InvitationViewModel
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
@@ -37,7 +36,6 @@ val inviteModule =
         factory { HandleInvitationResponseUseCase(repository = get()) }
         factory { RecordPendingInvitationUseCase(repository = get()) }
         factory { ShouldRecordPendingInvitationUseCase(repository = get()) }
-        factory { ValidatePendingInvitationUseCase(repository = get()) }
         factory { MarkInvitationTransportFailedUseCase(repository = get()) }
         factory { InvalidatePendingInvitationUseCase(repository = get()) }
         factory { MarkInvitationsViewedUseCase(repository = get()) }

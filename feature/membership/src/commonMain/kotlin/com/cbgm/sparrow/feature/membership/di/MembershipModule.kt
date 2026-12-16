@@ -48,7 +48,6 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.ConfirmGroupMembership
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeclineGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DecryptGroupMessageUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeleteGroupMembershipUseCase
-import com.cbgm.sparrow.feature.membership.domain.usecase.DiscardSupersededMembershipsUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ExportGroupKeysUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindCommittedGroupMemberRemovalUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindGroupCurrentEpochUseCase
@@ -88,7 +87,6 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.SecureGroupMessageUseC
 import com.cbgm.sparrow.feature.membership.domain.usecase.SendGroupReadyAcknowledgementUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.StartGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.TransferGroupAdminAndLeaveUseCase
-import com.cbgm.sparrow.feature.membership.domain.usecase.VerifyGroupKeyConfirmationUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.WasGroupMembershipDeletedUseCase
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.factoryOf
@@ -119,7 +117,6 @@ val membershipModule =
         singleOf(::GroupOwnerSecurityDataSource)
         singleOf(::GroupWelcomeSecurity)
         singleOf(::GroupSecurityRepositoryImpl) { bind<GroupSecurityRepository>() }
-        singleOf(::VerifyGroupKeyConfirmationUseCase)
         singleOf(::GroupOwnerWelcomeDataSource)
         singleOf(::GroupMembershipActivationDataSource)
         singleOf(::GroupIncomingActivationDataSource)
@@ -172,7 +169,6 @@ val membershipModule =
         singleOf(::InspectIncomingGroupMembershipUseCase)
         singleOf(::InspectGroupInvitationTargetUseCase)
         singleOf(::ReceiveIncomingGroupMembershipUseCase)
-        singleOf(::DiscardSupersededMembershipsUseCase)
         singleOf(::GetMembershipHandshakeUseCase)
         singleOf(::AcceptGroupMembershipUseCase)
         singleOf(::AuthorizeGroupMetadataUseCase)

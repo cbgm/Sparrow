@@ -79,7 +79,6 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalIdentityNameUseC
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
-import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningPublicKeyUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetPublicIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
@@ -279,7 +278,6 @@ val identityModule =
         factory { GetLocalPublicIdentityUseCase(repository = get()) }
         factory { GetLocalSigningKeyPairUseCase(repository = get()) }
         factory { GetLocalEncryptionKeyPairUseCase(repository = get()) }
-        factory { GetLocalSigningPublicKeyUseCase(repository = get()) }
         factory { RequireLocalPhoneNumberUseCase(repository = get()) }
         factory { ObserveLocalDeviceIdentityUseCase(identityRepository = get(), keyRepository = get(), profileRepository = get()) }
         factory { GetInviteProfilePictureMetadataUseCase(getLocalProfilePicture = get()) }

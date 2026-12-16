@@ -34,17 +34,14 @@ import com.cbgm.sparrow.feature.chats.domain.usecase.ObserveMessageDaysUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.contact.EncodeContactForSharingUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.direct.ObserveConversationQueueAvailabilityUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.direct.ObserveDirectChatContextUseCase
-import com.cbgm.sparrow.feature.chats.domain.usecase.direct.ObserveDirectConversationUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.draft.DeleteConversationDraftUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.draft.DeleteUnusedComposerMediaUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.draft.GetConversationDraftUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.draft.SaveConversationDraftUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupChatContextUseCase
-import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupConversationUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupDetailsContextUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupExpensesUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupVerificationContextUseCase
-import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupVerificationUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.overview.ObserveConversationOverviewContextUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.overview.ObserveConversationOverviewsUseCase
 import com.cbgm.sparrow.feature.chats.presentation.ContactsFlowViewModel
@@ -138,16 +135,13 @@ private fun org.koin.core.module.Module.registerUseCases() {
     singleOf(::FindMessageHistoryCursorUseCase)
     singleOf(::ObserveMessageDaysUseCase)
     singleOf(::EncodeContactForSharingUseCase)
-    singleOf(::ObserveDirectConversationUseCase)
     singleOf(::ObserveDirectChatContextUseCase)
     singleOf(::ObserveConversationQueueAvailabilityUseCase)
 
-    singleOf(::ObserveGroupConversationUseCase)
     singleOf(::ObserveGroupExpensesUseCase)
     singleOf(::ObserveGroupChatContextUseCase)
     singleOf(::ObserveGroupDetailsContextUseCase)
     singleOf(::ObserveGroupVerificationContextUseCase)
-    singleOf(::ObserveGroupVerificationUseCase)
 
     singleOf(::ObserveConversationOverviewsUseCase)
     singleOf(::ObserveConversationOverviewContextUseCase)

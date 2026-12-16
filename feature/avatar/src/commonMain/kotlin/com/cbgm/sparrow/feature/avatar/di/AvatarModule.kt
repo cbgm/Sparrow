@@ -25,7 +25,6 @@ import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseC
 import com.cbgm.sparrow.feature.avatar.domain.usecase.MarkGroupAvatarPublishedUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.ObserveAvatarUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.ObserveGroupAvatarMetadataUseCase
-import com.cbgm.sparrow.feature.avatar.domain.usecase.ObserveGroupAvatarUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.ObserveLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.PrepareAvatarEditorSourceUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.RemoveLocalProfilePictureUseCase
@@ -51,7 +50,6 @@ val avatarModule =
         factoryOf(::SetLocalProfilePictureUseCase)
         factoryOf(::RemoveLocalProfilePictureUseCase)
         factoryOf(::ApplyContactProfilePictureUseCase)
-        factoryOf(::ObserveGroupAvatarUseCase)
         factoryOf(::ObserveGroupAvatarMetadataUseCase)
         factoryOf(::GetGroupAvatarUseCase)
         factoryOf(::SaveGroupAvatarIfVersionUseCase)

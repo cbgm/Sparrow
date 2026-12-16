@@ -4,7 +4,6 @@ import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.feature.messaging.domain.usecase.AcknowledgeMessagingFailureUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveMessagingFailureEventsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveMessagingIndicatorsUseCase
-import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveMessagingTransportResultsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SendMessagingIndicatorUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.mailbox.MailboxRoutePayloadEncoder
 import com.cbgm.sparrow.feature.messaging.runtime.outbox.RetryingOutboxRunner
@@ -15,7 +14,6 @@ import org.koin.dsl.module
 
 val messagingModule =
     module {
-        single { ObserveMessagingTransportResultsUseCase(protocolOutbox = get<ProtocolOutbox>()) }
         single { ObserveMessagingFailureEventsUseCase(outbox = get<ProtocolOutbox>()) }
         single { AcknowledgeMessagingFailureUseCase(outbox = get<ProtocolOutbox>()) }
         single<OutboxRunner> {

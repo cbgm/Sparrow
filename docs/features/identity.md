@@ -8,7 +8,7 @@ Key types include:
 
 - `IdentityRepository` / `IdentityRepositoryImpl`
 - `DirectIdentitySetupModeRepository` / `DirectIdentitySetupModeRepositoryImpl` with `DirectIdentitySetupModeLocalDataSource`: whether a new direct contact gets the identity with the invitation or by hand; Settings only shows and changes it
-- `LocalIdentityKeyDataSource` behind `LocalIdentityKeyRepository`: the device's keys. Other modules get them only through `GetLocalPublicIdentityUseCase`, `GetLocalSigningKeyPairUseCase`, `GetLocalEncryptionKeyPairUseCase` and `GetLocalSigningPublicKeyUseCase`; the phone number through `RequireLocalPhoneNumberUseCase`
+- `LocalIdentityKeyDataSource` behind `LocalIdentityKeyRepository`: the device's keys. Other modules get them only through `GetLocalPublicIdentityUseCase`, `GetLocalSigningKeyPairUseCase` and `GetLocalEncryptionKeyPairUseCase`; the phone number through `RequireLocalPhoneNumberUseCase`
 - `ObserveLocalDeviceIdentityUseCase`: keys and phone number on every change; orchestration's `LocalDeviceIdentityRelay` hands them to the network (`SetLocalTransportIdentityUseCase` in `:feature:messaging`), which never reads identity data itself
 - `PublicIdentity`
 - `CreateIdentityUseCase`

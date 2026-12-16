@@ -101,7 +101,6 @@ Invitation/handshake:
 - `AcceptGroupMembershipUseCase`
 - `DeclineGroupMembershipUseCase`
 - `ClearMembershipHandshakeUseCase`
-- `DiscardSupersededMembershipsUseCase`
 
 Welcome/activation:
 

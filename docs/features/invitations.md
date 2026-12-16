@@ -41,7 +41,6 @@ Use cases:
 - `ObserveInvitationLifecycleStatusUseCase`
 - `RecordPendingInvitationUseCase`
 - `ShouldRecordPendingInvitationUseCase`
-- `ValidatePendingInvitationUseCase`
 - `AcceptInvitationUseCase`
 - `DeclineInvitationUseCase`
 - `DeclineAndBlockInvitationUseCase`
