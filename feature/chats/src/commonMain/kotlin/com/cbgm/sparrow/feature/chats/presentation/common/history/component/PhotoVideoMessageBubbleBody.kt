@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.chats.presentation.common.history.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -34,6 +34,10 @@ import com.cbgm.sparrow.feature.attachments.presentation.mapper.toMediaItemUi
 import com.cbgm.sparrow.feature.attachments.presentation.model.AttachmentUiState
 import com.cbgm.sparrow.feature.media.presentation.component.MediaThumbnail
 
+/**
+ * The pictures and videos of a message, filling the bubble's full width to its edges without gaps; the bubble's shape
+ * rounds the outer corners.
+ */
 @Composable
 internal fun PhotoVideoMessageBubbleBody(
     imageVideoParts: List<ImageVideoUi>,
@@ -52,36 +56,33 @@ private fun Content(
 ) {
     val visiblePhotoVideoParts = imageVideoParts.take(MAX_PREVIEW_ATTACHMENTS)
     val hiddenCount = (imageVideoParts.size - MAX_PREVIEW_ATTACHMENTS).coerceAtLeast(0)
+    val rows = visiblePhotoVideoParts.chunked(ATTACHMENTS_PER_ROW)
+    val gridRowHeight = Dimens.MessageAttachment.mediaWidth / ATTACHMENTS_PER_ROW
+    val singleMediaHeight = Dimens.MessageAttachment.mediaWidth / SINGLE_MEDIA_ASPECT_RATIO
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.micro)
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.micro)
-        ) {
-            visiblePhotoVideoParts.take(ATTACHMENTS_PER_ROW).forEach { visiblePart ->
-                MessageMediaPreview(
-                    imageVideoPart = visiblePart,
-                    onAttachmentClick = onAttachmentClick
-                )
-            }
-        }
-
-        if (visiblePhotoVideoParts.size > ATTACHMENTS_PER_ROW || hiddenCount > 0) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.micro)
-            ) {
-                visiblePhotoVideoParts.drop(ATTACHMENTS_PER_ROW).forEach { photoVideoPart ->
+    Column(modifier = Modifier.fillMaxWidth()) {
+        rows.forEachIndexed { rowIndex, rowParts ->
+            val tiles = rowParts.size + if (rowIndex == rows.lastIndex && hiddenCount > 0) 1 else 0
+            Row(modifier = Modifier.fillMaxWidth()) {
+                // The height is fixed, the tiles share the bubble's width: a longer text makes them wider, not taller.
+                val tileModifier =
+                    when {
+                        tiles > 1 -> Modifier.weight(1f).height(gridRowHeight)
+                        imageVideoParts.size == 1 -> Modifier.fillMaxWidth().height(singleMediaHeight)
+                        else -> Modifier.fillMaxWidth().height(gridRowHeight)
+                    }
+                rowParts.forEach { part ->
                     MessageMediaPreview(
-                        imageVideoPart = photoVideoPart,
-                        onAttachmentClick = onAttachmentClick
+                        imageVideoPart = part,
+                        onAttachmentClick = onAttachmentClick,
+                        modifier = tileModifier
                     )
                 }
-
-                if (hiddenCount > 0) {
+                if (rowIndex == rows.lastIndex && hiddenCount > 0) {
                     MoreAttachment(
                         additionalCount = hiddenCount,
-                        onClick = { onAttachmentClick(imageVideoParts[MAX_PREVIEW_ATTACHMENTS].id) }
+                        onClick = { onAttachmentClick(imageVideoParts[MAX_PREVIEW_ATTACHMENTS].id) },
+                        modifier = tileModifier
                     )
                 }
             }
@@ -92,23 +93,16 @@ private fun Content(
 @Composable
 private fun MessageMediaPreview(
     imageVideoPart: ImageVideoUi,
-    onAttachmentClick: (String) -> Unit
+    onAttachmentClick: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val attachmentState = rememberLocalFileUiState(imageVideoPart)
     val localFilePath =
         (attachmentState as? AttachmentUiState.Ready)?.value
 
     Surface(
-        modifier =
-            Modifier
-                .size(Dimens.MessageAttachment.mediaSize)
-                .clickable { onAttachmentClick(imageVideoPart.id) },
-        shape = MaterialTheme.shapes.medium,
-        color = FunctionalColors.MediaBackground,
-        border = BorderStroke(
-            Dimens.Base.borderStrokeWidth,
-            MaterialTheme.colorScheme.outlineVariant
-        )
+        modifier = modifier.clickable { onAttachmentClick(imageVideoPart.id) },
+        color = FunctionalColors.MediaBackground
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (localFilePath != null) {
@@ -150,19 +144,12 @@ private fun MessageMediaPreview(
 @Composable
 private fun MoreAttachment(
     additionalCount: Int,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier =
-            Modifier
-                .size(Dimens.MessageAttachment.mediaSize)
-                .clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.medium,
-        color = FunctionalColors.MediaBackground,
-        border = BorderStroke(
-            Dimens.Base.borderStrokeWidth,
-            MaterialTheme.colorScheme.outlineVariant
-        )
+        modifier = modifier.clickable(onClick = onClick),
+        color = FunctionalColors.MediaBackground
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -197,3 +184,4 @@ private fun MediaMessageBubbleBodyPreview() {
 
 private const val MAX_PREVIEW_ATTACHMENTS = 3
 private const val ATTACHMENTS_PER_ROW = 2
+private const val SINGLE_MEDIA_ASPECT_RATIO = 4f / 3f
