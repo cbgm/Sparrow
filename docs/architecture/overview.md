@@ -53,6 +53,7 @@ Chats submits every write as a `ConversationCommand` to `ConversationOrchestrato
 | `:feature:voice` | voice record/playback/transcription |
 | `:feature:expenses` | group expenses, splits, balances and settlements |
 | `:feature:payment` | settle-up payments with bank details and SEPA payment QR codes |
+| `:feature:share` | sharing photos, videos, files and text from other apps into a chat |
 | `:feature:ocr` | on-device receipt text recognition for expenses |
 | `:feature:invite` | invitation lifecycle/inbox |
 | `:feature:identity` | local/remote identity, trust, backup/recovery |

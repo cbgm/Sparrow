@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import com.cbgm.sparrow.core.ui.device.shareChooser
 
 @Composable
 actual fun rememberIdentityShareLauncher(
@@ -39,8 +40,8 @@ actual fun rememberIdentityShareLauncher(
                         }
 
                 val chooserIntent =
-                    Intent
-                        .createChooser(
+                    context
+                        .shareChooser(
                             sendIntent,
                             currentShareTitle.value
                         ).apply {

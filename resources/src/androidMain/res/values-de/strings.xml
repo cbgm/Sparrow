@@ -14,4 +14,5 @@
     <string name="notification_invitation_text">%1$s möchte mit dir chatten</string>
     <string name="notification_invitation_text_unknown">Jemand möchte mit dir chatten</string>
     <string name="notification_connected_text">Nachrichten kommen auch bei geschlossener App an</string>
+    <string name="share_nothing_added">Nichts von dem Geteilten konnte hinzugefügt werden.</string>
 </resources>

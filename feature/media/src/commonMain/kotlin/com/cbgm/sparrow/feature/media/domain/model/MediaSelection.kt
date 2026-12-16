@@ -35,3 +35,7 @@ data class FileMediaSelection(
     override val sourceReference: String? = null,
     val fileName: String
 ) : MediaSelection
+
+/** The private copies a selection uses: the media itself and its preview. */
+val MediaSelection.localFilePaths: List<String>
+    get() = listOfNotNull(localFilePath, (this as? VisualMediaSelection)?.thumbnailFilePath)

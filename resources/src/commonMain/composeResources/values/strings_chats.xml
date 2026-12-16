@@ -261,4 +261,15 @@
     <string name="feature_chats_draft_poll_empty">Poll · no question yet</string>
     <string name="feature_chats_search_result_chats_heading">Chats</string>
     <string name="feature_chats_search_result_messages_heading">Messages</string>
+    <string name="feature_chats_share_send_to">Send to</string>
+    <string name="feature_chats_share_item_skipped">1 shared item could not be added.</string>
+    <string name="feature_chats_share_items_skipped">%1$d shared items could not be added.</string>
+    <plurals name="feature_chats_share_attachment_count">
+        <item quantity="one">%1$d attachment</item>
+        <item quantity="other">%1$d attachments</item>
+    </plurals>
+    <plurals name="feature_chats_share_preparing">
+        <item quantity="one">Preparing %1$d attachment…</item>
+        <item quantity="other">Preparing %1$d attachments…</item>
+    </plurals>
 </resources>

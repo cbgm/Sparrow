@@ -1,7 +1,9 @@
 package com.cbgm.sparrow.feature.media.di
 
+import com.cbgm.sparrow.feature.media.data.repository.GalleryMediaRepositoryImpl
 import com.cbgm.sparrow.feature.media.data.repository.MediaSelectionFileRepositoryImpl
 import com.cbgm.sparrow.feature.media.data.repository.PickedFileRepositoryImpl
+import com.cbgm.sparrow.feature.media.domain.repository.GalleryMediaRepository
 import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
 import com.cbgm.sparrow.feature.media.domain.repository.PickedFileRepository
 import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFileUseCase
@@ -9,6 +11,7 @@ import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFilesUs
 import com.cbgm.sparrow.feature.media.domain.usecase.DeleteStaleMediaSelectionFilesUseCase
 import com.cbgm.sparrow.feature.media.domain.usecase.MediaSelectionFileExistsUseCase
 import com.cbgm.sparrow.feature.media.domain.usecase.PrepareMediaSelectionUseCase
+import com.cbgm.sparrow.feature.media.domain.usecase.ReadGalleryMediaUseCase
 import com.cbgm.sparrow.feature.media.domain.usecase.ReadPickedFileUseCase
 import com.cbgm.sparrow.feature.media.domain.usecase.SaveMediaSelectionFileUseCase
 import com.cbgm.sparrow.feature.media.presentation.filepicker.FilePickerLauncher
@@ -25,7 +28,11 @@ val mediaModule =
         singleOf(::PickedFileRepositoryImpl) {
             bind<PickedFileRepository>()
         }
+        singleOf(::GalleryMediaRepositoryImpl) {
+            bind<GalleryMediaRepository>()
+        }
         factory { ReadPickedFileUseCase(repository = get()) }
+        factory { ReadGalleryMediaUseCase(repository = get()) }
         factory { PrepareMediaSelectionUseCase(files = get()) }
         factory { DeleteMediaSelectionFilesUseCase(files = get()) }
         factory { DeleteMediaSelectionFileUseCase(files = get()) }

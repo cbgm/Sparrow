@@ -33,6 +33,7 @@ kotlin {
             implementation(projects.feature.polls)
             implementation(projects.feature.settings)
             implementation(projects.feature.search)
+            implementation(projects.feature.share)
             implementation(projects.feature.safety)
             implementation(projects.feature.notification)
             implementation(projects.feature.messaging)

@@ -17,16 +17,19 @@ class AppNavigator {
         _navigationEvents.tryEmit(AppNavigationEvent.NavigateTo(route))
     }
 
+    /** [below] go on the back stack under [route] (back leads there) without being shown or built first. */
     fun navigateTo(
         route: AppRoute,
         popUpTo: AppRoute? = null,
-        inclusive: Boolean = false
+        inclusive: Boolean = false,
+        below: List<AppRoute> = emptyList()
     ) {
         _navigationEvents.tryEmit(
             AppNavigationEvent.NavigateTo(
                 route = route,
                 popUpTo = popUpTo,
-                inclusive = inclusive
+                inclusive = inclusive,
+                below = below
             )
         )
     }

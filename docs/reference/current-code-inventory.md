@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5335**
+- Declarations detected: **5358**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -1273,6 +1273,9 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ErrorDismissed` | object | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/overview/model/OverviewUiEvent.kt` |
 | `OverviewUiEvent` | interface | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/overview/model/OverviewUiEvent.kt` |
 | `OverviewUiState` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/overview/model/OverviewUiState.kt` |
+| `ShareTargetViewModel` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/share/ShareTargetViewModel.kt` |
+| `ShareTargetUiEvent` | interface | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/share/model/ShareTargetUiEvent.kt` |
+| `ShareTargetUiState` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/share/model/ShareTargetUiState.kt` |
 | `GroupMemberQrVerificationViewModel` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/verification/GroupMemberQrVerificationViewModel.kt` |
 | `ConfirmClicked` | object | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/verification/model/GroupMemberQrVerificationUiEvent.kt` |
 | `ErrorDismissed` | object | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/verification/model/GroupMemberQrVerificationUiEvent.kt` |
@@ -3734,6 +3737,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 | Declaration | Kind | Source set | Path |
 |---|---|---|---|
+| `AndroidGalleryMediaDataSource` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/AndroidGalleryMediaDataSource.kt` |
 | `MediaSelectionFileDataSource` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/datasource/MediaSelectionFileDataSource.kt` |
 | `StoredMediaSelectionPathsDto` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/model/StoredMediaSelectionPathsDto.kt` |
 | `MediaSelectionFileRepositoryImpl` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/repository/MediaSelectionFileRepositoryImpl.kt` |
@@ -3798,9 +3802,13 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `UprightLuminance` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/CameraFrameLuminance.android.kt` |
 | `AndroidFileOpener` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/FileOpener.android.kt` |
 | `AndroidMediaExporter` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/MediaExport.android.kt` |
+| `GalleryMediaDataSource` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/datasource/GalleryMediaDataSource.kt` |
+| `GalleryMediaRepositoryImpl` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/repository/GalleryMediaRepositoryImpl.kt` |
+| `GalleryMediaRepository` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/repository/GalleryMediaRepository.kt` |
 | `DeleteMediaSelectionFileUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/DeleteMediaSelectionFileUseCase.kt` |
 | `DeleteStaleMediaSelectionFilesUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/DeleteStaleMediaSelectionFilesUseCase.kt` |
 | `MediaSelectionFileExistsUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/MediaSelectionFileExistsUseCase.kt` |
+| `ReadGalleryMediaUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/ReadGalleryMediaUseCase.kt` |
 | `SaveMediaSelectionFileUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/SaveMediaSelectionFileUseCase.kt` |
 | `SystemFilePickerViewModel` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/filepicker/SystemFilePickerViewModel.kt` |
 | `CameraPickerDelegate` | class | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/CameraCapture.ios.kt` |
@@ -3814,6 +3822,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `QrCodeImageLayoutTest` | class | `commonTest` | `feature/media/src/commonTest/kotlin/com/cbgm/sparrow/feature/media/device/QrCodeImageLayoutTest.kt` |
 | `MediaUiMapperTest` | class | `commonTest` | `feature/media/src/commonTest/kotlin/com/cbgm/sparrow/feature/media/presentation/mapper/MediaUiMapperTest.kt` |
 | `MediaModelsTest` | class | `commonTest` | `feature/media/src/commonTest/kotlin/com/cbgm/sparrow/feature/media/presentation/model/MediaModelsTest.kt` |
+| `IosGalleryMediaDataSource` | class | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/IosGalleryMediaDataSource.kt` |
 
 ### `:feature:ocr`
 
@@ -5295,6 +5304,25 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `EmbeddingCodecMapperTest` | class | `commonTest` | `feature/search/src/commonTest/kotlin/com/cbgm/sparrow/feature/search/data/mapper/EmbeddingCodecMapperTest.kt` |
 | `MessageSearchEmbeddingTextMapperTest` | class | `commonTest` | `feature/search/src/commonTest/kotlin/com/cbgm/sparrow/feature/search/data/mapper/MessageSearchEmbeddingTextMapperTest.kt` |
 | `EmbeddingSimilarityTest` | class | `commonTest` | `feature/search/src/commonTest/kotlin/com/cbgm/sparrow/feature/search/data/model/EmbeddingSimilarityTest.kt` |
+
+### `:feature:share`
+
+| Declaration | Kind | Source set | Path |
+|---|---|---|---|
+| `AndroidShareIntentHandler` | class | `androidMain` | `feature/share/src/androidMain/kotlin/com/cbgm/sparrow/feature/share/device/AndroidShareIntentHandler.kt` |
+| `PendingShareLocalDataSource` | class | `commonMain` | `feature/share/src/commonMain/kotlin/com/cbgm/sparrow/feature/share/data/datasource/PendingShareLocalDataSource.kt` |
+| `PendingShareRepositoryImpl` | class | `commonMain` | `feature/share/src/commonMain/kotlin/com/cbgm/sparrow/feature/share/data/repository/PendingShareRepositoryImpl.kt` |
+| `PendingShare` | data class | `commonMain` | `feature/share/src/commonMain/kotlin/com/cbgm/sparrow/feature/share/domain/model/PendingShare.kt` |
+| `SharedContent` | data class | `commonMain` | `feature/share/src/commonMain/kotlin/com/cbgm/sparrow/feature/share/domain/model/SharedContent.kt` |
+| `SharedItem` | data class | `commonMain` | `feature/share/src/commonMain/kotlin/com/cbgm/sparrow/feature/share/domain/model/SharedItem.kt` |
+| `PendingShareRepository` | interface | `commonMain` | `feature/share/src/commonMain/kotlin/com/cbgm/sparrow/feature/share/domain/repository/PendingShareRepository.kt` |
+| `AssignPendingShareUseCase` | class | `commonMain` | `feature/share/src/commonMain/kotlin/com/cbgm/sparrow/feature/share/domain/usecase/AssignPendingShareUseCase.kt` |
+| `DiscardPendingShareUseCase` | class | `commonMain` | `feature/share/src/commonMain/kotlin/com/cbgm/sparrow/feature/share/domain/usecase/DiscardPendingShareUseCase.kt` |
+| `ObservePendingShareUseCase` | class | `commonMain` | `feature/share/src/commonMain/kotlin/com/cbgm/sparrow/feature/share/domain/usecase/ObservePendingShareUseCase.kt` |
+| `ReceiveSharedContentUseCase` | class | `commonMain` | `feature/share/src/commonMain/kotlin/com/cbgm/sparrow/feature/share/domain/usecase/ReceiveSharedContentUseCase.kt` |
+| `RemovePendingShareMediaUseCase` | class | `commonMain` | `feature/share/src/commonMain/kotlin/com/cbgm/sparrow/feature/share/domain/usecase/RemovePendingShareMediaUseCase.kt` |
+| `TakePendingShareUseCase` | class | `commonMain` | `feature/share/src/commonMain/kotlin/com/cbgm/sparrow/feature/share/domain/usecase/TakePendingShareUseCase.kt` |
+| `PendingShareUseCasesTest` | class | `commonTest` | `feature/share/src/commonTest/kotlin/com/cbgm/sparrow/feature/share/domain/usecase/PendingShareUseCasesTest.kt` |
 
 ### `:feature:safety`
 

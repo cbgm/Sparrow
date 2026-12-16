@@ -9,6 +9,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavHostController
 import com.cbgm.sparrow.core.ui.navigation.AppNavigationEvent
 import com.cbgm.sparrow.core.ui.navigation.AppNavigator
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 
 @Suppress("ComposableNaming")
 @Composable
@@ -27,13 +30,18 @@ fun NavHostController.bind(navigator: AppNavigator) {
 
 private fun NavHostController.handle(event: AppNavigationEvent) {
     when (event) {
+        // All routes are navigated before the next frame, so only the last one is built and shown.
         is AppNavigationEvent.NavigateTo ->
-            navigate(event.route) {
-                launchSingleTop = true
+            (event.below + event.route).forEachIndexed { index, destination ->
+                navigate(destination) {
+                    launchSingleTop = true
 
-                event.popUpTo?.let { route ->
-                    popUpTo(route) {
-                        inclusive = event.inclusive
+                    if (index == 0) {
+                        event.popUpTo?.let { route ->
+                            popUpTo(route) {
+                                inclusive = event.inclusive
+                            }
+                        }
                     }
                 }
             }
@@ -42,4 +50,16 @@ private fun NavHostController.handle(event: AppNavigationEvent) {
 
         is AppNavigationEvent.PopBackStackTo -> popBackStack(event.route, event.inclusive)
     }
+}
+
+/**
+ * Waits until the current screen is shown and settled. [bind] drops navigation requested while a screen is still
+ * coming in (right after startup, an unlock or the app coming back), so a navigation the app starts by itself waits
+ * for this first.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+suspend fun NavHostController.awaitCurrentEntryResumed() {
+    currentBackStackEntryFlow
+        .flatMapLatest { entry -> entry.lifecycle.currentStateFlow }
+        .first { state -> state == Lifecycle.State.RESUMED }
 }

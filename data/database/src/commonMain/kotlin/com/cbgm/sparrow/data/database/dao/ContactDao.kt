@@ -3,6 +3,7 @@ package com.cbgm.sparrow.data.database.dao
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Update
 import androidx.room.Upsert
 import com.cbgm.sparrow.data.database.entity.ContactEntity
 import com.cbgm.sparrow.data.database.entity.ContactPhoneNumberEntity
@@ -15,6 +16,10 @@ import kotlinx.coroutines.flow.Flow
 interface ContactDao {
     @Upsert
     suspend fun upsertContact(contact: ContactEntity)
+
+    /** For a contact that exists: an upsert first tries an insert, which SQLite logs as a UNIQUE constraint error. */
+    @Update
+    suspend fun updateContact(contact: ContactEntity)
 
     @Query(
         """

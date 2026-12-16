@@ -96,9 +96,10 @@ The shared `:core:base` message-part hierarchy supports `Text`, `Image`, `Video`
 - image/video bubble previews and media viewer;
 - saved file opening/export;
 - local voice transcription with persisted transcripts;
-- receiver-side cache paths are persisted in `MessageBlobEntity.localFilePath` and mapped back into UI models.
+- receiver-side cache paths are persisted in `MessageBlobEntity.localFilePath` and mapped back into UI models;
+- sharing from other apps (Android): photos, videos, files and text open *Send to*, and the picked chat gets them in its composer (`:feature:share`).
 
-See [Attachments](attachments.md) and [Voice](voice.md).
+See [Attachments](attachments.md), [Voice](voice.md) and [Sharing into Sparrow](share.md).
 
 ## App lock
 

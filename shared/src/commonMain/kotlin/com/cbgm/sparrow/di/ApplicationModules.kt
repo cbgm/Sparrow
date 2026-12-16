@@ -35,6 +35,7 @@ import com.cbgm.sparrow.feature.polls.di.pollsModule
 import com.cbgm.sparrow.feature.safety.di.safetyModule
 import com.cbgm.sparrow.feature.search.di.searchModule
 import com.cbgm.sparrow.feature.settings.di.settingsModule
+import com.cbgm.sparrow.feature.share.di.shareModule
 import com.cbgm.sparrow.feature.voice.di.voiceModule
 import com.cbgm.sparrow.navigation.di.navigationModule
 import com.cbgm.sparrow.protocol.di.protocolModule
@@ -81,6 +82,7 @@ internal val commonApplicationModules: List<Module> =
         startupModule,
         settingsModule,
         searchModule,
+        shareModule,
         navigationModule,
         sharedModule
     )
