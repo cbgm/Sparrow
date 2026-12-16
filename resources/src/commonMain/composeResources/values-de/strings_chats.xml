@@ -261,4 +261,15 @@
     <string name="feature_chats_draft_poll_empty">Umfrage · noch keine Frage</string>
     <string name="feature_chats_search_result_chats_heading">Chats</string>
     <string name="feature_chats_search_result_messages_heading">Nachrichten</string>
+    <string name="feature_chats_share_send_to">Senden an</string>
+    <string name="feature_chats_share_item_skipped">1 geteiltes Element konnte nicht hinzugefügt werden.</string>
+    <string name="feature_chats_share_items_skipped">%1$d geteilte Elemente konnten nicht hinzugefügt werden.</string>
+    <plurals name="feature_chats_share_attachment_count">
+        <item quantity="one">%1$d Anhang</item>
+        <item quantity="other">%1$d Anhänge</item>
+    </plurals>
+    <plurals name="feature_chats_share_preparing">
+        <item quantity="one">%1$d Anhang wird vorbereitet…</item>
+        <item quantity="other">%1$d Anhänge werden vorbereitet…</item>
+    </plurals>
 </resources>

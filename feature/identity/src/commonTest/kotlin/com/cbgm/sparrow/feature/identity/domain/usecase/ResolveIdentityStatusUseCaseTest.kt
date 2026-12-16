@@ -1,11 +1,11 @@
 package com.cbgm.sparrow.feature.identity.domain.usecase
 
-import com.cbgm.sparrow.feature.identity.domain.model.IdentityKeyMaterial
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResolution
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityStatus
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityRepository
-import com.cbgm.sparrow.protocol.identity.LocalIdentityChangeHandler
+import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityChangeHandler
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeAllMailboxesUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -20,7 +20,7 @@ class ResolveIdentityStatusUseCaseTest {
         ResolveIdentityStatusUseCase(
             identityRepository = repository,
             localIdentityChangeHandler = handler,
-            recoverIncompleteIdentity = RecoverIncompleteIdentityUseCase(repository, handler),
+            recoverIncompleteIdentity = RecoverIncompleteIdentityUseCase(repository, handler, RevokeAllMailboxesUseCase(NoMailboxRoutes)),
             retryDelayMilliseconds = 0L
         )
 
@@ -108,11 +108,6 @@ class ResolveIdentityStatusUseCaseTest {
         ): Result<PublicIdentity> = error("Not used")
 
         override suspend fun discardKeyStoreKey(): Result<Unit> = error("Not used")
-
-        override suspend fun readBackupKeys(document: String, password: CharArray): Result<IdentityKeyMaterial> =
-            error("Not used")
-
-        override fun observeLastBackupAt(): Flow<Long?> = error("Not used")
 
         override suspend fun getIdentity(): Result<PublicIdentity?> = error("Not used")
 

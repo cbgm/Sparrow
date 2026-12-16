@@ -3,12 +3,14 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.deco
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.InMemoryMailboxRoutes
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.RecordingMailboxRepository
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.mailboxCredential
-import com.cbgm.sparrow.feature.transport.domain.model.ConnectionMode
-import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
-import com.cbgm.sparrow.feature.transport.domain.repository.InvitationMailboxRepository
-import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
-import com.cbgm.sparrow.feature.transport.domain.repository.TransportPreferencesRepository
-import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveDecoyCountUseCase
+import com.cbgm.sparrow.feature.messaging.domain.model.ConnectionMode
+import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
+import com.cbgm.sparrow.feature.messaging.domain.model.InvitationMailbox
+import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository
+import com.cbgm.sparrow.feature.messaging.domain.repository.TransportPreferencesRepository
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DeliverMailboxEnvelopeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveDecoyCountUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -24,7 +26,7 @@ import kotlin.test.assertTrue
 class DecoyEnvelopesTest {
     private val routes =
         InMemoryMailboxRoutes().apply {
-            listOf("recipient", "a", "b", "c", InvitationMailboxRepository.CONTACT_ID).forEach { contactId ->
+            listOf("recipient", "a", "b", "c", InvitationMailbox.CONTACT_ID).forEach { contactId ->
                 local[contactId] = mailboxCredential(contactId = contactId, name = contactId, expiresAt = Long.MAX_VALUE)
             }
         }
@@ -104,7 +106,7 @@ class DecoyEnvelopesTest {
     ) = DecoyEnvelopes(
         observeDecoyCount = ObserveDecoyCountUseCase(DecoyPreferences(count)),
         hasProtectingCircuit = { protecting },
-        mailboxRouteRepository = routes,
+        getLocalMailboxCredentials = GetLocalMailboxCredentialsUseCase(routes),
         sealer =
             { contactId, createdAt ->
                 sealed += contactId
@@ -121,7 +123,7 @@ class DecoyEnvelopesTest {
                     )
                 }
             },
-        mailboxRepository = mailboxRepository,
+        deliverMailboxEnvelope = DeliverMailboxEnvelopeUseCase(mailboxRepository),
         random = Random(1),
         now = { time },
         scope = scope

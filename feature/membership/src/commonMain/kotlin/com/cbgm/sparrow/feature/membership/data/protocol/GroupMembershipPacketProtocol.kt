@@ -15,13 +15,11 @@ import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPack
 import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
-import com.cbgm.sparrow.protocol.profile.LocalProfilePictureMetadataSource
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 internal class GroupMembershipPacketProtocol(
     private val groupCrypto: GroupCrypto,
-    private val payloadEncoder: GroupMembershipPayloadEncoder,
-    private val localProfilePictureMetadataSource: LocalProfilePictureMetadataSource? = null
+    private val payloadEncoder: GroupMembershipPayloadEncoder
 ) {
     fun welcomePacketId(groupId: String, invitationId: String, epoch: Int): String =
         GroupWelcomePacketIds.of(groupId, invitationId, epoch)
@@ -72,18 +70,14 @@ internal class GroupMembershipPacketProtocol(
         createdAtEpochMilliseconds: Long,
         expiresAtEpochMilliseconds: Long,
         ownerIdentity: LocalPublicIdentity,
-        ownerSigningKeyPair: LocalSigningKeyPair
+        ownerSigningKeyPair: LocalSigningKeyPair,
+        profilePicture: ProfilePictureMetadata = ProfilePictureMetadata()
     ): Result<GroupInvitePacket> =
         runCatching {
             check(ownerIdentity.signingPublicKey.contentEquals(ownerSigningKeyPair.publicKey)) {
                 "Owner signing identity does not match the local signing key"
             }
 
-            val profilePicture =
-                localProfilePictureMetadataSource
-                    ?.forInvite()
-                    ?.getOrElse { ProfilePictureMetadata() }
-                    ?: ProfilePictureMetadata()
             val unsignedPacket =
                 GroupInvitePacket(
                     packetId = invitePacketId(invitationId),
@@ -153,18 +147,14 @@ internal class GroupMembershipPacketProtocol(
         groupId: String,
         challenge: ByteArray,
         memberIdentity: LocalPublicIdentity,
-        memberSigningKeyPair: LocalSigningKeyPair
+        memberSigningKeyPair: LocalSigningKeyPair,
+        profilePicture: ProfilePictureMetadata = ProfilePictureMetadata()
     ): Result<GroupJoinRequestPacket> =
         runCatching {
             check(memberIdentity.signingPublicKey.contentEquals(memberSigningKeyPair.publicKey)) {
                 "Member signing identity does not match the local signing key"
             }
 
-            val profilePicture =
-                localProfilePictureMetadataSource
-                    ?.forInvite()
-                    ?.getOrElse { ProfilePictureMetadata() }
-                    ?: ProfilePictureMetadata()
             val unsignedPacket =
                 GroupJoinRequestPacket(
                     packetId = joinRequestPacketId(invitationId),

@@ -1,17 +1,19 @@
 package com.cbgm.sparrow.feature.attachments.data.repository
 
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toMessagePart
+import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
+import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.attachments.data.datasource.MessageAttachmentDataSource
+import com.cbgm.sparrow.feature.attachments.data.mapper.ContactAttachmentPayload
+import com.cbgm.sparrow.feature.attachments.data.mapper.LocationAttachmentPayload
 import com.cbgm.sparrow.feature.attachments.data.mapper.toAttachmentStorageSummary
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentStorageSummary
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
 import com.cbgm.sparrow.feature.attachments.domain.model.LocalAttachment
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentRepository
-import com.cbgm.sparrow.feature.attachments.util.ContactAttachmentPayload
-import com.cbgm.sparrow.feature.attachments.util.LocationAttachmentPayload
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -20,16 +22,19 @@ internal class MessageAttachmentRepositoryImpl(
 ) : MessageAttachmentRepository {
     private val logger = SparrowLog.withTag("MessageAttachmentRepository")
 
-    override suspend fun loadLocalFile(partId: String, groupId: String?): Result<String> =
+    override fun observePartsByMessageIds(messageIds: List<String>): Flow<Map<String, List<MessagePart>>> =
+        dataSource.observeByMessageIds(messageIds)
+
+    override suspend fun loadLocalFile(partId: String, pinnedBlob: EncryptedBlobReference?): Result<String> =
         safeSuspendCall {
-            dataSource.loadLocalFile(partId, groupId)
+            dataSource.loadLocalFile(partId, pinnedBlob)
         }.onFailure { error ->
             logger.error(error) { "Could not load local message-part content $partId" }
         }
 
-    override suspend fun loadLocation(partId: String, groupId: String?): Result<CurrentLocation> =
+    override suspend fun loadLocation(partId: String, pinnedBlob: EncryptedBlobReference?): Result<CurrentLocation> =
         safeSuspendCall {
-            val bytes = dataSource.loadBytes(partId, groupId)
+            val bytes = dataSource.loadBytes(partId, pinnedBlob)
             requireNotNull(LocationAttachmentPayload.decode(bytes)) {
                 "Location message-part payload is invalid"
             }
@@ -37,21 +42,14 @@ internal class MessageAttachmentRepositoryImpl(
             logger.error(error) { "Could not load location message part $partId" }
         }
 
-    override suspend fun loadContact(partId: String, groupId: String?): Result<SharedContact> =
+    override suspend fun loadContact(partId: String, pinnedBlob: EncryptedBlobReference?): Result<SharedContact> =
         safeSuspendCall {
-            val bytes = dataSource.loadBytes(partId, groupId)
+            val bytes = dataSource.loadBytes(partId, pinnedBlob)
             requireNotNull(ContactAttachmentPayload.decode(bytes)) {
                 "Contact message-part payload is invalid"
             }
         }.onFailure { error ->
             logger.error(error) { "Could not load contact message part $partId" }
-        }
-
-    override suspend fun loadBytes(partId: String, groupId: String?): Result<ByteArray> =
-        safeSuspendCall {
-            dataSource.loadBytes(partId, groupId)
-        }.onFailure { error ->
-            logger.error(error) { "Could not load message-part bytes $partId" }
         }
 
     override fun observeLocalAttachments(conversationId: String): Flow<List<LocalAttachment>> =

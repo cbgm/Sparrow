@@ -10,11 +10,11 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/chats` |
 | Build file | `feature/chats/build.gradle.kts` |
-| Kotlin files | 234 |
-| Production Kotlin files | 222 |
-| Test Kotlin files | 12 |
+| Kotlin files | 247 |
+| Production Kotlin files | 229 |
+| Test Kotlin files | 18 |
 | Resource files | 1 |
-| Direct dependencies | 24 |
+| Direct dependencies | 25 |
 | Direct dependents | 3 |
 
 ## Source sets
@@ -43,10 +43,11 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:linkpreview`](../modules/feature-linkpreview.md)
 - [`:feature:media`](../modules/feature-media.md)
 - [`:feature:membership`](../modules/feature-membership.md)
+- [`:feature:messaging`](../modules/feature-messaging.md)
 - [`:feature:payment`](../modules/feature-payment.md)
 - [`:feature:polls`](../modules/feature-polls.md)
 - [`:feature:safety`](../modules/feature-safety.md)
-- [`:feature:transport`](../modules/feature-transport.md)
+- [`:feature:search`](../modules/feature-search.md)
 - [`:feature:voice`](../modules/feature-voice.md)
 - [`:protocol`](../modules/protocol.md)
 

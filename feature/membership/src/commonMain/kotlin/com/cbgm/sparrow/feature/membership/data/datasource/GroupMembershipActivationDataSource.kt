@@ -2,14 +2,13 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
-import com.cbgm.sparrow.feature.membership.data.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.GroupMembershipLock
-import com.cbgm.sparrow.feature.membership.data.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
 import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
+import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
@@ -18,7 +17,6 @@ import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 @Suppress("LongParameterList")
 internal class GroupMembershipActivationDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
-    private val localSigningKeyPairSource: LocalSigningKeyPairSource,
     private val membershipPacketProtocol: GroupMembershipPacketProtocol,
     private val membershipLock: GroupMembershipLock,
     private val securityStore: GroupSecurityStoreDataSource,
@@ -28,7 +26,8 @@ internal class GroupMembershipActivationDataSource(
     suspend fun receiveReadyAcknowledgement(
         memberContactId: String,
         packet: GroupReadyAcknowledgementPacket,
-        receivedAtEpochMilliseconds: Long
+        receivedAtEpochMilliseconds: Long,
+        localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         runCatching {
             membershipLock.withLock {
@@ -57,7 +56,8 @@ internal class GroupMembershipActivationDataSource(
                 sendActivationPackets(
                     memberContactId = memberContactId,
                     packet = packet,
-                    activationTimestamp = activationTimestamp
+                    activationTimestamp = activationTimestamp,
+                    localIdentity = localIdentity
                 )
                 markMemberActive(membership, activationTimestamp)
             }
@@ -116,13 +116,14 @@ internal class GroupMembershipActivationDataSource(
     private suspend fun sendActivationPackets(
         memberContactId: String,
         packet: GroupReadyAcknowledgementPacket,
-        activationTimestamp: Long
+        activationTimestamp: Long,
+        localIdentity: LocalGroupIdentity
     ) {
         val memberKeys = securityStore.findMemberKeys(packet.groupId, packet.epoch)
         val activatedMember =
             memberKeys.singleOrNull { memberKey -> memberKey.contactId == memberContactId }
                 ?: error("Activated group member is not part of the current group epoch")
-        val adminSigningKeyPair = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
+        val adminSigningKeyPair = localIdentity.signingKeyPair
         val packetsByContactId = linkedMapOf<String, GroupMemberActivatedPacket>()
         val previousEpochKeys = if (packet.epoch > 1) {
             securityStore.findMemberKeys(packet.groupId, packet.epoch - 1)
@@ -205,7 +206,8 @@ internal class GroupMembershipActivationDataSource(
     suspend fun receiveMemberActivationAcknowledgement(
         packet: GroupMemberActivationAcknowledgementPacket,
         acknowledgingContactId: String,
-        transportMode: String
+        transportMode: String,
+        localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         runCatching {
             membershipLock.withLock {
@@ -250,7 +252,8 @@ internal class GroupMembershipActivationDataSource(
                 sendActivationAcknowledgementFollowUp(
                     packet = packet,
                     acknowledgingMember = acknowledgingMember,
-                    activatedMember = activatedMember
+                    activatedMember = activatedMember,
+                    localIdentity = localIdentity
                 )
             }
         }
@@ -258,9 +261,10 @@ internal class GroupMembershipActivationDataSource(
     private suspend fun sendActivationAcknowledgementFollowUp(
         packet: GroupMemberActivationAcknowledgementPacket,
         acknowledgingMember: GroupMemberKeyEntity,
-        activatedMember: GroupMemberKeyEntity
+        activatedMember: GroupMemberKeyEntity,
+        localIdentity: LocalGroupIdentity
     ) {
-        val adminSigningKeyPair = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
+        val adminSigningKeyPair = localIdentity.signingKeyPair
         val acknowledgedAt = packet.acknowledgedAtEpochMilliseconds
 
         when (packet.activationRound) {

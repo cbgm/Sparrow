@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.useca
 
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.HasGroupMessageWithTransportModeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.WasGroupMembershipDeletedUseCase
 import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
@@ -12,13 +12,13 @@ import com.cbgm.sparrow.protocol.packet.SparrowPacket
  * group whose membership is gone, so its cleanup can finish.
  */
 class CheckGroupPacketAcceptedUseCase(
-    private val messageRepository: GroupMessageRepository,
+    private val hasGroupMessageWithTransportMode: HasGroupMessageWithTransportModeUseCase,
     private val wasGroupMembershipDeleted: WasGroupMembershipDeletedUseCase
 ) {
     suspend operator fun invoke(groupId: String, packet: SparrowPacket): Result<Boolean> =
         safeSuspendCall(logFailure = false) {
             when {
-                messageRepository.hasMessageWithTransportMode(
+                hasGroupMessageWithTransportMode(
                     groupId,
                     MessageTransportMode.LOCAL_CONVERSATION_DELETED
                 ).getOrThrow() ->

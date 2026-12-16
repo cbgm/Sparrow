@@ -6,7 +6,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.command.LifecycleCommand
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectConversationIdUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
 import kotlin.reflect.KClass
 
@@ -19,7 +19,7 @@ import kotlin.reflect.KClass
  */
 class RequestReauthorizationWorkflow internal constructor(
     private val engine: WorkflowEngine,
-    private val conversationRepository: DirectConversationRepository,
+    private val findDirectConversationId: FindDirectConversationIdUseCase,
     private val getIdentityPeerState: GetIdentityPeerStateUseCase
 ) : WorkflowStateMachine<
         LifecycleCommand.RequestReauthorization,
@@ -35,7 +35,7 @@ class RequestReauthorizationWorkflow internal constructor(
         when (step) {
             is Step.FindConversation -> {
                 require(step.command.contactId.isNotBlank()) { "Peer ID must not be blank" }
-                conversationFound(conversationRepository.findConversationId(step.command.contactId).getOrThrow())
+                conversationFound(findDirectConversationId(step.command.contactId).getOrThrow())
             }
             is Step.LoadAuthorization ->
                 authorizationLoaded(getIdentityPeerState(step.command.contactId).getOrThrow().hasEstablishedExchange)

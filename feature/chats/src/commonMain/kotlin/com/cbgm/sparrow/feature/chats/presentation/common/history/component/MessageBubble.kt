@@ -35,6 +35,8 @@ import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -76,7 +78,6 @@ import com.cbgm.sparrow.feature.linkpreview.presentation.model.TextContentPart
 import com.cbgm.sparrow.feature.linkpreview.presentation.model.toTextContentParts
 import com.cbgm.sparrow.feature.polls.presentation.message.PollMessageContent
 import com.cbgm.sparrow.feature.safety.presentation.details.model.MessageSafetyWarningUi
-import com.cbgm.sparrow.feature.voice.presentation.message.VoiceMessageContent
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_delivered
 import com.cbgm.sparrow.resources.feature_chats_failed_tap_to_retry
@@ -392,7 +393,7 @@ private fun BubbleContent(
                 onReplyPreviewClick = onReplyPreviewClick,
                 onLongPress = onLongPress
             ) {
-                VoiceMessageContent(part = part, buttonColor = state.bubbleColor.darker(0.98f))
+                VoiceMessageBubbleBody(part = part, buttonColor = state.bubbleColor.darker(0.98f))
             }
         }
 
@@ -442,61 +443,44 @@ private fun BubbleContent(
                         text = state.text,
                         isContentFailed = state.isContentFailed
                     )
-            // Several bubbles for one message: the last one carries the time and delivery.
-            val last =
-                when {
-                    showTextBubble -> PrimaryContent.TEXT
-                    fileParts.isNotEmpty() -> PrimaryContent.FILE
-                    else -> PrimaryContent.IMAGE_VIDEO
+            if (imageVideoParts.isEmpty() && fileParts.isEmpty()) {
+                if (showTextBubble) {
+                    MessageBubbleSurface(
+                        message = message,
+                        state = state,
+                        hasInnerPadding = safetyWarning == null,
+                        isSearchHighlighted = isSearchHighlighted,
+                        reply = replyFor(PrimaryContent.TEXT),
+                        metadata = innerMetadata,
+                        metadataPlacement = textPart.metadataPlacement(safetyWarning),
+                        onReplyPreviewClick = onReplyPreviewClick,
+                        onLongPress = onLongPress
+                    ) {
+                        TextMessageBubbleBody(
+                            textPart = textPart,
+                            safetyWarning = safetyWarning,
+                            onSafetyDetailsClick = onSafetyDetailsClick
+                        )
+                    }
                 }
-            if (imageVideoParts.isNotEmpty()) {
+            } else {
+                // Pictures, files and text of one message share one bubble; the pictures fill it to its edges.
                 MessageBubbleSurface(
                     message = message,
                     state = state,
+                    hasInnerPadding = false,
                     isSearchHighlighted = isSearchHighlighted,
-                    reply = replyFor(PrimaryContent.IMAGE_VIDEO),
-                    metadata = innerMetadata?.takeIf { last == PrimaryContent.IMAGE_VIDEO },
+                    reply = replyFor(if (imageVideoParts.isNotEmpty()) PrimaryContent.IMAGE_VIDEO else PrimaryContent.FILE),
                     onReplyPreviewClick = onReplyPreviewClick,
                     onLongPress = onLongPress
                 ) {
-                    PhotoVideoMessageBubbleBody(
+                    AttachmentBubbleBody(
                         imageVideoParts = imageVideoParts,
-                        onAttachmentClick = onAttachmentClick
-                    )
-                }
-            }
-
-            if (fileParts.isNotEmpty()) {
-                MessageBubbleSurface(
-                    message = message,
-                    state = state,
-                    isSearchHighlighted = isSearchHighlighted,
-                    reply = replyFor(PrimaryContent.FILE),
-                    metadata = innerMetadata?.takeIf { last == PrimaryContent.FILE },
-                    onReplyPreviewClick = onReplyPreviewClick,
-                    onLongPress = onLongPress
-                ) {
-                    FileMessageBubbleBody(
-                        fileParts = fileParts
-                    )
-                }
-            }
-
-            if (showTextBubble) {
-                MessageBubbleSurface(
-                    message = message,
-                    state = state,
-                    hasInnerPadding = safetyWarning == null,
-                    isSearchHighlighted = isSearchHighlighted,
-                    reply = replyFor(PrimaryContent.TEXT),
-                    metadata = innerMetadata,
-                    metadataPlacement = textPart.metadataPlacement(safetyWarning),
-                    onReplyPreviewClick = onReplyPreviewClick,
-                    onLongPress = onLongPress
-                ) {
-                    TextMessageBubbleBody(
-                        textPart = textPart,
+                        fileParts = fileParts,
+                        textPart = textPart.takeIf { showTextBubble },
                         safetyWarning = safetyWarning,
+                        metadata = innerMetadata,
+                        onAttachmentClick = onAttachmentClick,
                         onSafetyDetailsClick = onSafetyDetailsClick
                     )
                 }
@@ -506,6 +490,128 @@ private fun BubbleContent(
         else -> Unit
     }
 }
+
+/**
+ * One bubble for a message with pictures or files: the pictures fill it to its edges, files and the text follow with
+ * the bubble's padding, and the time and delivery come once, at the end of the text or under the content. With
+ * pictures, the bubble is at least as wide as they are and grows with a longer text like any text bubble; the pictures
+ * then keep their height and fill the width.
+ */
+@Composable
+private fun AttachmentBubbleBody(
+    imageVideoParts: List<ImageVideoUi>,
+    fileParts: List<FileUi>,
+    textPart: TextUi?,
+    safetyWarning: MessageSafetyWarningUi?,
+    metadata: BubbleMetadata?,
+    onAttachmentClick: (String) -> Unit,
+    onSafetyDetailsClick: () -> Unit
+) {
+    val horizontalPadding = MaterialTheme.spacing.small
+    val verticalPadding = MaterialTheme.spacing.base
+    val textBlock: (@Composable () -> Unit)? =
+        textPart?.let { part ->
+            {
+                AttachmentBubbleText(
+                    textPart = part,
+                    safetyWarning = safetyWarning,
+                    metadata = metadata,
+                    onSafetyDetailsClick = onSafetyDetailsClick
+                )
+            }
+        }
+    val body: @Composable () -> Unit = {
+        Column(modifier = if (imageVideoParts.isNotEmpty()) Modifier.fillMaxWidth() else Modifier) {
+            if (imageVideoParts.isNotEmpty()) {
+                PhotoVideoMessageBubbleBody(
+                    imageVideoParts = imageVideoParts,
+                    onAttachmentClick = onAttachmentClick
+                )
+            }
+
+            if (fileParts.isNotEmpty()) {
+                Box(modifier = Modifier.padding(start = horizontalPadding, end = horizontalPadding, top = verticalPadding)) {
+                    FileMessageBubbleBody(fileParts = fileParts)
+                }
+            }
+
+            textBlock?.invoke()
+
+            // Without text the time sits under the pictures or files; after a safety warning, under the warning.
+            if (metadata != null && (textPart == null || safetyWarning != null)) {
+                Box(
+                    modifier =
+                        Modifier
+                            .align(Alignment.End)
+                            .padding(horizontal = horizontalPadding, vertical = MaterialTheme.spacing.micro)
+                ) { metadata() }
+            }
+        }
+    }
+
+    if (imageVideoParts.isEmpty()) {
+        body()
+    } else {
+        WidthOfTextOrMedia(minWidth = Dimens.MessageAttachment.mediaWidth, text = textBlock, content = body)
+    }
+}
+
+/** The text of a bubble with attachments, with the bubble's padding and the time at its end. */
+@Composable
+private fun AttachmentBubbleText(
+    textPart: TextUi,
+    safetyWarning: MessageSafetyWarningUi?,
+    metadata: BubbleMetadata?,
+    onSafetyDetailsClick: () -> Unit
+) {
+    if (safetyWarning != null) {
+        TextMessageBubbleBody(textPart = textPart, safetyWarning = safetyWarning, onSafetyDetailsClick = onSafetyDetailsClick)
+        return
+    }
+    Box(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.base)) {
+        val text: @Composable () -> Unit = {
+            TextMessageBubbleBody(textPart = textPart, safetyWarning = null, onSafetyDetailsClick = onSafetyDetailsClick)
+        }
+        when {
+            metadata == null -> text()
+            textPart.metadataPlacement(null) == MetadataPlacement.END_OF_TEXT ->
+                TextWithTrailingMetadata(metadata = metadata, content = text)
+            else ->
+                Column {
+                    text()
+                    Box(modifier = Modifier.align(Alignment.End).padding(top = MaterialTheme.spacing.micro)) { metadata() }
+                }
+        }
+    }
+}
+
+/**
+ * Lays out [content] as wide as [text] needs, like a text bubble, but at least [minWidth] and at most the available
+ * width. The text is measured once on its own for that; a link preview in it shares its keyed ViewModel, so it is
+ * loaded only once.
+ */
+@Composable
+private fun WidthOfTextOrMedia(
+    minWidth: Dp,
+    text: (@Composable () -> Unit)?,
+    content: @Composable () -> Unit
+) {
+    SubcomposeLayout { constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val textWidth =
+            text?.let { block -> subcompose(WidthSlot.TEXT, block).maxOfOrNull { it.measure(loose).width } } ?: 0
+        val width = maxOf(textWidth, minWidth.roundToPx()).coerceAtMost(constraints.maxWidth)
+        val placeables =
+            subcompose(WidthSlot.CONTENT, content).map { measurable ->
+                measurable.measure(Constraints(minWidth = width, maxWidth = width, maxHeight = constraints.maxHeight))
+            }
+        layout(width, placeables.maxOfOrNull { it.height } ?: 0) {
+            placeables.forEach { placeable -> placeable.place(0, 0) }
+        }
+    }
+}
+
+private enum class WidthSlot { TEXT, CONTENT }
 
 @Composable
 private fun MessageBubbleSurface(

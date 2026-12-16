@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.backup.data.model
 
-import com.cbgm.sparrow.protocol.backup.BackupIdentityKeys
 import kotlinx.serialization.Serializable
 
 /** The first entry of every backup: what is in it, readable before anything is restored. */

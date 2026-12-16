@@ -55,6 +55,7 @@ import com.cbgm.sparrow.feature.voice.domain.model.VoiceTranscriptionState
 import com.cbgm.sparrow.feature.voice.presentation.component.VoiceWaveform
 import com.cbgm.sparrow.feature.voice.presentation.component.formatVoiceDuration
 import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_voice_message_unavailable
 import com.cbgm.sparrow.resources.feature_voice_transcribe
 import com.cbgm.sparrow.resources.feature_voice_transcribing
 import com.cbgm.sparrow.resources.feature_voice_transcription_downloading
@@ -66,12 +67,18 @@ import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
+/**
+ * A voice message. While [VoiceUi.localFilePath] is null its file is still downloading (the play button shows a spinner);
+ * [isUnavailable] says the download failed.
+ */
 @Composable
 fun VoiceMessageContent(
     part: VoiceUi,
     buttonColor: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isUnavailable: Boolean = false
 ) {
+    val localFilePath = part.localFilePath
     val viewModel =
         koinViewModel<VoiceMessageViewModel>(key = part.instanceKey) {
             parametersOf(part)
@@ -87,10 +94,12 @@ fun VoiceMessageContent(
         buttonColor = buttonColor,
         transcriptionEnabled = uiState.transcriptionEnabled,
         transcriptionState = uiState.transcriptionState,
-        onPlayPauseClick = viewModel::togglePlayback,
-        onTranscribeClick = viewModel::transcribe,
+        isDownloading = localFilePath == null && !isUnavailable,
+        isUnavailable = isUnavailable,
+        onPlayPauseClick = { localFilePath?.let(viewModel::togglePlayback) },
+        onTranscribeClick = { localFilePath?.let(viewModel::transcribe) },
         onSeekStart = viewModel::startScrub,
-        onSeekEnd = viewModel::finishScrub,
+        onSeekEnd = { position -> localFilePath?.let { path -> viewModel.finishScrub(position, path) } },
         modifier = modifier
     )
 }
@@ -105,6 +114,8 @@ private fun VoiceMessageContentBody(
     transcript: VoiceTranscript?,
     transcriptionEnabled: Boolean,
     transcriptionState: VoiceTranscriptionState,
+    isDownloading: Boolean,
+    isUnavailable: Boolean,
     onPlayPauseClick: () -> Unit,
     onTranscribeClick: () -> Unit,
     onSeekStart: () -> Unit,
@@ -130,17 +141,31 @@ private fun VoiceMessageContentBody(
         ) {
             FilledIconButton(
                 onClick = onPlayPauseClick,
+                enabled = !isDownloading && !isUnavailable,
                 modifier = Modifier.size(Dimens.MessageInput.sendButtonWidth),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = buttonColor
+                    containerColor = buttonColor,
+                    disabledContainerColor = buttonColor
                 )
             ) {
-                Icon(
-                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
+                if (isDownloading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(Dimens.MessageBubble.progressSize),
+                        strokeWidth = Dimens.MessageBubble.progressStrokeWidth
+                    )
+                } else {
+                    Icon(
+                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                        contentDescription = null,
+                        tint =
+                            if (isUnavailable) {
+                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = Alpha.Subtle)
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            }
+                    )
+                }
             }
 
             VoiceWaveform(
@@ -180,7 +205,16 @@ private fun VoiceMessageContentBody(
             )
         }
 
-        if (transcriptionEnabled) {
+        if (isUnavailable) {
+            Text(
+                text = stringResource(Res.string.feature_voice_message_unavailable),
+                modifier = Modifier.padding(start = MaterialTheme.spacing.base),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        if (transcriptionEnabled && !isDownloading && !isUnavailable) {
             when {
                 transcriptionState is VoiceTranscriptionState.Downloading ||
                     transcriptionState is VoiceTranscriptionState.Preparing ||

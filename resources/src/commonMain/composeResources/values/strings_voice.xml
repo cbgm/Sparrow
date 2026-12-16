@@ -2,6 +2,7 @@
 <resources>
     <string name="feature_voice_tap_to_record">Tap to record</string>
     <string name="feature_voice_transcribe">Transcribe</string>
+    <string name="feature_voice_message_unavailable">This voice message could not be loaded.</string>
     <string name="feature_voice_transcribing">Transcribing…</string>
     <string name="feature_voice_transcription_downloading">Downloading voice message…</string>
     <string name="feature_voice_transcription_preparing">Preparing transcription…</string>

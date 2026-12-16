@@ -7,7 +7,7 @@ import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
+import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFilesUseCase
 import com.cbgm.sparrow.feature.media.domain.usecase.PrepareMediaSelectionUseCase
 import com.cbgm.sparrow.feature.media.domain.usecase.ReadPickedFileUseCase
 import com.cbgm.sparrow.feature.media.presentation.filepicker.model.SystemFilePickerUiEvent
@@ -35,7 +35,7 @@ class SystemFilePickerViewModel(
     savedStateHandle: SavedStateHandle,
     private val sessions: FilePickerSessionController,
     private val readFile: ReadPickedFileUseCase,
-    private val mediaFiles: MediaSelectionFileRepository,
+    private val deleteMediaSelectionFiles: DeleteMediaSelectionFilesUseCase,
     private val prepareMediaSelection: PrepareMediaSelectionUseCase
 ) : BaseViewModel() {
     private val sessionId = savedStateHandle.requireRouteArgument<String>(AppRoute.FilePicker::sessionId.name)
@@ -90,7 +90,7 @@ class SystemFilePickerViewModel(
                 sessions.complete(sessionId, prepared)
                 _uiState.update { state -> state.copy(isReading = false, isFinished = true) }
             }.onFailure { error ->
-                prepared.forEach { selection -> selection.localFilePaths.forEach { path -> mediaFiles.delete(path) } }
+                deleteMediaSelectionFiles(prepared.flatMap { selection -> selection.localFilePaths })
                 val message = userFacingError("SystemFilePickerViewModel", error, Res.string.feature_media_error_files_load_failed)
                 sessions.reportError(sessionId, message)
                 _uiState.update { state -> state.copy(isReading = false, errorMessage = message) }

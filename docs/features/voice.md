@@ -44,7 +44,7 @@ Transcription:
 - `ObserveVoiceTranscriptionEnabledUseCase`
 - `ObserveVoiceMessageTranscriptUseCase`, `SaveVoiceMessageTranscriptUseCase`, `LoadVoiceMessageAudioUseCase` on `VoiceMessageRepository`
 
-Audio and stored transcripts come from `VoiceAttachmentSource` in `:protocol`, implemented by `MessageAttachmentDataSource` in `:feature:attachments`. Voice does not depend on attachments; attachments depends on voice (it shows `VoiceMessageListItem` in the saved voice messages).
+Voice plays the audio file at `VoiceUi.localFilePath` (`VoiceMessageFileDataSource`, through the app's encrypted file system) and owns the stored transcripts (`VoiceTranscriptLocalDataSource`). A received voice message whose file is not on this device yet is downloaded by its host first: chats' `VoiceMessageBubbleBody` and the attachment management screen load it through attachments (`rememberLocalFileUiState`) and pass the path in. Until then the play button shows a spinner; when the download fails it is greyed out and "This voice message could not be loaded." appears under the row (`VoiceMessageContent(isUnavailable)`). Voice does not depend on attachments; attachments depends on voice (it shows `VoiceMessageListItem` in the saved voice messages).
 
 ## Recording flow
 
@@ -81,7 +81,7 @@ sequenceDiagram
     participant UC as TranscribeVoiceMessageUseCase
     participant MODEL as AndroidWhisperModelStore
     participant WH as AndroidVoiceTranscriptionRepository / WhisperNative
-    participant ATT as VoiceMessageRepository → VoiceAttachmentSource
+    participant ATT as VoiceMessageRepository → VoiceTranscriptLocalDataSource
 
     VM->>UC: transcribe(target)
     UC->>MODEL: ensure model available

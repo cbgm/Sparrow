@@ -15,14 +15,16 @@ import com.cbgm.sparrow.feature.chats.presentation.common.controller.Conversatio
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationHistoryController
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.DirectIdentityController
 import com.cbgm.sparrow.feature.chats.presentation.direct.model.DirectConversationUiEvent
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveWaitingForRouteUseCase
 import com.cbgm.sparrow.feature.safety.presentation.details.mapper.toMessageSafetyDetails
-import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveWaitingForRouteUseCase
 import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceRecordingActiveUseCase
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_draft_attachment_missing
 import com.cbgm.sparrow.resources.feature_chats_draft_attachments_missing
 import com.cbgm.sparrow.resources.feature_chats_error_identity_share_progress_failed
 import com.cbgm.sparrow.resources.feature_chats_error_location_unavailable
+import com.cbgm.sparrow.resources.feature_chats_share_item_skipped
+import com.cbgm.sparrow.resources.feature_chats_share_items_skipped
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -86,7 +88,7 @@ class DirectConversationViewModel(
         )
 
     init {
-        composerController.bind(conversationId, viewModelScope, ::informMissingDraftAttachments)
+        composerController.bind(conversationId, viewModelScope, ::informMissingDraftAttachments, ::informSkippedSharedItems)
         historyController.bind(viewModelScope, conversationId)
         identityController.bind(viewModelScope, contactId)
         indicatorController.bind(viewModelScope, contactId)
@@ -272,6 +274,14 @@ class DirectConversationViewModel(
             errors.inform(Res.string.feature_chats_draft_attachment_missing)
         } else {
             errors.inform(Res.string.feature_chats_draft_attachments_missing, count)
+        }
+    }
+
+    private fun informSkippedSharedItems(count: Int) {
+        if (count == 1) {
+            errors.inform(Res.string.feature_chats_share_item_skipped)
+        } else {
+            errors.inform(Res.string.feature_chats_share_items_skipped, count)
         }
     }
 

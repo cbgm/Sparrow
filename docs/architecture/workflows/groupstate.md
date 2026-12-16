@@ -221,7 +221,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `GroupStateCommand.PublishGroupAvatar`
 - **Source:** `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/workflow/metadata/PublishGroupAvatarWorkflow.kt`
 - **Lock:** `groupAdministrationLockKey(command.groupId)`
-- **Uses:** `GroupAvatarRepository`, `FindUnpublishedGroupStateUseCase`, `RequireGroupAdminContextUseCase`, `CreateGroupAvatarPacketsUseCase`, `EnqueueGroupPacketsUseCase`
+- **Uses:** `MarkGroupAvatarPublishedUseCase`, `FindUnpublishedGroupStateUseCase`, `RequireGroupAdminContextUseCase`, `CreateGroupAvatarPacketsUseCase`, `EnqueueGroupPacketsUseCase`
 
 ```text
 FindUnpublishedAvatar -> AuthorizeAdmin -> CreateAvatarPackets -> EnqueueAvatarPackets -> MarkAvatarPublished.

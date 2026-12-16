@@ -26,6 +26,7 @@ import com.cbgm.sparrow.core.ui.component.SparrowBanner
 import com.cbgm.sparrow.core.ui.component.SparrowHoldAction
 import com.cbgm.sparrow.core.ui.component.SparrowScrollScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenContentPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -69,12 +70,7 @@ fun IdentityVerificationScreen(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(
-                        top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.base,
-                        bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.screenPadding,
-                        start = MaterialTheme.spacing.screenPadding,
-                        end = MaterialTheme.spacing.screenPadding
-                    ),
+                    .padding(screenContentPadding(innerPadding)),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
         ) {
             scanner(!isVerifying)

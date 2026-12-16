@@ -6,9 +6,6 @@ import com.cbgm.sparrow.feature.settings.data.datasource.InMemorySettingsLocalDa
 import com.cbgm.sparrow.feature.settings.device.BuildInfoLocalDataSource
 import com.cbgm.sparrow.feature.settings.device.SystemLanguageLocalDataSource
 import com.cbgm.sparrow.feature.settings.domain.model.BuildInfo
-import com.cbgm.sparrow.protocol.backup.BackupStatus
-import com.cbgm.sparrow.protocol.backup.BackupStatusSource
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -42,12 +39,7 @@ class SettingsRepositoryLanguageTest {
                     object : SystemLanguageLocalDataSource {
                         override fun getLanguageTag(): String =
                             error("Phone locale should not be read when language is saved")
-                    },
-                backupStatus = object : BackupStatusSource {
-                    override fun observeLastBackup(): Flow<BackupStatus?> {
-                        error("Not important")
                     }
-                }
             )
 
         assertEquals(AppLanguage.ENGLISH, repository.getLanguage().getOrThrow())
@@ -82,11 +74,6 @@ class SettingsRepositoryLanguageTest {
             systemLanguageDataSource =
                 object : SystemLanguageLocalDataSource {
                     override fun getLanguageTag(): String = phoneLanguageTag
-                },
-            backupStatus = object : BackupStatusSource {
-                override fun observeLastBackup(): Flow<BackupStatus?> {
-                    error("Not important")
                 }
-            }
         )
 }

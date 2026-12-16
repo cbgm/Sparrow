@@ -10,12 +10,12 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/identity` |
 | Build file | `feature/identity/build.gradle.kts` |
-| Kotlin files | 247 |
-| Production Kotlin files | 232 |
-| Test Kotlin files | 15 |
+| Kotlin files | 243 |
+| Production Kotlin files | 229 |
+| Test Kotlin files | 14 |
 | Resource files | 1 |
 | Direct dependencies | 8 |
-| Direct dependents | 14 |
+| Direct dependents | 16 |
 
 ## Source sets
 
@@ -38,6 +38,7 @@ Generated automatically by `./gradlew architectureReport`.
 
 ## Dependents
 
+- [`:feature:backup`](../modules/feature-backup.md)
 - [`:feature:chats`](../modules/feature-chats.md)
 - [`:feature:contactimport`](../modules/feature-contactimport.md)
 - [`:feature:contacts`](../modules/feature-contacts.md)
@@ -47,6 +48,7 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:conversationorchestration:lifecycle`](../modules/feature-conversationorchestration-lifecycle.md)
 - [`:feature:conversationorchestration:membership`](../modules/feature-conversationorchestration-membership.md)
 - [`:feature:conversationorchestration:message`](../modules/feature-conversationorchestration-message.md)
+- [`:feature:membership`](../modules/feature-membership.md)
 - [`:feature:onboarding`](../modules/feature-onboarding.md)
 - [`:feature:settings`](../modules/feature-settings.md)
 - [`:navigation`](../modules/navigation.md)

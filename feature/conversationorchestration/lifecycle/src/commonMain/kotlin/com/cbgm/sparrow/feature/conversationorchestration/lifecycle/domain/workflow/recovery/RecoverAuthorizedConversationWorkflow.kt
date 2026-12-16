@@ -6,7 +6,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.command.LifecycleCommand
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.command.MessageCommand
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectConversationIdUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResultStatus
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeClosureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
@@ -23,7 +23,7 @@ import kotlin.reflect.KClass
 class RecoverAuthorizedConversationWorkflow internal constructor(
     private val engine: WorkflowEngine,
     private val getIdentityPeerState: GetIdentityPeerStateUseCase,
-    private val conversationRepository: DirectConversationRepository,
+    private val findDirectConversationId: FindDirectConversationIdUseCase,
     private val getIdentityExchangeClosure: GetIdentityExchangeClosureUseCase
 ) : WorkflowStateMachine<
         LifecycleCommand.RecoverAuthorizedConversation,
@@ -40,7 +40,7 @@ class RecoverAuthorizedConversationWorkflow internal constructor(
         when (step) {
             is Step.LoadAuthorization -> loadAuthorization(step.command)
             is Step.FindConversation ->
-                conversationFound(conversationRepository.findConversationId(step.command.result.peerId).getOrThrow())
+                conversationFound(findDirectConversationId(step.command.result.peerId).getOrThrow())
             is Step.CheckExchangeStillActive ->
                 exchangeChecked(
                     getIdentityExchangeClosure(step.command.result.peerId).getOrThrow()

@@ -10,8 +10,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecas
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.EvaluateGroupInvitationIdentityUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.InspectIncomingGroupOfferUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.StageIncomingIdentityReviewUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.ApplyPeerProfilePictureUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.StageIncomingGroupConversationUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyPeerProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.StageRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.invite.domain.usecase.RecordPendingInvitationUseCase
 import com.cbgm.sparrow.feature.invite.domain.usecase.ShouldRecordPendingInvitationUseCase
@@ -36,7 +36,7 @@ class ReceiveGroupInviteWorkflow internal constructor(
     private val receiveIncomingGroupMembership: ReceiveIncomingGroupMembershipUseCase,
     private val checkGroupInvitationTarget: CheckGroupInvitationTargetUseCase,
     private val evaluateGroupInvitationIdentity: EvaluateGroupInvitationIdentityUseCase,
-    private val conversationRepository: GroupConversationRepository,
+    private val stageIncomingGroupConversation: StageIncomingGroupConversationUseCase,
     private val stageRemoteIdentity: StageRemoteIdentityUseCase,
     private val stageIncomingIdentityReview: StageIncomingIdentityReviewUseCase,
     private val recordPendingInvitation: RecordPendingInvitationUseCase,
@@ -168,7 +168,7 @@ class ReceiveGroupInviteWorkflow internal constructor(
 
     private suspend fun stageConversation(offer: IncomingMembershipOffer, receivedAtEpochMilliseconds: Long): Outcome =
         if (
-            conversationRepository.stageIncoming(
+            stageIncomingGroupConversation(
                 groupId = offer.groupId,
                 title = offer.title,
                 createdAtEpochMilliseconds = offer.createdAtEpochMilliseconds,

@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.backup.presentation.restore
 import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromOlderAppException
 import com.cbgm.sparrow.feature.backup.domain.model.OpenedBackup
 import com.cbgm.sparrow.feature.backup.domain.usecase.OpenBackupForRestoreUseCase
@@ -13,7 +14,6 @@ import com.cbgm.sparrow.feature.backup.presentation.restore.model.BackupRestoreU
 import com.cbgm.sparrow.feature.identity.domain.usecase.NormalizeLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.restore.SaveRestoredIdentityUseCase
 import com.cbgm.sparrow.feature.identity.presentation.verification.model.PhoneVerificationResultUi
-import com.cbgm.sparrow.protocol.backup.BackupFromNewerAppException
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_backup_newer_app
 import com.cbgm.sparrow.resources.feature_backup_restore_data_failed

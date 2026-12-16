@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.embedding.data.platform
 
 import android.content.Context
 import android.os.ParcelFileDescriptor
+import com.cbgm.sparrow.feature.embedding.domain.model.EmbeddingInputType
 import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.text.textembedder.TextEmbedder
 import kotlinx.coroutines.Dispatchers

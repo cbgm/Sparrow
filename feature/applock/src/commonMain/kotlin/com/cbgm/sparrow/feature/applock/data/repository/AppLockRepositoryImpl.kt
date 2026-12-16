@@ -9,13 +9,13 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.security.DatabaseKeyProtection
 import com.cbgm.sparrow.feature.applock.data.security.AppLockPatternHasher
 import com.cbgm.sparrow.feature.applock.data.storage.AppLockSettingsStorage
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockConfiguration
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockFailedAttemptLimit
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockPattern
-import com.cbgm.sparrow.feature.applock.domain.model.AppLockSettings
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockPatternMatch
+import com.cbgm.sparrow.feature.applock.domain.model.WipePatternMustDifferException
 import com.cbgm.sparrow.feature.applock.domain.repository.AppLockRepository
-import com.cbgm.sparrow.feature.applock.domain.repository.WipePatternMustDifferException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -25,20 +25,20 @@ class AppLockRepositoryImpl(
     private val secureRandomGenerator: SecureRandomGenerator,
     private val databaseKey: DatabaseKeyProtection
 ) : AppLockRepository {
-    private val logger = SparrowLog.withTag("AppLockSettings")
+    private val logger = SparrowLog.withTag("AppLockRepository")
 
     override fun observeEnabled(): Flow<Boolean> = settingsStorage.observeEnabled()
 
     override fun observeSettingsIntegrity(): Flow<Unit> = settingsStorage.observeIntegrity()
 
-    override fun observeSettings(): Flow<AppLockSettings> =
+    override fun observeConfiguration(): Flow<AppLockConfiguration> =
         combine(
             settingsStorage.observeEnabled(),
             settingsStorage.observeTimeout(),
             settingsStorage.observeWipePattern(),
             settingsStorage.observeWipeAfterFailedAttempts()
         ) { enabled, timeout, wipePattern, wipeAfterFailedAttempts ->
-            AppLockSettings(
+            AppLockConfiguration(
                 enabled = enabled,
                 timeout = AppLockTimeout.entries.firstOrNull { it.name == timeout } ?: AppLockTimeout.DEFAULT,
                 hasWipePattern = wipePattern != null,

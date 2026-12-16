@@ -160,25 +160,6 @@ internal class InvitationLifecycleDataSource(
     suspend fun recordPending(record: InvitationLifecycleRecord): Result<Unit> =
         safeSuspendCall { persistPending(record) }
 
-    suspend fun validatePending(
-        payloadType: InvitationPayloadType,
-        invitationId: String,
-        payloadId: String,
-        peerId: String,
-        direction: InvitationDirection,
-        atEpochMilliseconds: Long
-    ): Result<Unit> =
-        safeSuspendCall {
-            val invitation = requireInvitation(invitationId)
-            check(invitation.payloadType == payloadType.name) { "Invitation uses the wrong payload type" }
-            check(invitation.payloadId == payloadId) { "Invitation uses the wrong payload" }
-            check(invitation.peerId == peerId) { "Invitation uses the wrong peer" }
-            check(invitation.direction == direction.name) { "Invitation uses the wrong direction" }
-            val current = expirePendingIfNeeded(invitation, atEpochMilliseconds)
-            check(current.status == STATUS_PENDING) { "Invitation is not pending: ${current.status}" }
-            check(atEpochMilliseconds <= current.expiresAtEpochMilliseconds) { "Invitation has expired" }
-        }
-
     suspend fun accept(invitationId: String): Result<Unit> =
         safeSuspendCall {
             val invitation = requireInvitation(invitationId)

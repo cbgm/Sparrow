@@ -32,6 +32,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenContentPadding
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
@@ -72,8 +75,7 @@ fun AttachmentStorageScreen(
 
             is AttachmentStorageUiState.Error ->
                 Box(
-                    Modifier.fillMaxSize().padding(innerPadding)
-                        .padding(MaterialTheme.spacing.screenPadding),
+                    Modifier.fillMaxSize().padding(screenContentPadding(innerPadding)),
                     contentAlignment = Alignment.Center
                 ) {
                     Surface(
@@ -107,8 +109,7 @@ private fun AttachmentStorageContent(
 ) {
     if (uiState.conversations.isEmpty()) {
         Box(
-            Modifier.fillMaxSize().padding(innerPadding)
-                .padding(MaterialTheme.spacing.screenPadding),
+            Modifier.fillMaxSize().padding(screenContentPadding(innerPadding)),
             contentAlignment = Alignment.Center
         ) {
             Surface(
@@ -136,12 +137,7 @@ private fun AttachmentStorageContent(
     } else {
         LazyColumn(
             state = listState,
-            contentPadding = PaddingValues(
-                start = MaterialTheme.spacing.screenPadding,
-                end = MaterialTheme.spacing.screenPadding,
-                top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.medium,
-                bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.medium
-            )
+            contentPadding = screenListPadding(innerPadding)
         ) {
             item(key = "conversation-storage-group") {
                 Column {
@@ -149,7 +145,11 @@ private fun AttachmentStorageContent(
                         key(summary.conversationId) {
                             if (index > 0) {
                                 HorizontalDivider(
-                                    modifier = Modifier.padding(start = Dimens.SettingsScreen.primaryIconSize + MaterialTheme.spacing.small),
+                                    modifier =
+                                        Modifier.padding(
+                                            start = MaterialTheme.spacing.screenPadding + Dimens.SettingsScreen.primaryIconSize + MaterialTheme.spacing.small,
+                                            end = MaterialTheme.spacing.screenPadding
+                                        ),
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(
                                         alpha = Alpha.divider
                                     )
@@ -168,6 +168,7 @@ private fun AttachmentStorageContent(
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth()
+                                        .padding(screenHorizontalPadding())
                                         .padding(vertical = MaterialTheme.spacing.small),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {

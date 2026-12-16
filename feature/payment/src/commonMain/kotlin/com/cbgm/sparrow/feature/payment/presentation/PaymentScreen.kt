@@ -22,6 +22,7 @@ import com.cbgm.sparrow.core.ui.component.SparrowDestructiveButton
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSecondaryButton
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenContentPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -93,8 +94,8 @@ private fun Content(
     innerPadding: PaddingValues
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(MaterialTheme.spacing.screenPadding),
-        contentPadding = innerPadding,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = screenContentPadding(innerPadding),
         state = listState,
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
     ) {

@@ -2,9 +2,9 @@ package com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.packe
 
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatarState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.toGroupAvatarMetadata
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAdminContext
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAvatarState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupAvatarPacketCodec
 import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
 import com.cbgm.sparrow.protocol.packet.GroupAvatarUpdatedPacket

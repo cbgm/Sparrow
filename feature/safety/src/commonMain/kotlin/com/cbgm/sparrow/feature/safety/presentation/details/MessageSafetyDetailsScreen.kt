@@ -3,10 +3,9 @@ package com.cbgm.sparrow.feature.safety.presentation.details
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -41,6 +40,8 @@ import com.cbgm.sparrow.core.ui.component.SparrowDialogAction
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
@@ -153,12 +154,7 @@ fun MessageSafetyDetailsScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = listState,
-            contentPadding = PaddingValues(
-                top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.screenPadding,
-                bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.screenPadding,
-                start = MaterialTheme.spacing.screenPadding,
-                end = MaterialTheme.spacing.screenPadding
-            ),
+            contentPadding = screenListPadding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.base)
         ) {
             item(key = "summary") {
@@ -166,6 +162,7 @@ fun MessageSafetyDetailsScreen(
                     level = uiState.level,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(screenHorizontalPadding())
                         .padding(top = MaterialTheme.spacing.base)
                 )
             }
@@ -174,7 +171,7 @@ fun MessageSafetyDetailsScreen(
                 item(key = "detected-reasons-title") {
                     SparrowSectionLabel(
                         text = stringResource(Res.string.feature_safety_details_detected_reasons),
-                        modifier = Modifier.padding(top = MaterialTheme.spacing.medium)
+                        modifier = Modifier.padding(screenHorizontalPadding()).padding(top = MaterialTheme.spacing.medium)
                     )
                 }
 
@@ -196,7 +193,7 @@ fun MessageSafetyDetailsScreen(
             item(key = "learn-more-title") {
                 SparrowSectionLabel(
                     text = stringResource(Res.string.feature_safety_details_learn_more),
-                    modifier = Modifier.padding(top = MaterialTheme.spacing.medium)
+                    modifier = Modifier.padding(screenHorizontalPadding()).padding(top = MaterialTheme.spacing.medium)
                 )
             }
 
@@ -204,16 +201,12 @@ fun MessageSafetyDetailsScreen(
                 items = allReasons,
                 key = { reason -> "explanation-${reason.id}" }
             ) { reason ->
-                ReasonExplanation(
-                    reason = reason,
-                    isHighlighted = reason == highlightedReason
-                )
-            }
-
-            item(key = "bottom-spacing") {
-                Spacer(
-                    modifier = Modifier.size(MaterialTheme.spacing.base)
-                )
+                Box(modifier = Modifier.padding(screenHorizontalPadding())) {
+                    ReasonExplanation(
+                        reason = reason,
+                        isHighlighted = reason == highlightedReason
+                    )
+                }
             }
         }
     }
@@ -322,6 +315,7 @@ private fun ReasonLink(
         modifier = modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
+            .padding(screenHorizontalPadding())
             .padding(vertical = MaterialTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
@@ -351,7 +345,11 @@ private fun ReasonLink(
 @Composable
 private fun SafetyRowDivider() {
     HorizontalDivider(
-        modifier = Modifier.padding(start = Dimens.SettingsScreen.primaryIconSize + MaterialTheme.spacing.small),
+        modifier =
+            Modifier.padding(
+                start = MaterialTheme.spacing.screenPadding + Dimens.SettingsScreen.primaryIconSize + MaterialTheme.spacing.small,
+                end = MaterialTheme.spacing.screenPadding
+            ),
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Alpha.itemDivider)
     )
 }

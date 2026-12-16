@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.metadata
 
+import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatarState
+import com.cbgm.sparrow.feature.avatar.domain.usecase.MarkGroupAvatarPublishedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.command.GroupStateCommand
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAdminContext
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAvatarState
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupAvatarRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupAvatarPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindUnpublishedGroupStateUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.RequireGroupAdminContextUseCase
@@ -25,7 +25,7 @@ import kotlin.reflect.KClass
  * published only while it is still the stored version; a failed send leaves it unpublished for the next attempt.
  */
 class PublishGroupAvatarWorkflow internal constructor(
-    private val avatarRepository: GroupAvatarRepository,
+    private val markGroupAvatarPublished: MarkGroupAvatarPublishedUseCase,
     private val findUnpublishedGroupState: FindUnpublishedGroupStateUseCase,
     private val requireGroupAdminContext: RequireGroupAdminContextUseCase,
     private val createGroupAvatarPackets: CreateGroupAvatarPacketsUseCase,
@@ -60,7 +60,7 @@ class PublishGroupAvatarWorkflow internal constructor(
                 Outcome.AvatarPacketsEnqueued(step.avatar)
             }
             is Step.MarkAvatarPublished -> {
-                avatarRepository.markPublished(step.command.groupId, step.avatar.changedAtEpochMilliseconds).getOrThrow()
+                markGroupAvatarPublished(step.command.groupId, step.avatar.changedAtEpochMilliseconds).getOrThrow()
                 Outcome.AvatarPublished
             }
         }

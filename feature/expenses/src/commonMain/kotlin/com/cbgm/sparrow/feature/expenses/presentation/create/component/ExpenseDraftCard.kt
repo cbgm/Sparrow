@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.expenses.presentation.create.component
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -36,13 +37,14 @@ import com.cbgm.sparrow.core.ui.component.SparrowDetailRow
 import com.cbgm.sparrow.core.ui.component.SparrowInputField
 import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
 import com.cbgm.sparrow.core.ui.component.SparrowSelectField
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.divider
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.avatar.presentation.component.SparrowAvatar
-import com.cbgm.sparrow.feature.expenses.domain.ExpenseCurrencies
+import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseCurrencies
 import com.cbgm.sparrow.feature.expenses.presentation.common.mapper.toExpenseAmountLabel
 import com.cbgm.sparrow.feature.expenses.presentation.create.label
 import com.cbgm.sparrow.feature.expenses.presentation.create.mapper.toAvatarTarget
@@ -89,23 +91,29 @@ internal fun ExpenseDraftCard(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
     ) {
-        SparrowSectionLabel(text = stringResource(Res.string.feature_expenses_category))
-        CategorySelection(
-            draft = draft,
-            enabled = enabled,
-            onUiEvent = onUiEvent
+        SparrowSectionLabel(
+            text = stringResource(Res.string.feature_expenses_category),
+            modifier = Modifier.padding(screenHorizontalPadding())
         )
+        Box(modifier = Modifier.padding(screenHorizontalPadding())) {
+            CategorySelection(
+                draft = draft,
+                enabled = enabled,
+                onUiEvent = onUiEvent
+            )
+        }
 
         SparrowInputField(
             value = draft.description,
             onValueChange = { onUiEvent(CreateExpenseUiEvent.DescriptionChanged(it)) },
             label = stringResource(Res.string.feature_expenses_description),
+            modifier = Modifier.padding(screenHorizontalPadding()),
             placeholderText = stringResource(Res.string.feature_expenses_description_hint),
             isSingleLine = true,
             isEnabled = enabled
         )
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(screenHorizontalPadding()),
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
             verticalAlignment = Alignment.Top
         ) {
@@ -133,7 +141,9 @@ internal fun ExpenseDraftCard(
                 modifier = Modifier.weight(1f)
             )
         }
-        ConvertedAmount(draft = draft)
+        Box(modifier = Modifier.padding(screenHorizontalPadding())) {
+            ConvertedAmount(draft = draft)
+        }
         Column {
             MemberSelection(
                 draft = draft,
@@ -149,10 +159,12 @@ internal fun ExpenseDraftCard(
             )
         }
         if (canAddExpense && (draft.amount.isNotEmpty() || draft.description.isNotEmpty())) {
-            AddToListRow(
-                enabled = draft.amount.isNotEmpty() && draft.description.isNotEmpty(),
-                onClick = { onUiEvent(CreateExpenseUiEvent.AddAnotherClicked) }
-            )
+            Box(modifier = Modifier.padding(screenHorizontalPadding())) {
+                AddToListRow(
+                    enabled = draft.amount.isNotEmpty() && draft.description.isNotEmpty(),
+                    onClick = { onUiEvent(CreateExpenseUiEvent.AddAnotherClicked) }
+                )
+            }
         }
     }
 }
@@ -272,6 +284,7 @@ private fun ReceiptSelection(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled) { onScanReceipt() }
+            .padding(screenHorizontalPadding())
             .padding(vertical = MaterialTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
@@ -303,7 +316,11 @@ private fun ReceiptSelection(
         )
     }
     HorizontalDivider(
-        modifier = Modifier.padding(start = Dimens.SettingsScreen.primaryIconSize + MaterialTheme.spacing.small),
+        modifier =
+            Modifier.padding(
+                start = MaterialTheme.spacing.screenPadding + Dimens.SettingsScreen.primaryIconSize + MaterialTheme.spacing.small,
+                end = MaterialTheme.spacing.screenPadding
+            ),
         thickness = Dimens.Base.dividerThickness,
         color = MaterialTheme.colorScheme.divider
     )

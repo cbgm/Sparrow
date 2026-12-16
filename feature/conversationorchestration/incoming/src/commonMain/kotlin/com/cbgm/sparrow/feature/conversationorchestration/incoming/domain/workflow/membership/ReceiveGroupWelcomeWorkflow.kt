@@ -1,16 +1,18 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership
 
 import com.cbgm.sparrow.feature.contacts.domain.model.IncomingPeerContactCandidate
+import com.cbgm.sparrow.feature.contacts.domain.usecase.FindMemberDisplayNameUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveIncomingPeerContactsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupIncomingConversationRepository
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.FindMemberDisplayNameUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.GetTrustedGroupAuthorityUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.GetGroupParticipantIdsUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.InstallGroupConversationWelcomeUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.RecordGroupConversationWelcomeRestartUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
 import com.cbgm.sparrow.feature.identity.domain.usecase.EstablishMutualIdentityUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetTrustedGroupAuthorityUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedIncomingGroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.welcomePersistedAt
@@ -35,7 +37,9 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
     private val authorizeIncomingGroupWelcome: AuthorizeIncomingGroupWelcomeUseCase,
     private val getTrustedGroupAuthority: GetTrustedGroupAuthorityUseCase,
     private val openIncomingGroupWelcome: OpenIncomingGroupWelcomeUseCase,
-    private val incomingConversationRepository: GroupIncomingConversationRepository,
+    private val recordGroupConversationWelcomeRestart: RecordGroupConversationWelcomeRestartUseCase,
+    private val installGroupConversationWelcome: InstallGroupConversationWelcomeUseCase,
+    private val getGroupParticipantIds: GetGroupParticipantIdsUseCase,
     private val resolveIncomingPeerContacts: ResolveIncomingPeerContactsUseCase,
     private val persistIncomingGroupWelcome: PersistIncomingGroupWelcomeUseCase,
     private val findMemberDisplayName: FindMemberDisplayNameUseCase,
@@ -94,7 +98,7 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
                 Outcome.Advanced(welcome.copy(opened = opened))
             }
             is Step.RecordRestart -> {
-                incomingConversationRepository.recordWelcomeRestart(
+                recordGroupConversationWelcomeRestart(
                     packet = packet,
                     invitationId = step.welcome.authorization.sourceInvitationId,
                     isFirstWelcome = step.welcome.authorization.isFirstWelcome,
@@ -125,7 +129,7 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
                 Outcome.Advanced(step.welcome)
             }
             is Step.ResolveMemberNames -> {
-                val previousIds = incomingConversationRepository.getParticipantIds(packet.groupId).getOrThrow()
+                val previousIds = getGroupParticipantIds(packet.groupId).getOrThrow()
                 val names =
                     (previousIds + step.welcome.contactIdsByMember.filterNotNull())
                         .distinct()
@@ -134,7 +138,7 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
             }
             is Step.InstallWelcome -> {
                 val removed =
-                    incomingConversationRepository.installWelcome(
+                    installGroupConversationWelcome(
                         packet = packet,
                         previousSigningKeysByContactId = step.welcome.authorization.previousSigningKeysByContactId,
                         contactIdsByMember = step.welcome.contactIdsByMember,

@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime
 
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveBlockedContactIdsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -21,7 +22,7 @@ class ContactBlockObserverTest {
     fun failedBlockIsRetriedWithoutAnotherBlocklistChange() =
         runTest {
             val handler = BlockHandler(failures = 2)
-            val observer = ContactBlockObserver(Blocklist(flow { emit(setOf(PEER_ID)) }), engine(handler))
+            val observer = ContactBlockObserver(ObserveBlockedContactIdsUseCase(Blocklist(flow { emit(setOf(PEER_ID)) })), engine(handler))
 
             observer.run()
 
@@ -40,7 +41,7 @@ class ContactBlockObserverTest {
                 }
             val handler = BlockHandler(failures = 0)
 
-            ContactBlockObserver(Blocklist(blocked), engine(handler)).run()
+            ContactBlockObserver(ObserveBlockedContactIdsUseCase(Blocklist(blocked)), engine(handler)).run()
 
             assertEquals(2, subscriptions)
             assertEquals(listOf(PEER_ID), handler.attempts)
@@ -56,7 +57,7 @@ class ContactBlockObserverTest {
                     emit(setOf(PEER_ID, OTHER_PEER_ID))
                 }
 
-            ContactBlockObserver(Blocklist(blocked), engine(handler)).run()
+            ContactBlockObserver(ObserveBlockedContactIdsUseCase(Blocklist(blocked)), engine(handler)).run()
 
             assertEquals(listOf(PEER_ID, OTHER_PEER_ID), handler.attempts)
         }
@@ -107,6 +108,8 @@ class ContactBlockObserverTest {
         override suspend fun block(contactId: String): Result<Unit> = error(NOT_USED)
 
         override suspend fun unblock(contactId: String): Result<Unit> = error(NOT_USED)
+
+        override suspend fun clear(): Result<Unit> = Result.success(Unit)
     }
 
     private companion object {

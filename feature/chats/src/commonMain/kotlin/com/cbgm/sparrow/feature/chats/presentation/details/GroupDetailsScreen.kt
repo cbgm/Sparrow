@@ -63,6 +63,8 @@ import com.cbgm.sparrow.core.ui.component.SparrowSwipeRevealItem
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
 import com.cbgm.sparrow.core.ui.component.SwipeActionTone
 import com.cbgm.sparrow.core.ui.component.SwipeRevealAction
+import com.cbgm.sparrow.core.ui.component.screenContentPadding
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -356,9 +358,20 @@ private fun Content(
                     onUiEvent(GroupDetailsUiEvent.ResendInvitationClicked(contactId))
                 },
                 onIdentityReview = { onUiEvent(GroupDetailsUiEvent.IdentityReviewClicked) },
-                onResendDetails = { contactId -> onUiEvent(GroupDetailsUiEvent.ResendDetailsClicked(contactId)) },
+                onResendDetails = { contactId ->
+                    onUiEvent(
+                        GroupDetailsUiEvent.ResendDetailsClicked(
+                            contactId
+                        )
+                    )
+                },
                 onAddToPhoneBook = { candidate ->
-                    onUiEvent(GroupDetailsUiEvent.AddToPhoneBookClicked(candidate.contactId, candidate.phoneNumber))
+                    onUiEvent(
+                        GroupDetailsUiEvent.AddToPhoneBookClicked(
+                            candidate.contactId,
+                            candidate.phoneNumber
+                        )
+                    )
                 },
                 onEditGroupAvatar = onEditGroupAvatar,
                 onSaveGroupDescription = { description ->
@@ -372,8 +385,7 @@ private fun Content(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(MaterialTheme.spacing.medium)
+                        .padding(screenContentPadding(innerPadding))
             )
     }
 }
@@ -540,7 +552,10 @@ private fun GroupAvatarSection(
                     color = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ) {
-                    Box(modifier = Modifier.size(Dimens.GroupDetailsScreen.cameraBadgeSize), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier.size(Dimens.GroupDetailsScreen.cameraBadgeSize),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Icon(
                             imageVector = Icons.Default.PhotoCamera,
                             contentDescription = null,
@@ -608,7 +623,9 @@ private fun GroupDescriptionSection(
             ) {
                 SparrowInputField(
                     value = draft,
-                    onValueChange = { if (it.length <= GroupMetadataPolicy.MAX_DESCRIPTION_LENGTH) draft = it },
+                    onValueChange = {
+                        if (it.length <= GroupMetadataPolicy.MAX_DESCRIPTION_LENGTH) draft = it
+                    },
                     label = "",
                     placeholderText = stringResource(Res.string.feature_chats_group_description_placeholder),
                     modifier = Modifier.weight(1f),
@@ -671,7 +688,9 @@ private fun GroupDescriptionSection(
                     textAlign = TextAlign.Center,
                     maxLines = if (isExpanded) Int.MAX_VALUE else COLLAPSED_DESCRIPTION_LINES,
                     overflow = TextOverflow.Ellipsis,
-                    onTextLayout = { layout -> if (!isExpanded) isOverflowing = layout.hasVisualOverflow }
+                    onTextLayout = { layout ->
+                        if (!isExpanded) isOverflowing = layout.hasVisualOverflow
+                    }
                 )
                 if (state.canEdit) {
                     IconButton(
@@ -732,18 +751,22 @@ private fun Content(
         modifier = Modifier
             .fillMaxSize()
             .padding(innerPadding)
-            .padding(horizontal = MaterialTheme.spacing.screenPadding)
-            .padding(top = MaterialTheme.spacing.base, bottom = MaterialTheme.spacing.base),
+            .padding(vertical = MaterialTheme.spacing.screenPadding),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.base)
     ) {
-        GroupAvatarSection(state = groupAvatarState, onEdit = onEditGroupAvatar)
-        if (groupDescriptionState.canEdit || groupDescriptionState.description.isNotBlank()) {
-            GroupDescriptionSection(state = groupDescriptionState, onSave = onSaveGroupDescription)
-        }
-        if (!summary.isLocalAdmin && admin != null && admin.canVerify) {
-            AdminVerificationCard(admin = admin, onVerify = {
-                admin.contactId?.let(onVerifyMember)
-            })
+        Column(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.screenPadding)) {
+            GroupAvatarSection(state = groupAvatarState, onEdit = onEditGroupAvatar)
+            if (groupDescriptionState.canEdit || groupDescriptionState.description.isNotBlank()) {
+                GroupDescriptionSection(
+                    state = groupDescriptionState,
+                    onSave = onSaveGroupDescription
+                )
+            }
+            if (!summary.isLocalAdmin && admin != null && admin.canVerify) {
+                AdminVerificationCard(admin = admin, onVerify = {
+                    admin.contactId?.let(onVerifyMember)
+                })
+            }
         }
         MembersCard(
             summary = summary,
@@ -835,7 +858,8 @@ private fun MemberRow(
         } else {
             stringResource(Res.string.feature_chats_group_resend_details_name, displayName)
         }
-    val identityReviewDescription = stringResource(Res.string.feature_chats_group_identity_review_name, displayName)
+    val identityReviewDescription =
+        stringResource(Res.string.feature_chats_group_identity_review_name, displayName)
 
     val addToPhoneBookDescription = stringResource(Res.string.feature_contacts_swipe_add_phonebook)
 
@@ -906,15 +930,18 @@ private fun MemberRow(
                                 role = Role.Button,
                                 onClick = onIdentityReview
                             )
+
                         showVerifyAction ->
                             Modifier.clickable(
                                 onClickLabel = verifyDescription,
                                 role = Role.Button,
                                 onClick = onVerify
                             )
+
                         else -> Modifier
                     }
                 )
+                .padding(screenHorizontalPadding())
                 .padding(vertical = MaterialTheme.spacing.small),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -970,7 +997,10 @@ private fun MemberRow(
     if (showDivider) {
         HorizontalDivider(
             modifier = Modifier.fillMaxWidth()
-                .padding(start = Dimens.Avatar.defaultSize + MaterialTheme.spacing.small),
+                .padding(
+                    start = MaterialTheme.spacing.screenPadding + Dimens.Avatar.defaultSize + MaterialTheme.spacing.small,
+                    end = MaterialTheme.spacing.screenPadding
+                ),
             thickness = Dimens.Base.dividerThickness,
             color = MaterialTheme.colorScheme.divider
         )
@@ -1054,7 +1084,7 @@ private fun MembersCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = MaterialTheme.spacing.base),
+                    .padding(vertical = MaterialTheme.spacing.base, horizontal = MaterialTheme.spacing.screenPadding),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 SparrowSectionLabel(
@@ -1068,7 +1098,10 @@ private fun MembersCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            HorizontalDivider(thickness = Dimens.Base.dividerThickness, color = MaterialTheme.colorScheme.divider)
+            HorizontalDivider(
+                thickness = Dimens.Base.dividerThickness,
+                color = MaterialTheme.colorScheme.divider
+            )
             // Only this list scrolls; member count / Add Members remain visible.
             LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
                 if (onAddMembers != null) {
@@ -1117,7 +1150,7 @@ private fun AddMembersRow(onClick: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
-                .padding(vertical = MaterialTheme.spacing.small),
+                .padding(vertical = MaterialTheme.spacing.small, horizontal = MaterialTheme.spacing.screenPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -1140,7 +1173,11 @@ private fun AddMembersRow(onClick: () -> Unit) {
             )
         }
         HorizontalDivider(
-            modifier = Modifier.fillMaxWidth().padding(start = Dimens.Avatar.defaultSize + MaterialTheme.spacing.small),
+            modifier = Modifier.fillMaxWidth()
+                .padding(
+                    start = MaterialTheme.spacing.screenPadding + Dimens.Avatar.defaultSize + MaterialTheme.spacing.small,
+                    end = MaterialTheme.spacing.screenPadding
+                ),
             thickness = Dimens.Base.dividerThickness,
             color = MaterialTheme.colorScheme.divider
         )
@@ -1155,7 +1192,12 @@ private fun Modifier.dashedCircle(color: Color): Modifier =
             radius = (size.minDimension - stroke) / 2f,
             style = Stroke(
                 width = stroke,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(Dimens.Avatar.ringDash.toPx(), Dimens.Avatar.ringDash.toPx()))
+                pathEffect = PathEffect.dashPathEffect(
+                    floatArrayOf(
+                        Dimens.Avatar.ringDash.toPx(),
+                        Dimens.Avatar.ringDash.toPx()
+                    )
+                )
             )
         )
     }
@@ -1199,10 +1241,7 @@ private fun GroupDetailsBottomActions(
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
             .navigationBarsPadding()
-            .padding(
-                horizontal = MaterialTheme.spacing.screenPadding,
-                vertical = MaterialTheme.spacing.base
-            )
+            .padding(bottom = MaterialTheme.spacing.screenPadding)
     ) {
         SparrowDetailRow(
             icon = SparrowIcons.Folder,

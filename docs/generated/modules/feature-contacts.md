@@ -10,11 +10,11 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/contacts` |
 | Build file | `feature/contacts/build.gradle.kts` |
-| Kotlin files | 121 |
-| Production Kotlin files | 118 |
+| Kotlin files | 143 |
+| Production Kotlin files | 140 |
 | Test Kotlin files | 3 |
 | Resource files | 1 |
-| Direct dependencies | 8 |
+| Direct dependencies | 9 |
 | Direct dependents | 12 |
 
 ## Source sets
@@ -23,6 +23,7 @@ Generated automatically by `./gradlew architectureReport`.
 - `androidMain`
 - `commonMain`
 - `commonTest`
+- `iosMain`
 
 ## Dependencies
 
@@ -30,9 +31,10 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:core:ui`](../modules/core-ui.md)
 - [`:core:util`](../modules/core-util.md)
 - [`:data:database`](../modules/data-database.md)
+- [`:data:datastore`](../modules/data-datastore.md)
 - [`:feature:avatar`](../modules/feature-avatar.md)
 - [`:feature:identity`](../modules/feature-identity.md)
-- [`:feature:transport`](../modules/feature-transport.md)
+- [`:feature:messaging`](../modules/feature-messaging.md)
 - [`:protocol`](../modules/protocol.md)
 
 ## Dependents

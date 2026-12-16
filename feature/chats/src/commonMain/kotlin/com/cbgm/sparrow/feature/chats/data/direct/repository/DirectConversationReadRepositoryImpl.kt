@@ -13,7 +13,6 @@ import com.cbgm.sparrow.feature.chats.domain.model.MessageHistoryPolicy
 import com.cbgm.sparrow.feature.chats.domain.model.MessageReaction
 import com.cbgm.sparrow.feature.chats.domain.model.direct.DirectConversation
 import com.cbgm.sparrow.feature.chats.domain.repository.direct.DirectConversationReadRepository
-import com.cbgm.sparrow.protocol.attachment.MessageAttachmentPartSource
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,11 +28,11 @@ import kotlin.time.TimeSource
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class DirectConversationReadRepositoryImpl(
-    private val attachmentPartSource: MessageAttachmentPartSource,
     private val conversationDataSource: DirectConversationDataSource
 ) : DirectConversationReadRepository {
     override fun observe(
         conversationId: String,
+        attachmentParts: (messageIds: List<String>) -> Flow<Map<String, List<MessagePart>>>,
         oldestCursor: MessageHistoryCursor?
     ): Flow<DirectConversation?> = flow {
         coroutineScope {
@@ -57,7 +56,7 @@ class DirectConversationReadRepositoryImpl(
 
             val messageIds = sharedMessages.map { loaded -> loaded.map { it.id } }.distinctUntilChanged()
             val attachments = messageIds.flatMapLatest { ids ->
-                attachmentPartSource.observeByMessageIds(ids)
+                attachmentParts(ids)
             }
             val textParts = messageIds.flatMapLatest { ids ->
                 conversationDataSource.observeTextPartsByMessageIds(ids)

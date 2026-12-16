@@ -1,8 +1,9 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DirectPeerAccess
+import com.cbgm.sparrow.feature.identity.domain.usecase.CheckDirectPeerAuthorizedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
 
 /**
@@ -13,14 +14,14 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseC
  */
 class ResolveDirectPeerAccessUseCase(
     private val getIdentityPeerState: GetIdentityPeerStateUseCase,
-    private val blocklistRepository: ContactBlocklistRepository
+    private val isContactBlocked: IsContactBlockedUseCase
 ) {
     suspend operator fun invoke(contactId: String): Result<DirectPeerAccess> =
         safeSuspendCall(logFailure = false) {
             val state = getIdentityPeerState(contactId).getOrThrow()
             when {
                 state.hasEstablishedExchange -> DirectPeerAccess.AUTHORIZED
-                state.hasPendingExchange && !blocklistRepository.isBlocked(contactId).getOrThrow() ->
+                state.hasPendingExchange && !isContactBlocked(contactId).getOrThrow() ->
                     DirectPeerAccess.PENDING
                 else -> DirectPeerAccess.DROPPED
             }

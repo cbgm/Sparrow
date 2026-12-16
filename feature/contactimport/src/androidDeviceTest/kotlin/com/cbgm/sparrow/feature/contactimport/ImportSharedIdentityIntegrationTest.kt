@@ -17,8 +17,10 @@ import com.cbgm.sparrow.feature.contacts.domain.model.device.AddDeviceContactRes
 import com.cbgm.sparrow.feature.contacts.domain.model.device.DeviceContact
 import com.cbgm.sparrow.feature.contacts.domain.repository.DeviceContactWriterRepository
 import com.cbgm.sparrow.feature.contacts.domain.repository.DeviceContactsRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.AddDeviceContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ImportDeviceContactsUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.UpsertImportedContactUseCase
 import com.cbgm.sparrow.feature.identity.data.repository.IdentityShareRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteIdentityImportRepositoryImpl
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
@@ -37,13 +39,19 @@ import com.cbgm.sparrow.feature.identity.domain.model.SharedIdentityPayload
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityReadRepository
 import com.cbgm.sparrow.feature.identity.domain.usecase.CancelIdentityExchangeUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.DecodeSharedIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.FindRemoteIdentityPeerIdUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ImportRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.StartManualIdentityExchangeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRouteRepository
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeContactMailboxesUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
+import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
+import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
+import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -108,15 +116,17 @@ class ImportSharedIdentityIntegrationTest {
 
         importSharedIdentity =
             ImportSharedIdentityUseCase(
-                identityShareRepository = identityShareRepository,
-                contactRepository = contactRepository,
+                decodeSharedIdentity = DecodeSharedIdentityUseCase(identityShareRepository),
+                upsertImportedContact = UpsertImportedContactUseCase(contactRepository),
                 cancelIdentityExchange = CancelIdentityExchangeUseCase(TestIdentityExchangeRepository),
                 importRemoteIdentity = ImportRemoteIdentityUseCase(
-                    RemoteIdentityImportRepositoryImpl(database.remoteIdentityDao())
+                    RemoteIdentityImportRepositoryImpl(database.remoteIdentityDao()),
+                    GetRemoteIdentityUseCase(identityReads),
+                    RevokeContactMailboxesUseCase(NoMailboxRoutes)
                 ),
                 findRemoteIdentityPeerId = FindRemoteIdentityPeerIdUseCase(identityReads),
                 startManualIdentityExchange = StartManualIdentityExchangeUseCase(TestIdentityExchangeRepository),
-                deviceContactWriterRepository = TestDeviceContactWriterRepository,
+                addDeviceContact = AddDeviceContactUseCase(TestDeviceContactWriterRepository),
                 importDeviceContacts = ImportDeviceContactsUseCase(TestDeviceContactsRepository, contactRepository),
                 getContact = GetContactUseCase(contactRepository, GetRemoteIdentityUseCase(identityReads))
             )
@@ -283,11 +293,11 @@ private object TestIdentityExchangeRepository : IdentityExchangeRepository {
         signingPublicKey: ByteArray
     ): Result<Unit> = error("Not used")
 
-    override suspend fun start(peerId: String, invitationSenderLabel: String) = error("Not used")
+    override suspend fun start(peerId: String, invitationSenderLabel: String, profilePicture: ProfilePictureMetadata) = error("Not used")
 
     override suspend fun startManual(peerId: String): Result<Unit> = Result.success(Unit)
 
-    override suspend fun accept(exchangeId: String): Result<Unit> = error("Not used")
+    override suspend fun accept(exchangeId: String, profilePicture: ProfilePictureMetadata): Result<Unit> = error("Not used")
 
     override suspend fun decline(exchangeId: String): Result<Unit> = error("Not used")
 
@@ -323,13 +333,15 @@ private object TestIdentityExchangeRepository : IdentityExchangeRepository {
     override suspend fun receiveExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error("Not used")
 
     override suspend fun acceptApprovedIncomingExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error("Not used")
 
     override suspend fun reassignPeer(fromPeerId: String, toPeerId: String): Result<Unit> = error("Not used")
@@ -346,7 +358,8 @@ private object TestIdentityExchangeRepository : IdentityExchangeRepository {
 
     override suspend fun receiveAccepted(
         context: IncomingPacketContext,
-        acceptance: IdentityExchangeAcceptance
+        acceptance: IdentityExchangeAcceptance,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error("Not used")
 
     override suspend fun recordRemoteDecline(
@@ -371,4 +384,35 @@ private object TestDeviceContactWriterRepository : DeviceContactWriterRepository
 
 private object TestDeviceContactsRepository : DeviceContactsRepository {
     override suspend fun getContacts(): Result<List<DeviceContact>> = Result.success(emptyList())
+}
+
+/** No mailboxes: every revocation succeeds at once. */
+private object NoMailboxRoutes : MailboxRouteRepository {
+    override suspend fun localForContact(contactId: String) = Result.success<LocalMailboxCredential?>(null)
+
+    override suspend fun remoteForContact(contactId: String) = Result.success<MailboxDeliveryRoute?>(null)
+
+    override suspend fun allLocal() = Result.success(emptyList<LocalMailboxCredential>())
+
+    override suspend fun saveLocal(credential: LocalMailboxCredential) = Result.success(Unit)
+
+    override suspend fun saveRemote(contactId: String, route: MailboxDeliveryRoute) = Result.success(Unit)
+
+    override suspend fun deleteLocal(contactId: String) = Result.success(Unit)
+
+    override suspend fun deleteRemote(contactId: String) = Result.success(Unit)
+
+    override suspend fun allRetiring() = Result.success(emptyList<LocalMailboxCredential>())
+
+    override suspend fun retireLocal(retiring: LocalMailboxCredential, replacement: LocalMailboxCredential) = Result.success(Unit)
+
+    override suspend fun saveRetiring(credential: LocalMailboxCredential) = Result.success(Unit)
+
+    override suspend fun deleteRetiring(routeId: String) = Result.success(Unit)
+
+    override suspend fun revokeForContact(contactId: String) = Result.success(Unit)
+
+    override suspend fun revokeAll() = Result.success(Unit)
+
+    override suspend fun retryPendingRevocations() = Result.success(0)
 }

@@ -14,7 +14,7 @@ Generated automatically by `./gradlew architectureReport`.
 | Production Kotlin files | 38 |
 | Test Kotlin files | 1 |
 | Resource files | 1 |
-| Direct dependencies | 6 |
+| Direct dependencies | 8 |
 | Direct dependents | 3 |
 
 ## Source sets
@@ -29,9 +29,11 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:core:ui`](../modules/core-ui.md)
 - [`:core:util`](../modules/core-util.md)
 - [`:feature:avatar`](../modules/feature-avatar.md)
+- [`:feature:backup`](../modules/feature-backup.md)
 - [`:feature:identity`](../modules/feature-identity.md)
+- [`:feature:messaging`](../modules/feature-messaging.md)
 - [`:feature:settings`](../modules/feature-settings.md)
-- [`:feature:transport`](../modules/feature-transport.md)
+- [`:protocol`](../modules/protocol.md)
 
 ## Dependents
 

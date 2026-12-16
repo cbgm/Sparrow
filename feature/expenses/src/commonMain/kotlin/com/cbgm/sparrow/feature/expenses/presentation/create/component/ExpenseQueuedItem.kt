@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -38,7 +39,7 @@ internal fun ExpenseQueuedItem(
     enabled: Boolean,
     onDelete: () -> Unit
 ) {
-    Column {
+    Column(modifier = Modifier.padding(screenHorizontalPadding())) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

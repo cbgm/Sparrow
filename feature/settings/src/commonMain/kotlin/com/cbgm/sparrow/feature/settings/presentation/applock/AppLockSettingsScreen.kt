@@ -20,6 +20,8 @@ import com.cbgm.sparrow.core.ui.component.SparrowDetailRow
 import com.cbgm.sparrow.core.ui.component.SparrowScrollScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
@@ -79,18 +81,13 @@ fun AppLockSettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
-                .padding(
-                    top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.medium,
-                    bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.large,
-                    start = MaterialTheme.spacing.screenPadding,
-                    end = MaterialTheme.spacing.screenPadding
-                ),
+                .padding(screenListPadding(innerPadding)),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
         ) {
             Column {
                 SparrowSectionLabel(
                     text = stringResource(Res.string.feature_applock_security),
-                    modifier = Modifier.padding(bottom = MaterialTheme.spacing.micro)
+                    modifier = Modifier.padding(screenHorizontalPadding()).padding(bottom = MaterialTheme.spacing.micro)
                 )
                 PatternSetting(
                     title = stringResource(Res.string.feature_applock_unlock_pattern),
@@ -118,7 +115,7 @@ fun AppLockSettingsScreen(
             Column {
                 SparrowSectionLabel(
                     text = stringResource(Res.string.feature_applock_timeout_section),
-                    modifier = Modifier.padding(bottom = MaterialTheme.spacing.micro)
+                    modifier = Modifier.padding(screenHorizontalPadding()).padding(bottom = MaterialTheme.spacing.micro)
                 )
                 SparrowDetailRow(
                     icon = Icons.Default.Timer,
@@ -139,6 +136,7 @@ fun AppLockSettingsScreen(
             uiState.actionError?.let {
                 Text(
                     text = stringResource(Res.string.feature_applock_action_failed),
+                    modifier = Modifier.padding(screenHorizontalPadding()),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium
                 )

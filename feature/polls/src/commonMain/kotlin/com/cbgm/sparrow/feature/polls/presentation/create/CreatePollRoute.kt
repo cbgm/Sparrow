@@ -8,8 +8,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessageAttachmentPolicy
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSourceUi
 import com.cbgm.sparrow.feature.media.presentation.selection.rememberMediaSelectionLauncher
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants
 import com.cbgm.sparrow.feature.polls.presentation.create.model.CreatePollUiEvent
-import com.cbgm.sparrow.feature.polls.util.PollConstants
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable

@@ -3,13 +3,13 @@ package com.cbgm.sparrow.feature.chats.domain.usecase.draft
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.chats.domain.repository.draft.ConversationDraftRepository
 import com.cbgm.sparrow.feature.media.domain.model.VisualMediaSelection
-import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
+import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFileUseCase
 import com.cbgm.sparrow.feature.polls.domain.usecase.DeletePollDraftUseCase
 
 /** Removes a conversation's drafts (text and poll) together with their copies: the chat was deleted or left. */
 class DeleteConversationDraftUseCase(
     private val drafts: ConversationDraftRepository,
-    private val mediaFiles: MediaSelectionFileRepository,
+    private val deleteMediaSelectionFile: DeleteMediaSelectionFileUseCase,
     private val deletePollDraft: DeletePollDraftUseCase
 ) {
     private val logger = SparrowLog.withTag("DeleteConversationDraftUseCase")
@@ -26,7 +26,7 @@ class DeleteConversationDraftUseCase(
                 }
             for (path in paths.distinct()) {
                 // A copy that stays behind is removed by the startup clean-up a week later.
-                mediaFiles.delete(path).onFailure { logger.error(it) { "Could not delete a draft attachment" } }
+                deleteMediaSelectionFile(path).onFailure { logger.error(it) { "Could not delete a draft attachment" } }
             }
         }
 }

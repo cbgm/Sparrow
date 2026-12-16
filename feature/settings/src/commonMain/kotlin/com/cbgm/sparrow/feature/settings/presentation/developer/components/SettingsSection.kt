@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
 import com.cbgm.sparrow.core.ui.theme.spacing
 
 @Composable
@@ -19,7 +20,7 @@ fun SettingsSection(
     Column {
         SparrowSectionLabel(
             text = title,
-            modifier = Modifier.padding(bottom = MaterialTheme.spacing.micro),
+            modifier = Modifier.padding(screenHorizontalPadding()).padding(bottom = MaterialTheme.spacing.micro),
             color = color
         )
         content()

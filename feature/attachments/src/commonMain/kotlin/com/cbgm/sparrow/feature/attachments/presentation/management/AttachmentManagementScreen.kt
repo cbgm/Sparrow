@@ -60,6 +60,7 @@ import com.cbgm.sparrow.core.ui.component.SparrowLink
 import com.cbgm.sparrow.core.ui.component.SparrowStaticScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowTabs
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
@@ -72,12 +73,14 @@ import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.core.util.time.formatDate
 import com.cbgm.sparrow.core.util.time.formatMessageTime
 import com.cbgm.sparrow.core.util.time.localEpochDay
+import com.cbgm.sparrow.feature.attachments.presentation.component.rememberLocalFileUiState
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentDateRange
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementTab
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementUiEvent
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentManagementUiState
 import com.cbgm.sparrow.feature.attachments.presentation.management.model.AttachmentTimeSpan
 import com.cbgm.sparrow.feature.attachments.presentation.mapper.toMediaItemUi
+import com.cbgm.sparrow.feature.attachments.presentation.model.AttachmentUiState
 import com.cbgm.sparrow.feature.media.presentation.component.MediaThumbnail
 import com.cbgm.sparrow.feature.media.presentation.component.MediaViewer
 import com.cbgm.sparrow.feature.media.presentation.model.MediaItemUi
@@ -150,9 +153,7 @@ fun AttachmentManagementScreen(
         Column(
             modifier = Modifier.fillMaxSize()
                 .padding(
-                    start = MaterialTheme.spacing.screenPadding,
-                    top = innerPadding.calculateTopPadding(),
-                    end = MaterialTheme.spacing.screenPadding,
+                    top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.screenPadding,
                     bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.small
                 )
         ) {
@@ -313,7 +314,7 @@ private fun AttachmentTimeSpanHint(
     onUiEvent: (AttachmentManagementUiEvent) -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.small),
+        modifier = Modifier.fillMaxWidth().padding(screenHorizontalPadding()).padding(top = MaterialTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -531,7 +532,8 @@ private fun AttachmentTabs(
         ),
         selectedIndex = tabs.indexOf(selectedTab),
         onSelect = { index -> onTabSelected(tabs[index]) },
-        isFullUnderLine = true
+        isFullUnderLine = true,
+        modifier = Modifier.padding(screenHorizontalPadding())
     )
 }
 
@@ -546,7 +548,7 @@ private fun MediaGrid(
         columns = GridCells.Fixed(3),
         horizontalArrangement = Arrangement.spacedBy(Dimens.MediaGrid.gap),
         verticalArrangement = Arrangement.spacedBy(Dimens.MediaGrid.gap),
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize().padding(screenHorizontalPadding())
     ) {
         gridItems(attachments, key = { attachment -> attachment.id }) { attachment ->
             SelectableGridItem(
@@ -712,7 +714,7 @@ private fun FileList(
                     HorizontalDivider(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = MaterialTheme.spacing.listDividerStart),
+                            .padding(start = MaterialTheme.spacing.screenPadding + MaterialTheme.spacing.listDividerStart),
                         thickness = Dimens.Base.dividerThickness,
                         color = MaterialTheme.colorScheme.divider
                     )
@@ -751,6 +753,7 @@ private fun AttachmentFileRow(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
+            .padding(screenHorizontalPadding())
             .padding(vertical = MaterialTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -816,7 +819,7 @@ private fun VoiceList(
                 HorizontalDivider(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = MaterialTheme.spacing.listDividerStart),
+                        .padding(start = MaterialTheme.spacing.screenPadding + MaterialTheme.spacing.listDividerStart),
                     thickness = Dimens.Base.dividerThickness,
                     color = MaterialTheme.colorScheme.divider
                 )
@@ -835,11 +838,15 @@ private fun VoiceRow(
     onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = MaterialTheme.spacing.small),
+        modifier = Modifier.fillMaxWidth().padding(screenHorizontalPadding()).padding(vertical = MaterialTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(modifier = Modifier.weight(1f)) {
-            VoiceMessageListItem(part = attachment, title = title)
+            val fileState = rememberLocalFileUiState(attachment)
+            VoiceMessageListItem(
+                part = attachment.copy(localFilePath = (fileState as? AttachmentUiState.Ready)?.value ?: attachment.localFilePath),
+                title = title
+            )
             if (isSelectionMode) {
                 Box(modifier = Modifier.matchParentSize().clickable(onClick = onClick))
             }

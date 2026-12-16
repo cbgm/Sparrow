@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.chats.presentation.forwarding.component
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
@@ -33,15 +33,16 @@ internal fun LazyListScope.forwardingTargetSection(
         )
     }
 
-    items(
+    itemsIndexed(
         items = targets,
-        key = ForwardingTargetUi::id
-    ) { target ->
+        key = { _, target -> target.id }
+    ) { index, target ->
         ForwardingTargetItem(
             target = target,
             onClick = {
                 onUiEvent(ForwardingSelectionUiEvent.TargetClicked(target))
-            }
+            },
+            showDivider = index < targets.lastIndex
         )
     }
 }

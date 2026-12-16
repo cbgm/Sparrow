@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.polls.domain.usecase
 
 import com.cbgm.sparrow.feature.media.domain.model.VisualMediaSelection
-import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
+import com.cbgm.sparrow.feature.media.domain.usecase.MediaSelectionFileExistsUseCase
 import com.cbgm.sparrow.feature.polls.domain.model.RestoredPollDraft
 import com.cbgm.sparrow.feature.polls.domain.repository.PollDraftRepository
 
@@ -11,7 +11,7 @@ import com.cbgm.sparrow.feature.polls.domain.repository.PollDraftRepository
  */
 class GetPollDraftUseCase(
     private val drafts: PollDraftRepository,
-    private val mediaFiles: MediaSelectionFileRepository
+    private val mediaSelectionFileExists: MediaSelectionFileExistsUseCase
 ) {
     suspend operator fun invoke(groupId: String): Result<RestoredPollDraft?> =
         runCatching {
@@ -25,8 +25,8 @@ class GetPollDraftUseCase(
         }
 
     private suspend fun VisualMediaSelection.availableOrNull(): VisualMediaSelection? {
-        if (!mediaFiles.exists(localFilePath).getOrDefault(false)) return null
+        if (!mediaSelectionFileExists(localFilePath).getOrDefault(false)) return null
         val thumbnail = thumbnailFilePath ?: return this
-        return if (mediaFiles.exists(thumbnail).getOrDefault(false)) this else copy(thumbnailFilePath = null)
+        return if (mediaSelectionFileExists(thumbnail).getOrDefault(false)) this else copy(thumbnailFilePath = null)
     }
 }

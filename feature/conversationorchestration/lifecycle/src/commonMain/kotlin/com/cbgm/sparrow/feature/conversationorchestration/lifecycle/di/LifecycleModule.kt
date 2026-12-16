@@ -1,11 +1,8 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.di
 
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
-import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.ApplyPeerProfilePictureUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.CheckIncomingInvitationAllowedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.RecordIncomingDirectInvitationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.RecordOutgoingDirectInvitationUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.RequireApprovedIdentityPinnedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.RequireContactInvitableUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.RequireDirectReconnectAllowedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct.DeleteDirectConversationWorkflow
@@ -54,11 +51,8 @@ val conversationLifecycleModule =
     }
 
 private fun Module.registerUseCases() {
-    singleOf(::ApplyPeerProfilePictureUseCase)
-    singleOf(::CheckIncomingInvitationAllowedUseCase)
     singleOf(::RecordIncomingDirectInvitationUseCase)
     singleOf(::RecordOutgoingDirectInvitationUseCase)
-    singleOf(::RequireApprovedIdentityPinnedUseCase)
     singleOf(::RequireContactInvitableUseCase)
     singleOf(::RequireDirectReconnectAllowedUseCase)
 }

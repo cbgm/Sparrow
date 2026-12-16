@@ -207,8 +207,8 @@ object Dimens {
         val previewPlayIconSize = 16.dp
         val previewSize = 60.dp
 
-        /** Pictures and videos in a chat bubble. */
-        val mediaSize = 120.dp
+        /** The width of the pictures and videos in a chat bubble, and so of the bubble itself. */
+        val mediaWidth = 260.dp
         val mediaPlayIconSize = 32.dp
         val filePreviewIconSize = 24.dp
         val loadingIndicatorSize = 24.dp
@@ -349,6 +349,11 @@ object Dimens {
         val iconBadgeSize = 80.dp
         val iconBadgeBorderWidth = 1.dp
         val iconBadgeIconSize = 36.dp
+    }
+
+    object DetailRow {
+        /** Every detail, switch and checkbox row is at least this high; a longer subtitle makes it grow. */
+        val minHeight = 64.dp
     }
 
     object SettingsScreen {

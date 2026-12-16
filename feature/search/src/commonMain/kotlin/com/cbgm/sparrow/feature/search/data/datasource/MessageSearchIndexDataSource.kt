@@ -2,52 +2,42 @@ package com.cbgm.sparrow.feature.search.data.datasource
 
 import com.cbgm.sparrow.data.database.dao.MessageSearchDao
 import com.cbgm.sparrow.data.database.entity.MessageSearchEmbeddingEntity
-import com.cbgm.sparrow.feature.embedding.data.model.normalizedPrefix
-import com.cbgm.sparrow.feature.embedding.data.platform.EmbeddingInputType
-import com.cbgm.sparrow.feature.embedding.data.platform.LocalTextEmbedder
 import com.cbgm.sparrow.feature.search.data.mapper.EmbeddingCodecMapper
 import com.cbgm.sparrow.feature.search.data.mapper.toEmbeddingText
 import com.cbgm.sparrow.feature.search.data.model.SemanticSearchIndexConfig
+import com.cbgm.sparrow.feature.search.domain.model.MessageToIndex
+import com.cbgm.sparrow.feature.search.domain.model.SemanticSearchIndexProgress
 
 class MessageSearchIndexDataSource(
-    private val dao: MessageSearchDao,
-    private val embedder: LocalTextEmbedder
+    private val dao: MessageSearchDao
 ) {
-    suspend fun rebuild(onProgress: (processed: Int, total: Int) -> Unit) {
+    suspend fun deleteOutdated() {
         dao.deleteEmbeddingsForOtherModels(SemanticSearchIndexConfig.VERSION)
-        indexMissing(onProgress)
     }
 
-    suspend fun indexMissing(onProgress: (processed: Int, total: Int) -> Unit = { _, _ -> }) {
+    suspend fun progress(): SemanticSearchIndexProgress {
         val total = dao.getSearchableMessageCount()
-        var processed = dao.getIndexedMessageCount(SemanticSearchIndexConfig.VERSION).coerceAtMost(total)
-        onProgress(processed, total)
-
-        while (true) {
-            val messages =
-                dao.getMessagesMissingEmbedding(
-                    modelVersion = SemanticSearchIndexConfig.VERSION,
-                    limit = SemanticSearchIndexConfig.BATCH_SIZE
-                )
-            if (messages.isEmpty()) break
-
-            messages.forEach { message ->
-                val embedding =
-                    embedder
-                        .embed(message.toEmbeddingText(), EmbeddingInputType.DOCUMENT)
-                        .normalizedPrefix(SemanticSearchIndexConfig.EMBEDDING_DIMENSIONS)
-                dao.upsertEmbedding(
-                    MessageSearchEmbeddingEntity(
-                        messageId = message.messageId,
-                        modelVersion = SemanticSearchIndexConfig.VERSION,
-                        embedding = EmbeddingCodecMapper.encode(embedding)
-                    )
-                )
-                processed++
-                onProgress(processed, total)
-            }
-        }
+        val processed = dao.getIndexedMessageCount(SemanticSearchIndexConfig.VERSION).coerceAtMost(total)
+        return SemanticSearchIndexProgress(processed = processed, total = total)
     }
 
-    suspend fun clear() = dao.deleteAllEmbeddings()
+    suspend fun messagesToIndex(limit: Int): List<MessageToIndex> =
+        dao.getMessagesMissingEmbedding(
+            modelVersion = SemanticSearchIndexConfig.VERSION,
+            limit = limit
+        ).map { message -> MessageToIndex(messageId = message.messageId, text = message.toEmbeddingText()) }
+
+    suspend fun save(messageId: String, embedding: FloatArray) {
+        dao.upsertEmbedding(
+            MessageSearchEmbeddingEntity(
+                messageId = messageId,
+                modelVersion = SemanticSearchIndexConfig.VERSION,
+                embedding = EmbeddingCodecMapper.encode(embedding)
+            )
+        )
+    }
+
+    suspend fun clear() {
+        dao.deleteAllEmbeddings()
+    }
 }

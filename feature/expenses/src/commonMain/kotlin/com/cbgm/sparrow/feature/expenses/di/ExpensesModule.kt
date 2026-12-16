@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.expenses.di
 
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.feature.expenses.data.datasource.LocalExchangeRateDataSource
 import com.cbgm.sparrow.feature.expenses.data.datasource.RemoteExchangeRateDataSource
 import com.cbgm.sparrow.feature.expenses.data.repository.ExchangeRateRepositoryImpl
@@ -9,11 +10,18 @@ import com.cbgm.sparrow.feature.expenses.domain.repository.ExpenseComposerReposi
 import com.cbgm.sparrow.feature.expenses.domain.usecase.CalculateExpenseBalancesUseCase
 import com.cbgm.sparrow.feature.expenses.domain.usecase.CalculateExpenseSettlementsUseCase
 import com.cbgm.sparrow.feature.expenses.domain.usecase.ClearExpenseGroupUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.DeleteLocalExpenseReceiptsUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.DeleteReplacedExpenseReceiptsUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.FindExpenseBoardClosureUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.FindExpenseMessageIdsUseCase
 import com.cbgm.sparrow.feature.expenses.domain.usecase.GetExpenseCreationContextUseCase
 import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExchangeRatesUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpenseBoardClosuresUseCase
 import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpenseOverviewUseCase
 import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpenseRequestsUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpenseStateUseCase
 import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpenseSummaryUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpensesUseCase
 import com.cbgm.sparrow.feature.expenses.domain.usecase.PublishExpenseGroupUseCase
 import com.cbgm.sparrow.feature.expenses.domain.usecase.RefreshExchangeRatesUseCase
 import com.cbgm.sparrow.feature.expenses.domain.usecase.SubmitExpenseRequestUseCase
@@ -36,6 +44,13 @@ val expensesModule =
         }
 
         factory { CalculateExpenseBalancesUseCase() }
+        factory { ObserveExpensesUseCase(observeConversationParts = get()) }
+        factory { ObserveExpenseStateUseCase(observeConversationParts = get()) }
+        factory { ObserveExpenseBoardClosuresUseCase(observeConversationParts = get()) }
+        factory { FindExpenseBoardClosureUseCase(observeExpenseBoardClosures = get()) }
+        factory { FindExpenseMessageIdsUseCase(observeConversationParts = get()) }
+        factory { DeleteLocalExpenseReceiptsUseCase(observeExpenses = get(), deleteLocalAttachments = get()) }
+        factory { DeleteReplacedExpenseReceiptsUseCase(observeExpenses = get(), deleteLocalExpenseReceipts = get()) }
         factory { CalculateExpenseSettlementsUseCase() }
         factory { PublishExpenseGroupUseCase(repository = get()) }
         factory { ClearExpenseGroupUseCase(repository = get()) }
@@ -69,7 +84,8 @@ val expensesModule =
                 scanReceipt = get(),
                 observeExchangeRates = get(),
                 refreshExchangeRates = get(),
-                mediaFiles = get()
+                deleteMediaSelectionFiles = get(),
+                applicationScope = get<ApplicationCoroutineScope>()
             )
         }
         viewModel {

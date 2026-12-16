@@ -8,16 +8,14 @@ import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat
 import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.readEntryBytes
 import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.readEntryContent
 import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.readEntryName
+import com.cbgm.sparrow.feature.backup.data.model.BackupIdentityKeys
 import com.cbgm.sparrow.feature.backup.data.model.BackupManifestDto
 import com.cbgm.sparrow.feature.backup.data.model.GroupKeyDto
 import com.cbgm.sparrow.feature.backup.data.model.OpenedBackupDto
 import com.cbgm.sparrow.feature.backup.data.model.PreferenceEntryDto
 import com.cbgm.sparrow.feature.backup.device.IdentityOnlyBackupCodec
-import com.cbgm.sparrow.protocol.backup.BackupFromNewerAppException
-import com.cbgm.sparrow.protocol.backup.BackupIdentityKeys
-import com.cbgm.sparrow.protocol.backup.BackupRestoreSource
-import com.cbgm.sparrow.protocol.backup.GroupKeyBackupSource
-import com.cbgm.sparrow.protocol.backup.GroupKeyMaterial
+import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
+import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -39,17 +37,13 @@ internal class BackupRestoreDataSource(
     private val cipher: BackupArchiveCipher,
     private val identityOnlyCodec: IdentityOnlyBackupCodec,
     private val snapshot: LocalDataSnapshot,
-    private val preferences: BackupPreferencesDataSource,
-    private val groupKeys: GroupKeyBackupSource
-) : BackupRestoreSource {
+    private val preferences: BackupPreferencesDataSource
+) {
     /** Opens [document] with [password]; nothing is stored. The caller wipes the returned keys. */
     suspend fun open(document: String, password: CharArray): OpenedBackupDto =
         withContext(Dispatchers.IO) {
             if (isFullBackup(document)) openFull(document, password) else openIdentityOnly(document, password)
         }
-
-    override suspend fun readIdentityKeys(document: String, password: CharArray): BackupIdentityKeys =
-        open(document, password).keys
 
     private fun isFullBackup(document: String): Boolean =
         documents.openSource(document).buffer().use { input ->
@@ -103,20 +97,21 @@ internal class BackupRestoreDataSource(
     }
 
     /**
-     * Restores group keys, settings this device has not set, the files and the database of a full backup. The database
-     * replaces the current one at the next start. [onProgress] gets 0–100.
+     * Restores settings this device has not set, the files and the database of a full backup, and returns its group keys
+     * for the key store. The database replaces the current one at the next start. [onProgress] gets 0–100.
      */
-    suspend fun restoreData(document: String, password: CharArray, onProgress: (Int) -> Unit) {
+    suspend fun restoreData(document: String, password: CharArray, onProgress: (Int) -> Unit): List<GroupKeyMaterial> =
         withContext(Dispatchers.IO) {
             val counted = ProgressSource(documents.openSource(document), documents.size(document) ?: 0L, onProgress)
             val databaseCopy = snapshot.temporaryDirectory / "${IdGenerator.generate(prefix = "restore")}.db"
             var databaseKey: ByteArray? = null
+            var groupKeys = emptyList<GroupKeyMaterial>()
             try {
                 open(counted, password).use { archive ->
                     while (true) {
                         val name = archive.readEntryName() ?: break
                         when {
-                            name == BackupArchiveFormat.GROUP_KEYS -> restoreGroupKeys(archive)
+                            name == BackupArchiveFormat.GROUP_KEYS -> groupKeys = readGroupKeys(archive)
                             name == BackupArchiveFormat.PREFERENCES -> preferences.restore(
                                 json.decodeFromString<List<PreferenceEntryDto>>(archive.readEntryBytes(MAX_PREFERENCES).decodeToString())
                             )
@@ -134,25 +129,26 @@ internal class BackupRestoreDataSource(
                 }
                 snapshot.prepareDatabaseRestore(databaseCopy, checkNotNull(databaseKey) { "The backup has no database key" })
                 onProgress(PERCENT)
+                groupKeys
+            } catch (error: Throwable) {
+                groupKeys.forEach { key -> key.key.fill(0) }
+                throw error
             } finally {
                 databaseKey?.fill(0)
                 FileSystem.SYSTEM.delete(databaseCopy, mustExist = false)
             }
         }
-    }
 
     private suspend fun open(source: Source, password: CharArray): BufferedSource =
         cipher.decryptingSource(source, password).buffer()
 
-    private suspend fun restoreGroupKeys(archive: BufferedSource) {
+    private fun readGroupKeys(archive: BufferedSource): List<GroupKeyMaterial> {
         val bytes = archive.readEntryBytes(MAX_GROUP_KEYS)
-        val keys = json.decodeFromString<List<GroupKeyDto>>(bytes.decodeToString())
-            .map { key -> GroupKeyMaterial(key.groupId, key.epoch, Base64.decode(key.key)) }
-        bytes.fill(0)
         try {
-            groupKeys.restoreKeys(keys)
+            return json.decodeFromString<List<GroupKeyDto>>(bytes.decodeToString())
+                .map { key -> GroupKeyMaterial(key.groupId, key.epoch, Base64.decode(key.key)) }
         } finally {
-            keys.forEach { key -> key.key.fill(0) }
+            bytes.fill(0)
         }
     }
 

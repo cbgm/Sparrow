@@ -41,13 +41,14 @@ import com.cbgm.sparrow.core.ui.component.SparrowApprovalButton
 import com.cbgm.sparrow.core.ui.component.SparrowDetailRow
 import com.cbgm.sparrow.core.ui.component.SparrowLink
 import com.cbgm.sparrow.core.ui.component.rememberDelayedVisibility
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.device.clipboard.rememberClipboardWriter
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
-import com.cbgm.sparrow.core.util.time.formatDate
 import com.cbgm.sparrow.feature.identity.presentation.component.IconBadge
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiEvent
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiState
@@ -55,8 +56,6 @@ import com.cbgm.sparrow.feature.identity.presentation.overview.profile.IdentityP
 import com.cbgm.sparrow.feature.identity.presentation.setup.profile.IdentityProfilePictureSection
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_backup
-import com.cbgm.sparrow.resources.base_backup_last
-import com.cbgm.sparrow.resources.base_backup_missing
 import com.cbgm.sparrow.resources.base_retry
 import com.cbgm.sparrow.resources.common_copied
 import com.cbgm.sparrow.resources.feature_identity_checking_secure_identity
@@ -88,7 +87,6 @@ fun IdentityOverviewScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = MaterialTheme.spacing.screenPadding)
     ) {
         when {
             uiState is IdentityOverviewUiState.Ready -> {
@@ -96,10 +94,7 @@ fun IdentityOverviewScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(scrollState)
-                        .padding(
-                            top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.screenPadding,
-                            bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.screenPadding
-                        )
+                        .padding(screenListPadding(innerPadding))
                 ) {
                     ReadyOverviewContent(
                         localPhoneNumber = uiState.localPhoneNumber,
@@ -110,7 +105,6 @@ fun IdentityOverviewScreen(
                         profilePictureState = profilePictureState,
                         onShareIdentity = { onUiEvent(IdentityOverviewUiEvent.ShareIdentityClicked) },
                         onEditProfilePicture = onEditProfilePicture,
-                        lastBackupAtEpochMilliseconds = uiState.lastBackupAtEpochMilliseconds,
                         onOpenKeys = { onUiEvent(IdentityOverviewUiEvent.OpenKeysClicked) },
                         onOpenBackup = { onUiEvent(IdentityOverviewUiEvent.OpenBackupClicked) },
                         onCopied = { copiedEvent++ }
@@ -179,13 +173,12 @@ private fun ReadyOverviewContent(
     profilePictureState: IdentityProfilePictureUiState?,
     onShareIdentity: () -> Unit,
     onEditProfilePicture: () -> Unit,
-    lastBackupAtEpochMilliseconds: Long?,
     onOpenKeys: () -> Unit,
     onOpenBackup: () -> Unit,
     onCopied: () -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(screenHorizontalPadding()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
@@ -266,15 +259,6 @@ private fun ReadyOverviewContent(
     SparrowDetailRow(
         icon = SparrowIcons.Backup,
         title = stringResource(Res.string.base_backup),
-        subtitle = lastBackupAtEpochMilliseconds?.let { createdAt ->
-            stringResource(Res.string.base_backup_last, formatDate(createdAt))
-        } ?: stringResource(Res.string.base_backup_missing),
-        subtitleColor =
-            if (lastBackupAtEpochMilliseconds == null) {
-                MaterialTheme.colorScheme.error
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
         onClick = onOpenBackup
     )
 }
@@ -331,7 +315,7 @@ private fun ErrorContent(
     onRetry: () -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().padding(screenHorizontalPadding()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {

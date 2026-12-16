@@ -1,14 +1,12 @@
 package com.cbgm.sparrow.feature.notification.presentation
 
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.notification.domain.model.ConversationNotificationEvent
 import com.cbgm.sparrow.feature.notification.domain.model.InvitationAlertEvent
 import com.cbgm.sparrow.feature.notification.domain.usecase.ObserveConversationNotificationEventsUseCase
 import com.cbgm.sparrow.feature.notification.domain.usecase.ObserveInvitationAlertEventsUseCase
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /** Turns new messages and incoming invitations into system notifications for as long as Sparrow runs. */
@@ -16,11 +14,10 @@ class NotificationDispatcher(
     private val observeConversationNotificationEvents: ObserveConversationNotificationEventsUseCase,
     private val observeInvitationAlertEvents: ObserveInvitationAlertEventsUseCase,
     private val conversationPresenter: ConversationNotificationPresenter,
-    private val invitationPresenter: InvitationNotificationPresenter
+    private val invitationPresenter: InvitationNotificationPresenter,
+    private val scope: ApplicationCoroutineScope
 ) {
     private val logger = SparrowLog.withTag("NotificationDispatcher")
-
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private var conversationJob: Job? = null
     private var invitationJob: Job? = null

@@ -9,9 +9,9 @@ class ToggleVoiceMessagePlaybackUseCase(
     suspend operator fun invoke(
         partId: String,
         durationMilliseconds: Long,
-        groupId: String? = null
+        localFilePath: String
     ): Result<Unit> =
-        loadVoiceMessageAudio(partId, groupId)
+        loadVoiceMessageAudio(localFilePath)
             .mapCatching { bytes ->
                 repository.toggleMessagePlayback(
                     attachmentId = partId,

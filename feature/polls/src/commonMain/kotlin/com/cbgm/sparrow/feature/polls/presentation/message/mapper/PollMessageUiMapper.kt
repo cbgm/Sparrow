@@ -4,14 +4,14 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.PollPolicy
 import com.cbgm.sparrow.core.base.messagepart.ui.model.PollUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaItemUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaTypeUi
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MAX_MESSAGE_MEDIA_PREVIEW
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MAX_VOTER_PREVIEW
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MILLISECONDS_PER_MINUTE
 import com.cbgm.sparrow.feature.polls.presentation.message.model.PollMessageUiState
 import com.cbgm.sparrow.feature.polls.presentation.message.model.PollOptionUi
 import com.cbgm.sparrow.feature.polls.presentation.model.PollVoterUi
 import com.cbgm.sparrow.feature.polls.presentation.voters.model.PollVoterSectionUi
 import com.cbgm.sparrow.feature.polls.presentation.voters.model.PollVotersUiState
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_MESSAGE_MEDIA_PREVIEW
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_VOTER_PREVIEW
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MILLISECONDS_PER_MINUTE
 
 /** [unknownVoterName] names a voter without a known name. */
 fun PollUi.toPollMessageUiState(nowEpochMilliseconds: Long, unknownVoterName: String): PollMessageUiState {

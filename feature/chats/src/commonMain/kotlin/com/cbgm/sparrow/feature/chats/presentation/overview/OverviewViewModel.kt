@@ -19,12 +19,12 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.command.DirectConv
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupLeaveRequirementUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveWaitingForRouteUseCase
 import com.cbgm.sparrow.feature.search.domain.model.MessageSearchConversationType
 import com.cbgm.sparrow.feature.search.domain.usecase.SearchMessagesUseCase
 import com.cbgm.sparrow.feature.search.presentation.component.MessageSearchExecutionState
 import com.cbgm.sparrow.feature.search.presentation.component.executeMessageSearchIn
 import com.cbgm.sparrow.feature.search.presentation.overview.model.MessageSearchResultUi
-import com.cbgm.sparrow.feature.transport.domain.usecase.ObserveWaitingForRouteUseCase
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_error_chat_delete_failed
 import com.cbgm.sparrow.resources.feature_chats_error_group_delete_failed

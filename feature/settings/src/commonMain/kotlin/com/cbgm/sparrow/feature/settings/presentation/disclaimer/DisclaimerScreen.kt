@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import com.cbgm.sparrow.core.ui.component.SparrowScrollScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenContentPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.spacing
@@ -42,12 +43,7 @@ fun MarkdownDisclaimerScreen(
         }
     ) { innerPadding, scrollState ->
         Surface(
-            modifier = Modifier.fillMaxSize().padding(
-                top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.small,
-                bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.small,
-                start = MaterialTheme.spacing.screenPadding,
-                end = MaterialTheme.spacing.screenPadding
-            ),
+            modifier = Modifier.fillMaxSize().padding(screenContentPadding(innerPadding)),
             color = MaterialTheme.colorScheme.background,
             shape = MaterialTheme.shapes.medium
         ) {

@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.contacts.domain.usecase.FindMemberDisplayNameUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
@@ -8,12 +9,12 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupParticipantActivation
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupConversationRepository
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.FindMemberDisplayNameUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.GetTrustedGroupAuthorityUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.ActivateRemoteGroupParticipantUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.RecordRemoteGroupMemberAddedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.ResolveSigningIdentityContactUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.command.MessageCommand
 import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetTrustedGroupAuthorityUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ApplyIncomingGroupActivationUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeIncomingGroupActivationUseCase
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
@@ -32,7 +33,8 @@ class ReceiveGroupMemberActivationWorkflow internal constructor(
     private val resolveSigningIdentityContact: ResolveSigningIdentityContactUseCase,
     private val applyIncomingGroupActivation: ApplyIncomingGroupActivationUseCase,
     private val findMemberDisplayName: FindMemberDisplayNameUseCase,
-    private val conversationRepository: GroupConversationRepository
+    private val recordRemoteGroupMemberAdded: RecordRemoteGroupMemberAddedUseCase,
+    private val activateRemoteGroupParticipant: ActivateRemoteGroupParticipantUseCase
 ) : WorkflowStateMachine<
         IncomingCommand.ReceiveGroupMemberActivation,
         ReceiveGroupMemberActivationWorkflow.Step,
@@ -71,11 +73,11 @@ class ReceiveGroupMemberActivationWorkflow internal constructor(
             is Step.ResolveMemberName ->
                 Outcome.MemberNameResolved(step.activation(findMemberDisplayName(step.memberContactId).getOrThrow()))
             is Step.RecordMemberAdded -> {
-                conversationRepository.recordRemoteMemberAdded(step.activation).getOrThrow()
+                recordRemoteGroupMemberAdded(step.activation).getOrThrow()
                 Outcome.Done
             }
             is Step.ActivateParticipant -> {
-                conversationRepository.activateRemoteParticipant(step.activation).getOrThrow()
+                activateRemoteGroupParticipant(step.activation).getOrThrow()
                 Outcome.ParticipantActivated
             }
             is Step.FlushQueuedMessages -> {

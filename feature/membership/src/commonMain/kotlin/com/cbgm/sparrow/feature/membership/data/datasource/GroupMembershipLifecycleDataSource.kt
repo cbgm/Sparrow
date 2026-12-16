@@ -4,6 +4,7 @@ import com.cbgm.sparrow.feature.membership.data.model.GroupLocalMembershipEndDto
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
@@ -32,62 +33,73 @@ class GroupMembershipLifecycleDataSource internal constructor(
     suspend fun removeMember(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
-    ): Result<GroupMemberRemovalResult> = administration.removeMember(groupId, contactId, context)
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupMemberRemovalResult> = administration.removeMember(groupId, contactId, context, localIdentity = localIdentity)
 
     suspend fun promoteMember(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
-    ): Result<GroupMemberPromotionResult> = administration.promoteMember(groupId, contactId, context)
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupMemberPromotionResult> = administration.promoteMember(groupId, contactId, context, localIdentity = localIdentity)
 
     suspend fun rotateAfterAdminLeft(
         groupId: String,
         expectedEpoch: Int,
-        context: GroupMembershipContext
-    ): Result<Unit> = administration.rotateAfterAdminLeft(groupId, expectedEpoch, context)
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<Unit> = administration.rotateAfterAdminLeft(groupId, expectedEpoch, context, localIdentity = localIdentity)
 
     internal suspend fun transferAdminAndLeave(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
-    ): Result<GroupLocalMembershipEndDto> = administration.transferAdminAndLeave(groupId, contactId, context)
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupLocalMembershipEndDto> = administration.transferAdminAndLeave(groupId, contactId, context, localIdentity = localIdentity)
 
     internal suspend fun leaveGroup(
         groupId: String,
-        context: GroupMembershipContext
-    ): Result<GroupLocalMembershipEndDto> = administration.leaveGroup(groupId, context)
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupLocalMembershipEndDto> = administration.leaveGroup(groupId, context, localIdentity = localIdentity)
 
     suspend fun deleteGroupConversation(
         groupId: String,
-        context: GroupMembershipContext
-    ): Result<Long> = deletion.deleteGroupConversation(groupId, context)
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<Long> = deletion.deleteGroupConversation(groupId, context, localIdentity = localIdentity)
 
     suspend fun receiveLeaveRequest(
         memberContactId: String,
         packet: GroupLeaveRequestPacket,
-        context: GroupMembershipContext
-    ): Result<GroupMemberRemovalResult> = administration.receiveLeaveRequest(memberContactId, packet, context)
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupMemberRemovalResult> = administration.receiveLeaveRequest(memberContactId, packet, context, localIdentity = localIdentity)
 
     suspend fun receiveReadyAcknowledgement(
         memberContactId: String,
         packet: GroupReadyAcknowledgementPacket,
-        receivedAtEpochMilliseconds: Long
+        receivedAtEpochMilliseconds: Long,
+        localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         activation.receiveReadyAcknowledgement(
             memberContactId = memberContactId,
             packet = packet,
-            receivedAtEpochMilliseconds = receivedAtEpochMilliseconds
+            receivedAtEpochMilliseconds = receivedAtEpochMilliseconds,
+            localIdentity = localIdentity
         )
 
     suspend fun receiveMemberActivationAcknowledgement(
         packet: GroupMemberActivationAcknowledgementPacket,
         acknowledgingContactId: String,
-        transportMode: String
+        transportMode: String,
+        localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         activation.receiveMemberActivationAcknowledgement(
             packet = packet,
             acknowledgingContactId = acknowledgingContactId,
-            transportMode = transportMode
+            transportMode = transportMode,
+            localIdentity = localIdentity
         )
 }

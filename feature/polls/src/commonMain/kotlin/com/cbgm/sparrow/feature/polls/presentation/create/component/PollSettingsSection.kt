@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.polls.presentation.create.component
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,8 +21,8 @@ import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.divider
 import com.cbgm.sparrow.core.ui.theme.spacing
+import com.cbgm.sparrow.feature.polls.domain.model.PollConstants.MAX_EXPIRY_MINUTES
 import com.cbgm.sparrow.feature.polls.presentation.component.pollDurationLabel
-import com.cbgm.sparrow.feature.polls.util.PollConstants.MAX_EXPIRY_MINUTES
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_polls_allow_multiple
 import com.cbgm.sparrow.resources.feature_polls_allow_vote_change
@@ -129,7 +128,6 @@ private fun PollSettingSwitchRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
             .padding(vertical = MaterialTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.base)
@@ -150,7 +148,7 @@ private fun PollSettingSwitchRow(
                 )
             }
         }
-        SparrowSwitch(checked = checked, onCheckedChange = null)
+        SparrowSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
     HorizontalDivider(thickness = Dimens.Base.dividerThickness, color = MaterialTheme.colorScheme.divider)
 }

@@ -16,7 +16,6 @@ Read side (`:feature:chats`):
 - `GroupPin`
 - `GroupPinReadRepository` / `GroupPinReadRepositoryImpl`, `GroupPinDataSource`
 - `GroupPinController`
-- `LoadGroupPinnedAttachmentUseCase`
 - `GroupPinnedMessage` (`GroupPinnedMessageBar`, `PinnedMessageSheet`), `PinnedMessageParts`
 
 ## Pin sheet
@@ -25,7 +24,7 @@ Tapping the pin bar opens `PinnedMessageSheet`, a bottom sheet. Its header says 
 
 ## Catch-up without switching
 
-A pin or expense board changed several times while the app was closed arrives as several updates when the mailboxes are read. `GroupConversationViewModel.pinState` holds them back while the mailbox sync runs (`heldWhile`, `ObserveMailboxSyncUseCase` → `MailboxSyncSource`, set by `MailboxPendingSynchronizer` through `MailboxSyncStateDataSource`), so the bar shows only the newest instead of switching through all of them.
+A pin or expense board changed several times while the app was closed arrives as several updates when the mailboxes are read. `GroupConversationViewModel.pinState` holds them back while the mailbox sync runs (`heldWhile`, `ObserveMailboxSyncUseCase` → `MailboxSyncObserver` in orchestration's api, set by `MailboxPendingSynchronizer` through `MailboxSyncStateDataSource`), so the bar shows only the newest instead of switching through all of them.
 
 ## Who pinned
 
@@ -53,7 +52,7 @@ sequenceDiagram
 
 ## Attachments
 
-Pinned attachment loading uses the same message-part/blob infrastructure. `LoadGroupPinnedAttachmentUseCase` asks Attachments (`MessageAttachmentRepository.loadBytes` with the group ID); `MessageAttachmentDataSource` checks through `GroupPinnedAttachmentSource.isPinned` (implemented by Chats' `GroupPinDataSource`, which searches top-level snapshot parts and nested `PollDto.images`) that the attachment belongs to the pin, then resolves the encrypted blob.
+Pinned attachment loading uses the same message-part/blob infrastructure. A pinned part's UI source (`MessagePartSourceUi.GroupPin`) carries the blob reference the pin holds for it; the attachment screens and voice messages pass it to Attachments (`LoadAttachmentContentUseCase`, `pinnedBlob`). `MessageAttachmentDataSource` uses the part's own stored blob when the message arrived here, and otherwise downloads the pinned blob once and keeps it in the cache directory.
 
 The filesystem cache does **not** need separate `writePinned`/`readPinned` APIs; “pinned” is a source context, not a different kind of attachment file.
 

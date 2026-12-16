@@ -1,24 +1,32 @@
 package com.cbgm.sparrow.feature.safety.data.repository
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyEmbeddingDataSource
+import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModel
+import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyClassifier
+import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyStructuralAnalyzer
+import com.cbgm.sparrow.feature.safety.data.model.GeneratedMessageSafetyMlpModel
 import com.cbgm.sparrow.feature.safety.domain.model.MessageSafetyReason
 import com.cbgm.sparrow.feature.safety.domain.repository.MessageSafetyAnalysisRepository
-import com.cbgm.sparrow.feature.safety.util.MessageSafetyClassifier
-import com.cbgm.sparrow.feature.safety.util.MessageSafetyStructuralAnalyzer
 
 class MessageSafetyAnalysisRepositoryImpl(
     private val structuralAnalyzer: MessageSafetyStructuralAnalyzer,
-    private val embeddingDataSource: MessageSafetyEmbeddingDataSource,
     private val classifier: MessageSafetyClassifier
 ) : MessageSafetyAnalysisRepository {
-    override suspend fun analyze(text: String): Result<Set<MessageSafetyReason>> =
+    init {
+        check(GeneratedMessageSafetyMlpModel.EMBEDDING_DIMENSIONS == LocalEmbeddingModel.OUTPUT_DIMENSIONS) {
+            "Safety classifier expects ${GeneratedMessageSafetyMlpModel.EMBEDDING_DIMENSIONS} embedding dimensions, " +
+                "but the local embedding runtime is configured for ${LocalEmbeddingModel.OUTPUT_DIMENSIONS}"
+        }
+        check(GeneratedMessageSafetyMlpModel.EMBEDDING_MODEL_SHA256 == LocalEmbeddingModel.MODEL_SHA256) {
+            "Safety classifier was trained against a different EmbeddingGemma model"
+        }
+    }
+
+    override suspend fun analyze(text: String, embedding: FloatArray?): Result<Set<MessageSafetyReason>> =
         safeSuspendCall {
             linkedSetOf<MessageSafetyReason>().apply {
                 addAll(structuralAnalyzer(text))
-                embeddingDataSource.embed(text)?.let { embedding ->
-                    addAll(classifier.classify(embedding))
-                }
+                embedding?.let { addAll(classifier.classify(it)) }
             }
         }
 }

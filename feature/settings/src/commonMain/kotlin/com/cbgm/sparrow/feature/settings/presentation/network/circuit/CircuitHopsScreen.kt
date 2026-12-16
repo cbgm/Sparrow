@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.settings.presentation.network.circuit
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,18 +27,20 @@ import com.cbgm.sparrow.core.ui.component.SparrowRadio
 import com.cbgm.sparrow.core.ui.component.SparrowSlider
 import com.cbgm.sparrow.core.ui.component.SparrowSwitch
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.device.background.BackgroundRestrictionHelp
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.core.ui.theme.warning
+import com.cbgm.sparrow.feature.messaging.domain.model.ConnectionMode
+import com.cbgm.sparrow.feature.messaging.domain.model.RouteProtection
 import com.cbgm.sparrow.feature.settings.presentation.network.circuit.component.CircuitHopsGraphic
 import com.cbgm.sparrow.feature.settings.presentation.network.circuit.model.CircuitHopsUiEvent
 import com.cbgm.sparrow.feature.settings.presentation.network.circuit.model.CircuitHopsUiState
 import com.cbgm.sparrow.feature.settings.presentation.network.circuit.model.CircuitUiStatus
-import com.cbgm.sparrow.feature.transport.domain.model.ConnectionMode
-import com.cbgm.sparrow.feature.transport.domain.model.RouteProtection
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_receiving_always
 import com.cbgm.sparrow.resources.feature_receiving_always_consequence
@@ -102,42 +104,42 @@ fun CircuitHopsScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = listState,
-            contentPadding = PaddingValues(
-                start = MaterialTheme.spacing.screenPadding,
-                end = MaterialTheme.spacing.screenPadding,
-                top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.small,
-                bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.medium
-            ),
+            contentPadding = screenListPadding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.base)
         ) {
             item(key = "graphic") {
-                val summaryText = rememberCircuitSummaryText(
-                    hopCount = uiState.selectedHopCount,
-                    circuitCount = uiState.selectedCircuitCount,
-                    decoyCount = uiState.selectedDecoyCount
-                )
-                Text(
-                    text = if (uiState.status == CircuitUiStatus.Unavailable) {
-                        stringResource(Res.string.feature_settings_circuit_hops_unavailable)
-                    } else {
-                        summaryText
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                CircuitHopsGraphic(
-                    uiState = uiState,
-                    modifier = Modifier.padding(vertical = MaterialTheme.spacing.small)
-                )
+                Column(modifier = Modifier.padding(screenHorizontalPadding())) {
+                    val summaryText = rememberCircuitSummaryText(
+                        hopCount = uiState.selectedHopCount,
+                        circuitCount = uiState.selectedCircuitCount,
+                        decoyCount = uiState.selectedDecoyCount
+                    )
+                    Text(
+                        text = if (uiState.status == CircuitUiStatus.Unavailable) {
+                            stringResource(Res.string.feature_settings_circuit_hops_unavailable)
+                        } else {
+                            summaryText
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    CircuitHopsGraphic(
+                        uiState = uiState,
+                        modifier = Modifier.padding(vertical = MaterialTheme.spacing.small)
+                    )
+                }
             }
             if (uiState.protection != RouteProtection.PROTECTED) {
                 item(key = "protection") {
-                    ProtectionNotice(uiState = uiState)
+                    Box(modifier = Modifier.padding(screenHorizontalPadding())) {
+                        ProtectionNotice(uiState = uiState)
+                    }
                 }
             }
             item(key = "hint") {
                 Text(
                     text = stringResource(Res.string.feature_settings_circuit_hint),
+                    modifier = Modifier.padding(screenHorizontalPadding()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -187,6 +189,7 @@ private fun HopCountChooser(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(screenHorizontalPadding())
             .padding(vertical = MaterialTheme.spacing.base),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
     ) {
@@ -239,6 +242,7 @@ private fun CircuitCountChooser(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(screenHorizontalPadding())
             .padding(vertical = MaterialTheme.spacing.base),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
     ) {
@@ -290,6 +294,7 @@ private fun DecoyCountChooser(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(screenHorizontalPadding())
             .padding(vertical = MaterialTheme.spacing.base),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
     ) {
@@ -325,6 +330,7 @@ private fun FallbackChooser(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(screenHorizontalPadding())
             .padding(vertical = MaterialTheme.spacing.base),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.base)
@@ -359,6 +365,7 @@ private fun ConnectionModeChooser(
     ) {
         Text(
             text = stringResource(Res.string.feature_receiving_title),
+            modifier = Modifier.padding(screenHorizontalPadding()),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface
@@ -372,12 +379,12 @@ private fun ConnectionModeChooser(
                     onClick = { onUiEvent(CircuitHopsUiEvent.ConnectionModeChanged(mode)) }
                 )
             }
-            StatusLine(text = stringResource(Res.string.feature_receiving_why_text))
+            StatusLine(text = stringResource(Res.string.feature_receiving_why_text), modifier = Modifier.padding(screenHorizontalPadding()))
             if (uiState.connectionMode == ConnectionMode.ALWAYS_CONNECTED) {
-                BackgroundRestrictionHelp()
+                BackgroundRestrictionHelp(modifier = Modifier.padding(screenHorizontalPadding()))
             }
         } else {
-            StatusLine(text = stringResource(Res.string.feature_receiving_ios_note))
+            StatusLine(text = stringResource(Res.string.feature_receiving_ios_note), modifier = Modifier.padding(screenHorizontalPadding()))
         }
     }
 }
@@ -392,7 +399,8 @@ private fun ConnectionModeRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+            .padding(screenHorizontalPadding()),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
     ) {
@@ -469,9 +477,10 @@ private fun ProtectionNotice(uiState: CircuitHopsUiState) {
 @Composable
 private fun StatusLine(
     text: String,
+    modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
-    Text(text = text, style = MaterialTheme.typography.bodySmall, color = color)
+    Text(text = text, modifier = modifier, style = MaterialTheme.typography.bodySmall, color = color)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -32,4 +32,14 @@
         <item quantity="one">%1$d Chat</item>
         <item quantity="other">%1$d Chats</item>
     </plurals>
+    <string name="feature_backup_repair_title">Deine Identität kann auf diesem Gerät nicht mehr verwendet werden</string>
+    <string name="feature_backup_repair_message">Die Schlüssel deiner Identität auf diesem Telefon sind verloren, zum Beispiel nachdem die App-Daten auf ein anderes Telefon übertragen wurden oder sich die Displaysperre geändert hat. Deine Chats und Kontakte sind noch da. Stelle die Schlüssel aus deiner Sicherung wieder her, um alles zu behalten. Ohne Sicherung ist nur ein Zurücksetzen möglich, das alle Chats und Kontakte löscht.</string>
+    <string name="feature_backup_repair_restore">Aus Backup wiederherstellen</string>
+    <string name="feature_backup_repair_password_hint">Gib das Passwort deiner Sicherung ein. Nur eine Sicherung dieser Identität wird angenommen.</string>
+    <string name="feature_backup_repair_reset">Zurücksetzen</string>
+    <string name="feature_backup_repair_reset_message">Dadurch werden alle Chats und Kontakte auf diesem Gerät gelöscht und eine neue Identität begonnen. Deine Kontakte müssen dich erneut annehmen. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="feature_backup_repair_reset_confirm">Löschen und zurücksetzen</string>
+    <string name="feature_backup_repair_backup_mismatch">Dieses Backup gehört zu einer anderen Identität. Wähle das Backup der Identität, die auf diesem Gerät verwendet wird.</string>
+    <string name="feature_backup_repair_failed">Die Schlüssel konnten nicht wiederhergestellt werden. Prüfe Backup und Passwort und versuche es erneut.</string>
+    <string name="feature_backup_repair_reset_failed">Die Identität konnte nicht zurückgesetzt werden. Versuche es erneut.</string>
 </resources>

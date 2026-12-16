@@ -14,7 +14,7 @@ Generated automatically by `./gradlew architectureReport`.
 | Production Kotlin files | 18 |
 | Test Kotlin files | 0 |
 | Resource files | 0 |
-| Direct dependencies | 21 |
+| Direct dependencies | 22 |
 | Direct dependents | 1 |
 
 ## Source sets
@@ -28,6 +28,7 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:applock`](../modules/feature-applock.md)
 - [`:feature:attachments`](../modules/feature-attachments.md)
 - [`:feature:autoreply`](../modules/feature-autoreply.md)
+- [`:feature:backup`](../modules/feature-backup.md)
 - [`:feature:chats`](../modules/feature-chats.md)
 - [`:feature:contactimport`](../modules/feature-contactimport.md)
 - [`:feature:contacts`](../modules/feature-contacts.md)

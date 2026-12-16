@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.applock.data.storage
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.data.datastore.DeviceBoundPreferenceKeys
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockFailedAttemptLimit
-import com.cbgm.sparrow.feature.applock.domain.repository.AppLockSettingsTamperedException
-import com.cbgm.sparrow.protocol.backup.DeviceBoundPreferenceSource
+import com.cbgm.sparrow.feature.applock.domain.model.AppLockSettingsTamperedException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -20,7 +20,7 @@ import kotlinx.coroutines.sync.withLock
 class AppLockSettingsStorage(
     private val dataStore: SparrowDataStore,
     private val cipher: AppLockSettingsCipher
-) : DeviceBoundPreferenceSource {
+) : DeviceBoundPreferenceKeys {
     override val keyPrefixes: Set<String> = setOf(KEY_PREFIX)
 
     private val settingsMutex = Mutex()

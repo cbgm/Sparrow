@@ -1,20 +1,14 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
-import com.cbgm.sparrow.core.util.phone.LocalPhoneNumberSource
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.membership.data.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.model.GROUP_ADMIN_ROLE
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPeerDto
 import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 
 internal class GroupMemberPromotionDataSource(
-    private val localPublicIdentitySource: LocalPublicIdentitySource,
-    private val localSigningKeyPairSource: LocalSigningKeyPairSource,
-    private val localPhoneNumberSource: LocalPhoneNumberSource,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
     private val membershipLock: GroupMembershipLock,
@@ -23,20 +17,22 @@ internal class GroupMemberPromotionDataSource(
     suspend fun promoteMember(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
     ): Result<GroupMemberPromotionResult> =
         runCatching {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             require(contactId.isNotBlank()) { "Contact ID must not be blank" }
             membershipLock.withLock {
-                promoteMemberLocked(groupId, contactId, context)
+                promoteMemberLocked(groupId, contactId, context, localIdentity = localIdentity)
             }
         }
 
     private suspend fun promoteMemberLocked(
         groupId: String,
         contactId: String,
-        context: GroupMembershipContext
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
     ): GroupMemberPromotionResult {
         val currentEpoch =
             securityStore.findOwnedGroupEpoch(groupId)
@@ -56,7 +52,7 @@ internal class GroupMemberPromotionDataSource(
 
         requireCurrentMemberKey(groupId, contactId)
         val updatedAt = maxOf(context.createdAtEpochMilliseconds, SystemClock.nowEpochMilliseconds())
-        rotateLocked(groupId, currentEpoch, context, mapOf(contactId to GROUP_ADMIN_ROLE), updatedAt)
+        rotateLocked(groupId, currentEpoch, context, mapOf(contactId to GROUP_ADMIN_ROLE), updatedAt, localIdentity = localIdentity)
         return GroupMemberPromotionResult(
             groupId = groupId,
             contactId = contactId,
@@ -73,7 +69,8 @@ internal class GroupMemberPromotionDataSource(
     suspend fun rotateAfterAdminLeft(
         groupId: String,
         expectedEpoch: Int,
-        context: GroupMembershipContext
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         runCatching {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
@@ -81,7 +78,7 @@ internal class GroupMemberPromotionDataSource(
                 val state = securityStore.findState(groupId) ?: return@withLock
                 if (!state.localRole.isGroupAdminRole() || state.currentEpoch != expectedEpoch) return@withLock
                 val updatedAt = maxOf(context.createdAtEpochMilliseconds, SystemClock.nowEpochMilliseconds())
-                rotateLocked(groupId, state.currentEpoch, context, emptyMap(), updatedAt)
+                rotateLocked(groupId, state.currentEpoch, context, emptyMap(), updatedAt, localIdentity = localIdentity)
             }
         }
 
@@ -90,15 +87,16 @@ internal class GroupMemberPromotionDataSource(
         currentEpoch: Int,
         context: GroupMembershipContext,
         roleOverrides: Map<String, String>,
-        updatedAt: Long
+        updatedAt: Long,
+        localIdentity: LocalGroupIdentity
     ) {
         val contacts =
             epochDataSource
                 .loadCurrentParticipantContacts(groupId)
                 .sortedBy(GroupMembershipPeerDto::id)
-        val localIdentity = localPublicIdentitySource.getLocalPublicIdentity().getOrThrow()
-        val localSigningKeyPair = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
-        val localPhoneNumber = localPhoneNumberSource.getLocalPhoneNumber().getOrThrow()
+        val localPublicIdentity = localIdentity.publicIdentity
+        val localSigningKeyPair = localIdentity.signingKeyPair
+        val localPhoneNumber = localIdentity.phoneNumber
         groupEpochSecurity
             .rotateOwnedGroup(
                 groupId = groupId,
@@ -108,7 +106,7 @@ internal class GroupMemberPromotionDataSource(
                 memberPayloads =
                     epochDataSource.createMemberPayloads(
                         groupId = groupId,
-                        localIdentity = localIdentity,
+                        localIdentity = localPublicIdentity,
                         localPhoneNumber = localPhoneNumber,
                         contacts = contacts,
                         roleOverrides = roleOverrides

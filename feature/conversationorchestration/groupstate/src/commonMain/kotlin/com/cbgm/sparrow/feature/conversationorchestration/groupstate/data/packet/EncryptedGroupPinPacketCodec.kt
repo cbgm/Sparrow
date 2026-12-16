@@ -1,5 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.packet
 
+import com.cbgm.sparrow.core.base.messagepart.data.mapper.toDto
+import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.completePinnedContent
@@ -9,7 +11,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.mode
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupPinPacketCodec
 import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
-import com.cbgm.sparrow.protocol.attachment.MessagePartContentSource
 import com.cbgm.sparrow.protocol.message.GroupMessageContent
 import com.cbgm.sparrow.protocol.message.GroupMessageContentCodec
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
@@ -18,10 +19,13 @@ import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder
 internal class EncryptedGroupPinPacketCodec(
     private val groupCrypto: GroupCrypto,
     private val payloadEncoder: GroupProtocolPayloadEncoder,
-    private val groupMessageContentCodec: GroupMessageContentCodec,
-    private val messagePartContentSource: MessagePartContentSource
+    private val groupMessageContentCodec: GroupMessageContentCodec
 ) : GroupPinPacketCodec {
-    override suspend fun create(pin: GroupPinState, context: GroupAdminContext): Result<GroupPinUpdatedPacket> =
+    override suspend fun create(
+        pin: GroupPinState,
+        context: GroupAdminContext,
+        storedParts: List<MessagePart>
+    ): Result<GroupPinUpdatedPacket> =
         safeSuspendCall {
             val unsigned =
                 GroupPinUpdatedPacket(
@@ -31,7 +35,7 @@ internal class EncryptedGroupPinPacketCodec(
                     messageId = pin.messageId,
                     messageSentAtEpochMilliseconds = pin.messageSentAtEpochMilliseconds ?: 0L,
                     messageSenderSigningPublicKey = pin.messageSenderSigningPublicKey?.copyOf() ?: byteArrayOf(),
-                    messageContent = pin.completedContent(),
+                    messageContent = pin.completedContent(storedParts),
                     changedAtEpochMilliseconds = pin.changedAtEpochMilliseconds,
                     adminSigningPublicKey = context.signingKeyPair.publicKey.copyOf(),
                     adminSignature = UNSIGNED_PACKET_MARKER,
@@ -48,10 +52,10 @@ internal class EncryptedGroupPinPacketCodec(
         }
 
     /** A member who joined later never received the pinned message: the snapshot carries what it needs to show it. */
-    private suspend fun GroupPinState.completedContent(): GroupMessageContent? {
+    private fun GroupPinState.completedContent(storedParts: List<MessagePart>): GroupMessageContent? {
         val content = toGroupMessageContent() ?: return null
-        val pinnedMessageId = messageId ?: return content
-        return completePinnedContent(content, pinnedMessageId, messagePartContentSource)
+        if (messageId == null) return content
+        return completePinnedContent(content, storedParts.map { part -> part.toDto() })
     }
 
     override suspend fun verify(packet: GroupPinUpdatedPacket): Result<Unit> =

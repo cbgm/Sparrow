@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,10 +20,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -243,27 +241,19 @@ private fun ContactGroup(
             color = MaterialTheme.colorScheme.onBackground
         )
 
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.background,
-            tonalElevation = Dimens.Base.zero,
-            shadowElevation = Dimens.Base.zero
-        ) {
-            Column {
-                group.contacts.forEachIndexed { index, contact ->
-                    ContactListItem(
-                        contact = contact,
-                        onClick = {
-                            onContactClick(contact)
-                        },
-                        trailingContent = {
-                            trailingContent(contact)
-                        },
-                        swipeActions = swipeActions(contact),
-                        showDivider = index < group.contacts.lastIndex
-                    )
-                }
+        Column {
+            group.contacts.forEachIndexed { index, contact ->
+                ContactListItem(
+                    contact = contact,
+                    onClick = {
+                        onContactClick(contact)
+                    },
+                    trailingContent = {
+                        trailingContent(contact)
+                    },
+                    swipeActions = swipeActions(contact),
+                    showDivider = index < group.contacts.lastIndex
+                )
             }
         }
     }
@@ -277,61 +267,63 @@ private fun ContactListItem(
     swipeActions: List<SwipeRevealAction>,
     showDivider: Boolean
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth()
+    SparrowSwipeRevealItem(
+        actions = swipeActions,
+        modifier = Modifier.clickable(onClick = onClick)
     ) {
-        SparrowSwipeRevealItem(actions = swipeActions) {
-            ListItem(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onClick),
-                leadingContent = {
-                    SparrowAvatar(
-                        name = contact.displayName ?: "?",
-                        target = AvatarTarget.User(contact.id)
-                    )
-                },
-                headlineContent = {
-                    Text(
-                        text =
-                            contact.displayName
-                                ?: stringResource(Res.string.feature_contacts_unnamed_contact),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                },
-                supportingContent = {
-                    Text(
-                        text =
-                            contact.preferredPhoneNumber
-                                ?: if (contact.hasSparrowIdentity) {
-                                    stringResource(Res.string.feature_contacts_sparrow_contact)
-                                } else {
-                                    stringResource(Res.string.feature_contacts_no_phone_number)
-                                },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                trailingContent = trailingContent,
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = MaterialTheme.spacing.screenPadding,
+                    vertical = MaterialTheme.spacing.small
+                ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SparrowAvatar(
+                name = contact.displayName ?: "?",
+                target = AvatarTarget.User(contact.id)
             )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = MaterialTheme.spacing.small)
+            ) {
+                Text(
+                    text =
+                        contact.displayName
+                            ?: stringResource(Res.string.feature_contacts_unnamed_contact),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text =
+                        contact.preferredPhoneNumber
+                            ?: if (contact.hasSparrowIdentity) {
+                                stringResource(Res.string.feature_contacts_sparrow_contact)
+                            } else {
+                                stringResource(Res.string.feature_contacts_no_phone_number)
+                            },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            trailingContent.invoke()
         }
+    }
 
-        if (showDivider) {
-            HorizontalDivider(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(start = MaterialTheme.spacing.listDividerStart),
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Alpha.itemDivider)
-            )
-        }
+    if (showDivider) {
+        HorizontalDivider(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = MaterialTheme.spacing.listDividerStart),
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Alpha.itemDivider)
+        )
     }
 }

@@ -13,13 +13,5 @@ interface SettingsLocalDataSource {
 
     suspend fun setDeveloperModeEnabled(enabled: Boolean)
 
-    suspend fun getBlockUnknownContactInvites(): Boolean
-
-    suspend fun setBlockUnknownContactInvites(enabled: Boolean)
-
-    suspend fun getBlockedContactIds(): String?
-
-    suspend fun setBlockedContactIds(contactIds: String)
-
     suspend fun clear()
 }

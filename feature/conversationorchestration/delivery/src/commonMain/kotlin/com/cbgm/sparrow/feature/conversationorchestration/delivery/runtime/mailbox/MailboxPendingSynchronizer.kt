@@ -4,18 +4,22 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactTransportRoutingIdUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.datasource.MailboxSyncStateDataSource
+import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
+import com.cbgm.sparrow.feature.messaging.domain.model.InvalidInvitationLetterException
+import com.cbgm.sparrow.feature.messaging.domain.model.InvitationMailbox
+import com.cbgm.sparrow.feature.messaging.domain.model.MailboxGoneException
+import com.cbgm.sparrow.feature.messaging.domain.model.MailboxNodeUnavailableException
+import com.cbgm.sparrow.feature.messaging.domain.rule.isWaitingForRoute
+import com.cbgm.sparrow.feature.messaging.domain.usecase.AcknowledgeMailboxEnvelopeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteRetiringMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetPendingMailboxEnvelopesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetReceivingInvitationMailboxesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetReceivingMailboxCredentialsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetRetiringMailboxCredentialsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.OpenInvitationLetterUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessingResult
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessor
-import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
-import com.cbgm.sparrow.feature.transport.domain.model.InvalidInvitationLetterException
-import com.cbgm.sparrow.feature.transport.domain.model.MailboxGoneException
-import com.cbgm.sparrow.feature.transport.domain.model.MailboxNodeUnavailableException
-import com.cbgm.sparrow.feature.transport.domain.repository.InvitationLetterRepository
-import com.cbgm.sparrow.feature.transport.domain.repository.InvitationMailboxRepository
-import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
-import com.cbgm.sparrow.feature.transport.domain.rule.isWaitingForRoute
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -30,12 +34,15 @@ import kotlinx.coroutines.sync.withLock
  * runs, [MailboxSyncStateDataSource] says so, so screens can wait for the last of several updates.
  */
 class MailboxPendingSynchronizer(
-    private val mailboxRepository: MailboxRepository,
-    private val mailboxRouteRepository: MailboxRouteRepository,
+    private val acknowledgeMailboxEnvelope: AcknowledgeMailboxEnvelopeUseCase,
+    private val getPendingMailboxEnvelopes: GetPendingMailboxEnvelopesUseCase,
+    private val getRetiringMailboxCredentials: GetRetiringMailboxCredentialsUseCase,
+    private val getReceivingMailboxCredentials: GetReceivingMailboxCredentialsUseCase,
+    private val deleteRetiringMailboxCredential: DeleteRetiringMailboxCredentialUseCase,
     private val incomingEnvelopeProcessor: IncomingEnvelopeProcessor,
     private val resolveContactRoutingId: ResolveContactTransportRoutingIdUseCase,
-    private val invitationMailbox: InvitationMailboxRepository,
-    private val invitationLetters: InvitationLetterRepository,
+    private val getReceivingInvitationMailboxes: GetReceivingInvitationMailboxesUseCase,
+    private val openInvitationLetter: OpenInvitationLetterUseCase,
     private val syncState: MailboxSyncStateDataSource
 ) {
     private val logger = SparrowLog.withTag("MailboxPendingSynchronizer")
@@ -47,7 +54,7 @@ class MailboxPendingSynchronizer(
             synchronizing.withLock {
                 syncState.whileSynchronizing {
                     val credentials =
-                        mailboxRouteRepository.receiving().getOrThrow() + invitationMailbox.receiving().getOrThrow()
+                        getReceivingMailboxCredentials().getOrThrow() + getReceivingInvitationMailboxes().getOrThrow()
                     credentials.sumOf { credential -> synchronize(credential) }
                 }
             }
@@ -63,12 +70,12 @@ class MailboxPendingSynchronizer(
 
     private suspend fun synchronize(credential: LocalMailboxCredential): Int {
         val envelopes =
-            mailboxRepository.pending(credential).getOrElse { error ->
+            getPendingMailboxEnvelopes(credential).getOrElse { error ->
                 if (error is MailboxGoneException) dropGone(credential) else logUnreadable(credential, error)
                 return 0
             }
         if (envelopes.isEmpty()) return 0
-        if (credential.contactId == InvitationMailboxRepository.CONTACT_ID) return envelopes.count { envelope -> processLetter(credential, envelope) }
+        if (credential.contactId == InvitationMailbox.CONTACT_ID) return envelopes.count { envelope -> processLetter(credential, envelope) }
         // The mailbox belongs to one contact, and only that contact holds its send capability: the sender is that
         // contact, whatever routing ID the envelope names (envelopes put in by the app itself name none).
         val sender =
@@ -85,7 +92,7 @@ class MailboxPendingSynchronizer(
         envelope: FederatedEnvelope
     ): Boolean {
         val letter =
-            invitationLetters.open(envelope).getOrElse { failure ->
+            openInvitationLetter(envelope).getOrElse { failure ->
                 when (failure) {
                     is InvalidInvitationLetterException -> dropLetter(credential, envelope, failure)
                     else -> logStillPending(envelope, failure)
@@ -100,8 +107,7 @@ class MailboxPendingSynchronizer(
         envelope: FederatedEnvelope,
         reason: InvalidInvitationLetterException
     ) {
-        mailboxRepository
-            .acknowledge(credential, envelope.envelopeId)
+        acknowledgeMailboxEnvelope(credential, envelope.envelopeId)
             .onSuccess { logger.warn { "Invitation letter ${envelope.envelopeId} dropped: ${reason.message}" } }
             .onFailure { failure -> logStillPending(envelope, failure) }
     }
@@ -123,12 +129,12 @@ class MailboxPendingSynchronizer(
                     ).getOrThrow()
             ) {
                 IncomingEnvelopeProcessingResult.Processed -> {
-                    mailboxRepository.acknowledge(credential, envelopeId).getOrThrow()
+                    acknowledgeMailboxEnvelope(credential, envelopeId).getOrThrow()
                     true
                 }
 
                 IncomingEnvelopeProcessingResult.Rejected -> {
-                    mailboxRepository.acknowledge(credential, envelopeId).getOrThrow()
+                    acknowledgeMailboxEnvelope(credential, envelopeId).getOrThrow()
                     logger.warn {
                         "Rejected mailbox envelope acknowledged and discarded: envelopeId=$envelopeId"
                     }
@@ -138,7 +144,7 @@ class MailboxPendingSynchronizer(
                 IncomingEnvelopeProcessingResult.UnknownSender -> false
             }
         }.getOrElse { error ->
-            if (credential.contactId == InvitationMailboxRepository.CONTACT_ID && failedTooOften(envelopeId, error)) {
+            if (credential.contactId == InvitationMailbox.CONTACT_ID && failedTooOften(envelopeId, error)) {
                 dropFailingLetter(credential, envelopeId, error)
             } else {
                 logStillPending(envelopeId, error)
@@ -165,8 +171,7 @@ class MailboxPendingSynchronizer(
         envelopeId: String,
         error: Throwable
     ) {
-        mailboxRepository
-            .acknowledge(credential, envelopeId)
+        acknowledgeMailboxEnvelope(credential, envelopeId)
             .onSuccess {
                 letterFailures.remove(envelopeId)
                 logger.error(error) { "Invitation letter $envelopeId dropped after $MAX_LETTER_FAILURES failed attempts" }
@@ -176,13 +181,12 @@ class MailboxPendingSynchronizer(
     /** Only a retiring mailbox is dropped: a replaced one whose node was installed anew. */
     private suspend fun dropGone(credential: LocalMailboxCredential) {
         val routeId = credential.deliveryRoute.routeId
-        val retiring = mailboxRouteRepository.allRetiring().getOrDefault(emptyList()).any { mailbox -> mailbox.deliveryRoute.routeId == routeId }
+        val retiring = getRetiringMailboxCredentials().getOrDefault(emptyList()).any { mailbox -> mailbox.deliveryRoute.routeId == routeId }
         if (!retiring) {
             logger.warn { "Mailbox of contact ${credential.contactId} is gone at its node" }
             return
         }
-        mailboxRouteRepository
-            .deleteRetiring(routeId)
+        deleteRetiringMailboxCredential(routeId)
             .onSuccess { logger.info { "Replaced mailbox of contact ${credential.contactId} is gone at its node; no longer read" } }
     }
 

@@ -15,18 +15,17 @@ class RestoreControlPlaneDirectoryStartupTask(
     override val waitForCompletion = false
 
     override suspend fun run(): StartupTaskResult {
-        initialization.controlPlaneDirectorySynchronizer.restoreCached()
+        initialization.restoreControlPlaneDirectory()
             .onFailure { error ->
                 logger.warn {
                     "Verified Control Plane cache could not be restored: ${error.message}"
                 }
             }
 
+        val summary = initialization.getControlPlaneConfigurationSummary()
         StartupTrace.event(
-            "saved control-plane endpoints=" +
-                "${initialization.controlPlaneConfiguration.endpoints.value.size}; " +
-                "signed-directory-configured=" +
-                "${initialization.controlPlaneConfiguration.directoryUrl.value != null}"
+            "saved control-plane endpoints=${summary.endpointCount}; " +
+                "signed-directory-configured=${summary.hasSignedDirectory}"
         )
 
         return StartupTaskResult.Completed

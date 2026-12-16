@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.workflow.administration
 
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteConversationAttachmentsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.ConversationWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
@@ -20,7 +20,7 @@ import kotlin.reflect.KClass
  */
 class DeleteGroupWorkflow internal constructor(
     private val conversationRepository: GroupConversationRepository,
-    private val attachmentRepository: MessageAttachmentRepository,
+    private val deleteConversationAttachments: DeleteConversationAttachmentsUseCase,
     private val deleteGroupMembership: DeleteGroupMembershipUseCase,
     private val clearGroupState: ClearGroupStateUseCase
 ) : ConversationWorkflow<
@@ -41,7 +41,7 @@ class DeleteGroupWorkflow internal constructor(
             is Step.LoadContext ->
                 Outcome.ContextLoaded(conversationRepository.getMembershipContext(step.command.groupId).getOrThrow())
             is Step.DeleteAttachments -> {
-                attachmentRepository.deleteLocalAttachmentsForConversation(step.command.groupId).getOrThrow()
+                deleteConversationAttachments(step.command.groupId).getOrThrow()
                 Outcome.AttachmentsDeleted(step.deletedAtEpochMilliseconds)
             }
             is Step.DeleteMembership ->

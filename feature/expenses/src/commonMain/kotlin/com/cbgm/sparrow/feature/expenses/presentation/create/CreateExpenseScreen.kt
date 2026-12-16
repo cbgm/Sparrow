@@ -19,6 +19,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -59,11 +61,9 @@ fun CreateExpenseScreen(
         }
     ) { innerPadding, listState ->
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(MaterialTheme.spacing.screenPadding),
+            modifier = Modifier.fillMaxSize(),
             state = listState,
-            contentPadding = innerPadding,
+            contentPadding = screenListPadding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
         ) {
             item(key = "editor") {
@@ -109,7 +109,7 @@ private fun CategoryExpenseDivider(
             Res.string.feature_expenses_queued,
             queuedSize
         ),
-        modifier = Modifier.padding(top = MaterialTheme.spacing.medium)
+        modifier = Modifier.padding(screenHorizontalPadding()).padding(top = MaterialTheme.spacing.medium)
     )
 }
 

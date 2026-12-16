@@ -29,10 +29,10 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:applock`](../modules/feature-applock.md)
 - [`:feature:embedding`](../modules/feature-embedding.md)
 - [`:feature:identity`](../modules/feature-identity.md)
+- [`:feature:messaging`](../modules/feature-messaging.md)
 - [`:feature:onboarding`](../modules/feature-onboarding.md)
 - [`:feature:safety`](../modules/feature-safety.md)
 - [`:feature:search`](../modules/feature-search.md)
-- [`:feature:transport`](../modules/feature-transport.md)
 
 ## Dependents
 

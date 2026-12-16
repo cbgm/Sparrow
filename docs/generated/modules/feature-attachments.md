@@ -10,12 +10,12 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/attachments` |
 | Build file | `feature/attachments/build.gradle.kts` |
-| Kotlin files | 64 |
-| Production Kotlin files | 61 |
-| Test Kotlin files | 3 |
+| Kotlin files | 81 |
+| Production Kotlin files | 77 |
+| Test Kotlin files | 4 |
 | Resource files | 1 |
-| Direct dependencies | 8 |
-| Direct dependents | 9 |
+| Direct dependencies | 9 |
+| Direct dependents | 8 |
 
 ## Source sets
 
@@ -33,7 +33,8 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:core:util`](../modules/core-util.md)
 - [`:data:database`](../modules/data-database.md)
 - [`:feature:media`](../modules/feature-media.md)
-- [`:feature:transport`](../modules/feature-transport.md)
+- [`:feature:messaging`](../modules/feature-messaging.md)
+- [`:feature:voice`](../modules/feature-voice.md)
 - [`:protocol`](../modules/protocol.md)
 
 ## Dependents
@@ -44,6 +45,5 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:conversationorchestration:membership`](../modules/feature-conversationorchestration-membership.md)
 - [`:feature:conversationorchestration:message`](../modules/feature-conversationorchestration-message.md)
 - [`:feature:polls`](../modules/feature-polls.md)
-- [`:feature:voice`](../modules/feature-voice.md)
 - [`:navigation`](../modules/navigation.md)
 - [`:shared`](../modules/shared.md)

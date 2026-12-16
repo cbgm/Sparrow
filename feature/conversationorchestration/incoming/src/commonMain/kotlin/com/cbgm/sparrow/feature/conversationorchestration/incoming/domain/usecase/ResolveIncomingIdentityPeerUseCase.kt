@@ -3,8 +3,8 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.useca
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.model.ContactMerge
 import com.cbgm.sparrow.feature.contacts.domain.model.IncomingContactResolution
-import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.InspectContactPeerUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.RemoteIdentityReplacementRequiredException
 import com.cbgm.sparrow.feature.identity.domain.model.hasKeys
 import com.cbgm.sparrow.feature.identity.domain.usecase.FindRemoteIdentityPeerIdUseCase
@@ -15,7 +15,7 @@ class ResolveIncomingIdentityPeerUseCase(
     private val inspectContactPeer: InspectContactPeerUseCase,
     private val findRemoteIdentityPeerId: FindRemoteIdentityPeerIdUseCase,
     private val getRemoteIdentity: GetRemoteIdentityUseCase,
-    private val blocklistRepository: ContactBlocklistRepository
+    private val isContactBlocked: IsContactBlockedUseCase
 ) {
     suspend operator fun invoke(
         resolvedPeerId: String,
@@ -75,8 +75,8 @@ class ResolveIncomingIdentityPeerUseCase(
         // A claim is enough to block: an honest sender never claims a blocked contact's number. Keys that prove a
         // known contact outweigh the claim. A merged-away contact hands its block to the contact that remains.
         val claimsBlockedNumber =
-            identityPeerId == null && phonePeerId != null && blocklistRepository.isBlocked(phonePeerId).getOrThrow()
-        val mergesBlockedContact = merges.any { merge -> blocklistRepository.isBlocked(merge.fromPeerId).getOrThrow() }
+            identityPeerId == null && phonePeerId != null && isContactBlocked(phonePeerId).getOrThrow()
+        val mergesBlockedContact = merges.any { merge -> isContactBlocked(merge.fromPeerId).getOrThrow() }
         val keysProveKnownContact =
             targetPeerId == identityPeerId && inspectContactPeer.isKnownContact(targetPeerId).getOrThrow()
         return IncomingContactResolution(

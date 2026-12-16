@@ -32,6 +32,8 @@ import com.cbgm.sparrow.core.ui.component.SparrowApprovalButton
 import com.cbgm.sparrow.core.ui.component.SparrowDetailRow
 import com.cbgm.sparrow.core.ui.component.SparrowScrollScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
@@ -90,9 +92,7 @@ fun IdentityDetailsScreen(
         }
     ) { innerPadding, scrollState ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = MaterialTheme.spacing.screenPadding),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
             when {
@@ -114,10 +114,7 @@ fun IdentityDetailsScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(scrollState)
-                            .padding(
-                                top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.screenPadding,
-                                bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.screenPadding
-                            )
+                            .padding(screenListPadding(innerPadding))
                     ) {
                         ReadyDetailsContent(
                             publicIdentity = uiState.publicIdentity,
@@ -151,7 +148,7 @@ fun IdentityDetailsScreen(
 @Composable
 private fun ErrorContent(error: String, onRetry: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(screenHorizontalPadding()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
@@ -187,26 +184,28 @@ private fun ReadyDetailsContent(
     onShareIdentity: () -> Unit,
     onCopied: () -> Unit
 ) {
-    Text(
-        text = stringResource(Res.string.feature_identity_own_fingerprint_description),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-    Spacer(Modifier.height(MaterialTheme.spacing.large))
-    SparrowKeyBlock(
-        label = stringResource(Res.string.feature_identity_signing_public_key),
-        description = stringResource(Res.string.feature_identity_signing_public_key_description),
-        key = publicIdentity.signingPublicKey,
-        onCopied = onCopied
-    )
-    Spacer(Modifier.height(MaterialTheme.spacing.large))
-    SparrowKeyBlock(
-        label = stringResource(Res.string.feature_identity_encryption_public_key),
-        description = stringResource(Res.string.feature_identity_encryption_public_key_description),
-        key = publicIdentity.encryptionPublicKey,
-        onCopied = onCopied
-    )
-    Spacer(Modifier.height(MaterialTheme.spacing.large))
+    Column(modifier = Modifier.padding(screenHorizontalPadding())) {
+        Text(
+            text = stringResource(Res.string.feature_identity_own_fingerprint_description),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(MaterialTheme.spacing.large))
+        SparrowKeyBlock(
+            label = stringResource(Res.string.feature_identity_signing_public_key),
+            description = stringResource(Res.string.feature_identity_signing_public_key_description),
+            key = publicIdentity.signingPublicKey,
+            onCopied = onCopied
+        )
+        Spacer(Modifier.height(MaterialTheme.spacing.large))
+        SparrowKeyBlock(
+            label = stringResource(Res.string.feature_identity_encryption_public_key),
+            description = stringResource(Res.string.feature_identity_encryption_public_key_description),
+            key = publicIdentity.encryptionPublicKey,
+            onCopied = onCopied
+        )
+        Spacer(Modifier.height(MaterialTheme.spacing.large))
+    }
     SparrowDetailRow(
         icon = SparrowIcons.Share,
         title = stringResource(Res.string.feature_identity_share_my_identity),

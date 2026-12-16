@@ -6,6 +6,7 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.expenses.domain.model.ExchangeRates
 import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseRequest
@@ -30,7 +31,7 @@ import com.cbgm.sparrow.feature.expenses.presentation.create.mapper.withSplitMod
 import com.cbgm.sparrow.feature.expenses.presentation.create.model.CreateExpenseUiEvent
 import com.cbgm.sparrow.feature.expenses.presentation.create.model.CreateExpenseUiState
 import com.cbgm.sparrow.feature.expenses.presentation.create.model.ExpenseDraftUi
-import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
+import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFilesUseCase
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionResultUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaTypeUi
 import com.cbgm.sparrow.feature.media.presentation.model.VisualMediaSelectionUi
@@ -42,9 +43,6 @@ import com.cbgm.sparrow.resources.feature_expenses_invalid_amount
 import com.cbgm.sparrow.resources.feature_expenses_load_failed
 import com.cbgm.sparrow.resources.feature_expenses_receipt_failed
 import com.cbgm.sparrow.resources.feature_expenses_send_failed
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,14 +57,14 @@ class CreateExpenseViewModel(
     private val scanReceipt: ScanReceiptUseCase,
     private val observeExchangeRates: ObserveExchangeRatesUseCase,
     private val refreshExchangeRates: RefreshExchangeRatesUseCase,
-    private val mediaFiles: MediaSelectionFileRepository
+    private val deleteMediaSelectionFiles: DeleteMediaSelectionFilesUseCase,
+    private val applicationScope: ApplicationCoroutineScope
 ) : BaseViewModel() {
     private val groupId = savedStateHandle.requireRouteArgument<String>(AppRoute.CreateExpense::groupId.name)
     private val expenseId = savedStateHandle.get<String>(AppRoute.CreateExpense::expenseId.name)
     private var editedExpense: Expense? = null
     private val _uiState = MutableStateFlow(CreateExpenseUiState())
     val uiState: StateFlow<CreateExpenseUiState> = _uiState.asStateFlow()
-    private val mediaCleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var exchangeRates: ExchangeRates? = null
 
     init {
@@ -214,10 +212,8 @@ class CreateExpenseViewModel(
         val storedReceiptId = editedExpense?.receipt?.id
         val pending = media.filterNot { it.id == storedReceiptId }
         if (pending.isEmpty()) return
-        mediaCleanupScope.launch {
-            pending.flatMap { it.localFilePaths }
-                .distinct()
-                .forEach { path -> mediaFiles.delete(path) }
+        applicationScope.launch {
+            deleteMediaSelectionFiles(pending.flatMap { it.localFilePaths })
         }
     }
 

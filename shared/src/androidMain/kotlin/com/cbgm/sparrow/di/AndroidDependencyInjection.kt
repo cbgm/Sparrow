@@ -7,6 +7,7 @@ import com.cbgm.sparrow.data.database.di.androidDatabaseModule
 import com.cbgm.sparrow.data.datastore.di.androidDataStoreModule
 import com.cbgm.sparrow.feature.applock.di.platformAppLockModule
 import com.cbgm.sparrow.feature.attachments.di.androidAttachmentsModule
+import com.cbgm.sparrow.feature.avatar.di.androidAvatarStorageModule
 import com.cbgm.sparrow.feature.backup.di.androidBackupModule
 import com.cbgm.sparrow.feature.contacts.di.androidContactsModule
 import com.cbgm.sparrow.feature.embedding.di.androidEmbeddingModule
@@ -21,6 +22,7 @@ import com.cbgm.sparrow.feature.membership.di.androidMembershipModule
 import com.cbgm.sparrow.feature.notification.di.notificationAndroidModule
 import com.cbgm.sparrow.feature.ocr.di.platformOcrModule
 import com.cbgm.sparrow.feature.settings.di.androidSettingsModule
+import com.cbgm.sparrow.feature.share.di.shareAndroidModule
 import com.cbgm.sparrow.feature.voice.di.platformVoiceModule
 import okio.FileSystem
 import org.koin.android.ext.koin.androidContext
@@ -41,6 +43,7 @@ private val androidApplicationModules: List<Module> =
         androidEmbeddingModule,
         androidDatabaseModule,
         androidIdentityStorageModule,
+        androidAvatarStorageModule,
         androidContactsModule,
         androidAttachmentsModule,
         androidBackupModule,
@@ -49,6 +52,7 @@ private val androidApplicationModules: List<Module> =
         platformVoiceModule,
         androidMembershipModule,
         notificationAndroidModule,
+        shareAndroidModule,
         androidSettingsModule
     )
 

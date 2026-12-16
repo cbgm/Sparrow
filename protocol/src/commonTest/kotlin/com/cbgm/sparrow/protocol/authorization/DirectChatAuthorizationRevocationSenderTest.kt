@@ -2,7 +2,6 @@ package com.cbgm.sparrow.protocol.authorization
 
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.outbox.OutboxStatus
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
@@ -17,9 +16,6 @@ import kotlin.test.assertTrue
 
 class DirectChatAuthorizationRevocationSenderTest {
     private val keys = LocalSigningKeyPair(ByteArray(32) { 1 }, ByteArray(64) { 2 })
-    private val keySource = object : LocalSigningKeyPairSource {
-        override suspend fun getSigningKeyPair(): Result<LocalSigningKeyPair> = Result.success(keys)
-    }
     private val crypto = object : DetachedSignatureCrypto {
         override suspend fun sign(payload: ByteArray, signingPrivateKey: ByteArray): Result<ByteArray> =
             Result.success(ByteArray(64) { 3 })
@@ -33,16 +29,15 @@ class DirectChatAuthorizationRevocationSenderTest {
         val outbox = RecordingOutbox()
         val sender = DirectChatAuthorizationRevocationSender(
             DirectChatAuthorizationRevocationProtocol(crypto),
-            keySource,
             outbox
         )
-        sender.enqueueOrResend("peer", "exchange", ByteArray(32) { 4 }).getOrThrow()
+        sender.enqueueOrResend("peer", "exchange", ByteArray(32) { 4 }, keys).getOrThrow()
         assertEquals(1, outbox.enqueueCount)
         assertEquals(0, outbox.resendCount)
         assertEquals("peer", outbox.peer)
         assertEquals("direct-chat-authorization-revoked-exchange", outbox.packetId)
 
-        sender.enqueueOrResend("peer", "exchange", ByteArray(32) { 4 }).getOrThrow()
+        sender.enqueueOrResend("peer", "exchange", ByteArray(32) { 4 }, keys).getOrThrow()
         assertEquals(1, outbox.enqueueCount)
         assertEquals(1, outbox.resendCount)
     }
@@ -52,10 +47,9 @@ class DirectChatAuthorizationRevocationSenderTest {
         val outbox = RecordingOutbox(failEnqueue = true)
         val sender = DirectChatAuthorizationRevocationSender(
             DirectChatAuthorizationRevocationProtocol(crypto),
-            keySource,
             outbox
         )
-        val result = sender.enqueueOrResend("peer", "exchange", ByteArray(32) { 4 })
+        val result = sender.enqueueOrResend("peer", "exchange", ByteArray(32) { 4 }, keys)
         assertTrue(result.isFailure)
         assertEquals(1, outbox.enqueueCount)
     }

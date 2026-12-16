@@ -36,8 +36,9 @@ kotlin {
             implementation(projects.feature.voice)
             implementation(projects.feature.linkpreview)
             implementation(projects.feature.safety)
-            implementation(projects.feature.transport)
+            implementation(projects.feature.messaging)
             implementation(projects.feature.search)
+            implementation(projects.feature.share)
 
             implementation(libs.bundles.compose)
             implementation(libs.bundles.coroutines)

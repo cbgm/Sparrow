@@ -6,6 +6,7 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.ContactEntity
 import com.cbgm.sparrow.data.database.entity.ContactPhoneNumberEntity
+import com.cbgm.sparrow.data.database.model.ContactWithPhoneNumbersDto
 import com.cbgm.sparrow.feature.contacts.data.datasource.ContactLocalDataSource
 import com.cbgm.sparrow.feature.contacts.data.mapper.toContact
 import com.cbgm.sparrow.feature.contacts.domain.model.Contact
@@ -130,6 +131,13 @@ class ContactRepositoryImpl(
                 "Device contact must contain at least one phone number"
             }
 
+            // Unchanged in the phone book: nothing is written. The sync runs at every start; rewriting would give the
+            // phone numbers new IDs each time and make every contact observer run again.
+            contactDataSource
+                .findContactOnlyByDeviceContactId(request.deviceContactId)
+                ?.takeIf { stored -> stored.matchesDeviceContact(normalizedDisplayName, normalizedPhoneNumbers) }
+                ?.let { stored -> return@safeSuspendCall stored.toContact() }
+
             val now = SystemClock.nowEpochMilliseconds()
 
             val mergeResult =
@@ -168,7 +176,7 @@ class ContactRepositoryImpl(
                     contactId = contactId
                 ) ?: error("Device contact could not be loaded")
 
-            contactDataSource.upsertContact(
+            contactDataSource.updateContact(
                 contact =
                     current.contact.copy(
                         displayName =
@@ -630,4 +638,17 @@ class ContactRepositoryImpl(
         val contactId: String,
         val isNewContact: Boolean
     )
+}
+
+private fun ContactWithPhoneNumbersDto.matchesDeviceContact(
+    displayName: String?,
+    devicePhoneNumbers: List<ImportDevicePhoneNumber>
+): Boolean {
+    val storedNumbers = phoneNumbers.map { stored -> Triple(stored.value, stored.type, stored.label) }
+    val deviceNumbers = devicePhoneNumbers.map { device -> Triple(device.value, device.type.name, device.label) }
+    return contact.deviceContactLinkStatus == DeviceContactLinkStatus.LINKED.name &&
+        (displayName == null || contact.displayName == displayName) &&
+        contact.preferredPhoneNumberId in phoneNumbers.map(ContactPhoneNumberEntity::id) &&
+        storedNumbers.sortedBy(Triple<String, String, String?>::toString) ==
+        deviceNumbers.sortedBy(Triple<String, String, String?>::toString)
 }

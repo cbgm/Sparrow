@@ -5,21 +5,21 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.DirectPendingAuthorizationMessagePolicy
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DiscardDirectMessagesUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.ObserveMessagesWaitingForAuthorizationUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.time.Duration.Companion.milliseconds
 
 /** App-lifetime cleanup of direct messages that waited too long for authorization. */
 class PendingAuthorizationCleanupRunner internal constructor(
-    private val messageRepository: DirectMessageRepository,
+    private val observeMessagesWaitingForAuthorization: ObserveMessagesWaitingForAuthorizationUseCase,
     private val discardDirectMessages: DiscardDirectMessagesUseCase
 ) {
     private val logger = SparrowLog.withTag("PendingAuthorizationCleanupRunner")
 
     suspend fun run() {
-        messageRepository.observeWaitingForAuthorization().retryWithBackoff().collectLatest { messages ->
+        observeMessagesWaitingForAuthorization().retryWithBackoff().collectLatest { messages ->
             if (messages.isEmpty()) return@collectLatest
 
             discardExpired(messages)

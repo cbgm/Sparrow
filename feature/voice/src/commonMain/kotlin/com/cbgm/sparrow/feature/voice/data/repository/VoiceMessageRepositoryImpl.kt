@@ -2,32 +2,32 @@ package com.cbgm.sparrow.feature.voice.data.repository
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.voice.data.mapper.toVoiceAttachmentTranscript
-import com.cbgm.sparrow.feature.voice.data.mapper.toVoiceTranscript
+import com.cbgm.sparrow.feature.voice.data.datasource.VoiceMessageFileDataSource
+import com.cbgm.sparrow.feature.voice.data.datasource.VoiceTranscriptLocalDataSource
 import com.cbgm.sparrow.feature.voice.domain.model.VoiceTranscript
 import com.cbgm.sparrow.feature.voice.domain.repository.VoiceMessageRepository
-import com.cbgm.sparrow.protocol.attachment.VoiceAttachmentSource
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
-class VoiceMessageRepositoryImpl(
-    private val source: VoiceAttachmentSource
+internal class VoiceMessageRepositoryImpl(
+    private val fileDataSource: VoiceMessageFileDataSource,
+    private val transcriptDataSource: VoiceTranscriptLocalDataSource
 ) : VoiceMessageRepository {
     private val logger = SparrowLog.withTag("VoiceMessageRepository")
 
-    override suspend fun loadAudio(partId: String, groupId: String?): Result<ByteArray> =
+    override suspend fun loadAudio(localFilePath: String): Result<ByteArray> =
         safeSuspendCall {
-            source.loadBytes(partId, groupId)
+            withContext(Dispatchers.IO) { fileDataSource.read(localFilePath) }
         }.onFailure { error ->
-            logger.error(error) { "Could not load voice message audio $partId" }
+            logger.error(error) { "Could not load voice message audio" }
         }
 
-    override fun observeTranscript(partId: String): Flow<VoiceTranscript?> =
-        source.observeTranscript(partId).map { transcript -> transcript?.toVoiceTranscript() }
+    override fun observeTranscript(partId: String): Flow<VoiceTranscript?> = transcriptDataSource.observe(partId)
 
     override suspend fun saveTranscript(partId: String, transcript: VoiceTranscript): Result<Unit> =
         safeSuspendCall {
-            source.saveTranscript(partId, transcript.toVoiceAttachmentTranscript())
+            transcriptDataSource.save(partId, transcript)
         }.onFailure { error ->
             logger.error(error) { "Could not save voice message transcript $partId" }
         }

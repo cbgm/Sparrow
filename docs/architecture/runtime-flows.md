@@ -23,7 +23,7 @@ flowchart LR
     ROUTE --> NODE[Community Node]
 ```
 
-Direct and Group workflows in `:feature:conversationorchestration:message` own their business rules. `:feature:messaging` owns durable execution/retry; `:feature:transport` owns discovery, circuits and mailbox transport.
+Direct and Group workflows in `:feature:conversationorchestration:message` own their business rules. `:feature:messaging` owns durable execution/retry; `:feature:messaging` owns discovery, circuits and mailbox transport.
 
 ## Message operations
 
@@ -43,4 +43,4 @@ Approved reconnection retry is started by `StartApprovedIdentityReconnectionObse
 
 ## Attachment caching
 
-Incoming messages can be persisted before their binary blobs finish downloading. `MessageAttachmentCacheQueue` / `MessageAttachmentDataSource` cache blob data and persist local paths. Room observations that render media must observe the relevant blob rows so the UI can move from loading to the real local file without reopening the app.
+Incoming messages can be persisted before their binary blobs finish downloading. `MessageAttachmentOperationsRepository.cacheIncoming` starts the download in the application scope; `MessageAttachmentDataSource` skips a message whose download is already running, caches the blob data and persists local paths. Room observations that render media must observe the relevant blob rows so the UI can move from loading to the real local file without reopening the app.

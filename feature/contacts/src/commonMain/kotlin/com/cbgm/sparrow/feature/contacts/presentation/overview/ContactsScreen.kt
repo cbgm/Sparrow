@@ -23,6 +23,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SwipeActionTone
 import com.cbgm.sparrow.core.ui.component.SwipeRevealAction
+import com.cbgm.sparrow.core.ui.component.screenContentPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
@@ -146,7 +148,7 @@ fun ContactsScreen(
     ) { innerPadding, listState ->
 
         Box(
-            modifier = modifier.padding(MaterialTheme.spacing.screenPadding)
+            modifier = modifier
         ) {
             ContactsContent(
                 uiState = uiState,
@@ -206,8 +208,7 @@ private fun ContactsContent(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(MaterialTheme.spacing.medium)
+                        .padding(screenContentPadding(innerPadding))
             )
         }
 
@@ -241,8 +242,7 @@ private fun ContactsContent(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(MaterialTheme.spacing.medium)
+                        .padding(screenContentPadding(innerPadding))
             )
         }
     }
@@ -262,11 +262,7 @@ private fun ContactsList(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = listState,
-        contentPadding =
-            PaddingValues(
-                top = innerPadding.calculateTopPadding(),
-                bottom = innerPadding.calculateBottomPadding()
-            ),
+        contentPadding = screenListPadding(innerPadding),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
     ) {
         if (listMode == ContactsListMode.OVERVIEW) {
@@ -290,7 +286,10 @@ private fun ContactsList(
                         )
                     }
 
-                    is ContactsScreenMode.AttachmentSelection -> selectSharableContact(contact, onContactSelected)
+                    is ContactsScreenMode.AttachmentSelection -> selectSharableContact(
+                        contact,
+                        onContactSelected
+                    )
 
                     is ContactsScreenMode.GroupSelection,
                     is ContactsScreenMode.MemberSelection -> {
@@ -305,6 +304,7 @@ private fun ContactsList(
                         selected = false,
                         enabled = contact.preferredPhoneNumber != null
                     )
+
                     ContactsListMode.SELECTION -> ContactSelectionIndicator(
                         contactId = contact.id,
                         selectedIds = selectedIds
@@ -323,7 +323,8 @@ private enum class ContactsListMode { OVERVIEW, ATTACHMENT, SELECTION }
 private fun ContactUi.overviewSwipeActions(onUiEvent: (ContactsUiEvent) -> Unit): List<SwipeRevealAction> =
     buildList {
         if (canAddToPhoneBook) {
-            val phoneNumber = preferredPhoneNumber?.takeIf { it.isNotBlank() } ?: displayName.orEmpty()
+            val phoneNumber =
+                preferredPhoneNumber?.takeIf { it.isNotBlank() } ?: displayName.orEmpty()
             add(
                 SwipeRevealAction(
                     tone = SwipeActionTone.PRIMARY,

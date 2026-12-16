@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.cbgm.sparrow.core.ui.component.SparrowDestructiveButton
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenContentPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -81,13 +82,7 @@ private fun Content(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding =
-            PaddingValues(
-                start = MaterialTheme.spacing.medium,
-                top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.small,
-                end = MaterialTheme.spacing.medium,
-                bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.medium
-            ),
+        contentPadding = screenContentPadding(innerPadding),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
     ) {
         item(key = "clear-errors") {

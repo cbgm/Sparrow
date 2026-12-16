@@ -23,6 +23,8 @@ import com.cbgm.sparrow.core.ui.component.SparrowCheckboxRow
 import com.cbgm.sparrow.core.ui.component.SparrowScrollScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -80,57 +82,56 @@ fun BackupScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(scrollState)
-                .padding(
-                    top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.screenPadding,
-                    bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.screenPadding,
-                    start = MaterialTheme.spacing.screenPadding,
-                    end = MaterialTheme.spacing.screenPadding
-                )
+                .padding(screenListPadding(innerPadding))
         ) {
-            BackupStatusBanner(lastBackupAtEpochMilliseconds = uiState.lastBackupAtEpochMilliseconds)
-            Spacer(Modifier.height(MaterialTheme.spacing.large))
-            SparrowSectionLabel(text = stringResource(Res.string.feature_backup_in_backup))
+            Column(modifier = Modifier.padding(screenHorizontalPadding())) {
+                BackupStatusBanner(lastBackupAtEpochMilliseconds = uiState.lastBackupAtEpochMilliseconds)
+                Spacer(Modifier.height(MaterialTheme.spacing.large))
+                SparrowSectionLabel(text = stringResource(Res.string.feature_backup_in_backup))
+            }
             BackupContentChoices(uiState = uiState, onUiEvent = onUiEvent)
-            Spacer(Modifier.height(MaterialTheme.spacing.large))
-            SparrowApprovalButton(
-                onClick = { onUiEvent(BackupUiEvent.CreateClicked) },
-                enabled = !uiState.isCreating,
-                content = {
-                    if (uiState.isCreating) {
-                        CircularProgressIndicator(
-                            modifier = Modifier
-                                .padding(end = MaterialTheme.spacing.small)
-                                .size(Dimens.Button.loadingIndicatorSize),
-                            strokeWidth = Dimens.Button.loadingIndicatorStrokeWidth,
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
+            Column(modifier = Modifier.padding(screenHorizontalPadding())) {
+                Spacer(Modifier.height(MaterialTheme.spacing.large))
+                SparrowApprovalButton(
+                    onClick = { onUiEvent(BackupUiEvent.CreateClicked) },
+                    enabled = !uiState.isCreating,
+                    content = {
+                        if (uiState.isCreating) {
+                            CircularProgressIndicator(
+                                modifier = Modifier
+                                    .padding(end = MaterialTheme.spacing.small)
+                                    .size(Dimens.Button.loadingIndicatorSize),
+                                strokeWidth = Dimens.Button.loadingIndicatorStrokeWidth,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
+                        Text(text = stringResource(Res.string.feature_backup_create), style = MaterialTheme.typography.bodyMedium)
                     }
-                    Text(text = stringResource(Res.string.feature_backup_create), style = MaterialTheme.typography.bodyMedium)
+                )
+                uiState.result?.let { result ->
+                    Spacer(Modifier.height(MaterialTheme.spacing.small))
+                    Text(
+                        text = stringResource(
+                            when (result) {
+                                BackupResultUi.CREATED -> Res.string.feature_backup_created
+                                BackupResultUi.FAILED -> Res.string.feature_backup_failed
+                            }
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (result == BackupResultUi.FAILED) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
                 }
-            )
-            uiState.result?.let { result ->
                 Spacer(Modifier.height(MaterialTheme.spacing.small))
                 Text(
-                    text = stringResource(
-                        when (result) {
-                            BackupResultUi.CREATED -> Res.string.feature_backup_created
-                            BackupResultUi.FAILED -> Res.string.feature_backup_failed
-                        }
-                    ),
+                    text = stringResource(Res.string.feature_backup_restore_hint),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (result == BackupResultUi.FAILED) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Spacer(Modifier.height(MaterialTheme.spacing.small))
-            Text(
-                text = stringResource(Res.string.feature_backup_restore_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 

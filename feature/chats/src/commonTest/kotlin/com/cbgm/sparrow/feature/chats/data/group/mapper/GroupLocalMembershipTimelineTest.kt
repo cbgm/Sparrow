@@ -4,7 +4,7 @@ import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
 import com.cbgm.sparrow.data.database.entity.MessageEntity
-import com.cbgm.sparrow.protocol.membership.GroupMemberLifecycleSnapshot
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberLifecycleSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -18,9 +18,9 @@ class GroupLocalMembershipTimelineTest {
                 messages =
                     listOf(
                         userMessage("before", 100L),
-                        localMembershipLeft(invitationId = "invite-1", epoch = 2, createdAtEpochMilliseconds = 200L),
+                        localMembershipLeft(),
                         userMessage("absent", 300L),
-                        localMembershipStarted(referenceId = "invite-2", epoch = 4, createdAtEpochMilliseconds = 400L),
+                        localMembershipStarted(),
                         userMessage("after", 500L)
                     ),
                 memberships = emptyList()
@@ -40,7 +40,7 @@ class GroupLocalMembershipTimelineTest {
                 messages =
                     listOf(
                         userMessage("before", 100L),
-                        localMembershipLeft(invitationId = "invite-1", epoch = 2, createdAtEpochMilliseconds = 200L),
+                        localMembershipLeft(),
                         userMessage("absent", 250L)
                     ),
                 memberships =
@@ -72,7 +72,7 @@ class GroupLocalMembershipTimelineTest {
                 messages =
                     listOf(
                         userMessage("before", 100L),
-                        localMembershipLeft(invitationId = "invite-1", epoch = 2, createdAtEpochMilliseconds = 200L)
+                        localMembershipLeft()
                     ),
                 memberships = emptyList()
             )
@@ -94,26 +94,20 @@ class GroupLocalMembershipTimelineTest {
             createdAtEpochMilliseconds = timestamp
         )
 
-    private fun localMembershipLeft(
-        invitationId: String,
-        epoch: Int,
-        createdAtEpochMilliseconds: Long
-    ): MessageEntity =
+    /** Leaving invitation "invite-1" at epoch 2. */
+    private fun localMembershipLeft(): MessageEntity =
         localMarker(
-            id = "group-local-membership-left-$invitationId-$epoch",
+            id = "group-local-membership-left-invite-1-2",
             transportMode = MessageTransportMode.LOCAL_GROUP_MEMBERSHIP_LEFT,
-            timestamp = createdAtEpochMilliseconds
+            timestamp = 200L
         )
 
-    private fun localMembershipStarted(
-        referenceId: String,
-        epoch: Int,
-        createdAtEpochMilliseconds: Long
-    ): MessageEntity =
+    /** Rejoining through invitation "invite-2" at epoch 4. */
+    private fun localMembershipStarted(): MessageEntity =
         localMarker(
-            id = "group-local-membership-started-$referenceId-$epoch",
+            id = "group-local-membership-started-invite-2-4",
             transportMode = MessageTransportMode.LOCAL_GROUP_MEMBERSHIP_STARTED,
-            timestamp = createdAtEpochMilliseconds
+            timestamp = 400L
         )
 
     private fun localMarker(id: String, transportMode: String, timestamp: Long): MessageEntity =

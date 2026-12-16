@@ -5,7 +5,7 @@ import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Text
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.CacheIncomingAttachmentsUseCase
 import com.cbgm.sparrow.feature.autoreply.domain.model.AutoReply
 import com.cbgm.sparrow.feature.autoreply.domain.usecase.ClaimAutoReplyForContactUseCase
 import com.cbgm.sparrow.feature.autoreply.domain.usecase.ReleaseAutoReplyRecipientUseCase
@@ -22,9 +22,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.packet
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.IncomingDirectTransportPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.SendDeliveryReceiptUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.StoreIncomingDirectAttachmentsUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.UpdateIncomingSenderProfileUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetDirectMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveIncomingDirectMessageUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyPeerProfilePictureUseCase
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import kotlin.reflect.KClass
 
@@ -39,9 +40,10 @@ import kotlin.reflect.KClass
 class ReceiveDirectMessageWorkflow internal constructor(
     private val engine: WorkflowEngine,
     private val packetReader: DirectMessagePacketReader,
-    private val updateIncomingSenderProfile: UpdateIncomingSenderProfileUseCase,
-    private val messageRepository: DirectMessageRepository,
-    private val attachmentRepository: MessageAttachmentOperationsRepository,
+    private val applyPeerProfilePicture: ApplyPeerProfilePictureUseCase,
+    private val getDirectMessage: GetDirectMessageUseCase,
+    private val saveIncomingDirectMessage: SaveIncomingDirectMessageUseCase,
+    private val cacheIncomingAttachments: CacheIncomingAttachmentsUseCase,
     private val storeIncomingDirectAttachments: StoreIncomingDirectAttachmentsUseCase,
     private val sendDeliveryReceipt: SendDeliveryReceiptUseCase,
     private val claimAutoReplyForContact: ClaimAutoReplyForContactUseCase,
@@ -64,11 +66,11 @@ class ReceiveDirectMessageWorkflow internal constructor(
             is Step.ReadMessage -> Outcome.MessageRead(rejectInvalid { readMessage(step.command) })
             is Step.FindExisting -> findExisting(step)
             is Step.UpdateSenderProfile -> {
-                updateIncomingSenderProfile(context.contactId, packet).getOrThrow()
+                applyPeerProfilePicture(context.contactId, packet.profilePicture)
                 Outcome.SenderProfileUpdated(step.content)
             }
             is Step.StoreMessage -> {
-                messageRepository.saveIncoming(
+                saveIncomingDirectMessage(
                     packet.toStoredMessage(step.command),
                     step.content.text,
                     context.receivedAtEpochMilliseconds
@@ -103,7 +105,7 @@ class ReceiveDirectMessageWorkflow internal constructor(
                 Outcome.AutoReplyHandled
             }
             is Step.CacheAttachments -> {
-                attachmentRepository.cacheIncoming(packet.messageId).getOrThrow()
+                cacheIncomingAttachments(packet.messageId).getOrThrow()
                 Outcome.AttachmentsCached
             }
             is Step.ApplyParkedOperations -> {
@@ -144,7 +146,7 @@ class ReceiveDirectMessageWorkflow internal constructor(
         val context = step.command.context
         val packet = step.command.packet
         val existing =
-            messageRepository.find(packet.messageId).getOrThrow() ?: return Outcome.NewMessage(step.content)
+            getDirectMessage(packet.messageId).getOrThrow() ?: return Outcome.NewMessage(step.content)
         rejectUnless(
             !existing.isMine && existing.isRedeliveryOf(context.conversationId, packet.packetId, context.contactId)
         ) { "Direct message ID conflicts with an existing message" }

@@ -4,9 +4,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -16,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.cbgm.sparrow.core.ui.component.SparrowDetailRow
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
@@ -56,12 +56,7 @@ internal fun ContactDetailsContent(
     onPageSelected: (ContactDetailPage) -> Unit = {}
 ) {
     Column(
-        modifier = modifier.verticalScroll(scrollState).padding(
-            top = innerPadding.calculateTopPadding(),
-            bottom = innerPadding.calculateBottomPadding(),
-            start = MaterialTheme.spacing.screenPadding,
-            end = MaterialTheme.spacing.screenPadding
-        ),
+        modifier = modifier.verticalScroll(scrollState).padding(screenListPadding(innerPadding)),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
     ) {
         when (page) {
@@ -129,7 +124,7 @@ internal fun ContactDetailsContent(
                         text = stringResource(Res.string.feature_contacts_share_contact_missing_keys),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(vertical = MaterialTheme.spacing.small)
+                        modifier = Modifier.padding(screenHorizontalPadding()).padding(vertical = MaterialTheme.spacing.small)
                     )
                 }
             }
@@ -146,7 +141,7 @@ internal fun ContactDetailsContent(
             }
 
             ContactDetailPage.Identity -> {
-                Column(modifier = Modifier.padding(vertical = MaterialTheme.spacing.small)) {
+                Column(modifier = Modifier.padding(screenHorizontalPadding()).padding(vertical = MaterialTheme.spacing.small)) {
                     val identity = contact.sparrowIdentity
                     if (identity == null) {
                         NoSparrowIdentityContent()
@@ -161,7 +156,6 @@ internal fun ContactDetailsContent(
                 }
             }
         }
-        Spacer(Modifier.height(MaterialTheme.spacing.medium))
     }
 }
 

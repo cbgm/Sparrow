@@ -2,10 +2,10 @@ package com.cbgm.sparrow.feature.payment.presentation.mapper
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransferStatus
 import com.cbgm.sparrow.feature.payment.device.PaymentImageRequest
-import com.cbgm.sparrow.feature.payment.domain.SepaPaymentPolicy
 import com.cbgm.sparrow.feature.payment.domain.model.BankDetails
 import com.cbgm.sparrow.feature.payment.domain.model.PaymentSession
 import com.cbgm.sparrow.feature.payment.domain.model.PreparedPayment
+import com.cbgm.sparrow.feature.payment.domain.model.SepaPaymentPolicy
 import com.cbgm.sparrow.feature.payment.presentation.model.PaymentBankDetailsUi
 import com.cbgm.sparrow.feature.payment.presentation.model.PaymentReviewUi
 import com.cbgm.sparrow.feature.payment.presentation.model.PaymentSessionUi

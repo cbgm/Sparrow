@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.useca
 import com.cbgm.sparrow.feature.contacts.domain.model.MailboxContactFacts
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactTransportRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactIdByRoutingIdUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DeferredPacketWait
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DirectPeerAccess
@@ -31,6 +32,7 @@ import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
+import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -52,7 +54,7 @@ class ParkedEnvelopesTest {
     private val findEpoch = FindGroupCurrentEpochUseCase(memberships)
     private val checkGroupReady = CheckGroupPacketReadyUseCase(findEpoch)
     private val resolveAccess =
-        ResolveDirectPeerAccessUseCase(GetIdentityPeerStateUseCase(identities, NoPendingChanges()), blocklist)
+        ResolveDirectPeerAccessUseCase(GetIdentityPeerStateUseCase(identities, NoPendingChanges()), IsContactBlockedUseCase(blocklist))
     private val replay =
         ReplayParkedEnvelopesUseCase(
             parked,
@@ -299,12 +301,12 @@ class ParkedEnvelopesTest {
         override suspend fun ensureRemoteSigningIdentity(peerId: String, signingPublicKey: ByteArray): Result<Unit> =
             error(NOT_USED)
 
-        override suspend fun start(peerId: String, invitationSenderLabel: String): Result<IdentityExchange?> =
+        override suspend fun start(peerId: String, invitationSenderLabel: String, profilePicture: ProfilePictureMetadata): Result<IdentityExchange?> =
             error(NOT_USED)
 
         override suspend fun startManual(peerId: String): Result<Unit> = error(NOT_USED)
 
-        override suspend fun accept(exchangeId: String): Result<Unit> = error(NOT_USED)
+        override suspend fun accept(exchangeId: String, profilePicture: ProfilePictureMetadata): Result<Unit> = error(NOT_USED)
 
         override suspend fun decline(exchangeId: String): Result<Unit> = error(NOT_USED)
 
@@ -332,20 +334,23 @@ class ParkedEnvelopesTest {
         override suspend fun receiveExchange(
             context: IncomingPacketContext,
             offer: IdentityExchangeOffer,
-            wasKnownPeerAtReceive: Boolean
+            wasKnownPeerAtReceive: Boolean,
+            profilePicture: ProfilePictureMetadata
         ): Result<Unit> = error(NOT_USED)
 
         override suspend fun acceptApprovedIncomingExchange(
             context: IncomingPacketContext,
             offer: IdentityExchangeOffer,
-            wasKnownPeerAtReceive: Boolean
+            wasKnownPeerAtReceive: Boolean,
+            profilePicture: ProfilePictureMetadata
         ): Result<Unit> = error(NOT_USED)
 
         override suspend fun reassignPeer(fromPeerId: String, toPeerId: String): Result<Unit> = error(NOT_USED)
 
         override suspend fun receiveAccepted(
             context: IncomingPacketContext,
-            acceptance: IdentityExchangeAcceptance
+            acceptance: IdentityExchangeAcceptance,
+            profilePicture: ProfilePictureMetadata
         ): Result<Unit> = error(NOT_USED)
 
         override suspend fun recordRemoteDecline(
@@ -378,12 +383,14 @@ class ParkedEnvelopesTest {
 
         override suspend fun discard(peerId: String, invitationId: String): Result<Unit> = error(NOT_USED)
 
-        override suspend fun approveReplacement(
+        override suspend fun confirmReplacement(
             peerId: String,
             invitationId: String,
             presentedSigningFingerprint: String,
             presentedEncryptionFingerprint: String
         ): Result<Unit> = error(NOT_USED)
+
+        override suspend fun replaceConfirmedIdentity(peerId: String, invitationId: String): Result<Unit> = error(NOT_USED)
     }
 
     /** Also used by [StoreUnreadableMessageUseCaseTest]. */
@@ -405,6 +412,8 @@ class ParkedEnvelopesTest {
         override suspend fun block(contactId: String): Result<Unit> = error(NOT_USED)
 
         override suspend fun unblock(contactId: String): Result<Unit> = error(NOT_USED)
+
+        override suspend fun clear(): Result<Unit> = Result.success(Unit)
     }
 
     private companion object {

@@ -6,15 +6,21 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransfer
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransferPolicy
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectInvalid
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.IncomingExpensePolicy
-import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
+import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpenseBoardClosuresUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpensesUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupTransportRoutingMembersUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministrationUseCase
+import com.cbgm.sparrow.feature.payment.domain.usecase.ObservePaymentTransfersUseCase
 import kotlinx.coroutines.flow.first
 
 class AuthorizeIncomingExpensesUseCase(
-    private val membership: GroupMembershipRepository,
-    private val attachments: MessageAttachmentOperationsRepository
+    private val getGroupTransportRoutingMembers: GetGroupTransportRoutingMembersUseCase,
+    private val observeGroupAdministration: ObserveGroupAdministrationUseCase,
+    private val observeExpenseBoardClosures: ObserveExpenseBoardClosuresUseCase,
+    private val observeExpenses: ObserveExpensesUseCase,
+    private val observePaymentTransfers: ObservePaymentTransfersUseCase
 ) {
     suspend operator fun invoke(
         groupId: String,
@@ -25,17 +31,17 @@ class AuthorizeIncomingExpensesUseCase(
         val transfers = parts.filterIsInstance<PaymentTransfer>()
         if (expenses.isEmpty() && transfers.isEmpty()) return@safeSuspendCall
 
-        val senderKey = membership.getCurrentTransportRoutingMembers(groupId).getOrThrow().orEmpty()
+        val senderKey = getGroupTransportRoutingMembers(groupId).getOrThrow().orEmpty()
             .firstOrNull { it.contactId == senderContactId }
             ?.signingPublicKey
             ?: error("Expense sender is not a group member")
         val senderId = ExpenseMemberId.fromSigningPublicKey(senderKey)
-        val senderIsAdmin = senderContactId in membership.observeAdministration(groupId).first().adminContactIds
-        val stored = attachments.observeExpenses(groupId).first()
+        val senderIsAdmin = senderContactId in observeGroupAdministration(groupId).first().adminContactIds
+        val stored = observeExpenses(groupId).first()
         val closedBoardIds =
-            attachments.observeExpenseBoardClosures(groupId).first().mapTo(mutableSetOf()) { it.boardId }
+            observeExpenseBoardClosures(groupId).first().mapTo(mutableSetOf()) { it.boardId }
 
-        val storedTransfers = if (transfers.isEmpty()) emptyList() else attachments.observePaymentTransfers(groupId).first()
+        val storedTransfers = if (transfers.isEmpty()) emptyList() else observePaymentTransfers(groupId).first()
         rejectInvalid {
             transfers.forEach { event ->
                 require(storedTransfers.none { it.id == event.id && it != event }) { "Conflicting payment event" }

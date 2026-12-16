@@ -6,8 +6,8 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.transport.domain.port.ConnectionKeepAlivePort
-import com.cbgm.sparrow.feature.transport.domain.port.HeadlessStartPort
+import com.cbgm.sparrow.feature.messaging.domain.port.ConnectionKeepAlivePort
+import com.cbgm.sparrow.feature.messaging.domain.port.HeadlessStartPort
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

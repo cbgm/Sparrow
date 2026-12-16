@@ -28,15 +28,6 @@ interface InvitationRepository {
 
     suspend fun recordPending(record: InvitationLifecycleRecord): Result<Unit>
 
-    suspend fun validatePending(
-        payloadType: InvitationPayloadType,
-        invitationId: String,
-        payloadId: String,
-        peerId: String,
-        direction: InvitationDirection,
-        atEpochMilliseconds: Long
-    ): Result<Unit>
-
     suspend fun getPayloadType(invitationId: String): Result<InvitationPayloadType>
 
     suspend fun accept(invitationId: String): Result<Unit>

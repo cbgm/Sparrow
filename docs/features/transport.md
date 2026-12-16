@@ -1,6 +1,8 @@
 # Transport and failover
 
-`:feature:transport` is responsible for getting opaque application payloads to/from the server edge. It does not own Direct/Group conversation rules.
+Transport is part of `:feature:messaging` (package `com.cbgm.sparrow.feature.messaging`); there is no separate transport module. Features reach it only through messaging's use cases, chats also through orchestration.
+
+`:feature:messaging` is responsible for getting opaque application payloads to/from the server edge. It does not own Direct/Group conversation rules.
 
 ## Discovery chain
 
@@ -98,11 +100,11 @@ the datasource, not the repository.
 ### Mailboxes
 
 - `HttpMailboxRemoteDataSource`, `MailboxRepositoryImpl`
-- `InvitationMailboxRepositoryImpl`, `InvitationLetterRepositoryImpl`, `InvitationRouteRemoteDataSource`
+- `InvitationMailboxDataSource` (behind `InvitationMailboxRepositoryImpl`), `InvitationLetterRepositoryImpl`, `InvitationRouteRemoteDataSource`
 
 There is no push service; see [Receiving messages](../push-notifications.md).
 
-Mailbox provisioning, renewal and revocation are driven from `:feature:conversationorchestration:delivery` (`MailboxRouteProvisioner`, `NodeMailboxCapabilityLifecycle`); see [Offline mailbox](message-transport-flow.md#offline-mailbox).
+Mailbox routes (`MailboxRouteRepository`, stored by `RoomMailboxRouteLocalDataSource`) and their revocation (`RevokeContactMailboxesUseCase`, `RevokeAllMailboxesUseCase`, `RetryPendingMailboxRevocationsUseCase`) belong to messaging; provisioning and renewal are driven from `:feature:conversationorchestration:delivery` (`MailboxRouteProvisioner`); see [Offline mailbox](message-transport-flow.md#offline-mailbox).
 
 ## Home node and connection state
 
@@ -112,9 +114,9 @@ Nothing arrives at a node for the app: every packet goes into a mailbox (see [Of
 
 ## Phone verification token at sign-up
 
-The phone number is verified once in the app, at sign-up (create or restore identity). The resulting one-time Firebase ID token is kept in memory only (`LocalIdentityProfileDataSource`, dropped after 50 minutes) and goes into the first alias claim. When the app starts, `HomeNodeConnection` has `AliasClaimRegistrar` claim the phone alias (the bootstrap routing ID) at every Control Plane the user has, and again every 6 hours (after a minute when no Control Plane bound it). For each one the registrar fetches that Control Plane's signed node directory, checks it against the Control Plane's pinned root and takes the Presence Directory's key from it (`NodeDirectoryDto.aliasClaimKey`). It signs an `AliasClaimDto` (routing ID, signing key, alias, attestation, invitation route, time) with the device key, seals it for that key (`SodiumSealedMessageCipher`: X25519, SHA-256, ChaCha20-Poly1305) and posts it to `POST /v1/alias-claims`, all through the relays. A Control Plane whose root is not pinned yet is skipped. The token is cleared once a Control Plane has answered it, so a rejected token is not sent again.
+The phone number is verified once in the app, at sign-up (create or restore identity). The resulting one-time Firebase ID token is handed to messaging (`KeepPhoneVerificationTokenUseCase`) and kept in memory only (`PhoneAttestationStateDataSource`, dropped after 50 minutes) and goes into the first alias claim. When the app starts, `HomeNodeConnection` has `AliasClaimRegistrar` claim the phone alias (the bootstrap routing ID) at every Control Plane the user has, and again every 6 hours (after a minute when no Control Plane bound it). For each one the registrar fetches that Control Plane's signed node directory, checks it against the Control Plane's pinned root and takes the Presence Directory's key from it (`NodeDirectoryDto.aliasClaimKey`). It signs an `AliasClaimDto` (routing ID, signing key, alias, attestation, invitation route, time) with the device key, seals it for that key (`SodiumSealedMessageCipher`: X25519, SHA-256, ChaCha20-Poly1305) and posts it to `POST /v1/alias-claims`, all through the relays. A Control Plane whose root is not pinned yet is skipped. The token is cleared once a Control Plane has answered it, so a rejected token is not sent again.
 
-A number proves itself once per network: the Control Planes accept only attestations of their own Directory's verifier. When the Control Planes answer but none binds the alias (typically after switching to another network), the registrar reports `PhoneNumberBinding.NEEDS_VERIFICATION` (`PhoneNumberBindingSource` in `:protocol`). The app then shows a hint once and Settings → Profile offers **Verify number**; after the SMS verification `ClaimPhoneNumberUseCase` asks for a claim at once (`AliasClaimSchedule` waits for such a request instead of the next minute).
+A number proves itself once per network: the Control Planes accept only attestations of their own Directory's verifier. When the Control Planes answer but none binds the alias (typically after switching to another network), the registrar reports `PhoneNumberBindingStatus.NEEDS_VERIFICATION` (`ObservePhoneNumberBindingUseCase`). The app then shows a hint once and Settings → Profile offers **Verify number**; after the SMS verification `ClaimPhoneNumberUseCase` asks for a claim at once (`AliasClaimSchedule` waits for such a request instead of the next minute).
 
 At the Presence Directory a blank or invalid token fails the claim with `403 PHONE_VERIFICATION_FAILED`; a valid one proves the alias derived from the verified phone number. Each alias belongs to one device: the device keeps an alias it already holds without a token, a free alias needs a proof when the server verifies phones (otherwise the first claim wins), and an alias held by another device moves only with a proof. The answer lists the positions of the bound aliases; the registrar keeps the bound ones in memory, and a first invite waits until its own alias is bound (`PhoneAliasBinding.awaitBound`). The token is never stored. A claim sealed for an older key (the Presence Directory makes a new one on every restart) fails and is repeated with the next claim.
 
@@ -150,7 +152,7 @@ A mailbox node sees when envelopes are stored and fetched. Deposits into several
 
 ### Invitation mailboxes
 
-Every device keeps one invitation mailbox (`InvitationMailboxRepositoryImpl`): a mailbox opened with `invitation = true` on the first mailbox node, for 30 days. A week before it expires, or when its node left the signed directory or moved, a new one is opened; the old one stays readable until it expired, then the node deletes it. Invitation mailboxes on a node that left the cached signed directory (another network) are no longer waited on, and those on a moved node are read at its new address. Every alias claim names the current one with the identity's encryption key (`InvitationRouteDto`), so the Presence Directory of every Control Plane knows it for the device and, through the alias binding, for its phone alias. Its send capability is public: the node takes only paid deposits there (`depositWork`, the mailbox proof of work), at most 50 envelopes of up to 1 MiB (an invitation carries the profile or group picture, and padding rounds it up to the next size class).
+Every device keeps one invitation mailbox (`InvitationMailboxDataSource`): a mailbox opened with `invitation = true` on the first mailbox node, for 30 days. A week before it expires, or when its node left the signed directory or moved, a new one is opened; the old one stays readable until it expired, then the node deletes it. Invitation mailboxes on a node that left the cached signed directory (another network) are no longer waited on, and those on a moved node are read at its new address. Every alias claim names the current one with the identity's encryption key (`InvitationRouteDto`), so the Presence Directory of every Control Plane knows it for the device and, through the alias binding, for its phone alias. Its send capability is public: the node takes only paid deposits there (`depositWork`, the mailbox proof of work), at most 50 envelopes of up to 1 MiB (an invitation carries the profile or group picture, and padding rounds it up to the next size class).
 
 A packet to a phone alias, to a contact whose mailbox route the app does not have yet, or to a contact whose route points to a node outside the current signed node directory (the contact's mailbox stayed on a network this device left), goes into that invitation mailbox (`MailboxOutgoingWireSender` → `InvitationLetterRepositoryImpl.send`):
 

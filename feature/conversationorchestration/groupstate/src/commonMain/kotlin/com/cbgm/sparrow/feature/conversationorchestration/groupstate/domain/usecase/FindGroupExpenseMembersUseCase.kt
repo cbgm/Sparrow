@@ -5,15 +5,17 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseMemberId
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupExpenseMembers
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinRepository
-import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupTransportRoutingMembersUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministrationUseCase
 import kotlinx.coroutines.flow.first
 
 /** Membership's installed epoch keys identify expense members; contact verification is not required. */
 class FindGroupExpenseMembersUseCase(
     private val pinRepository: GroupPinRepository,
-    private val membershipRepository: GroupMembershipRepository,
-    private val localPublicIdentitySource: LocalPublicIdentitySource
+    private val getGroupTransportRoutingMembers: GetGroupTransportRoutingMembersUseCase,
+    private val observeGroupAdministration: ObserveGroupAdministrationUseCase,
+    private val getLocalPublicIdentity: GetLocalPublicIdentityUseCase
 ) {
     suspend operator fun invoke(groupId: String): Result<GroupExpenseMembers> =
         safeSuspendCall(logFailure = false) {
@@ -23,11 +25,11 @@ class FindGroupExpenseMembersUseCase(
                 ?.singleOrNull { it.closedAtEpochMilliseconds == null }
                 ?: error("Group expenses are not active")
 
-            val administration = membershipRepository.observeAdministration(groupId).first { it.activeMemberCount > 0 }
-            val routingMembers = membershipRepository.getCurrentTransportRoutingMembers(groupId).getOrThrow().orEmpty()
+            val administration = observeGroupAdministration(groupId).first { it.activeMemberCount > 0 }
+            val routingMembers = getGroupTransportRoutingMembers(groupId).getOrThrow().orEmpty()
                 .associateBy { it.contactId }
             val localId = ExpenseMemberId.fromSigningPublicKey(
-                localPublicIdentitySource.getLocalPublicIdentity().getOrThrow().signingPublicKey
+                getLocalPublicIdentity().getOrThrow().signingPublicKey
             )
             val remoteIds = administration.currentMemberContactIds.mapNotNull { contactId ->
                 routingMembers[contactId]?.signingPublicKey?.let(ExpenseMemberId::fromSigningPublicKey)

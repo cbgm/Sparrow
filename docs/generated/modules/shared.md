@@ -10,8 +10,8 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `shared` |
 | Directory | `shared` |
 | Build file | `shared/build.gradle.kts` |
-| Kotlin files | 42 |
-| Production Kotlin files | 42 |
+| Kotlin files | 45 |
+| Production Kotlin files | 45 |
 | Test Kotlin files | 0 |
 | Resource files | 0 |
 | Direct dependencies | 41 |
@@ -34,6 +34,7 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:attachments`](../modules/feature-attachments.md)
 - [`:feature:autoreply`](../modules/feature-autoreply.md)
 - [`:feature:avatar`](../modules/feature-avatar.md)
+- [`:feature:backup`](../modules/feature-backup.md)
 - [`:feature:chats`](../modules/feature-chats.md)
 - [`:feature:contactimport`](../modules/feature-contactimport.md)
 - [`:feature:contacts`](../modules/feature-contacts.md)
@@ -61,7 +62,6 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:safety`](../modules/feature-safety.md)
 - [`:feature:search`](../modules/feature-search.md)
 - [`:feature:settings`](../modules/feature-settings.md)
-- [`:feature:transport`](../modules/feature-transport.md)
 - [`:feature:voice`](../modules/feature-voice.md)
 - [`:navigation`](../modules/navigation.md)
 - [`:protocol`](../modules/protocol.md)

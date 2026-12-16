@@ -10,13 +10,13 @@ Current user-message parts are `Text`, `Image`, `Video`, `File`, `Voice`, `Locat
 
 `DirectConversationViewModel` and `DirectConversationActionsController` present one-to-one chats and submit `DirectConversationCommand`s. The Direct workflows in `:feature:conversationorchestration:message` (backed by `DirectMessageRepositoryImpl`) own one-to-one write semantics. Edit/delete/reaction are sent through `OperationMessage`. Incoming operations run through `ApplyRemoteMessageOperationWorkflow`, which validates sender/conversation ownership and rejects `PollVote` / `PollClose` because polls are group-only.
 
-Read side: `ObserveDirectChatContextUseCase`, `ObserveDirectConversationUseCase`, `ObserveConversationQueueAvailabilityUseCase`. Write workflows: `SendDirectMessageWorkflow` (send or queue until authorized), `DeliverDirectMessageWorkflow`, `RetryDirectMessageWorkflow`, `EditDirectMessageWorkflow`, `DeleteDirectMessageWorkflow`, `ToggleDirectReactionWorkflow` and `MarkDirectConversationReadWorkflow`.
+Read side: `ObserveDirectChatContextUseCase`, `ObserveConversationQueueAvailabilityUseCase`. Write workflows: `SendDirectMessageWorkflow` (send or queue until authorized), `DeliverDirectMessageWorkflow`, `RetryDirectMessageWorkflow`, `EditDirectMessageWorkflow`, `DeleteDirectMessageWorkflow`, `ToggleDirectReactionWorkflow` and `MarkDirectConversationReadWorkflow`.
 
 ## Group
 
 `GroupConversationViewModel` and its controllers (`GroupConversationActionsController`, `GroupPollController`, `GroupPinController`) present group chats and submit `GroupMessageCommand`s / `GroupAdministrationCommand`s. The Group workflows in `:feature:conversationorchestration:message` (backed by `GroupMessageRepositoryImpl`) own group write semantics; incoming group packets run through `ReceiveGroupMessageWorkflow` and the other `ReceiveGroup*` workflows. Membership/security comes from `:feature:membership`.
 
-Read side: `ObserveGroupChatContextUseCase`, `ObserveGroupConversationUseCase`, `ObserveGroupDetailsContextUseCase`. Write workflows: `SendGroupMessageWorkflow`, `RetryGroupMessageWorkflow`, `EditGroupMessageWorkflow`, `DeleteGroupMessageWorkflow`, `ToggleGroupReactionWorkflow`, `VoteGroupPollWorkflow`, `CloseGroupPollWorkflow`, `PinGroupMessageWorkflow`, `UnpinGroupMessageWorkflow`, `MarkGroupConversationReadWorkflow` and `SendGroupIndicatorWorkflow`.
+Read side: `ObserveGroupChatContextUseCase`, `ObserveGroupDetailsContextUseCase`. Write workflows: `SendGroupMessageWorkflow`, `RetryGroupMessageWorkflow`, `EditGroupMessageWorkflow`, `DeleteGroupMessageWorkflow`, `ToggleGroupReactionWorkflow`, `VoteGroupPollWorkflow`, `CloseGroupPollWorkflow`, `PinGroupMessageWorkflow`, `UnpinGroupMessageWorkflow`, `MarkGroupConversationReadWorkflow` and `SendGroupIndicatorWorkflow`.
 
 ## General operations
 

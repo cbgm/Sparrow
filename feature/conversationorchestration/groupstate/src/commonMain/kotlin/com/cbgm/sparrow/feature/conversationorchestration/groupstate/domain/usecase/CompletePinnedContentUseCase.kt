@@ -10,13 +10,16 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repo
  */
 class CompletePinnedContentUseCase(
     private val pinRepository: GroupPinRepository,
-    private val requireGroupAdminContext: RequireGroupAdminContextUseCase
+    private val requireGroupAdminContext: RequireGroupAdminContextUseCase,
+    private val loadPinnableMessageParts: LoadPinnableMessagePartsUseCase
 ) {
     suspend operator fun invoke(): Result<Int> =
         safeSuspendCall(logFailure = false) {
-            pinRepository.findGroupIdsWithIncompleteParts().getOrThrow().count { groupId ->
-                requireGroupAdminContext(groupId, ADMIN_ACTION).isSuccess &&
-                    pinRepository.completeParts(groupId).getOrThrow()
+            pinRepository.findIncompletePins().getOrThrow().count { pin ->
+                requireGroupAdminContext(pin.groupId, ADMIN_ACTION).isSuccess &&
+                    pinRepository
+                        .completeParts(pin.groupId, loadPinnableMessageParts(pin.messageId).getOrThrow())
+                        .getOrThrow()
             }
         }
 

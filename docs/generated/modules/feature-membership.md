@@ -10,11 +10,11 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/membership` |
 | Build file | `feature/membership/build.gradle.kts` |
-| Kotlin files | 138 |
-| Production Kotlin files | 126 |
+| Kotlin files | 146 |
+| Production Kotlin files | 134 |
 | Test Kotlin files | 12 |
 | Resource files | 0 |
-| Direct dependencies | 5 |
+| Direct dependencies | 6 |
 | Direct dependents | 9 |
 
 ## Source sets
@@ -30,6 +30,7 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:core:util`](../modules/core-util.md)
 - [`:data:database`](../modules/data-database.md)
 - [`:data:datastore`](../modules/data-datastore.md)
+- [`:feature:identity`](../modules/feature-identity.md)
 - [`:protocol`](../modules/protocol.md)
 
 ## Dependents

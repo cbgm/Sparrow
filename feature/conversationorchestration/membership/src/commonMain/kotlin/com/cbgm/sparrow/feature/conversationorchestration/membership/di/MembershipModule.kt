@@ -16,6 +16,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repo
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.AcceptParticipantVerificationReceiptUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.AcceptVerificationSnapshotRequestUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.ActivateRemoteGroupParticipantUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.AddGroupParticipantUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.ApplyIncomingGroupRemovalUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.ApplyVerificationSnapshotUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.BroadcastGroupVerificationSnapshotUseCase
@@ -23,20 +25,26 @@ import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.ConfirmGroupMemberIdentityUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.ConfirmParticipantVerificationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.DiscardDeclinedGroupConversationUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.FindGroupConversationKindUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.FindGroupMemberRemovalProgressUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.FindMemberDisplayNameUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.GetTrustedGroupAuthorityUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.FinishGroupConversationDeletionUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.GetGroupMembershipContextUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.GetGroupParticipantIdsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.GroupVerificationInputsUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.InstallGroupConversationWelcomeUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.LoadGroupVerificationSignerUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.LoadMutualMemberIdentityUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.PrepareGroupConversationDeletionUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.RecordGroupConversationWelcomeRestartUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.RecordGroupInvitationUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.RecordRemoteGroupMemberAddedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.RefreshOwnedGroupVerificationUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.RemoveGroupParticipantUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.RequestGroupVerificationSnapshotUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.RequireMemberPhoneNumberUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.ResolveGroupVerificationRoleUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.ResolveSigningIdentityContactUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.SendAdminVerificationReceiptUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.SendGroupVerificationSnapshotUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.StageIncomingGroupConversationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.workflow.administration.AddGroupMembersWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.workflow.administration.CreateGroupWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.workflow.administration.DeleteGroupWorkflow
@@ -80,7 +88,6 @@ private fun Module.registerData() {
 
 private fun Module.registerUseCases() {
     singleOf(::ConfirmGroupMemberIdentityUseCase)
-    singleOf(::RequireMemberPhoneNumberUseCase)
     singleOf(::AcceptParticipantVerificationReceiptUseCase)
     singleOf(::AcceptVerificationSnapshotRequestUseCase)
     singleOf(::ApplyIncomingGroupRemovalUseCase)
@@ -89,7 +96,6 @@ private fun Module.registerUseCases() {
     singleOf(::CheckGroupOwnershipUseCase)
     singleOf(::ConfirmParticipantVerificationUseCase)
     singleOf(::FindGroupMemberRemovalProgressUseCase)
-    singleOf(::FindMemberDisplayNameUseCase)
     singleOf(::GroupVerificationInputsUseCase)
     singleOf(::LoadGroupVerificationSignerUseCase)
     singleOf(::RecordGroupInvitationUseCase)
@@ -99,9 +105,19 @@ private fun Module.registerUseCases() {
     singleOf(::SendAdminVerificationReceiptUseCase)
     singleOf(::SendGroupVerificationSnapshotUseCase)
     singleOf(::DiscardDeclinedGroupConversationUseCase)
-    singleOf(::LoadMutualMemberIdentityUseCase)
-    singleOf(::GetTrustedGroupAuthorityUseCase)
     singleOf(::ResolveGroupVerificationRoleUseCase)
+    singleOf(::FindGroupConversationKindUseCase)
+    singleOf(::StageIncomingGroupConversationUseCase)
+    singleOf(::GetGroupMembershipContextUseCase)
+    singleOf(::RemoveGroupParticipantUseCase)
+    singleOf(::ActivateRemoteGroupParticipantUseCase)
+    singleOf(::RecordRemoteGroupMemberAddedUseCase)
+    singleOf(::AddGroupParticipantUseCase)
+    singleOf(::FinishGroupConversationDeletionUseCase)
+    singleOf(::PrepareGroupConversationDeletionUseCase)
+    singleOf(::GetGroupParticipantIdsUseCase)
+    singleOf(::InstallGroupConversationWelcomeUseCase)
+    singleOf(::RecordGroupConversationWelcomeRestartUseCase)
 }
 
 private fun Module.registerInternalWorkflows() {

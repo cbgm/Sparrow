@@ -17,11 +17,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import com.cbgm.sparrow.core.base.messagepart.ui.model.TextUi
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -49,8 +51,11 @@ internal fun TextMessageBubbleBody(
                     modifier = Modifier.padding(padding)
                 )
             } else {
+                // A bubble pads its text by the screen's small spacing (none with a safety warning, which fills it).
+                val bubblePadding = if (safetyWarning != null) MaterialTheme.spacing.zero else MaterialTheme.spacing.small
                 TextContent(
                     parts = textPart.text.toTextContentParts(),
+                    previewBleed = padding + bubblePadding,
                     modifier = Modifier.padding(padding)
                 )
             }
@@ -71,6 +76,7 @@ internal val LocalTrailingMetadataSize = staticCompositionLocalOf<DpSize?> { nul
 @Composable
 private fun TextContent(
     parts: List<TextContentPart>,
+    previewBleed: Dp,
     modifier: Modifier = Modifier
 ) {
     val trailingRoom = LocalTrailingMetadataSize.current
@@ -83,8 +89,13 @@ private fun TextContent(
                 is TextContentPart.Text ->
                     NonEmptyTextWithRoom(text = part.text, room = trailingRoom.takeIf { index == parts.lastIndex })
 
+                // The preview fills the bubble to its edges, its text lines up with the bubble's text.
                 is TextContentPart.LinkPreview ->
-                    LinkPreview(url = part.url)
+                    LinkPreview(
+                        url = part.url,
+                        textPadding = previewBleed,
+                        modifier = Modifier.bleedHorizontally(previewBleed)
+                    )
             }
         }
     }
@@ -123,6 +134,21 @@ private fun TextWithRoom(
 }
 
 private const val TRAILING_ROOM = "trailingRoom"
+
+/** Lays the content out [bleed] wider on both sides than its place, over the padding around it. */
+private fun Modifier.bleedHorizontally(bleed: Dp): Modifier =
+    layout { measurable, constraints ->
+        val bleedPx = bleed.roundToPx()
+        val extra = bleedPx * 2
+        val maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth + extra else constraints.maxWidth
+        val placeable =
+            measurable.measure(
+                constraints.copy(minWidth = (constraints.minWidth + extra).coerceAtMost(maxWidth), maxWidth = maxWidth)
+            )
+        layout((placeable.width - extra).coerceAtLeast(0), placeable.height) {
+            placeable.place(-bleedPx, 0)
+        }
+    }
 
 @Composable
 private fun FailedTextContent(

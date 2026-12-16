@@ -16,6 +16,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
+import com.cbgm.sparrow.core.ui.device.shareChooser
 import com.cbgm.sparrow.feature.media.device.renderQrCode
 import com.cbgm.sparrow.feature.payment.device.mapper.toQrCodeRenderRequest
 import com.cbgm.sparrow.resources.Res
@@ -76,7 +77,7 @@ actual fun PaymentImageLauncher(request: PaymentImageRequest?, onComplete: (Bool
                 context.revokeUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 file.delete()
             }, 300_000L)
-            launcher.launch(Intent.createChooser(intent, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            launcher.launch(context.shareChooser(intent, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
         } catch (error: kotlinx.coroutines.CancellationException) {
             sharedUri?.let { context.revokeUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             sharedFile?.delete()

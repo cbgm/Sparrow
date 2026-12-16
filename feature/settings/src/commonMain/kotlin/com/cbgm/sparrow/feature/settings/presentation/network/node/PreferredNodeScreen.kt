@@ -3,7 +3,6 @@ package com.cbgm.sparrow.feature.settings.presentation.network.node
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +29,8 @@ import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowRadio
 import com.cbgm.sparrow.core.ui.component.SparrowSearchField
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -71,17 +72,13 @@ fun PreferredNodeScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = listState,
-            contentPadding = PaddingValues(
-                start = MaterialTheme.spacing.screenPadding,
-                end = MaterialTheme.spacing.screenPadding,
-                top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.small,
-                bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.medium
-            ),
+            contentPadding = screenListPadding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.base)
         ) {
             item(key = "hint") {
                 Text(
                     text = stringResource(Res.string.feature_settings_preferred_node_hint),
+                    modifier = Modifier.padding(screenHorizontalPadding()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -101,12 +98,13 @@ fun PreferredNodeScreen(
                     searchQuery = uiState.query,
                     onSearchQueryChanged = { onUiEvent(PreferredNodeUiEvent.QueryChanged(it)) },
                     onClear = { onUiEvent(PreferredNodeUiEvent.QueryCleared) },
-                    placeholder = stringResource(Res.string.feature_settings_preferred_node_search)
+                    placeholder = stringResource(Res.string.feature_settings_preferred_node_search),
+                    modifier = Modifier.padding(screenHorizontalPadding())
                 )
             }
 
             if (uiState.isLoading) {
-                item(key = "loading") { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+                item(key = "loading") { LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(screenHorizontalPadding())) }
             }
 
             status?.let { text ->
@@ -124,7 +122,7 @@ fun PreferredNodeScreen(
                 )
                 if (index < uiState.nodes.lastIndex) {
                     HorizontalDivider(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().padding(screenHorizontalPadding()),
                         thickness = Dimens.Base.dividerThickness,
                         color = MaterialTheme.colorScheme.divider
                     )
@@ -150,6 +148,7 @@ private fun StatusText(text: String) {
         text = text,
         modifier = Modifier
             .fillMaxWidth()
+            .padding(screenHorizontalPadding())
             .padding(vertical = MaterialTheme.spacing.small),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -168,6 +167,7 @@ private fun NodeChoiceRow(
             Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
+                .padding(screenHorizontalPadding())
                 .padding(vertical = MaterialTheme.spacing.base),
         verticalAlignment = Alignment.CenterVertically
     ) {

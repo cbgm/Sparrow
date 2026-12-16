@@ -9,6 +9,7 @@ import com.cbgm.sparrow.feature.avatar.domain.usecase.ClearAvatarEditorUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.CropAvatarEditorSourceUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.PrepareAvatarEditorSourceUseCase
 import com.cbgm.sparrow.feature.avatar.presentation.editor.model.AvatarEditorUiState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -16,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.decodeToImageBitmap
 
 internal class AvatarEditorViewModel(
     private val prepareSource: PrepareAvatarEditorSourceUseCase,
@@ -34,8 +37,9 @@ internal class AvatarEditorViewModel(
         viewModelScope.launch {
             _uiState.value = AvatarEditorUiState(isPreparing = true)
             prepareSource(bytes)
-                .onSuccess { source ->
-                    _uiState.value = AvatarEditorUiState(image = source.image)
+                .mapCatching { withContext(Dispatchers.Default) { bytes.decodeToImageBitmap() } }
+                .onSuccess { image ->
+                    _uiState.value = AvatarEditorUiState(image = image)
                 }.onFailure { error ->
                     SparrowLog.error("AvatarEditorViewModel", "Could not prepare profile picture", error)
                     _uiState.value = AvatarEditorUiState(error = error)

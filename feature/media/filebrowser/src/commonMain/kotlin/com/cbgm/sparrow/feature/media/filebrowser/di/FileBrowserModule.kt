@@ -32,7 +32,7 @@ val fileBrowserModule =
                 getRoot = get(),
                 browseDirectory = get(),
                 readFile = get(),
-                mediaFiles = get(),
+                deleteMediaSelectionFiles = get(),
                 prepareMediaSelection = get()
             )
         }

@@ -7,7 +7,6 @@ import com.cbgm.sparrow.data.database.device.buildSparrowDatabase
 import com.cbgm.sparrow.data.database.factory.createAndroidDatabaseBuilder
 import com.cbgm.sparrow.data.database.identity.LocalIdentityDataResetter
 import com.cbgm.sparrow.data.database.identity.RoomLocalIdentityDataResetter
-import com.cbgm.sparrow.data.database.mailbox.RoomMailboxRouteRepository
 import com.cbgm.sparrow.data.database.outbox.RoomProtocolOutbox
 import com.cbgm.sparrow.data.database.security.AndroidDatabaseKeyStorage
 import com.cbgm.sparrow.data.database.security.AndroidStoredFileEncryption
@@ -18,7 +17,6 @@ import com.cbgm.sparrow.data.database.security.StoredFileEncryption
 import com.cbgm.sparrow.data.database.transaction.DatabaseTransactionRunner
 import com.cbgm.sparrow.data.database.transaction.RoomDatabaseTransactionRunner
 import com.cbgm.sparrow.data.database.util.DatabaseConstants
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import okio.FileSystem
 import okio.Path
@@ -214,10 +212,6 @@ val androidDatabaseModule = module {
 
     single {
         get<SparrowDatabase>().linkPreviewDao()
-    }
-
-    single<MailboxRouteRepository> {
-        RoomMailboxRouteRepository(dao = get())
     }
 
     single<ProtocolOutbox> {

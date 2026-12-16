@@ -26,20 +26,22 @@ import com.cbgm.sparrow.core.ui.component.SparrowDestructiveButton
 import com.cbgm.sparrow.core.ui.component.SparrowScrollScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSecondaryButton
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
+import com.cbgm.sparrow.feature.messaging.domain.model.TransportDiagnosticConnectionState
+import com.cbgm.sparrow.feature.messaging.domain.model.TransportDiagnostics
+import com.cbgm.sparrow.feature.messaging.domain.model.TransportNodeDiagnostic
+import com.cbgm.sparrow.feature.messaging.domain.model.TransportNodeDiagnosticState
 import com.cbgm.sparrow.feature.settings.domain.model.BuildInfo
 import com.cbgm.sparrow.feature.settings.presentation.developer.components.DeveloperErrorLogCard
 import com.cbgm.sparrow.feature.settings.presentation.developer.components.NetworkDiagnosticsCard
 import com.cbgm.sparrow.feature.settings.presentation.developer.components.SettingsSection
 import com.cbgm.sparrow.feature.settings.presentation.developer.model.DeveloperMenuUiEvent
 import com.cbgm.sparrow.feature.settings.presentation.developer.model.DeveloperMenuUiState
-import com.cbgm.sparrow.feature.transport.domain.model.TransportDiagnosticConnectionState
-import com.cbgm.sparrow.feature.transport.domain.model.TransportDiagnostics
-import com.cbgm.sparrow.feature.transport.domain.model.TransportNodeDiagnostic
-import com.cbgm.sparrow.feature.transport.domain.model.TransportNodeDiagnosticState
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_build_type
 import com.cbgm.sparrow.resources.base_clear_local_data
@@ -76,12 +78,7 @@ fun DeveloperMenuScreen(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(
-                        top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.screenPadding,
-                        bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.screenPadding,
-                        start = MaterialTheme.spacing.screenPadding,
-                        end = MaterialTheme.spacing.screenPadding
-                    ),
+                    .padding(screenListPadding(innerPadding)),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.base)
         ) {
             BuildInfoCard(buildInfo = uiState.buildInfo)
@@ -170,10 +167,12 @@ private fun DangerZoneCard(
         Text(
             text = stringResource(Res.string.feature_settings_danger_zone_description),
             modifier =
-                Modifier.padding(
-                    top = MaterialTheme.spacing.base.div(2),
-                    bottom = MaterialTheme.spacing.small
-                ),
+                Modifier
+                    .padding(screenHorizontalPadding())
+                    .padding(
+                        top = MaterialTheme.spacing.base.div(2),
+                        bottom = MaterialTheme.spacing.small
+                    ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -181,7 +180,7 @@ private fun DangerZoneCard(
         SparrowDestructiveButton(
             onClick = onClearLocalData,
             enabled = !isClearingLocalData,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(screenHorizontalPadding()),
             content = {
                 if (isClearingLocalData) {
                     CircularProgressIndicator(
@@ -202,14 +201,16 @@ private fun DangerZoneCard(
 
         SparrowSecondaryButton(
             onClick = onSimulateKeyLoss,
-            text = stringResource(Res.string.feature_settings_simulate_key_loss)
+            text = stringResource(Res.string.feature_settings_simulate_key_loss),
+            modifier = Modifier.padding(screenHorizontalPadding())
         )
 
         Spacer(modifier = Modifier.size(MaterialTheme.spacing.base))
 
         SparrowSecondaryButton(
             onClick = onDisableDeveloperMode,
-            text = stringResource(Res.string.feature_settings_disable_developer_mode)
+            text = stringResource(Res.string.feature_settings_disable_developer_mode),
+            modifier = Modifier.padding(screenHorizontalPadding())
         )
     }
 }
@@ -223,6 +224,7 @@ private fun BuildInfoRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .padding(screenHorizontalPadding())
                 .padding(vertical = MaterialTheme.spacing.base),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically

@@ -55,6 +55,7 @@ import com.cbgm.sparrow.core.ui.component.SparrowApprovalButton
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSearchField
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.media.filebrowser.presentation.model.FileBrowserEntryKindUi
@@ -123,7 +124,7 @@ fun FileBrowserScreen(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = innerPadding
+                    contentPadding = screenListPadding(innerPadding)
                 ) {
                     item(key = "breadcrumbs") {
                         Breadcrumbs(
@@ -266,7 +267,7 @@ private fun FileEntryRow(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = MaterialTheme.spacing.screenPadding, vertical = MaterialTheme.spacing.micro),
+            .padding(vertical = MaterialTheme.spacing.micro),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.background
     ) {

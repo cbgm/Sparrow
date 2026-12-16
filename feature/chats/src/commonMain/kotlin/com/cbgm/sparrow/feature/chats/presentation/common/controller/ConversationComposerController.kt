@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.chats.presentation.common.controller
 
+import com.cbgm.sparrow.core.base.messagepart.domain.model.MessageAttachmentPolicy
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Text
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
@@ -16,6 +17,8 @@ import com.cbgm.sparrow.feature.chats.domain.usecase.draft.SaveConversationDraft
 import com.cbgm.sparrow.feature.media.presentation.mapper.toDomain
 import com.cbgm.sparrow.feature.media.presentation.mapper.toUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionUi
+import com.cbgm.sparrow.feature.share.domain.model.SharedContent
+import com.cbgm.sparrow.feature.share.domain.usecase.TakePendingShareUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
@@ -37,6 +40,7 @@ class ConversationComposerController(
     private val media: ConversationMediaController,
     private val getDraft: GetConversationDraftUseCase,
     private val saveDraft: SaveConversationDraftUseCase,
+    private val takePendingShare: TakePendingShareUseCase,
     private val applicationScope: ApplicationCoroutineScope
 ) {
     private val logger = SparrowLog.withTag("ConversationComposerController")
@@ -60,12 +64,16 @@ class ConversationComposerController(
     // Saves run one after the other in the application scope, so leaving the chat does not cut the last one off.
     private val saves = Channel<ConversationDraft>(Channel.UNLIMITED)
 
-    /** Opens the conversation's draft and keeps it saved; [onMissingAttachments] hears of attachments left out. */
+    /**
+     * Opens the conversation's draft, adds what another app shared to this chat, and keeps it saved.
+     * [onMissingAttachments] hears of draft attachments left out, [onSharedItemsSkipped] of shared items that did not fit.
+     */
     @OptIn(FlowPreview::class)
     internal fun bind(
         conversationId: String,
         scope: CoroutineScope,
-        onMissingAttachments: (Int) -> Unit
+        onMissingAttachments: (Int) -> Unit,
+        onSharedItemsSkipped: (Int) -> Unit
     ) {
         this.conversationId = conversationId
         applicationScope.launch {
@@ -78,6 +86,8 @@ class ConversationComposerController(
             }
             if (stored != null) restore(stored, onMissingAttachments)
             draftRead = true
+            // A share picked for this chat may still be copying; the composer is usable meanwhile.
+            launch { takePendingShare(conversationId)?.let { shared -> addShared(shared, onSharedItemsSkipped) } }
             combine(_messageText, _replyToMessageId, _editingMessageId, media.selected) { _, _, _, _ -> currentDraft() }
                 .drop(1)
                 .debounce(SAVE_DELAY_MILLISECONDS.milliseconds)
@@ -189,6 +199,27 @@ class ConversationComposerController(
         _replyToMessageId.value = stored.draft.replyToMessageId.orEmpty()
         media.restore(stored.draft.media.map { it.toUi() })
         if (stored.missingAttachmentCount > 0) onMissingAttachments(stored.missingAttachmentCount)
+    }
+
+    // Shared content goes after what the composer already holds, within the attachment limits.
+    private fun addShared(shared: SharedContent, onSkipped: (Int) -> Unit) {
+        if (shared.text.isNotEmpty()) {
+            val current = _messageText.value.trimEnd()
+            _messageText.value = if (current.isEmpty()) shared.text else "$current\n${shared.text}"
+        }
+        val kept = media.selected.value.toMutableList()
+        val dropped = mutableListOf<MediaSelectionUi>()
+        for (item in shared.media.map { it.toUi() }) {
+            val fits =
+                kept.size < MessageAttachmentPolicy.MAX_ATTACHMENTS_PER_MESSAGE &&
+                    kept.sumOf(MediaSelectionUi::byteSize) + item.byteSize <= MessageAttachmentPolicy.MAX_TOTAL_ATTACHMENT_BYTES
+            if (fits) kept += item else dropped += item
+        }
+        media.restore(kept)
+        media.deleteLocalCopies(dropped)
+        persist(currentDraft())
+        val skipped = shared.skippedCount + dropped.size
+        if (skipped > 0) onSkipped(skipped)
     }
 
     // While editing, the parked draft is what is kept.

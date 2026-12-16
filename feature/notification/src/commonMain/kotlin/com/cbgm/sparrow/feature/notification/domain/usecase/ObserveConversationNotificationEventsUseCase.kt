@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.notification.domain.usecase
 
 import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverview
-import com.cbgm.sparrow.feature.chats.domain.repository.overview.ConversationOverviewRepository
+import com.cbgm.sparrow.feature.chats.domain.usecase.overview.ObserveConversationOverviewsUseCase
 import com.cbgm.sparrow.feature.notification.domain.model.AppVisibilityState
 import com.cbgm.sparrow.feature.notification.domain.model.ConversationNotification
 import com.cbgm.sparrow.feature.notification.domain.model.ConversationNotificationEvent
@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 class ObserveConversationNotificationEventsUseCase(
-    private val conversationOverviewRepository: ConversationOverviewRepository,
+    private val observeConversationOverviews: ObserveConversationOverviewsUseCase,
     private val appVisibilityState: AppVisibilityState
 ) {
     operator fun invoke(): Flow<ConversationNotificationEvent> =
@@ -17,7 +17,7 @@ class ObserveConversationNotificationEventsUseCase(
             var unreadCounts: Map<String, Int> = emptyMap()
             var hasInitialSnapshot = false
 
-            conversationOverviewRepository.observeAll().collect { conversations ->
+            observeConversationOverviews().collect { conversations ->
                 val nextUnreadCounts =
                     conversations.associate { conversation ->
                         conversation.id to conversation.unreadCount

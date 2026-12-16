@@ -10,16 +10,15 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/safety` |
 | Build file | `feature/safety/build.gradle.kts` |
-| Kotlin files | 38 |
-| Production Kotlin files | 32 |
-| Test Kotlin files | 6 |
-| Resource files | 1 |
+| Kotlin files | 36 |
+| Production Kotlin files | 31 |
+| Test Kotlin files | 5 |
+| Resource files | 0 |
 | Direct dependencies | 5 |
 | Direct dependents | 5 |
 
 ## Source sets
 
-- `androidDeviceTest`
 - `commonMain`
 - `commonTest`
 

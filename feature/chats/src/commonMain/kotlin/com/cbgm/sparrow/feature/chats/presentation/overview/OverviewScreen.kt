@@ -45,6 +45,8 @@ import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
 import com.cbgm.sparrow.core.ui.component.SparrowSwipeRevealItem
 import com.cbgm.sparrow.core.ui.component.SwipeActionTone
 import com.cbgm.sparrow.core.ui.component.SwipeRevealAction
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -148,7 +150,7 @@ private fun Content(
 
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = innerPadding,
+                    contentPadding = screenListPadding(innerPadding),
                     state = listState
                 ) {
                     if (uiState.waitingForRoute) {
@@ -235,7 +237,7 @@ private fun LazyListScope.messageSearchSection(
         key = { _, searchResult -> searchResult.messageId }
     ) { index, searchResult ->
 
-        Column(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.screenPadding)) {
+        Column {
             SearchResultItem(
                 result = searchResult,
                 onClick = { onResultClick(searchResult) }
@@ -244,7 +246,8 @@ private fun LazyListScope.messageSearchSection(
             if (index < messageSearchResults.lastIndex) {
                 HorizontalDivider(
                     modifier = Modifier
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .padding(screenHorizontalPadding()),
                     thickness = Dimens.Base.dividerThickness,
                     color = MaterialTheme.colorScheme.divider
                 )

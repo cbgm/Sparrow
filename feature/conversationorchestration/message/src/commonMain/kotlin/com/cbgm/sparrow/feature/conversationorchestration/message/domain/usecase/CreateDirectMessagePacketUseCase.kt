@@ -1,18 +1,23 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.PrepareOutgoingAttachmentsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredOutgoingMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.DirectMessagePacketFactory
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
+import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 /** Builds a new packet for a persisted direct message. */
 class CreateDirectMessagePacketUseCase(
     private val messageRepository: DirectMessageRepository,
-    private val attachmentRepository: MessageAttachmentOperationsRepository,
-    private val packetFactory: DirectMessagePacketFactory
+    private val prepareOutgoingAttachments: PrepareOutgoingAttachmentsUseCase,
+    private val packetFactory: DirectMessagePacketFactory,
+    private val requireLocalPhoneNumber: RequireLocalPhoneNumberUseCase,
+    private val getMessageProfilePictureMetadata: GetMessageProfilePictureMetadataUseCase
 ) {
     /**
      * A message stored just now: its text is still in memory, its attachments are uploaded here (storing does not
@@ -24,8 +29,10 @@ class CreateDirectMessagePacketUseCase(
                 packetFactory.create(
                     messageId = stored.message.id,
                     text = stored.text,
-                    parts = attachmentRepository.prepareOutgoing(stored.message.id).getOrThrow(),
-                    replyToMessageId = stored.message.replyToMessageId
+                    parts = prepareOutgoingAttachments(stored.message.id).getOrThrow(),
+                    replyToMessageId = stored.message.replyToMessageId,
+                    senderPhoneNumber = requireLocalPhoneNumber().getOrThrow(),
+                    profilePicture = getMessageProfilePictureMetadata().getOrElse { ProfilePictureMetadata() }
                 ).getOrThrow()
             link(stored.message.id, packet, missingMessage = "Stored direct message was not found")
             packet
@@ -55,8 +62,10 @@ class CreateDirectMessagePacketUseCase(
         packetFactory.create(
             messageId = message.id,
             text = messageRepository.findText(message.id).getOrThrow().orEmpty(),
-            parts = attachmentRepository.prepareOutgoing(message.id).getOrThrow(),
-            replyToMessageId = message.replyToMessageId
+            parts = prepareOutgoingAttachments(message.id).getOrThrow(),
+            replyToMessageId = message.replyToMessageId,
+            senderPhoneNumber = requireLocalPhoneNumber().getOrThrow(),
+            profilePicture = getMessageProfilePictureMetadata().getOrElse { ProfilePictureMetadata() }
         ).getOrThrow()
 
     /** The message is loaded again because other workflows may have changed it since it was read. */

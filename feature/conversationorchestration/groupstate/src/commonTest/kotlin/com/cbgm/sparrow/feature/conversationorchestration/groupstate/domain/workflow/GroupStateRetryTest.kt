@@ -2,6 +2,14 @@ package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.wor
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoard
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalAttachmentsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DownloadAttachmentUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.LoadAttachmentContentUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveConversationPartsUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.FindPublishPendingGroupAvatarsUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.GetGroupAvatarUseCase
+import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
@@ -18,8 +26,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.pack
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CompletePinnedContentUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateExpenseBoardUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupTitlePacketsUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindExpenseBoardClosureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.FindUnpublishedGroupStateUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LoadPinnableMessagePartsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.PrepareEmptyGroupPinUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.PrepareGroupTitleUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.RequireGroupAdminContextUseCase
@@ -31,10 +39,19 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.work
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.pin.PublishGroupPinWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.pin.UnpinGroupMessageWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.runtime.UnpublishedGroupStateRunner
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DeleteLocalExpenseReceiptsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EnqueueGroupPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordPacketSendFailureUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.DeleteLocalExpenseReceiptsUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.FindExpenseBoardClosureUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpenseBoardClosuresUseCase
+import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpensesUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetInviteProfilePictureMetadataUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadataUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.GetLocalGroupIdentityUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DownloadBlobUseCase
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
 import kotlinx.coroutines.CompletableDeferred
@@ -194,11 +211,25 @@ class GroupStateRetryTest {
     private val enqueue = EnqueueGroupPacketsUseCase(outbox, RecordPacketSendFailureUseCase(WorkflowEngineStub))
     private val admin =
         RequireGroupAdminContextUseCase(
-            AuthorizeGroupMetadataUseCase(FakeGroupMembershipRepository(recipients = RECIPIENTS)),
-            FakeSigningKeys
+            AuthorizeGroupMetadataUseCase(
+                FakeGroupMembershipRepository(recipients = RECIPIENTS),
+                GetLocalGroupIdentityUseCase(
+                    GetLocalPublicIdentityUseCase(FakeSigningKeys),
+                    GetLocalSigningKeyPairUseCase(FakeSigningKeys),
+                    RequireLocalPhoneNumberUseCase(FakeLocalProfile),
+                    GetInviteProfilePictureMetadataUseCase(GetLocalProfilePictureUseCase(NoProfilePicture))
+                )
+            ),
+            GetLocalSigningKeyPairUseCase(FakeSigningKeys)
         )
     private val findUnpublished =
-        FindUnpublishedGroupStateUseCase(titles, FakeDescriptionRepository, FakeAvatarRepository, pins)
+        FindUnpublishedGroupStateUseCase(
+            titles,
+            FakeDescriptionRepository,
+            FindPublishPendingGroupAvatarsUseCase(FakeAvatarRepository),
+            GetGroupAvatarUseCase(FakeAvatarRepository),
+            pins
+        )
     private val engine = workflowEngine()
 
     private fun changeTitleWorkflow(engine: WorkflowEngine) =
@@ -218,7 +249,15 @@ class GroupStateRetryTest {
             saveGroupPin = SaveGroupPinUseCase(pins)
         )
 
-    private fun recoveryRunner() = UnpublishedGroupStateRunner(engine, findUnpublished, CompletePinnedContentUseCase(pins, admin))
+    private fun recoveryRunner() = UnpublishedGroupStateRunner(
+        engine,
+        findUnpublished,
+        CompletePinnedContentUseCase(
+            pins,
+            admin,
+            LoadPinnableMessagePartsUseCase(GetMessagePartsUseCase(FakeAttachmentOperations()), LoadAttachmentContentUseCase(FakeAttachmentFiles, DownloadAttachmentUseCase(NoAttachmentBlobs, DownloadBlobUseCase(NoBlobTransfers))))
+        )
+    )
 
     private fun workflowEngine(titleCodec: GroupTitlePacketCodec = FakeTitleCodec): WorkflowEngine {
         lateinit var engine: WorkflowEngine
@@ -245,13 +284,16 @@ class GroupStateRetryTest {
                         engine = engine,
                         pinRepository = pins,
                         requireGroupAdminContext = admin,
-                        findExpenseBoardClosure = FindExpenseBoardClosureUseCase(attachments),
+                        findExpenseBoardClosure = FindExpenseBoardClosureUseCase(ObserveExpenseBoardClosuresUseCase(ObserveConversationPartsUseCase(attachments))),
                         createExpenseBoard = CreateExpenseBoardUseCase(),
                         prepareEmptyGroupPin = PrepareEmptyGroupPinUseCase(),
                         createGroupPinPackets = createGroupPinPackets(),
                         enqueueGroupPackets = enqueue,
                         saveGroupPin = SaveGroupPinUseCase(pins),
-                        deleteLocalExpenseReceipts = DeleteLocalExpenseReceiptsUseCase(attachments, FakeAttachmentFiles)
+                        deleteLocalExpenseReceipts = DeleteLocalExpenseReceiptsUseCase(
+                            ObserveExpensesUseCase(ObserveConversationPartsUseCase(attachments)),
+                            DeleteLocalAttachmentsUseCase(FakeAttachmentFiles)
+                        )
                     ),
                     RecordingSendMessageWorkflow()
                 )

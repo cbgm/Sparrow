@@ -10,12 +10,12 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `protocol` |
 | Directory | `protocol` |
 | Build file | `protocol/build.gradle.kts` |
-| Kotlin files | 109 |
-| Production Kotlin files | 88 |
+| Kotlin files | 113 |
+| Production Kotlin files | 92 |
 | Test Kotlin files | 21 |
 | Resource files | 1 |
 | Direct dependencies | 3 |
-| Direct dependents | 19 |
+| Direct dependents | 22 |
 
 ## Source sets
 
@@ -32,8 +32,10 @@ Generated automatically by `./gradlew architectureReport`.
 ## Dependents
 
 - [`:data:database`](../modules/data-database.md)
+- [`:feature:applock`](../modules/feature-applock.md)
 - [`:feature:attachments`](../modules/feature-attachments.md)
 - [`:feature:avatar`](../modules/feature-avatar.md)
+- [`:feature:backup`](../modules/feature-backup.md)
 - [`:feature:chats`](../modules/feature-chats.md)
 - [`:feature:contacts`](../modules/feature-contacts.md)
 - [`:feature:conversationorchestration:delivery`](../modules/feature-conversationorchestration-delivery.md)
@@ -46,7 +48,8 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:membership`](../modules/feature-membership.md)
 - [`:feature:messaging`](../modules/feature-messaging.md)
 - [`:feature:notification`](../modules/feature-notification.md)
+- [`:feature:onboarding`](../modules/feature-onboarding.md)
 - [`:feature:polls`](../modules/feature-polls.md)
-- [`:feature:transport`](../modules/feature-transport.md)
+- [`:feature:settings`](../modules/feature-settings.md)
 - [`:feature:voice`](../modules/feature-voice.md)
 - [`:shared`](../modules/shared.md)

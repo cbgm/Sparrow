@@ -1,7 +1,9 @@
 package com.cbgm.sparrow.feature.media.di
 
+import com.cbgm.sparrow.feature.media.data.datasource.GalleryMediaDataSource
 import com.cbgm.sparrow.feature.media.data.datasource.MediaSelectionFileDataSource
 import com.cbgm.sparrow.feature.media.data.datasource.PickedFileDataSource
+import com.cbgm.sparrow.feature.media.device.IosGalleryMediaDataSource
 import com.cbgm.sparrow.feature.media.device.IosMediaSelectionFileDataSource
 import com.cbgm.sparrow.feature.media.device.IosPickedFileDataSource
 import org.koin.core.module.dsl.bind
@@ -14,4 +16,5 @@ actual val platformMediaModule =
         singleOf(::IosPickedFileDataSource) {
             bind<PickedFileDataSource>()
         }
+        single<GalleryMediaDataSource> { IosGalleryMediaDataSource() }
     }

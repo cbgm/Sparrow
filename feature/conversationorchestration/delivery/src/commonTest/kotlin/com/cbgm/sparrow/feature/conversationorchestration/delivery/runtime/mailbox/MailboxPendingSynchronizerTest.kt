@@ -5,17 +5,26 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.datasour
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxPendingSynchronizerTest.Companion.LETTER
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxPendingSynchronizerTest.Companion.SPOOFED_LETTER
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxPendingSynchronizerTest.Companion.UNCHECKED_LETTER
+import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
+import com.cbgm.sparrow.feature.messaging.domain.model.InvalidInvitationLetterException
+import com.cbgm.sparrow.feature.messaging.domain.model.InvitationLetterContent
+import com.cbgm.sparrow.feature.messaging.domain.model.InvitationMailbox
+import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationLetterRepository
+import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationMailboxRepository
+import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository
+import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRouteRepository
+import com.cbgm.sparrow.feature.messaging.domain.usecase.AcknowledgeMailboxEnvelopeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteRetiringMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetPendingMailboxEnvelopesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetReceivingInvitationMailboxesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetReceivingMailboxCredentialsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetRetiringMailboxCredentialsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.OpenInvitationLetterUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.WaitForMailboxEnvelopesUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessingResult
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessor
-import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
-import com.cbgm.sparrow.feature.transport.domain.model.InvalidInvitationLetterException
-import com.cbgm.sparrow.feature.transport.domain.model.InvitationLetterContent
-import com.cbgm.sparrow.feature.transport.domain.repository.InvitationLetterRepository
-import com.cbgm.sparrow.feature.transport.domain.repository.InvitationMailboxRepository
-import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -37,14 +46,18 @@ class MailboxPendingSynchronizerTest {
                             REACHABLE to listOf(envelope(FAILING), envelope(PROCESSED), envelope(REJECTED))
                         )
                 )
+            val routes = FakeMailboxRouteRepository(listOf(credential(UNREACHABLE), credential(REACHABLE)))
             val synchronizer =
                 MailboxPendingSynchronizer(
-                    mailboxRepository = mailboxRepository,
-                    mailboxRouteRepository = FakeMailboxRouteRepository(listOf(credential(UNREACHABLE), credential(REACHABLE))),
+                    getPendingMailboxEnvelopes = GetPendingMailboxEnvelopesUseCase(mailboxRepository),
+                    acknowledgeMailboxEnvelope = AcknowledgeMailboxEnvelopeUseCase(mailboxRepository),
+                    getRetiringMailboxCredentials = GetRetiringMailboxCredentialsUseCase(routes),
+                    getReceivingMailboxCredentials = GetReceivingMailboxCredentialsUseCase(routes),
+                    deleteRetiringMailboxCredential = DeleteRetiringMailboxCredentialUseCase(routes),
                     incomingEnvelopeProcessor = FakeProcessor,
                     resolveContactRoutingId = ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
-                    invitationMailbox = invitationMailbox(),
-                    invitationLetters = FakeLetters,
+                    getReceivingInvitationMailboxes = GetReceivingInvitationMailboxesUseCase(invitationMailbox()),
+                    openInvitationLetter = OpenInvitationLetterUseCase(FakeLetters),
                     syncState = MailboxSyncStateDataSource()
                 )
 
@@ -60,18 +73,22 @@ class MailboxPendingSynchronizerTest {
                 FakeMailboxRepository(
                     pending = mapOf(REACHABLE to emptyList(), RETIRING to listOf(envelope(PROCESSED)))
                 )
+            val routes =
+                FakeMailboxRouteRepository(
+                    credentials = listOf(credential(REACHABLE)),
+                    retiring = listOf(credential(RETIRING), credential(REVOKING).copy(revocationPending = true))
+                )
             val synchronizer =
                 MailboxPendingSynchronizer(
-                    mailboxRepository = mailboxRepository,
-                    mailboxRouteRepository =
-                        FakeMailboxRouteRepository(
-                            credentials = listOf(credential(REACHABLE)),
-                            retiring = listOf(credential(RETIRING), credential(REVOKING).copy(revocationPending = true))
-                        ),
+                    getPendingMailboxEnvelopes = GetPendingMailboxEnvelopesUseCase(mailboxRepository),
+                    acknowledgeMailboxEnvelope = AcknowledgeMailboxEnvelopeUseCase(mailboxRepository),
+                    getRetiringMailboxCredentials = GetRetiringMailboxCredentialsUseCase(routes),
+                    getReceivingMailboxCredentials = GetReceivingMailboxCredentialsUseCase(routes),
+                    deleteRetiringMailboxCredential = DeleteRetiringMailboxCredentialUseCase(routes),
                     incomingEnvelopeProcessor = FakeProcessor,
                     resolveContactRoutingId = ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
-                    invitationMailbox = invitationMailbox(),
-                    invitationLetters = FakeLetters,
+                    getReceivingInvitationMailboxes = GetReceivingInvitationMailboxesUseCase(invitationMailbox()),
+                    openInvitationLetter = OpenInvitationLetterUseCase(FakeLetters),
                     syncState = MailboxSyncStateDataSource()
                 )
 
@@ -91,15 +108,18 @@ class MailboxPendingSynchronizerTest {
             val routes = FakeMailboxRouteRepository(listOf(credential(UNREACHABLE), credential(REACHABLE)))
             val synchronizer =
                 MailboxPendingSynchronizer(
-                    mailboxRepository,
-                    routes,
+                    AcknowledgeMailboxEnvelopeUseCase(mailboxRepository),
+                    GetPendingMailboxEnvelopesUseCase(mailboxRepository),
+                    GetRetiringMailboxCredentialsUseCase(routes),
+                    GetReceivingMailboxCredentialsUseCase(routes),
+                    DeleteRetiringMailboxCredentialUseCase(routes),
                     FakeProcessor,
                     ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
-                    invitationMailbox(),
-                    FakeLetters,
+                    GetReceivingInvitationMailboxesUseCase(invitationMailbox()),
+                    OpenInvitationLetterUseCase(FakeLetters),
                     MailboxSyncStateDataSource()
                 )
-            val listener = MailboxArrivalListener(mailboxRepository, routes, synchronizer, invitationMailbox())
+            val listener = MailboxArrivalListener(WaitForMailboxEnvelopesUseCase(mailboxRepository), GetReceivingMailboxCredentialsUseCase(routes), synchronizer, GetReceivingInvitationMailboxesUseCase(invitationMailbox()))
 
             val listening = backgroundScope.launch { listener.listen() }
             advanceTimeBy(20_000.milliseconds)
@@ -122,15 +142,18 @@ class MailboxPendingSynchronizerTest {
             val routes = FakeMailboxRouteRepository(listOf(credential(UNREACHABLE, "http://silent"), credential(REACHABLE)))
             val synchronizer =
                 MailboxPendingSynchronizer(
-                    mailboxRepository,
-                    routes,
+                    AcknowledgeMailboxEnvelopeUseCase(mailboxRepository),
+                    GetPendingMailboxEnvelopesUseCase(mailboxRepository),
+                    GetRetiringMailboxCredentialsUseCase(routes),
+                    GetReceivingMailboxCredentialsUseCase(routes),
+                    DeleteRetiringMailboxCredentialUseCase(routes),
                     FakeProcessor,
                     ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
-                    invitationMailbox(),
-                    FakeLetters,
+                    GetReceivingInvitationMailboxesUseCase(invitationMailbox()),
+                    OpenInvitationLetterUseCase(FakeLetters),
                     MailboxSyncStateDataSource()
                 )
-            val listener = MailboxArrivalListener(mailboxRepository, routes, synchronizer, invitationMailbox())
+            val listener = MailboxArrivalListener(WaitForMailboxEnvelopesUseCase(mailboxRepository), GetReceivingMailboxCredentialsUseCase(routes), synchronizer, GetReceivingInvitationMailboxesUseCase(invitationMailbox()))
 
             val listening = backgroundScope.launch { listener.listen() }
             advanceTimeBy(1_000.milliseconds)
@@ -146,14 +169,18 @@ class MailboxPendingSynchronizerTest {
                 FakeMailboxRepository(
                     pending = mapOf(REACHABLE to listOf(envelope(PROCESSED).copy(senderRoutingId = "someone-else"), envelope("hidden").withoutRoutingIds()))
                 )
+            val routes = FakeMailboxRouteRepository(listOf(credential(REACHABLE)))
             val synchronizer =
                 MailboxPendingSynchronizer(
-                    mailboxRepository = mailboxRepository,
-                    mailboxRouteRepository = FakeMailboxRouteRepository(listOf(credential(REACHABLE))),
+                    getPendingMailboxEnvelopes = GetPendingMailboxEnvelopesUseCase(mailboxRepository),
+                    acknowledgeMailboxEnvelope = AcknowledgeMailboxEnvelopeUseCase(mailboxRepository),
+                    getRetiringMailboxCredentials = GetRetiringMailboxCredentialsUseCase(routes),
+                    getReceivingMailboxCredentials = GetReceivingMailboxCredentialsUseCase(routes),
+                    deleteRetiringMailboxCredential = DeleteRetiringMailboxCredentialUseCase(routes),
                     incomingEnvelopeProcessor = FakeProcessor,
                     resolveContactRoutingId = ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
-                    invitationMailbox = invitationMailbox(),
-                    invitationLetters = FakeLetters,
+                    getReceivingInvitationMailboxes = GetReceivingInvitationMailboxesUseCase(invitationMailbox()),
+                    openInvitationLetter = OpenInvitationLetterUseCase(FakeLetters),
                     syncState = MailboxSyncStateDataSource()
                 )
             FakeProcessor.senders.clear()
@@ -165,10 +192,10 @@ class MailboxPendingSynchronizerTest {
     @Test
     fun aProvenLetterFromTheInvitationMailboxIsProcessedAsItsSender() =
         runTest {
-            val mailboxRepository = FakeMailboxRepository(pending = mapOf(InvitationMailboxRepository.CONTACT_ID to listOf(envelope(LETTER))))
+            val mailboxRepository = FakeMailboxRepository(pending = mapOf(InvitationMailbox.CONTACT_ID to listOf(envelope(LETTER))))
             FakeProcessor.senders.clear()
 
-            assertEquals(1, synchronizer(mailboxRepository, invitations = listOf(credential(InvitationMailboxRepository.CONTACT_ID))).synchronize().getOrThrow())
+            assertEquals(1, synchronizer(mailboxRepository, invitations = listOf(credential(InvitationMailbox.CONTACT_ID))).synchronize().getOrThrow())
             assertEquals(listOf("scphone1_alice"), FakeProcessor.senders)
             assertEquals(listOf(LETTER), mailboxRepository.acknowledged)
         }
@@ -177,10 +204,10 @@ class MailboxPendingSynchronizerTest {
     fun aLetterThatCanNeverBeAcceptedIsDroppedAndOneThatCannotBeCheckedYetStays() =
         runTest {
             val mailboxRepository =
-                FakeMailboxRepository(pending = mapOf(InvitationMailboxRepository.CONTACT_ID to listOf(envelope(SPOOFED_LETTER), envelope(UNCHECKED_LETTER))))
+                FakeMailboxRepository(pending = mapOf(InvitationMailbox.CONTACT_ID to listOf(envelope(SPOOFED_LETTER), envelope(UNCHECKED_LETTER))))
             FakeProcessor.senders.clear()
 
-            assertEquals(0, synchronizer(mailboxRepository, invitations = listOf(credential(InvitationMailboxRepository.CONTACT_ID))).synchronize().getOrThrow())
+            assertEquals(0, synchronizer(mailboxRepository, invitations = listOf(credential(InvitationMailbox.CONTACT_ID))).synchronize().getOrThrow())
             assertEquals(emptyList(), FakeProcessor.senders)
             assertEquals(listOf(SPOOFED_LETTER), mailboxRepository.acknowledged)
         }
@@ -188,15 +215,21 @@ class MailboxPendingSynchronizerTest {
     private fun synchronizer(
         mailboxRepository: FakeMailboxRepository,
         invitations: List<LocalMailboxCredential>
-    ) = MailboxPendingSynchronizer(
-        mailboxRepository = mailboxRepository,
-        mailboxRouteRepository = FakeMailboxRouteRepository(emptyList()),
-        incomingEnvelopeProcessor = FakeProcessor,
-        resolveContactRoutingId = ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
-        invitationMailbox = invitationMailbox(invitations),
-        invitationLetters = FakeLetters,
-        syncState = MailboxSyncStateDataSource()
-    )
+    ): MailboxPendingSynchronizer {
+        val routes = FakeMailboxRouteRepository(emptyList())
+        return MailboxPendingSynchronizer(
+            getPendingMailboxEnvelopes = GetPendingMailboxEnvelopesUseCase(mailboxRepository),
+            acknowledgeMailboxEnvelope = AcknowledgeMailboxEnvelopeUseCase(mailboxRepository),
+            getRetiringMailboxCredentials = GetRetiringMailboxCredentialsUseCase(routes),
+            getReceivingMailboxCredentials = GetReceivingMailboxCredentialsUseCase(routes),
+            deleteRetiringMailboxCredential = DeleteRetiringMailboxCredentialUseCase(routes),
+            incomingEnvelopeProcessor = FakeProcessor,
+            resolveContactRoutingId = ResolveContactTransportRoutingIdUseCase(FakeContactTransport()),
+            getReceivingInvitationMailboxes = GetReceivingInvitationMailboxesUseCase(invitationMailbox(invitations)),
+            openInvitationLetter = OpenInvitationLetterUseCase(FakeLetters),
+            syncState = MailboxSyncStateDataSource()
+        )
+    }
 
     /** Holds [invitations]; no node is asked. */
     private fun invitationMailbox(invitations: List<LocalMailboxCredential> = emptyList()) =
@@ -300,8 +333,6 @@ class MailboxPendingSynchronizerTest {
     ) : MailboxRouteRepository {
         override suspend fun localForContact(contactId: String) = error("Not used")
 
-        override suspend fun remoteForRecipientRoutingId(routingId: String) = error("Not used")
-
         override suspend fun remoteForContact(contactId: String) = error("Not used")
 
         override suspend fun allLocal() = Result.success(credentials)
@@ -310,13 +341,9 @@ class MailboxPendingSynchronizerTest {
 
         override suspend fun saveRemote(contactId: String, route: MailboxDeliveryRoute) = error("Not used")
 
-        override suspend fun markLocalRevocationPending(contactId: String) = error("Not used")
-
         override suspend fun deleteLocal(contactId: String) = error("Not used")
 
         override suspend fun deleteRemote(contactId: String) = error("Not used")
-
-        override suspend fun deleteAllRemote() = error("Not used")
 
         override suspend fun allRetiring() = Result.success(retiring)
 
@@ -325,9 +352,13 @@ class MailboxPendingSynchronizerTest {
 
         override suspend fun saveRetiring(credential: LocalMailboxCredential) = error("Not used")
 
-        override suspend fun markRetiringRevocationPending(contactId: String) = error("Not used")
-
         override suspend fun deleteRetiring(routeId: String) = error("Not used")
+
+        override suspend fun revokeForContact(contactId: String) = error("Not used")
+
+        override suspend fun revokeAll() = error("Not used")
+
+        override suspend fun retryPendingRevocations() = error("Not used")
     }
 
     private companion object {

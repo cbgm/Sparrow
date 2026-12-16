@@ -353,12 +353,11 @@ Chats never gets data back from a command except the small `ConversationResult` 
 | `DirectConversationReadRepository` | a direct chat, its contact and history | `message`, `lifecycle` (`DirectConversationRepository`, `DirectMessageRepository`) |
 | `GroupConversationReadRepository` | a group chat, members, local membership timeline | `membership` (`GroupConversationRepository`), `message` |
 | `GroupPinReadRepository` | the current pin and pinned attachments | `groupstate` (`GroupPinRepository`) |
-| `GroupAvatarReadRepository` | the group avatar | `groupstate` (`GroupAvatarRepository`) |
 | `GroupDescriptionReadRepository` | the group description | `groupstate` (`GroupDescriptionRepository`) |
 | `GroupVerificationReadRepository` | verification rows | `membership` (`GroupVerificationRepository`) |
 | `ConversationOverviewRepository`, `MessageHistoryRepository` | chat list, history paging | all writers |
 
-The read side and the write side use different repositories over the same tables on purpose: Chats cannot write, and orchestration needs no UI models. Typing indicators are transient and never stored, so Chats observes them through `ConversationIndicatorObserver` (implemented by `TransportConversationIndicatorObserver` in `delivery`).
+The read side and the write side use different repositories over the same tables on purpose: Chats cannot write, and orchestration needs no UI models. Group avatars are the exception: `:feature:avatar` owns them; Chats reads and groupstate writes them through avatar's use cases. Typing indicators are transient and never stored, so Chats observes them through `ConversationIndicatorObserver` (implemented by `TransportConversationIndicatorObserver` in `delivery`).
 
 ## Incoming packets
 

@@ -42,8 +42,9 @@ internal fun ContactHeader(contact: ContactDetailsContactUi) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(
-                top = MaterialTheme.spacing.large,
-                bottom = MaterialTheme.spacing.medium
+                bottom = MaterialTheme.spacing.medium,
+                start = MaterialTheme.spacing.screenPadding,
+                end = MaterialTheme.spacing.screenPadding
             ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

@@ -22,13 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.transport.domain.model.TransportNodeDiagnostic
-import com.cbgm.sparrow.feature.transport.domain.model.TransportNodeDiagnosticState
+import com.cbgm.sparrow.feature.messaging.domain.model.TransportNodeDiagnostic
+import com.cbgm.sparrow.feature.messaging.domain.model.TransportNodeDiagnosticState
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_settings_node_available
 import com.cbgm.sparrow.resources.feature_settings_node_cooldown
@@ -51,7 +52,7 @@ internal fun NodeDiagnosticRow(
         }
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(screenHorizontalPadding()),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(

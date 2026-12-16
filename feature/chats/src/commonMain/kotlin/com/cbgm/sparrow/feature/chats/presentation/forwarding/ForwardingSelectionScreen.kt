@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.chats.presentation.forwarding
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSearchField
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
+import com.cbgm.sparrow.core.ui.component.screenListPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
@@ -51,13 +53,20 @@ fun ForwardingSelectionScreen(
     uiState: ForwardingSelectionUiState,
     onUiEvent: (ForwardingSelectionUiEvent) -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    title: String = stringResource(Res.string.feature_chats_forward_to),
+    topBarWindowInsets: WindowInsets = WindowInsets(MaterialTheme.spacing.zero),
+    header: @Composable () -> Unit = {}
 ) {
     SparrowLazyScaffold(
         modifier = modifier.fillMaxSize(),
         barColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { containerColor ->
             TopBar(
+                title = title,
+                windowInsets = topBarWindowInsets,
+                header = header,
                 searchQuery = uiState.searchQuery,
                 containerColor = containerColor,
                 onSearchQueryChanged = { query ->
@@ -79,19 +88,21 @@ fun ForwardingSelectionScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopBar(
+    title: String,
+    windowInsets: WindowInsets,
+    header: @Composable () -> Unit,
     searchQuery: String,
     containerColor: Color,
     onSearchQueryChanged: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    Column {
+    // Painted like the other search top bars, so the list does not show through behind the search field.
+    Column(modifier = Modifier.background(containerColor)) {
         SparrowTopBar(
-            windowInsets = WindowInsets(MaterialTheme.spacing.zero),
+            windowInsets = windowInsets,
             containerColor = containerColor,
             title = {
-                Text(
-                    text = stringResource(Res.string.feature_chats_forward_to)
-                )
+                Text(text = title)
             },
             actions = {
                 IconButton(onClick = onBack) {
@@ -103,6 +114,8 @@ private fun TopBar(
                 }
             }
         )
+
+        header()
 
         SparrowSearchField(
             searchQuery = searchQuery,
@@ -148,13 +161,8 @@ private fun Content(
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding =
-                    PaddingValues(
-                        top = innerPadding.calculateTopPadding(),
-                        bottom = innerPadding.calculateBottomPadding()
-                    ),
-                state = listState,
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.micro)
+                contentPadding = screenListPadding(innerPadding),
+                state = listState
             ) {
                 forwardingTargetSection(
                     title = forwardStrChats,

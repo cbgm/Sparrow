@@ -1,8 +1,12 @@
 package com.cbgm.sparrow.feature.settings.domain.usecase
 
+import com.cbgm.sparrow.feature.backup.domain.usecase.ObserveLastBackupUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveBlockUnknownContactInvitesUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveBlockedContactIdsUseCase
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingState
 import com.cbgm.sparrow.feature.embedding.domain.usecase.ObserveLocalEmbeddingStateUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.DirectIdentitySetupMode
+import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveDirectIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.safety.domain.model.MessageSafetyState
 import com.cbgm.sparrow.feature.safety.domain.usecase.ObserveMessageSafetyStateUseCase
 import com.cbgm.sparrow.feature.search.domain.model.SemanticSearchState
@@ -15,7 +19,7 @@ class ObserveSettingsDomainContextUseCase(
     private val observeDirectIdentitySetupMode: ObserveDirectIdentitySetupModeUseCase,
     private val observeBlockUnknownContactInvites: ObserveBlockUnknownContactInvitesUseCase,
     private val observeBlockedContactIds: ObserveBlockedContactIdsUseCase,
-    private val observeLastBackupAt: ObserveLastBackupAtUseCase,
+    private val observeLastBackup: ObserveLastBackupUseCase,
     private val observeLocalEmbeddingState: ObserveLocalEmbeddingStateUseCase,
     private val observeSemanticSearchState: ObserveSemanticSearchStateUseCase,
     private val observeMessageSafetyState: ObserveMessageSafetyStateUseCase
@@ -26,13 +30,13 @@ class ObserveSettingsDomainContextUseCase(
                 observeDirectIdentitySetupMode(),
                 observeBlockUnknownContactInvites(),
                 observeBlockedContactIds(),
-                observeLastBackupAt()
-            ) { identitySetupMode, blockUnknownInvites, blockedContactIds, lastBackupAt ->
+                observeLastBackup()
+            ) { identitySetupMode, blockUnknownInvites, blockedContactIds, lastBackup ->
                 PrivacyContext(
                     identitySetupMode = identitySetupMode,
                     blockUnknownContactInvites = blockUnknownInvites,
                     blockedContactCount = blockedContactIds.size,
-                    lastBackupAtEpochMilliseconds = lastBackupAt
+                    lastBackupAtEpochMilliseconds = lastBackup?.createdAtEpochMilliseconds
                 )
             }
 

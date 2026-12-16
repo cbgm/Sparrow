@@ -38,23 +38,6 @@ internal class InvitationRepositoryImpl(
     override suspend fun recordPending(record: InvitationLifecycleRecord): Result<Unit> =
         dataSource.recordPending(record)
 
-    override suspend fun validatePending(
-        payloadType: InvitationPayloadType,
-        invitationId: String,
-        payloadId: String,
-        peerId: String,
-        direction: InvitationDirection,
-        atEpochMilliseconds: Long
-    ): Result<Unit> =
-        dataSource.validatePending(
-            payloadType = payloadType,
-            invitationId = invitationId,
-            payloadId = payloadId,
-            peerId = peerId,
-            direction = direction,
-            atEpochMilliseconds = atEpochMilliseconds
-        )
-
     override suspend fun getPayloadType(invitationId: String): Result<InvitationPayloadType> =
         dataSource.getPayloadType(invitationId)
 

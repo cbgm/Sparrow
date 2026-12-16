@@ -2,17 +2,25 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mail
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.GetBlockedContactIdsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxContactStatesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxRouteProvisioner.Companion.RETIRING_GRACE_MILLISECONDS
-import com.cbgm.sparrow.feature.transport.domain.model.NodeEndpoint
-import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
-import com.cbgm.sparrow.feature.transport.domain.repository.NodeEndpointRepository
-import com.cbgm.sparrow.feature.transport.domain.repository.RoutingIdRepository
-import com.cbgm.sparrow.feature.transport.domain.rule.isRecoverableConnectivityFailure
+import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
+import com.cbgm.sparrow.feature.messaging.domain.rule.isRecoverableConnectivityFailure
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteRetiringMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalRoutingIdUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetPendingMailboxEnvelopesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetRetiringMailboxCredentialsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ResolveNodeEndpointsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RetireLocalMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RetryPendingMailboxRevocationsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeContactMailboxesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeMailboxUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveLocalMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveRetiringMailboxCredentialUseCase
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
-import com.cbgm.sparrow.protocol.mailbox.MailboxCapabilityLifecycle
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.packet.MailboxRoutePacket
 import kotlinx.coroutines.CancellationException
@@ -21,12 +29,20 @@ import kotlinx.coroutines.sync.withLock
 
 class MailboxRouteProvisioner(
     private val getMailboxContactStates: GetMailboxContactStatesUseCase,
-    private val routingIdRepository: RoutingIdRepository,
-    private val nodeEndpointResolver: NodeEndpointRepository,
-    private val mailboxRepository: MailboxRepository,
-    private val mailboxRouteRepository: MailboxRouteRepository,
-    private val mailboxCapabilityLifecycle: MailboxCapabilityLifecycle,
-    private val contactBlocklistRepository: ContactBlocklistRepository,
+    private val getLocalRoutingId: GetLocalRoutingIdUseCase,
+    private val resolveNodeEndpoints: ResolveNodeEndpointsUseCase,
+    private val getPendingMailboxEnvelopes: GetPendingMailboxEnvelopesUseCase,
+    private val revokeMailbox: RevokeMailboxUseCase,
+    private val deleteRetiringMailboxCredential: DeleteRetiringMailboxCredentialUseCase,
+    private val getLocalMailboxCredentials: GetLocalMailboxCredentialsUseCase,
+    private val retireLocalMailboxCredential: RetireLocalMailboxCredentialUseCase,
+    private val saveRetiringMailboxCredential: SaveRetiringMailboxCredentialUseCase,
+    private val saveLocalMailboxCredential: SaveLocalMailboxCredentialUseCase,
+    private val getRetiringMailboxCredentials: GetRetiringMailboxCredentialsUseCase,
+    private val getLocalMailboxCredential: GetLocalMailboxCredentialUseCase,
+    private val retryPendingMailboxRevocations: RetryPendingMailboxRevocationsUseCase,
+    private val revokeContactMailboxes: RevokeContactMailboxesUseCase,
+    private val getBlockedContactIds: GetBlockedContactIdsUseCase,
     private val credentialFactory: MailboxCredentialFactory,
     private val protocolOutbox: ProtocolOutbox
 ) {
@@ -40,8 +56,8 @@ class MailboxRouteProvisioner(
      */
     suspend fun provisionMissing(): Result<Int> =
         runCatching {
-            val withMailbox = mailboxRouteRepository.allLocal().getOrThrow().mapTo(HashSet(), LocalMailboxCredential::contactId)
-            val blocked = contactBlocklistRepository.getBlockedContactIds().getOrThrow()
+            val withMailbox = getLocalMailboxCredentials().getOrThrow().mapTo(HashSet(), LocalMailboxCredential::contactId)
+            val blocked = getBlockedContactIds().getOrThrow()
             val missing =
                 getMailboxContactStates().getOrThrow().any { state ->
                     state.isProvisioningEligible && state.contactId !in withMailbox && state.contactId !in blocked
@@ -61,7 +77,7 @@ class MailboxRouteProvisioner(
             val availableNodes = resolveMailboxNodes()
             val node = availableNodes.first()
             followMovedNodes(availableNodes)
-            mailboxCapabilityLifecycle.retryPendingRevocations()
+            retryPendingMailboxRevocations()
                 .onFailure { failure ->
                     if (failure is CancellationException) throw failure
                     if (failure.isRecoverableConnectivityFailure()) {
@@ -73,14 +89,14 @@ class MailboxRouteProvisioner(
                     }
                 }
             revokeExpiredRetiringMailboxes(now, availableNodes)
-            val blockedContactIds = contactBlocklistRepository.getBlockedContactIds().getOrThrow()
+            val blockedContactIds = getBlockedContactIds().getOrThrow()
             var provisioned = 0
 
             getMailboxContactStates().getOrThrow().forEach { contactState ->
                 val contactId = contactState.contactId
                 if (contactId in blockedContactIds) {
                     log.info { "Contact $contactId is blocked: its mailbox is revoked" }
-                    mailboxCapabilityLifecycle.revokeForContact(contactId)
+                    revokeContactMailboxes(contactId)
                         .onFailure { failure ->
                             if (failure is CancellationException) throw failure
                             if (failure.isRecoverableConnectivityFailure()) {
@@ -102,7 +118,7 @@ class MailboxRouteProvisioner(
                     return@forEach
                 }
 
-                val current = mailboxRouteRepository.localForContact(contactId).getOrThrow()
+                val current = getLocalMailboxCredential(contactId).getOrThrow()
                 // Only the signed node directory can retire an old mailbox. A previous installation's capability cannot retrieve from
                 // a newly installed server, even if its public hostname is the same.
                 val retired = current != null && current.isRetiredFrom(availableNodes)
@@ -149,8 +165,7 @@ class MailboxRouteProvisioner(
         }
 
     private suspend fun resolveMailboxNodes(): List<NodeEndpoint> =
-        nodeEndpointResolver
-            .resolve(routingIdRepository.getLocalRoutingId().getOrThrow(), forceRefresh = true)
+        resolveNodeEndpoints(getLocalRoutingId().getOrThrow(), forceRefresh = true)
             .getOrThrow()
             .filter { node ->
                 node.mailboxRouteEndpoint != null && node.mailboxAccessEndpoint != null
@@ -159,14 +174,14 @@ class MailboxRouteProvisioner(
     // A node keeps its ID when its address changes (e.g. a new public IP of the server). The
     // verified directory has the current address; the saved mailboxes are reached there.
     private suspend fun followMovedNodes(availableNodes: List<NodeEndpoint>) {
-        mailboxRouteRepository.allLocal().getOrThrow().forEach { credential ->
+        getLocalMailboxCredentials().getOrThrow().forEach { credential ->
             movedAccessEndpoint(credential, availableNodes)?.let { accessEndpoint ->
-                mailboxRouteRepository.saveLocal(credential.copy(accessEndpoint = accessEndpoint)).getOrThrow()
+                saveLocalMailboxCredential(credential.copy(accessEndpoint = accessEndpoint)).getOrThrow()
             }
         }
-        mailboxRouteRepository.allRetiring().getOrThrow().forEach { credential ->
+        getRetiringMailboxCredentials().getOrThrow().forEach { credential ->
             movedAccessEndpoint(credential, availableNodes)?.let { accessEndpoint ->
-                mailboxRouteRepository.saveRetiring(credential.copy(accessEndpoint = accessEndpoint)).getOrThrow()
+                saveRetiringMailboxCredential(credential.copy(accessEndpoint = accessEndpoint)).getOrThrow()
             }
         }
     }
@@ -185,19 +200,18 @@ class MailboxRouteProvisioner(
      * drops the local copy, the node expires the mailbox on its own.
      */
     private suspend fun revokeExpiredRetiringMailboxes(now: Long, availableNodes: List<NodeEndpoint>) {
-        mailboxRouteRepository
-            .allRetiring()
+        getRetiringMailboxCredentials()
             .getOrThrow()
             .filter { credential ->
                 !credential.revocationPending && credential.deliveryRoute.expiresAtEpochMilliseconds <= now
             }.forEach { credential ->
                 if (credential.isRetiredFrom(availableNodes)) {
-                    mailboxRouteRepository.deleteRetiring(credential.deliveryRoute.routeId).getOrThrow()
+                    deleteRetiringMailboxCredential(credential.deliveryRoute.routeId).getOrThrow()
                     return@forEach
                 }
                 if (credential.stillHoldsEnvelopes(now)) return@forEach
-                mailboxRepository.revoke(credential)
-                    .onSuccess { mailboxRouteRepository.deleteRetiring(credential.deliveryRoute.routeId).getOrThrow() }
+                revokeMailbox(credential)
+                    .onSuccess { deleteRetiringMailboxCredential(credential.deliveryRoute.routeId).getOrThrow() }
                     .onFailure { failure ->
                         if (failure is CancellationException) throw failure
                         if (failure.isRecoverableConnectivityFailure()) return@onFailure
@@ -206,7 +220,7 @@ class MailboxRouteProvisioner(
                             "Expired mailbox of ${credential.contactId} could not be revoked",
                             failure
                         )
-                        mailboxRouteRepository.deleteRetiring(credential.deliveryRoute.routeId).getOrThrow()
+                        deleteRetiringMailboxCredential(credential.deliveryRoute.routeId).getOrThrow()
                     }
             }
     }
@@ -214,7 +228,7 @@ class MailboxRouteProvisioner(
     /** Envelopes still wait in the expired mailbox and the grace period is not over: synchronize them first. */
     private suspend fun LocalMailboxCredential.stillHoldsEnvelopes(now: Long): Boolean {
         if (deliveryRoute.expiresAtEpochMilliseconds + RETIRING_GRACE_MILLISECONDS <= now) return false
-        val pending = mailboxRepository.pending(this).getOrElse { failure ->
+        val pending = getPendingMailboxEnvelopes(this).getOrElse { failure ->
             if (failure is CancellationException) throw failure
             // An unreachable node may still hold envelopes; anything else is left to the revocation.
             return failure.isRecoverableConnectivityFailure()
@@ -241,12 +255,12 @@ class MailboxRouteProvisioner(
         // packet arrived. It stays readable as a retiring mailbox and is revoked only after its expiry.
         val saved =
             if (current != null) {
-                mailboxRouteRepository.retireLocal(current, replacement)
+                retireLocalMailboxCredential(current, replacement)
             } else {
-                mailboxRouteRepository.saveLocal(replacement)
+                saveLocalMailboxCredential(replacement)
             }
         saved.getOrElse { persistenceError ->
-            mailboxRepository.revoke(replacement)
+            revokeMailbox(replacement)
                 .onFailure { failure ->
                     SparrowLog.diagnostic("MailboxRouteProvisioner", "Mailbox replacement cleanup failed for $contactId", failure)
                 }

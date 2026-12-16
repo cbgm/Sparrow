@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import com.cbgm.sparrow.core.ui.component.screenHorizontalPadding
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.search.domain.model.MessageSearchConversationType
@@ -33,6 +34,7 @@ fun SearchResultItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
+            .padding(screenHorizontalPadding())
             .padding(vertical = MaterialTheme.spacing.medium),
         verticalAlignment = Alignment.CenterVertically
     ) {

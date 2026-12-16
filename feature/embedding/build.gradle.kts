@@ -25,5 +25,9 @@ kotlin {
         androidHostTest.dependencies {
             implementation(libs.bundles.android.host.testing)
         }
+
+        androidDeviceTest.dependencies {
+            implementation(libs.bundles.android.device.testing)
+        }
     }
 }

@@ -4,6 +4,7 @@ import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.feature.contacts.domain.model.MailboxContactFacts
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactTransportRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.GetBlockedContactIdsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxContactStatesUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchange
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeAcceptance
@@ -16,21 +17,37 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityPeerState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
 import com.cbgm.sparrow.feature.identity.domain.model.PendingRemoteIdentityChange
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
+import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityKeyRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
+import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
+import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
+import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository
+import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRouteRepository
+import com.cbgm.sparrow.feature.messaging.domain.repository.NodeEndpointRepository
+import com.cbgm.sparrow.feature.messaging.domain.repository.RoutingIdRepository
+import com.cbgm.sparrow.feature.messaging.domain.usecase.CreateMailboxUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteRetiringMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalRoutingIdUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetPendingMailboxEnvelopesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.GetRetiringMailboxCredentialsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ResolveNodeEndpointsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RetireLocalMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RetryPendingMailboxRevocationsUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeContactMailboxesUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeMailboxUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveLocalMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveRetiringMailboxCredentialUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.mailbox.MailboxRoutePayloadEncoder
-import com.cbgm.sparrow.feature.transport.domain.model.FederatedEnvelope
-import com.cbgm.sparrow.feature.transport.domain.model.NodeEndpoint
-import com.cbgm.sparrow.feature.transport.domain.repository.MailboxRepository
-import com.cbgm.sparrow.feature.transport.domain.repository.NodeEndpointRepository
-import com.cbgm.sparrow.feature.transport.domain.repository.RoutingIdRepository
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
+import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
+import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
 import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
-import com.cbgm.sparrow.protocol.mailbox.MailboxRouteRepository
-import com.cbgm.sparrow.protocol.mailbox.NoOpMailboxCapabilityLifecycle
 import com.cbgm.sparrow.protocol.outbox.OutboxStatus
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
@@ -38,6 +55,7 @@ import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxItem
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
+import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
@@ -95,16 +113,24 @@ internal class ProvisionerFakes {
         MailboxRouteProvisioner(
             getMailboxContactStates =
                 GetMailboxContactStatesUseCase(contacts, GetIdentityPeerStateUseCase(identity, NoPendingChanges)),
-            routingIdRepository = FakeRoutingIds,
-            nodeEndpointResolver = SingleNodeResolver,
-            mailboxRepository = mailboxRepository,
-            mailboxRouteRepository = routes,
-            mailboxCapabilityLifecycle = NoOpMailboxCapabilityLifecycle,
-            contactBlocklistRepository = NoBlockedContacts,
+            getLocalRoutingId = GetLocalRoutingIdUseCase(FakeRoutingIds),
+            resolveNodeEndpoints = ResolveNodeEndpointsUseCase(SingleNodeResolver),
+            getPendingMailboxEnvelopes = GetPendingMailboxEnvelopesUseCase(mailboxRepository),
+            revokeMailbox = RevokeMailboxUseCase(mailboxRepository),
+            deleteRetiringMailboxCredential = DeleteRetiringMailboxCredentialUseCase(routes),
+            getLocalMailboxCredentials = GetLocalMailboxCredentialsUseCase(routes),
+            retireLocalMailboxCredential = RetireLocalMailboxCredentialUseCase(routes),
+            saveRetiringMailboxCredential = SaveRetiringMailboxCredentialUseCase(routes),
+            saveLocalMailboxCredential = SaveLocalMailboxCredentialUseCase(routes),
+            getRetiringMailboxCredentials = GetRetiringMailboxCredentialsUseCase(routes),
+            getLocalMailboxCredential = GetLocalMailboxCredentialUseCase(routes),
+            retryPendingMailboxRevocations = RetryPendingMailboxRevocationsUseCase(routes),
+            revokeContactMailboxes = RevokeContactMailboxesUseCase(routes),
+            getBlockedContactIds = GetBlockedContactIdsUseCase(NoBlockedContacts),
             credentialFactory =
                 MailboxCredentialFactory(
-                    mailboxRepository,
-                    FakeSigningKeys,
+                    CreateMailboxUseCase(mailboxRepository),
+                    GetLocalSigningKeyPairUseCase(FakeSigningKeys),
                     FakeSignatures,
                     MailboxRoutePayloadEncoder()
                 ),
@@ -118,9 +144,6 @@ internal class InMemoryMailboxRoutes : MailboxRouteRepository {
 
     override suspend fun localForContact(contactId: String) = Result.success(local[contactId])
 
-    override suspend fun remoteForRecipientRoutingId(routingId: String): Result<MailboxDeliveryRoute?> =
-        error(NOT_USED)
-
     override suspend fun remoteForContact(contactId: String): Result<MailboxDeliveryRoute?> = error(NOT_USED)
 
     override suspend fun allLocal() = Result.success(local.values.toList())
@@ -132,16 +155,12 @@ internal class InMemoryMailboxRoutes : MailboxRouteRepository {
 
     override suspend fun saveRemote(contactId: String, route: MailboxDeliveryRoute): Result<Unit> = error(NOT_USED)
 
-    override suspend fun markLocalRevocationPending(contactId: String): Result<Unit> = error(NOT_USED)
-
     override suspend fun deleteLocal(contactId: String): Result<Unit> {
         local.remove(contactId)
         return Result.success(Unit)
     }
 
     override suspend fun deleteRemote(contactId: String): Result<Unit> = error(NOT_USED)
-
-    override suspend fun deleteAllRemote(): Result<Unit> = error(NOT_USED)
 
     override suspend fun allRetiring() = Result.success(retiring.values.toList())
 
@@ -159,12 +178,17 @@ internal class InMemoryMailboxRoutes : MailboxRouteRepository {
         return Result.success(Unit)
     }
 
-    override suspend fun markRetiringRevocationPending(contactId: String): Result<Unit> = error(NOT_USED)
-
     override suspend fun deleteRetiring(routeId: String): Result<Unit> {
         retiring.remove(routeId)
         return Result.success(Unit)
     }
+
+    // Revocation is not part of these tests: nothing to revoke, nothing pending.
+    override suspend fun revokeForContact(contactId: String) = Result.success(Unit)
+
+    override suspend fun revokeAll() = Result.success(Unit)
+
+    override suspend fun retryPendingRevocations() = Result.success(0)
 }
 
 /** Creates mailboxes on node-a; routes in [pendingRoutes] still hold envelopes. */
@@ -280,12 +304,12 @@ internal class FakeIdentityExchanges : IdentityExchangeRepository {
     override suspend fun ensureRemoteSigningIdentity(peerId: String, signingPublicKey: ByteArray): Result<Unit> =
         error(NOT_USED)
 
-    override suspend fun start(peerId: String, invitationSenderLabel: String): Result<IdentityExchange?> =
+    override suspend fun start(peerId: String, invitationSenderLabel: String, profilePicture: ProfilePictureMetadata): Result<IdentityExchange?> =
         error(NOT_USED)
 
     override suspend fun startManual(peerId: String): Result<Unit> = error(NOT_USED)
 
-    override suspend fun accept(exchangeId: String): Result<Unit> = error(NOT_USED)
+    override suspend fun accept(exchangeId: String, profilePicture: ProfilePictureMetadata): Result<Unit> = error(NOT_USED)
 
     override suspend fun decline(exchangeId: String): Result<Unit> = error(NOT_USED)
 
@@ -312,20 +336,23 @@ internal class FakeIdentityExchanges : IdentityExchangeRepository {
     override suspend fun receiveExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun acceptApprovedIncomingExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun reassignPeer(fromPeerId: String, toPeerId: String): Result<Unit> = error(NOT_USED)
 
     override suspend fun receiveAccepted(
         context: IncomingPacketContext,
-        acceptance: IdentityExchangeAcceptance
+        acceptance: IdentityExchangeAcceptance,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun recordRemoteDecline(
@@ -402,12 +429,14 @@ private object NoPendingChanges : PendingRemoteIdentityChangeRepository {
 
     override suspend fun discard(peerId: String, invitationId: String): Result<Unit> = error(NOT_USED)
 
-    override suspend fun approveReplacement(
+    override suspend fun confirmReplacement(
         peerId: String,
         invitationId: String,
         presentedSigningFingerprint: String,
         presentedEncryptionFingerprint: String
     ): Result<Unit> = error(NOT_USED)
+
+    override suspend fun replaceConfirmedIdentity(peerId: String, invitationId: String): Result<Unit> = error(NOT_USED)
 }
 
 private object FakeRoutingIds : RoutingIdRepository {
@@ -446,11 +475,19 @@ private object NoBlockedContacts : ContactBlocklistRepository {
     override suspend fun block(contactId: String): Result<Unit> = error(NOT_USED)
 
     override suspend fun unblock(contactId: String): Result<Unit> = error(NOT_USED)
+
+    override suspend fun clear(): Result<Unit> = Result.success(Unit)
 }
 
-private object FakeSigningKeys : LocalSigningKeyPairSource {
+private object FakeSigningKeys : LocalIdentityKeyRepository {
     override suspend fun getSigningKeyPair(): Result<LocalSigningKeyPair> =
         Result.success(LocalSigningKeyPair(publicKey = ByteArray(32), privateKey = ByteArray(64)))
+
+    override suspend fun getLocalPublicIdentity(): Result<LocalPublicIdentity> = error("Not used")
+
+    override suspend fun getEncryptionKeyPair(): Result<LocalEncryptionKeyPair> = error("Not used")
+
+    override suspend fun getSigningPublicKey(): Result<ByteArray> = error("Not used")
 }
 
 private object FakeSignatures : DetachedSignatureCrypto {

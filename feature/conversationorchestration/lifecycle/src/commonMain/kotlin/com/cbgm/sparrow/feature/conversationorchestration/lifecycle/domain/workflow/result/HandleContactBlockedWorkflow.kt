@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.result
 
-import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -11,7 +11,7 @@ import kotlin.reflect.KClass
 /** CheckStillBlocked -> RevokeExchange. An unblocked contact keeps its authorization. */
 class HandleContactBlockedWorkflow internal constructor(
     private val engine: WorkflowEngine,
-    private val blocklistRepository: ContactBlocklistRepository
+    private val isContactBlocked: IsContactBlockedUseCase
 ) : WorkflowStateMachine<
         LifecycleCommand.HandleContactBlocked,
         HandleContactBlockedWorkflow.Step,
@@ -24,7 +24,7 @@ class HandleContactBlockedWorkflow internal constructor(
 
     override suspend fun perform(step: Step): Outcome =
         when (step) {
-            is Step.CheckStillBlocked -> blockChecked(blocklistRepository.isBlocked(step.command.contactId).getOrThrow())
+            is Step.CheckStillBlocked -> blockChecked(isContactBlocked(step.command.contactId).getOrThrow())
             is Step.RevokeExchange -> {
                 engine.run(LifecycleCommand.RevokePeerExchange(step.command.contactId)).getOrThrow()
                 Outcome.ExchangeRevoked

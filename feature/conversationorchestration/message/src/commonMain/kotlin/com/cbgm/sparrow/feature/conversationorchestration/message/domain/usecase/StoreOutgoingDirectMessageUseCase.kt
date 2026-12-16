@@ -7,7 +7,7 @@ import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
-import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.PersistOutgoingAttachmentsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.DirectRecipient
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.OutgoingMessageContent
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
@@ -17,7 +17,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.reposit
 /** Persists a new outgoing direct message and its attachments; on attachment failure the row is removed again. */
 class StoreOutgoingDirectMessageUseCase(
     private val messageRepository: DirectMessageRepository,
-    private val attachmentRepository: MessageAttachmentOperationsRepository
+    private val persistOutgoingAttachments: PersistOutgoingAttachmentsUseCase
 ) {
     suspend operator fun invoke(
         recipient: DirectRecipient,
@@ -43,7 +43,7 @@ class StoreOutgoingDirectMessageUseCase(
                 )
             messageRepository.saveWithText(message, content.text).getOrThrow()
             val parts =
-                attachmentRepository.persistOutgoing(
+                persistOutgoingAttachments(
                     messageId = message.id,
                     parts = content.attachments,
                     context = AttachmentMessageContext(

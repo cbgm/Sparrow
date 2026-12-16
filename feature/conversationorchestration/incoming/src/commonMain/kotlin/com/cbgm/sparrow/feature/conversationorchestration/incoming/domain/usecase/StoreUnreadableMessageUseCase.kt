@@ -8,8 +8,9 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DirectPeerAccess
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectConversationIdUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetDirectMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveIncomingDirectMessageUseCase
 
 /**
  * Keeps a message that could not be read, so the user sees that something arrived. Like readable messages
@@ -21,8 +22,9 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.reposit
  */
 class StoreUnreadableMessageUseCase(
     private val resolveDirectPeerAccess: ResolveDirectPeerAccessUseCase,
-    private val conversationRepository: DirectConversationRepository,
-    private val messageRepository: DirectMessageRepository,
+    private val findDirectConversationId: FindDirectConversationIdUseCase,
+    private val getDirectMessage: GetDirectMessageUseCase,
+    private val saveIncomingDirectMessage: SaveIncomingDirectMessageUseCase,
     private val cryptoHash: CryptoHash
 ) {
     private val logger = SparrowLog.withTag("StoreUnreadableMessageUseCase")
@@ -40,8 +42,8 @@ class StoreUnreadableMessageUseCase(
         safeSuspendCall(logFailure = false) {
             val conversationId = findAcceptingConversationId(contactId, contentStatus) ?: return@safeSuspendCall false
             val messageId = placeholderId(contactId, encodedTransportPayload)
-            if (messageRepository.find(messageId).getOrThrow() != null) return@safeSuspendCall false
-            messageRepository.saveIncoming(
+            if (getDirectMessage(messageId).getOrThrow() != null) return@safeSuspendCall false
+            saveIncomingDirectMessage(
                 message =
                     StoredMessage(
                         id = messageId,
@@ -69,7 +71,7 @@ class StoreUnreadableMessageUseCase(
             logger.warn { "Dropped unreadable envelope ($contentStatus) of $access contact $contactId" }
             return null
         }
-        val conversationId = conversationRepository.findConversationId(contactId).getOrThrow()
+        val conversationId = findDirectConversationId(contactId).getOrThrow()
         if (conversationId == null) {
             logger.warn { "Dropped unreadable envelope ($contentStatus) of $contactId without a direct chat" }
         }

@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPairSource
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.SecureGroupMessageUseCase
 import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
-import com.cbgm.sparrow.protocol.profile.LocalProfilePictureMetadataSource
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 /**
@@ -12,9 +12,9 @@ import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
  * Message and operation packets differ only in their IDs, which the caller provides.
  */
 class EncryptGroupPayloadUseCase(
-    private val groupSecurityRepository: GroupSecurityRepository,
-    private val localSigningKeyPairSource: LocalSigningKeyPairSource,
-    private val localProfilePictureMetadataSource: LocalProfilePictureMetadataSource
+    private val secureGroupMessage: SecureGroupMessageUseCase,
+    private val getLocalSigningKeyPair: GetLocalSigningKeyPairUseCase,
+    private val getMessageProfilePictureMetadata: GetMessageProfilePictureMetadataUseCase
 ) {
     suspend operator fun invoke(
         groupId: String,
@@ -25,10 +25,10 @@ class EncryptGroupPayloadUseCase(
         packetIdFor: (contactId: String) -> String
     ): Result<Map<String, GroupChatMessagePacket>> =
         safeSuspendCall(logFailure = false) {
-            val localSigningKeyPair = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
-            val profilePicture = localProfilePictureMetadataSource.forMessage().getOrElse { ProfilePictureMetadata() }
+            val localSigningKeyPair = getLocalSigningKeyPair().getOrThrow()
+            val profilePicture = getMessageProfilePictureMetadata().getOrElse { ProfilePictureMetadata() }
             val secured =
-                groupSecurityRepository.encryptMessage(
+                secureGroupMessage(
                     groupId = groupId,
                     messageId = messageId,
                     sentAtEpochMilliseconds = sentAtEpochMilliseconds,

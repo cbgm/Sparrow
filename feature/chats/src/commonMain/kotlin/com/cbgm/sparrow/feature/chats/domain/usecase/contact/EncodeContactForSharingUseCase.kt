@@ -3,11 +3,11 @@ package com.cbgm.sparrow.feature.chats.domain.usecase.contact
 import com.cbgm.sparrow.feature.contacts.domain.model.Contact
 import com.cbgm.sparrow.feature.identity.domain.model.SharedContactDetails
 import com.cbgm.sparrow.feature.identity.domain.model.SharedIdentityPayload
-import com.cbgm.sparrow.feature.identity.domain.repository.IdentityShareRepository
+import com.cbgm.sparrow.feature.identity.domain.usecase.EncodeSharedIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 
 class EncodeContactForSharingUseCase(
-    private val identityShareRepository: IdentityShareRepository,
+    private val encodeSharedIdentity: EncodeSharedIdentityUseCase,
     private val getRemoteIdentity: GetRemoteIdentityUseCase
 ) {
     suspend operator fun invoke(contact: Contact): Result<String?> = invoke(
@@ -26,19 +26,18 @@ class EncodeContactForSharingUseCase(
         val validatedPhoneNumber = phoneNumber?.takeIf(String::isNotBlank)
             ?: return Result.success(null)
 
-        return identityShareRepository
-            .encode(
-                payload =
-                    SharedIdentityPayload(
-                        version = 1,
-                        encryptionPublicKey = identity.encryptionPublicKey,
-                        signingPublicKey = identity.signingPublicKey,
-                        contactDetails =
-                            SharedContactDetails(
-                                displayName = displayName,
-                                phoneNumber = validatedPhoneNumber
-                            )
-                    )
-            ).map { encoded -> encoded }
+        return encodeSharedIdentity(
+            payload =
+                SharedIdentityPayload(
+                    version = 1,
+                    encryptionPublicKey = identity.encryptionPublicKey,
+                    signingPublicKey = identity.signingPublicKey,
+                    contactDetails =
+                        SharedContactDetails(
+                            displayName = displayName,
+                            phoneNumber = validatedPhoneNumber
+                        )
+                )
+        ).map { encoded -> encoded }
     }
 }

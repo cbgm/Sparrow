@@ -1,15 +1,20 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.direct
 
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DownloadAttachmentUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.PersistOutgoingAttachmentsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
+import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.DirectConversationTarget
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.DirectReauthorizationPort
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.PeerDevicePort
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectAuthorizationBlockUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.InspectDirectInvitationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.LoadDirectRecipientUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireDirectChatAuthorizationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.StoreOutgoingDirectMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoAttachmentBlobs
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoBlobTransfers
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedAttachments
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedContacts
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedDirectMessages
@@ -31,6 +36,8 @@ import com.cbgm.sparrow.feature.identity.domain.repository.DirectIdentitySetupMo
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityReadRepository
+import com.cbgm.sparrow.feature.identity.domain.usecase.FindDirectAuthorizationBlockUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.GetDirectIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityHandshakeStateUseCase
@@ -45,9 +52,11 @@ import com.cbgm.sparrow.feature.invite.domain.model.InvitationResult
 import com.cbgm.sparrow.feature.invite.domain.model.InvitationResultAction
 import com.cbgm.sparrow.feature.invite.domain.repository.InvitationRepository
 import com.cbgm.sparrow.feature.invite.domain.usecase.ObserveInvitationLifecycleStatusUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DownloadBlobUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
+import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -75,14 +84,14 @@ internal class DirectAuthorizationFakes(
             ObservePendingRemoteIdentityChangesUseCase(pending)
         )
 
-    val requireDirectChatAuthorization = RequireDirectChatAuthorizationUseCase(NoBlockedContacts, findDirectAuthorizationBlock)
+    val requireDirectChatAuthorization = RequireDirectChatAuthorizationUseCase(IsContactBlockedUseCase(NoBlockedContacts), findDirectAuthorizationBlock)
 
     /** Never asked: the tests use authorized contacts or contacts with a pending identity change. */
     val inspectDirectInvitation =
         InspectDirectInvitationUseCase(
             ObserveInvitationLifecycleStatusUseCase(NoInvitations),
             ObserveIdentityHandshakeStateUseCase(identities),
-            NoSetupMode
+            GetDirectIdentitySetupModeUseCase(NoSetupMode)
         )
 
     fun startIdentityChange(peerId: String) {
@@ -106,9 +115,15 @@ internal class DirectAuthorizationFakes(
 }
 
 /** Storing a waiting message is not reached by the tests; they stop at the authorization check under the lock. */
-internal val unusedLoadDirectRecipient = LoadDirectRecipientUseCase(UnusedContacts)
+internal val unusedLoadDirectRecipient = LoadDirectRecipientUseCase(GetContactUseCase(UnusedContacts, GetRemoteIdentityUseCase(FakeRemoteIdentities(emptySet()))))
 internal val unusedStoreOutgoingDirectMessage =
-    StoreOutgoingDirectMessageUseCase(UnusedDirectMessages, UnusedAttachments)
+    StoreOutgoingDirectMessageUseCase(
+        UnusedDirectMessages,
+        PersistOutgoingAttachmentsUseCase(
+            UnusedAttachments,
+            DownloadAttachmentUseCase(NoAttachmentBlobs, DownloadBlobUseCase(NoBlobTransfers))
+        )
+    )
 
 /** Every contact has the conversation [CONVERSATION_ID]; [resolved] completes once a send looked it up. */
 internal class FakeDirectConversations : DirectConversationRepository {
@@ -168,12 +183,14 @@ private class FakePendingChanges(
 
     override suspend fun discard(peerId: String, invitationId: String): Result<Unit> = error(NOT_USED)
 
-    override suspend fun approveReplacement(
+    override suspend fun confirmReplacement(
         peerId: String,
         invitationId: String,
         presentedSigningFingerprint: String,
         presentedEncryptionFingerprint: String
     ): Result<Unit> = error(NOT_USED)
+
+    override suspend fun replaceConfirmedIdentity(peerId: String, invitationId: String): Result<Unit> = error(NOT_USED)
 }
 
 private object NoBlockedContacts : ContactBlocklistRepository {
@@ -192,6 +209,8 @@ private object NoBlockedContacts : ContactBlocklistRepository {
     override suspend fun block(contactId: String): Result<Unit> = error(NOT_USED)
 
     override suspend fun unblock(contactId: String): Result<Unit> = error(NOT_USED)
+
+    override suspend fun clear(): Result<Unit> = Result.success(Unit)
 }
 
 private object NoSetupMode : DirectIdentitySetupModeRepository {
@@ -221,15 +240,6 @@ private object NoInvitations : InvitationRepository {
     override suspend fun shouldRecordPending(record: InvitationLifecycleRecord): Result<Boolean> = error(NOT_USED)
 
     override suspend fun recordPending(record: InvitationLifecycleRecord): Result<Unit> = error(NOT_USED)
-
-    override suspend fun validatePending(
-        payloadType: InvitationPayloadType,
-        invitationId: String,
-        payloadId: String,
-        peerId: String,
-        direction: InvitationDirection,
-        atEpochMilliseconds: Long
-    ): Result<Unit> = error(NOT_USED)
 
     override suspend fun getPayloadType(invitationId: String): Result<InvitationPayloadType> = error(NOT_USED)
 
@@ -281,12 +291,12 @@ internal class FakeIdentityExchanges(
     override suspend fun ensureRemoteSigningIdentity(peerId: String, signingPublicKey: ByteArray): Result<Unit> =
         error(NOT_USED)
 
-    override suspend fun start(peerId: String, invitationSenderLabel: String): Result<IdentityExchange?> =
+    override suspend fun start(peerId: String, invitationSenderLabel: String, profilePicture: ProfilePictureMetadata): Result<IdentityExchange?> =
         error(NOT_USED)
 
     override suspend fun startManual(peerId: String): Result<Unit> = error(NOT_USED)
 
-    override suspend fun accept(exchangeId: String): Result<Unit> = error(NOT_USED)
+    override suspend fun accept(exchangeId: String, profilePicture: ProfilePictureMetadata): Result<Unit> = error(NOT_USED)
 
     override suspend fun decline(exchangeId: String): Result<Unit> = error(NOT_USED)
 
@@ -313,20 +323,23 @@ internal class FakeIdentityExchanges(
     override suspend fun receiveExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun acceptApprovedIncomingExchange(
         context: IncomingPacketContext,
         offer: IdentityExchangeOffer,
-        wasKnownPeerAtReceive: Boolean
+        wasKnownPeerAtReceive: Boolean,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun reassignPeer(fromPeerId: String, toPeerId: String): Result<Unit> = error(NOT_USED)
 
     override suspend fun receiveAccepted(
         context: IncomingPacketContext,
-        acceptance: IdentityExchangeAcceptance
+        acceptance: IdentityExchangeAcceptance,
+        profilePicture: ProfilePictureMetadata
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun recordRemoteDecline(

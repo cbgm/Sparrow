@@ -155,6 +155,10 @@ sealed interface AppRoute {
     @Serializable
     data object BlockedContacts : AppRoute
 
+    /** "Send to": picks the chat for what another app shared. */
+    @Serializable
+    data object ShareTarget : AppRoute
+
     @Serializable
     data class Invitations(
         val showOutgoing: Boolean = false

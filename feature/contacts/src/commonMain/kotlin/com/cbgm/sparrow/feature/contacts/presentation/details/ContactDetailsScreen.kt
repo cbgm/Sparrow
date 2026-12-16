@@ -75,7 +75,9 @@ fun ContactDetailsScreen(
         }
     ) { innerPadding, scrollState ->
         LaunchedEffect(page) { scrollState.scrollTo(0) }
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
             ContactDetailsBody(
                 uiState = uiState,
                 innerPadding = innerPadding,

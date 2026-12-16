@@ -1,13 +1,13 @@
 package com.cbgm.sparrow.feature.backup.data.datasource
 
+import com.cbgm.sparrow.data.datastore.DeviceBoundPreferenceKeys
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.backup.data.model.PreferenceEntryDto
-import com.cbgm.sparrow.protocol.backup.DeviceBoundPreferenceSource
 
 /** The app's settings for a backup and back, without those locked to a device's key store. */
 internal class BackupPreferencesDataSource(
     private val dataStore: SparrowDataStore,
-    private val deviceBoundSources: List<DeviceBoundPreferenceSource>
+    private val deviceBoundKeys: List<DeviceBoundPreferenceKeys>
 ) {
     suspend fun export(): List<PreferenceEntryDto> =
         dataStore.entries()
@@ -36,5 +36,5 @@ internal class BackupPreferencesDataSource(
     }
 
     private fun isPortable(key: String): Boolean =
-        deviceBoundSources.none { source -> source.keyPrefixes.any(key::startsWith) }
+        deviceBoundKeys.none { owner -> owner.keyPrefixes.any(key::startsWith) }
 }

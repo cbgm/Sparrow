@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.core.util.phone.LocalPhoneNumberSource
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactDisplayNameUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactInvitationRoutingIdUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
@@ -11,9 +10,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.Workflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.command.LifecycleCommand
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.RecordOutgoingDirectInvitationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.RequireContactInvitableUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectConversationIdUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchange
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.StartIdentityExchangeUseCase
 import kotlin.reflect.KClass
 
@@ -29,10 +29,10 @@ class StartDirectInvitationWorkflow internal constructor(
     private val engine: WorkflowEngine,
     private val requireContactInvitable: RequireContactInvitableUseCase,
     private val getIdentityPeerState: GetIdentityPeerStateUseCase,
-    private val conversationRepository: DirectConversationRepository,
+    private val findDirectConversationId: FindDirectConversationIdUseCase,
     private val resolveContactInvitationRoutingId: ResolveContactInvitationRoutingIdUseCase,
     private val getContactDisplayName: GetContactDisplayNameUseCase,
-    private val localPhoneNumberSource: LocalPhoneNumberSource,
+    private val requireLocalPhoneNumber: RequireLocalPhoneNumberUseCase,
     private val startIdentityExchange: StartIdentityExchangeUseCase,
     private val recordOutgoingDirectInvitation: RecordOutgoingDirectInvitationUseCase
 ) : WorkflowStateMachine<
@@ -57,7 +57,7 @@ class StartDirectInvitationWorkflow internal constructor(
             is Step.LoadAuthorization ->
                 authorizationLoaded(getIdentityPeerState(step.command.contactId).getOrThrow().hasEstablishedExchange)
             is Step.FindConversation ->
-                conversationFound(conversationRepository.findConversationId(step.command.contactId).getOrThrow())
+                conversationFound(findDirectConversationId(step.command.contactId).getOrThrow())
             is Step.PreflightRouting -> {
                 // Do not revoke a still valid authorization when the contact cannot be reached anyway.
                 resolveContactInvitationRoutingId(step.command.contactId).getOrThrow()
@@ -71,7 +71,7 @@ class StartDirectInvitationWorkflow internal constructor(
                 Outcome.LabelsLoaded(
                     peerDisplayName =
                         getContactDisplayName(step.command.contactId).getOrThrow(),
-                    senderLabel = localPhoneNumberSource.getLocalPhoneNumber().getOrThrow()
+                    senderLabel = requireLocalPhoneNumber().getOrThrow()
                 )
             is Step.StartExchange -> {
                 val exchange =

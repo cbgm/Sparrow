@@ -4,13 +4,13 @@ import com.cbgm.sparrow.data.database.dao.GroupMembershipDao
 import com.cbgm.sparrow.data.database.dao.GroupSecurityDao
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
-import com.cbgm.sparrow.feature.membership.data.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
 import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
+import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.policy.PendingGroupRemovalPolicy
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentitySource
+import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 
 /** Membership alone validates removal authority and advances its persisted membership state. */
@@ -19,12 +19,12 @@ internal class GroupIncomingRemovalDataSource(
     private val groupSecurityDao: GroupSecurityDao,
     private val packetProtocol: GroupMembershipPacketProtocol,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val groupKeyStore: GroupKeyStore,
-    private val localPublicIdentitySource: LocalPublicIdentitySource
+    private val groupKeyStore: GroupKeyStore
 ) {
     suspend fun authorize(
         packet: GroupMemberRemovedPacket,
-        senderContactId: String
+        senderContactId: String,
+        localIdentity: LocalGroupIdentity
     ): Boolean {
         if (packet.epoch == GroupMemberRemovedPacket.PENDING_INVITATION_EPOCH) {
             val membership = groupMembershipDao.findBySourceInvitationId(packet.invitationId)
@@ -41,7 +41,7 @@ internal class GroupIncomingRemovalDataSource(
         val expectedSigningKey = authority.signingPublicKey
         packetProtocol.verifyMemberRemoved(packet, expectedSigningKey).getOrThrow()
         val active = securityStore.findState(packet.groupId)
-        val localSigningPublicKey = localPublicIdentitySource.getLocalPublicIdentity().getOrThrow().signingPublicKey
+        val localSigningPublicKey = localIdentity.publicIdentity.signingPublicKey
         if (active != null) {
             check(packet.epoch > active.currentEpoch) { "Group removal must reference a later epoch" }
             check(active.localSigningPublicKey.contentEquals(localSigningPublicKey)) {

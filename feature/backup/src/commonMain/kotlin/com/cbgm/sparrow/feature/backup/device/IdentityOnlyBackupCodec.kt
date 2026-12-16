@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.backup.device
 
-import com.cbgm.sparrow.protocol.backup.BackupIdentityKeys
+import com.cbgm.sparrow.feature.backup.data.model.BackupIdentityKeys
 
 /**
  * Opens the backups older Sparrow versions made, which held only the identity keys. Android's implementation uses

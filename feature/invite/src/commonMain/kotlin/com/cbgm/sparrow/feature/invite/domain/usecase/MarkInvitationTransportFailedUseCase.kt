@@ -10,8 +10,12 @@ class MarkInvitationTransportFailedUseCase(
         payloadType: InvitationPayloadType,
         invitationId: String
     ): Result<Unit> =
-        repository.markTransportFailed(
-            payloadType = payloadType,
-            invitationId = invitationId
-        )
+        if (invitationId.isBlank()) {
+            Result.success(Unit)
+        } else {
+            repository.markTransportFailed(
+                payloadType = payloadType,
+                invitationId = invitationId
+            )
+        }
 }

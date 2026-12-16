@@ -20,7 +20,7 @@ kotlin {
             implementation(projects.core.ui)
             implementation(projects.data.database)
             implementation(projects.feature.media)
-            implementation(projects.feature.transport)
+            implementation(projects.feature.messaging)
             implementation(projects.feature.voice)
 
             implementation(libs.bundles.compose)
