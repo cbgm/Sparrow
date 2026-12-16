@@ -1,9 +1,12 @@
 package com.cbgm.sparrow.feature.attachments.di
 
-import com.cbgm.sparrow.feature.attachments.data.datasource.BlobTransferDataSource
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
+import com.cbgm.sparrow.feature.attachments.data.datasource.BlobCipherDataSource
 import com.cbgm.sparrow.feature.attachments.data.datasource.MessageAttachmentDataSource
+import com.cbgm.sparrow.feature.attachments.data.repository.AttachmentBlobRepositoryImpl
 import com.cbgm.sparrow.feature.attachments.data.repository.MessageAttachmentOperationsRepositoryImpl
 import com.cbgm.sparrow.feature.attachments.data.repository.MessageAttachmentRepositoryImpl
+import com.cbgm.sparrow.feature.attachments.domain.repository.AttachmentBlobRepository
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentRepository
 import com.cbgm.sparrow.feature.attachments.domain.usecase.CacheIncomingAttachmentsUseCase
@@ -12,6 +15,7 @@ import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalAttachment
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalExpenseReceiptsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteMessageAttachmentsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteReplacedExpenseReceiptsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DownloadAttachmentUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.FindExpenseBoardClosureUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.FindExpenseMessageIdsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
@@ -40,7 +44,7 @@ import org.koin.dsl.module
 
 val attachmentsModule =
     module {
-        singleOf(::BlobTransferDataSource)
+        singleOf(::BlobCipherDataSource)
         singleOf(::MessageAttachmentDataSource) {
             bind<VoiceAttachmentSource>()
         }
@@ -50,9 +54,12 @@ val attachmentsModule =
         singleOf(::MessageAttachmentRepositoryImpl) {
             bind<MessageAttachmentRepository>()
         }
+        singleOf(::AttachmentBlobRepositoryImpl) {
+            bind<AttachmentBlobRepository>()
+        }
 
         factory {
-            LoadAttachmentContentUseCase(repository = get<MessageAttachmentRepository>())
+            LoadAttachmentContentUseCase(repository = get<MessageAttachmentRepository>(), downloadAttachment = get())
         }
         factory {
             ObserveLocalAttachmentsUseCase(repository = get<MessageAttachmentRepository>())
@@ -72,11 +79,30 @@ val attachmentsModule =
         factory { DeleteLocalExpenseReceiptsUseCase(observeExpenses = get(), deleteLocalAttachments = get()) }
         factory { DeleteReplacedExpenseReceiptsUseCase(observeExpenses = get(), deleteLocalExpenseReceipts = get()) }
         factory { GetMessagePartsUseCase(repository = get<MessageAttachmentOperationsRepository>()) }
-        factory { DeleteMessageAttachmentsUseCase(repository = get<MessageAttachmentOperationsRepository>()) }
-        factory { PersistOutgoingAttachmentsUseCase(repository = get<MessageAttachmentOperationsRepository>()) }
+        factory { DownloadAttachmentUseCase(repository = get<AttachmentBlobRepository>(), downloadBlob = get()) }
+        factory {
+            DeleteMessageAttachmentsUseCase(
+                repository = get<MessageAttachmentOperationsRepository>(),
+                blobRepository = get<AttachmentBlobRepository>(),
+                deleteBlob = get()
+            )
+        }
+        factory { PersistOutgoingAttachmentsUseCase(repository = get<MessageAttachmentOperationsRepository>(), downloadAttachment = get()) }
         factory { PersistIncomingAttachmentsUseCase(repository = get<MessageAttachmentOperationsRepository>()) }
-        factory { CacheIncomingAttachmentsUseCase(repository = get<MessageAttachmentOperationsRepository>()) }
-        factory { PrepareOutgoingAttachmentsUseCase(repository = get<MessageAttachmentOperationsRepository>()) }
+        factory {
+            CacheIncomingAttachmentsUseCase(
+                repository = get<AttachmentBlobRepository>(),
+                downloadAttachment = get(),
+                applicationScope = get<ApplicationCoroutineScope>()
+            )
+        }
+        factory {
+            PrepareOutgoingAttachmentsUseCase(
+                repository = get<MessageAttachmentOperationsRepository>(),
+                blobRepository = get<AttachmentBlobRepository>(),
+                uploadBlob = get()
+            )
+        }
         factory { UpdateMessagePartUseCase(repository = get<MessageAttachmentOperationsRepository>()) }
         factory { UpdateAttachmentConversationNameUseCase(repository = get<MessageAttachmentOperationsRepository>()) }
         factory { FindExpenseMessageIdsUseCase(repository = get<MessageAttachmentOperationsRepository>()) }

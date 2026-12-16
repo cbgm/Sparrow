@@ -241,10 +241,6 @@ internal class FakeAttachmentRepository : MessageAttachmentOperationsRepository 
 
     override suspend fun updateMessagePart(messageId: String, part: MessagePart): Result<Unit> = error(NOT_USED)
 
-    override suspend fun prepareOutgoing(messageId: String): Result<List<MessagePart>> = error(NOT_USED)
-
-    override suspend fun loadDetachedBytes(part: MessagePart): Result<ByteArray> = error(NOT_USED)
-
     override fun observeExpenses(conversationId: String): Flow<List<Expense>> = error(NOT_USED)
 
     override fun observeExpenseBoardClosures(conversationId: String): Flow<List<ExpenseBoardClosed>> =
@@ -252,8 +248,6 @@ internal class FakeAttachmentRepository : MessageAttachmentOperationsRepository 
 
     override suspend fun findExpenseMessageIds(conversationId: String, boardId: String): Result<List<String>> =
         error(NOT_USED)
-
-    override fun cacheIncoming(messageId: String): Result<Unit> = error(NOT_USED)
 }
 
 /** The parked table, ordered like the Room query: by sent time, then by insertion. */

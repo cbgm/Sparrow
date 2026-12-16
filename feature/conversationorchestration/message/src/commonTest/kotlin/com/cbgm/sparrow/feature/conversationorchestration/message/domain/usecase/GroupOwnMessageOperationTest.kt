@@ -20,6 +20,9 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.S
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UnreadIncomingMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.PinnedGroupPollRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoAttachmentBlobs
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoBlobTransfers
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteBlobUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
@@ -60,7 +63,7 @@ class GroupOwnMessageOperationTest {
     @Test
     fun deletedQueuedMessageIsNotFlushed() = runBlocking<Unit> {
         messages.queued += queuedMessage()
-        DiscardGroupMessagesUseCase(messages, DeleteMessageAttachmentsUseCase(attachments))(listOf(queuedMessage())).getOrThrow()
+        DiscardGroupMessagesUseCase(messages, DeleteMessageAttachmentsUseCase(attachments, NoAttachmentBlobs, DeleteBlobUseCase(NoBlobTransfers)))(listOf(queuedMessage())).getOrThrow()
         assertTrue(FindGroupMessagesToFlushUseCase(messages)(GROUP_ID).getOrThrow().isEmpty())
     }
 
@@ -228,10 +231,6 @@ class GroupOwnMessageOperationTest {
             isGroup: Boolean
         ): Result<Unit> = error(NOT_USED)
 
-        override suspend fun prepareOutgoing(messageId: String): Result<List<MessagePart>> = error(NOT_USED)
-
-        override suspend fun loadDetachedBytes(part: MessagePart): Result<ByteArray> = error(NOT_USED)
-
         override fun observeExpenses(conversationId: String): Flow<List<Expense>> = error(NOT_USED)
 
         override fun observeExpenseBoardClosures(conversationId: String): Flow<List<ExpenseBoardClosed>> =
@@ -239,8 +238,6 @@ class GroupOwnMessageOperationTest {
 
         override suspend fun findExpenseMessageIds(conversationId: String, boardId: String): Result<List<String>> =
             error(NOT_USED)
-
-        override fun cacheIncoming(messageId: String): Result<Unit> = error(NOT_USED)
     }
 
     private companion object {

@@ -13,11 +13,10 @@ import com.cbgm.sparrow.feature.messaging.data.route.circuit.FileTransferRespons
 import com.cbgm.sparrow.feature.messaging.data.route.circuit.FileTransferRoute
 import com.cbgm.sparrow.feature.messaging.data.route.circuit.FileTransfers
 import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
+import com.cbgm.sparrow.feature.messaging.domain.model.BlobUpload
 import com.cbgm.sparrow.feature.messaging.domain.model.FileTransferFailedException
+import com.cbgm.sparrow.feature.messaging.domain.model.StoredBlob
 import com.cbgm.sparrow.feature.messaging.domain.rule.isWaitingForRoute
-import com.cbgm.sparrow.protocol.attachment.BlobTransferSource
-import com.cbgm.sparrow.protocol.attachment.BlobUpload
-import com.cbgm.sparrow.protocol.attachment.StoredBlob
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
@@ -39,10 +38,10 @@ internal class HttpBlobRemoteDataSource(
     private val routingIdDataSource: RoutingIdLocalDataSource,
     private val randomBytes: suspend (Int) -> ByteArray,
     private val retryDelayMilliseconds: Long = DEFAULT_RETRY_DELAY_MILLISECONDS
-) : BlobTransferSource {
+) {
     private val logger = SparrowLog.withTag("HttpBlobRemoteDataSource")
 
-    override suspend fun upload(blob: BlobUpload): StoredBlob {
+    suspend fun upload(blob: BlobUpload): StoredBlob {
         val padded = blob.ciphertext + randomBytes(paddedSize(blob.ciphertext.size.toLong()).toInt() - blob.ciphertext.size)
         val chunks = padded.chunked()
         var opened: OpenedBlob? = null
@@ -60,7 +59,7 @@ internal class HttpBlobRemoteDataSource(
         }
     }
 
-    override suspend fun download(
+    suspend fun download(
         nodeId: String,
         blobId: String,
         readCapability: String,
@@ -84,7 +83,7 @@ internal class HttpBlobRemoteDataSource(
         }
     }
 
-    override suspend fun delete(
+    suspend fun delete(
         nodeId: String,
         blobId: String,
         deleteCapability: String

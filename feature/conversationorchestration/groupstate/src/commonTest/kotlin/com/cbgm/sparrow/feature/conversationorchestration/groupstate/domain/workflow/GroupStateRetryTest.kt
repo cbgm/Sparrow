@@ -4,6 +4,7 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoard
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalAttachmentsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalExpenseReceiptsUseCase
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DownloadAttachmentUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.FindExpenseBoardClosureUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.LoadAttachmentContentUseCase
@@ -48,6 +49,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUs
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadataUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetLocalGroupIdentityUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DownloadBlobUseCase
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
 import kotlinx.coroutines.CompletableDeferred
@@ -251,7 +253,7 @@ class GroupStateRetryTest {
         CompletePinnedContentUseCase(
             pins,
             admin,
-            LoadPinnableMessagePartsUseCase(GetMessagePartsUseCase(FakeAttachmentOperations()), LoadAttachmentContentUseCase(FakeAttachmentFiles))
+            LoadPinnableMessagePartsUseCase(GetMessagePartsUseCase(FakeAttachmentOperations()), LoadAttachmentContentUseCase(FakeAttachmentFiles, DownloadAttachmentUseCase(NoAttachmentBlobs, DownloadBlobUseCase(NoBlobTransfers))))
         )
     )
 

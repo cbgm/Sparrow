@@ -9,10 +9,10 @@ import com.cbgm.sparrow.feature.messaging.data.route.circuit.FileTransferRespons
 import com.cbgm.sparrow.feature.messaging.data.route.circuit.FileTransferRoute
 import com.cbgm.sparrow.feature.messaging.data.route.circuit.FileTransfers
 import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
+import com.cbgm.sparrow.feature.messaging.domain.model.BlobUpload
 import com.cbgm.sparrow.feature.messaging.domain.model.FileTransferFailedException
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.rule.isFileTransferFailure
-import com.cbgm.sparrow.protocol.attachment.BlobUpload
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject

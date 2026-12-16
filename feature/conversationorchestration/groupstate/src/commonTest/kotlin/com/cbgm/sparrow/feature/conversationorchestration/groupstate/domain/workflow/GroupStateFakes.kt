@@ -11,6 +11,7 @@ import com.cbgm.sparrow.feature.attachments.domain.model.LocalAttachment
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentRepository
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DownloadAttachmentUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.LoadAttachmentContentUseCase
 import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatar
@@ -57,6 +58,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipVerificationSnapshot
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupPinSenderSigningKeyUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DownloadBlobUseCase
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
 import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
@@ -372,7 +374,7 @@ internal fun createGroupPinPackets(codec: GroupPinPacketCodec = FakePinCodec): C
         ),
         LoadPinnableMessagePartsUseCase(
             GetMessagePartsUseCase(FakeAttachmentOperations()),
-            LoadAttachmentContentUseCase(FakeAttachmentFiles)
+            LoadAttachmentContentUseCase(FakeAttachmentFiles, DownloadAttachmentUseCase(NoAttachmentBlobs, DownloadBlobUseCase(NoBlobTransfers)))
         )
     )
 
@@ -411,18 +413,11 @@ internal class FakeAttachmentOperations : MessageAttachmentOperationsRepository 
     override suspend fun updateMessagePart(messageId: String, part: MessagePart): Result<Unit> =
         error(NOT_USED)
 
-    override suspend fun prepareOutgoing(messageId: String): Result<List<MessagePart>> =
-        error(NOT_USED)
-
-    override suspend fun loadDetachedBytes(part: MessagePart): Result<ByteArray> = error(NOT_USED)
-
     override suspend fun findExpenseMessageIds(
         conversationId: String,
         boardId: String
     ): Result<List<String>> =
         error(NOT_USED)
-
-    override fun cacheIncoming(messageId: String): Result<Unit> = error(NOT_USED)
 }
 
 internal object FakeAttachmentFiles : MessageAttachmentRepository {

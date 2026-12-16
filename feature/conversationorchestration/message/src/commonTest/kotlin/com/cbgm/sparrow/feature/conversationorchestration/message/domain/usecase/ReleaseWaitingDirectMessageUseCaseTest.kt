@@ -14,10 +14,13 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.S
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UnreadIncomingMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.DirectMessagePacketFactory
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoAttachmentBlobs
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoBlobTransfers
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoProfilePicture
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.TestLocalProfile
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.UploadBlobUseCase
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
@@ -36,7 +39,7 @@ class ReleaseWaitingDirectMessageUseCaseTest {
             messages,
             CreateDirectMessagePacketUseCase(
                 messages,
-                PrepareOutgoingAttachmentsUseCase(NoAttachments),
+                PrepareOutgoingAttachmentsUseCase(NoAttachments, NoAttachmentBlobs, UploadBlobUseCase(NoBlobTransfers)),
                 packets,
                 RequireLocalPhoneNumberUseCase(TestLocalProfile),
                 GetMessageProfilePictureMetadataUseCase(GetLocalProfilePictureUseCase(NoProfilePicture))
@@ -189,10 +192,7 @@ class ReleaseWaitingDirectMessageUseCaseTest {
     }
 
     private object NoAttachments : MessageAttachmentOperationsRepository {
-        override suspend fun prepareOutgoing(messageId: String): Result<List<MessagePart>> =
-            Result.success(emptyList())
-
-        override suspend fun messageParts(messageId: String): Result<List<MessagePart>> = error(NOT_USED)
+        override suspend fun messageParts(messageId: String): Result<List<MessagePart>> = Result.success(emptyList())
 
         override suspend fun persistOutgoing(
             messageId: String,
@@ -214,8 +214,6 @@ class ReleaseWaitingDirectMessageUseCaseTest {
 
         override suspend fun updateMessagePart(messageId: String, part: MessagePart): Result<Unit> = error(NOT_USED)
 
-        override suspend fun loadDetachedBytes(part: MessagePart): Result<ByteArray> = error(NOT_USED)
-
         override suspend fun deleteForMessages(messageIds: List<String>): Result<Unit> = error(NOT_USED)
 
         override fun observeExpenses(conversationId: String): Flow<List<Expense>> = error(NOT_USED)
@@ -225,8 +223,6 @@ class ReleaseWaitingDirectMessageUseCaseTest {
 
         override suspend fun findExpenseMessageIds(conversationId: String, boardId: String): Result<List<String>> =
             error(NOT_USED)
-
-        override fun cacheIncoming(messageId: String): Result<Unit> = error(NOT_USED)
     }
 
     private companion object {

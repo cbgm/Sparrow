@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.direct
 
+import com.cbgm.sparrow.feature.attachments.domain.usecase.DownloadAttachmentUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.PersistOutgoingAttachmentsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
@@ -12,6 +13,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.LoadDirectRecipientUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireDirectChatAuthorizationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.StoreOutgoingDirectMessageUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoAttachmentBlobs
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoBlobTransfers
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedAttachments
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedContacts
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedDirectMessages
@@ -49,6 +52,7 @@ import com.cbgm.sparrow.feature.invite.domain.model.InvitationResult
 import com.cbgm.sparrow.feature.invite.domain.model.InvitationResultAction
 import com.cbgm.sparrow.feature.invite.domain.repository.InvitationRepository
 import com.cbgm.sparrow.feature.invite.domain.usecase.ObserveInvitationLifecycleStatusUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DownloadBlobUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
@@ -113,7 +117,13 @@ internal class DirectAuthorizationFakes(
 /** Storing a waiting message is not reached by the tests; they stop at the authorization check under the lock. */
 internal val unusedLoadDirectRecipient = LoadDirectRecipientUseCase(GetContactUseCase(UnusedContacts, GetRemoteIdentityUseCase(FakeRemoteIdentities(emptySet()))))
 internal val unusedStoreOutgoingDirectMessage =
-    StoreOutgoingDirectMessageUseCase(UnusedDirectMessages, PersistOutgoingAttachmentsUseCase(UnusedAttachments))
+    StoreOutgoingDirectMessageUseCase(
+        UnusedDirectMessages,
+        PersistOutgoingAttachmentsUseCase(
+            UnusedAttachments,
+            DownloadAttachmentUseCase(NoAttachmentBlobs, DownloadBlobUseCase(NoBlobTransfers))
+        )
+    )
 
 /** Every contact has the conversation [CONVERSATION_ID]; [resolved] completes once a send looked it up. */
 internal class FakeDirectConversations : DirectConversationRepository {

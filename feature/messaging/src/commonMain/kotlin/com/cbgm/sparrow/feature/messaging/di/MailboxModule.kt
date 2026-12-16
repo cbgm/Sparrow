@@ -5,6 +5,7 @@ import com.cbgm.sparrow.core.crypto.random.SecureRandomGenerator
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.crypto.transport.TransportMessageCipher
 import com.cbgm.sparrow.core.crypto.transport.TransportPayloadCodec
+import com.cbgm.sparrow.feature.messaging.data.blob.BlobRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.blob.HttpBlobRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.controlplane.AliasClaimRegistrar
@@ -31,6 +32,7 @@ import com.cbgm.sparrow.feature.messaging.data.route.circuit.CircuitRunner
 import com.cbgm.sparrow.feature.messaging.data.route.circuit.FileTransferCircuits
 import com.cbgm.sparrow.feature.messaging.data.route.circuit.createMailboxHttpClient
 import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
+import com.cbgm.sparrow.feature.messaging.domain.repository.BlobRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationLetterRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationMailboxRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository
@@ -38,7 +40,9 @@ import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRouteReposito
 import com.cbgm.sparrow.feature.messaging.domain.repository.OutgoingWireRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneAliasOwnerRepository
 import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
-import com.cbgm.sparrow.protocol.attachment.BlobTransferSource
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteBlobUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DownloadBlobUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.UploadBlobUseCase
 import io.ktor.client.HttpClient
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -108,7 +112,7 @@ internal val mailboxModule =
 
         single<MailboxRepository> { MailboxRepositoryImpl(remoteDataSource = get<MailboxRemoteDataSource>()) }
 
-        single<BlobTransferSource> {
+        single {
             // Every file transfer gets a circuit of its own, so the blob node does not see the device's address.
             HttpBlobRemoteDataSource(
                 transfers =
@@ -125,6 +129,10 @@ internal val mailboxModule =
                 randomBytes = get<SecureRandomGenerator>().let { random -> { size -> random.generateBytes(size).getOrThrow() } }
             )
         }
+        single<BlobRepository> { BlobRepositoryImpl(remoteDataSource = get<HttpBlobRemoteDataSource>()) }
+        single { UploadBlobUseCase(repository = get<BlobRepository>()) }
+        single { DownloadBlobUseCase(repository = get<BlobRepository>()) }
+        single { DeleteBlobUseCase(repository = get<BlobRepository>()) }
 
         single<OutgoingWireRepository> {
             MailboxOutgoingWireSender(

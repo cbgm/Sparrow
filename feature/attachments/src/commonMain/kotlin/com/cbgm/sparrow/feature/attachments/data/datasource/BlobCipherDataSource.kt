@@ -6,21 +6,23 @@ import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.core.crypto.random.SecureRandomGenerator
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.protocol.attachment.BlobTransferSource
-import com.cbgm.sparrow.protocol.attachment.BlobUpload
+import com.cbgm.sparrow.feature.attachments.domain.model.PreparedAttachmentUpload
+import com.cbgm.sparrow.feature.messaging.domain.model.BlobUpload
+import com.cbgm.sparrow.feature.messaging.domain.model.StoredBlob
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
-internal class BlobTransferDataSource(
-    private val blobTransferSource: BlobTransferSource,
+/** Encrypts attachment blobs for upload and opens downloaded ones; the transfer itself is messaging's. */
+internal class BlobCipherDataSource(
     private val blobCipher: BlobCipher,
     private val cryptoHash: CryptoHash,
     private val secureRandomGenerator: SecureRandomGenerator
 ) {
-    suspend fun upload(
+    suspend fun prepareUpload(
+        partId: String,
         plaintext: ByteArray,
         retentionMilliseconds: Long
-    ): Pair<EncryptedBlobReferenceDto, String> {
+    ): PreparedAttachmentUpload {
         require(plaintext.isNotEmpty()) { "Attachment blob must not be empty" }
         require(retentionMilliseconds > 0L) { "Blob retention must be positive" }
 
@@ -28,8 +30,7 @@ internal class BlobTransferDataSource(
         val readCapability = capability()
         val deleteCapability = capability()
         val uploadCapability = capability()
-        val associatedData = associatedData(blobId)
-        val encrypted = blobCipher.encrypt(plaintext, associatedData).getOrThrow()
+        val encrypted = blobCipher.encrypt(plaintext, associatedData(blobId)).getOrThrow()
         check(encrypted.ciphertext.size.toLong() <= MAX_BLOB_CIPHERTEXT_BYTES) {
             "Encrypted blob exceeds the supported client size"
         }
@@ -43,9 +44,9 @@ internal class BlobTransferDataSource(
         check(effectiveRetentionMilliseconds <= Long.MAX_VALUE - now) {
             "Blob retention overflows its expiry"
         }
-        val expiresAt = now + effectiveRetentionMilliseconds
-        val stored =
-            blobTransferSource.upload(
+        return PreparedAttachmentUpload(
+            partId = partId,
+            upload =
                 BlobUpload(
                     blobId = blobId,
                     ciphertext = encrypted.ciphertext,
@@ -53,24 +54,37 @@ internal class BlobTransferDataSource(
                     deleteCapabilitySha256 = cryptoHash.sha256(deleteCapability.encodeToByteArray()).hex(),
                     uploadCapability = uploadCapability,
                     uploadCapabilitySha256 = cryptoHash.sha256(uploadCapability.encodeToByteArray()).hex(),
-                    expiresAtEpochMilliseconds = expiresAt
-                )
-            )
-
-        return EncryptedBlobReferenceDto(
-            nodeId = stored.nodeId,
-            blobId = blobId,
+                    expiresAtEpochMilliseconds = now + effectiveRetentionMilliseconds
+                ),
             readCapability = readCapability,
-            ciphertextByteSize = encrypted.ciphertext.size.toLong(),
-            expiresAtEpochMilliseconds = stored.expiresAtEpochMilliseconds,
+            deleteCapability = deleteCapability,
             encryptionKey = encrypted.key,
             nonce = encrypted.nonce,
             ciphertextSha256 = cryptoHash.sha256(encrypted.ciphertext)
-        ) to deleteCapability
+        )
     }
 
-    suspend fun download(reference: EncryptedBlobReferenceDto): ByteArray {
-        val ciphertext = blobTransferSource.download(reference.nodeId, reference.blobId, reference.readCapability, reference.ciphertextByteSize)
+    /** The blob reference of [prepared] once the node stored it as [stored]. */
+    fun storedReference(
+        prepared: PreparedAttachmentUpload,
+        stored: StoredBlob
+    ): EncryptedBlobReferenceDto =
+        EncryptedBlobReferenceDto(
+            nodeId = stored.nodeId,
+            blobId = prepared.upload.blobId,
+            readCapability = prepared.readCapability,
+            ciphertextByteSize = prepared.upload.ciphertext.size.toLong(),
+            expiresAtEpochMilliseconds = stored.expiresAtEpochMilliseconds,
+            encryptionKey = prepared.encryptionKey,
+            nonce = prepared.nonce,
+            ciphertextSha256 = prepared.ciphertextSha256
+        )
+
+    /** The plaintext of a blob downloaded for [reference]; throws when the ciphertext is not the one referenced. */
+    suspend fun open(
+        reference: EncryptedBlobReferenceDto,
+        ciphertext: ByteArray
+    ): ByteArray {
         check(cryptoHash.sha256(ciphertext).contentEquals(reference.ciphertextSha256)) {
             "Blob ciphertext hash mismatch"
         }
@@ -81,13 +95,6 @@ internal class BlobTransferDataSource(
                 nonce = reference.nonce,
                 associatedData = associatedData(reference.blobId)
             ).getOrThrow()
-    }
-
-    suspend fun delete(
-        reference: EncryptedBlobReferenceDto,
-        deleteCapability: String
-    ) {
-        blobTransferSource.delete(reference.nodeId, reference.blobId, deleteCapability)
     }
 
     @OptIn(ExperimentalEncodingApi::class)

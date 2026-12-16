@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.attachments.data.datasource
 
 import com.cbgm.sparrow.core.base.blob.data.model.EncryptedBlobReferenceDto
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toDto
+import com.cbgm.sparrow.core.base.messagepart.data.mapper.toEncryptedBlobReference
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toMessagePart
 import com.cbgm.sparrow.core.base.messagepart.data.model.FileDto
 import com.cbgm.sparrow.core.base.messagepart.data.model.ImageDto
@@ -29,13 +30,12 @@ import com.cbgm.sparrow.feature.attachments.data.mapper.toVoiceAttachmentTranscr
 import com.cbgm.sparrow.feature.attachments.data.model.AttachmentMessageContextDto
 import com.cbgm.sparrow.feature.attachments.data.model.AttachmentStorageSummaryDto
 import com.cbgm.sparrow.feature.attachments.data.model.LocalAttachmentDto
+import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentBlobDeletion
+import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentDownload
 import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 import com.cbgm.sparrow.protocol.attachment.VoiceAttachmentSource
 import com.cbgm.sparrow.protocol.attachment.VoiceAttachmentTranscript
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -48,7 +48,7 @@ internal class MessageAttachmentDataSource(
     private val attachmentDao: MessageAttachmentDao,
     private val voiceTranscriptDao: VoiceTranscriptDao,
     private val fileDataSource: MessageAttachmentFileDataSource,
-    private val blobTransferDataSource: BlobTransferDataSource
+    private val blobCipherDataSource: BlobCipherDataSource
 ) : VoiceAttachmentSource {
     private val logger = SparrowLog.withTag("MessageAttachmentDataSource")
 
@@ -152,20 +152,24 @@ internal class MessageAttachmentDataSource(
         )
     }
 
+    /** Part [partId] with its blob reference, or null when it is unknown. */
+    suspend fun messagePart(partId: String): MessagePartDto? =
+        withContext(Dispatchers.IO) {
+            val part = attachmentDao.findPartById(partId) ?: return@withContext null
+            part.toDto(attachmentDao.findBlobByPartId(partId), fileDataSource::resolveCacheFilePath)
+        }
+
     /** Whether the part's blob is stored, that is, its message arrived on this device. */
     suspend fun hasBlob(partId: String): Boolean =
         withContext(Dispatchers.IO) { attachmentDao.findBlobByPartId(partId) != null }
 
     /**
      * The bytes of a pinned part whose message never arrived on this device (the member joined after it was pinned),
-     * downloaded once with the blob reference the pin carries and kept in the cache directory.
+     * downloaded once with the blob reference the pin carries ([storeDownload]) and kept in the cache directory.
      */
-    suspend fun loadPinnedBytes(partId: String, blob: EncryptedBlobReferenceDto): ByteArray =
+    suspend fun loadPinnedBytes(partId: String): ByteArray =
         withContext(Dispatchers.IO) {
-            pinnedFileName(partId)?.let(fileDataSource::read)?.let { bytes -> return@withContext bytes }
-            val bytes = blobTransferDataSource.download(blob)
-            rememberPinnedFileName(partId, fileDataSource.write(bytes))
-            bytes
+            pinnedFileName(partId)?.let(fileDataSource::read) ?: error("Pinned message part was not downloaded")
         }
 
     fun resolvePinnedFilePath(partId: String): String? = pinnedFileName(partId)?.let(fileDataSource::resolveCacheFilePath)
@@ -184,32 +188,58 @@ internal class MessageAttachmentDataSource(
     suspend fun loadDetachedBytes(partId: String): ByteArray =
         withContext(Dispatchers.IO) {
             val blob = attachmentDao.findBlobByPartId(partId) ?: error("Message blob was not found")
-            blob.localFilePath?.let(fileDataSource::read) ?: downloadAndCacheFile(blob)
+            blob.localFilePath?.let(fileDataSource::read) ?: error("Message part was not downloaded")
         }
 
-    suspend fun cacheIncoming(messageId: String) {
-        if (messageId.isBlank()) return
-        val shouldCache = cachingMessageIdsMutex.withLock { cachingMessageIds.add(messageId) }
-        if (!shouldCache) return
-        try {
-            cacheIncomingParts(messageId)
-        } finally {
-            cachingMessageIdsMutex.withLock { cachingMessageIds.remove(messageId) }
-        }
+    /** False when the parts of message [messageId] are already being cached; [finishCaching] ends it. */
+    suspend fun startCaching(messageId: String): Boolean =
+        cachingMessageIdsMutex.withLock { cachingMessageIds.add(messageId) }
+
+    suspend fun finishCaching(messageId: String) {
+        cachingMessageIdsMutex.withLock { cachingMessageIds.remove(messageId) }
     }
 
-    private suspend fun cacheIncomingParts(messageId: String) {
-        coroutineScope {
-            attachmentDao.findBlobPartsByMessageId(messageId)
-                .map { part ->
-                    async {
-                        try {
-                            loadBytes(part.id)
-                        } catch (error: Exception) {
-                            logger.error(error) { "Could not cache message part ${part.id}" }
-                        }
+    /** The parts of message [messageId] that have a blob. */
+    suspend fun blobPartIds(messageId: String): List<String> =
+        attachmentDao.findBlobPartsByMessageId(messageId).map(MessagePartEntity::id)
+
+    /**
+     * What has to be downloaded before the bytes of part [partId] can be read, or null when they are stored here.
+     * [pinnedBlob] is the blob a group pin carries for the part, for a member who never received the message.
+     */
+    suspend fun pendingDownload(partId: String, pinnedBlob: EncryptedBlobReference?): AttachmentDownload? =
+        withContext(Dispatchers.IO) {
+            val blob = attachmentDao.findBlobByPartId(partId)
+            when {
+                blob != null ->
+                    if (blob.localFilePath?.let(fileDataSource::resolveCacheFilePath) != null) {
+                        null
+                    } else {
+                        AttachmentDownload(partId, blob.toEncryptedBlobReferenceDto().toEncryptedBlobReference(), isPinned = false)
                     }
-                }.awaitAll()
+                pinnedBlob != null ->
+                    if (resolvePinnedFilePath(partId) != null) null else AttachmentDownload(partId, pinnedBlob, isPinned = true)
+                else -> error("Message blob was not found")
+            }
+        }
+
+    /** Decrypts the [ciphertext] downloaded for [download] and keeps the bytes in the cache directory. */
+    suspend fun storeDownload(download: AttachmentDownload, ciphertext: ByteArray) {
+        withContext(Dispatchers.IO) {
+            val bytes = blobCipherDataSource.open(download.blob.toDto(), ciphertext)
+            val fileName = fileDataSource.write(bytes)
+            if (download.isPinned) {
+                rememberPinnedFileName(download.partId, fileName)
+                return@withContext
+            }
+            check(attachmentDao.updateLocalFilePath(download.partId, fileName) == 1) {
+                "Message part disappeared while it was cached"
+            }
+            val part = attachmentDao.findPartById(download.partId) ?: return@withContext
+            val blob = attachmentDao.findBlobByPartId(download.partId) ?: return@withContext
+            if (part.type != MessageAttachmentType.VOICE.name) {
+                saveIncomingConversationCopy(part.messageId, part.toDto(blob, fileDataSource::resolveCacheFilePath), bytes)
+            }
         }
     }
 
@@ -237,7 +267,7 @@ internal class MessageAttachmentDataSource(
             val part = attachmentDao.findPartById(attachmentId) ?: error("Message part was not found")
             val blob = attachmentDao.findBlobByPartId(attachmentId) ?: error("Message blob was not found")
             val partDto = part.toDto(blob, fileDataSource::resolveCacheFilePath)
-            val bytes = blob.localFilePath?.let(fileDataSource::read) ?: downloadAndCacheFile(blob)
+            val bytes = blob.localFilePath?.let(fileDataSource::read) ?: error("Message part was not downloaded")
 
             if (part.type != MessageAttachmentType.VOICE.name) {
                 saveIncomingConversationCopy(
@@ -248,15 +278,6 @@ internal class MessageAttachmentDataSource(
             }
             bytes
         }
-
-    private suspend fun downloadAndCacheFile(blob: MessageBlobEntity): ByteArray {
-        val bytes = blobTransferDataSource.download(blob.toEncryptedBlobReferenceDto())
-        val localFilePath = fileDataSource.write(bytes)
-        check(attachmentDao.updateLocalFilePath(blob.partId, localFilePath) == 1) {
-            "Message part disappeared while it was cached"
-        }
-        return bytes
-    }
 
     fun observeByMessageIds(messageIds: List<String>): Flow<Map<String, List<MessagePart>>> =
         attachmentDao.observeMessagePartsByMessageIds(messageIds)
@@ -298,22 +319,18 @@ internal class MessageAttachmentDataSource(
     suspend fun deleteForMessages(messageIds: List<String>) {
         if (messageIds.isEmpty()) return
         val parts = attachmentDao.findBlobPartsByMessageIds(messageIds)
-        val blobs = loadBlobs(parts)
         deleteLocal(parts.mapTo(mutableSetOf(), MessagePartEntity::id))
+        attachmentDao.deleteByMessageIds(messageIds)
+    }
 
-        blobs.forEach { blob ->
+    /** The sent blobs of messages [messageIds], which this device may delete at their nodes. */
+    suspend fun remoteBlobDeletions(messageIds: List<String>): List<AttachmentBlobDeletion> {
+        if (messageIds.isEmpty()) return emptyList()
+        return loadBlobs(attachmentDao.findBlobPartsByMessageIds(messageIds)).mapNotNull { blob ->
             blob.deleteCapability?.let { deleteCapability ->
-                try {
-                    blobTransferDataSource.delete(
-                        reference = blob.toEncryptedBlobReferenceDto(),
-                        deleteCapability = deleteCapability
-                    )
-                } catch (error: Throwable) {
-                    logger.error(error) { "Could not delete remote message blob ${blob.blobId}" }
-                }
+                AttachmentBlobDeletion(nodeId = blob.nodeId, blobId = blob.blobId, deleteCapability = deleteCapability)
             }
         }
-        attachmentDao.deleteByMessageIds(messageIds)
     }
 
     private suspend fun loadBlobs(parts: List<MessagePartEntity>): List<MessageBlobEntity> =
@@ -344,7 +361,7 @@ internal class MessageAttachmentDataSource(
         require(partId.isNotBlank()) { "Message part ID must not be blank" }
         if (pinnedBlob == null) return loadBytes(partId)
         if (hasBlob(partId)) return loadDetachedBytes(partId)
-        return loadPinnedBytes(partId, pinnedBlob.toDto())
+        return loadPinnedBytes(partId)
     }
 
     private suspend fun localFilePath(partId: String, pinnedBlob: EncryptedBlobReference?): String? =

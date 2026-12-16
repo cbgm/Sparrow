@@ -166,10 +166,6 @@ internal object UnusedAttachments : MessageAttachmentOperationsRepository {
 
     override suspend fun messageParts(messageId: String): Result<List<MessagePart>> = error(NOT_USED)
 
-    override suspend fun prepareOutgoing(messageId: String): Result<List<MessagePart>> = error(NOT_USED)
-
-    override suspend fun loadDetachedBytes(part: MessagePart): Result<ByteArray> = error(NOT_USED)
-
     override suspend fun deleteForMessages(messageIds: List<String>): Result<Unit> = error(NOT_USED)
 
     override fun observeExpenses(conversationId: String): Flow<List<Expense>> = error(NOT_USED)
@@ -178,8 +174,6 @@ internal object UnusedAttachments : MessageAttachmentOperationsRepository {
 
     override suspend fun findExpenseMessageIds(conversationId: String, boardId: String): Result<List<String>> =
         error(NOT_USED)
-
-    override fun cacheIncoming(messageId: String): Result<Unit> = error(NOT_USED)
 }
 
 internal object UnusedGroupMessages : GroupMessageRepository {

@@ -26,6 +26,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupRecipientsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordPacketSendFailureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireGroupConversationUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoAttachmentBlobs
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoBlobTransfers
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoProfilePicture
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedAttachments
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.UnusedDirectMessages
@@ -39,6 +41,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUs
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupMessageMembershipAccessUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.SecureGroupMessageUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteBlobUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -74,7 +77,7 @@ class GroupEditLockTest {
             FindGroupMessageUseCase(UnusedGroupMessages),
             RequireMessageWithoutPaymentUseCase(UnusedAttachments)
         )
-    private val discard = DiscardGroupMessagesUseCase(UnusedGroupMessages, DeleteMessageAttachmentsUseCase(UnusedAttachments))
+    private val discard = DiscardGroupMessagesUseCase(UnusedGroupMessages, DeleteMessageAttachmentsUseCase(UnusedAttachments, NoAttachmentBlobs, DeleteBlobUseCase(NoBlobTransfers)))
 
     private val edit =
         EditGroupMessageWorkflow(engine, UnusedGroupMessages, access, findEditable, recipients, encrypt, enqueue)

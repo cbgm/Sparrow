@@ -30,11 +30,7 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Text
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Video
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Voice
-import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
-import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.attachments.data.datasource.BlobTransferDataSource
 import com.cbgm.sparrow.feature.attachments.data.datasource.MessageAttachmentDataSource
 import com.cbgm.sparrow.feature.attachments.data.datasource.MessageAttachmentFileDataSource
 import com.cbgm.sparrow.feature.attachments.data.mapper.ContactAttachmentPayload
@@ -47,20 +43,14 @@ import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 
 internal class MessageAttachmentOperationsRepositoryImpl(
     private val dataSource: MessageAttachmentDataSource,
-    private val blobTransferDataSource: BlobTransferDataSource,
-    private val fileDataSource: MessageAttachmentFileDataSource,
-    private val applicationScope: ApplicationCoroutineScope
+    private val fileDataSource: MessageAttachmentFileDataSource
 ) : MessageAttachmentOperationsRepository {
-    private val logger = SparrowLog.withTag("MessageAttachmentOperationsRepository")
-
     override suspend fun persistOutgoing(
         messageId: String,
         parts: List<MessagePart>,
@@ -107,7 +97,7 @@ internal class MessageAttachmentOperationsRepositoryImpl(
             context = context.toDto()
         )
 
-        // Uploaded when the packet is made ([prepareOutgoing]): a message whose upload has to wait stays with its files.
+        // Uploaded when the packet is made (`PrepareOutgoingAttachmentsUseCase`): a message whose upload has to wait stays with its files.
         dataSource.messageParts(messageId).map { it.toMessagePart() }
     }
 
@@ -143,27 +133,6 @@ internal class MessageAttachmentOperationsRepositoryImpl(
             dataSource.messageParts(messageId).map { it.toMessagePart() }
         }
 
-    override suspend fun prepareOutgoing(messageId: String): Result<List<MessagePart>> = safeSuspendCall {
-        dataSource.messageParts(messageId)
-            .flattenForPersistence()
-            .filter { part -> part.isBlobBacked() && part.blobReferenceOrNull()?.nodeId.isNullOrBlank() }
-            .forEach { part ->
-                val bytes = dataSource.loadBytes(part.id)
-                MessageAttachmentPolicy.requireValidPayload(part.toMessagePart(), bytes)
-                val (reference, deleteCapability) = blobTransferDataSource.upload(
-                    plaintext = bytes,
-                    retentionMilliseconds = MessageAttachmentPolicy.DEFAULT_RETENTION_MILLISECONDS
-                )
-                dataSource.updateRemoteBlobReference(part.id, reference, deleteCapability)
-            }
-        dataSource.messageParts(messageId).map { it.toMessagePart() }
-    }
-
-    override suspend fun loadDetachedBytes(part: MessagePart): Result<ByteArray> =
-        safeSuspendCall {
-            dataSource.loadDetachedBytes(part.id)
-        }
-
     override suspend fun deleteForMessages(messageIds: List<String>): Result<Unit> =
         safeSuspendCall { dataSource.deleteForMessages(messageIds) }
 
@@ -197,19 +166,6 @@ internal class MessageAttachmentOperationsRepositoryImpl(
                 .filterValues { parts -> parts.any { part -> part is ExpenseDto && part.boardId == boardId } }
                 .keys
                 .toList()
-        }
-
-    override fun cacheIncoming(messageId: String): Result<Unit> =
-        safeCall {
-            applicationScope.launch {
-                try {
-                    dataSource.cacheIncoming(messageId)
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (error: Exception) {
-                    logger.error(error) { "Could not cache attachments for message $messageId" }
-                }
-            }
         }
 
     private suspend fun createOutgoingDto(part: MessagePart): MessagePartDto =
@@ -321,23 +277,6 @@ internal class MessageAttachmentOperationsRepositoryImpl(
 
     private suspend fun resolveFileBackedBytes(localFilePath: String?, sourcePartId: String): ByteArray =
         localFilePath?.let(fileDataSource::readLocalFile) ?: dataSource.loadBytes(sourcePartId)
-
-    private fun MessagePartDto.isBlobBacked(): Boolean =
-        when (this) {
-            is ImageDto, is VideoDto, is FileDto, is VoiceDto, is LocationDto, is ContactDto -> true
-            else -> false
-        }
-
-    private fun MessagePartDto.blobReferenceOrNull(): EncryptedBlobReferenceDto? =
-        when (this) {
-            is ImageDto -> blob
-            is VideoDto -> blob
-            is FileDto -> blob
-            is VoiceDto -> blob
-            is LocationDto -> blob
-            is ContactDto -> blob
-            else -> null
-        }
 
     private fun MessagePartDto.payloadBytesOrNull(): ByteArray? =
         when (this) {

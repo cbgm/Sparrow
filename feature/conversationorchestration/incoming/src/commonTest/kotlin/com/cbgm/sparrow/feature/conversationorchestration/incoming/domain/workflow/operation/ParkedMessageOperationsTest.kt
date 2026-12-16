@@ -34,6 +34,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveGroupPollUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveMessageReactionUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministrationUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteBlobUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingMessageRejectedException
 import com.cbgm.sparrow.protocol.message.MessageOperation
 import kotlinx.coroutines.runBlocking
@@ -219,8 +220,8 @@ class ParkedMessageOperationsTest {
                         replaceGroupMessageTextIfNewer = ReplaceGroupMessageTextIfNewerUseCase(group),
                         deleteMessageReaction = DeleteMessageReactionUseCase(FakeMessageReactionRepository(store)),
                         saveMessageReaction = SaveMessageReactionUseCase(FakeMessageReactionRepository(store)),
-                        discardDirectMessages = DiscardDirectMessagesUseCase(direct, DeleteMessageAttachmentsUseCase(attachments)),
-                        discardGroupMessages = DiscardGroupMessagesUseCase(group, DeleteMessageAttachmentsUseCase(attachments)),
+                        discardDirectMessages = DiscardDirectMessagesUseCase(direct, DeleteMessageAttachmentsUseCase(attachments, NoAttachmentBlobs, DeleteBlobUseCase(NoBlobTransfers))),
+                        discardGroupMessages = DiscardGroupMessagesUseCase(group, DeleteMessageAttachmentsUseCase(attachments, NoAttachmentBlobs, DeleteBlobUseCase(NoBlobTransfers))),
                         findGroupPoll = FindGroupPollUseCase(GetMessagePartsUseCase(attachments), pinnedPolls),
                         findGroupPollHolder = FindGroupPollHolderUseCase(group, pinnedPolls),
                         saveGroupPoll = SaveGroupPollUseCase(UpdateMessagePartUseCase(attachments), pinnedPolls),

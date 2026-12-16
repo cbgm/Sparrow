@@ -14,10 +14,13 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.S
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UnreadIncomingMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.DirectMessagePacketFactory
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoAttachmentBlobs
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoBlobTransfers
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoProfilePicture
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.TestLocalProfile
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.UploadBlobUseCase
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
@@ -32,7 +35,7 @@ class CreateDirectMessagePacketUseCaseTest {
     private val useCase =
         CreateDirectMessagePacketUseCase(
             FakeMessages(),
-            PrepareOutgoingAttachmentsUseCase(attachments),
+            PrepareOutgoingAttachmentsUseCase(attachments, NoAttachmentBlobs, UploadBlobUseCase(NoBlobTransfers)),
             packetFactory,
             RequireLocalPhoneNumberUseCase(TestLocalProfile),
             GetMessageProfilePictureMetadataUseCase(GetLocalProfilePictureUseCase(NoProfilePicture))
@@ -88,12 +91,10 @@ class CreateDirectMessagePacketUseCaseTest {
     private class FakeAttachments : MessageAttachmentOperationsRepository {
         val prepared = mutableListOf<String>()
 
-        override suspend fun prepareOutgoing(messageId: String): Result<List<MessagePart>> {
+        override suspend fun messageParts(messageId: String): Result<List<MessagePart>> {
             prepared += messageId
             return Result.success(listOf(UPLOADED_PART))
         }
-
-        override suspend fun messageParts(messageId: String): Result<List<MessagePart>> = error(NOT_USED)
 
         override suspend fun persistOutgoing(
             messageId: String,
@@ -115,8 +116,6 @@ class CreateDirectMessagePacketUseCaseTest {
 
         override suspend fun updateMessagePart(messageId: String, part: MessagePart): Result<Unit> = error(NOT_USED)
 
-        override suspend fun loadDetachedBytes(part: MessagePart): Result<ByteArray> = error(NOT_USED)
-
         override suspend fun deleteForMessages(messageIds: List<String>): Result<Unit> = error(NOT_USED)
 
         override fun observeExpenses(conversationId: String): Flow<List<Expense>> = error(NOT_USED)
@@ -126,8 +125,6 @@ class CreateDirectMessagePacketUseCaseTest {
 
         override suspend fun findExpenseMessageIds(conversationId: String, boardId: String): Result<List<String>> =
             error(NOT_USED)
-
-        override fun cacheIncoming(messageId: String): Result<Unit> = error(NOT_USED)
     }
 
     private class FakeMessages : DirectMessageRepository {
