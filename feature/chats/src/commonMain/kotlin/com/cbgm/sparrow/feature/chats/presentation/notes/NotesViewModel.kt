@@ -182,6 +182,7 @@ class NotesViewModel(
                         .onFailure { errors.report(Res.string.feature_chats_error_contact_add_failed, it) }
                 }
             is NotesUiEvent.AttachmentError -> errors.report(event.text)
+            NotesUiEvent.SearchClicked -> navigator.navigateTo(AppRoute.MessageSearch(conversationId = conversationId))
             NotesUiEvent.BackClicked -> navigator.popBackStackTo(AppRoute.Main)
         }
     }
@@ -292,6 +293,16 @@ class NotesViewModel(
         } else {
             errors.inform(Res.string.feature_chats_share_items_skipped, count)
         }
+    }
+
+    /** Opened at a note (from search): the history is loaded back to it. */
+    fun showMessage(messageId: String?) {
+        historyController.ensureTargetMessageLoaded(
+            messageId = messageId,
+            ready = uiState.map { !it.isLoading },
+            containsMessage = { uiState.value.messages.any { it.id == messageId } },
+            onError = { logger.error(it) { "Could not load the note" } }
+        )
     }
 
     /** The app goes to the background: the draft is saved at once, the process may end. */

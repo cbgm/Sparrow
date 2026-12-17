@@ -59,6 +59,7 @@ class ContactsViewModel(
             ContactsUiEvent.BackClicked -> emitEffect(ContactsEffect.BackRequested)
             ContactsUiEvent.ImportContactClicked -> emitEffect(ContactsEffect.ImportContactRequested)
             ContactsUiEvent.CreateGroupClicked -> emitEffect(ContactsEffect.CreateGroupRequested)
+            ContactsUiEvent.NotesClicked -> emitEffect(ContactsEffect.NotesRequested)
             is ContactsUiEvent.ContactClicked -> {
                 emitEffect(
                     ContactsEffect.ContactSelected(

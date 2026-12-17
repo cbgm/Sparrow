@@ -30,8 +30,8 @@ fun NavGraphBuilder.chatsNavGraph() {
     composable<AppRoute.Notes>(
         enterTransition = { slideInFromRight() },
         exitTransition = { slideOutToRight() }
-    ) {
-        NotesRoute()
+    ) { backStackEntry ->
+        NotesRoute(targetMessageId = backStackEntry.toRoute<AppRoute.Notes>().targetMessageId)
     }
 
     composable<AppRoute.MessageSearch>(

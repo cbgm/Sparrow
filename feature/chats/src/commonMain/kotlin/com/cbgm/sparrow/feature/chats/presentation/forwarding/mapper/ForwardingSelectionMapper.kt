@@ -11,7 +11,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.command.ForwardTar
 internal fun toForwardingSelectionUiState(
     conversationContext: ConversationOverviewContext,
     contacts: List<Contact>,
-    query: String
+    query: String,
+    notesName: String
 ): ForwardingSelectionUiState {
     val normalizedQuery = query.trim()
     val contactsById = contacts.associateBy(Contact::id)
@@ -22,10 +23,19 @@ internal fun toForwardingSelectionUiState(
             .map { conversation -> conversation.contactId }
             .toSet()
 
+    // Notes always come first, then the chats from the newest.
+    val notes =
+        ForwardingTargetUi(
+            id = "notes",
+            displayName = notesName,
+            avatarTarget = null,
+            target = ForwardTarget.Notes(conversationName = notesName),
+            isNotes = true
+        ).takeIf { normalizedQuery.isEmpty() || notesName.contains(normalizedQuery, ignoreCase = true) }
+
     val chats =
         conversationContext.conversations
             .asSequence()
-            .filter { conversation -> conversation.type != ConversationOverviewType.NOTES }
             .filter { conversation ->
                 normalizedQuery.isEmpty() ||
                     conversation.displayName.contains(normalizedQuery, ignoreCase = true) ||
@@ -34,25 +44,29 @@ internal fun toForwardingSelectionUiState(
                             contactsById[conversation.contactId]?.matches(normalizedQuery) == true
                     )
             }.sortedByDescending { conversation -> conversation.updatedAtEpochMilliseconds }
-            .map { conversation ->
-                ForwardingTargetUi(
-                    id = "conversation:${conversation.id}",
-                    displayName = conversation.displayName,
-                    avatarTarget =
-                        when (conversation.type) {
-                            ConversationOverviewType.DIRECT -> AvatarTarget.User(conversation.contactId)
-                            ConversationOverviewType.GROUP, ConversationOverviewType.NOTES -> AvatarTarget.Group(conversation.id)
-                        },
-                    target =
-                        when (conversation.type) {
-                            ConversationOverviewType.DIRECT ->
-                                ForwardTarget.DirectConversation(conversation.id)
+            .mapNotNull { conversation ->
+                when (conversation.type) {
+                    ConversationOverviewType.DIRECT ->
+                        ForwardingTargetUi(
+                            id = "conversation:${conversation.id}",
+                            displayName = conversation.displayName,
+                            avatarTarget = AvatarTarget.User(conversation.contactId),
+                            target = ForwardTarget.DirectConversation(conversation.id)
+                        )
 
-                            ConversationOverviewType.GROUP, ConversationOverviewType.NOTES ->
-                                ForwardTarget.GroupConversation(groupId = conversation.id)
-                        }
-                )
+                    ConversationOverviewType.GROUP ->
+                        ForwardingTargetUi(
+                            id = "conversation:${conversation.id}",
+                            displayName = conversation.displayName,
+                            avatarTarget = AvatarTarget.Group(conversation.id),
+                            target = ForwardTarget.GroupConversation(groupId = conversation.id)
+                        )
+
+                    // Listed first, on its own (above).
+                    ConversationOverviewType.NOTES -> null
+                }
             }.toList()
+            .let { listed -> listOfNotNull(notes) + listed }
 
     val contactTargets =
         contacts

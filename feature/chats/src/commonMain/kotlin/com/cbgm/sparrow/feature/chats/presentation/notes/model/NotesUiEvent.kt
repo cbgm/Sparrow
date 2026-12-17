@@ -78,5 +78,7 @@ sealed interface NotesUiEvent {
         val text: StringResource
     ) : NotesUiEvent
 
+    data object SearchClicked : NotesUiEvent
+
     data object BackClicked : NotesUiEvent
 }

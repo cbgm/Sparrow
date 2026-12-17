@@ -444,12 +444,14 @@ stateDiagram-v2
 ```text
 ValidateParts -> (FindContact ->) SendDirectMessage -> (FindDirectConversation ->) IncrementUnseen
 ValidateParts -> SendGroupMessage -> IncrementUnseen
+ValidateParts -> SaveNote (kept on this phone only, so nothing is unseen)
 ```
 
 ```mermaid
 stateDiagram-v2
     [*] --> ValidateParts
     ValidateParts --> FindContact : PartsValid
+    ValidateParts --> SaveNote : PartsValid
     ValidateParts --> SendDirectMessage : PartsValid
     ValidateParts --> SendGroupMessage : PartsValid
     FindContact --> SendDirectMessage : ContactFound
@@ -457,6 +459,7 @@ stateDiagram-v2
     SendDirectMessage --> IncrementUnseen : DirectMessageSent
     FindDirectConversation --> IncrementUnseen : DirectConversationFound
     SendGroupMessage --> IncrementUnseen : GroupMessageSent
+    SaveNote --> [*] : NoteSaved
     IncrementUnseen --> [*] : UnseenIncremented
 ```
 

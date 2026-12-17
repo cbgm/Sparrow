@@ -14,6 +14,10 @@ part of `:feature:chats` (screen, chat list) and `:feature:conversationorchestra
   The header says *Only on this phone*; the empty chat explains that notes are never sent and are part of
   the backup.
 - **Drafts and sharing:** the composer keeps a draft like in any chat.
+- **Saving to Notes from elsewhere:** *Notes* is the first entry in new chat (✎), the first target in
+  *Forward to* and in *Send to* (sharing from other apps).
+- **Search:** notes are found in the chat-list search and in the search inside Notes (🔍 in its header);
+  a result opens Notes at that note.
 
 ## Model
 
@@ -23,7 +27,7 @@ part of `:feature:chats` (screen, chat list) and `:feature:conversationorchestra
 - **Orchestration** (`NotesCommand`): `OpenNotes` creates the chat when it does not exist yet (so its
   draft can be kept), `SaveNote` stores a note like an outgoing message
   (`StoreOutgoingDirectMessageUseCase`) without creating a packet, so nothing is uploaded or queued,
-  `EditNote` and `DeleteNote` change it locally.
+  `EditNote` and `DeleteNote` change it locally. Forwarding to `ForwardTarget.Notes` saves a note.
 - **Chats:** `ObserveNotesUseCase` reads the notes (the same read path as a direct chat,
   `DirectConversationReadRepository.observeNotes`); `NotesViewModel`/`NotesScreen` reuse the history,
   composer, media, voice and message-menu components. The chat list always puts the notes row first
@@ -32,8 +36,3 @@ part of `:feature:chats` (screen, chat list) and `:feature:conversationorchestra
 - **Storage:** a note's attachments are the only copy, so they are not listed in Settings → Storage
   and cannot be freed there (`MessageAttachmentDataSource` skips the `NOTES` conversation); they go
   when the note is deleted.
-
-## Not yet
-
-- Notes as a target in new chat, Forward and *Send to* (sharing from other apps).
-- Search results inside notes open nothing yet.

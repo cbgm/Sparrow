@@ -23,10 +23,10 @@ import com.cbgm.sparrow.feature.chats.presentation.common.header.model.HeaderAva
 import com.cbgm.sparrow.feature.chats.presentation.common.header.model.HeaderUi
 
 @Composable
-internal fun HeaderTitle(model: HeaderUi, onClick: () -> Unit) {
+internal fun HeaderTitle(model: HeaderUi, onClick: (() -> Unit)?) {
     Row(
         modifier = Modifier
-            .clickable(onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(vertical = MaterialTheme.spacing.micro),
         verticalAlignment = Alignment.CenterVertically
     ) {

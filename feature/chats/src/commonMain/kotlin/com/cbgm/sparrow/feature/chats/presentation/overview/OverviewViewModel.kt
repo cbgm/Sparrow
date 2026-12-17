@@ -136,6 +136,9 @@ class OverviewViewModel(
                 )
             }
 
+            MessageSearchConversationType.NOTES ->
+                navigator.navigateTo(AppRoute.Notes(targetMessageId = result.messageId))
+
             MessageSearchConversationType.GROUP -> {
                 ChatOpenTrace.begin("group")
                 navigator.navigateTo(
@@ -150,7 +153,7 @@ class OverviewViewModel(
 
     private fun openChat(chat: ConversationListItemUi) {
         if (chat.isNotes) {
-            navigator.navigateTo(AppRoute.Notes)
+            navigator.navigateTo(AppRoute.Notes())
             return
         }
         val route =

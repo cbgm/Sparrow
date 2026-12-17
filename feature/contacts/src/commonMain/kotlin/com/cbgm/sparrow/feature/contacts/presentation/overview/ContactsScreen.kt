@@ -38,6 +38,7 @@ import com.cbgm.sparrow.feature.contacts.presentation.overview.components.GroupS
 import com.cbgm.sparrow.feature.contacts.presentation.overview.components.ImportContactBottomSheet
 import com.cbgm.sparrow.feature.contacts.presentation.overview.components.LoadingContactsContent
 import com.cbgm.sparrow.feature.contacts.presentation.overview.components.MemberSelectionContactsTopBar
+import com.cbgm.sparrow.feature.contacts.presentation.overview.components.NotesListItem
 import com.cbgm.sparrow.feature.contacts.presentation.overview.components.OverviewContactsTopBar
 import com.cbgm.sparrow.feature.contacts.presentation.overview.components.contactGroups
 import com.cbgm.sparrow.feature.contacts.presentation.overview.model.ContactGroupUi
@@ -266,6 +267,11 @@ private fun ContactsList(
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
     ) {
         if (listMode == ContactsListMode.OVERVIEW) {
+            item(key = "notes") {
+                NotesListItem(
+                    onClick = { onUiEvent(ContactsUiEvent.NotesClicked) }
+                )
+            }
             item(key = "create_group") {
                 CreateGroupListItem(
                     onClick = { onUiEvent(ContactsUiEvent.CreateGroupClicked) }

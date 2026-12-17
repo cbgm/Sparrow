@@ -8,6 +8,8 @@ import com.cbgm.sparrow.feature.chats.presentation.forwarding.model.ForwardingSe
 import com.cbgm.sparrow.feature.chats.presentation.forwarding.model.ForwardingSelectionUiEvent
 import com.cbgm.sparrow.feature.chats.presentation.forwarding.model.ForwardingSelectionUiState
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactsUseCase
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_notes_title
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -16,6 +18,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 class ForwardingSelectionViewModel(
     observeConversationContext: ObserveConversationOverviewContextUseCase,
@@ -35,7 +38,8 @@ class ForwardingSelectionViewModel(
             toForwardingSelectionUiState(
                 conversationContext = conversationContext,
                 contacts = contacts,
-                query = query
+                query = query,
+                notesName = getString(Res.string.feature_notes_title)
             )
         }.stateIn(
             scope = viewModelScope,

@@ -2,6 +2,9 @@ package com.cbgm.sparrow.feature.chats.presentation.notes
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,6 +20,8 @@ import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowOverlay
 import com.cbgm.sparrow.core.ui.component.SparrowOverlayHost
 import com.cbgm.sparrow.core.ui.device.clipboard.rememberClipboardWriter
+import com.cbgm.sparrow.core.ui.icon.SparrowIcons
+import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.presentation.component.MessageAttachmentViewer
@@ -48,6 +53,7 @@ import com.cbgm.sparrow.resources.common_copied
 import com.cbgm.sparrow.resources.feature_notes_hint
 import com.cbgm.sparrow.resources.feature_notes_only_on_this_phone
 import com.cbgm.sparrow.resources.feature_notes_title
+import com.cbgm.sparrow.resources.feature_search_title
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -131,7 +137,16 @@ fun NotesScreen(
                             ),
                         containerColor = containerColor,
                         onBackClick = { onUiEvent(NotesUiEvent.BackClicked) },
-                        onHeaderClick = {}
+                        onHeaderClick = null,
+                        actions = {
+                            IconButton(onClick = { onUiEvent(NotesUiEvent.SearchClicked) }) {
+                                Icon(
+                                    imageVector = SparrowIcons.Search,
+                                    contentDescription = stringResource(Res.string.feature_search_title),
+                                    modifier = Modifier.size(Dimens.TopBar.iconSize)
+                                )
+                            }
+                        }
                     )
                 },
                 bottomBar = { containerColor ->

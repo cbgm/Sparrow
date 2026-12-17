@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -21,6 +22,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun NotesRoute(
     modifier: Modifier = Modifier,
+    targetMessageId: String? = null,
     viewModel: NotesViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -28,6 +30,10 @@ fun NotesRoute(
     val contextState by viewModel.contextState.collectAsStateWithLifecycle()
     val indicatorState by viewModel.indicatorState.collectAsStateWithLifecycle()
     val historyState by viewModel.historyState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(targetMessageId) {
+        viewModel.showMessage(targetMessageId)
+    }
 
     // The process may end while the app is in the background: the draft is saved right away, not a second later.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
@@ -45,6 +51,7 @@ fun NotesRoute(
             historyState = historyState,
             onUiEvent = viewModel::onUiEvent,
             onForwardMessageRequested = { messageId -> forwardingMessageId = messageId },
+            targetMessageId = targetMessageId,
             modifier = Modifier.fillMaxSize()
         )
 
