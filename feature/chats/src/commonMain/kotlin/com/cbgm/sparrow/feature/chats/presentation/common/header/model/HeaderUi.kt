@@ -11,4 +11,10 @@ data class HeaderUi(
     val ring: AvatarRing = AvatarRing.NONE
 )
 
-enum class HeaderAvatarKind { USER, GROUP }
+enum class HeaderAvatarKind {
+    USER,
+    GROUP,
+
+    /** The notes chat: a bookmark instead of a picture. */
+    NOTES
+}

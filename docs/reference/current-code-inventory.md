@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5358**
+- Declarations detected: **5375**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -1019,9 +1019,12 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GroupVerificationPair` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/group/GroupVerificationState.kt` |
 | `GroupVerificationState` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/group/GroupVerificationState.kt` |
 | `MessageDeliveryProgress` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/group/MessageDeliveryProgress.kt` |
+| `NotesChat` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/notes/NotesChat.kt` |
 | `ConversationOverview` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/overview/ConversationOverview.kt` |
 | `ConversationOverviewPreview` | enum class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/overview/ConversationOverview.kt` |
 | `ConversationOverviewType` | enum class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/overview/ConversationOverview.kt` |
+| `ConversationOverviewDraft` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/overview/ConversationOverview.kt` |
+| `ConversationOverviewDraftAttachment` | enum class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/overview/ConversationOverview.kt` |
 | `ConversationOverviewContext` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/model/overview/ConversationOverviewContext.kt` |
 | `MessageHistoryRepository` | interface | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/repository/MessageHistoryRepository.kt` |
 | `DirectConversationReadRepository` | interface | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/repository/direct/DirectConversationReadRepository.kt` |
@@ -1045,6 +1048,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ObserveGroupDetailsContextUseCase` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/group/ObserveGroupDetailsContextUseCase.kt` |
 | `ObserveGroupExpensesUseCase` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/group/ObserveGroupExpensesUseCase.kt` |
 | `ObserveGroupVerificationContextUseCase` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/group/ObserveGroupVerificationContextUseCase.kt` |
+| `ObserveNotesUseCase` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/notes/ObserveNotesUseCase.kt` |
 | `ObserveConversationOverviewContextUseCase` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/overview/ObserveConversationOverviewContextUseCase.kt` |
 | `ObserveConversationOverviewsUseCase` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/overview/ObserveConversationOverviewsUseCase.kt` |
 | `ContactsContent` | enum class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/ContactsFlow.kt` |
@@ -1264,9 +1268,14 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `Loaded` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/group/model/GroupPinUi.kt` |
 | `Loading` | object | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/group/model/GroupPinUi.kt` |
 | `Message` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/group/model/GroupPinUi.kt` |
+| `NotesViewModel` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/notes/NotesViewModel.kt` |
+| `NotesUiEvent` | interface | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/notes/model/NotesUiEvent.kt` |
+| `NotesUiState` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/notes/model/NotesUiState.kt` |
 | `OverviewViewModel` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/overview/OverviewViewModel.kt` |
 | `ConversationListItemUi` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/overview/model/ConversationListItemUi.kt` |
 | `LastMessagePreviewUi` | enum class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/overview/model/ConversationListItemUi.kt` |
+| `DraftPreviewUi` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/overview/model/ConversationListItemUi.kt` |
+| `DraftAttachmentUi` | enum class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/overview/model/ConversationListItemUi.kt` |
 | `AutoReplyClicked` | object | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/overview/model/OverviewUiEvent.kt` |
 | `ChatClicked` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/overview/model/OverviewUiEvent.kt` |
 | `DeleteConversation` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/presentation/overview/model/OverviewUiEvent.kt` |
@@ -1359,6 +1368,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ToggleReaction` | data class | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/command/GroupMessageCommand.kt` |
 | `UnpinMessage` | data class | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/command/GroupMessageCommand.kt` |
 | `VotePoll` | data class | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/command/GroupMessageCommand.kt` |
+| `NotesCommand` | interface | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/command/NotesCommand.kt` |
 | `ConversationFailure` | data class | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/model/ConversationFailure.kt` |
 | `ConversationFailureException` | class | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/model/ConversationFailure.kt` |
 | `ConversationFailureReason` | enum class | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/model/ConversationFailure.kt` |
@@ -1374,6 +1384,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ConversationState` | interface | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/model/ConversationState.kt` |
 | `Failed` | data class | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/model/ConversationState.kt` |
 | `Running` | data class | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/model/ConversationState.kt` |
+| `NotesConversation` | object | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/model/NotesConversation.kt` |
 | `ConversationIndicatorObserver` | interface | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/observer/ConversationIndicatorObserver.kt` |
 | `MailboxSyncObserver` | interface | `commonMain` | `feature/conversationorchestration/api/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/api/observer/MailboxSyncObserver.kt` |
 
@@ -1532,6 +1543,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DirectMessageRepositoryImpl` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/data/repository/DirectMessageRepositoryImpl.kt` |
 | `GroupMessageRepositoryImpl` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/data/repository/GroupMessageRepositoryImpl.kt` |
 | `MessageReactionRepositoryImpl` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/data/repository/MessageReactionRepositoryImpl.kt` |
+| `NotesConversationRepositoryImpl` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/data/repository/NotesConversationRepositoryImpl.kt` |
 | `ActivateAuthorizedConversation` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/command/MessageCommand.kt` |
 | `DeleteOwnDirectMessage` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/command/MessageCommand.kt` |
 | `DeleteUnsentGroupMessage` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/command/MessageCommand.kt` |
@@ -1576,6 +1588,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DirectMessageRepository` | interface | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/repository/DirectMessageRepository.kt` |
 | `GroupMessageRepository` | interface | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/repository/GroupMessageRepository.kt` |
 | `MessageReactionRepository` | interface | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/repository/MessageReactionRepository.kt` |
+| `NotesConversationRepository` | interface | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/repository/NotesConversationRepository.kt` |
 | `AcknowledgeIncomingMessageUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/AcknowledgeIncomingMessageUseCase.kt` |
 | `CheckGroupMessageAccessUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/CheckGroupMessageAccessUseCase.kt` |
 | `CheckMessageEditableUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/CheckMessageEditableUseCase.kt` |
@@ -2026,6 +2039,10 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `VoteEnqueued` | object | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
 | `VoteGroupPollWorkflow` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
 | `VoteSaved` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/VoteGroupPollWorkflow.kt` |
+| `DeleteNoteWorkflow` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/notes/DeleteNoteWorkflow.kt` |
+| `EditNoteWorkflow` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/notes/EditNoteWorkflow.kt` |
+| `OpenNotesWorkflow` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/notes/OpenNotesWorkflow.kt` |
+| `SaveNoteWorkflow` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/notes/SaveNoteWorkflow.kt` |
 | `PendingAuthorizationCleanupRunner` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/runtime/PendingAuthorizationCleanupRunner.kt` |
 | `DirectPendingAuthorizationMessagePolicyTest` | class | `commonTest` | `feature/conversationorchestration/message/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/model/DirectPendingAuthorizationMessagePolicyTest.kt` |
 | `UnsentMessagePolicyTest` | class | `commonTest` | `feature/conversationorchestration/message/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/policy/UnsentMessagePolicyTest.kt` |

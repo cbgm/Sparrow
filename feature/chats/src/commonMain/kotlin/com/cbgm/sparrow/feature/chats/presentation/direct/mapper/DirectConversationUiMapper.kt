@@ -71,7 +71,7 @@ internal fun String?.toDirectReplyPreview(
 ): MessageReplyUi? =
     toDirectReplyPreview(conversation?.messages.orEmpty().associateBy(DirectMessage::id), contactName)
 
-private fun String?.toDirectReplyPreview(
+internal fun String?.toDirectReplyPreview(
     messagesById: Map<String, DirectMessage>,
     contactName: String
 ): MessageReplyUi? =

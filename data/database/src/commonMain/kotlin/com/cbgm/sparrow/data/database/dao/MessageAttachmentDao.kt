@@ -20,6 +20,10 @@ interface MessageAttachmentDao {
     @Query("SELECT * FROM attachment_message_contexts WHERE messageId IN (:messageIds)")
     suspend fun findMessageContexts(messageIds: List<String>): List<AttachmentMessageContextEntity>
 
+    /** The notes chat: its attachments are the only copy, so storage management leaves them alone. */
+    @Query("SELECT id FROM conversations WHERE type = 'NOTES'")
+    suspend fun findNotesConversationIds(): List<String>
+
     @Query(
         """
         UPDATE attachment_message_contexts

@@ -5,6 +5,7 @@ import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.dao.ChatDao
 import com.cbgm.sparrow.data.database.entity.ConversationEntity
 import com.cbgm.sparrow.data.database.entity.ConversationType
+import com.cbgm.sparrow.feature.conversationorchestration.api.model.NotesConversation
 
 internal class ConversationDataSource(
     private val chatDao: ChatDao
@@ -28,6 +29,22 @@ internal class ConversationDataSource(
         )
         return chatDao.findConversationByContactId(contactId)
             ?: error("Conversation could not be created")
+    }
+
+    suspend fun getOrCreateNotes(): ConversationEntity {
+        chatDao.findConversationById(NotesConversation.ID)?.let { conversation -> return conversation }
+
+        val now = SystemClock.nowEpochMilliseconds()
+        chatDao.upsertConversation(
+            ConversationEntity(
+                id = NotesConversation.ID,
+                contactId = null,
+                type = ConversationType.NOTES.name,
+                createdAtEpochMilliseconds = now,
+                updatedAtEpochMilliseconds = now
+            )
+        )
+        return chatDao.findConversationById(NotesConversation.ID) ?: error("Notes could not be created")
     }
 
     suspend fun findById(conversationId: String): ConversationEntity? = chatDao.findConversationById(conversationId)

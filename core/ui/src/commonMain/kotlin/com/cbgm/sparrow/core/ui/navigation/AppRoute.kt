@@ -155,6 +155,12 @@ sealed interface AppRoute {
     @Serializable
     data object BlockedContacts : AppRoute
 
+    /** The chat with yourself, kept only on this phone; [targetMessageId] scrolls to a note (from search). */
+    @Serializable
+    data class Notes(
+        val targetMessageId: String? = null
+    ) : AppRoute
+
     /** "Send to": picks the chat for what another app shared. */
     @Serializable
     data object ShareTarget : AppRoute

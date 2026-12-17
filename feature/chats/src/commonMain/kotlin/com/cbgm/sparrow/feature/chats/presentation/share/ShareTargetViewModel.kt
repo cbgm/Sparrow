@@ -19,6 +19,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.command.ForwardTar
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationFailureException
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationFailureReason
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationResult
+import com.cbgm.sparrow.feature.conversationorchestration.api.model.NotesConversation
 import com.cbgm.sparrow.feature.media.presentation.mapper.toUi
 import com.cbgm.sparrow.feature.share.domain.model.PendingShare
 import com.cbgm.sparrow.feature.share.domain.usecase.AssignPendingShareUseCase
@@ -27,6 +28,7 @@ import com.cbgm.sparrow.feature.share.domain.usecase.ObservePendingShareUseCase
 import com.cbgm.sparrow.feature.share.domain.usecase.RemovePendingShareMediaUseCase
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_contact_blocked
+import com.cbgm.sparrow.resources.feature_notes_title
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -63,7 +65,7 @@ class ShareTargetViewModel(
             searchQuery
         ) { context, contacts, share, query ->
             ShareTargetUiState(
-                selection = toForwardingSelectionUiState(context, contacts, query),
+                selection = toForwardingSelectionUiState(context, contacts, query, getString(Res.string.feature_notes_title)),
                 sharedMedia = share?.content?.media.orEmpty().map { it.toUi() },
                 sharedText = share?.content?.text.orEmpty(),
                 preparingCount = share?.remainingCount ?: 0
@@ -103,6 +105,12 @@ class ShareTargetViewModel(
                         handedOver = true
                         assignPendingShare(forwardTarget.groupId)
                         navigator.navigateTo(AppRoute.GroupConversation(forwardTarget.groupId), popUpTo = AppRoute.Main)
+                    }
+
+                    is ForwardTarget.Notes -> {
+                        handedOver = true
+                        assignPendingShare(NotesConversation.ID)
+                        navigator.navigateTo(AppRoute.Notes(), popUpTo = AppRoute.Main)
                     }
 
                     is ForwardTarget.Contact ->

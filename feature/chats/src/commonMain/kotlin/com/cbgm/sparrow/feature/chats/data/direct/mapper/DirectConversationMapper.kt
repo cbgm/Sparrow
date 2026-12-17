@@ -10,6 +10,7 @@ import com.cbgm.sparrow.feature.chats.domain.model.MessageReaction
 import com.cbgm.sparrow.feature.chats.domain.model.MessageSecurity
 import com.cbgm.sparrow.feature.chats.domain.model.direct.DirectConversation
 import com.cbgm.sparrow.feature.chats.domain.model.direct.DirectMessage
+import com.cbgm.sparrow.feature.chats.domain.model.notes.NotesChat
 
 internal fun ConversationWithMessagesDto.toDirectConversation(
     partsByMessageId: Map<String, List<MessagePart>> = emptyMap(),
@@ -34,6 +35,24 @@ internal fun ConversationWithMessagesDto.toDirectConversation(
                     !message.readReceiptSent &&
                     message.contentStatus == MessageContentStatus.READABLE.name
             }
+    )
+
+/** Notes are own messages without a contact; they have no reactions. */
+internal fun ConversationWithMessagesDto.toNotesChat(
+    partsByMessageId: Map<String, List<MessagePart>> = emptyMap()
+): NotesChat =
+    NotesChat(
+        id = conversation.id,
+        notes =
+            messages
+                .sortedBy(MessageEntity::createdAtEpochMilliseconds)
+                .map { message ->
+                    message.toDirectMessage(
+                        contactId = "",
+                        messageParts = partsByMessageId[message.id].orEmpty(),
+                        reactions = emptyList()
+                    )
+                }
     )
 
 private fun MessageEntity.toDirectMessage(

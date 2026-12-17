@@ -272,4 +272,8 @@
         <item quantity="one">Preparing %1$d attachment…</item>
         <item quantity="other">Preparing %1$d attachments…</item>
     </plurals>
+    <string name="feature_notes_title">Notes</string>
+    <string name="feature_notes_only_on_this_phone">Only on this phone</string>
+    <string name="feature_notes_hint">Notes stay on this phone and are never sent. They are included in your backup.</string>
+    <string name="feature_notes_save_failed">The note could not be saved.</string>
 </resources>

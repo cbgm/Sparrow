@@ -25,7 +25,8 @@ fun HeaderContent(
     model: HeaderUi,
     containerColor: Color,
     onBackClick: () -> Unit,
-    onHeaderClick: () -> Unit,
+    /** Null for a header that opens nothing (no ripple). */
+    onHeaderClick: (() -> Unit)?,
     actions: @Composable () -> Unit = {},
     belowHeader: @Composable () -> Unit = {}
 ) {

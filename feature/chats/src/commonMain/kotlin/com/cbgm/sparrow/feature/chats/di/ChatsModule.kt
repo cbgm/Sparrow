@@ -42,6 +42,7 @@ import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupChatConte
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupDetailsContextUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupExpensesUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.group.ObserveGroupVerificationContextUseCase
+import com.cbgm.sparrow.feature.chats.domain.usecase.notes.ObserveNotesUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.overview.ObserveConversationOverviewContextUseCase
 import com.cbgm.sparrow.feature.chats.domain.usecase.overview.ObserveConversationOverviewsUseCase
 import com.cbgm.sparrow.feature.chats.presentation.ContactsFlowViewModel
@@ -66,6 +67,7 @@ import com.cbgm.sparrow.feature.chats.presentation.group.GroupExpenseController
 import com.cbgm.sparrow.feature.chats.presentation.group.GroupIndicatorController
 import com.cbgm.sparrow.feature.chats.presentation.group.GroupPinController
 import com.cbgm.sparrow.feature.chats.presentation.group.GroupPollController
+import com.cbgm.sparrow.feature.chats.presentation.notes.NotesViewModel
 import com.cbgm.sparrow.feature.chats.presentation.overview.OverviewViewModel
 import com.cbgm.sparrow.feature.chats.presentation.share.ShareTargetViewModel
 import com.cbgm.sparrow.feature.chats.presentation.verification.GroupMemberQrVerificationViewModel
@@ -137,6 +139,7 @@ private fun org.koin.core.module.Module.registerUseCases() {
     singleOf(::ObserveMessageDaysUseCase)
     singleOf(::EncodeContactForSharingUseCase)
     singleOf(::ObserveDirectChatContextUseCase)
+    singleOf(::ObserveNotesUseCase)
     singleOf(::ObserveConversationQueueAvailabilityUseCase)
 
     singleOf(::ObserveGroupExpensesUseCase)
@@ -263,6 +266,18 @@ private fun org.koin.core.module.Module.registerViewModelControllers() {
             decodeSharedIdentity = get(),
             getRemoteIdentity = get(),
             orchestrator = get()
+        )
+    }
+
+    viewModel {
+        NotesViewModel(
+            observeNotes = get(),
+            orchestrator = get(),
+            historyController = get(),
+            composerController = get(),
+            mediaController = get(),
+            voiceController = get(),
+            sharedContactController = get()
         )
     }
 

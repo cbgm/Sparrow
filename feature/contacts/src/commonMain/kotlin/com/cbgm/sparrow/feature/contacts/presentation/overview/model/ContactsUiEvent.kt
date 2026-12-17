@@ -15,6 +15,8 @@ sealed interface ContactsUiEvent {
 
     data object CreateGroupClicked : ContactsUiEvent
 
+    data object NotesClicked : ContactsUiEvent
+
     data class ContactClicked(
         val contactId: String,
         val contactName: String
