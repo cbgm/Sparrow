@@ -9,6 +9,7 @@ import com.cbgm.sparrow.feature.chats.domain.model.direct.ContactSecurityState
 import com.cbgm.sparrow.feature.chats.domain.model.direct.DirectConversation
 import com.cbgm.sparrow.feature.chats.domain.model.direct.DirectMessage
 import com.cbgm.sparrow.feature.chats.domain.model.direct.resolveDirectComposerState
+import com.cbgm.sparrow.feature.chats.domain.model.group.ChatMessageType
 import com.cbgm.sparrow.feature.chats.domain.model.isEditable
 import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.toMessagePartsUi
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageBubbleUi
@@ -16,6 +17,7 @@ import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageR
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageReplyUi
 import com.cbgm.sparrow.feature.chats.presentation.direct.model.DirectConversationUiState
 import com.cbgm.sparrow.feature.contacts.domain.model.Contact
+import com.cbgm.sparrow.feature.contacts.domain.model.DeviceContactLinkStatus
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
 import com.cbgm.sparrow.feature.identity.domain.model.DirectIdentitySetupMode
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityHandshakeState
@@ -38,7 +40,8 @@ internal fun resolveContactName(
 
 internal fun DirectMessage.toMessageBubbleUi(
     safetyAssessments: Map<String, MessageSafetyAssessment>,
-    reply: MessageReplyUi? = null
+    reply: MessageReplyUi? = null,
+    contactName: String? = null
 ): MessageBubbleUi {
     val partsUi = parts.toMessagePartsUi()
 
@@ -50,9 +53,12 @@ internal fun DirectMessage.toMessageBubbleUi(
         deliveryStatus = deliveryStatus,
         time = formatMessageTime(timestamp),
         writtenAt = timestamp,
-        canEdit = isEditable(),
+        canEdit = type == ChatMessageType.USER && isEditable(),
+        // A line in the history names the contact.
+        senderName = contactName.takeIf { type != ChatMessageType.USER },
+        type = type,
         safetyWarning =
-            if (isMine || contentStatus != MessageContentStatus.READABLE) {
+            if (isMine || type != ChatMessageType.USER || contentStatus != MessageContentStatus.READABLE) {
                 null
             } else {
                 safetyAssessments[id]?.toMessageSafetyWarningUi()
@@ -155,7 +161,8 @@ internal fun toDirectConversationUiState(
                     add(
                         message.toMessageBubbleUi(
                             safetyAssessments = safetyAssessments,
-                            reply = message.replyToMessageId.toDirectReplyPreview(messagesById, contactName)
+                            reply = message.replyToMessageId.toDirectReplyPreview(messagesById, contactName),
+                            contactName = contactName
                         )
                     )
                 }
@@ -169,7 +176,9 @@ internal fun toDirectConversationUiState(
         identitySetupMode = setupMode,
         isLoading = conversation == null,
         isChatAuthorized = isChatAuthorized,
-        composerState = composerState
+        composerState = composerState,
+        phoneBookContactId =
+            contact?.deviceContactId?.takeIf { contact.deviceContactLinkStatus == DeviceContactLinkStatus.LINKED }
     )
 }
 

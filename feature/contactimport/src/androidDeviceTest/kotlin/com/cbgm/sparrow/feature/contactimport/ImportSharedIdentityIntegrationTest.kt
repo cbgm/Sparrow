@@ -380,6 +380,12 @@ private object TestDeviceContactWriterRepository : DeviceContactWriterRepository
     override suspend fun addIfNotExists(
         request: AddDeviceContactRequest
     ): Result<AddDeviceContactResult> = Result.success(AddDeviceContactResult.AlreadyExists)
+
+    override suspend fun replacePhoneNumber(
+        deviceContactId: String,
+        oldPhoneNumber: String?,
+        newPhoneNumber: String
+    ): Result<Boolean> = Result.success(false)
 }
 
 private object TestDeviceContactsRepository : DeviceContactsRepository {

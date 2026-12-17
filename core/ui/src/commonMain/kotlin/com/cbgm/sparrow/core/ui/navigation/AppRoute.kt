@@ -60,6 +60,9 @@ sealed interface AppRoute {
     data object ShareIdentity : AppRoute
 
     @Serializable
+    data object ChangePhoneNumber : AppRoute
+
+    @Serializable
     data class ImportContact(
         val scannedIdentity: String? = null,
         val contactId: String? = null

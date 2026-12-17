@@ -19,4 +19,8 @@ object IncomingDirectTransportPolicy {
     fun checkOperationAllowed(transportMode: String) {
         check(isEncrypted(transportMode)) { "Direct message operations require an encrypted Sparrow transport" }
     }
+
+    fun checkPhoneNumberChangeAllowed(transportMode: String) {
+        check(isEncrypted(transportMode)) { "A changed phone number requires an encrypted Sparrow transport" }
+    }
 }

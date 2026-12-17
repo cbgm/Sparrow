@@ -52,6 +52,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.AcknowledgeQueuedRecover
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyPeerProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApprovePendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CancelIdentityExchangeUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ChangeLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CheckDirectPeerAuthorizedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CloseIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ConfirmPhoneVerificationCodeUseCase
@@ -87,6 +88,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.HandleIdentityVerificati
 import com.cbgm.sparrow.feature.identity.domain.usecase.ImportRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.InvalidateIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.LoadMutualMemberIdentityUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.MarkPhoneNumberAnnouncedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.NormalizeLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveApprovedIdentityReconnectionsUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveDirectIdentitySetupModeUseCase
@@ -96,7 +98,9 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveIdentityResultsUs
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalDeviceIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentityReadyUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentitySharedUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePendingRemoteIdentityChangesUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneNumberToAnnounceUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveRemoteIdentitiesUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ReassignIdentityExchangePeerUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ReceiveIdentityAcknowledgementUseCase
@@ -110,6 +114,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.RecoverIncompleteIdentit
 import com.cbgm.sparrow.feature.identity.domain.usecase.RecoverManualIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireApprovedIdentityPinnedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ReservePhoneSignUpUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ResetDirectIdentitySetupModeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ResolveIdentityStatusUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.SaveLocalPhoneNameUseCase
@@ -124,6 +129,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.VerifyRemoteIdentityUseC
 import com.cbgm.sparrow.feature.identity.domain.usecase.restore.CheckRestorableIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.restore.RepairIdentityKeysUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.restore.SaveRestoredIdentityUseCase
+import com.cbgm.sparrow.feature.identity.presentation.changenumber.ChangePhoneNumberViewModel
 import com.cbgm.sparrow.feature.identity.presentation.create.IdentityCreateViewModel
 import com.cbgm.sparrow.feature.identity.presentation.details.IdentityDetailsViewModel
 import com.cbgm.sparrow.feature.identity.presentation.overview.IdentityOverviewViewModel
@@ -350,6 +356,12 @@ val identityModule =
             SaveLocalPhoneNameUseCase(localIdentityProfileRepository = get<LocalIdentityProfileRepository>())
         }
 
+        factory { ChangeLocalPhoneNumberUseCase(repository = get()) }
+        factory { ReservePhoneSignUpUseCase(phoneVerificationRepository = get(), reservePhoneVerificationSlot = get()) }
+        factory { ObserveLocalPhoneNumberUseCase(repository = get()) }
+        factory { ObservePhoneNumberToAnnounceUseCase(repository = get()) }
+        factory { MarkPhoneNumberAnnouncedUseCase(repository = get()) }
+
         single<IdentityShareRepository> {
             IdentityShareRepositoryImpl()
         }
@@ -382,6 +394,7 @@ val identityModule =
             IdentityOverviewViewModel(
                 getPublicIdentity = get(),
                 getLocalPhoneNumber = get(),
+                observeLocalPhoneNumber = get(),
                 observeLocalProfilePicture = get(),
                 consumeAvatarEditResult = get(),
                 setLocalProfilePicture = get(),
@@ -399,6 +412,15 @@ val identityModule =
                 normalizePhoneNumber = get(),
                 saveLocalPhoneName = get(),
                 createIdentity = get()
+            )
+        }
+
+        viewModel {
+            ChangePhoneNumberViewModel(
+                getLocalPhoneNumber = get(),
+                normalizePhoneNumber = get(),
+                changeLocalPhoneNumber = get(),
+                claimPhoneNumber = get()
             )
         }
 

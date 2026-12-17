@@ -160,6 +160,22 @@ internal class ContactMergeRepositoryImpl(
             )
         }
 
+    override suspend fun changePhoneNumber(
+        peerId: String,
+        phoneNumber: String,
+        updatedAtEpochMilliseconds: Long
+    ): Result<Unit> =
+        safeSuspendCall {
+            val contact = contactDataSource.findContactOnlyById(peerId) ?: return@safeSuspendCall
+            if (contact.contact.deviceContactLinkStatus == DeviceContactLinkStatus.LINKED.name) return@safeSuspendCall
+            updateIncomingMetadata(
+                peerId = peerId,
+                phoneNumber = phoneNumber,
+                storePhoneNumber = true,
+                updatedAtEpochMilliseconds = updatedAtEpochMilliseconds
+            ).getOrThrow()
+        }
+
     override suspend fun updateIncomingMetadata(
         peerId: String,
         phoneNumber: String,

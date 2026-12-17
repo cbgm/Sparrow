@@ -42,6 +42,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workfl
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.identity.ReceiveContactReadyWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.identity.ReceiveIdentityAcknowledgementWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.identity.ReceiveManualIdentityWorkflow
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.identity.ReceivePhoneNumberChangeWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership.ReceiveGroupActivationAcknowledgementWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership.ReceiveGroupDeletionWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership.ReceiveGroupInviteDeclineWorkflow
@@ -120,6 +121,7 @@ private fun Module.registerInternalWorkflows() {
     singleOf(::ApplyParkedMessageOperationsWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::CompleteManualIdentityWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::ReceiveAuthorizationRevokedWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
+    singleOf(::ReceivePhoneNumberChangeWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::ReceiveContactInviteAcceptedWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::ReceiveContactInviteDeclinedWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::ReceiveContactInviteWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }

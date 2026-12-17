@@ -8,6 +8,7 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 
 | Workflow | Started by | Command | Lock |
 |---|---|---|---|
+| [`AnnouncePhoneNumberWorkflow`](#announcephonenumberworkflow) | orchestration (`engine.run`) | `LifecycleCommand.AnnouncePhoneNumber` | — |
 | [`DeleteDirectConversationWorkflow`](#deletedirectconversationworkflow) | Chats (`ConversationOrchestrator`) | `DirectConversationCommand.DeleteConversation` | — |
 | [`OpenDirectConversationWorkflow`](#opendirectconversationworkflow) | Chats (`ConversationOrchestrator`) | `DirectConversationCommand.OpenConversation` | — |
 | [`ReconnectDirectConversationWorkflow`](#reconnectdirectconversationworkflow) | Chats (`ConversationOrchestrator`) | `DirectConversationCommand.ReconnectConversation` | — |
@@ -25,6 +26,29 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 | [`RecordIncomingDirectInvitationWorkflow`](#recordincomingdirectinvitationworkflow) | orchestration (`engine.run`) | `LifecycleCommand.RecordIncomingDirectInvitation` | — |
 
 ## `direct`
+
+### AnnouncePhoneNumberWorkflow
+
+- **Kind:** internal — started by an observer, dispatcher or another workflow `LifecycleCommand.AnnouncePhoneNumber`
+- **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/AnnouncePhoneNumberWorkflow.kt`
+- **Lock:** none
+- **Uses:** `FindDirectChatContactIdsUseCase`, `GetIdentityPeerStateUseCase`, `ProtocolOutbox`, `MarkPhoneNumberAnnouncedUseCase`
+
+```text
+FindContacts -> TellContacts -> MarkAnnounced
+
+Only contacts with an established direct chat are told, through that chat's encrypted transport. Each packet ID
+belongs to one change and one contact, so a repeated announcement after a restart queues no second packet. A contact
+whose packet could not be queued is skipped; the others are still told.
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> FindContacts
+    FindContacts --> TellContacts : ContactsFound
+    TellContacts --> MarkAnnounced : ContactsTold
+    MarkAnnounced --> [*] : Announced
+```
 
 ### DeleteDirectConversationWorkflow
 

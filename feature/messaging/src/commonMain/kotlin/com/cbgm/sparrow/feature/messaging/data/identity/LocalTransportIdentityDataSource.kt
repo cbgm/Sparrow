@@ -13,6 +13,11 @@ internal class LocalTransportIdentityDataSource {
         state.value = identity?.let(State::Present) ?: State.Missing
     }
 
+    /** Suspends until the handed-over identity carries [phoneNumber] (the identity hands a changed number over itself). */
+    suspend fun awaitPhoneNumber(phoneNumber: String) {
+        state.first { value -> value is State.Present && value.identity.phoneNumber == phoneNumber }
+    }
+
     /** Fails with [LocalIdentityUnavailableException] while the device has no identity. */
     suspend fun require(): LocalTransportIdentity =
         when (val current = state.first { value -> value != State.NotHandedOver }) {

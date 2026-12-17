@@ -75,7 +75,8 @@ internal fun MessageList(
     historyState: MessageHistoryUiState,
     onLoadOlderMessages: () -> Unit,
     onMessageHistoryTargetRequested: (String) -> Unit,
-    itemLeadingContent: (@Composable (MessageBubbleUi) -> Unit)? = null
+    itemLeadingContent: (@Composable (MessageBubbleUi) -> Unit)? = null,
+    onUpdatePhoneBook: ((String) -> Unit)? = null
 ) {
     val messages = dissolvingListState.messages
 
@@ -162,14 +163,18 @@ internal fun MessageList(
                         messageId = message.id,
                         state = dissolvingListState
                     ) {
-                        val systemType = message.groupExtension?.type
                         val expensePart = message.expenseActivityPartOrNull()
 
                         when {
-                            systemType != null && systemType != ChatMessageType.USER -> {
+                            message.type != ChatMessageType.USER -> {
                                 MembershipSystemMessage(
-                                    type = systemType,
-                                    memberName = message.senderName
+                                    type = message.type,
+                                    memberName = message.senderName,
+                                    phoneNumber = message.parts.filterIsInstance<TextUi>().firstOrNull()?.text,
+                                    onUpdatePhoneBook =
+                                        onUpdatePhoneBook.takeIf {
+                                            message.type == ChatMessageType.CONTACT_PHONE_NUMBER_CHANGED
+                                        }
                                 )
                             }
 

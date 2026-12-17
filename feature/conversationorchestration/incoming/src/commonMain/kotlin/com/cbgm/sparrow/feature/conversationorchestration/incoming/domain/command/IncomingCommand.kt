@@ -31,6 +31,7 @@ import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotRequestPacket
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
+import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 /**
@@ -94,6 +95,12 @@ sealed interface IncomingCommand : WorkflowCommand {
     data class ReceiveContactReady(
         val context: IncomingPacketContext,
         val packet: ContactReadyPacket
+    ) : IncomingCommand
+
+    /** A contact of a direct chat told its new number; started by the router after the chat's authorization. */
+    data class ReceivePhoneNumberChange(
+        val context: IncomingPacketContext,
+        val packet: PhoneNumberChangedPacket
     ) : IncomingCommand
 
     /** Applies a received [ChatMessagePacket]; started by the packet dispatchers. */

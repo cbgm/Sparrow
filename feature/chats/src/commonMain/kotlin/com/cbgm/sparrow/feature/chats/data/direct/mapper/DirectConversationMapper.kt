@@ -6,6 +6,7 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.crypto.transport.TransportEncryptionMode
 import com.cbgm.sparrow.data.database.entity.MessageEntity
 import com.cbgm.sparrow.data.database.model.ConversationWithMessagesDto
+import com.cbgm.sparrow.feature.chats.data.group.mapper.toChatMessageType
 import com.cbgm.sparrow.feature.chats.domain.model.MessageReaction
 import com.cbgm.sparrow.feature.chats.domain.model.MessageSecurity
 import com.cbgm.sparrow.feature.chats.domain.model.direct.DirectConversation
@@ -74,6 +75,7 @@ private fun MessageEntity.toDirectMessage(
                 MessageDeliveryStatus.NOT_APPLICABLE
             },
         replyToMessageId = replyToMessageId,
+        type = transportMode.toChatMessageType(),
         reactions = reactions,
         parts = messageParts
     )

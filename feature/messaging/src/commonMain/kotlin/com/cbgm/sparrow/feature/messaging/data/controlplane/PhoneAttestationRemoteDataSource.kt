@@ -41,10 +41,13 @@ internal class PhoneAttestationRemoteDataSource(
     private val work: MailboxCreationWorkSolver,
     private val relays: RelayDirectoryLoader
 ) {
-    /** The attestation that the number of [token] belongs to [routingId], as the verifier signed it; uses up [slot]. */
+    /**
+     * The attestation that the number of [token] belongs to [routingId], as the verifier signed it; uses up [slot]. A
+     * Firebase test number needs no slot.
+     */
     suspend fun attest(
         token: String,
-        slot: String,
+        slot: String?,
         routingId: String
     ): Result<String> =
         safeSuspendCall {
@@ -157,7 +160,7 @@ internal class PhoneAttestationRequestDto(
     val token: String,
     val routingId: String,
     val replyKey: String,
-    val slot: String
+    val slot: String? = null
 ) {
     override fun toString(): String = "PhoneAttestationRequestDto(redacted)"
 }

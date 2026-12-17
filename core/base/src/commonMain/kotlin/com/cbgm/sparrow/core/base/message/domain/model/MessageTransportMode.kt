@@ -14,6 +14,9 @@ object MessageTransportMode {
     const val LOCAL_GROUP_MEMBERSHIP_LEFT = "SYSTEM_LOCAL_GROUP_MEMBERSHIP_LEFT"
     const val LOCAL_CONVERSATION_DELETED = "SYSTEM_LOCAL_CONVERSATION_DELETED"
 
+    /** The contact of a direct chat told its new phone number; the row's text is that number. */
+    const val CONTACT_PHONE_NUMBER_CHANGED = "SYSTEM_CONTACT_PHONE_NUMBER_CHANGED"
+
     /** This admin's group change lost against another admin's change at the same moment and was dropped. */
     const val LOCAL_GROUP_CHANGE_DROPPED = "SYSTEM_LOCAL_GROUP_CHANGE_DROPPED"
 }

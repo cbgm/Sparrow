@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.routing
 
+import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.command.DeliveryCommand
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.model.DeliveryEventTarget
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.model.MessageDeliveryEvent
@@ -26,6 +27,7 @@ import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import com.cbgm.sparrow.protocol.packet.DeliveryReceiptPacket
 import com.cbgm.sparrow.protocol.packet.OperationMessagePacket
+import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.ReadReceiptPacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
 import kotlin.reflect.KClass
@@ -56,13 +58,16 @@ class RouteIncomingPacketWorkflow internal constructor(
         RouteIncomingPacketWorkflow.Step,
         RouteIncomingPacketWorkflow.Outcome
     > {
+    private val logger = SparrowLog.withTag("RouteIncomingPacketWorkflow")
+
     override val commandType: KClass<IncomingCommand.RouteIncomingPacket> = IncomingCommand.RouteIncomingPacket::class
 
     override fun firstStep(command: IncomingCommand.RouteIncomingPacket): Step {
         val packet = command.packet
         val groupId = packet.groupIdOrNull()
         return when {
-            packet is ChatMessagePacket || packet is OperationMessagePacket -> Step.CheckDirectAuthorization(command)
+            packet is ChatMessagePacket || packet is OperationMessagePacket || packet is PhoneNumberChangedPacket ->
+                Step.CheckDirectAuthorization(command)
             groupId != null -> Step.CheckGroupAccepted(groupId, command)
             packet is DeliveryReceiptPacket || packet is ReadReceiptPacket -> Step.ApplyReceipt(command)
             else -> Step.FindControlConversation(command)
@@ -93,6 +98,13 @@ class RouteIncomingPacketWorkflow internal constructor(
                         conversation = OperationConversation.DIRECT,
                         sentAtEpochMilliseconds = command.receivedAtEpochMilliseconds
                     )
+                ).getOrThrow()
+                Outcome.Handled
+            }
+            is Step.ReceivePhoneNumberChange -> {
+                IncomingDirectTransportPolicy.checkPhoneNumberChangeAllowed(command.transportMode)
+                engine.run(
+                    IncomingCommand.ReceivePhoneNumberChange(command.toContext(step.conversationId), step.packet)
                 ).getOrThrow()
                 Outcome.Handled
             }
@@ -130,6 +142,8 @@ class RouteIncomingPacketWorkflow internal constructor(
                         Transition.Next(Step.ReceiveDirectMessage(outcome.conversationId, packet, step.command))
                     is OperationMessagePacket ->
                         Transition.Next(Step.ApplyDirectOperation(outcome.conversationId, packet, step.command))
+                    is PhoneNumberChangedPacket ->
+                        Transition.Next(Step.ReceivePhoneNumberChange(outcome.conversationId, packet, step.command))
                     else -> Transition.Reject.because(IllegalStateException("Packet is not a direct message"))
                 }
             is Outcome.ControlConversationResolved ->
@@ -145,7 +159,12 @@ class RouteIncomingPacketWorkflow internal constructor(
         when (resolveDirectPeerAccess(command.contactId).getOrThrow()) {
             DirectPeerAccess.AUTHORIZED -> Outcome.DirectAuthorized
             DirectPeerAccess.PENDING -> Outcome.Deferred(DeferredPacketWait.ContactExchange(command.contactId))
-            DirectPeerAccess.DROPPED -> Outcome.Dropped
+            DirectPeerAccess.DROPPED -> {
+                logger.info {
+                    "Direct ${command.packet::class.simpleName} from ${command.contactId} dropped: no authorized chat"
+                }
+                Outcome.Dropped
+            }
         }
 
     private suspend fun checkGroupAccepted(groupId: String, command: IncomingCommand.RouteIncomingPacket): Outcome =
@@ -204,6 +223,12 @@ class RouteIncomingPacketWorkflow internal constructor(
         data class ApplyDirectOperation(
             val conversationId: String,
             val packet: OperationMessagePacket,
+            override val command: IncomingCommand.RouteIncomingPacket
+        ) : Step
+
+        data class ReceivePhoneNumberChange(
+            val conversationId: String,
+            val packet: PhoneNumberChangedPacket,
             override val command: IncomingCommand.RouteIncomingPacket
         ) : Step
 

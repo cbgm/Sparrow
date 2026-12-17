@@ -37,4 +37,14 @@ interface ContactMergeRepository {
         storePhoneNumber: Boolean,
         updatedAtEpochMilliseconds: Long
     ): Result<Unit>
+
+    /**
+     * The peer told its new [phoneNumber]. A contact from the phone book keeps the phone book's numbers: the next sync
+     * would set them again.
+     */
+    suspend fun changePhoneNumber(
+        peerId: String,
+        phoneNumber: String,
+        updatedAtEpochMilliseconds: Long
+    ): Result<Unit>
 }

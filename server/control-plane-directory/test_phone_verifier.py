@@ -177,6 +177,43 @@ class PhoneVerifierTest(unittest.TestCase):
         with self.assertRaises(phone_verifier.PhoneVerificationLimitReached):
             self.attest(self.google.token(), slot=slot)
 
+    def test_a_firebase_test_number_needs_no_slot_and_never_counts(self):
+        self.verifier.limit = phone_verifier.DailyLimit(None, 1, clock=lambda: NOW_MS)
+        self.verifier.tokens.test_numbers = lambda: frozenset({PHONE})
+        reply_key = os.urandom(32)
+        plaintext = json.dumps({"token": self.google.token(), "routingId": ROUTING_ID, "replyKey": b64(reply_key)})
+        sealed = seal(plaintext.encode(), phone_verifier.decode(self.keys["requestKey"], 32), phone_verifier.REQUEST_CONTEXT)
+        self.verifier.attest(sealed)
+        self.attest(self.google.token())
+
+        self.assertEqual(0, self.verifier.limit.used_today())
+        self.assertEqual(0, self.verifier.limit.open_slots())
+
+    def test_other_numbers_still_need_a_slot(self):
+        self.verifier.tokens.test_numbers = lambda: frozenset({"+16505550101"})
+        reply_key = os.urandom(32)
+        plaintext = json.dumps({"token": self.google.token(), "routingId": ROUTING_ID, "replyKey": b64(reply_key)})
+        sealed = seal(plaintext.encode(), phone_verifier.decode(self.keys["requestKey"], 32), phone_verifier.REQUEST_CONTEXT)
+        with self.assertRaises(phone_verifier.PhoneVerificationLimitReached):
+            self.verifier.attest(sealed)
+
+    def test_test_numbers_are_read_again_later_and_kept_when_unreadable(self):
+        now = [NOW_MS]
+        answers = [{"+16505550101"}, OSError("unreachable"), {"+16505550102"}]
+
+        def fetch():
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        numbers = phone_verifier.FirebaseTestNumbers(None, clock=lambda: now[0], fetch=fetch)
+        self.assertEqual({"+16505550101"}, numbers())
+        now[0] += phone_verifier.TEST_NUMBERS_REFRESH_MS
+        self.assertEqual({"+16505550101"}, numbers())
+        now[0] += phone_verifier.TEST_NUMBERS_REFRESH_MS
+        self.assertEqual({"+16505550102"}, numbers())
+
     def test_a_failed_verification_keeps_its_slot(self):
         self.verifier.limit = phone_verifier.DailyLimit(None, 1, clock=lambda: NOW_MS)
         slot = self.slot()["slot"]
