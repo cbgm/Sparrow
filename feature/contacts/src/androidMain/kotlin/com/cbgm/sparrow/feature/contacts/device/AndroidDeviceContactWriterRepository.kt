@@ -148,39 +148,73 @@ class AndroidDeviceContactWriterRepository(
             withContext(Dispatchers.IO) {
                 val rows = phoneRows(deviceContactId)
                 val old = oldPhoneNumber?.let(::digitsOf)
-                val oldRow = rows.firstOrNull { row -> old != null && row.matches(old) }
-                val hasNew = rows.any { row -> row.matches(digitsOf(newPhoneNumber)) }
-                val operation =
-                    when {
-                        oldRow != null && hasNew ->
-                            ContentProviderOperation
-                                .newDelete(ContactsContract.Data.CONTENT_URI)
-                                .withSelection("${ContactsContract.Data._ID} = ?", arrayOf(oldRow.dataId.toString()))
-                                .build()
-                        oldRow != null ->
-                            ContentProviderOperation
-                                .newUpdate(ContactsContract.Data.CONTENT_URI)
-                                .withSelection("${ContactsContract.Data._ID} = ?", arrayOf(oldRow.dataId.toString()))
-                                .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, newPhoneNumber)
-                                .build()
-                        !hasNew && rows.isNotEmpty() ->
-                            ContentProviderOperation
-                                .newInsert(ContactsContract.Data.CONTENT_URI)
-                                .withValue(ContactsContract.Data.RAW_CONTACT_ID, rows.first().rawContactId)
-                                .withValue(
-                                    ContactsContract.Data.MIMETYPE,
-                                    ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE
-                                ).withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, newPhoneNumber)
-                                .withValue(
-                                    ContactsContract.CommonDataKinds.Phone.TYPE,
-                                    ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE
-                                ).build()
-                        else -> null
+                val oldRow = rows.firstOrNull { row -> old != null && row.matches(old) } ?: rows.firstOrNull()
+
+                val operations = ArrayList<ContentProviderOperation>()
+
+                if (oldRow != null) {
+                    operations += ContentProviderOperation
+                        .newUpdate(ContactsContract.Data.CONTENT_URI)
+                        .withSelection("${ContactsContract.Data._ID} = ?", arrayOf(oldRow.dataId.toString()))
+                        .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, newPhoneNumber)
+                        .build()
+                } else if (rows.isNotEmpty()) {
+                    operations += ContentProviderOperation
+                        .newUpdate(ContactsContract.Data.CONTENT_URI)
+                        .withSelection("${ContactsContract.Data._ID} = ?", arrayOf(rows.first().dataId.toString()))
+                        .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, newPhoneNumber)
+                        .build()
+                } else {
+                    val rawContactId = rawContactIdForContact(deviceContactId)
+                    if (rawContactId != null) {
+                        operations += ContentProviderOperation
+                            .newInsert(ContactsContract.Data.CONTENT_URI)
+                            .withValue(ContactsContract.Data.RAW_CONTACT_ID, rawContactId)
+                            .withValue(
+                                ContactsContract.Data.MIMETYPE,
+                                ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE
+                            )
+                            .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, newPhoneNumber)
+                            .withValue(
+                                ContactsContract.CommonDataKinds.Phone.TYPE,
+                                ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE
+                            )
+                            .build()
                     }
-                operation?.let { contentResolver.applyBatch(ContactsContract.AUTHORITY, arrayListOf(it)) }
+                }
+
+                // Remove duplicate rows matching the new or old number
+                val newDigits = digitsOf(newPhoneNumber)
+                rows.filter { it.dataId != oldRow?.dataId && (old != null && it.matches(old) || digitsOf(it.number) == newDigits) }
+                    .forEach { duplicateRow ->
+                        operations += ContentProviderOperation
+                            .newDelete(ContactsContract.Data.CONTENT_URI)
+                            .withSelection("${ContactsContract.Data._ID} = ?", arrayOf(duplicateRow.dataId.toString()))
+                            .build()
+                    }
+
+                if (operations.isNotEmpty()) {
+                    contentResolver.applyBatch(ContactsContract.AUTHORITY, operations)
+                }
                 true
             }
         }
+
+    private fun rawContactIdForContact(deviceContactId: String): Long? {
+        val contactId = deviceContactId.toLongOrNull() ?: return null
+        contentResolver.query(
+            ContactsContract.RawContacts.CONTENT_URI,
+            arrayOf(ContactsContract.RawContacts._ID),
+            "${ContactsContract.RawContacts.CONTACT_ID} = ?",
+            arrayOf(contactId.toString()),
+            null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                return cursor.getLong(0)
+            }
+        }
+        return null
+    }
 
     private fun phoneRows(deviceContactId: String): List<PhoneRow> =
         contentResolver
@@ -201,7 +235,6 @@ class AndroidDeviceContactWriterRepository(
                         add(
                             PhoneRow(
                                 dataId = cursor.getLong(0),
-                                rawContactId = cursor.getLong(1),
                                 number = cursor.getString(2).orEmpty(),
                                 normalizedNumber = cursor.getString(3)
                             )
@@ -212,7 +245,6 @@ class AndroidDeviceContactWriterRepository(
 
     private class PhoneRow(
         val dataId: Long,
-        val rawContactId: Long,
         val number: String,
         val normalizedNumber: String?
     ) {
