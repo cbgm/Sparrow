@@ -56,6 +56,7 @@ import com.cbgm.sparrow.feature.identity.presentation.overview.profile.IdentityP
 import com.cbgm.sparrow.feature.identity.presentation.setup.profile.IdentityProfilePictureSection
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_backup
+import com.cbgm.sparrow.resources.base_phone_number
 import com.cbgm.sparrow.resources.base_retry
 import com.cbgm.sparrow.resources.common_copied
 import com.cbgm.sparrow.resources.feature_identity_checking_secure_identity
@@ -102,6 +103,7 @@ fun IdentityOverviewScreen(
                         phoneVerificationLimitReached = uiState.phoneVerificationLimitReached,
                         phoneNeedsVerification = uiState.phoneNeedsVerification,
                         onVerifyPhone = { onUiEvent(IdentityOverviewUiEvent.VerifyPhoneClicked) },
+                        onChangePhoneNumber = { onUiEvent(IdentityOverviewUiEvent.ChangePhoneNumberClicked) },
                         profilePictureState = profilePictureState,
                         onShareIdentity = { onUiEvent(IdentityOverviewUiEvent.ShareIdentityClicked) },
                         onEditProfilePicture = onEditProfilePicture,
@@ -170,6 +172,7 @@ private fun ReadyOverviewContent(
     phoneVerificationLimitReached: Boolean,
     phoneNeedsVerification: Boolean,
     onVerifyPhone: () -> Unit,
+    onChangePhoneNumber: () -> Unit,
     profilePictureState: IdentityProfilePictureUiState?,
     onShareIdentity: () -> Unit,
     onEditProfilePicture: () -> Unit,
@@ -245,6 +248,12 @@ private fun ReadyOverviewContent(
         }
     }
     Spacer(Modifier.height(MaterialTheme.spacing.times(4)))
+    SparrowDetailRow(
+        icon = SparrowIcons.Phone,
+        title = stringResource(Res.string.base_phone_number),
+        subtitle = localPhoneNumber,
+        onClick = onChangePhoneNumber
+    )
     SparrowDetailRow(
         icon = SparrowIcons.Share,
         title = stringResource(Res.string.feature_identity_share_my_identity),

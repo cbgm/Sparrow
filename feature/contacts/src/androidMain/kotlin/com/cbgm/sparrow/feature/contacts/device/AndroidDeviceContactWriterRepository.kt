@@ -138,6 +138,88 @@ class AndroidDeviceContactWriterRepository(
         )
     }
 
+    override suspend fun replacePhoneNumber(
+        deviceContactId: String,
+        oldPhoneNumber: String?,
+        newPhoneNumber: String
+    ): Result<Boolean> =
+        safeSuspendCall {
+            if (!hasContactsPermissions()) return@safeSuspendCall false
+            withContext(Dispatchers.IO) {
+                val rows = phoneRows(deviceContactId)
+                val old = oldPhoneNumber?.let(::digitsOf)
+                val oldRow = rows.firstOrNull { row -> old != null && row.matches(old) }
+                val hasNew = rows.any { row -> row.matches(digitsOf(newPhoneNumber)) }
+                val operation =
+                    when {
+                        oldRow != null && hasNew ->
+                            ContentProviderOperation
+                                .newDelete(ContactsContract.Data.CONTENT_URI)
+                                .withSelection("${ContactsContract.Data._ID} = ?", arrayOf(oldRow.dataId.toString()))
+                                .build()
+                        oldRow != null ->
+                            ContentProviderOperation
+                                .newUpdate(ContactsContract.Data.CONTENT_URI)
+                                .withSelection("${ContactsContract.Data._ID} = ?", arrayOf(oldRow.dataId.toString()))
+                                .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, newPhoneNumber)
+                                .build()
+                        !hasNew && rows.isNotEmpty() ->
+                            ContentProviderOperation
+                                .newInsert(ContactsContract.Data.CONTENT_URI)
+                                .withValue(ContactsContract.Data.RAW_CONTACT_ID, rows.first().rawContactId)
+                                .withValue(
+                                    ContactsContract.Data.MIMETYPE,
+                                    ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE
+                                ).withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, newPhoneNumber)
+                                .withValue(
+                                    ContactsContract.CommonDataKinds.Phone.TYPE,
+                                    ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE
+                                ).build()
+                        else -> null
+                    }
+                operation?.let { contentResolver.applyBatch(ContactsContract.AUTHORITY, arrayListOf(it)) }
+                true
+            }
+        }
+
+    private fun phoneRows(deviceContactId: String): List<PhoneRow> =
+        contentResolver
+            .query(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                arrayOf(
+                    ContactsContract.CommonDataKinds.Phone._ID,
+                    ContactsContract.CommonDataKinds.Phone.RAW_CONTACT_ID,
+                    ContactsContract.CommonDataKinds.Phone.NUMBER,
+                    ContactsContract.CommonDataKinds.Phone.NORMALIZED_NUMBER
+                ),
+                "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?",
+                arrayOf(deviceContactId),
+                null
+            )?.use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) {
+                        add(
+                            PhoneRow(
+                                dataId = cursor.getLong(0),
+                                rawContactId = cursor.getLong(1),
+                                number = cursor.getString(2).orEmpty(),
+                                normalizedNumber = cursor.getString(3)
+                            )
+                        )
+                    }
+                }
+            }.orEmpty()
+
+    private class PhoneRow(
+        val dataId: Long,
+        val rawContactId: Long,
+        val number: String,
+        val normalizedNumber: String?
+    ) {
+        fun matches(digits: String): Boolean =
+            digits.isNotEmpty() && (digitsOf(number) == digits || normalizedNumber?.let(::digitsOf) == digits)
+    }
+
     private fun hasContactsPermissions(): Boolean {
         val readGranted =
             ContextCompat.checkSelfPermission(
@@ -156,3 +238,5 @@ class AndroidDeviceContactWriterRepository(
 
     private fun isValidPhoneNumber(phoneNumber: String): Boolean = phoneNumber.count(Char::isDigit) >= 7
 }
+
+private fun digitsOf(phoneNumber: String): String = phoneNumber.filter(Char::isDigit)

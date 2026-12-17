@@ -72,7 +72,8 @@ fun DirectConversationScreen(
     waitingForRoute: Boolean = false,
     onUiEvent: (DirectConversationUiEvent) -> Unit,
     onForwardMessageRequested: (String) -> Unit,
-    targetMessageId: String? = null
+    targetMessageId: String? = null,
+    onUpdatePhoneBook: ((String) -> Unit)? = null
 ) {
     var showIdentitySetupDialog by rememberSaveable { mutableStateOf(false) }
     var viewerMessageId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -239,7 +240,8 @@ fun DirectConversationScreen(
                         viewerMessageId = messageId
                         viewerAttachmentId = attachmentId
                     },
-                    onContactClick = { contact -> pendingSharedContact = contact }
+                    onContactClick = { contact -> pendingSharedContact = contact },
+                    onUpdatePhoneBook = onUpdatePhoneBook
                 )
             }
         }

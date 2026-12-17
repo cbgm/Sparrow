@@ -46,14 +46,28 @@ class FirebasePhoneVerificationRepository(
     private val auth: FirebaseAuth
         get() = FirebaseAuth.getInstance(firebaseApp())
     private var activity = WeakReference<Activity>(null)
+    override val isTestMode: Boolean = testSmsCode != null
     private var resend: Pair<String, PhoneAuthProvider.ForceResendingToken>? = null
 
+    // Several screens hold the same activity (the Me tab and Change number): the one leaving must not take it away from
+    // the one arriving, whose attach comes before the old one's detach.
+    private var hosts = 0
+
     fun attach(activity: Activity) {
-        this.activity = WeakReference(activity)
+        if (this.activity.get() !== activity) {
+            this.activity = WeakReference(activity)
+            hosts = 0
+        }
+        hosts++
     }
 
     fun detach(activity: Activity) {
-        if (this.activity.get() === activity) this.activity = WeakReference(null)
+        if (this.activity.get() !== activity) return
+        hosts--
+        if (hosts <= 0) {
+            hosts = 0
+            this.activity = WeakReference(null)
+        }
     }
 
     override fun sendCode(phoneNumber: String): Flow<Result<PhoneVerificationStep>> =

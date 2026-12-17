@@ -137,7 +137,7 @@ fun GroupConversationScreen(
             showPin =
                 uiState.isLocalAdmin &&
                     !uiState.expensesActive &&
-                    contextMessage?.groupExtension?.type == ChatMessageType.USER,
+                    contextMessage?.type == ChatMessageType.USER,
             isPinned = contextMessage?.id == uiState.pinnedMessage?.id,
             onPinClick = {
                 val messageId = contextMessage?.id ?: return@MessageContextHost

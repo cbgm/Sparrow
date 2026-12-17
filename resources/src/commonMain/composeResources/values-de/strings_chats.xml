@@ -276,4 +276,8 @@
     <string name="feature_notes_only_on_this_phone">Nur auf diesem Telefon</string>
     <string name="feature_notes_hint">Notizen bleiben auf diesem Telefon und werden nie gesendet. Sie sind Teil deiner Sicherung.</string>
     <string name="feature_notes_save_failed">Die Notiz konnte nicht gespeichert werden.</string>
+    <string name="feature_chats_contact_phone_number_changed_message">%1$s hat die Nummer auf %2$s geändert</string>
+    <string name="feature_chats_contact_phone_number_update_phone_book">Im Telefonbuch ändern</string>
+    <string name="feature_chats_contact_phone_book_updated">Telefonbuch aktualisiert.</string>
+    <string name="feature_chats_contact_phone_book_update_failed">Das Telefonbuch konnte nicht geändert werden.</string>
 </resources>

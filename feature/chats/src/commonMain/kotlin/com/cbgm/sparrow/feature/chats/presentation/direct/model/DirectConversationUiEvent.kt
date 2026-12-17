@@ -103,5 +103,13 @@ sealed interface DirectConversationUiEvent {
 
     data object ImportIdentityClicked : DirectConversationUiEvent
 
+    /** The phone book editor closed: its numbers are read again. */
+    data object PhoneBookEdited : DirectConversationUiEvent
+
+    /** Puts the contact's new number into its phone book entry (Sparrow may write the phone book). */
+    data class UpdatePhoneBookClicked(
+        val phoneNumber: String
+    ) : DirectConversationUiEvent
+
     data object BackClicked : DirectConversationUiEvent
 }

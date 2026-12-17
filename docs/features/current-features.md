@@ -14,7 +14,7 @@ This page describes the implemented behavior in the current source tree. Roadmap
 ## Identity, onboarding and trust
 
 - onboarding pages (welcome, how relays hide who you talk to, permissions, receiving while closed, theme, phone) and identity creation, followed by an optional six-step tour on a sample chat;
-- one-time SMS phone verification at sign-up (create and restore), Firebase-based on Android;
+- SMS phone verification at sign-up (create and restore) and when the number is changed (Me → Phone number), Firebase-based on Android; contacts with a direct chat are told a changed number ([Changing the phone number](phone-number-change.md));
 - local signing/encryption identity and an encrypted backup of keys, contacts, groups and messages;
 - public identity exchange, acknowledgement and manual/QR import;
 - durable pending remote-identity-change review and approved reconnection retry;

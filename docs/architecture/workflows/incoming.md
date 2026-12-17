@@ -18,6 +18,7 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 | [`ReceiveContactReadyWorkflow`](#receivecontactreadyworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveContactReady` | — |
 | [`ReceiveIdentityAcknowledgementWorkflow`](#receiveidentityacknowledgementworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveIdentityAcknowledgement` | — |
 | [`ReceiveManualIdentityWorkflow`](#receivemanualidentityworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveManualIdentity` | — |
+| [`ReceivePhoneNumberChangeWorkflow`](#receivephonenumberchangeworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceivePhoneNumberChange` | — |
 | [`ReceiveGroupActivationAcknowledgementWorkflow`](#receivegroupactivationacknowledgementworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupActivationAcknowledgement` | — |
 | [`ReceiveGroupDeletionWorkflow`](#receivegroupdeletionworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupDeletion` | — |
 | [`ReceiveGroupInviteDeclineWorkflow`](#receivegroupinvitedeclineworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupInviteDecline` | — |
@@ -306,6 +307,27 @@ stateDiagram-v2
     Receive --> CompleteIdentity : IdentityMutual
     Receive --> [*] : IdentityOneWay
     CompleteIdentity --> [*] : IdentityCompleted
+```
+
+### ReceivePhoneNumberChangeWorkflow
+
+- **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceivePhoneNumberChange`
+- **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/identity/ReceivePhoneNumberChangeWorkflow.kt`
+- **Lock:** none
+- **Uses:** `ChangeContactPhoneNumberUseCase`, `RecordContactPhoneNumberChangeUseCase`
+
+```text
+UpdateContact -> RecordInChat
+
+The router checked the direct chat's authorization and its encrypted transport: the packet comes from the keys of
+this contact. A redelivered packet keeps its single line in the chat.
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> UpdateContact
+    UpdateContact --> RecordInChat : ContactUpdated
+    RecordInChat --> [*] : Recorded
 ```
 
 ## `membership`
@@ -815,9 +837,11 @@ stateDiagram-v2
     CheckDirectAuthorization --> [*] : Dropped
     EnsureDirectConversation --> ApplyDirectOperation : DirectConversationResolved
     EnsureDirectConversation --> ReceiveDirectMessage : DirectConversationResolved
+    EnsureDirectConversation --> ReceivePhoneNumberChange : DirectConversationResolved
     EnsureDirectConversation --> Rejected : DirectConversationResolved
     ReceiveDirectMessage --> [*] : Handled
     ApplyDirectOperation --> [*] : Handled
+    ReceivePhoneNumberChange --> [*] : Handled
     CheckGroupAccepted --> [*] : Dropped
     CheckGroupAccepted --> CheckGroupReady : GroupAccepted
     CheckGroupReady --> Rejected : Deferred
