@@ -155,6 +155,10 @@ sealed interface AppRoute {
     @Serializable
     data object BlockedContacts : AppRoute
 
+    /** The chat with yourself, kept only on this phone. */
+    @Serializable
+    data object Notes : AppRoute
+
     /** "Send to": picks the chat for what another app shared. */
     @Serializable
     data object ShareTarget : AppRoute

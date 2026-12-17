@@ -101,6 +101,8 @@ The shared `:core:base` message-part hierarchy supports `Text`, `Image`, `Video`
 
 See [Attachments](attachments.md), [Voice](voice.md) and [Sharing into Sparrow](share.md).
 
+Notes, a chat with yourself that stays on this phone, is always the first chat; see [Notes](notes.md).
+
 ## App lock
 
 `:feature:applock` is wired into Settings and application navigation. A persisted unlock pattern gates the app; an optional distinct wipe pattern and an optional limit of wrong patterns erase the app data. Altered or unreadable settings erase the app data at once.

@@ -7,7 +7,7 @@ Every command has exactly one workflow. Public commands (`ConversationCommand` i
 | Module | Workflows | Public | Internal |
 |---|---|---|---|
 | [Delivery workflows](delivery.md) | 2 | 0 | 2 |
-| [Message workflows](message.md) | 27 | 17 | 10 |
+| [Message workflows](message.md) | 31 | 21 | 10 |
 | [Group state workflows](groupstate.md) | 20 | 13 | 7 |
 | [Membership workflows](membership.md) | 14 | 9 | 5 |
 | [Direct chat lifecycle workflows](lifecycle.md) | 15 | 3 | 12 |
@@ -59,6 +59,10 @@ Every command has exactly one workflow. Public commands (`ConversationCommand` i
 | `GroupMessageCommand.ToggleReaction` | [`ToggleGroupReactionWorkflow`](message.md#togglegroupreactionworkflow) | `message` | — |
 | `GroupMessageCommand.UnpinMessage` | [`UnpinGroupMessageWorkflow`](groupstate.md#unpingroupmessageworkflow) | `groupstate` | — |
 | `GroupMessageCommand.VotePoll` | [`VoteGroupPollWorkflow`](message.md#votegrouppollworkflow) | `message` | — |
+| `NotesCommand.DeleteNote` | [`DeleteNoteWorkflow`](message.md#deletenoteworkflow) | `message` | — |
+| `NotesCommand.EditNote` | [`EditNoteWorkflow`](message.md#editnoteworkflow) | `message` | — |
+| `NotesCommand.OpenNotes` | [`OpenNotesWorkflow`](message.md#opennotesworkflow) | `message` | — |
+| `NotesCommand.SaveNote` | [`SaveNoteWorkflow`](message.md#savenoteworkflow) | `message` | — |
 
 ## Internal commands (`engine.run(command)`)
 

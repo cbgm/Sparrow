@@ -12,16 +12,17 @@ import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 
 internal fun ConversationSummaryDto.toConversationOverview(): ConversationOverview {
     val type =
-        if (conversationType == ConversationType.GROUP.name) {
-            ConversationOverviewType.GROUP
-        } else {
-            ConversationOverviewType.DIRECT
+        when (conversationType) {
+            ConversationType.GROUP.name -> ConversationOverviewType.GROUP
+            ConversationType.NOTES.name -> ConversationOverviewType.NOTES
+            else -> ConversationOverviewType.DIRECT
         }
+    // The notes chat gets its name in the user's language from the screen.
     val displayName =
-        if (type == ConversationOverviewType.GROUP) {
-            conversationTitle.orEmpty()
-        } else {
-            contactName.orEmpty()
+        when (type) {
+            ConversationOverviewType.GROUP -> conversationTitle.orEmpty()
+            ConversationOverviewType.NOTES -> ""
+            ConversationOverviewType.DIRECT -> contactName.orEmpty()
         }
 
     return ConversationOverview(

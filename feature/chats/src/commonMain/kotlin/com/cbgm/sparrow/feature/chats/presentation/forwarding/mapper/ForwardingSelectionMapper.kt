@@ -25,6 +25,7 @@ internal fun toForwardingSelectionUiState(
     val chats =
         conversationContext.conversations
             .asSequence()
+            .filter { conversation -> conversation.type != ConversationOverviewType.NOTES }
             .filter { conversation ->
                 normalizedQuery.isEmpty() ||
                     conversation.displayName.contains(normalizedQuery, ignoreCase = true) ||
@@ -40,14 +41,14 @@ internal fun toForwardingSelectionUiState(
                     avatarTarget =
                         when (conversation.type) {
                             ConversationOverviewType.DIRECT -> AvatarTarget.User(conversation.contactId)
-                            ConversationOverviewType.GROUP -> AvatarTarget.Group(conversation.id)
+                            ConversationOverviewType.GROUP, ConversationOverviewType.NOTES -> AvatarTarget.Group(conversation.id)
                         },
                     target =
                         when (conversation.type) {
                             ConversationOverviewType.DIRECT ->
                                 ForwardTarget.DirectConversation(conversation.id)
 
-                            ConversationOverviewType.GROUP ->
+                            ConversationOverviewType.GROUP, ConversationOverviewType.NOTES ->
                                 ForwardTarget.GroupConversation(groupId = conversation.id)
                         }
                 )

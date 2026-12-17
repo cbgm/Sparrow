@@ -9,6 +9,7 @@ import com.cbgm.sparrow.feature.chats.presentation.details.model.DetailsTarget
 import com.cbgm.sparrow.feature.chats.presentation.details.screen.DetailsRoute
 import com.cbgm.sparrow.feature.chats.presentation.direct.DirectConversationRoute
 import com.cbgm.sparrow.feature.chats.presentation.group.GroupConversationRoute
+import com.cbgm.sparrow.feature.chats.presentation.notes.NotesRoute
 import com.cbgm.sparrow.feature.chats.presentation.share.ShareTargetRoute
 import com.cbgm.sparrow.feature.safety.presentation.details.MessageSafetyDetailsRoute
 import com.cbgm.sparrow.feature.search.presentation.overview.MessageSearchRoute
@@ -24,6 +25,13 @@ fun NavGraphBuilder.chatsNavGraph() {
         exitTransition = { slideOutToRight() }
     ) {
         ShareTargetRoute()
+    }
+
+    composable<AppRoute.Notes>(
+        enterTransition = { slideInFromRight() },
+        exitTransition = { slideOutToRight() }
+    ) {
+        NotesRoute()
     }
 
     composable<AppRoute.MessageSearch>(

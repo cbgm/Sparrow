@@ -272,4 +272,8 @@
         <item quantity="one">%1$d Anhang wird vorbereitet…</item>
         <item quantity="other">%1$d Anhänge werden vorbereitet…</item>
     </plurals>
+    <string name="feature_notes_title">Notizen</string>
+    <string name="feature_notes_only_on_this_phone">Nur auf diesem Telefon</string>
+    <string name="feature_notes_hint">Notizen bleiben auf diesem Telefon und werden nie gesendet. Sie sind Teil deiner Sicherung.</string>
+    <string name="feature_notes_save_failed">Die Notiz konnte nicht gespeichert werden.</string>
 </resources>

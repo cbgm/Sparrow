@@ -396,9 +396,14 @@ internal class MessageAttachmentDataSource(
                 val contextsByMessageId =
                     attachmentDao.findMessageContexts(parts.map(MessagePartEntity::messageId).distinct())
                         .associateBy { context -> context.messageId }
+                // Notes keep the only copy of their attachments; they are deleted with the note, not here.
+                val notesConversationIds = attachmentDao.findNotesConversationIds().toSet()
 
                 parts.mapNotNull { part ->
-                    val context = contextsByMessageId[part.messageId] ?: return@mapNotNull null
+                    val context =
+                        contextsByMessageId[part.messageId]
+                            ?.takeUnless { context -> context.conversationId in notesConversationIds }
+                            ?: return@mapNotNull null
                     val blob = blobsByPartId[part.id] ?: return@mapNotNull null
                     part.toDto(blob, fileDataSource::resolveCacheFilePath)
                         .takeIf { partDto -> partDto.isManagedLocalPart() }
@@ -433,7 +438,10 @@ internal class MessageAttachmentDataSource(
             attachmentDao.findMessageContexts(parts.map(MessagePartEntity::messageId).distinct())
                 .associateBy { context -> context.messageId }
 
-        parts.forEach { part ->
+        // Notes keep the only copy of their attachments; they are deleted with the note, not here.
+        val notesConversationIds = attachmentDao.findNotesConversationIds().toSet()
+        val deletable = parts.filterNot { part -> contextsByMessageId[part.messageId]?.conversationId in notesConversationIds }
+        deletable.forEach { part ->
             blobsByPartId[part.id]?.localFilePath?.let(fileDataSource::delete)
             contextsByMessageId[part.messageId]?.let { context ->
                 fileDataSource.deleteSavedAttachment(
@@ -443,11 +451,12 @@ internal class MessageAttachmentDataSource(
             }
         }
 
-        attachmentDao.clearLocalFilePaths(parts.map(MessagePartEntity::id))
+        attachmentDao.clearLocalFilePaths(deletable.map(MessagePartEntity::id))
     }
 
     suspend fun deleteLocalForConversation(conversationId: String) {
         require(conversationId.isNotBlank()) { "Conversation ID must not be blank" }
+        if (conversationId in attachmentDao.findNotesConversationIds()) return
         val parts = attachmentDao.findBlobPartsByConversationId(conversationId)
         loadBlobs(parts).forEach { blob ->
             blob.localFilePath?.let(fileDataSource::delete)

@@ -60,7 +60,7 @@ internal fun MessageContextHost(
     showPin: Boolean = false,
     isPinned: Boolean = false,
     onPinClick: () -> Unit = {},
-    onReactionClick: (String) -> Unit,
+    onReactionClick: ((String) -> Unit)?,
     showEdit: Boolean,
     onEditClick: () -> Unit,
     onCopyClick: () -> Unit,
@@ -116,9 +116,11 @@ internal fun MessageContextHost(
                         onDismiss()
                         onPinClick()
                     },
-                    onReactionClick = { emoji ->
-                        onDismiss()
-                        onReactionClick(emoji)
+                    onReactionClick = onReactionClick?.let { react ->
+                        { emoji ->
+                            onDismiss()
+                            react(emoji)
+                        }
                     },
                     showEdit = showEdit,
                     onEditClick = {
@@ -151,7 +153,7 @@ private fun MessageContextOverlay(
     showPin: Boolean,
     isPinned: Boolean,
     onPinClick: () -> Unit,
-    onReactionClick: (String) -> Unit,
+    onReactionClick: ((String) -> Unit)?,
     showEdit: Boolean,
     onEditClick: () -> Unit,
     onCopyClick: () -> Unit,
