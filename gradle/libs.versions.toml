@@ -183,7 +183,6 @@ compose = [
     "compose-ui",
     "compose-components-resources",
     "compose-uiToolingPreview",
-    "compose-uiTooling",
     "androidx-lifecycle-viewmodelCompose",
     "androidx-lifecycle-viewmodelSavedState",
     "androidx-lifecycle-runtimeCompose",

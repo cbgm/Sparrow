@@ -1,4 +1,5 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
 plugins {
     alias(libs.plugins.sparrow.kmp.compose.feature)
@@ -71,6 +72,15 @@ kotlin {
 
         androidResources {
             enable = true
+        }
+    }
+
+    // The iOS app imports the shared code as one framework named Shared (iosApp/iosApp/ContentView.swift).
+    // iOS targets exist only on a Mac (SparrowKmpLibraryPlugin), so elsewhere this configures nothing.
+    targets.withType<KotlinNativeTarget>().configureEach {
+        binaries.framework {
+            baseName = "Shared"
+            isStatic = true
         }
     }
 
