@@ -56,7 +56,7 @@ firebase-auth = "25.0.0"
 hikari = "7.1.0"
 postgresql = "42.7.13"
 jedis = "5.2.0"
-material-icons = "1.7.8"
+material-icons = "1.7.3"
 mediapipe = "latest.release"
 haze = "2.0.1"
 
@@ -86,7 +86,7 @@ androidx-lifecycle-runtimeCompose = { module = "org.jetbrains.androidx.lifecycle
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3" }
-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended", version.ref = "material-icons" }
+compose-material-icons-extended = { group = "org.jetbrains.compose.material", name = "material-icons-extended", version.ref = "material-icons" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
 compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
@@ -183,7 +183,6 @@ compose = [
     "compose-ui",
     "compose-components-resources",
     "compose-uiToolingPreview",
-    "compose-uiTooling",
     "androidx-lifecycle-viewmodelCompose",
     "androidx-lifecycle-viewmodelSavedState",
     "androidx-lifecycle-runtimeCompose",
