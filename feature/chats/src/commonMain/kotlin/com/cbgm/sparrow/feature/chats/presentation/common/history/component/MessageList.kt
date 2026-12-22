@@ -172,9 +172,7 @@ internal fun MessageList(
                                     memberName = message.senderName,
                                     phoneNumber = message.parts.filterIsInstance<TextUi>().firstOrNull()?.text,
                                     onUpdatePhoneBook =
-                                        onUpdatePhoneBook.takeIf {
-                                            message.type == ChatMessageType.CONTACT_PHONE_NUMBER_CHANGED
-                                        }
+                                        onUpdatePhoneBook.takeIf { message.offersPhoneBookUpdate }
                                 )
                             }
 

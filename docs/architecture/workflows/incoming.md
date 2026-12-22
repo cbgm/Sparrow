@@ -27,6 +27,7 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 | [`ReceiveGroupJoinRequestWorkflow`](#receivegroupjoinrequestworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupJoinRequest` | — |
 | [`ReceiveGroupLeaveRequestWorkflow`](#receivegroupleaverequestworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupLeaveRequest` | — |
 | [`ReceiveGroupMemberActivationWorkflow`](#receivegroupmemberactivationworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupMemberActivation` | — |
+| [`ReceiveGroupMemberPhoneNumberWorkflow`](#receivegroupmemberphonenumberworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupMemberPhoneNumber` | — |
 | [`ReceiveGroupMemberRemovalWorkflow`](#receivegroupmemberremovalworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupMemberRemoval` | — |
 | [`ReceiveGroupReadyAcknowledgementWorkflow`](#receivegroupreadyacknowledgementworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupReadyAcknowledgement` | — |
 | [`ReceiveGroupWelcomeWorkflow`](#receivegroupwelcomeworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupWelcome` | — |
@@ -545,6 +546,30 @@ stateDiagram-v2
     FlushQueuedMessages --> [*] : Done
 ```
 
+### ReceiveGroupMemberPhoneNumberWorkflow
+
+- **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupMemberPhoneNumber`
+- **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupMemberPhoneNumberWorkflow.kt`
+- **Lock:** none
+- **Uses:** `WorkflowEngine`, `GetGroupMembershipContextUseCase`, `ReceiveGroupMemberPhoneNumberUseCase`, `RecordContactPhoneNumberChangeUseCase`
+
+```text
+LoadContext -> UpdateNumber -> [RecordInChat -> RefreshVerification]
+
+An admin puts a member's new number into a new signed member list on its own; the members see it with that
+welcome. Nothing more happens when the list already holds the number, as when another admin was faster.
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> LoadContext
+    LoadContext --> UpdateNumber : ContextLoaded
+    UpdateNumber --> [*] : AlreadyCurrent
+    UpdateNumber --> RecordInChat : NumberUpdated
+    RecordInChat --> RefreshVerification : Recorded
+    RefreshVerification --> [*] : VerificationRefreshed
+```
+
 ### ReceiveGroupMemberRemovalWorkflow
 
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupMemberRemoval`
@@ -816,6 +841,7 @@ stateDiagram-v2
 
 ```text
 direct message:  CheckDirectAuthorization -> EnsureDirectConversation -> ReceiveDirectMessage | ApplyDirectOperation
+changed number:  CheckDirectAuthorization -> EnsureDirectConversation -> ReceivePhoneNumberChange
 group packet:    CheckGroupAccepted -> CheckGroupReady -> DispatchGroupPacket
 receipt:         ApplyReceipt
 anything else:   FindControlConversation -> DispatchControlPacket

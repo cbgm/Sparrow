@@ -4,6 +4,7 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
+import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.command.LifecycleCommand
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectChatContactIdsUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
@@ -13,13 +14,15 @@ import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
 import kotlin.reflect.KClass
 
 /**
- * FindContacts -> TellContacts -> MarkAnnounced
+ * FindContacts -> TellContacts -> TellGroups -> MarkAnnounced
  *
- * Only contacts with an established direct chat are told, through that chat's encrypted transport. Each packet ID
- * belongs to one change and one contact, so a repeated announcement after a restart queues no second packet. A contact
- * whose packet could not be queued is skipped; the others are still told.
+ * Only contacts with an established direct chat are told, through that chat's encrypted transport. The groups are told
+ * by [AnnounceGroupPhoneNumberWorkflow]. Each packet ID belongs to one change and one recipient, so a repeated
+ * announcement after a restart queues no second packet. A contact or group that could not be told is skipped; the
+ * others are still told.
  */
 class AnnouncePhoneNumberWorkflow internal constructor(
+    private val engine: WorkflowEngine,
     private val findDirectChatContactIds: FindDirectChatContactIdsUseCase,
     private val getIdentityPeerState: GetIdentityPeerStateUseCase,
     private val protocolOutbox: ProtocolOutbox,
@@ -44,6 +47,11 @@ class AnnouncePhoneNumberWorkflow internal constructor(
                 logger.info { "New number queued for $told of ${step.contactIds.size} direct chats" }
                 Outcome.ContactsTold
             }
+            is Step.TellGroups -> {
+                engine.run(LifecycleCommand.AnnounceGroupPhoneNumber(step.command.announcement))
+                    .onFailure { error -> logger.warn { "Groups not told: ${error::class.simpleName}" } }
+                Outcome.GroupsTold
+            }
             is Step.MarkAnnounced -> {
                 markPhoneNumberAnnounced(step.command.announcement.phoneNumber).getOrThrow()
                 Outcome.Announced
@@ -53,7 +61,8 @@ class AnnouncePhoneNumberWorkflow internal constructor(
     override fun transition(step: Step, outcome: Outcome): Transition<Step> =
         when (outcome) {
             is Outcome.ContactsFound -> Transition.Next(Step.TellContacts(outcome.contactIds, step.command))
-            Outcome.ContactsTold -> Transition.Next(Step.MarkAnnounced(step.command))
+            Outcome.ContactsTold -> Transition.Next(Step.TellGroups(step.command))
+            Outcome.GroupsTold -> Transition.Next(Step.MarkAnnounced(step.command))
             Outcome.Announced -> Transition.Complete()
         }
 
@@ -86,6 +95,10 @@ class AnnouncePhoneNumberWorkflow internal constructor(
             override val command: LifecycleCommand.AnnouncePhoneNumber
         ) : Step
 
+        data class TellGroups(
+            override val command: LifecycleCommand.AnnouncePhoneNumber
+        ) : Step
+
         data class MarkAnnounced(
             override val command: LifecycleCommand.AnnouncePhoneNumber
         ) : Step
@@ -97,6 +110,8 @@ class AnnouncePhoneNumberWorkflow internal constructor(
         ) : Outcome
 
         data object ContactsTold : Outcome
+
+        data object GroupsTold : Outcome
 
         data object Announced : Outcome
     }

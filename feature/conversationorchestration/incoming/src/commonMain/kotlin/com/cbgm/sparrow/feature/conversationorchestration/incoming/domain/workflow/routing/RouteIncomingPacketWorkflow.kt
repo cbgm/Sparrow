@@ -34,6 +34,7 @@ import kotlin.reflect.KClass
 
 /**
  * direct message:  CheckDirectAuthorization -> EnsureDirectConversation -> ReceiveDirectMessage | ApplyDirectOperation
+ * changed number:  CheckDirectAuthorization -> EnsureDirectConversation -> ReceivePhoneNumberChange
  * group packet:    CheckGroupAccepted -> CheckGroupReady -> DispatchGroupPacket
  * receipt:         ApplyReceipt
  * anything else:   FindControlConversation -> DispatchControlPacket

@@ -10,8 +10,8 @@ Every command has exactly one workflow. Public commands (`ConversationCommand` i
 | [Message workflows](message.md) | 31 | 21 | 10 |
 | [Group state workflows](groupstate.md) | 20 | 13 | 7 |
 | [Membership workflows](membership.md) | 14 | 9 | 5 |
-| [Direct chat lifecycle workflows](lifecycle.md) | 16 | 3 | 13 |
-| [Incoming packet workflows](incoming.md) | 32 | 0 | 32 |
+| [Direct chat lifecycle workflows](lifecycle.md) | 17 | 3 | 14 |
+| [Incoming packet workflows](incoming.md) | 33 | 0 | 33 |
 
 ## Public commands (Chats → `ConversationOrchestrator`)
 
@@ -96,6 +96,7 @@ Every command has exactly one workflow. Public commands (`ConversationCommand` i
 | `IncomingCommand.ReceiveGroupJoinRequest` | [`ReceiveGroupJoinRequestWorkflow`](incoming.md#receivegroupjoinrequestworkflow) | `incoming` | — |
 | `IncomingCommand.ReceiveGroupLeaveRequest` | [`ReceiveGroupLeaveRequestWorkflow`](incoming.md#receivegroupleaverequestworkflow) | `incoming` | — |
 | `IncomingCommand.ReceiveGroupMemberActivation` | [`ReceiveGroupMemberActivationWorkflow`](incoming.md#receivegroupmemberactivationworkflow) | `incoming` | — |
+| `IncomingCommand.ReceiveGroupMemberPhoneNumber` | [`ReceiveGroupMemberPhoneNumberWorkflow`](incoming.md#receivegroupmemberphonenumberworkflow) | `incoming` | — |
 | `IncomingCommand.ReceiveGroupMemberRemoval` | [`ReceiveGroupMemberRemovalWorkflow`](incoming.md#receivegroupmemberremovalworkflow) | `incoming` | — |
 | `IncomingCommand.ReceiveGroupMessage` | [`ReceiveGroupMessageWorkflow`](incoming.md#receivegroupmessageworkflow) | `incoming` | — |
 | `IncomingCommand.ReceiveGroupPin` | [`ReceiveGroupPinWorkflow`](incoming.md#receivegrouppinworkflow) | `incoming` | — |
@@ -110,6 +111,7 @@ Every command has exactly one workflow. Public commands (`ConversationCommand` i
 | `IncomingCommand.ReceiveVerificationSnapshotRequest` | [`ReceiveVerificationSnapshotRequestWorkflow`](incoming.md#receiveverificationsnapshotrequestworkflow) | `incoming` | `groupVerificationLockKey(command.packet.groupId)` |
 | `IncomingCommand.RouteIncomingPacket` | [`RouteIncomingPacketWorkflow`](incoming.md#routeincomingpacketworkflow) | `incoming` | — |
 | `LifecycleCommand.AcceptApprovedIdentityChange` | [`AcceptApprovedIdentityChangeWorkflow`](lifecycle.md#acceptapprovedidentitychangeworkflow) | `lifecycle` | — |
+| `LifecycleCommand.AnnounceGroupPhoneNumber` | [`AnnounceGroupPhoneNumberWorkflow`](lifecycle.md#announcegroupphonenumberworkflow) | `lifecycle` | — |
 | `LifecycleCommand.AnnouncePhoneNumber` | [`AnnouncePhoneNumberWorkflow`](lifecycle.md#announcephonenumberworkflow) | `lifecycle` | — |
 | `LifecycleCommand.CompleteApprovedAcceptance` | [`CompleteApprovedAcceptanceWorkflow`](lifecycle.md#completeapprovedacceptanceworkflow) | `lifecycle` | — |
 | `LifecycleCommand.HandleContactBlocked` | [`HandleContactBlockedWorkflow`](lifecycle.md#handlecontactblockedworkflow) | `lifecycle` | — |

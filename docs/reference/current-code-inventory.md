@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5394**
+- Declarations detected: **5407**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -699,11 +699,13 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ObserveBlockUnknownContactInvitesUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ObserveBlockUnknownContactInvitesUseCase.kt` |
 | `ObserveBlockedContactIdsUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ObserveBlockedContactIdsUseCase.kt` |
 | `RepairPhoneNumberDisplayNamesUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/RepairPhoneNumberDisplayNamesUseCase.kt` |
+| `ReplacePhoneBookNumberUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ReplacePhoneBookNumberUseCase.kt` |
 | `RequireMemberPhoneNumberUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/RequireMemberPhoneNumberUseCase.kt` |
 | `ResolveSenderDisplayNameUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ResolveSenderDisplayNameUseCase.kt` |
 | `SetBlockUnknownContactInvitesUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/SetBlockUnknownContactInvitesUseCase.kt` |
 | `UpsertImportedContactUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/UpsertImportedContactUseCase.kt` |
 | `ContactIdentityProjectionTest` | class | `commonTest` | `feature/contacts/src/commonTest/kotlin/com/cbgm/sparrow/feature/contacts/domain/model/ContactIdentityProjectionTest.kt` |
+| `ReplacePhoneBookNumberUseCaseTest` | class | `commonTest` | `feature/contacts/src/commonTest/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ReplacePhoneBookNumberUseCaseTest.kt` |
 
 ### `:data:database`
 
@@ -1317,6 +1319,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GetConversationDraftUseCaseTest` | class | `commonTest` | `feature/chats/src/commonTest/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/draft/GetConversationDraftUseCaseTest.kt` |
 | `FakeConversationOverviewRepository` | class | `commonTest` | `feature/chats/src/commonTest/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/overview/ObserveConversationOverviewContextUseCaseTest.kt` |
 | `ObserveConversationOverviewContextUseCaseTest` | class | `commonTest` | `feature/chats/src/commonTest/kotlin/com/cbgm/sparrow/feature/chats/domain/usecase/overview/ObserveConversationOverviewContextUseCaseTest.kt` |
+| `MessageContextCopyTextTest` | class | `commonTest` | `feature/chats/src/commonTest/kotlin/com/cbgm/sparrow/feature/chats/presentation/common/history/mapper/MessageContextCopyTextTest.kt` |
 | `MessagePartUiMapperTest` | class | `commonTest` | `feature/chats/src/commonTest/kotlin/com/cbgm/sparrow/feature/chats/presentation/common/history/mapper/MessagePartUiMapperTest.kt` |
 | `GroupVerificationUiMapperTest` | class | `commonTest` | `feature/chats/src/commonTest/kotlin/com/cbgm/sparrow/feature/chats/presentation/details/mapper/GroupVerificationUiMapperTest.kt` |
 | `DirectChatAuthorizationTest` | class | `commonTest` | `feature/chats/src/commonTest/kotlin/com/cbgm/sparrow/feature/chats/presentation/direct/mapper/DirectChatAuthorizationTest.kt` |
@@ -2740,6 +2743,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `RecordOutgoingDirectInvitationUseCase` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/usecase/RecordOutgoingDirectInvitationUseCase.kt` |
 | `RequireContactInvitableUseCase` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/usecase/RequireContactInvitableUseCase.kt` |
 | `RequireDirectReconnectAllowedUseCase` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/usecase/RequireDirectReconnectAllowedUseCase.kt` |
+| `AnnounceGroupPhoneNumberWorkflow` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/AnnounceGroupPhoneNumberWorkflow.kt` |
 | `AnnouncePhoneNumberWorkflow` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/AnnouncePhoneNumberWorkflow.kt` |
 | `ContactFound` | data class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/DeleteDirectConversationWorkflow.kt` |
 | `ConversationAlreadyGone` | object | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/DeleteDirectConversationWorkflow.kt` |
@@ -2932,6 +2936,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `MessagingTransportResultObserver` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/MessagingTransportResultObserver.kt` |
 | `PhoneNumberAnnouncementObserver` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/PhoneNumberAnnouncementObserver.kt` |
 | `WorkflowDirectReauthorization` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/WorkflowDirectReauthorization.kt` |
+| `AnnouncePhoneNumberWorkflowTest` | class | `commonTest` | `feature/conversationorchestration/lifecycle/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/AnnouncePhoneNumberWorkflowTest.kt` |
 | `ApprovedReconnectionRetryWorkerTest` | class | `commonTest` | `feature/conversationorchestration/lifecycle/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/ApprovedReconnectionRetryWorkerTest.kt` |
 | `BlockHandler` | class | `commonTest` | `feature/conversationorchestration/lifecycle/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/ContactBlockObserverTest.kt` |
 | `Blocklist` | class | `commonTest` | `feature/conversationorchestration/lifecycle/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/ContactBlockObserverTest.kt` |
@@ -3291,6 +3296,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ResolveMemberName` | data class | `commonMain` | `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupMemberActivationWorkflow.kt` |
 | `Step` | interface | `commonMain` | `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupMemberActivationWorkflow.kt` |
 | `SynchronizeVerification` | data class | `commonMain` | `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupMemberActivationWorkflow.kt` |
+| `ReceiveGroupMemberPhoneNumberWorkflow` | class | `commonMain` | `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupMemberPhoneNumberWorkflow.kt` |
 | `ApplyRemoval` | data class | `commonMain` | `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupMemberRemovalWorkflow.kt` |
 | `AuthorizeRemoval` | data class | `commonMain` | `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupMemberRemovalWorkflow.kt` |
 | `CompleteRemoval` | data class | `commonMain` | `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupMemberRemovalWorkflow.kt` |
@@ -3481,6 +3487,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `StageIncomingIdentityReviewUseCaseTest` | class | `commonTest` | `feature/conversationorchestration/incoming/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/usecase/StageIncomingIdentityReviewUseCaseTest.kt` |
 | `FakeConversations` | class | `commonTest` | `feature/conversationorchestration/incoming/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/usecase/StoreUnreadableMessageUseCaseTest.kt` |
 | `StoreUnreadableMessageUseCaseTest` | class | `commonTest` | `feature/conversationorchestration/incoming/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/usecase/StoreUnreadableMessageUseCaseTest.kt` |
+| `ReceivePhoneNumberChangeWorkflowTest` | class | `commonTest` | `feature/conversationorchestration/incoming/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/identity/ReceivePhoneNumberChangeWorkflowTest.kt` |
 | `NoAttachmentBlobs` | object | `commonTest` | `feature/conversationorchestration/incoming/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/operation/AttachmentBlobFakes.kt` |
 | `NoBlobTransfers` | object | `commonTest` | `feature/conversationorchestration/incoming/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/operation/AttachmentBlobFakes.kt` |
 | `FakeAttachmentRepository` | class | `commonTest` | `feature/conversationorchestration/incoming/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/operation/OperationWorkflowFakes.kt` |
@@ -3655,6 +3662,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SodiumGroupCryptoTest` | class | `androidDeviceTest` | `feature/membership/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/membership/crypto/SodiumGroupCryptoTest.kt` |
 | `TestIdentityKeys` | class | `androidDeviceTest` | `feature/membership/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/membership/crypto/SodiumGroupCryptoTest.kt` |
 | `AndroidGroupKeyStoreTest` | class | `androidDeviceTest` | `feature/membership/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/membership/device/AndroidGroupKeyStoreTest.kt` |
+| `GroupMemberPhoneNumberDataSource` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupMemberPhoneNumberDataSource.kt` |
 | `GroupMembershipLock` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupMembershipLock.kt` |
 | `GroupOwnerSecurityDataSource` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupOwnerSecurityDataSource.kt` |
 | `GroupMembershipStateMachine` | object | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/policy/GroupMembershipStateMachine.kt` |
@@ -3662,7 +3670,9 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GroupMemberLifecycleSnapshot` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/GroupConversationMembershipSnapshot.kt` |
 | `GroupConversationMembershipSnapshot` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/GroupConversationMembershipSnapshot.kt` |
 | `GroupKeyMaterial` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/GroupKeyMaterial.kt` |
+| `GroupMemberPhoneNumberUpdate` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/GroupMemberPhoneNumberUpdate.kt` |
 | `LocalGroupIdentity` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/LocalGroupIdentity.kt` |
+| `AnnounceGroupPhoneNumberUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/AnnounceGroupPhoneNumberUseCase.kt` |
 | `DecryptGroupMessageUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/DecryptGroupMessageUseCase.kt` |
 | `ExportGroupKeysUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/ExportGroupKeysUseCase.kt` |
 | `GetGroupVerificationMembershipContextUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/GetGroupVerificationMembershipContextUseCase.kt` |
@@ -3670,8 +3680,10 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `InitializeOwnedGroupSecurityUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/InitializeOwnedGroupSecurityUseCase.kt` |
 | `ObserveGroupConversationMembershipUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/ObserveGroupConversationMembershipUseCase.kt` |
 | `ObserveMembershipVerificationSnapshotUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/ObserveMembershipVerificationSnapshotUseCase.kt` |
+| `ReceiveGroupMemberPhoneNumberUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/ReceiveGroupMemberPhoneNumberUseCase.kt` |
 | `RestoreGroupKeysUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/RestoreGroupKeysUseCase.kt` |
 | `SecureGroupMessageUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/SecureGroupMessageUseCase.kt` |
+| `UpdateOwnGroupPhoneNumberUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/UpdateOwnGroupPhoneNumberUseCase.kt` |
 | `GroupMembershipStateMachineTest` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/policy/GroupMembershipStateMachineTest.kt` |
 
 ### `:feature:attachments`
@@ -4403,6 +4415,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GroupMemberActivatedPacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/GroupMemberActivatedPacket.kt` |
 | `GroupMemberActivationAcknowledgementPacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/GroupMemberActivationAcknowledgementPacket.kt` |
 | `GroupMemberPayload` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/GroupMemberPayload.kt` |
+| `GroupMemberPhoneNumberChangedPacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/GroupMemberPhoneNumberChangedPacket.kt` |
 | `GroupMemberRemovedPacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/GroupMemberRemovedPacket.kt` |
 | `GroupPinUpdatedPacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/GroupPinUpdatedPacket.kt` |
 | `GroupProtocolPayloadEncoder` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/GroupProtocolPayloadEncoder.kt` |

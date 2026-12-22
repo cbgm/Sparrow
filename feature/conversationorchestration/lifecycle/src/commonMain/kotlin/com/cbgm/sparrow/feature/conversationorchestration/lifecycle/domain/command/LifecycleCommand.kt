@@ -94,4 +94,9 @@ sealed interface LifecycleCommand : WorkflowCommand {
     data class AnnouncePhoneNumber(
         val announcement: PhoneNumberAnnouncement
     ) : LifecycleCommand
+
+    /** The user changed the own number: its groups get a new signed member list with it; started by AnnouncePhoneNumber. */
+    data class AnnounceGroupPhoneNumber(
+        val announcement: PhoneNumberAnnouncement
+    ) : LifecycleCommand
 }

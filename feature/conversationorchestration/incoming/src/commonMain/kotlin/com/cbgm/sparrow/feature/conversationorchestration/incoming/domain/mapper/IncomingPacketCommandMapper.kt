@@ -19,6 +19,7 @@ import com.cbgm.sparrow.protocol.packet.GroupJoinRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
@@ -49,6 +50,7 @@ internal fun ReceivedPacket.toGroupCommand(): IncomingCommand? =
         is GroupMemberActivationAcknowledgementPacket ->
             IncomingCommand.ReceiveGroupActivationAcknowledgement(context, packet)
         is GroupLeaveRequestPacket -> IncomingCommand.ReceiveGroupLeaveRequest(context, packet)
+        is GroupMemberPhoneNumberChangedPacket -> IncomingCommand.ReceiveGroupMemberPhoneNumber(context, packet)
         else -> null
     }
 

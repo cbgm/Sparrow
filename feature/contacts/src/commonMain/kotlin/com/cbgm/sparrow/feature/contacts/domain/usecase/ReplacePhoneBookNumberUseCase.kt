@@ -19,11 +19,8 @@ class ReplacePhoneBookNumberUseCase(
         safeSuspendCall(logFailure = false) {
             val contact = contactRepository.getContact(contactId).getOrThrow() ?: return@safeSuspendCall false
             val deviceContactId = contact.deviceContactId ?: return@safeSuspendCall false
-            val oldPhoneNumber =
-                contact.phoneNumbers.firstOrNull { number -> number.id == contact.preferredPhoneNumberId }?.value
-                    ?: contact.phoneNumbers.firstOrNull()?.value
             deviceContactWriterRepository
-                .replacePhoneNumber(deviceContactId, oldPhoneNumber, newPhoneNumber)
+                .replacePhoneNumber(deviceContactId, contact.preferredPhoneNumber?.value, newPhoneNumber)
                 .getOrThrow()
         }
 }

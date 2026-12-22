@@ -18,6 +18,7 @@ import com.cbgm.sparrow.protocol.packet.GroupJoinRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationReceiptPacket
@@ -108,6 +109,7 @@ class OutgoingPacketTransportPolicy {
                 is GroupPinUpdatedPacket,
                 is GroupCreatedPacket,
                 is GroupLeaveRequestPacket,
+                is GroupMemberPhoneNumberChangedPacket,
                 is GroupMemberActivatedPacket,
                 is GroupMemberActivationAcknowledgementPacket,
                 is GroupVerificationReceiptPacket,

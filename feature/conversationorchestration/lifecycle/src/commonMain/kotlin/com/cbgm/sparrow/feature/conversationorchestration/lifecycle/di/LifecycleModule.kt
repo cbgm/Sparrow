@@ -5,6 +5,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.useca
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.RecordOutgoingDirectInvitationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.RequireContactInvitableUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.RequireDirectReconnectAllowedUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct.AnnounceGroupPhoneNumberWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct.AnnouncePhoneNumberWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct.DeleteDirectConversationWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct.OpenDirectConversationWorkflow
@@ -62,6 +63,7 @@ private fun Module.registerUseCases() {
 
 private fun Module.registerInternalWorkflows() {
     singleOf(::AcceptApprovedIdentityChangeWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
+    singleOf(::AnnounceGroupPhoneNumberWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::AnnouncePhoneNumberWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::CompleteApprovedAcceptanceWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::HandleContactBlockedWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }

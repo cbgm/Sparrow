@@ -10,6 +10,7 @@ import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
+import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
@@ -90,6 +91,18 @@ internal class GroupMembershipPayloadEncoder {
             ByteArrays.withLengthPrefix(packet.challenge),
             ByteArrays.withLengthPrefix(packet.memberSigningPublicKey),
             ByteArrays.encodeLong(packet.requestedAtEpochMilliseconds)
+        )
+
+    fun encodeMemberPhoneNumberChanged(packet: GroupMemberPhoneNumberChangedPacket): ByteArray =
+        ByteArrays.concatenate(
+            MEMBER_PHONE_NUMBER_CHANGED_DOMAIN,
+            ByteArrays.encodeInt(packet.version),
+            encodeString(packet.packetId),
+            encodeString(packet.groupId),
+            ByteArrays.encodeInt(packet.epoch),
+            encodeString(packet.phoneNumber),
+            ByteArrays.encodeLong(packet.changedAtEpochMilliseconds),
+            ByteArrays.withLengthPrefix(packet.memberSigningPublicKey)
         )
 
     fun encodeReadyAcknowledgement(packet: GroupReadyAcknowledgementPacket): ByteArray =
@@ -183,6 +196,7 @@ internal class GroupMembershipPayloadEncoder {
         val MEMBER_LEFT_DOMAIN = "sparrow.group-member-left.v1".encodeToByteArray()
         val CONVERSATION_DELETED_DOMAIN = "sparrow.group-conversation-deleted.v1".encodeToByteArray()
         val LEAVE_REQUEST_DOMAIN = "sparrow.group-leave-request.v1".encodeToByteArray()
+        val MEMBER_PHONE_NUMBER_CHANGED_DOMAIN = "sparrow.group-member-phone-number-changed.v1".encodeToByteArray()
         val INVITE_DOMAIN = "sparrow.group-invite.v1".encodeToByteArray()
         val INVITE_RECEIVED_DOMAIN = "sparrow.group-invite-received.v1".encodeToByteArray()
         val JOIN_REQUEST_DOMAIN = "sparrow.group-join-request.v1".encodeToByteArray()

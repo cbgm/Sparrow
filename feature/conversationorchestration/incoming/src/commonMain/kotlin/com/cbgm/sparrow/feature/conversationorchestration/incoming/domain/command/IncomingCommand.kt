@@ -22,6 +22,7 @@ import com.cbgm.sparrow.protocol.packet.GroupJoinRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
@@ -161,6 +162,12 @@ sealed interface IncomingCommand : WorkflowCommand {
     data class ReceiveGroupLeaveRequest(
         val context: IncomingPacketContext,
         val packet: GroupLeaveRequestPacket
+    ) : IncomingCommand
+
+    /** Applies a received [GroupMemberPhoneNumberChangedPacket]; started by the packet dispatchers. */
+    data class ReceiveGroupMemberPhoneNumber(
+        val context: IncomingPacketContext,
+        val packet: GroupMemberPhoneNumberChangedPacket
     ) : IncomingCommand
 
     /** Applies a received [GroupMemberActivatedPacket]; started by the packet dispatchers. */

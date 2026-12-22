@@ -10,6 +10,7 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingDeletion
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingRemovalDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingWelcomeDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupLeaveDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupMemberPhoneNumberDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMemberPromotionDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMemberRemovalDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipActivationDataSource
@@ -33,6 +34,7 @@ import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepo
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.usecase.AcceptGroupMembershipUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.AnnounceGroupPhoneNumberUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ApplyIncomingGroupActivationUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadataUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeIncomingGroupActivationUseCase
@@ -74,6 +76,7 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.PersistIncomingGroupWe
 import com.cbgm.sparrow.feature.membership.domain.usecase.PromoteGroupMemberUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveGroupActivationAcknowledgementUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveGroupLeaveRequestUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveGroupMemberPhoneNumberUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveGroupMembershipDeclineUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveGroupMembershipJoinRequestUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveGroupMembershipReceiptUseCase
@@ -87,6 +90,7 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.SecureGroupMessageUseC
 import com.cbgm.sparrow.feature.membership.domain.usecase.SendGroupReadyAcknowledgementUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.StartGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.TransferGroupAdminAndLeaveUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.UpdateOwnGroupPhoneNumberUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.WasGroupMembershipDeletedUseCase
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.factoryOf
@@ -123,6 +127,7 @@ val membershipModule =
         singleOf(::GroupMemberPromotionDataSource)
         singleOf(::GroupMemberRemovalDataSource)
         singleOf(::GroupLeaveDataSource)
+        singleOf(::GroupMemberPhoneNumberDataSource)
         singleOf(::GroupMembershipAdministrationDataSource)
         singleOf(::GroupMembershipDeletionDataSource)
         single {
@@ -165,6 +170,9 @@ val membershipModule =
         singleOf(::ReceiveGroupReadyAcknowledgementUseCase)
         singleOf(::ReceiveGroupActivationAcknowledgementUseCase)
         singleOf(::ReceiveGroupLeaveRequestUseCase)
+        singleOf(::AnnounceGroupPhoneNumberUseCase)
+        singleOf(::UpdateOwnGroupPhoneNumberUseCase)
+        singleOf(::ReceiveGroupMemberPhoneNumberUseCase)
         singleOf(::StartGroupMembershipUseCase)
         singleOf(::InspectIncomingGroupMembershipUseCase)
         singleOf(::InspectGroupInvitationTargetUseCase)

@@ -21,6 +21,8 @@ data class MessageBubbleUi(
     /** Anything but [ChatMessageType.USER] is a line in the history, not a bubble. */
     val type: ChatMessageType = ChatMessageType.USER,
     val groupExtension: GroupMessageUi? = null,
+    /** A contact's changed number that its phone book entry does not have yet: the line offers to add it there. */
+    val offersPhoneBookUpdate: Boolean = false,
     val canEdit: Boolean = false,
     val senderName: String? = null,
     val senderIsInContacts: Boolean = true,

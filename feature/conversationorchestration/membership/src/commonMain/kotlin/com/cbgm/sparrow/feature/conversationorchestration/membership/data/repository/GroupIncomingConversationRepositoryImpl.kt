@@ -52,6 +52,7 @@ internal class GroupIncomingConversationRepositoryImpl(
     override suspend fun installWelcome(
         packet: GroupCreatedPacket,
         previousSigningKeysByContactId: Map<String, ByteArray>,
+        previousPhoneNumbersByContactId: Map<String, String?>,
         contactIdsByMember: List<String?>,
         contactDisplayNames: Map<String, String>,
         isFirstWelcome: Boolean,
@@ -75,10 +76,14 @@ internal class GroupIncomingConversationRepositoryImpl(
                 joinedAtEpochMilliseconds = packet.createdAtEpochMilliseconds
             )
         }
+        val currentPhoneNumbers = packet.members.mapIndexedNotNull { index, member ->
+            contactIdsByMember[index]?.let { contactId -> contactId to member.phoneNumber }
+        }.toMap()
         val removed = replaceMembership(
             packet = packet,
             previous = previous,
             current = current,
+            changedPhoneNumbers = changedPhoneNumbers(current, previousPhoneNumbersByContactId, currentPhoneNumbers),
             contactDisplayNames = contactDisplayNames,
             persistedAt = persistedAt,
             dropsLocalChange = dropsLocalChange
@@ -160,6 +165,7 @@ internal class GroupIncomingConversationRepositoryImpl(
         packet: GroupCreatedPacket,
         previous: PreviousGroupMembershipDto,
         current: List<ConversationParticipantEntity>,
+        changedPhoneNumbers: Map<String, String>,
         contactDisplayNames: Map<String, String>,
         persistedAt: Long,
         dropsLocalChange: Boolean
@@ -201,13 +207,35 @@ internal class GroupIncomingConversationRepositoryImpl(
         } else {
             emptyList()
         }
+        val phoneNumberMessages = changedPhoneNumbers.map { (contactId, phoneNumber) ->
+            GroupSystemMessageFactory.memberPhoneNumberChanged(
+                conversationId = packet.groupId,
+                epoch = packet.epoch,
+                contactId = contactId,
+                phoneNumber = phoneNumber,
+                createdAtEpochMilliseconds = persistedAt
+            )
+        }
         dataSource.replaceConversationParticipantsWithMessages(
             conversationId = packet.groupId,
             participants = current,
-            messages = removedMessages + addedMessages + droppedChangeMessages(packet, persistedAt, dropsLocalChange)
+            messages = removedMessages + addedMessages + phoneNumberMessages +
+                droppedChangeMessages(packet, persistedAt, dropsLocalChange)
         )
         return removedParticipantIds
     }
+
+    /** Members that stay in the group with a number other than the one in the previous epoch, by contact ID. */
+    private fun changedPhoneNumbers(
+        current: List<ConversationParticipantEntity>,
+        previousPhoneNumbers: Map<String, String?>,
+        currentPhoneNumbers: Map<String, String?>
+    ): Map<String, String> =
+        current.mapNotNull { participant ->
+            val previousNumber = previousPhoneNumbers[participant.contactId] ?: return@mapNotNull null
+            val currentNumber = currentPhoneNumbers[participant.contactId] ?: return@mapNotNull null
+            (participant.contactId to currentNumber).takeIf { previousNumber != currentNumber }
+        }.toMap()
 
     private fun GroupCreatedPacket.memberLeft(previousSigningPublicKey: ByteArray?): Boolean {
         val change = membershipChange ?: return false
