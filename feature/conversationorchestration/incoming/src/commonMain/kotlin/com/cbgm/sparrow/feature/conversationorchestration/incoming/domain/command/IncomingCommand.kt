@@ -22,6 +22,7 @@ import com.cbgm.sparrow.protocol.packet.GroupJoinRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
@@ -31,6 +32,7 @@ import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotRequestPacket
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
+import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 /**
@@ -96,6 +98,12 @@ sealed interface IncomingCommand : WorkflowCommand {
         val packet: ContactReadyPacket
     ) : IncomingCommand
 
+    /** A contact of a direct chat told its new number; started by the router after the chat's authorization. */
+    data class ReceivePhoneNumberChange(
+        val context: IncomingPacketContext,
+        val packet: PhoneNumberChangedPacket
+    ) : IncomingCommand
+
     /** Applies a received [ChatMessagePacket]; started by the packet dispatchers. */
     data class ReceiveDirectMessage(
         val context: IncomingPacketContext,
@@ -154,6 +162,12 @@ sealed interface IncomingCommand : WorkflowCommand {
     data class ReceiveGroupLeaveRequest(
         val context: IncomingPacketContext,
         val packet: GroupLeaveRequestPacket
+    ) : IncomingCommand
+
+    /** Applies a received [GroupMemberPhoneNumberChangedPacket]; started by the packet dispatchers. */
+    data class ReceiveGroupMemberPhoneNumber(
+        val context: IncomingPacketContext,
+        val packet: GroupMemberPhoneNumberChangedPacket
     ) : IncomingCommand
 
     /** Applies a received [GroupMemberActivatedPacket]; started by the packet dispatchers. */

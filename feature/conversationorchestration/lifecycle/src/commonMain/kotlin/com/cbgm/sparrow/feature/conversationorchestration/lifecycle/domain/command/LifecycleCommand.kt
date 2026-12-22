@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.comm
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowCommand
 import com.cbgm.sparrow.feature.identity.domain.model.ApprovedIdentityReconnection
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
+import com.cbgm.sparrow.feature.identity.domain.model.PhoneNumberAnnouncement
 import com.cbgm.sparrow.feature.invite.domain.model.InvitationResult
 
 /**
@@ -87,5 +88,15 @@ sealed interface LifecycleCommand : WorkflowCommand {
      */
     data class StartRecoveryInvitation(
         val approval: ApprovedIdentityReconnection
+    ) : LifecycleCommand
+
+    /** The user changed the own number: every contact with a direct chat is told the new one. */
+    data class AnnouncePhoneNumber(
+        val announcement: PhoneNumberAnnouncement
+    ) : LifecycleCommand
+
+    /** The user changed the own number: its groups get a new signed member list with it; started by AnnouncePhoneNumber. */
+    data class AnnounceGroupPhoneNumber(
+        val announcement: PhoneNumberAnnouncement
     ) : LifecycleCommand
 }

@@ -9,6 +9,7 @@ import com.cbgm.sparrow.feature.chats.domain.model.direct.ContactSecurityState
 import com.cbgm.sparrow.feature.chats.domain.model.direct.DirectConversation
 import com.cbgm.sparrow.feature.chats.domain.model.direct.DirectMessage
 import com.cbgm.sparrow.feature.chats.domain.model.direct.resolveDirectComposerState
+import com.cbgm.sparrow.feature.chats.domain.model.group.ChatMessageType
 import com.cbgm.sparrow.feature.chats.domain.model.isEditable
 import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.toMessagePartsUi
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageBubbleUi
@@ -16,6 +17,8 @@ import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageR
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageReplyUi
 import com.cbgm.sparrow.feature.chats.presentation.direct.model.DirectConversationUiState
 import com.cbgm.sparrow.feature.contacts.domain.model.Contact
+import com.cbgm.sparrow.feature.contacts.domain.model.ContactPhoneNumber
+import com.cbgm.sparrow.feature.contacts.domain.model.DeviceContactLinkStatus
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
 import com.cbgm.sparrow.feature.identity.domain.model.DirectIdentitySetupMode
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityHandshakeState
@@ -38,9 +41,15 @@ internal fun resolveContactName(
 
 internal fun DirectMessage.toMessageBubbleUi(
     safetyAssessments: Map<String, MessageSafetyAssessment>,
-    reply: MessageReplyUi? = null
+    reply: MessageReplyUi? = null,
+    contactName: String? = null,
+    /** The numbers of the contact's phone book entry; null when the contact is not in the phone book. */
+    phoneBookNumbers: List<String>? = null
 ): MessageBubbleUi {
     val partsUi = parts.toMessagePartsUi()
+    val changedNumber = parts.filterIsInstance<Text>().firstOrNull()?.text.takeIf {
+        type == ChatMessageType.CONTACT_PHONE_NUMBER_CHANGED
+    }
 
     return MessageBubbleUi(
         id = id,
@@ -50,9 +59,15 @@ internal fun DirectMessage.toMessageBubbleUi(
         deliveryStatus = deliveryStatus,
         time = formatMessageTime(timestamp),
         writtenAt = timestamp,
-        canEdit = isEditable(),
+        canEdit = type == ChatMessageType.USER && isEditable(),
+        // A line in the history names the contact.
+        senderName = contactName.takeIf { type != ChatMessageType.USER },
+        type = type,
+        offersPhoneBookUpdate =
+            changedNumber != null && phoneBookNumbers != null &&
+                phoneBookNumbers.none { number -> number.isSamePhoneNumber(changedNumber) },
         safetyWarning =
-            if (isMine || contentStatus != MessageContentStatus.READABLE) {
+            if (isMine || type != ChatMessageType.USER || contentStatus != MessageContentStatus.READABLE) {
                 null
             } else {
                 safetyAssessments[id]?.toMessageSafetyWarningUi()
@@ -64,6 +79,16 @@ internal fun DirectMessage.toMessageBubbleUi(
         parts = partsUi
     )
 }
+
+/** Compared by their last digits, so a number written with a national prefix matches its international form. */
+private fun String.isSamePhoneNumber(other: String): Boolean {
+    val digits = filter(Char::isDigit)
+    val otherDigits = other.filter(Char::isDigit)
+    if (digits.isEmpty() || otherDigits.isEmpty()) return false
+    return digits.takeLast(COMPARED_PHONE_DIGITS) == otherDigits.takeLast(COMPARED_PHONE_DIGITS)
+}
+
+private const val COMPARED_PHONE_DIGITS = 9
 
 internal fun String?.toDirectReplyPreview(
     conversation: DirectConversation?,
@@ -143,6 +168,9 @@ internal fun toDirectConversationUiState(
         )
 
     val contactName = resolveContactName(contact, fallbackContactName, unknownContactName)
+    val phoneBookContactId =
+        contact?.deviceContactId?.takeIf { contact.deviceContactLinkStatus == DeviceContactLinkStatus.LINKED }
+    val phoneBookNumbers = contact?.phoneNumbers?.map(ContactPhoneNumber::value)?.takeIf { phoneBookContactId != null }
     val conversationMessages = conversation?.messages.orEmpty()
     val messagesById = conversationMessages.associateBy(DirectMessage::id)
 
@@ -155,7 +183,9 @@ internal fun toDirectConversationUiState(
                     add(
                         message.toMessageBubbleUi(
                             safetyAssessments = safetyAssessments,
-                            reply = message.replyToMessageId.toDirectReplyPreview(messagesById, contactName)
+                            reply = message.replyToMessageId.toDirectReplyPreview(messagesById, contactName),
+                            contactName = contactName,
+                            phoneBookNumbers = phoneBookNumbers
                         )
                     )
                 }
@@ -169,7 +199,8 @@ internal fun toDirectConversationUiState(
         identitySetupMode = setupMode,
         isLoading = conversation == null,
         isChatAuthorized = isChatAuthorized,
-        composerState = composerState
+        composerState = composerState,
+        phoneBookContactId = phoneBookContactId
     )
 }
 

@@ -141,6 +141,7 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
                     installGroupConversationWelcome(
                         packet = packet,
                         previousSigningKeysByContactId = step.welcome.authorization.previousSigningKeysByContactId,
+                        previousPhoneNumbersByContactId = step.welcome.authorization.previousPhoneNumbersByContactId,
                         contactIdsByMember = step.welcome.contactIdsByMember,
                         contactDisplayNames = step.welcome.memberDisplayNames,
                         isFirstWelcome = step.welcome.authorization.isFirstWelcome,

@@ -89,6 +89,23 @@ internal object GroupSystemMessageFactory {
             createdAtEpochMilliseconds = createdAtEpochMilliseconds
         )
 
+    /** The text is the new number; the chat shows it as "<name> changed their number to <number>". */
+    fun memberPhoneNumberChanged(
+        conversationId: String,
+        epoch: Int,
+        contactId: String,
+        phoneNumber: String,
+        createdAtEpochMilliseconds: Long
+    ): GroupSystemMessageDto =
+        systemMessage(
+            id = "contact-phone-number-changed-$conversationId-$epoch-$contactId",
+            conversationId = conversationId,
+            text = phoneNumber,
+            transportMode = MessageTransportMode.CONTACT_PHONE_NUMBER_CHANGED,
+            senderContactId = contactId,
+            createdAtEpochMilliseconds = createdAtEpochMilliseconds
+        )
+
     fun localMembershipLeft(
         conversationId: String,
         invitationId: String,

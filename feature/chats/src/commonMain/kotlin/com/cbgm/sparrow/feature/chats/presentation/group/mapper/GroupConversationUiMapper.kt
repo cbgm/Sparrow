@@ -168,8 +168,8 @@ internal fun GroupMessage.toMessageBubbleUi(
         parts = partsUi.map { part ->
             if (part is PollUi) part.copy(canClose = canClosePoll, voterDisplayNames = pollVoterDisplayNames) else part
         },
+        type = type,
         groupExtension = GroupMessageUi(
-            type = type,
             senderContactId = senderContactId
         )
     )

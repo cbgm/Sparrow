@@ -38,7 +38,6 @@ import com.cbgm.sparrow.feature.chats.presentation.common.history.component.AddS
 import com.cbgm.sparrow.feature.chats.presentation.common.history.component.MessageBubble
 import com.cbgm.sparrow.feature.chats.presentation.common.history.component.MessageContextHost
 import com.cbgm.sparrow.feature.chats.presentation.common.history.component.MessageReactionBurstOverlay
-import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.textOrNull
 import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.toHistoryUi
 import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.toMessageAttachmentsUi
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageBubbleUi
@@ -72,7 +71,8 @@ fun DirectConversationScreen(
     waitingForRoute: Boolean = false,
     onUiEvent: (DirectConversationUiEvent) -> Unit,
     onForwardMessageRequested: (String) -> Unit,
-    targetMessageId: String? = null
+    targetMessageId: String? = null,
+    onUpdatePhoneBook: ((String) -> Unit)? = null
 ) {
     var showIdentitySetupDialog by rememberSaveable { mutableStateOf(false) }
     var viewerMessageId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -125,9 +125,9 @@ fun DirectConversationScreen(
                 }
             },
             onCopyClick = {
-                contextState.message?.textOrNull()?.takeIf(String::isNotBlank)
-                    ?.let(clipboardWriter::copyText)
-                activeContextAnchor?.let { contextAnchor ->
+                val textToCopy = contextState.copyText
+                textToCopy?.let(clipboardWriter::copyText)
+                activeContextAnchor?.takeIf { textToCopy != null }?.let { contextAnchor ->
                     feedbackOverlay =
                         FeedbackOverlayData(
                             anchor = contextAnchor.overlayAnchor,
@@ -239,7 +239,8 @@ fun DirectConversationScreen(
                         viewerMessageId = messageId
                         viewerAttachmentId = attachmentId
                     },
-                    onContactClick = { contact -> pendingSharedContact = contact }
+                    onContactClick = { contact -> pendingSharedContact = contact },
+                    onUpdatePhoneBook = onUpdatePhoneBook
                 )
             }
         }

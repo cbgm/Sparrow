@@ -33,6 +33,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LoadPinnableMessagePartsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveGroupMemberSigningKeyUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SharePinnedPollVotersUseCase
+import com.cbgm.sparrow.feature.identity.domain.model.PhoneNumberAnnouncement
 import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityKeyRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityProfileRepository
@@ -45,6 +46,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuth
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLocalMembershipEnd
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberUpdate
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
@@ -70,6 +72,7 @@ import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
@@ -375,7 +378,10 @@ internal fun createGroupPinPackets(codec: GroupPinPacketCodec = FakePinCodec): C
         ),
         LoadPinnableMessagePartsUseCase(
             GetMessagePartsUseCase(FakeAttachmentOperations()),
-            LoadAttachmentContentUseCase(FakeAttachmentFiles, DownloadAttachmentUseCase(NoAttachmentBlobs, DownloadBlobUseCase(NoBlobTransfers)))
+            LoadAttachmentContentUseCase(
+                FakeAttachmentFiles,
+                DownloadAttachmentUseCase(NoAttachmentBlobs, DownloadBlobUseCase(NoBlobTransfers))
+            )
         )
     )
 
@@ -388,7 +394,15 @@ internal class FakeAttachmentOperations : MessageAttachmentOperationsRepository 
         types: Set<MessageAttachmentType>
     ): Flow<Map<String, List<MessagePart>>> =
         closures.map { stored ->
-            if (MessageAttachmentType.EXPENSE_BOARD_CLOSED in types) stored.associate { closure -> closure.id to listOf(closure) } else emptyMap()
+            if (MessageAttachmentType.EXPENSE_BOARD_CLOSED in types) {
+                stored.associate { closure ->
+                    closure.id to listOf(
+                        closure
+                    )
+                }
+            } else {
+                emptyMap()
+            }
         }
 
     override suspend fun messageParts(messageId: String): Result<List<MessagePart>> =
@@ -544,6 +558,25 @@ internal class FakeGroupMembershipRepository(
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> = error(NOT_USED)
 
+    override suspend fun announcePhoneNumber(
+        phoneNumber: String,
+        changedAtEpochMilliseconds: Long,
+        localIdentity: LocalGroupIdentity
+    ): Result<List<String>> = error(NOT_USED)
+
+    override suspend fun updateOwnPhoneNumber(
+        groupId: String,
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<Unit> = error(NOT_USED)
+
+    override suspend fun receiveMemberPhoneNumber(
+        memberContactId: String,
+        packet: GroupMemberPhoneNumberChangedPacket,
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupMemberPhoneNumberUpdate?> = error(NOT_USED)
+
     override suspend fun resolveMetadataMessageSender(
         groupId: String,
         epoch: Int,
@@ -656,6 +689,13 @@ internal class FakeGroupMembershipRepository(
 
 internal object FakeLocalProfile : LocalIdentityProfileRepository {
     override suspend fun requirePhoneNumber(): Result<String> = Result.success("+4915100000000")
+
+    override suspend fun changePhoneNumber(phoneNumber: String): Result<Unit> = error(NOT_USED)
+
+    override fun observePhoneNumberToAnnounce(): Flow<PhoneNumberAnnouncement?> = error(NOT_USED)
+
+    override suspend fun markPhoneNumberAnnounced(phoneNumber: String): Result<Unit> =
+        error(NOT_USED)
 
     override fun observePhoneNumber(): Flow<String?> = error(NOT_USED)
 

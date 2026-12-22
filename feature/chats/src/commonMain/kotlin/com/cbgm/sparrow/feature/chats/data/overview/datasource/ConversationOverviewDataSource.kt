@@ -10,10 +10,12 @@ internal class ConversationOverviewDataSource(
 ) {
     fun observeSummaries(
         localDeletionTransportMode: String,
-        localMembershipStartedTransportMode: String
+        localMembershipStartedTransportMode: String,
+        contactPhoneNumberChangedTransportMode: String
     ): Flow<List<ConversationSummaryDto>> =
         chatDao.observeConversationSummaries(
             localDeletionTransportMode = localDeletionTransportMode,
-            localMembershipStartedTransportMode = localMembershipStartedTransportMode
+            localMembershipStartedTransportMode = localMembershipStartedTransportMode,
+            contactPhoneNumberChangedTransportMode = contactPhoneNumberChangedTransportMode
         )
 }

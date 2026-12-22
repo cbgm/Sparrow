@@ -15,10 +15,14 @@ import com.cbgm.sparrow.feature.chats.presentation.common.controller.Conversatio
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationHistoryController
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.DirectIdentityController
 import com.cbgm.sparrow.feature.chats.presentation.direct.model.DirectConversationUiEvent
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ImportDeviceContactsUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ReplacePhoneBookNumberUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveWaitingForRouteUseCase
 import com.cbgm.sparrow.feature.safety.presentation.details.mapper.toMessageSafetyDetails
 import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceRecordingActiveUseCase
 import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_chats_contact_phone_book_update_failed
+import com.cbgm.sparrow.resources.feature_chats_contact_phone_book_updated
 import com.cbgm.sparrow.resources.feature_chats_draft_attachment_missing
 import com.cbgm.sparrow.resources.feature_chats_draft_attachments_missing
 import com.cbgm.sparrow.resources.feature_chats_error_identity_share_progress_failed
@@ -37,6 +41,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DirectConversationViewModel(
@@ -49,7 +54,9 @@ class DirectConversationViewModel(
     private val indicatorController: DirectIndicatorController,
     stateController: DirectConversationStateController,
     private val actionsController: DirectConversationActionsController,
-    observeWaitingForRoute: ObserveWaitingForRouteUseCase
+    observeWaitingForRoute: ObserveWaitingForRouteUseCase,
+    private val importDeviceContacts: ImportDeviceContactsUseCase,
+    private val replacePhoneBookNumber: ReplacePhoneBookNumberUseCase
 ) : BaseViewModel() {
     private val conversationId =
         savedStateHandle.requireRouteArgument<String>(AppRoute.Chat::conversationId.name)
@@ -63,6 +70,24 @@ class DirectConversationViewModel(
 
     init {
         ChatOpenTrace.event("direct ViewModel constructed")
+    }
+
+    /** The contact's chat line offered its new number: it replaces the old one in the phone book, read again then. */
+    private fun updatePhoneBook(phoneNumber: String) {
+        viewModelScope.launch {
+            if (replacePhoneBookNumber(contactId, phoneNumber).getOrDefault(false)) {
+                readPhoneBookAgain()
+                SparrowLog.hint(getString(Res.string.feature_chats_contact_phone_book_updated))
+            } else {
+                SparrowLog.showError(getString(Res.string.feature_chats_contact_phone_book_update_failed))
+            }
+        }
+    }
+
+    private suspend fun readPhoneBookAgain() {
+        importDeviceContacts().onFailure { error ->
+            logger.warn { "Phone book not read again: ${error::class.simpleName}" }
+        }
     }
 
     private val errors = ConversationErrors("DirectConversationViewModel", viewModelScope)
@@ -239,6 +264,10 @@ class DirectConversationViewModel(
                     onSuccess = { navigator.navigateTo(AppRoute.ShareIdentity) },
                     onFailure = { errors.report(Res.string.feature_chats_error_identity_share_progress_failed, it) }
                 )
+
+            DirectConversationUiEvent.PhoneBookEdited -> viewModelScope.launch { readPhoneBookAgain() }
+
+            is DirectConversationUiEvent.UpdatePhoneBookClicked -> updatePhoneBook(event.phoneNumber)
 
             DirectConversationUiEvent.ImportIdentityClicked -> navigator.navigateTo(
                 AppRoute.ImportContact(

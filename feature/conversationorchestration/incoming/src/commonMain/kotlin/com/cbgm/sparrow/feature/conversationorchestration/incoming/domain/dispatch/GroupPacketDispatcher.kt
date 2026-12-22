@@ -11,6 +11,7 @@ import com.cbgm.sparrow.protocol.packet.GroupDescriptionUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
@@ -47,6 +48,7 @@ fun SparrowPacket.groupIdOrNull(): String? =
         is GroupChatMessagePacket -> groupId
         is GroupPinUpdatedPacket -> groupId
         is GroupLeaveRequestPacket -> groupId
+        is GroupMemberPhoneNumberChangedPacket -> groupId
         is GroupReadyAcknowledgementPacket -> groupId
         is GroupVerificationReceiptPacket -> groupId
         is GroupVerificationSnapshotRequestPacket -> groupId

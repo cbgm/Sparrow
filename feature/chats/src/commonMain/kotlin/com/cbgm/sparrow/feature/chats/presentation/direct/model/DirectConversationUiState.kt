@@ -13,7 +13,9 @@ data class DirectConversationUiState(
     val identitySetupMode: DirectIdentitySetupMode = DirectIdentitySetupMode.MANUAL_IDENTITY_SHARING,
     val isLoading: Boolean = true,
     val isChatAuthorized: Boolean = false,
-    val composerState: DirectComposerState = DirectComposerState.DISABLED
+    val composerState: DirectComposerState = DirectComposerState.DISABLED,
+    /** The phone book entry the contact is linked to; null when it is not in the phone book. */
+    val phoneBookContactId: String? = null
 )
 
 fun DirectConversationUiState.findMessage(id: String?) =

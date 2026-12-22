@@ -14,6 +14,7 @@ import com.cbgm.sparrow.protocol.packet.GroupJoinRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
@@ -68,6 +69,7 @@ class GroupTransportKeyResolver(
             is GroupJoinRequestPacket -> groupId
             is GroupInviteDeclinedPacket -> groupId
             is GroupLeaveRequestPacket -> groupId
+            is GroupMemberPhoneNumberChangedPacket -> groupId
             is GroupMemberActivatedPacket -> groupId
             is GroupMemberActivationAcknowledgementPacket -> groupId
             is GroupMemberRemovedPacket -> groupId

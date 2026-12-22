@@ -4,6 +4,7 @@ import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.messagepart.ui.model.MessagePartUi
 import com.cbgm.sparrow.feature.chats.domain.model.MessageSecurity
+import com.cbgm.sparrow.feature.chats.domain.model.group.ChatMessageType
 import com.cbgm.sparrow.feature.chats.presentation.group.model.GroupMessageUi
 import com.cbgm.sparrow.feature.safety.presentation.details.model.MessageSafetyWarningUi
 
@@ -17,7 +18,11 @@ data class MessageBubbleUi(
     val time: String = "",
     /** When it was written, in epoch milliseconds. */
     val writtenAt: Long = 0L,
+    /** Anything but [ChatMessageType.USER] is a line in the history, not a bubble. */
+    val type: ChatMessageType = ChatMessageType.USER,
     val groupExtension: GroupMessageUi? = null,
+    /** A contact's changed number that its phone book entry does not have yet: the line offers to add it there. */
+    val offersPhoneBookUpdate: Boolean = false,
     val canEdit: Boolean = false,
     val senderName: String? = null,
     val senderIsInContacts: Boolean = true,

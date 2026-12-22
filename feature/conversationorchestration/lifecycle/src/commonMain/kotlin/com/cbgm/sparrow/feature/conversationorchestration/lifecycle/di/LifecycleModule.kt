@@ -5,6 +5,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.useca
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.RecordOutgoingDirectInvitationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.RequireContactInvitableUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.usecase.RequireDirectReconnectAllowedUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct.AnnounceGroupPhoneNumberWorkflow
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct.AnnouncePhoneNumberWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct.DeleteDirectConversationWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct.OpenDirectConversationWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct.ReconnectDirectConversationWorkflow
@@ -26,6 +28,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.Iden
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.InvitationResultObserver
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.InvitationTransportFailureHandler
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.MessagingTransportResultObserver
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.PhoneNumberAnnouncementObserver
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.WorkflowDirectReauthorization
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.WorkflowPeerDeviceCheck
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.DirectReauthorizationPort
@@ -48,6 +51,7 @@ val conversationLifecycleModule =
         singleOf(::InvitationResultObserver)
         singleOf(::InvitationTransportFailureHandler)
         singleOf(::MessagingTransportResultObserver)
+        singleOf(::PhoneNumberAnnouncementObserver)
     }
 
 private fun Module.registerUseCases() {
@@ -59,6 +63,8 @@ private fun Module.registerUseCases() {
 
 private fun Module.registerInternalWorkflows() {
     singleOf(::AcceptApprovedIdentityChangeWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
+    singleOf(::AnnounceGroupPhoneNumberWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
+    singleOf(::AnnouncePhoneNumberWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::CompleteApprovedAcceptanceWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::HandleContactBlockedWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::HandleDirectInvitationResultWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }

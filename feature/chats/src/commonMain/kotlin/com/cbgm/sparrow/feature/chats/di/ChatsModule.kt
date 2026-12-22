@@ -277,7 +277,8 @@ private fun org.koin.core.module.Module.registerViewModelControllers() {
             composerController = get(),
             mediaController = get(),
             voiceController = get(),
-            sharedContactController = get()
+            sharedContactController = get(),
+            observeVoiceMessageTranscript = get()
         )
     }
 
@@ -292,7 +293,9 @@ private fun org.koin.core.module.Module.registerViewModelControllers() {
             indicatorController = get(),
             stateController = get(),
             actionsController = get(),
-            observeWaitingForRoute = get()
+            observeWaitingForRoute = get(),
+            importDeviceContacts = get(),
+            replacePhoneBookNumber = get()
         )
     }
 }

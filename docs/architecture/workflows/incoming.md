@@ -18,6 +18,7 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 | [`ReceiveContactReadyWorkflow`](#receivecontactreadyworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveContactReady` | — |
 | [`ReceiveIdentityAcknowledgementWorkflow`](#receiveidentityacknowledgementworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveIdentityAcknowledgement` | — |
 | [`ReceiveManualIdentityWorkflow`](#receivemanualidentityworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveManualIdentity` | — |
+| [`ReceivePhoneNumberChangeWorkflow`](#receivephonenumberchangeworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceivePhoneNumberChange` | — |
 | [`ReceiveGroupActivationAcknowledgementWorkflow`](#receivegroupactivationacknowledgementworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupActivationAcknowledgement` | — |
 | [`ReceiveGroupDeletionWorkflow`](#receivegroupdeletionworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupDeletion` | — |
 | [`ReceiveGroupInviteDeclineWorkflow`](#receivegroupinvitedeclineworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupInviteDecline` | — |
@@ -26,6 +27,7 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 | [`ReceiveGroupJoinRequestWorkflow`](#receivegroupjoinrequestworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupJoinRequest` | — |
 | [`ReceiveGroupLeaveRequestWorkflow`](#receivegroupleaverequestworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupLeaveRequest` | — |
 | [`ReceiveGroupMemberActivationWorkflow`](#receivegroupmemberactivationworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupMemberActivation` | — |
+| [`ReceiveGroupMemberPhoneNumberWorkflow`](#receivegroupmemberphonenumberworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupMemberPhoneNumber` | — |
 | [`ReceiveGroupMemberRemovalWorkflow`](#receivegroupmemberremovalworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupMemberRemoval` | — |
 | [`ReceiveGroupReadyAcknowledgementWorkflow`](#receivegroupreadyacknowledgementworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupReadyAcknowledgement` | — |
 | [`ReceiveGroupWelcomeWorkflow`](#receivegroupwelcomeworkflow) | orchestration (`engine.run`) | `IncomingCommand.ReceiveGroupWelcome` | — |
@@ -308,6 +310,27 @@ stateDiagram-v2
     CompleteIdentity --> [*] : IdentityCompleted
 ```
 
+### ReceivePhoneNumberChangeWorkflow
+
+- **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceivePhoneNumberChange`
+- **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/identity/ReceivePhoneNumberChangeWorkflow.kt`
+- **Lock:** none
+- **Uses:** `ChangeContactPhoneNumberUseCase`, `RecordContactPhoneNumberChangeUseCase`
+
+```text
+UpdateContact -> RecordInChat
+
+The router checked the direct chat's authorization and its encrypted transport: the packet comes from the keys of
+this contact. A redelivered packet keeps its single line in the chat.
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> UpdateContact
+    UpdateContact --> RecordInChat : ContactUpdated
+    RecordInChat --> [*] : Recorded
+```
+
 ## `membership`
 
 ### ReceiveGroupActivationAcknowledgementWorkflow
@@ -521,6 +544,30 @@ stateDiagram-v2
     RecordMemberAdded --> [*] : Done
     ActivateParticipant --> FlushQueuedMessages : ParticipantActivated
     FlushQueuedMessages --> [*] : Done
+```
+
+### ReceiveGroupMemberPhoneNumberWorkflow
+
+- **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupMemberPhoneNumber`
+- **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupMemberPhoneNumberWorkflow.kt`
+- **Lock:** none
+- **Uses:** `WorkflowEngine`, `GetGroupMembershipContextUseCase`, `ReceiveGroupMemberPhoneNumberUseCase`, `RecordContactPhoneNumberChangeUseCase`
+
+```text
+LoadContext -> UpdateNumber -> [RecordInChat -> RefreshVerification]
+
+An admin puts a member's new number into a new signed member list on its own; the members see it with that
+welcome. Nothing more happens when the list already holds the number, as when another admin was faster.
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> LoadContext
+    LoadContext --> UpdateNumber : ContextLoaded
+    UpdateNumber --> [*] : AlreadyCurrent
+    UpdateNumber --> RecordInChat : NumberUpdated
+    RecordInChat --> RefreshVerification : Recorded
+    RefreshVerification --> [*] : VerificationRefreshed
 ```
 
 ### ReceiveGroupMemberRemovalWorkflow
@@ -794,6 +841,7 @@ stateDiagram-v2
 
 ```text
 direct message:  CheckDirectAuthorization -> EnsureDirectConversation -> ReceiveDirectMessage | ApplyDirectOperation
+changed number:  CheckDirectAuthorization -> EnsureDirectConversation -> ReceivePhoneNumberChange
 group packet:    CheckGroupAccepted -> CheckGroupReady -> DispatchGroupPacket
 receipt:         ApplyReceipt
 anything else:   FindControlConversation -> DispatchControlPacket
@@ -815,9 +863,11 @@ stateDiagram-v2
     CheckDirectAuthorization --> [*] : Dropped
     EnsureDirectConversation --> ApplyDirectOperation : DirectConversationResolved
     EnsureDirectConversation --> ReceiveDirectMessage : DirectConversationResolved
+    EnsureDirectConversation --> ReceivePhoneNumberChange : DirectConversationResolved
     EnsureDirectConversation --> Rejected : DirectConversationResolved
     ReceiveDirectMessage --> [*] : Handled
     ApplyDirectOperation --> [*] : Handled
+    ReceivePhoneNumberChange --> [*] : Handled
     CheckGroupAccepted --> [*] : Dropped
     CheckGroupAccepted --> CheckGroupReady : GroupAccepted
     CheckGroupReady --> Rejected : Deferred
