@@ -277,7 +277,8 @@ private fun org.koin.core.module.Module.registerViewModelControllers() {
             composerController = get(),
             mediaController = get(),
             voiceController = get(),
-            sharedContactController = get()
+            sharedContactController = get(),
+            observeVoiceMessageTranscript = get()
         )
     }
 

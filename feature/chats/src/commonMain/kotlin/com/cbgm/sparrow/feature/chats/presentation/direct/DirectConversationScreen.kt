@@ -38,7 +38,6 @@ import com.cbgm.sparrow.feature.chats.presentation.common.history.component.AddS
 import com.cbgm.sparrow.feature.chats.presentation.common.history.component.MessageBubble
 import com.cbgm.sparrow.feature.chats.presentation.common.history.component.MessageContextHost
 import com.cbgm.sparrow.feature.chats.presentation.common.history.component.MessageReactionBurstOverlay
-import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.textOrNull
 import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.toHistoryUi
 import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.toMessageAttachmentsUi
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageBubbleUi
@@ -126,9 +125,9 @@ fun DirectConversationScreen(
                 }
             },
             onCopyClick = {
-                contextState.message?.textOrNull()?.takeIf(String::isNotBlank)
-                    ?.let(clipboardWriter::copyText)
-                activeContextAnchor?.let { contextAnchor ->
+                val textToCopy = contextState.copyText
+                textToCopy?.let(clipboardWriter::copyText)
+                activeContextAnchor?.takeIf { textToCopy != null }?.let { contextAnchor ->
                     feedbackOverlay =
                         FeedbackOverlayData(
                             anchor = contextAnchor.overlayAnchor,

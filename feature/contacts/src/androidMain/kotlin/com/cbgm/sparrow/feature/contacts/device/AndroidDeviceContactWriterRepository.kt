@@ -148,7 +148,11 @@ class AndroidDeviceContactWriterRepository(
             withContext(Dispatchers.IO) {
                 val rows = phoneRows(deviceContactId)
                 val old = oldPhoneNumber?.let(::digitsOf)
-                val oldRow = rows.firstOrNull { row -> old != null && row.matches(old) } ?: rows.firstOrNull()
+                val newDigits = digitsOf(newPhoneNumber)
+                // Only the number Sparrow knows the contact by is replaced; another number of the contact stays.
+                val oldRow = rows.firstOrNull { row -> old != null && row.matches(old) }
+                // The row that holds the new number afterwards; every other row with the old or new number goes.
+                val keptRow = oldRow ?: rows.firstOrNull { row -> row.matches(newDigits) }
 
                 val operations = ArrayList<ContentProviderOperation>()
 
@@ -158,13 +162,7 @@ class AndroidDeviceContactWriterRepository(
                         .withSelection("${ContactsContract.Data._ID} = ?", arrayOf(oldRow.dataId.toString()))
                         .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, newPhoneNumber)
                         .build()
-                } else if (rows.isNotEmpty()) {
-                    operations += ContentProviderOperation
-                        .newUpdate(ContactsContract.Data.CONTENT_URI)
-                        .withSelection("${ContactsContract.Data._ID} = ?", arrayOf(rows.first().dataId.toString()))
-                        .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, newPhoneNumber)
-                        .build()
-                } else {
+                } else if (keptRow == null) {
                     val rawContactId = rawContactIdForContact(deviceContactId)
                     if (rawContactId != null) {
                         operations += ContentProviderOperation
@@ -183,10 +181,10 @@ class AndroidDeviceContactWriterRepository(
                     }
                 }
 
-                // Remove duplicate rows matching the new or old number
-                val newDigits = digitsOf(newPhoneNumber)
-                rows.filter { it.dataId != oldRow?.dataId && (old != null && it.matches(old) || digitsOf(it.number) == newDigits) }
-                    .forEach { duplicateRow ->
+                rows
+                    .filter { row ->
+                        row.dataId != keptRow?.dataId && (old != null && row.matches(old) || row.matches(newDigits))
+                    }.forEach { duplicateRow ->
                         operations += ContentProviderOperation
                             .newDelete(ContactsContract.Data.CONTENT_URI)
                             .withSelection("${ContactsContract.Data._ID} = ?", arrayOf(duplicateRow.dataId.toString()))

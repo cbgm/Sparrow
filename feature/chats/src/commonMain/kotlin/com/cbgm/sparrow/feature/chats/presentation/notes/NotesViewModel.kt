@@ -20,6 +20,7 @@ import com.cbgm.sparrow.feature.chats.presentation.common.controller.Conversatio
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.SharedContactController
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.failureText
 import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.textOrNull
+import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.withCopyText
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageBubbleUi
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageContextUiState
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageHistoryUiState
@@ -34,6 +35,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.command.ForwardTar
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.NotesCommand
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.NotesConversation
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionUi
+import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceMessageTranscriptUseCase
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_draft_attachment_missing
 import com.cbgm.sparrow.resources.feature_chats_draft_attachments_missing
@@ -77,7 +79,8 @@ class NotesViewModel(
     private val composerController: ConversationComposerController,
     private val mediaController: ConversationMediaController,
     private val voiceController: ConversationVoiceController,
-    private val sharedContactController: SharedContactController
+    private val sharedContactController: SharedContactController,
+    observeVoiceMessageTranscript: ObserveVoiceMessageTranscriptUseCase
 ) : BaseViewModel() {
     private val conversationId = NotesConversation.ID
     private val logger = SparrowLog.withTag("NotesViewModel")
@@ -119,7 +122,7 @@ class NotesViewModel(
         combine(uiState, contextMessageId) { state, selectedMessageId ->
             val message = state.messages.firstOrNull { it.id == selectedMessageId }
             MessageContextUiState(message = message, canEdit = message?.canEdit == true)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), MessageContextUiState())
+        }.withCopyText(observeVoiceMessageTranscript).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), MessageContextUiState())
 
     /** Nobody types in notes but you. */
     val indicatorState: StateFlow<IndicatorUiState> = MutableStateFlow(IndicatorUiState())

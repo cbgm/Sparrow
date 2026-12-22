@@ -11,6 +11,7 @@ import com.cbgm.sparrow.feature.chats.presentation.common.composer.model.Message
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationComposerController
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationErrors
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationHistoryController
+import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.withCopyText
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageBubbleUi
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageContextUiState
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageHistoryUiState
@@ -18,6 +19,7 @@ import com.cbgm.sparrow.feature.chats.presentation.direct.mapper.toDirectConvers
 import com.cbgm.sparrow.feature.chats.presentation.direct.mapper.toDirectReplyPreview
 import com.cbgm.sparrow.feature.chats.presentation.direct.model.DirectConversationUiState
 import com.cbgm.sparrow.feature.safety.domain.usecase.ObserveMessageSafetyAssessmentsUseCase
+import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceMessageTranscriptUseCase
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_unknown_contact
 import kotlinx.coroutines.CoroutineScope
@@ -33,7 +35,8 @@ class DirectConversationStateController(
     private val observeMessageSafetyAssessments: ObserveMessageSafetyAssessmentsUseCase,
     composerController: ConversationComposerController,
     private val indicatorController: DirectIndicatorController,
-    private val historyController: ConversationHistoryController
+    private val historyController: ConversationHistoryController,
+    private val observeVoiceMessageTranscript: ObserveVoiceMessageTranscriptUseCase
 ) {
     private val composerDraft = composerController.draft
     private val composerRuntime = composerController.runtime
@@ -139,7 +142,7 @@ class DirectConversationStateController(
                     message = message,
                     canEdit = message?.canEdit == true
                 )
-            }.stateIn(
+            }.withCopyText(observeVoiceMessageTranscript).stateIn(
                 scope = scope,
                 started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000L),
                 initialValue = MessageContextUiState()

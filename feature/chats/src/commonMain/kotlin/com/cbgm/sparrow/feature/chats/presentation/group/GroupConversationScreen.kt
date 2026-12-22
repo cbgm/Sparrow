@@ -45,7 +45,6 @@ import com.cbgm.sparrow.feature.chats.presentation.common.history.component.Hist
 import com.cbgm.sparrow.feature.chats.presentation.common.history.component.MessageBubble
 import com.cbgm.sparrow.feature.chats.presentation.common.history.component.MessageContextHost
 import com.cbgm.sparrow.feature.chats.presentation.common.history.component.MessageReactionBurstOverlay
-import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.textOrNull
 import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.toHistoryUi
 import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.toMessageAttachmentsUi
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageBubbleUi
@@ -159,9 +158,9 @@ fun GroupConversationScreen(
                 contextMessage?.id?.let { onUiEvent(GroupConversationUiEvent.EditMessage(it)) }
             },
             onCopyClick = {
-                contextMessage?.textOrNull()?.takeIf(String::isNotBlank)
-                    ?.let(clipboardWriter::copyText)
-                activeContextAnchor?.let { anchor ->
+                val textToCopy = contextState.copyText
+                textToCopy?.let(clipboardWriter::copyText)
+                activeContextAnchor?.takeIf { textToCopy != null }?.let { anchor ->
                     feedbackOverlay =
                         FeedbackOverlayData(
                             anchor = anchor.overlayAnchor,
