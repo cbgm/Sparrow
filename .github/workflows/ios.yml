@@ -1,12 +1,21 @@
 name: iOS Build
 
-# Nobody on the team has a Mac, so this is where the iOS app is compiled and started. Run it by hand from the Actions
-# tab (any branch). It compiles the shared code for the simulator, runs the iOS tests, builds the app, starts it in a
-# simulator and keeps a screenshot, the app's log and any crash report. The simulator app is kept as an artifact too
-# (it runs in browser simulators such as Appetize).
+# Nobody on the team has a Mac, so this is where the iOS app is compiled and started. It runs only when
+# feature/xcode_check is pushed (no other branch, no pull request), or by hand from the Actions tab once this file is
+# on the default branch. It compiles the shared code for the simulator, runs the iOS tests, builds the app, starts it
+# in a simulator and keeps a screenshot, the app's log and any crash report. The simulator app is kept as an artifact
+# too (it runs in browser simulators such as Appetize).
 
 on:
+  push:
+    branches:
+      - "feature/xcode_check"
   workflow_dispatch:
+
+# A newer push to the same branch replaces the run still going.
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
