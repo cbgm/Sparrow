@@ -92,7 +92,7 @@ private class VideoView(
 
     override fun layoutSubviews() {
         super.layoutSubviews()
-        playerLayer.frame = bounds
+        playerLayer.setFrame(bounds)
     }
 
     fun play() {

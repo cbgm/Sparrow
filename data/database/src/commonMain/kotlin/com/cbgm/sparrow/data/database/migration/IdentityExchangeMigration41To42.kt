@@ -9,30 +9,28 @@ import androidx.room.migration.AutoMigrationSpec
     fromTableName = "identity_invitations",
     toTableName = "identity_exchanges"
 )
-@RenameColumn.Entries(
-    RenameColumn(
-        tableName = "identity_invitations",
-        fromColumnName = "invitationId",
-        toColumnName = "exchangeId"
-    ),
-    RenameColumn(
-        tableName = "identity_invitations",
-        fromColumnName = "state",
-        toColumnName = "stage"
-    )
+// Repeated annotations, not the .Entries containers: Room's processor on iOS doesn't read the containers and then
+// sees the renamed columns as removed.
+@RenameColumn(
+    tableName = "identity_invitations",
+    fromColumnName = "invitationId",
+    toColumnName = "exchangeId"
 )
-@DeleteColumn.Entries(
-    DeleteColumn(
-        tableName = "identity_invitations",
-        columnName = "viewedAtEpochMilliseconds"
-    ),
-    DeleteColumn(
-        tableName = "identity_invitations",
-        columnName = "hiddenAtEpochMilliseconds"
-    ),
-    DeleteColumn(
-        tableName = "identity_invitations",
-        columnName = "resultAction"
-    )
+@RenameColumn(
+    tableName = "identity_invitations",
+    fromColumnName = "state",
+    toColumnName = "stage"
+)
+@DeleteColumn(
+    tableName = "identity_invitations",
+    columnName = "viewedAtEpochMilliseconds"
+)
+@DeleteColumn(
+    tableName = "identity_invitations",
+    columnName = "hiddenAtEpochMilliseconds"
+)
+@DeleteColumn(
+    tableName = "identity_invitations",
+    columnName = "resultAction"
 )
 class IdentityExchangeMigration41To42 : AutoMigrationSpec
