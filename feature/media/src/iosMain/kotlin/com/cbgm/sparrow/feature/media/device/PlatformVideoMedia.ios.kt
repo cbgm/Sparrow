@@ -16,6 +16,8 @@ import kotlinx.cinterop.readValue
 import platform.AVFoundation.AVLayerVideoGravityResizeAspect
 import platform.AVFoundation.AVPlayer
 import platform.AVFoundation.AVPlayerLayer
+import platform.AVFoundation.pause
+import platform.AVFoundation.play
 import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectZero
 import platform.Foundation.NSURL

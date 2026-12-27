@@ -156,14 +156,13 @@ internal class TransportDiagnosticsState(
         resolvedEndpoints
             .filterNot { endpoint -> endpoint.nodeId in resolvedNodeIds }
             .forEach { endpoint ->
-                missingEndpoints.putIfAbsent(
-                    endpoint.nodeId,
+                missingEndpoints.getOrPut(endpoint.nodeId) {
                     MissingEndpoint(
                         endpoint = endpoint,
                         cooldownUntilEpochMilliseconds =
                             currentTime + missingNodeCooldownMilliseconds
                     )
-                )
+                }
             }
 
         resolvedEndpoints = endpoints

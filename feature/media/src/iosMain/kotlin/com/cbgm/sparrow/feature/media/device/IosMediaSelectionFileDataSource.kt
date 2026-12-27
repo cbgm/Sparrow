@@ -15,6 +15,8 @@ import platform.Foundation.NSFileModificationDate
 import platform.Foundation.NSURL
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.create
+import platform.Foundation.timeIntervalSinceNow
+import platform.Foundation.writeToURL
 import platform.posix.memcpy
 
 @OptIn(ExperimentalForeignApi::class)

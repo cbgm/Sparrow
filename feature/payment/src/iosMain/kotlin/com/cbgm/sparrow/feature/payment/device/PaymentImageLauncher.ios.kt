@@ -2,16 +2,6 @@
 
 package com.cbgm.sparrow.feature.payment.device
 
-import com.cbgm.sparrow.feature.media.device.renderQrCode
-import com.cbgm.sparrow.feature.payment.device.mapper.toQrCodeRenderRequest
-import com.cbgm.sparrow.resources.Res
-import com.cbgm.sparrow.resources.feature_payment_export_title
-import com.cbgm.sparrow.resources.feature_payment_export_recipient
-import com.cbgm.sparrow.resources.feature_payment_iban
-import com.cbgm.sparrow.resources.feature_payment_amount
-import com.cbgm.sparrow.resources.feature_payment_reference_label
-import org.jetbrains.compose.resources.stringResource
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,10 +9,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import com.cbgm.sparrow.feature.media.device.renderQrCode
+import com.cbgm.sparrow.feature.payment.device.mapper.toQrCodeRenderRequest
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_payment_amount
+import com.cbgm.sparrow.resources.feature_payment_export_recipient
+import com.cbgm.sparrow.resources.feature_payment_export_title
+import com.cbgm.sparrow.resources.feature_payment_iban
+import com.cbgm.sparrow.resources.feature_payment_reference_label
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
+import org.jetbrains.compose.resources.stringResource
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSData
+import platform.Foundation.create
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIImage

@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.avatar.device
 
 import com.cbgm.sparrow.feature.avatar.domain.model.ProfilePictureCropRegion
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
 import platform.UIKit.UIGraphicsBeginImageContextWithOptions
@@ -20,8 +21,7 @@ internal actual fun cropAndEncodeProfilePicture(
             requireNotNull(UIImage(data = sourceBytes.toNSData())) {
                 "Profile picture could not be decoded"
             }
-        val sourceWidth = image.size.width
-        val sourceHeight = image.size.height
+        val (sourceWidth, sourceHeight) = image.size.useContents { width to height }
 
         require(sourceWidth > 0.0 && sourceHeight > 0.0) {
             "Profile picture has invalid dimensions"

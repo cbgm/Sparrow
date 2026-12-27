@@ -13,8 +13,11 @@ import platform.CoreGraphics.CGSizeMake
 import platform.CoreGraphics.kCGInterpolationNone
 import platform.CoreImage.CIContext
 import platform.CoreImage.CIFilter
+import platform.CoreImage.createCGImage
+import platform.CoreImage.filterWithName
 import platform.Foundation.NSData
 import platform.Foundation.NSString
+import platform.Foundation.create
 import platform.Foundation.setValue
 import platform.UIKit.NSFontAttributeName
 import platform.UIKit.NSForegroundColorAttributeName

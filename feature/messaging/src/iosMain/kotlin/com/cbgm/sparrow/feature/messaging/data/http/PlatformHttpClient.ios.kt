@@ -5,7 +5,6 @@ import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.serialization.kotlinx.json.json
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.serialization.json.Json
 
 internal actual fun createPlatformHttpClient(json: Json): HttpClient =
@@ -15,7 +14,7 @@ internal actual fun createPlatformHttpClient(json: Json): HttpClient =
         expectSuccess = true
 
         install(WebSockets) {
-            pingInterval = 20.seconds
+            pingIntervalMillis = 20_000
         }
 
         install(ContentNegotiation) {
