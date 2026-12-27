@@ -288,6 +288,35 @@ class GroupMembershipPacketProtocolTest {
             )
         }
 
+    @Test
+    fun memberPhoneNumberChangeBindsTheNumberAndTheMemberIdentity() =
+        runTest {
+            val change =
+                manager
+                    .createMemberPhoneNumberChanged(
+                        groupId = "group-6",
+                        epoch = 2,
+                        phoneNumber = "+4915112345678",
+                        changedAtEpochMilliseconds = 500L,
+                        adminContactId = "admin-1",
+                        memberSigningKeyPair =
+                            LocalSigningKeyPair(
+                                publicKey = MEMBER_SIGNING_KEY,
+                                privateKey = MEMBER_SIGNING_KEY
+                            )
+                    ).getOrThrow()
+
+            assertEquals("group-member-phone-number-group-6-500-admin-1", change.packetId)
+            assertContentEquals(MEMBER_SIGNING_KEY, change.memberSigningPublicKey)
+            manager.verifyMemberPhoneNumberChanged(change, MEMBER_SIGNING_KEY).getOrThrow()
+            assertTrue(
+                manager
+                    .verifyMemberPhoneNumberChanged(change.copy(phoneNumber = "+4915199999999"), MEMBER_SIGNING_KEY)
+                    .isFailure
+            )
+            assertTrue(manager.verifyMemberPhoneNumberChanged(change, OWNER_SIGNING_KEY).isFailure)
+        }
+
     private class DeterministicGroupCrypto : GroupCrypto {
         override suspend fun generateGroupKey(): Result<ByteArray> = Result.success(ByteArray(32))
 

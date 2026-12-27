@@ -48,6 +48,7 @@ import com.cbgm.sparrow.resources.feature_contacts_import_from_device
 import com.cbgm.sparrow.resources.feature_contacts_import_from_device_description
 import com.cbgm.sparrow.resources.feature_contacts_import_sparrow_contact_description
 import com.cbgm.sparrow.resources.feature_contacts_verify_or_import_identity
+import com.cbgm.sparrow.resources.feature_notes_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -55,8 +56,31 @@ fun ContactsFloatingActionButton(onClick: () -> Unit) {
     SparrowFloatingButton(icon = SparrowIcons.Add, onClick = onClick)
 }
 
+/** The notes chat, first in "new chat": a chat with yourself. */
+@Composable
+fun NotesListItem(onClick: () -> Unit) {
+    ActionListItem(
+        icon = SparrowIcons.Bookmark,
+        title = stringResource(Res.string.feature_notes_title),
+        onClick = onClick
+    )
+}
+
 @Composable
 fun CreateGroupListItem(onClick: () -> Unit) {
+    ActionListItem(
+        icon = Icons.Default.GroupAdd,
+        title = stringResource(Res.string.feature_chats_create_group),
+        onClick = onClick
+    )
+}
+
+@Composable
+private fun ActionListItem(
+    icon: ImageVector,
+    title: String,
+    onClick: () -> Unit
+) {
     SparrowListItem(
         modifier = Modifier
             .fillMaxWidth()
@@ -76,7 +100,7 @@ fun CreateGroupListItem(onClick: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.GroupAdd,
+                    imageVector = icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -84,7 +108,7 @@ fun CreateGroupListItem(onClick: () -> Unit) {
         },
         headlineContent = {
             Text(
-                text = stringResource(Res.string.feature_chats_create_group),
+                text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface

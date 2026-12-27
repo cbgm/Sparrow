@@ -99,6 +99,13 @@ class MessageSearchViewModel(
                     popUpTo = searchRoute,
                     inclusive = true
                 )
+
+            MessageSearchConversationType.NOTES ->
+                navigator.navigateTo(
+                    route = AppRoute.Notes(targetMessageId = result.messageId),
+                    popUpTo = searchRoute,
+                    inclusive = true
+                )
         }
     }
 

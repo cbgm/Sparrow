@@ -114,10 +114,13 @@ internal class AliasClaimRegistrar(
         return bound.flatMap(ClaimOutcome.Bound::aliases).toSet().also { aliases -> boundAliases.value = aliases }
     }
 
-    /** The verifier's attestation while the sign-up token and slot are still in memory; null without them or when it failed. */
+    /**
+     * The verifier's attestation while the sign-up token is still in memory, with its slot (a Firebase test number has
+     * none); null without a token or when it failed.
+     */
     private suspend fun phoneAttestation(routingId: String): String? {
         val token = phoneAttestationState.token() ?: return null
-        val slot = phoneAttestationState.slot() ?: return null
+        val slot = phoneAttestationState.slot()
         return phoneAttestationRemoteDataSource
             .attest(token, slot, routingId)
             .onFailure { failure -> logger.warn { "Phone attestation failed: ${failure::class.simpleName}" } }

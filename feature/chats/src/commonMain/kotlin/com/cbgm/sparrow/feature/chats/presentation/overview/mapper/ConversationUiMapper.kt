@@ -13,19 +13,41 @@ import com.cbgm.sparrow.feature.chats.presentation.overview.model.DraftAttachmen
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.DraftPreviewUi
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.LastMessagePreviewUi
 import com.cbgm.sparrow.feature.chats.presentation.overview.model.OverviewUiState
+import com.cbgm.sparrow.feature.conversationorchestration.api.model.NotesConversation
 
+/**
+ * The chat list: the notes chat always comes first, also before it has any notes ([notesName] is its name in the
+ * user's language), then the other chats as they are ordered.
+ */
 internal fun List<ConversationOverview>.toOverviewUiState(
+    notesName: String,
     activeAutoReplyName: String?,
     waitingForRoute: Boolean = false,
     error: String? = null
 ): OverviewUiState =
     OverviewUiState(
-        conversations = map(ConversationOverview::toConversationListItem),
+        conversations = toChatList(notesName),
         activeAutoReplyName = activeAutoReplyName,
         waitingForRoute = waitingForRoute,
         isLoading = false,
         error = error
     )
+
+internal fun List<ConversationOverview>.toChatList(notesName: String): List<ConversationListItemUi> {
+    val notes =
+        firstOrNull { conversation -> conversation.type == ConversationOverviewType.NOTES }
+            ?.copy(displayName = notesName)
+            ?.toConversationListItem()
+            ?: ConversationListItemUi(
+                conversationId = NotesConversation.ID,
+                contactId = "",
+                contactName = notesName,
+                avatarTarget = null,
+                timestamp = "",
+                isNotes = true
+            )
+    return listOf(notes) + filterNot { it.type == ConversationOverviewType.NOTES }.map(ConversationOverview::toConversationListItem)
+}
 
 internal fun ConversationOverview.toConversationListItem(): ConversationListItemUi =
     ConversationListItemUi(
@@ -36,15 +58,17 @@ internal fun ConversationOverview.toConversationListItem(): ConversationListItem
             when (type) {
                 ConversationOverviewType.DIRECT -> AvatarTarget.User(contactId)
                 ConversationOverviewType.GROUP -> AvatarTarget.Group(id)
+                ConversationOverviewType.NOTES -> null
             },
         lastMessage = lastMessageText.orEmpty(),
         hasMessages = lastMessageTimestamp != null,
         timestamp = lastMessageTimestamp?.let(::formatMessageTimestamp).orEmpty(),
         unreadCount = unreadCount,
         isGroup = type == ConversationOverviewType.GROUP,
+        isNotes = type == ConversationOverviewType.NOTES,
         avatarRing =
             when {
-                type == ConversationOverviewType.GROUP -> AvatarRing.NONE
+                type != ConversationOverviewType.DIRECT -> AvatarRing.NONE
                 isMutuallyVerified -> AvatarRing.VERIFIED
                 else -> AvatarRing.PENDING
             },

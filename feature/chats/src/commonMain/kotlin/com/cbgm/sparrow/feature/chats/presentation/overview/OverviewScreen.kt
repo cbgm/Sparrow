@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -85,6 +86,7 @@ import com.cbgm.sparrow.resources.feature_chats_no_messages_yet
 import com.cbgm.sparrow.resources.feature_chats_search_result_chats_heading
 import com.cbgm.sparrow.resources.feature_chats_search_result_messages_heading
 import com.cbgm.sparrow.resources.feature_chats_voice_message
+import com.cbgm.sparrow.resources.feature_notes_only_on_this_phone
 import com.cbgm.sparrow.resources.feature_polls_label
 import com.cbgm.sparrow.resources.feature_search_no_results
 import org.jetbrains.compose.resources.stringResource
@@ -117,30 +119,6 @@ private fun Content(
     when {
         // The chats load from the local database in a moment: nothing shows until they are there, never a spinner.
         uiState.isLoading -> Box(modifier = modifier.fillMaxSize().padding(innerPadding))
-
-        uiState.conversations.isEmpty() && uiState.searchQuery.isBlank() ->
-            Box(modifier = modifier.fillMaxSize().padding(innerPadding)) {
-                EmptyContent(modifier = Modifier.fillMaxSize())
-                Column(
-                    modifier = Modifier.align(Alignment.TopCenter),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    if (uiState.waitingForRoute) {
-                        RouteWaitingBanner(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.micro))
-                    }
-                    uiState.activeAutoReplyName?.let { name ->
-                        ActiveAutoReplyBanner(
-                            name = name,
-                            onClick = { onUiEvent(OverviewUiEvent.AutoReplyClicked) },
-                            modifier =
-                                Modifier.padding(
-                                    horizontal = MaterialTheme.spacing.screenPadding,
-                                    vertical = MaterialTheme.spacing.micro
-                                )
-                        )
-                    }
-                }
-            }
 
         else ->
             Box(modifier = modifier.fillMaxSize()) {
@@ -203,6 +181,13 @@ private fun Content(
                                 onChatClick = { onUiEvent(OverviewUiEvent.ChatClicked(it)) },
                                 onDeleteChat = { onUiEvent(OverviewUiEvent.DeleteConversation(it)) }
                             )
+
+                            // Only the notes chat so far: the hint how to start a chat stays below it.
+                            if (!isSearching && uiState.conversations.all(ConversationListItemUi::isNotes)) {
+                                item(key = "no-chats-yet") {
+                                    EmptyContent(modifier = Modifier.fillMaxWidth().fillParentMaxHeight(EMPTY_CONTENT_HEIGHT_FRACTION))
+                                }
+                            }
 
                             messageSearchSection(
                                 messageSearchResults = uiState.messageSearchResults,
@@ -291,17 +276,23 @@ private fun LazyListScope.conversationSection(
     ) { index, conversation ->
         SparrowSwipeRevealItem(
             modifier = Modifier.fillMaxWidth(),
-            actions = listOf(
-                SwipeRevealAction(
-                    tone = SwipeActionTone.DESTRUCTIVE,
-                    onClick = { onDeleteChat(conversation.conversationId) }
-                ) {
-                    Icon(
-                        imageVector = SparrowIcons.Delete,
-                        contentDescription = null
+            // The notes chat cannot be deleted, only its notes.
+            actions =
+                if (conversation.isNotes) {
+                    emptyList()
+                } else {
+                    listOf(
+                        SwipeRevealAction(
+                            tone = SwipeActionTone.DESTRUCTIVE,
+                            onClick = { onDeleteChat(conversation.conversationId) }
+                        ) {
+                            Icon(
+                                imageVector = SparrowIcons.Delete,
+                                contentDescription = null
+                            )
+                        }
                     )
                 }
-            )
         ) {
             ConversationItem(
                 conversation = conversation,
@@ -379,6 +370,7 @@ private fun lastMessagePreviewText(conversation: ConversationListItemUi): String
             stringResource(Res.string.feature_chats_voice_message)
 
         conversation.hasMessages -> stringResource(Res.string.feature_chats_attachment)
+        conversation.isNotes -> stringResource(Res.string.feature_notes_only_on_this_phone)
         else -> stringResource(Res.string.feature_chats_no_messages_yet)
     }
 
@@ -448,7 +440,8 @@ private fun ConversationItem(
                 SparrowAvatar(
                     name = contactName,
                     target = conversation.avatarTarget,
-                    ring = conversation.avatarRing
+                    ring = conversation.avatarRing,
+                    fallbackPainter = if (conversation.isNotes) rememberVectorPainter(SparrowIcons.Bookmark) else null
                 )
             },
             headlineContent = {
@@ -636,3 +629,5 @@ private fun OverviewScreenPreview() {
         )
     }
 }
+
+private const val EMPTY_CONTENT_HEIGHT_FRACTION = 0.75f

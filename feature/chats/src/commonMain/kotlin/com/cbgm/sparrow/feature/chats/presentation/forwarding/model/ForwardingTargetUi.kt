@@ -6,6 +6,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.command.ForwardTar
 data class ForwardingTargetUi(
     val id: String,
     val displayName: String,
-    val avatarTarget: AvatarTarget,
-    val target: ForwardTarget
+    /** Null for the notes chat, which shows a bookmark. */
+    val avatarTarget: AvatarTarget?,
+    val target: ForwardTarget,
+    val isNotes: Boolean = false
 )

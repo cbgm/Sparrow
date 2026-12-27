@@ -7,4 +7,6 @@ sealed interface ContactsFlowUiEvent {
     ) : ContactsFlowUiEvent
 
     data object ImportContactClicked : ContactsFlowUiEvent
+
+    data object NotesClicked : ContactsFlowUiEvent
 }

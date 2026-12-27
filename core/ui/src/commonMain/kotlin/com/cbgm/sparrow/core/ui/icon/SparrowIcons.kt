@@ -297,6 +297,15 @@ object SparrowIcons {
         )
     }
 
+    /** The notes chat (a chat with yourself). */
+    val Bookmark: ImageVector by lazy {
+        lineIcon(
+            name = "Bookmark",
+            autoMirror = false,
+            "M7,4.5 H17 A0.5,0.5 0 0,1 17.5,5 V19.5 L12,15.5 L6.5,19.5 V5 A0.5,0.5 0 0,1 7,4.5 Z"
+        )
+    }
+
     private fun lineIcon(
         name: String,
         autoMirror: Boolean,

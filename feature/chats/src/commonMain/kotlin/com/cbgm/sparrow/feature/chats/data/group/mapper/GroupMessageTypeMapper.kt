@@ -11,6 +11,7 @@ internal fun String.toChatMessageType(): ChatMessageType =
         MessageTransportMode.GROUP_MEMBER_LEFT -> ChatMessageType.GROUP_MEMBER_LEFT
         MessageTransportMode.LOCAL_GROUP_MEMBERSHIP_LEFT -> ChatMessageType.LOCAL_GROUP_MEMBERSHIP_LEFT
         MessageTransportMode.LOCAL_GROUP_CHANGE_DROPPED -> ChatMessageType.LOCAL_GROUP_CHANGE_DROPPED
+        MessageTransportMode.CONTACT_PHONE_NUMBER_CHANGED -> ChatMessageType.CONTACT_PHONE_NUMBER_CHANGED
         else -> ChatMessageType.USER
     }
 

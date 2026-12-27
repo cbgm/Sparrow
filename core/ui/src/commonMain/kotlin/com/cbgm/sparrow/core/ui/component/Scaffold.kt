@@ -5,6 +5,8 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -15,12 +17,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import com.cbgm.sparrow.core.ui.scroll.BarsState
 import com.cbgm.sparrow.core.ui.scroll.rememberBarsState
 import com.cbgm.sparrow.core.ui.theme.Alpha
+import com.cbgm.sparrow.core.ui.theme.Spacing
+import com.cbgm.sparrow.core.ui.theme.spacing
 
 @Composable
 fun SparrowLazyScaffold(
@@ -56,6 +65,8 @@ fun SparrowLazyScaffold(
         label = "SparrowBottomBarColor"
     )
 
+    var floatingButtonHeight by remember { mutableIntStateOf(0) }
+
     Box(modifier = modifier.fillMaxSize()) {
         background()
 
@@ -68,11 +79,16 @@ fun SparrowLazyScaffold(
             bottomBar = {
                 bottomBar(bottomBarColor)
             },
-            floatingActionButton = floatingActionButton,
+            floatingActionButton = {
+                FloatingButtonSlot(
+                    onHeight = { height -> floatingButtonHeight = height },
+                    content = floatingActionButton
+                )
+            },
             floatingActionButtonPosition = floatingActionButtonPosition
         ) { innerPadding ->
             content(
-                innerPadding,
+                innerPadding.withFloatingButtonRoom(floatingButtonHeight),
                 listState
             )
         }
@@ -338,6 +354,8 @@ private fun SparrowTabbedScaffoldContent(
         targetValue = barColor.copy(alpha = barsState.bottomBarAlpha)
     )
 
+    var floatingButtonHeight by remember { mutableIntStateOf(0) }
+
     Box(
         modifier = modifier.fillMaxSize()
     ) {
@@ -352,9 +370,40 @@ private fun SparrowTabbedScaffoldContent(
             bottomBar = {
                 bottomBar(bottomBarColor)
             },
-            floatingActionButton = floatingActionButton,
-            floatingActionButtonPosition = floatingActionButtonPosition,
-            content = content
-        )
+            floatingActionButton = {
+                FloatingButtonSlot(
+                    onHeight = { height -> floatingButtonHeight = height },
+                    content = floatingActionButton
+                )
+            },
+            floatingActionButtonPosition = floatingActionButtonPosition
+        ) { innerPadding ->
+            content(innerPadding.withFloatingButtonRoom(floatingButtonHeight))
+        }
     }
+}
+
+/** Holds the floating button; reports its height, which is 0 while a screen shows none. */
+@Composable
+private fun FloatingButtonSlot(onHeight: (Int) -> Unit, content: @Composable () -> Unit) {
+    Box(modifier = Modifier.onSizeChanged { size -> onHeight(size.height) }) {
+        content()
+    }
+}
+
+/**
+ * Room for the floating button below the content, so the last row of a list scrolls above the button instead of
+ * staying under it. The scaffold puts the button [Spacing.medium] above the bottom bar.
+ */
+@Composable
+private fun PaddingValues.withFloatingButtonRoom(floatingButtonHeight: Int): PaddingValues {
+    if (floatingButtonHeight == 0) return this
+    val layoutDirection = LocalLayoutDirection.current
+    val room = with(LocalDensity.current) { floatingButtonHeight.toDp() } + MaterialTheme.spacing.medium
+    return PaddingValues(
+        start = calculateStartPadding(layoutDirection),
+        top = calculateTopPadding(),
+        end = calculateEndPadding(layoutDirection),
+        bottom = calculateBottomPadding() + room
+    )
 }

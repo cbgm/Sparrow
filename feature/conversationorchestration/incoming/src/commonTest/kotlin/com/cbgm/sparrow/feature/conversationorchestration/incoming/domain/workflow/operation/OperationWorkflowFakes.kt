@@ -24,6 +24,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuth
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLocalMembershipEnd
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberUpdate
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
@@ -40,6 +41,7 @@ import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 import kotlinx.coroutines.flow.Flow
@@ -368,6 +370,25 @@ internal class FakeGroupMembershipRepository(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> = error(NOT_USED)
+
+    override suspend fun announcePhoneNumber(
+        phoneNumber: String,
+        changedAtEpochMilliseconds: Long,
+        localIdentity: LocalGroupIdentity
+    ): Result<List<String>> = error(NOT_USED)
+
+    override suspend fun updateOwnPhoneNumber(
+        groupId: String,
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<Unit> = error(NOT_USED)
+
+    override suspend fun receiveMemberPhoneNumber(
+        memberContactId: String,
+        packet: GroupMemberPhoneNumberChangedPacket,
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupMemberPhoneNumberUpdate?> = error(NOT_USED)
 
     override suspend fun resolveMetadataMessageSender(
         groupId: String,

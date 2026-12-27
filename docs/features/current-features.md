@@ -14,7 +14,7 @@ This page describes the implemented behavior in the current source tree. Roadmap
 ## Identity, onboarding and trust
 
 - onboarding pages (welcome, how relays hide who you talk to, permissions, receiving while closed, theme, phone) and identity creation, followed by an optional six-step tour on a sample chat;
-- one-time SMS phone verification at sign-up (create and restore), Firebase-based on Android;
+- SMS phone verification at sign-up (create and restore) and when the number is changed (Me → Phone number), Firebase-based on Android; contacts with a direct chat are told a changed number ([Changing the phone number](phone-number-change.md));
 - local signing/encryption identity and an encrypted backup of keys, contacts, groups and messages;
 - public identity exchange, acknowledgement and manual/QR import;
 - durable pending remote-identity-change review and approved reconnection retry;
@@ -100,6 +100,8 @@ The shared `:core:base` message-part hierarchy supports `Text`, `Image`, `Video`
 - sharing from other apps (Android): photos, videos, files and text open *Send to*, and the picked chat gets them in its composer (`:feature:share`).
 
 See [Attachments](attachments.md), [Voice](voice.md) and [Sharing into Sparrow](share.md).
+
+Notes, a chat with yourself that stays on this phone, is always the first chat; see [Notes](notes.md).
 
 ## App lock
 

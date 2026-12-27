@@ -9,7 +9,7 @@ the user sends it like any other message.
 1. In another app the user picks *Share* and then Sparrow. One or several items can be shared at
    once: photos, videos, any file, plain text or links.
 2. Sparrow opens (after the app lock, if it is on) with *Send to* right away: the shared
-   attachments appear one by one while they are copied (*Preparing … attachments…*), each can be
+   attachments appear one by one while they are copied (Notes is the first target) (*Preparing … attachments…*), each can be
    removed; then the number of attachments, the start of the text, and the chats and contacts with
    search, as in *Forward to*.
 3. Picking a chat or a contact opens that chat, also while attachments are still being copied.

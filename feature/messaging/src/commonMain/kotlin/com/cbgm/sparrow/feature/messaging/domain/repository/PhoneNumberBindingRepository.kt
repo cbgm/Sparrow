@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.Flow
 interface PhoneNumberBindingRepository {
     fun observe(): Flow<PhoneNumberBindingStatus>
 
-    /** Claims the number at the Control Planes now instead of at the next scheduled claim (after a verification). */
-    fun requestClaim()
+    /**
+     * Claims [phoneNumber] at the Control Planes now instead of at the next scheduled claim (after a verification). Waits
+     * until the network uses [phoneNumber]: a claim of the previous number would spend the verification on it.
+     */
+    suspend fun requestClaim(phoneNumber: String)
 }

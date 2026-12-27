@@ -25,11 +25,27 @@ class StoreOutgoingDirectMessageUseCase(
         deliveryStatus: MessageDeliveryStatus,
         replyToMessageId: String?
     ): Result<StoredOutgoingMessage> =
+        invoke(
+            conversationId = recipient.target.conversationId,
+            displayName = recipient.displayName,
+            content = content,
+            deliveryStatus = deliveryStatus,
+            replyToMessageId = replyToMessageId
+        )
+
+    /** [displayName] names the conversation in the attachment overview. */
+    suspend operator fun invoke(
+        conversationId: String,
+        displayName: String,
+        content: OutgoingMessageContent,
+        deliveryStatus: MessageDeliveryStatus,
+        replyToMessageId: String?
+    ): Result<StoredOutgoingMessage> =
         safeSuspendCall(logFailure = false) {
             val message =
                 StoredMessage(
                     id = IdGenerator.generate(prefix = "message"),
-                    conversationId = recipient.target.conversationId,
+                    conversationId = conversationId,
                     packetId = null,
                     replyToMessageId = replyToMessageId,
                     transportPayload = null,
@@ -49,7 +65,7 @@ class StoreOutgoingDirectMessageUseCase(
                     context = AttachmentMessageContext(
                         conversationId = message.conversationId,
                         createdAtEpochMilliseconds = message.createdAtEpochMilliseconds,
-                        displayName = recipient.displayName,
+                        displayName = displayName,
                         isGroup = false,
                         isMine = true,
                         senderContactId = null

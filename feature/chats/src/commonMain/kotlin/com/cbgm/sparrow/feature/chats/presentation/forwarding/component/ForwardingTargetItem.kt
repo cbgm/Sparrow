@@ -12,7 +12,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.style.TextOverflow
+import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.avatar.presentation.component.SparrowAvatar
@@ -35,7 +37,8 @@ internal fun ForwardingTargetItem(
             leadingContent = {
                 SparrowAvatar(
                     name = target.displayName,
-                    target = target.avatarTarget
+                    target = target.avatarTarget,
+                    fallbackPainter = if (target.isNotes) rememberVectorPainter(SparrowIcons.Bookmark) else null
                 )
             },
             headlineContent = {

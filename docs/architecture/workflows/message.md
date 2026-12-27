@@ -35,6 +35,10 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 | [`SendGroupMessageWorkflow`](#sendgroupmessageworkflow) | Chats (`ConversationOrchestrator`) | `GroupMessageCommand.SendMessage` | `groupSendLockKey(command.groupId)` |
 | [`ToggleGroupReactionWorkflow`](#togglegroupreactionworkflow) | Chats (`ConversationOrchestrator`) | `GroupMessageCommand.ToggleReaction` | — |
 | [`VoteGroupPollWorkflow`](#votegrouppollworkflow) | Chats (`ConversationOrchestrator`) | `GroupMessageCommand.VotePoll` | — |
+| [`DeleteNoteWorkflow`](#deletenoteworkflow) | Chats (`ConversationOrchestrator`) | `NotesCommand.DeleteNote` | — |
+| [`EditNoteWorkflow`](#editnoteworkflow) | Chats (`ConversationOrchestrator`) | `NotesCommand.EditNote` | — |
+| [`OpenNotesWorkflow`](#opennotesworkflow) | Chats (`ConversationOrchestrator`) | `NotesCommand.OpenNotes` | — |
+| [`SaveNoteWorkflow`](#savenoteworkflow) | Chats (`ConversationOrchestrator`) | `NotesCommand.SaveNote` | — |
 
 ## `direct`
 
@@ -440,12 +444,14 @@ stateDiagram-v2
 ```text
 ValidateParts -> (FindContact ->) SendDirectMessage -> (FindDirectConversation ->) IncrementUnseen
 ValidateParts -> SendGroupMessage -> IncrementUnseen
+ValidateParts -> SaveNote (kept on this phone only, so nothing is unseen)
 ```
 
 ```mermaid
 stateDiagram-v2
     [*] --> ValidateParts
     ValidateParts --> FindContact : PartsValid
+    ValidateParts --> SaveNote : PartsValid
     ValidateParts --> SendDirectMessage : PartsValid
     ValidateParts --> SendGroupMessage : PartsValid
     FindContact --> SendDirectMessage : ContactFound
@@ -453,6 +459,7 @@ stateDiagram-v2
     SendDirectMessage --> IncrementUnseen : DirectMessageSent
     FindDirectConversation --> IncrementUnseen : DirectConversationFound
     SendGroupMessage --> IncrementUnseen : GroupMessageSent
+    SaveNote --> [*] : NoteSaved
     IncrementUnseen --> [*] : UnseenIncremented
 ```
 
@@ -816,4 +823,81 @@ stateDiagram-v2
     Rejected --> [*]
     classDef reject fill:#f8d7da,stroke:#b02a37,color:#58151c
     class Rejected reject
+```
+
+## `notes`
+
+### DeleteNoteWorkflow
+
+- **Kind:** public — Chats submits `NotesCommand.DeleteNote`
+- **Source:** `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/notes/DeleteNoteWorkflow.kt`
+- **Lock:** none
+- **Uses:** `FindDeletableDirectMessageUseCase`, `DiscardDirectMessagesUseCase`
+
+```text
+FindNote -> DiscardNote. The note and its local attachment copies are removed; nobody else has them.
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> FindNote
+    FindNote --> DiscardNote : NoteFound
+    DiscardNote --> [*] : NoteDiscarded
+```
+
+### EditNoteWorkflow
+
+- **Kind:** public — Chats submits `NotesCommand.EditNote`
+- **Source:** `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/notes/EditNoteWorkflow.kt`
+- **Lock:** none
+- **Uses:** `FindEditableDirectMessageUseCase`, `DirectMessageRepository`
+
+```text
+FindEditableNote -> ReplaceText. A note is only edited on this phone; the same text rules as for messages apply.
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> FindEditableNote
+    FindEditableNote --> ReplaceText : NoteFound
+    ReplaceText --> [*] : TextReplaced
+```
+
+### OpenNotesWorkflow
+
+- **Kind:** public — Chats submits `NotesCommand.OpenNotes`
+- **Source:** `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/notes/OpenNotesWorkflow.kt`
+- **Lock:** none
+- **Uses:** `NotesConversationRepository`
+
+```text
+EnsureConversation: the notes chat exists before it is opened, so its draft can be kept.
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> EnsureConversation
+    EnsureConversation --> [*] : ConversationReady
+```
+
+### SaveNoteWorkflow
+
+- **Kind:** public — Chats submits `NotesCommand.SaveNote`
+- **Source:** `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/notes/SaveNoteWorkflow.kt`
+- **Lock:** none
+- **Uses:** `NotesConversationRepository`, `StoreOutgoingDirectMessageUseCase`
+
+```text
+ValidateContent -> EnsureConversation -> StoreNote.
+
+A note is stored like an own message with its attachments as local copies, but no packet is created: nothing is
+uploaded and nothing goes into the outbox. It has no delivery state.
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> ValidateContent
+    ValidateContent --> EnsureConversation : ContentValidated
+    EnsureConversation --> StoreNote : ConversationReady
+    StoreNote --> [*] : NoteStored
 ```

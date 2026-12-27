@@ -5,6 +5,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.command.DirectConv
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.ForwardMessage
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.ForwardTarget
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
+import com.cbgm.sparrow.feature.conversationorchestration.api.command.NotesCommand
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.ConversationWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -16,6 +17,7 @@ import kotlin.reflect.KClass
 /**
  * ValidateParts -> (FindContact ->) SendDirectMessage -> (FindDirectConversation ->) IncrementUnseen
  * ValidateParts -> SendGroupMessage -> IncrementUnseen
+ * ValidateParts -> SaveNote (kept on this phone only, so nothing is unseen)
  */
 class ForwardMessageWorkflow internal constructor(
     private val engine: WorkflowEngine,
@@ -58,6 +60,12 @@ class ForwardMessageWorkflow internal constructor(
                 ).getOrThrow()
                 Outcome.GroupMessageSent(step.groupId)
             }
+            is Step.SaveNote -> {
+                engine.run(
+                    NotesCommand.SaveNote(parts = step.command.parts, conversationName = step.conversationName)
+                ).getOrThrow()
+                Outcome.NoteSaved
+            }
             is Step.IncrementUnseen -> {
                 unseenCountRepository.increment(step.conversationId).getOrThrow()
                 Outcome.UnseenIncremented
@@ -77,6 +85,7 @@ class ForwardMessageWorkflow internal constructor(
             is Outcome.DirectConversationFound ->
                 Transition.Next(Step.IncrementUnseen(outcome.conversationId, step.command))
             is Outcome.GroupMessageSent -> Transition.Next(Step.IncrementUnseen(outcome.groupId, step.command))
+            Outcome.NoteSaved -> Transition.Complete()
             Outcome.UnseenIncremented -> Transition.Complete()
         }
 
@@ -85,6 +94,7 @@ class ForwardMessageWorkflow internal constructor(
             is ForwardTarget.DirectConversation -> Step.FindContact(target.conversationId, command)
             is ForwardTarget.GroupConversation -> Step.SendGroupMessage(target.groupId, command)
             is ForwardTarget.Contact -> Step.SendDirectMessage(target.contactId, conversationId = null, command)
+            is ForwardTarget.Notes -> Step.SaveNote(target.conversationName, command)
         }
 
     sealed interface Step : WorkflowStep {
@@ -115,6 +125,11 @@ class ForwardMessageWorkflow internal constructor(
             override val command: ForwardMessage
         ) : Step
 
+        data class SaveNote(
+            val conversationName: String,
+            override val command: ForwardMessage
+        ) : Step
+
         data class IncrementUnseen(
             val conversationId: String,
             override val command: ForwardMessage
@@ -141,6 +156,8 @@ class ForwardMessageWorkflow internal constructor(
         data class GroupMessageSent(
             val groupId: String
         ) : Outcome
+
+        data object NoteSaved : Outcome
 
         data object UnseenIncremented : Outcome
     }

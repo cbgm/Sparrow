@@ -10,6 +10,7 @@ import com.cbgm.sparrow.feature.chats.presentation.common.composer.model.Message
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationComposerController
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationErrors
 import com.cbgm.sparrow.feature.chats.presentation.common.controller.ConversationHistoryController
+import com.cbgm.sparrow.feature.chats.presentation.common.history.mapper.withCopyText
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageBubbleUi
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageContextUiState
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageHistoryUiState
@@ -22,6 +23,7 @@ import com.cbgm.sparrow.feature.chats.presentation.group.model.GroupMembershipUi
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationIndicator
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.safety.domain.usecase.ObserveMessageSafetyAssessmentsUseCase
+import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceMessageTranscriptUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +36,8 @@ class GroupConversationStateController(
     private val observeMessageSafetyAssessments: ObserveMessageSafetyAssessmentsUseCase,
     composerController: ConversationComposerController,
     private val indicatorController: GroupIndicatorController,
-    private val historyController: ConversationHistoryController
+    private val historyController: ConversationHistoryController,
+    private val observeVoiceMessageTranscript: ObserveVoiceMessageTranscriptUseCase
 ) {
     private val composerDraft = composerController.draft
     private val composerRuntime = composerController.runtime
@@ -153,7 +156,7 @@ class GroupConversationStateController(
                     message = message,
                     canEdit = message?.canEdit == true
                 )
-            }.stateIn(
+            }.withCopyText(observeVoiceMessageTranscript).stateIn(
                 scope = scope,
                 started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = MessageContextUiState()

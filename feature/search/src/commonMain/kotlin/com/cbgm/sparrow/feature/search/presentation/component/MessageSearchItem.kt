@@ -22,6 +22,7 @@ import com.cbgm.sparrow.feature.search.domain.model.MessageSearchConversationTyp
 import com.cbgm.sparrow.feature.search.presentation.overview.model.MessageSearchResultUi
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_unknown
+import com.cbgm.sparrow.resources.feature_notes_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -44,7 +45,12 @@ fun SearchResultItem(
                 .padding(end = MaterialTheme.spacing.base)
         ) {
             Text(
-                text = result.conversationName ?: stringResource(Res.string.base_unknown),
+                text =
+                    if (result.conversationType == MessageSearchConversationType.NOTES) {
+                        stringResource(Res.string.feature_notes_title)
+                    } else {
+                        result.conversationName ?: stringResource(Res.string.base_unknown)
+                    },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium,

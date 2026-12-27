@@ -7,6 +7,7 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingActivati
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingDeletionDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingRemovalDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingWelcomeDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupMemberPhoneNumberDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLifecycleDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreDataSource
@@ -28,6 +29,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuth
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLocalMembershipEnd
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberUpdate
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalReason
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
@@ -47,6 +49,7 @@ import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -65,7 +68,8 @@ internal class GroupMembershipRepositoryImpl(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val ownerSecurity: GroupOwnerSecurityDataSource,
     private val membershipLock: GroupMembershipLock,
-    private val conversationMembership: GroupConversationMembershipDataSource
+    private val conversationMembership: GroupConversationMembershipDataSource,
+    private val memberPhoneNumber: GroupMemberPhoneNumberDataSource
 ) : GroupMembershipRepository {
     override fun observeConversationMembership(groupId: String): Flow<GroupConversationMembershipSnapshot> =
         conversationMembership.observeConversationMembership(groupId)
@@ -214,6 +218,26 @@ internal class GroupMembershipRepositoryImpl(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> = operations.receiveLeaveRequest(memberContactId, packet, context, localIdentity = localIdentity)
+
+    override suspend fun announcePhoneNumber(
+        phoneNumber: String,
+        changedAtEpochMilliseconds: Long,
+        localIdentity: LocalGroupIdentity
+    ): Result<List<String>> = memberPhoneNumber.announcePhoneNumber(phoneNumber, changedAtEpochMilliseconds, localIdentity)
+
+    override suspend fun updateOwnPhoneNumber(
+        groupId: String,
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<Unit> = memberPhoneNumber.updateOwnPhoneNumber(groupId, context, localIdentity)
+
+    override suspend fun receiveMemberPhoneNumber(
+        memberContactId: String,
+        packet: GroupMemberPhoneNumberChangedPacket,
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupMemberPhoneNumberUpdate?> =
+        memberPhoneNumber.receiveMemberPhoneNumber(memberContactId, packet, context, localIdentity)
 
     override suspend fun resolveMetadataMessageSender(
         groupId: String,

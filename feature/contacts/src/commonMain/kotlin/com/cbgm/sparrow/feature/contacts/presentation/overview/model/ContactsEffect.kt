@@ -11,6 +11,9 @@ sealed interface ContactsEffect {
 
     data object CreateGroupRequested : ContactsEffect
 
+    /** The notes chat (a chat with yourself) was picked. */
+    data object NotesRequested : ContactsEffect
+
     data class ContactSelected(
         val contactId: String,
         val contactName: String

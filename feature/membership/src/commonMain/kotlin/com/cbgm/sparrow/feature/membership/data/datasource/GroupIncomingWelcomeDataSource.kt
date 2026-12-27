@@ -33,10 +33,10 @@ internal class GroupIncomingWelcomeDataSource(
                 "Group welcome does not belong to the current membership"
             }
         }
-        val previousKeys = currentSecurity?.let { security ->
+        val previousMembers = currentSecurity?.let { security ->
             securityStore.findMemberKeys(groupId, security.currentEpoch)
-                .associate { member -> member.contactId to member.signingPublicKey.copyOf() }
         }.orEmpty()
+        val previousKeys = previousMembers.associate { member -> member.contactId to member.signingPublicKey.copyOf() }
         val priorAuthority = currentSecurity?.let { security ->
             val member = securityStore.findAuthorityKey(groupId, epoch, security.currentEpoch, senderContactId)
                 ?: error("Group update sender is not part of the current epoch")
@@ -47,6 +47,7 @@ internal class GroupIncomingWelcomeDataSource(
             isFirstWelcome = firstWelcome,
             sourceInvitationId = membership?.sourceInvitationId,
             previousSigningKeysByContactId = previousKeys,
+            previousPhoneNumbersByContactId = previousMembers.associate { member -> member.contactId to member.phoneNumber },
             priorAdminEncryptionPublicKey = priorAuthority?.encryptionPublicKey?.copyOf(),
             priorAdminSigningPublicKey = priorAuthority?.signingPublicKey?.copyOf()
         )

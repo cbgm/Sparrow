@@ -7,11 +7,11 @@ Every command has exactly one workflow. Public commands (`ConversationCommand` i
 | Module | Workflows | Public | Internal |
 |---|---|---|---|
 | [Delivery workflows](delivery.md) | 2 | 0 | 2 |
-| [Message workflows](message.md) | 27 | 17 | 10 |
+| [Message workflows](message.md) | 31 | 21 | 10 |
 | [Group state workflows](groupstate.md) | 20 | 13 | 7 |
 | [Membership workflows](membership.md) | 14 | 9 | 5 |
-| [Direct chat lifecycle workflows](lifecycle.md) | 15 | 3 | 12 |
-| [Incoming packet workflows](incoming.md) | 31 | 0 | 31 |
+| [Direct chat lifecycle workflows](lifecycle.md) | 17 | 3 | 14 |
+| [Incoming packet workflows](incoming.md) | 33 | 0 | 33 |
 
 ## Public commands (Chats → `ConversationOrchestrator`)
 
@@ -59,6 +59,10 @@ Every command has exactly one workflow. Public commands (`ConversationCommand` i
 | `GroupMessageCommand.ToggleReaction` | [`ToggleGroupReactionWorkflow`](message.md#togglegroupreactionworkflow) | `message` | — |
 | `GroupMessageCommand.UnpinMessage` | [`UnpinGroupMessageWorkflow`](groupstate.md#unpingroupmessageworkflow) | `groupstate` | — |
 | `GroupMessageCommand.VotePoll` | [`VoteGroupPollWorkflow`](message.md#votegrouppollworkflow) | `message` | — |
+| `NotesCommand.DeleteNote` | [`DeleteNoteWorkflow`](message.md#deletenoteworkflow) | `message` | — |
+| `NotesCommand.EditNote` | [`EditNoteWorkflow`](message.md#editnoteworkflow) | `message` | — |
+| `NotesCommand.OpenNotes` | [`OpenNotesWorkflow`](message.md#opennotesworkflow) | `message` | — |
+| `NotesCommand.SaveNote` | [`SaveNoteWorkflow`](message.md#savenoteworkflow) | `message` | — |
 
 ## Internal commands (`engine.run(command)`)
 
@@ -92,6 +96,7 @@ Every command has exactly one workflow. Public commands (`ConversationCommand` i
 | `IncomingCommand.ReceiveGroupJoinRequest` | [`ReceiveGroupJoinRequestWorkflow`](incoming.md#receivegroupjoinrequestworkflow) | `incoming` | — |
 | `IncomingCommand.ReceiveGroupLeaveRequest` | [`ReceiveGroupLeaveRequestWorkflow`](incoming.md#receivegroupleaverequestworkflow) | `incoming` | — |
 | `IncomingCommand.ReceiveGroupMemberActivation` | [`ReceiveGroupMemberActivationWorkflow`](incoming.md#receivegroupmemberactivationworkflow) | `incoming` | — |
+| `IncomingCommand.ReceiveGroupMemberPhoneNumber` | [`ReceiveGroupMemberPhoneNumberWorkflow`](incoming.md#receivegroupmemberphonenumberworkflow) | `incoming` | — |
 | `IncomingCommand.ReceiveGroupMemberRemoval` | [`ReceiveGroupMemberRemovalWorkflow`](incoming.md#receivegroupmemberremovalworkflow) | `incoming` | — |
 | `IncomingCommand.ReceiveGroupMessage` | [`ReceiveGroupMessageWorkflow`](incoming.md#receivegroupmessageworkflow) | `incoming` | — |
 | `IncomingCommand.ReceiveGroupPin` | [`ReceiveGroupPinWorkflow`](incoming.md#receivegrouppinworkflow) | `incoming` | — |
@@ -100,11 +105,14 @@ Every command has exactly one workflow. Public commands (`ConversationCommand` i
 | `IncomingCommand.ReceiveGroupWelcome` | [`ReceiveGroupWelcomeWorkflow`](incoming.md#receivegroupwelcomeworkflow) | `incoming` | — |
 | `IncomingCommand.ReceiveIdentityAcknowledgement` | [`ReceiveIdentityAcknowledgementWorkflow`](incoming.md#receiveidentityacknowledgementworkflow) | `incoming` | — |
 | `IncomingCommand.ReceiveManualIdentity` | [`ReceiveManualIdentityWorkflow`](incoming.md#receivemanualidentityworkflow) | `incoming` | — |
+| `IncomingCommand.ReceivePhoneNumberChange` | [`ReceivePhoneNumberChangeWorkflow`](incoming.md#receivephonenumberchangeworkflow) | `incoming` | — |
 | `IncomingCommand.ReceiveVerificationReceipt` | [`ReceiveVerificationReceiptWorkflow`](incoming.md#receiveverificationreceiptworkflow) | `incoming` | `groupVerificationLockKey(command.packet.groupId)` |
 | `IncomingCommand.ReceiveVerificationSnapshot` | [`ReceiveVerificationSnapshotWorkflow`](incoming.md#receiveverificationsnapshotworkflow) | `incoming` | `groupVerificationLockKey(command.packet.groupId)` |
 | `IncomingCommand.ReceiveVerificationSnapshotRequest` | [`ReceiveVerificationSnapshotRequestWorkflow`](incoming.md#receiveverificationsnapshotrequestworkflow) | `incoming` | `groupVerificationLockKey(command.packet.groupId)` |
 | `IncomingCommand.RouteIncomingPacket` | [`RouteIncomingPacketWorkflow`](incoming.md#routeincomingpacketworkflow) | `incoming` | — |
 | `LifecycleCommand.AcceptApprovedIdentityChange` | [`AcceptApprovedIdentityChangeWorkflow`](lifecycle.md#acceptapprovedidentitychangeworkflow) | `lifecycle` | — |
+| `LifecycleCommand.AnnounceGroupPhoneNumber` | [`AnnounceGroupPhoneNumberWorkflow`](lifecycle.md#announcegroupphonenumberworkflow) | `lifecycle` | — |
+| `LifecycleCommand.AnnouncePhoneNumber` | [`AnnouncePhoneNumberWorkflow`](lifecycle.md#announcephonenumberworkflow) | `lifecycle` | — |
 | `LifecycleCommand.CompleteApprovedAcceptance` | [`CompleteApprovedAcceptanceWorkflow`](lifecycle.md#completeapprovedacceptanceworkflow) | `lifecycle` | — |
 | `LifecycleCommand.HandleContactBlocked` | [`HandleContactBlockedWorkflow`](lifecycle.md#handlecontactblockedworkflow) | `lifecycle` | — |
 | `LifecycleCommand.HandleDirectInvitationResult` | [`HandleDirectInvitationResultWorkflow`](lifecycle.md#handledirectinvitationresultworkflow) | `lifecycle` | — |

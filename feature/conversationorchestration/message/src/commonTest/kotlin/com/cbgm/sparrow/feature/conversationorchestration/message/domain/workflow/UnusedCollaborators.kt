@@ -19,6 +19,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.U
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.GroupMessagePlaintextCodec
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
+import com.cbgm.sparrow.feature.identity.domain.model.PhoneNumberAnnouncement
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityKeyRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityProfileRepository
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
@@ -29,6 +30,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLocalMembershipEnd
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberUpdate
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
@@ -58,6 +60,7 @@ import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
@@ -68,15 +71,21 @@ import kotlinx.coroutines.flow.Flow
 private const val NOT_USED = "Not used by this test"
 
 internal object UnusedContacts : ContactRepository {
-    override suspend fun importDeviceContact(request: ImportDeviceContactRequest): Result<Contact> = error(NOT_USED)
+    override suspend fun importDeviceContact(request: ImportDeviceContactRequest): Result<Contact> =
+        error(NOT_USED)
 
-    override suspend fun upsertImportedContact(request: ImportContactRequest): Result<Contact> = error(NOT_USED)
+    override suspend fun upsertImportedContact(request: ImportContactRequest): Result<Contact> =
+        error(NOT_USED)
 
     override suspend fun getContact(contactId: String): Result<Contact?> = error(NOT_USED)
 
-    override suspend fun findOrCreateByPhoneNumber(phoneNumber: String): Result<Contact> = error(NOT_USED)
+    override suspend fun findOrCreateByPhoneNumber(phoneNumber: String): Result<Contact> =
+        error(NOT_USED)
 
-    override suspend fun resolveAuthenticatedPeerContact(senderContactId: String?, phoneNumber: String?): Result<String> =
+    override suspend fun resolveAuthenticatedPeerContact(
+        senderContactId: String?,
+        phoneNumber: String?
+    ): Result<String> =
         error(NOT_USED)
 
     override fun observeContacts(): Flow<List<Contact>> = error(NOT_USED)
@@ -98,7 +107,8 @@ internal object UnusedDirectMessages : DirectMessageRepository {
 
     override suspend fun findText(messageId: String): Result<String?> = error(NOT_USED)
 
-    override suspend fun saveWithText(message: StoredMessage, text: String): Result<Unit> = error(NOT_USED)
+    override suspend fun saveWithText(message: StoredMessage, text: String): Result<Unit> =
+        error(NOT_USED)
 
     override suspend fun update(message: StoredMessage): Result<Unit> = error(NOT_USED)
 
@@ -110,7 +120,11 @@ internal object UnusedDirectMessages : DirectMessageRepository {
         deliveryStatus: MessageDeliveryStatus
     ): Result<Boolean> = error(NOT_USED)
 
-    override suspend fun replaceText(messageId: String, text: String, editedAtEpochMilliseconds: Long): Result<Unit> =
+    override suspend fun replaceText(
+        messageId: String,
+        text: String,
+        editedAtEpochMilliseconds: Long
+    ): Result<Unit> =
         error(NOT_USED)
 
     override suspend fun replaceTextIfNewer(
@@ -121,7 +135,8 @@ internal object UnusedDirectMessages : DirectMessageRepository {
 
     override suspend fun delete(messages: List<StoredMessage>): Result<Unit> = error(NOT_USED)
 
-    override suspend fun findWaitingForAuthorization(contactId: String): Result<List<StoredMessage>> = error(NOT_USED)
+    override suspend fun findWaitingForAuthorization(contactId: String): Result<List<StoredMessage>> =
+        error(NOT_USED)
 
     override fun observeWaitingForAuthorization(): Flow<List<StoredMessage>> = error(NOT_USED)
 
@@ -161,9 +176,11 @@ internal object UnusedAttachments : MessageAttachmentOperationsRepository {
         isGroup: Boolean
     ): Result<Unit> = error(NOT_USED)
 
-    override suspend fun updateMessagePart(messageId: String, part: MessagePart): Result<Unit> = error(NOT_USED)
+    override suspend fun updateMessagePart(messageId: String, part: MessagePart): Result<Unit> =
+        error(NOT_USED)
 
-    override suspend fun messageParts(messageId: String): Result<List<MessagePart>> = error(NOT_USED)
+    override suspend fun messageParts(messageId: String): Result<List<MessagePart>> =
+        error(NOT_USED)
 
     override suspend fun deleteForMessages(messageIds: List<String>): Result<Unit> = error(NOT_USED)
 
@@ -174,11 +191,15 @@ internal object UnusedAttachments : MessageAttachmentOperationsRepository {
 }
 
 internal object UnusedGroupMessages : GroupMessageRepository {
-    override suspend fun findConversation(conversationId: String): Result<ConversationInfo?> = error(NOT_USED)
+    override suspend fun findConversation(conversationId: String): Result<ConversationInfo?> =
+        error(NOT_USED)
 
     override suspend fun findParticipantIds(groupId: String): Result<List<String>> = error(NOT_USED)
 
-    override suspend fun hasMessageWithTransportMode(groupId: String, transportMode: String): Result<Boolean> =
+    override suspend fun hasMessageWithTransportMode(
+        groupId: String,
+        transportMode: String
+    ): Result<Boolean> =
         error(NOT_USED)
 
     override suspend fun find(messageId: String): Result<StoredMessage?> = error(NOT_USED)
@@ -187,7 +208,8 @@ internal object UnusedGroupMessages : GroupMessageRepository {
 
     override suspend fun findQueued(groupId: String): Result<List<StoredMessage>> = error(NOT_USED)
 
-    override suspend fun findAwaitingOutbox(groupId: String): Result<List<StoredMessage>> = error(NOT_USED)
+    override suspend fun findAwaitingOutbox(groupId: String): Result<List<StoredMessage>> =
+        error(NOT_USED)
 
     override suspend fun findGroupsWithQueued(): Result<List<String>> = error(NOT_USED)
 
@@ -197,13 +219,20 @@ internal object UnusedGroupMessages : GroupMessageRepository {
         recipientStates: List<GroupRecipientState>
     ): Result<Unit> = error(NOT_USED)
 
-    override suspend fun saveRecipientStates(states: List<GroupRecipientState>): Result<Unit> = error(NOT_USED)
+    override suspend fun saveRecipientStates(states: List<GroupRecipientState>): Result<Unit> =
+        error(NOT_USED)
 
-    override suspend fun findRecipientStates(messageId: String): Result<List<GroupRecipientState>> = error(NOT_USED)
+    override suspend fun findRecipientStates(messageId: String): Result<List<GroupRecipientState>> =
+        error(NOT_USED)
 
-    override suspend fun findRecipientByPacketId(packetId: String): Result<GroupRecipientState?> = error(NOT_USED)
+    override suspend fun findRecipientByPacketId(packetId: String): Result<GroupRecipientState?> =
+        error(NOT_USED)
 
-    override suspend fun replaceText(messageId: String, text: String, editedAtEpochMilliseconds: Long): Result<Unit> =
+    override suspend fun replaceText(
+        messageId: String,
+        text: String,
+        editedAtEpochMilliseconds: Long
+    ): Result<Unit> =
         error(NOT_USED)
 
     override suspend fun replaceTextIfNewer(
@@ -214,7 +243,8 @@ internal object UnusedGroupMessages : GroupMessageRepository {
 
     override suspend fun delete(messages: List<StoredMessage>): Result<Unit> = error(NOT_USED)
 
-    override suspend fun findAwaitingReadReceipt(groupId: String): Result<List<UnreadIncomingMessage>> = error(NOT_USED)
+    override suspend fun findAwaitingReadReceipt(groupId: String): Result<List<UnreadIncomingMessage>> =
+        error(NOT_USED)
 
     override suspend fun markReadReceiptSent(messageId: String): Result<Boolean> = error(NOT_USED)
 
@@ -232,7 +262,11 @@ internal object UnusedGroupSecurity : GroupSecurityRepository {
         localSigningKeyPair: LocalSigningKeyPair
     ): Result<Unit> = error(NOT_USED)
 
-    override fun createKeyConfirmation(groupId: String, epoch: Int, groupKey: ByteArray): Result<ByteArray> =
+    override fun createKeyConfirmation(
+        groupId: String,
+        epoch: Int,
+        groupKey: ByteArray
+    ): Result<ByteArray> =
         error(NOT_USED)
 
     override suspend fun openWelcome(
@@ -262,12 +296,16 @@ internal object UnusedGroupSecurity : GroupSecurityRepository {
         profilePicture: ProfilePictureMetadata
     ): Result<SecuredGroupMessageDto> = error(NOT_USED)
 
-    override suspend fun decryptMessage(packet: GroupChatMessagePacket, senderContactId: String): Result<String> =
+    override suspend fun decryptMessage(
+        packet: GroupChatMessagePacket,
+        senderContactId: String
+    ): Result<String> =
         error(NOT_USED)
 
     override suspend fun exportGroupKeys(): Result<List<GroupKeyMaterial>> = error(NOT_USED)
 
-    override suspend fun restoreGroupKeys(keys: List<GroupKeyMaterial>): Result<Unit> = error(NOT_USED)
+    override suspend fun restoreGroupKeys(keys: List<GroupKeyMaterial>): Result<Unit> =
+        error(NOT_USED)
 }
 
 internal object UnusedSigningKeys : LocalIdentityKeyRepository {
@@ -284,11 +322,16 @@ internal object UnusedSigningKeys : LocalIdentityKeyRepository {
 internal object NoProfilePicture : ProfilePictureRepository {
     override fun observeLocal(): Flow<LocalProfilePicture> = error(NOT_USED)
 
-    override suspend fun getLocal(): Result<LocalProfilePicture> = Result.success(LocalProfilePicture())
+    override suspend fun getLocal(): Result<LocalProfilePicture> =
+        Result.success(LocalProfilePicture())
 
-    override suspend fun saveLocal(bytes: ByteArray, changedAtEpochMilliseconds: Long): Result<Unit> = error(NOT_USED)
+    override suspend fun saveLocal(
+        bytes: ByteArray,
+        changedAtEpochMilliseconds: Long
+    ): Result<Unit> = error(NOT_USED)
 
-    override suspend fun removeLocal(changedAtEpochMilliseconds: Long): Result<Unit> = error(NOT_USED)
+    override suspend fun removeLocal(changedAtEpochMilliseconds: Long): Result<Unit> =
+        error(NOT_USED)
 
     override suspend fun applyContactPicture(
         contactId: String,
@@ -302,11 +345,19 @@ internal object NoProfilePicture : ProfilePictureRepository {
 internal object TestLocalProfile : LocalIdentityProfileRepository {
     override suspend fun requirePhoneNumber(): Result<String> = Result.success("+4915100000000")
 
+    override suspend fun changePhoneNumber(phoneNumber: String): Result<Unit> = error(NOT_USED)
+
+    override fun observePhoneNumberToAnnounce(): Flow<PhoneNumberAnnouncement?> = error(NOT_USED)
+
+    override suspend fun markPhoneNumberAnnounced(phoneNumber: String): Result<Unit> =
+        error(NOT_USED)
+
     override fun observePhoneNumber(): Flow<String?> = error(NOT_USED)
 
     override suspend fun loadPhoneName(): Result<Pair<String, String>?> = error(NOT_USED)
 
-    override suspend fun savePhoneName(phoneNumber: String, name: String): Result<Unit> = error(NOT_USED)
+    override suspend fun savePhoneName(phoneNumber: String, name: String): Result<Unit> =
+        error(NOT_USED)
 
     override suspend fun loadPhoneNumber(): Result<String?> = error(NOT_USED)
 
@@ -327,13 +378,17 @@ internal object UnusedPlaintextCodec : GroupMessagePlaintextCodec {
 }
 
 internal object UnusedOutbox : ProtocolOutbox {
-    override suspend fun enqueue(contactId: String, packet: SparrowPacket): Result<ProtocolOutboxItem> = error(NOT_USED)
+    override suspend fun enqueue(
+        contactId: String,
+        packet: SparrowPacket
+    ): Result<ProtocolOutboxItem> = error(NOT_USED)
 
     override fun observePending(): Flow<List<ProtocolOutboxItem>> = error(NOT_USED)
 
     override fun observeTransportStates(): Flow<List<ProtocolOutboxItem>> = error(NOT_USED)
 
-    override fun observeUnacknowledgedFailures(): Flow<List<ProtocolOutboxFailureEvent>> = error(NOT_USED)
+    override fun observeUnacknowledgedFailures(): Flow<List<ProtocolOutboxFailureEvent>> =
+        error(NOT_USED)
 
     override suspend fun acknowledgeFailure(eventId: String): Result<Unit> = error(NOT_USED)
 
@@ -343,7 +398,8 @@ internal object UnusedOutbox : ProtocolOutbox {
 
     override suspend fun markSent(itemId: String): Result<Unit> = error(NOT_USED)
 
-    override suspend fun markFailed(itemId: String, errorMessage: String): Result<Unit> = error(NOT_USED)
+    override suspend fun markFailed(itemId: String, errorMessage: String): Result<Unit> =
+        error(NOT_USED)
 
     override suspend fun retry(itemId: String): Result<Unit> = error(NOT_USED)
 
@@ -353,7 +409,8 @@ internal object UnusedOutbox : ProtocolOutbox {
 
     override suspend fun retryFailed(): Result<Unit> = error(NOT_USED)
 
-    override suspend fun findByPacketId(packetId: String): Result<ProtocolOutboxItem?> = error(NOT_USED)
+    override suspend fun findByPacketId(packetId: String): Result<ProtocolOutboxItem?> =
+        error(NOT_USED)
 }
 
 internal object UnusedGroupMembership : GroupMembershipRepository {
@@ -447,6 +504,25 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> = error(NOT_USED)
 
+    override suspend fun announcePhoneNumber(
+        phoneNumber: String,
+        changedAtEpochMilliseconds: Long,
+        localIdentity: LocalGroupIdentity
+    ): Result<List<String>> = error(NOT_USED)
+
+    override suspend fun updateOwnPhoneNumber(
+        groupId: String,
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<Unit> = error(NOT_USED)
+
+    override suspend fun receiveMemberPhoneNumber(
+        memberContactId: String,
+        packet: GroupMemberPhoneNumberChangedPacket,
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupMemberPhoneNumberUpdate?> = error(NOT_USED)
+
     override suspend fun resolveMetadataMessageSender(
         groupId: String,
         epoch: Int,
@@ -459,7 +535,8 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
         groupId: String
     ): Result<GroupMessageMembershipAccess> = error(NOT_USED)
 
-    override suspend fun inspectInvitationTarget(groupId: String): Result<GroupInvitationTarget> = error(NOT_USED)
+    override suspend fun inspectInvitationTarget(groupId: String): Result<GroupInvitationTarget> =
+        error(NOT_USED)
 
     override suspend fun resolvePinnedSenderSigningKey(
         groupId: String,
@@ -477,7 +554,8 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
         groupId: String
     ): Result<List<GroupTransportRoutingMember>?> = error(NOT_USED)
 
-    override suspend fun getAllCurrentTransportRoutingMembers(): Result<List<GroupTransportRoutingMember>> = error(NOT_USED)
+    override suspend fun getAllCurrentTransportRoutingMembers(): Result<List<GroupTransportRoutingMember>> =
+        error(NOT_USED)
 
     override suspend fun getCurrentEpoch(groupId: String): Result<Int> = error(NOT_USED)
 
@@ -498,7 +576,8 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
         action: String
     ): Result<Boolean> = error(NOT_USED)
 
-    override fun observeAdministration(groupId: String): Flow<GroupAdministrationState> = error(NOT_USED)
+    override fun observeAdministration(groupId: String): Flow<GroupAdministrationState> =
+        error(NOT_USED)
 
     override fun observeVerificationSnapshot(
         groupId: String
@@ -537,7 +616,8 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
         localIdentity: LocalGroupIdentity
     ): Result<GroupLocalMembershipEnd> = error(NOT_USED)
 
-    override suspend fun getLeaveRequirement(groupId: String): Result<GroupLeaveRequirement> = error(NOT_USED)
+    override suspend fun getLeaveRequirement(groupId: String): Result<GroupLeaveRequirement> =
+        error(NOT_USED)
 
     override suspend fun leave(
         groupId: String,
@@ -545,5 +625,9 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
         localIdentity: LocalGroupIdentity
     ): Result<GroupLocalMembershipEnd> = error(NOT_USED)
 
-    override suspend fun delete(groupId: String, context: GroupMembershipContext, localIdentity: LocalGroupIdentity): Result<Long> = error(NOT_USED)
+    override suspend fun delete(
+        groupId: String,
+        context: GroupMembershipContext,
+        localIdentity: LocalGroupIdentity
+    ): Result<Long> = error(NOT_USED)
 }

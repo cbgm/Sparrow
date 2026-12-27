@@ -66,7 +66,7 @@ fun ControlPlaneSettingsScreen(
             state = listState,
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.medium,
-                bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.times(10)
+                bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.medium
             ),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
         ) {

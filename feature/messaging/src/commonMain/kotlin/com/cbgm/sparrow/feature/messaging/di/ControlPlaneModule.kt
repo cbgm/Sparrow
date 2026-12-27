@@ -101,7 +101,7 @@ internal val controlPlaneModule =
             )
         }
         single { PhoneAttestationStateDataSource() }
-        single<PhoneNumberBindingRepository> { PhoneNumberBindingRepositoryImpl(aliasClaims = get()) }
+        single<PhoneNumberBindingRepository> { PhoneNumberBindingRepositoryImpl(aliasClaims = get(), localIdentity = get()) }
         single<PhoneAttestationRepository> {
             PhoneAttestationRepositoryImpl(remoteDataSource = get(), stateDataSource = get())
         }

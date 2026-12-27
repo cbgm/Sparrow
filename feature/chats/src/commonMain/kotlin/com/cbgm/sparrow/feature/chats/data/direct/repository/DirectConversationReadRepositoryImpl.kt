@@ -8,11 +8,14 @@ import com.cbgm.sparrow.data.database.entity.MessageReactionEntity
 import com.cbgm.sparrow.data.database.model.ConversationWithMessagesDto
 import com.cbgm.sparrow.feature.chats.data.direct.datasource.DirectConversationDataSource
 import com.cbgm.sparrow.feature.chats.data.direct.mapper.toDirectConversation
+import com.cbgm.sparrow.feature.chats.data.direct.mapper.toNotesChat
 import com.cbgm.sparrow.feature.chats.domain.model.MessageHistoryCursor
 import com.cbgm.sparrow.feature.chats.domain.model.MessageHistoryPolicy
 import com.cbgm.sparrow.feature.chats.domain.model.MessageReaction
 import com.cbgm.sparrow.feature.chats.domain.model.direct.DirectConversation
+import com.cbgm.sparrow.feature.chats.domain.model.notes.NotesChat
 import com.cbgm.sparrow.feature.chats.domain.repository.direct.DirectConversationReadRepository
+import com.cbgm.sparrow.feature.conversationorchestration.api.model.NotesConversation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,7 +37,30 @@ class DirectConversationReadRepositoryImpl(
         conversationId: String,
         attachmentParts: (messageIds: List<String>) -> Flow<Map<String, List<MessagePart>>>,
         oldestCursor: MessageHistoryCursor?
-    ): Flow<DirectConversation?> = flow {
+    ): Flow<DirectConversation?> =
+        observeConversation(conversationId, DIRECT_CONVERSATION_TYPE, attachmentParts, oldestCursor) { snapshot ->
+            snapshot.conversation.toDirectConversation(
+                partsByMessageId = snapshot.partsByMessageId,
+                reactionsByMessageId = snapshot.reactionsByMessageId
+            )
+        }
+
+    override fun observeNotes(
+        attachmentParts: (messageIds: List<String>) -> Flow<Map<String, List<MessagePart>>>,
+        oldestCursor: MessageHistoryCursor?
+    ): Flow<NotesChat?> =
+        observeConversation(NotesConversation.ID, NOTES_CONVERSATION_TYPE, attachmentParts, oldestCursor) { snapshot ->
+            snapshot.conversation.toNotesChat(partsByMessageId = snapshot.partsByMessageId)
+        }
+
+    /** The messages of one conversation of [type] with their parts and reactions, mapped by [toDomain]. */
+    private fun <T : Any> observeConversation(
+        conversationId: String,
+        type: String,
+        attachmentParts: (messageIds: List<String>) -> Flow<Map<String, List<MessagePart>>>,
+        oldestCursor: MessageHistoryCursor?,
+        toDomain: (DirectConversationSnapshotDto) -> T
+    ): Flow<T?> = flow {
         coroutineScope {
             val messages =
                 oldestCursor?.let { cursor ->
@@ -90,15 +116,10 @@ class DirectConversationReadRepositoryImpl(
             }.map { result ->
                 val mappingStarted = TimeSource.Monotonic.markNow()
                 val mapped = result
-                    ?.takeIf { it.conversation.conversation.type == DIRECT_CONVERSATION_TYPE }
-                    ?.let { snapshot ->
-                        snapshot.conversation.toDirectConversation(
-                            partsByMessageId = snapshot.partsByMessageId,
-                            reactionsByMessageId = snapshot.reactionsByMessageId
-                        )
-                    }
+                    ?.takeIf { it.conversation.conversation.type == type }
+                    ?.let(toDomain)
                 ChatOpenTrace.event(
-                    "direct repo domain mapping completed duration=${mappingStarted.elapsedNow().inWholeMilliseconds}ms messages=${mapped?.messages?.size ?: 0}"
+                    "direct repo domain mapping completed duration=${mappingStarted.elapsedNow().inWholeMilliseconds}ms found=${mapped != null}"
                 )
                 mapped
             }.onStart {
@@ -161,5 +182,6 @@ class DirectConversationReadRepositoryImpl(
 
     private companion object {
         const val DIRECT_CONVERSATION_TYPE = "DIRECT"
+        const val NOTES_CONVERSATION_TYPE = "NOTES"
     }
 }

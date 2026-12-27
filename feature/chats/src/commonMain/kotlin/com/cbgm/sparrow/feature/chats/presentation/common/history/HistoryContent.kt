@@ -39,7 +39,8 @@ internal fun HistoryContent(
     onAttachmentClick: (String, String) -> Unit,
     onContactClick: (SharedContact) -> Unit,
     onPollVoteSubmit: (String, String, Set<String>) -> Unit = { _, _, _ -> },
-    onPollClose: (String, String) -> Unit = { _, _ -> }
+    onPollClose: (String, String) -> Unit = { _, _ -> },
+    onUpdatePhoneBook: ((String) -> Unit)? = null
 ) {
     val fillModifier = Modifier.fillMaxSize().padding(innerPadding)
     val dissolvingListState =
@@ -84,6 +85,7 @@ internal fun HistoryContent(
             historyState = historyState,
             onLoadOlderMessages = onLoadOlderMessages,
             onMessageHistoryTargetRequested = onMessageHistoryTargetRequested,
+            onUpdatePhoneBook = onUpdatePhoneBook,
             itemLeadingContent =
                 if (model.showSenderAvatars) {
                     { message -> HistorySenderAvatar(message) }

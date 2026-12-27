@@ -11,8 +11,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.avatar.domain.model.AvatarTarget
@@ -21,10 +23,10 @@ import com.cbgm.sparrow.feature.chats.presentation.common.header.model.HeaderAva
 import com.cbgm.sparrow.feature.chats.presentation.common.header.model.HeaderUi
 
 @Composable
-internal fun HeaderTitle(model: HeaderUi, onClick: () -> Unit) {
+internal fun HeaderTitle(model: HeaderUi, onClick: (() -> Unit)?) {
     Row(
         modifier = Modifier
-            .clickable(onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(vertical = MaterialTheme.spacing.micro),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -32,17 +34,19 @@ internal fun HeaderTitle(model: HeaderUi, onClick: () -> Unit) {
             when (model.avatarKind) {
                 HeaderAvatarKind.USER -> AvatarTarget.User(id)
                 HeaderAvatarKind.GROUP -> AvatarTarget.Group(id)
+                HeaderAvatarKind.NOTES -> null
             }
         }
         val avatarSize = when (model.avatarKind) {
-            HeaderAvatarKind.USER -> Dimens.DirectConversationScreen.topBarAvatarSize
+            HeaderAvatarKind.USER, HeaderAvatarKind.NOTES -> Dimens.DirectConversationScreen.topBarAvatarSize
             HeaderAvatarKind.GROUP -> Dimens.GroupConversationScreen.topBarAvatarSize
         }
         SparrowAvatar(
             name = model.title,
             target = avatarTarget,
             size = avatarSize,
-            ring = model.ring
+            ring = model.ring,
+            fallbackPainter = if (model.avatarKind == HeaderAvatarKind.NOTES) rememberVectorPainter(SparrowIcons.Bookmark) else null
         )
         Spacer(modifier = Modifier.width(MaterialTheme.spacing.small))
         if (model.subtitle != null) {

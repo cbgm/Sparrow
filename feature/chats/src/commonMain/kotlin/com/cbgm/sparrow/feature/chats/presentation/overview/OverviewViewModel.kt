@@ -29,6 +29,7 @@ import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_error_chat_delete_failed
 import com.cbgm.sparrow.resources.feature_chats_error_group_delete_failed
 import com.cbgm.sparrow.resources.feature_chats_error_group_leave_check_failed
+import com.cbgm.sparrow.resources.feature_notes_title
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class OverviewViewModel(
@@ -73,25 +75,26 @@ class OverviewViewModel(
         ) { context, activeAutoReply, waitingForRoute, currentError, (query, searchState) ->
             val isSearching = query.isNotBlank()
 
-            val matchingChats = if (isSearching) {
-                context.conversations.filter { chat ->
-                    chat.displayName.contains(query, ignoreCase = true)
-                }
-            } else {
-                context.conversations
-            }
-
             val matchingMessages = if (isSearching) {
                 searchState.results
             } else {
                 emptyList()
             }
 
-            matchingChats.toOverviewUiState(
-                activeAutoReplyName = activeAutoReply?.name,
-                waitingForRoute = waitingForRoute,
-                error = currentError
-            ).copy(
+            val state =
+                context.conversations.toOverviewUiState(
+                    notesName = getString(Res.string.feature_notes_title),
+                    activeAutoReplyName = activeAutoReply?.name,
+                    waitingForRoute = waitingForRoute,
+                    error = currentError
+                )
+            state.copy(
+                conversations =
+                    if (isSearching) {
+                        state.conversations.filter { chat -> chat.contactName.contains(query, ignoreCase = true) }
+                    } else {
+                        state.conversations
+                    },
                 searchQuery = query,
                 messageSearchResults = matchingMessages,
                 isSearchingMessages = isSearching && searchState.isSearching
@@ -133,6 +136,9 @@ class OverviewViewModel(
                 )
             }
 
+            MessageSearchConversationType.NOTES ->
+                navigator.navigateTo(AppRoute.Notes(targetMessageId = result.messageId))
+
             MessageSearchConversationType.GROUP -> {
                 ChatOpenTrace.begin("group")
                 navigator.navigateTo(
@@ -146,6 +152,10 @@ class OverviewViewModel(
     }
 
     private fun openChat(chat: ConversationListItemUi) {
+        if (chat.isNotes) {
+            navigator.navigateTo(AppRoute.Notes())
+            return
+        }
         val route =
             if (chat.isGroup) {
                 AppRoute.GroupConversation(chat.conversationId)
@@ -157,7 +167,8 @@ class OverviewViewModel(
     }
 
     private fun deleteConversation(conversationId: String) {
-        val chat = currentConversation(conversationId) ?: return
+        // The notes chat stays; single notes are deleted inside it.
+        val chat = currentConversation(conversationId)?.takeUnless(ConversationListItemUi::isNotes) ?: return
         viewModelScope.launch {
             if (chat.isGroup) {
                 deleteGroup(chat)

@@ -18,6 +18,7 @@ import com.cbgm.sparrow.protocol.packet.GroupJoinRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationReceiptPacket
@@ -26,6 +27,7 @@ import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotRequestPacket
 import com.cbgm.sparrow.protocol.packet.IndicatorPacket
 import com.cbgm.sparrow.protocol.packet.MailboxRoutePacket
 import com.cbgm.sparrow.protocol.packet.OperationMessagePacket
+import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 class OutgoingPacketTransportPolicy {
@@ -91,7 +93,8 @@ class OutgoingPacketTransportPolicy {
                     )
 
                 is ChatMessagePacket,
-                is OperationMessagePacket ->
+                is OperationMessagePacket,
+                is PhoneNumberChangedPacket ->
                     OutgoingTransportRequirement(
                         // Direct messages and operations must remain encrypted,
                         // including when a remote installation loses its old identity.
@@ -106,6 +109,7 @@ class OutgoingPacketTransportPolicy {
                 is GroupPinUpdatedPacket,
                 is GroupCreatedPacket,
                 is GroupLeaveRequestPacket,
+                is GroupMemberPhoneNumberChangedPacket,
                 is GroupMemberActivatedPacket,
                 is GroupMemberActivationAcknowledgementPacket,
                 is GroupVerificationReceiptPacket,

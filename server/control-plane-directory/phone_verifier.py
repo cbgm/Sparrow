@@ -12,6 +12,10 @@ Before the app has Firebase send the SMS, it reserves a sign-up slot here (`/v1/
 through the relays like the attestation): a small proof of work buys one random slot token, valid for an hour, while the
 day's maximum is not reached; otherwise the app shows "try again tomorrow" and no SMS is sent. The attestation uses the
 slot up. Only the day, its count and the hashes of the open slots are kept.
+
+The Firebase project's test numbers (Authentication -> Sign-in method -> Phone) get no SMS, so they never count: their
+attestation needs no slot and frees one it brings. The numbers are read from the project with the same service account
+file (it needs to read the Authentication settings).
 """
 from __future__ import annotations
 
@@ -26,6 +30,7 @@ import secrets
 import stat
 import threading
 import time
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from cryptography.exceptions import InvalidTag
@@ -55,6 +60,7 @@ DAY_MS = 24 * 60 * 60_000
 ATTESTATION_KEY_FILE = "attestation.pem"
 REQUEST_KEY_FILE = "request.pem"
 DAILY_COUNT_FILE = "daily-count.json"
+TEST_NUMBERS_REFRESH_MS = 10 * 60_000
 
 
 class PhoneVerificationError(ValueError):
@@ -108,6 +114,12 @@ class DailyLimit:
                 raise PhoneVerificationLimitReached()
             self.count += 1
             self.save()
+
+    def release(self, slot: object) -> None:
+        """Frees [slot] without counting it (a test number's sign-up); an unknown slot is nothing to free."""
+        with self.lock:
+            if isinstance(slot, str) and self.slots.pop(slot_hash(slot), None) is not None:
+                self.save()
 
     def used_today(self) -> int:
         with self.lock:
@@ -222,14 +234,16 @@ class FirebaseTokens:
     """Firebase phone sign-in tokens, checked by the Firebase Admin SDK with the operator's service account file:
     Google's signature, the project of the file, expiry, and that the sign-in was not revoked or the user disabled."""
 
-    def __init__(self, credentials_file: Path | None = None, verify=None):
+    def __init__(self, credentials_file: Path | None = None, verify=None, test_numbers=None):
         if verify is None:
             import firebase_admin
             from firebase_admin import auth, credentials
-            app = firebase_admin.initialize_app(credentials.Certificate(str(credentials_file)),
-                                                name="sparrow-phone-verification")
+            certificate = credentials.Certificate(str(credentials_file))
+            app = firebase_admin.initialize_app(certificate, name="sparrow-phone-verification")
             verify = lambda token: auth.verify_id_token(token, app=app, check_revoked=True)  # noqa: E731
+            test_numbers = test_numbers or FirebaseTestNumbers(certificate)
         self.verify = verify
+        self.test_numbers = test_numbers or (lambda: frozenset())
 
     def phone_number(self, token: str) -> str:
         if not isinstance(token, str) or not token or len(token) > 4_096:
@@ -247,6 +261,41 @@ class FirebaseTokens:
         if not isinstance(phone_number, str):
             raise PhoneVerificationError("Token has no phone number")
         return phone_number
+
+
+class FirebaseTestNumbers:
+    """The test phone numbers of the Firebase project, read from its Authentication settings at most every
+    [TEST_NUMBERS_REFRESH_MS]. When they cannot be read, the last ones known are kept (none at first): such a sign-up then
+    counts like any other."""
+
+    def __init__(self, certificate, clock=utc_ms, fetch=None):
+        self.certificate = certificate
+        self.clock = clock
+        self.fetch = fetch or self.fetch_from_firebase
+        self.lock = threading.Lock()
+        self.numbers: frozenset[str] = frozenset()
+        self.read_at: int | None = None
+
+    def __call__(self) -> frozenset[str]:
+        with self.lock:
+            now = self.clock()
+            if self.read_at is None or now - self.read_at >= TEST_NUMBERS_REFRESH_MS:
+                self.read_at = now
+                try:
+                    self.numbers = frozenset(self.fetch())
+                except Exception as exc:  # noqa: BLE001 - unreadable settings only mean "count it"
+                    print("Firebase test numbers not read:", type(exc).__name__)
+            return self.numbers
+
+    def fetch_from_firebase(self) -> set[str]:
+        token = self.certificate.get_access_token().access_token
+        request = urllib.request.Request(
+            f"https://identitytoolkit.googleapis.com/admin/v2/projects/{self.certificate.project_id}/config",
+            headers={"Authorization": f"Bearer {token}"})
+        with urllib.request.urlopen(request, timeout=10) as response:
+            config = json.loads(response.read())
+        numbers = config.get("signIn", {}).get("phoneNumber", {}).get("testPhoneNumbers", {})
+        return {number for number in numbers if isinstance(number, str) and PHONE_NUMBER.fullmatch(number)}
 
 
 # ---------------------------------------------------------------------- attestations
@@ -286,16 +335,21 @@ class PhoneVerifier:
             request = json.loads(open_sealed(sealed_request, self.request_key, REQUEST_CONTEXT))
         except json.JSONDecodeError as exc:
             raise PhoneVerificationError("Malformed request") from exc
-        if not isinstance(request, dict) or set(request) != {"token", "routingId", "replyKey", "slot"}:
+        if not isinstance(request, dict) or not {"token", "routingId", "replyKey"} <= set(request) <= \
+                {"token", "routingId", "replyKey", "slot"}:
             raise PhoneVerificationError("Malformed request")
         routing_id = request["routingId"]
         if not isinstance(routing_id, str) or not ROUTING_ID.fullmatch(routing_id):
             raise PhoneVerificationError("Invalid device routing ID")
         reply_key = decode(request["replyKey"], 32)
         now = self.clock()
-        alias = phone_alias(self.tokens.phone_number(request["token"]))
-        # The token is checked first, so a slot is only used up by a real phone sign-in.
-        self.limit.take(request["slot"])
+        phone_number = self.tokens.phone_number(request["token"])
+        alias = phone_alias(phone_number)
+        # The token is checked first, so a slot is only used up by a real phone sign-in. A test number got no SMS.
+        if phone_number in self.tokens.test_numbers():
+            self.limit.release(request.get("slot"))
+        else:
+            self.limit.take(request.get("slot"))
         payload = canonical({
             "protocol": ATTESTATION_PROTOCOL,
             "alias": alias,

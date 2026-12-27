@@ -9,6 +9,7 @@ class InstallGroupConversationWelcomeUseCase(
     suspend operator fun invoke(
         packet: GroupCreatedPacket,
         previousSigningKeysByContactId: Map<String, ByteArray>,
+        previousPhoneNumbersByContactId: Map<String, String?>,
         contactIdsByMember: List<String?>,
         contactDisplayNames: Map<String, String>,
         isFirstWelcome: Boolean,
@@ -18,6 +19,7 @@ class InstallGroupConversationWelcomeUseCase(
         repository.installWelcome(
             packet = packet,
             previousSigningKeysByContactId = previousSigningKeysByContactId,
+            previousPhoneNumbersByContactId = previousPhoneNumbersByContactId,
             contactIdsByMember = contactIdsByMember,
             contactDisplayNames = contactDisplayNames,
             isFirstWelcome = isFirstWelcome,

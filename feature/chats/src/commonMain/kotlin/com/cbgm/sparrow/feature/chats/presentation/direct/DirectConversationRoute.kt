@@ -8,6 +8,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -19,6 +20,8 @@ import com.cbgm.sparrow.core.ui.component.SparrowOverlayHost
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.feature.chats.presentation.direct.model.DirectConversationUiEvent
 import com.cbgm.sparrow.feature.chats.presentation.forwarding.ForwardingSelectionRoute
+import com.cbgm.sparrow.feature.contacts.device.rememberDeviceContactEditLauncher
+import com.cbgm.sparrow.feature.contacts.device.rememberDeviceContactsPermissionRequest
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -67,6 +70,26 @@ fun DirectConversationRoute(
 
     var forwardingMessageId by rememberSaveable { mutableStateOf<String?>(null) }
 
+    val editPhoneBook =
+        rememberDeviceContactEditLauncher(
+            onContactEdited = { viewModel.onUiEvent(DirectConversationUiEvent.PhoneBookEdited) }
+        )
+    // Sparrow writes the new number itself; without the permission the phone book's own editor opens instead.
+    var phoneBookNumber by remember { mutableStateOf<String?>(null) }
+    val requestPhoneBookAccess =
+        rememberDeviceContactsPermissionRequest(
+            onPermissionGranted = {
+                phoneBookNumber?.let { number ->
+                    viewModel.onUiEvent(DirectConversationUiEvent.UpdatePhoneBookClicked(number))
+                }
+            },
+            onPermissionDenied = {
+                val number = phoneBookNumber
+                val phoneBookContactId = conversationState.phoneBookContactId
+                if (number != null && phoneBookContactId != null) editPhoneBook(phoneBookContactId, number)
+            }
+        )
+
     Box(modifier = modifier.fillMaxSize()) {
         DirectConversationScreen(
             uiState = conversationState,
@@ -78,6 +101,13 @@ fun DirectConversationRoute(
             onUiEvent = viewModel::onUiEvent,
             onForwardMessageRequested = { messageId -> forwardingMessageId = messageId },
             targetMessageId = targetMessageId,
+            onUpdatePhoneBook =
+                conversationState.phoneBookContactId?.let {
+                    { phoneNumber: String ->
+                        phoneBookNumber = phoneNumber
+                        requestPhoneBookAccess()
+                    }
+                },
             modifier = Modifier.fillMaxSize()
         )
 

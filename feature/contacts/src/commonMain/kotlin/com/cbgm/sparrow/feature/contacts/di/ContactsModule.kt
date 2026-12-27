@@ -21,6 +21,7 @@ import com.cbgm.sparrow.feature.contacts.domain.repository.ContactTransportRepos
 import com.cbgm.sparrow.feature.contacts.domain.usecase.AddDeviceContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.BlockContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.CanReadDeviceContactsUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ChangeContactPhoneNumberUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.CheckIncomingInvitationAllowedUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ClearContactBlocklistUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.DeleteContactUseCase
@@ -48,6 +49,7 @@ import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ObserveContactsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ReconcileContactTransportRoutingUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.RepairPhoneNumberDisplayNamesUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.ReplacePhoneBookNumberUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.RequireMemberPhoneNumberUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactBootstrapRoutingIdUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactIdByRoutingIdUseCase
@@ -132,6 +134,8 @@ val contactsModule =
             )
         }
         factory { UpdateIncomingContactPhoneNumberUseCase(repository = get()) }
+        factory { ChangeContactPhoneNumberUseCase(repository = get()) }
+        factory { ReplacePhoneBookNumberUseCase(contactRepository = get(), deviceContactWriterRepository = get()) }
 
         single<ContactRepository> {
             ContactRepositoryImpl(

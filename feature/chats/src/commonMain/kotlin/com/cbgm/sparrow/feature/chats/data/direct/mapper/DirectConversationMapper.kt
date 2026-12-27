@@ -6,10 +6,12 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.crypto.transport.TransportEncryptionMode
 import com.cbgm.sparrow.data.database.entity.MessageEntity
 import com.cbgm.sparrow.data.database.model.ConversationWithMessagesDto
+import com.cbgm.sparrow.feature.chats.data.group.mapper.toChatMessageType
 import com.cbgm.sparrow.feature.chats.domain.model.MessageReaction
 import com.cbgm.sparrow.feature.chats.domain.model.MessageSecurity
 import com.cbgm.sparrow.feature.chats.domain.model.direct.DirectConversation
 import com.cbgm.sparrow.feature.chats.domain.model.direct.DirectMessage
+import com.cbgm.sparrow.feature.chats.domain.model.notes.NotesChat
 
 internal fun ConversationWithMessagesDto.toDirectConversation(
     partsByMessageId: Map<String, List<MessagePart>> = emptyMap(),
@@ -36,6 +38,24 @@ internal fun ConversationWithMessagesDto.toDirectConversation(
             }
     )
 
+/** Notes are own messages without a contact; they have no reactions. */
+internal fun ConversationWithMessagesDto.toNotesChat(
+    partsByMessageId: Map<String, List<MessagePart>> = emptyMap()
+): NotesChat =
+    NotesChat(
+        id = conversation.id,
+        notes =
+            messages
+                .sortedBy(MessageEntity::createdAtEpochMilliseconds)
+                .map { message ->
+                    message.toDirectMessage(
+                        contactId = "",
+                        messageParts = partsByMessageId[message.id].orEmpty(),
+                        reactions = emptyList()
+                    )
+                }
+    )
+
 private fun MessageEntity.toDirectMessage(
     contactId: String,
     messageParts: List<MessagePart>,
@@ -55,6 +75,7 @@ private fun MessageEntity.toDirectMessage(
                 MessageDeliveryStatus.NOT_APPLICABLE
             },
         replyToMessageId = replyToMessageId,
+        type = transportMode.toChatMessageType(),
         reactions = reactions,
         parts = messageParts
     )

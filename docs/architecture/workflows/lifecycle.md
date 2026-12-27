@@ -8,6 +8,8 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 
 | Workflow | Started by | Command | Lock |
 |---|---|---|---|
+| [`AnnounceGroupPhoneNumberWorkflow`](#announcegroupphonenumberworkflow) | orchestration (`engine.run`) | `LifecycleCommand.AnnounceGroupPhoneNumber` | — |
+| [`AnnouncePhoneNumberWorkflow`](#announcephonenumberworkflow) | orchestration (`engine.run`) | `LifecycleCommand.AnnouncePhoneNumber` | — |
 | [`DeleteDirectConversationWorkflow`](#deletedirectconversationworkflow) | Chats (`ConversationOrchestrator`) | `DirectConversationCommand.DeleteConversation` | — |
 | [`OpenDirectConversationWorkflow`](#opendirectconversationworkflow) | Chats (`ConversationOrchestrator`) | `DirectConversationCommand.OpenConversation` | — |
 | [`ReconnectDirectConversationWorkflow`](#reconnectdirectconversationworkflow) | Chats (`ConversationOrchestrator`) | `DirectConversationCommand.ReconnectConversation` | — |
@@ -25,6 +27,53 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 | [`RecordIncomingDirectInvitationWorkflow`](#recordincomingdirectinvitationworkflow) | orchestration (`engine.run`) | `LifecycleCommand.RecordIncomingDirectInvitation` | — |
 
 ## `direct`
+
+### AnnounceGroupPhoneNumberWorkflow
+
+- **Kind:** internal — started by an observer, dispatcher or another workflow `LifecycleCommand.AnnounceGroupPhoneNumber`
+- **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/AnnounceGroupPhoneNumberWorkflow.kt`
+- **Lock:** none
+- **Uses:** `WorkflowEngine`, `AnnounceGroupPhoneNumberUseCase`, `GetGroupMembershipContextUseCase`, `UpdateOwnGroupPhoneNumberUseCase`
+
+```text
+TellAdmins -> UpdateOwnGroups
+
+The members' numbers are part of the admins' signed member list. Every admin of a group the user is a member of is
+asked to sign the new number; in a group the user administers, it signs a new list itself. A group whose list could
+not be signed is skipped; the others are still updated.
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> TellAdmins
+    TellAdmins --> UpdateOwnGroups : AdminsTold
+    UpdateOwnGroups --> [*] : OwnGroupsUpdated
+```
+
+### AnnouncePhoneNumberWorkflow
+
+- **Kind:** internal — started by an observer, dispatcher or another workflow `LifecycleCommand.AnnouncePhoneNumber`
+- **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/AnnouncePhoneNumberWorkflow.kt`
+- **Lock:** none
+- **Uses:** `WorkflowEngine`, `FindDirectChatContactIdsUseCase`, `GetIdentityPeerStateUseCase`, `ProtocolOutbox`, `MarkPhoneNumberAnnouncedUseCase`
+
+```text
+FindContacts -> TellContacts -> TellGroups -> MarkAnnounced
+
+Only contacts with an established direct chat are told, through that chat's encrypted transport. The groups are told
+by [AnnounceGroupPhoneNumberWorkflow]. Each packet ID belongs to one change and one recipient, so a repeated
+announcement after a restart queues no second packet. A contact or group that could not be told is skipped; the
+others are still told.
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> FindContacts
+    FindContacts --> TellContacts : ContactsFound
+    TellContacts --> TellGroups : ContactsTold
+    TellGroups --> MarkAnnounced : GroupsTold
+    MarkAnnounced --> [*] : Announced
+```
 
 ### DeleteDirectConversationWorkflow
 

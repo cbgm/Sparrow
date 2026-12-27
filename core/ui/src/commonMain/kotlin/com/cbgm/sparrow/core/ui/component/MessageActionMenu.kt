@@ -53,7 +53,8 @@ fun SparrowMessageActionMenu(
     showPin: Boolean = false,
     isPinned: Boolean = false,
     onPinClick: () -> Unit = {},
-    onReactionClick: (String) -> Unit,
+    /** Null leaves out the reactions (a chat without others to react). */
+    onReactionClick: ((String) -> Unit)?,
     showEdit: Boolean,
     onEditClick: () -> Unit,
     onCopyClick: () -> Unit,
@@ -67,36 +68,38 @@ fun SparrowMessageActionMenu(
         shadowElevation = Dimens.ActionMenu.shadowElevation
     ) {
         Column {
-            Row(
-                modifier =
-                    Modifier
-                        .horizontalScroll(rememberScrollState())
-                        .padding(
-                            horizontal = MaterialTheme.spacing.base,
-                            vertical = MaterialTheme.spacing.micro
-                        ),
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.micro)
-            ) {
-                listOf("👍", "❤️", "😂", "🔥", "💯", "💀", "😮", "😢", "🙏", "🤦‍♂️", "🤯", "🤔")
-                    .forEach { emoji ->
-                        Surface(
-                            shape = MaterialTheme.shapes.medium,
-                            color = Color.Transparent,
-                            onClick = { onReactionClick(emoji) }
-                        ) {
-                            Text(
-                                text = emoji,
-                                modifier = Modifier.padding(MaterialTheme.spacing.base),
-                                style = MaterialTheme.typography.titleSmall
-                            )
+            if (onReactionClick != null) {
+                Row(
+                    modifier =
+                        Modifier
+                            .horizontalScroll(rememberScrollState())
+                            .padding(
+                                horizontal = MaterialTheme.spacing.base,
+                                vertical = MaterialTheme.spacing.micro
+                            ),
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.micro)
+                ) {
+                    listOf("👍", "❤️", "😂", "🔥", "💯", "💀", "😮", "😢", "🙏", "🤦‍♂️", "🤯", "🤔")
+                        .forEach { emoji ->
+                            Surface(
+                                shape = MaterialTheme.shapes.medium,
+                                color = Color.Transparent,
+                                onClick = { onReactionClick(emoji) }
+                            ) {
+                                Text(
+                                    text = emoji,
+                                    modifier = Modifier.padding(MaterialTheme.spacing.base),
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                            }
                         }
-                    }
-            }
+                }
 
-            HorizontalDivider(
-                thickness = Dimens.Base.dividerThickness,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Alpha.divider)
-            )
+                HorizontalDivider(
+                    thickness = Dimens.Base.dividerThickness,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Alpha.divider)
+                )
+            }
 
             MessageActionItem(
                 text = stringResource(Res.string.feature_chats_reply),

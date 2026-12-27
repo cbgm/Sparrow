@@ -23,6 +23,7 @@ interface GroupIncomingConversationRepository {
     suspend fun installWelcome(
         packet: GroupCreatedPacket,
         previousSigningKeysByContactId: Map<String, ByteArray>,
+        previousPhoneNumbersByContactId: Map<String, String?>,
         contactIdsByMember: List<String?>,
         contactDisplayNames: Map<String, String>,
         isFirstWelcome: Boolean,

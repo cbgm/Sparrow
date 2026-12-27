@@ -31,6 +31,9 @@ interface ChatDao {
     )
     suspend fun findConversationByContactId(contactId: String): ConversationEntity?
 
+    @Query("SELECT contactId FROM conversations WHERE type = 'DIRECT' AND contactId IS NOT NULL")
+    suspend fun findDirectConversationContactIds(): List<String>
+
     @Upsert
     suspend fun upsertConversation(conversation: ConversationEntity)
 
@@ -602,6 +605,7 @@ interface ChatDao {
             INNER JOIN message_text ON message_text.partId = message_parts.id
             WHERE latest_message.conversationId = conversations.id
               AND latest_message.transportMode != :localMembershipStartedTransportMode
+              AND latest_message.transportMode != :contactPhoneNumberChangedTransportMode
             ORDER BY latest_message.createdAtEpochMilliseconds DESC, latest_message.id DESC
             LIMIT 1
         ) AS lastMessageText,
@@ -613,6 +617,7 @@ interface ChatDao {
                 FROM messages
                 WHERE messages.conversationId = conversations.id
                   AND messages.transportMode != :localMembershipStartedTransportMode
+                  AND messages.transportMode != :contactPhoneNumberChangedTransportMode
                 ORDER BY messages.createdAtEpochMilliseconds DESC, messages.id DESC
                 LIMIT 1
             )
@@ -625,6 +630,7 @@ interface ChatDao {
             FROM messages
             WHERE messages.conversationId = conversations.id
               AND messages.transportMode != :localMembershipStartedTransportMode
+              AND messages.transportMode != :contactPhoneNumberChangedTransportMode
             ORDER BY messages.createdAtEpochMilliseconds DESC, messages.id DESC
             LIMIT 1
         ) AS lastMessageTimestamp,
@@ -687,7 +693,8 @@ interface ChatDao {
     )
     fun observeConversationSummaries(
         localDeletionTransportMode: String,
-        localMembershipStartedTransportMode: String
+        localMembershipStartedTransportMode: String,
+        contactPhoneNumberChangedTransportMode: String
     ): Flow<List<ConversationSummaryDto>>
 
     @Query(

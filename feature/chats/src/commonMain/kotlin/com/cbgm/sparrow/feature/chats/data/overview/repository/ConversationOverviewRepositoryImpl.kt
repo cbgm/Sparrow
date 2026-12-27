@@ -14,6 +14,8 @@ class ConversationOverviewRepositoryImpl internal constructor(
     override fun observeAll(): Flow<List<ConversationOverview>> =
         dataSource.observeSummaries(
             localDeletionTransportMode = MessageTransportMode.LOCAL_CONVERSATION_DELETED,
-            localMembershipStartedTransportMode = MessageTransportMode.LOCAL_GROUP_MEMBERSHIP_STARTED
+            localMembershipStartedTransportMode = MessageTransportMode.LOCAL_GROUP_MEMBERSHIP_STARTED,
+            // A changed number is a line in the chat, not news that moves the chat up or becomes its preview.
+            contactPhoneNumberChangedTransportMode = MessageTransportMode.CONTACT_PHONE_NUMBER_CHANGED
         ).map { summaries -> summaries.map { it.toConversationOverview() } }
 }

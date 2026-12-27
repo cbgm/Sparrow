@@ -7,6 +7,8 @@ data class GroupIncomingWelcomeAuthorization(
     val isFirstWelcome: Boolean,
     val sourceInvitationId: String?,
     val previousSigningKeysByContactId: Map<String, ByteArray>,
+    /** The members' numbers in the epoch before this welcome, to tell the user a changed one. */
+    val previousPhoneNumbersByContactId: Map<String, String?>,
     val priorAdminEncryptionPublicKey: ByteArray?,
     val priorAdminSigningPublicKey: ByteArray?
 ) {
@@ -19,6 +21,7 @@ data class GroupIncomingWelcomeAuthorization(
             previousSigningKeysByContactId.all { (contactId, key) ->
                 key.contentEquals(other.previousSigningKeysByContactId.getValue(contactId))
             } &&
+            previousPhoneNumbersByContactId == other.previousPhoneNumbersByContactId &&
             priorAdminEncryptionPublicKey.sameOptionalBytes(other.priorAdminEncryptionPublicKey) &&
             priorAdminSigningPublicKey.sameOptionalBytes(other.priorAdminSigningPublicKey)
     }
@@ -29,6 +32,7 @@ data class GroupIncomingWelcomeAuthorization(
         result = 31 * result + previousSigningKeysByContactId.entries.sumOf { (contactId, key) ->
             contactId.hashCode() xor key.contentHashCode()
         }
+        result = 31 * result + previousPhoneNumbersByContactId.hashCode()
         result = 31 * result + (priorAdminEncryptionPublicKey?.contentHashCode() ?: 0)
         result = 31 * result + (priorAdminSigningPublicKey?.contentHashCode() ?: 0)
         return result

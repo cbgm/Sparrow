@@ -22,9 +22,10 @@ The public identity contains the public encryption/signing keys plus public prof
 
 ## Phone verification at sign-up
 
-The phone number is verified by SMS once, when the identity is created or restored during
-onboarding (see [Onboarding](onboarding.md#phone-verification)). There is no later
-re-verification and no lasting login.
+The phone number is verified by SMS when the identity is created or restored during
+onboarding (see [Onboarding](onboarding.md#phone-verification)), when it is verified again on another
+network (Me tab), and when the user changes it ([Changing the phone number](phone-number-change.md)).
+There is no lasting login.
 
 Key types:
 
@@ -52,6 +53,11 @@ answer is a random slot token (valid for an hour) and how often the code may be 
 start of the next UTC day: then no SMS is sent. A Directory without phone verification offers no slot
 (`NotOffered`): the SMS is sent and the number stays unverified. The slot is kept in memory with the token
 (`LocalIdentityProfileDataSource.keepPhoneVerificationSlot`) and the attestation uses it up.
+
+Firebase test numbers never count: they get no SMS. In Firebase test mode (debug builds with `DEBUG_SMS_CODE`) the app
+reserves no slot (`ReservePhoneSignUpUseCase`) and attests without one. The verifier reads the project's test numbers
+from its Authentication settings with its service account file (`FirebaseTestNumbers`, every 10 minutes); for those it
+needs no slot, frees one that comes along and counts nothing.
 
 The dialog only verifies. `IdentityCreateViewModel` creates the keys, and
 `BackupRestoreViewModel` (`:feature:backup`) saves a restored identity, only after the result is `Verified`.

@@ -7,6 +7,7 @@ import com.cbgm.sparrow.protocol.packet.GroupDescriptionUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
@@ -41,6 +42,7 @@ object GroupPacketEpochPolicy {
             is GroupMemberActivationAcknowledgementPacket -> packet.epoch
             is GroupReadyAcknowledgementPacket -> packet.epoch
             is GroupLeaveRequestPacket -> packet.epoch
+            is GroupMemberPhoneNumberChangedPacket -> packet.epoch
             is GroupVerificationReceiptPacket,
             is GroupVerificationSnapshotRequestPacket,
             is GroupVerificationSnapshotPacket -> ANY_INSTALLED_EPOCH

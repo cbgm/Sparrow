@@ -32,7 +32,10 @@ enum class ConversationOverviewDraftAttachment {
 
 enum class ConversationOverviewType {
     DIRECT,
-    GROUP
+    GROUP,
+
+    /** The chat with yourself, kept only on this phone. */
+    NOTES
 }
 
 /** The kind of attachment on the latest message, not on an earlier message. */

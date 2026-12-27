@@ -102,6 +102,10 @@ private fun handleContactsEffect(
             onUiEvent(ContactsFlowUiEvent.ImportContactClicked)
         }
         ContactsEffect.CreateGroupRequested -> onCreateGroup()
+        ContactsEffect.NotesRequested -> {
+            onDismiss()
+            onUiEvent(ContactsFlowUiEvent.NotesClicked)
+        }
         is ContactsEffect.ContactSelected -> {
             onDismiss()
             onUiEvent(

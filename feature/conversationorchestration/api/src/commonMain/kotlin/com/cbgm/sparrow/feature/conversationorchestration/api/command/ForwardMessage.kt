@@ -19,4 +19,8 @@ sealed interface ForwardTarget {
     data class Contact(
         val contactId: String
     ) : ForwardTarget
+
+    data class Notes(
+        val conversationName: String
+    ) : ForwardTarget
 }

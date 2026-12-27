@@ -59,4 +59,13 @@
     <string name="feature_identity_picture_remove_failed">Das Profilbild konnte nicht entfernt werden. Bitte versuche es erneut.</string>
     <string name="feature_identity_error_share_failed">Deine Identität konnte nicht zum Teilen vorbereitet werden.</string>
     <string name="feature_identity_error_keys_load_failed">Deine Identitätsschlüssel konnten nicht geladen werden.</string>
+    <string name="feature_identity_change_number_title">Nummer ändern</string>
+    <string name="feature_identity_change_number_heading">Deine neue Nummer</string>
+    <string name="feature_identity_change_number_keeps">Deine Chats, Kontakte und Gruppen bleiben. Sie hängen an deinen Schlüsseln, nicht an der Nummer.</string>
+    <string name="feature_identity_change_number_contacts">Deine Kontakte erfahren die neue Nummer.</string>
+    <string name="feature_identity_change_number_old">Über deine alte Nummer findet man dich nach spätestens 30 Tagen nicht mehr.</string>
+    <string name="feature_identity_change_number_same">Das ist schon deine Nummer.</string>
+    <string name="feature_identity_change_number_continue">Weiter</string>
+    <string name="feature_identity_change_number_done">Nummer geändert. Deine Kontakte werden informiert.</string>
+    <string name="feature_identity_change_number_failed">Die Nummer konnte nicht geändert werden.</string>
 </resources>

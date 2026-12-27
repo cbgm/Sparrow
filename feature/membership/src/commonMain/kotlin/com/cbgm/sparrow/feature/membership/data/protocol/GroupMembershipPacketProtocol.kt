@@ -13,6 +13,7 @@ import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
+import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
@@ -252,6 +253,46 @@ internal class GroupMembershipPacketProtocol(
     ): Result<Unit> =
         groupCrypto.verify(
             payload = payloadEncoder.encodeLeaveRequest(packet),
+            signature = packet.memberSignature,
+            signingPublicKey = expectedMemberSigningPublicKey
+        )
+
+    suspend fun createMemberPhoneNumberChanged(
+        groupId: String,
+        epoch: Int,
+        phoneNumber: String,
+        changedAtEpochMilliseconds: Long,
+        adminContactId: String,
+        memberSigningKeyPair: LocalSigningKeyPair
+    ): Result<GroupMemberPhoneNumberChangedPacket> =
+        runCatching {
+            val unsignedPacket =
+                GroupMemberPhoneNumberChangedPacket(
+                    // One packet per change, group and admin: a repeated announcement queues nothing twice.
+                    packetId = "group-member-phone-number-$groupId-$changedAtEpochMilliseconds-$adminContactId",
+                    groupId = groupId,
+                    epoch = epoch,
+                    phoneNumber = phoneNumber,
+                    changedAtEpochMilliseconds = changedAtEpochMilliseconds,
+                    memberSigningPublicKey = memberSigningKeyPair.publicKey.copyOf(),
+                    memberSignature = UNSIGNED_PACKET_MARKER
+                )
+            val signature =
+                groupCrypto
+                    .sign(
+                        payload = payloadEncoder.encodeMemberPhoneNumberChanged(unsignedPacket),
+                        signingPrivateKey = memberSigningKeyPair.privateKey
+                    ).getOrThrow()
+
+            unsignedPacket.copy(memberSignature = signature)
+        }
+
+    suspend fun verifyMemberPhoneNumberChanged(
+        packet: GroupMemberPhoneNumberChangedPacket,
+        expectedMemberSigningPublicKey: ByteArray
+    ): Result<Unit> =
+        groupCrypto.verify(
+            payload = payloadEncoder.encodeMemberPhoneNumberChanged(packet),
             signature = packet.memberSignature,
             signingPublicKey = expectedMemberSigningPublicKey
         )

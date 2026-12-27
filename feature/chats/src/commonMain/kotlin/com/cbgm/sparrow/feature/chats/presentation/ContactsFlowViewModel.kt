@@ -28,6 +28,7 @@ class ContactsFlowViewModel(
                 )
 
             ContactsFlowUiEvent.ImportContactClicked -> openImportContact()
+            ContactsFlowUiEvent.NotesClicked -> navigator.navigateTo(AppRoute.Notes())
         }
     }
 

@@ -42,6 +42,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workfl
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.identity.ReceiveContactReadyWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.identity.ReceiveIdentityAcknowledgementWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.identity.ReceiveManualIdentityWorkflow
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.identity.ReceivePhoneNumberChangeWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership.ReceiveGroupActivationAcknowledgementWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership.ReceiveGroupDeletionWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership.ReceiveGroupInviteDeclineWorkflow
@@ -50,6 +51,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workfl
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership.ReceiveGroupJoinRequestWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership.ReceiveGroupLeaveRequestWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership.ReceiveGroupMemberActivationWorkflow
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership.ReceiveGroupMemberPhoneNumberWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership.ReceiveGroupMemberRemovalWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership.ReceiveGroupReadyAcknowledgementWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership.ReceiveGroupWelcomeWorkflow
@@ -120,6 +122,7 @@ private fun Module.registerInternalWorkflows() {
     singleOf(::ApplyParkedMessageOperationsWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::CompleteManualIdentityWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::ReceiveAuthorizationRevokedWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
+    singleOf(::ReceivePhoneNumberChangeWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::ReceiveContactInviteAcceptedWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::ReceiveContactInviteDeclinedWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::ReceiveContactInviteWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
@@ -134,6 +137,7 @@ private fun Module.registerInternalWorkflows() {
     singleOf(::ReceiveGroupInviteWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::ReceiveGroupJoinRequestWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::ReceiveGroupLeaveRequestWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
+    singleOf(::ReceiveGroupMemberPhoneNumberWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::ReceiveGroupMemberActivationWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::ReceiveGroupMemberRemovalWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::ReceiveGroupMessageWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }

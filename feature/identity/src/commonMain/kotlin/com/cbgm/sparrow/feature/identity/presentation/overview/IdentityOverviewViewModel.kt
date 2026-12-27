@@ -14,6 +14,7 @@ import com.cbgm.sparrow.feature.avatar.domain.usecase.RemoveLocalProfilePictureU
 import com.cbgm.sparrow.feature.avatar.domain.usecase.SetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetPublicIdentityUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.presentation.overview.mapper.toUi
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiEvent
 import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOverviewUiState
@@ -32,6 +33,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
@@ -39,6 +42,7 @@ import org.jetbrains.compose.resources.getString
 class IdentityOverviewViewModel(
     private val getPublicIdentity: GetPublicIdentityUseCase,
     private val getLocalPhoneNumber: GetLocalPhoneNumberUseCase,
+    private val observeLocalPhoneNumber: ObserveLocalPhoneNumberUseCase,
     private val observeLocalProfilePicture: ObserveLocalProfilePictureUseCase,
     private val consumeAvatarEditResult: ConsumeAvatarEditResultUseCase,
     private val setLocalProfilePicture: SetLocalProfilePictureUseCase,
@@ -64,6 +68,7 @@ class IdentityOverviewViewModel(
     init {
         observePhoneVerificationLimit()
         observePhoneBinding()
+        observePhoneNumber()
         observePicture()
         load()
     }
@@ -77,6 +82,7 @@ class IdentityOverviewViewModel(
             IdentityOverviewUiEvent.ShareIdentityClicked -> navigator.navigateTo(AppRoute.ShareIdentity)
             IdentityOverviewUiEvent.OpenKeysClicked -> navigator.navigateTo(AppRoute.IdentityKeys)
             IdentityOverviewUiEvent.OpenBackupClicked -> navigator.navigateTo(AppRoute.Backup)
+            IdentityOverviewUiEvent.ChangePhoneNumberClicked -> navigator.navigateTo(AppRoute.ChangePhoneNumber)
             IdentityOverviewUiEvent.VerifyPhoneClicked ->
                 (_uiState.value as? IdentityOverviewUiState.Ready)?.let { ready -> _phoneToVerify.value = ready.localPhoneNumber }
         }
@@ -84,8 +90,22 @@ class IdentityOverviewViewModel(
 
     /** The verification only keeps its proof in memory; the claim right after takes it to this network's Control Planes. */
     fun onPhoneVerification(result: PhoneVerificationResultUi) {
+        val phoneNumber = _phoneToVerify.value
         _phoneToVerify.value = null
-        if (result == PhoneVerificationResultUi.Verified) claimPhoneNumber()
+        if (result == PhoneVerificationResultUi.Verified && phoneNumber != null) {
+            viewModelScope.launch { claimPhoneNumber(phoneNumber) }
+        }
+    }
+
+    /** A number changed on its own screen shows here at once. */
+    private fun observePhoneNumber() {
+        viewModelScope.launch {
+            observeLocalPhoneNumber().filterNotNull().filter(String::isNotBlank).collect { phoneNumber ->
+                _uiState.update { state ->
+                    if (state is IdentityOverviewUiState.Ready) state.copy(localPhoneNumber = phoneNumber) else state
+                }
+            }
+        }
     }
 
     private fun observePhoneBinding() {
