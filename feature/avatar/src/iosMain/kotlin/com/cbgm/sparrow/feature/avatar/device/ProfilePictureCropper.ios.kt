@@ -63,7 +63,7 @@ internal actual fun cropAndEncodeProfilePicture(
                 UIGraphicsEndImageContext()
             }
 
-        requireNotNull(
+        return requireNotNull(
             UIImageJPEGRepresentation(
                 cropped,
                 PROFILE_PICTURE_JPEG_QUALITY

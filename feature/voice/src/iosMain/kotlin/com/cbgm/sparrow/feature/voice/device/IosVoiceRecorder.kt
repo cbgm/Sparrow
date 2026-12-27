@@ -1,11 +1,13 @@
 package com.cbgm.sparrow.feature.voice.device
 
-import kotlinx.cinterop.ExperimentalForeignApi
 import com.cbgm.sparrow.feature.voice.domain.model.VoiceRecording
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.get
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.AVFAudio.AVAudioEngine
 import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryPlayAndRecord
+import platform.AVFAudio.setActive
 import kotlin.coroutines.resume
 
 @OptIn(ExperimentalForeignApi::class)

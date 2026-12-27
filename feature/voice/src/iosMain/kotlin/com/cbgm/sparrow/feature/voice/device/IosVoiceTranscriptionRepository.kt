@@ -2,10 +2,12 @@ package com.cbgm.sparrow.feature.voice.device
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.voice.domain.model.VoiceTranscriptCue
 import com.cbgm.sparrow.feature.voice.domain.model.VoiceTranscript
+import com.cbgm.sparrow.feature.voice.domain.model.VoiceTranscriptCue
 import com.cbgm.sparrow.feature.voice.domain.repository.VoiceTranscriptionRepository
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.get
+import kotlinx.cinterop.set
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.AVFAudio.AVAudioFormat
 import platform.AVFAudio.AVAudioPCMBuffer
@@ -13,7 +15,7 @@ import platform.AVFAudio.AVAudioPCMFormatInt16
 import platform.Speech.SFSpeechAudioBufferRecognitionRequest
 import platform.Speech.SFSpeechRecognitionTask
 import platform.Speech.SFSpeechRecognizer
-import platform.Speech.SFSpeechRecognizerAuthorizationStatusAuthorized
+import platform.Speech.SFSpeechRecognizerAuthorizationStatus
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -96,7 +98,7 @@ class IosVoiceTranscriptionRepository : VoiceTranscriptionRepository {
         suspendCancellableCoroutine { continuation ->
             SFSpeechRecognizer.requestAuthorization { status ->
                 if (continuation.isActive) {
-                    continuation.resume(status == SFSpeechRecognizerAuthorizationStatusAuthorized)
+                    continuation.resume(status == SFSpeechRecognizerAuthorizationStatus.SFSpeechRecognizerAuthorizationStatusAuthorized)
                 }
             }
         }
@@ -116,7 +118,7 @@ class IosVoiceTranscriptionRepository : VoiceTranscriptionRepository {
         val buffer =
             checkNotNull(
                 AVAudioPCMBuffer(
-                    pcmFormat = format,
+                    pCMFormat = format,
                     frameCapacity = frameCount.toUInt()
                 )
             ) { "Could not create the transcription audio buffer" }

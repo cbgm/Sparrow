@@ -103,10 +103,8 @@ fun AvatarEditor(
         if (cropInFullScreenDialog) {
             Dialog(
                 onDismissRequest = closeCrop,
-                properties = DialogProperties(
-                    usePlatformDefaultWidth = false,
-                    decorFitsSystemWindows = true
-                )
+                // decorFitsSystemWindows exists on Android only and is true there by default.
+                properties = DialogProperties(usePlatformDefaultWidth = false)
             ) {
                 Box(Modifier.fillMaxSize()) {
                     ProfilePictureCropScreen(
