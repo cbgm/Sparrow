@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.backup.data.repository
 
 import com.cbgm.sparrow.core.crypto.backup.BackupArchiveCipher
+import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
@@ -28,7 +29,6 @@ import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -67,7 +67,7 @@ internal class BackupRepositoryImpl(
         groupKeys: List<GroupKeyMaterial>
     ): Result<Unit> =
         safeSuspendCall {
-            withContext(Dispatchers.IO) {
+            withContext(ioDispatcher) {
                 val databaseCopy = snapshot.temporaryDirectory / "${IdGenerator.generate(prefix = "backup")}.db"
                 try {
                     val createdAt = SystemClock.nowEpochMilliseconds()

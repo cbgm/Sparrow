@@ -2,9 +2,9 @@ package com.cbgm.sparrow.data.database.device
 
 import androidx.room.RoomDatabase
 import androidx.sqlite.SQLiteDriver
+import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.data.database.SparrowDatabase
 import com.cbgm.sparrow.data.database.migration.MessagePartPayloadMigration53To54
-import kotlinx.coroutines.Dispatchers
 
 /**
  * Applies database configuration shared by all platforms. The platform passes the [driver], which decides how the
@@ -13,6 +13,6 @@ import kotlinx.coroutines.Dispatchers
 fun buildSparrowDatabase(builder: RoomDatabase.Builder<SparrowDatabase>, driver: SQLiteDriver): SparrowDatabase =
     builder
         .setDriver(driver)
-        .setQueryCoroutineContext(Dispatchers.IO)
+        .setQueryCoroutineContext(ioDispatcher)
         .addMigrations(MessagePartPayloadMigration53To54)
         .build()

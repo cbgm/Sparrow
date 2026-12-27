@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.backup.data.datasource
 
 import com.cbgm.sparrow.core.crypto.backup.BackupArchiveCipher
+import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.data.database.backup.LocalDataSnapshot
 import com.cbgm.sparrow.data.database.util.DatabaseConstants
@@ -16,7 +17,6 @@ import com.cbgm.sparrow.feature.backup.data.model.PreferenceEntryDto
 import com.cbgm.sparrow.feature.backup.device.IdentityOnlyBackupCodec
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okio.Buffer
@@ -41,7 +41,7 @@ internal class BackupRestoreDataSource(
 ) {
     /** Opens [document] with [password]; nothing is stored. The caller wipes the returned keys. */
     suspend fun open(document: String, password: CharArray): OpenedBackupDto =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             if (isFullBackup(document)) openFull(document, password) else openIdentityOnly(document, password)
         }
 
@@ -101,7 +101,7 @@ internal class BackupRestoreDataSource(
      * for the key store. The database replaces the current one at the next start. [onProgress] gets 0–100.
      */
     suspend fun restoreData(document: String, password: CharArray, onProgress: (Int) -> Unit): List<GroupKeyMaterial> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val counted = ProgressSource(documents.openSource(document), documents.size(document) ?: 0L, onProgress)
             val databaseCopy = snapshot.temporaryDirectory / "${IdGenerator.generate(prefix = "restore")}.db"
             var databaseKey: ByteArray? = null

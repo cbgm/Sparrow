@@ -11,6 +11,7 @@ import com.cbgm.sparrow.core.base.messagepart.data.model.VideoDto
 import com.cbgm.sparrow.core.base.messagepart.data.model.VoiceDto
 import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
+import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.data.database.dao.MessageAttachmentDao
 import com.cbgm.sparrow.data.database.entity.MessageBlobEntity
@@ -29,7 +30,6 @@ import com.cbgm.sparrow.feature.attachments.data.model.LocalAttachmentDto
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentBlobDeletion
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentDownload
 import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -147,21 +147,21 @@ internal class MessageAttachmentDataSource(
 
     /** Part [partId] with its blob reference, or null when it is unknown. */
     suspend fun messagePart(partId: String): MessagePartDto? =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val part = attachmentDao.findPartById(partId) ?: return@withContext null
             part.toDto(attachmentDao.findBlobByPartId(partId), fileDataSource::resolveCacheFilePath)
         }
 
     /** Whether the part's blob is stored, that is, its message arrived on this device. */
     suspend fun hasBlob(partId: String): Boolean =
-        withContext(Dispatchers.IO) { attachmentDao.findBlobByPartId(partId) != null }
+        withContext(ioDispatcher) { attachmentDao.findBlobByPartId(partId) != null }
 
     /**
      * The bytes of a pinned part whose message never arrived on this device (the member joined after it was pinned),
      * downloaded once with the blob reference the pin carries ([storeDownload]) and kept in the cache directory.
      */
     suspend fun loadPinnedBytes(partId: String): ByteArray =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             pinnedFileName(partId)?.let(fileDataSource::read) ?: error("Pinned message part was not downloaded")
         }
 
@@ -179,7 +179,7 @@ internal class MessageAttachmentDataSource(
     }
 
     suspend fun loadDetachedBytes(partId: String): ByteArray =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val blob = attachmentDao.findBlobByPartId(partId) ?: error("Message blob was not found")
             blob.localFilePath?.let(fileDataSource::read) ?: error("Message part was not downloaded")
         }
@@ -201,7 +201,7 @@ internal class MessageAttachmentDataSource(
      * [pinnedBlob] is the blob a group pin carries for the part, for a member who never received the message.
      */
     suspend fun pendingDownload(partId: String, pinnedBlob: EncryptedBlobReference?): AttachmentDownload? =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val blob = attachmentDao.findBlobByPartId(partId)
             when {
                 blob != null ->
@@ -218,7 +218,7 @@ internal class MessageAttachmentDataSource(
 
     /** Decrypts the [ciphertext] downloaded for [download] and keeps the bytes in the cache directory. */
     suspend fun storeDownload(download: AttachmentDownload, ciphertext: ByteArray) {
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val bytes = blobCipherDataSource.open(download.blob.toDto(), ciphertext)
             val fileName = fileDataSource.write(bytes)
             if (download.isPinned) {
@@ -237,14 +237,14 @@ internal class MessageAttachmentDataSource(
     }
 
     suspend fun resolveLocalFilePath(attachmentId: String): String? =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             attachmentDao.findBlobByPartId(attachmentId)
                 ?.localFilePath
                 ?.let(fileDataSource::resolveCacheFilePath)
         }
 
     suspend fun loadBytes(attachmentId: String): ByteArray =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val part = attachmentDao.findPartById(attachmentId) ?: error("Message part was not found")
             val blob = attachmentDao.findBlobByPartId(attachmentId) ?: error("Message blob was not found")
             val partDto = part.toDto(blob, fileDataSource::resolveCacheFilePath)

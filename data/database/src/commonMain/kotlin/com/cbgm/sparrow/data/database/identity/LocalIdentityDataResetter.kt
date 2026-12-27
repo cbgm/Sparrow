@@ -13,7 +13,7 @@ internal class RoomLocalIdentityDataResetter(
     private val database: SparrowDatabase
 ) : LocalIdentityDataResetter {
     override suspend fun reset() {
-        database.clearAllTables()
+        database.clearAllData()
     }
 
     override suspend fun hasConversations(): Boolean = database.chatDao().hasConversations()
