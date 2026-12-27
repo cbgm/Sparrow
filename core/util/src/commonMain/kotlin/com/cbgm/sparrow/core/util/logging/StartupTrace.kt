@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.core.util.logging
 
+import kotlin.concurrent.Volatile
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 

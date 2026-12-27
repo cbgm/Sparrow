@@ -3,6 +3,7 @@ package com.cbgm.sparrow.core.util.time
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
+import platform.Foundation.dateWithTimeIntervalSince1970
 
 @OptIn(ExperimentalForeignApi::class)
 actual fun formatDate(epochMilliseconds: Long): String {
