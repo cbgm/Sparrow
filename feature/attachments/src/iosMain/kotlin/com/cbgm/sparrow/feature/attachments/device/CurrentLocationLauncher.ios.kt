@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.useContents
 import platform.CoreLocation.CLAuthorizationStatus
 import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLLocationManager
@@ -91,12 +92,8 @@ private class CurrentLocationDelegate(
             onError("Current location is unavailable")
             return
         }
-        onLocation(
-            CurrentLocation(
-                latitude = location.coordinate.latitude,
-                longitude = location.coordinate.longitude
-            )
-        )
+        val (latitude, longitude) = location.coordinate.useContents { latitude to longitude }
+        onLocation(CurrentLocation(latitude = latitude, longitude = longitude))
     }
 
     override fun locationManager(

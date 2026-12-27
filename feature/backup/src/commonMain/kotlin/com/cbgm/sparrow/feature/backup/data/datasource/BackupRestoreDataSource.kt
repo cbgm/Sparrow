@@ -26,6 +26,7 @@ import okio.ForwardingSource
 import okio.Source
 import okio.blackholeSink
 import okio.buffer
+import okio.use
 import kotlin.io.encoding.Base64
 
 /**

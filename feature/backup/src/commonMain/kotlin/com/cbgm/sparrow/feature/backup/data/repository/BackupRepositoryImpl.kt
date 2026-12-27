@@ -35,6 +35,7 @@ import kotlinx.serialization.json.Json
 import okio.BufferedSink
 import okio.FileSystem
 import okio.buffer
+import okio.use
 import kotlin.io.encoding.Base64
 
 internal class BackupRepositoryImpl(
