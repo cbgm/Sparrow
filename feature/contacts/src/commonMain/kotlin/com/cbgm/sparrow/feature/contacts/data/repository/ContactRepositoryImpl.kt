@@ -593,13 +593,17 @@ class ContactRepositoryImpl(
         return entity.id
     }
 
+    /**
+     * The phone book can hold numbers Sparrow can't use, such as short service numbers or text: they are left out,
+     * so the contact is imported with its other numbers instead of failing.
+     */
     private fun normalizeDevicePhoneNumbers(phoneNumbers: List<ImportDevicePhoneNumber>): List<ImportDevicePhoneNumber> {
         return phoneNumbers
             .mapNotNull { phoneNumber ->
                 val normalizedValue =
                     phoneNumber.value
                         .trim()
-                        .takeIf { it.isNotEmpty() }
+                        .takeIf { it.isNotEmpty() && phoneNumberNormalizer.normalize(it).isSuccess }
                         ?: return@mapNotNull null
 
                 phoneNumber.copy(

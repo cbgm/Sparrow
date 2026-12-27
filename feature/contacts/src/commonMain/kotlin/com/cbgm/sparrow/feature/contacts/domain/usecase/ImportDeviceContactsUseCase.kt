@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.contacts.domain.usecase
 
+import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.model.ContactPhoneNumberType
 import com.cbgm.sparrow.feature.contacts.domain.model.ImportDeviceContactRequest
@@ -11,15 +12,22 @@ import com.cbgm.sparrow.feature.contacts.domain.repository.DeviceContactsReposit
 /**
  * Imports every contact exposed by the current device.
  *
- * All usable phone numbers are forwarded to persistence.
+ * All usable phone numbers are forwarded to persistence. A contact that can't be imported is skipped and the others
+ * are still imported: the phone book comes sorted by name, so stopping at one would leave out every contact after it.
+ * Fails only when contacts were there and none could be imported.
  */
 class ImportDeviceContactsUseCase(
     private val deviceContactsRepository: DeviceContactsRepository,
     private val repository: ContactRepository
 ) {
+    private val logger = SparrowLog.withTag("ImportDeviceContactsUseCase")
+
     suspend operator fun invoke(): Result<Unit> {
         return safeSuspendCall(logFailure = false) {
             val deviceContacts = deviceContactsRepository.getContacts().getOrThrow()
+            var attempted = 0
+            var lastFailure: Throwable? = null
+            var failed = 0
 
             deviceContacts.forEach { deviceContact ->
                 val phoneNumbers =
@@ -47,6 +55,7 @@ class ImportDeviceContactsUseCase(
                     return@forEach
                 }
 
+                attempted++
                 repository
                     .importDeviceContact(
                         request =
@@ -55,8 +64,16 @@ class ImportDeviceContactsUseCase(
                                 displayName = deviceContact.displayName,
                                 phoneNumbers = phoneNumbers
                             )
-                    ).getOrThrow()
+                    ).onFailure { error ->
+                        failed++
+                        lastFailure = error
+                    }
             }
+
+            if (failed > 0) {
+                logger.warn { "$failed of $attempted phone book contacts were not imported: ${lastFailure?.message}" }
+            }
+            lastFailure?.takeIf { failed == attempted }?.let { error -> throw error }
         }
     }
 
