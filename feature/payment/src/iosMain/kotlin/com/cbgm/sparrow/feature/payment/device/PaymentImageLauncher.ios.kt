@@ -29,6 +29,7 @@ import platform.UIKit.UIImage
 import platform.UIKit.UIViewController
 import platform.UIKit.UIWindow
 import platform.UIKit.UIWindowScene
+import platform.UIKit.popoverPresentationController
 
 @Composable
 actual fun PaymentImageLauncher(request: PaymentImageRequest?, onComplete: (Boolean) -> Unit) {
