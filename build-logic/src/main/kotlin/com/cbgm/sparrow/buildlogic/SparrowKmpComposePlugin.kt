@@ -9,5 +9,19 @@ class SparrowKmpComposePlugin : Plugin<Project> {
         pluginManager.apply("sparrow.kmp.library")
         pluginManager.apply("org.jetbrains.compose")
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
+
+        addAndroidPreviewTooling()
+    }
+
+    /**
+     * Android Studio renders `@Preview`s with ui-tooling from the Android runtime classpath. ui-tooling is published for
+     * Android and desktop only, so it cannot sit in the common Compose bundle without breaking the iOS targets.
+     */
+    private fun Project.addAndroidPreviewTooling() {
+        configurations
+            .matching { it.name == "androidRuntimeClasspath" }
+            .configureEach {
+                dependencies.addLater(libs.requiredLibrary("compose-uiTooling"))
+            }
     }
 }
