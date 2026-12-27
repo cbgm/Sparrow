@@ -62,7 +62,7 @@ jobs:
         run: |
           mkdir -p ios-results
           set -o pipefail
-          ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 --continue --no-daemon --stacktrace --console=plain \
+          ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 --continue --no-configuration-cache --no-daemon --console=plain \
             2>&1 | tee ios-results/gradle-framework.log
 
       # Failing tests are kept in the results, but the app is still built and started.
@@ -70,7 +70,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          ./gradlew iosSimulatorArm64Test --continue --no-daemon --console=plain \
+          ./gradlew iosSimulatorArm64Test --continue --no-configuration-cache --no-daemon --console=plain \
             2>&1 | tee ios-results/gradle-tests.log
 
       - name: Build iOS App
