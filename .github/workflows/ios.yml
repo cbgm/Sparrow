@@ -4,7 +4,7 @@ name: iOS Build
 # feature/xcode_check is pushed (no other branch, no pull request), or by hand from the Actions tab once this file is
 # on the default branch. It compiles the shared code for the simulator, builds the app, starts it
 # in a simulator and keeps a screenshot, the app's log and any crash report. The simulator app is kept as an artifact
-# too (it runs in browser simulators such as Appetize).
+# too (it runs in browser simulators such as Appetize), and so is an unsigned .ipa for a real iPhone (Sideloadly).
 
 on:
   push:
@@ -66,6 +66,7 @@ jobs:
             2>&1 | tee ios-results/gradle-framework.log
 
       - name: Build iOS App
+        id: build-app
         run: |
           set -o pipefail
           xcodebuild \
@@ -116,6 +117,37 @@ jobs:
           name: Sparrow-simulator-app
           if-no-files-found: ignore
           path: Sparrow-simulator.zip
+
+      # An unsigned build for a real iPhone. Sideloadly (Windows) signs it with a free Apple ID and installs it over USB;
+      # it then runs for 7 days. This compiles the shared code a second time, for the device (iosArm64).
+      - name: Build Unsigned iPhone App
+        if: ${{ !cancelled() && steps.build-app.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project iosApp/iosApp.xcodeproj \
+            -target iosApp \
+            -configuration Debug \
+            -sdk iphoneos \
+            -arch arm64 \
+            SYMROOT="$PWD/iosApp/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee xcodebuild-device.log
+          mkdir -p ipa/Payload
+          cp -R iosApp/build/Debug-iphoneos/Sparrow.app ipa/Payload/
+          (cd ipa && zip -qry "$GITHUB_WORKSPACE/Sparrow-unsigned.ipa" Payload)
+
+      - name: Upload Unsigned iPhone App
+        if: ${{ !cancelled() && steps.build-app.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sparrow-unsigned-ipa
+          if-no-files-found: ignore
+          path: |
+            Sparrow-unsigned.ipa
+            xcodebuild-device.log
 
       - name: Upload Results
         if: always()
