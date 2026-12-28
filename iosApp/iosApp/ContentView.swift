@@ -4,7 +4,7 @@ import UIKit
 
 struct ComposeView: UIViewControllerRepresentable {
     func makeUIViewController(context: Self.Context) -> UIViewController {
-        MainViewControllerKt.MainViewController(phoneSignIn: FirebaseSdkPhoneSignIn())
+        MainViewControllerKt.MainViewController(phoneSignIn: FirebaseSdkPhoneSignIn.shared)
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Self.Context) {}

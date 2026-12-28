@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.notification.di
 
+import com.cbgm.sparrow.feature.notification.device.IosConnectionCheck
 import com.cbgm.sparrow.feature.notification.device.IosConversationNotificationPresenter
 import com.cbgm.sparrow.feature.notification.device.IosInvitationNotificationPresenter
 import com.cbgm.sparrow.feature.notification.device.IosNotificationRuntime
@@ -14,4 +15,5 @@ val iosNotificationModule =
         single<ConversationNotificationPresenter> { IosConversationNotificationPresenter(applicationScope = get()) }
         single<InvitationNotificationPresenter> { IosInvitationNotificationPresenter(applicationScope = get()) }
         single<PlatformNotificationRuntime> { IosNotificationRuntime() }
+        factory { IosConnectionCheck(keepAlive = get(), headlessStart = get()) }
     }

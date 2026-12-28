@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5426**
+- Declarations detected: **5427**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -4991,6 +4991,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SparrowNotificationIntentFactory` | object | `androidMain` | `feature/notification/src/androidMain/kotlin/com/cbgm/sparrow/feature/notification/device/SparrowNotificationIntentFactory.kt` |
 | `SparrowNotificationIntentHandler` | class | `androidMain` | `feature/notification/src/androidMain/kotlin/com/cbgm/sparrow/feature/notification/device/SparrowNotificationIntentHandler.kt` |
 | `NotificationNavigationControllerTest` | class | `commonTest` | `feature/notification/src/commonTest/kotlin/com/cbgm/sparrow/feature/notification/presentation/navigation/NotificationNavigationControllerTest.kt` |
+| `IosConnectionCheck` | class | `iosMain` | `feature/notification/src/iosMain/kotlin/com/cbgm/sparrow/feature/notification/device/IosConnectionCheck.kt` |
 | `IosConversationNotificationPresenter` | class | `iosMain` | `feature/notification/src/iosMain/kotlin/com/cbgm/sparrow/feature/notification/device/IosConversationNotificationPresenter.kt` |
 | `IosInvitationNotificationPresenter` | class | `iosMain` | `feature/notification/src/iosMain/kotlin/com/cbgm/sparrow/feature/notification/device/IosInvitationNotificationPresenter.kt` |
 | `IosNotificationRuntime` | class | `iosMain` | `feature/notification/src/iosMain/kotlin/com/cbgm/sparrow/feature/notification/device/IosNotificationRuntime.kt` |

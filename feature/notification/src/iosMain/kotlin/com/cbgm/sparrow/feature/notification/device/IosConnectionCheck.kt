@@ -1,0 +1,40 @@
+package com.cbgm.sparrow.feature.notification.device
+
+import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.messaging.domain.port.ConnectionKeepAlivePort
+import com.cbgm.sparrow.feature.messaging.domain.port.HeadlessStartPort
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
+
+/**
+ * "Check now and then" on iOS, the counterpart of Android's ConnectionCheckWorker: run when iOS wakes Sparrow for a
+ * background refresh (iosApp/iosApp/SparrowAppDelegate.swift). It connects long enough to build the circuits and fetch
+ * what waits in the mailboxes (new messages show as notifications), then lets go before iOS's time is up.
+ */
+class IosConnectionCheck(
+    private val keepAlive: ConnectionKeepAlivePort,
+    private val headlessStart: HeadlessStartPort,
+    private val checkMilliseconds: Long = CHECK_MILLISECONDS
+) {
+    private val logger = SparrowLog.withTag("IosConnectionCheck")
+
+    suspend fun run() {
+        keepAlive.hold()
+        try {
+            // The App Lock can keep the start waiting; the check ends on time anyway.
+            withTimeoutOrNull(checkMilliseconds.milliseconds) {
+                headlessStart.start()
+                delay(checkMilliseconds.milliseconds)
+            }
+            logger.info { "Checked for messages while Sparrow is closed" }
+        } finally {
+            keepAlive.release()
+        }
+    }
+
+    private companion object {
+        // iOS gives a background refresh about 30 seconds.
+        const val CHECK_MILLISECONDS = 25_000L
+    }
+}

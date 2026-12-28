@@ -18,6 +18,14 @@
 	<string>Sparrow shows which of your contacts use Sparrow, and adds or updates contacts in your phone book when you ask it to.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to unlock Sparrow.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.cbgm.sparrow.message-check</string>
+	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

@@ -1,11 +1,14 @@
-import Foundation
-import FirebaseCore
 import FirebaseAuth
+import FirebaseCore
+import Foundation
 import Shared
 
 /// The phone sign-in of the shared code (FirebasePhoneSignIn in the shared module), done with the Firebase iOS SDK.
 /// Like on Android, the app signs in only for the one-time ID token and signs out right away.
 final class FirebaseSdkPhoneSignIn: NSObject, FirebasePhoneSignIn {
+    /// One for the app: the screen and the background check start the shared code with the same one.
+    static let shared = FirebaseSdkPhoneSignIn()
+
     func configure(appId: String, apiKey: String, projectId: String, testMode: Bool) {
         onMain {
             if FirebaseApp.app() == nil {
