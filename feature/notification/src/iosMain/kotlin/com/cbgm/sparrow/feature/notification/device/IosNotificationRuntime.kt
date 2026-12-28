@@ -1,18 +1,9 @@
 package com.cbgm.sparrow.feature.notification.device
 
-import platform.UserNotifications.UNAuthorizationOptionAlert
-import platform.UserNotifications.UNAuthorizationOptionBadge
-import platform.UserNotifications.UNAuthorizationOptionSound
-import platform.UserNotifications.UNUserNotificationCenter
-
 /**
  * iOS has no background connection service (Android: the connection mode and its worker): Sparrow connects while it
- * runs. At start it asks once for permission to show notifications; iOS remembers the answer.
+ * runs, so there is nothing to start. Notification permission is asked during onboarding, as on Android.
  */
 class IosNotificationRuntime : PlatformNotificationRuntime {
-    override fun initialize() {
-        UNUserNotificationCenter.currentNotificationCenter().requestAuthorizationWithOptions(
-            UNAuthorizationOptionAlert or UNAuthorizationOptionSound or UNAuthorizationOptionBadge
-        ) { _, _ -> }
-    }
+    override fun initialize() = Unit
 }
