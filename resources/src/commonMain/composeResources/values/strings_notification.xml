@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_notification_new_message">New message</string>
+    <string name="feature_notification_invitation_title">New invitation</string>
+    <string name="feature_notification_invitation_text">%1$s wants to chat with you</string>
+    <string name="feature_notification_invitation_text_unknown">Someone wants to chat with you</string>
+</resources>

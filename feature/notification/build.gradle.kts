@@ -30,6 +30,10 @@ kotlin {
             implementation(libs.koin.androidx.workmanager)
         }
 
+        iosMain.dependencies {
+            implementation(projects.resources)
+        }
+
         commonTest.dependencies {
             implementation(libs.bundles.kmp.testing)
         }

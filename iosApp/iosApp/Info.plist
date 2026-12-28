@@ -14,6 +14,8 @@
     <string>Sparrow needs microphone access to record voice messages.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>Sparrow uses on-device speech recognition when you choose to transcribe a voice message.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Sparrow shows which of your contacts use Sparrow, and adds or updates contacts in your phone book when you ask it to.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to unlock Sparrow.</string>
 	<key>CFBundleURLTypes</key>

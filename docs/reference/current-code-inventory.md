@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5417**
+- Declarations detected: **5426**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -105,6 +105,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `EmbedTextUseCase` | class | `commonMain` | `feature/embedding/src/commonMain/kotlin/com/cbgm/sparrow/feature/embedding/domain/usecase/EmbedTextUseCase.kt` |
 | `EmbeddingGemmaParityDeviceTest` | class | `androidDeviceTest` | `feature/embedding/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/embedding/data/platform/EmbeddingGemmaParityDeviceTest.kt` |
 | `Reference` | data class | `androidDeviceTest` | `feature/embedding/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/embedding/data/platform/EmbeddingGemmaParityDeviceTest.kt` |
+| `IosEmbeddingModelLocalDataSource` | class | `iosMain` | `feature/embedding/src/iosMain/kotlin/com/cbgm/sparrow/feature/embedding/data/platform/IosEmbeddingModelLocalDataSource.kt` |
+| `IosLocalTextEmbedder` | class | `iosMain` | `feature/embedding/src/iosMain/kotlin/com/cbgm/sparrow/feature/embedding/data/platform/IosLocalTextEmbedder.kt` |
 
 ### `:feature:identity`
 
@@ -712,6 +714,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `UpsertImportedContactUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/UpsertImportedContactUseCase.kt` |
 | `ContactIdentityProjectionTest` | class | `commonTest` | `feature/contacts/src/commonTest/kotlin/com/cbgm/sparrow/feature/contacts/domain/model/ContactIdentityProjectionTest.kt` |
 | `ReplacePhoneBookNumberUseCaseTest` | class | `commonTest` | `feature/contacts/src/commonTest/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ReplacePhoneBookNumberUseCaseTest.kt` |
+| `IosDeviceContactWriterRepository` | class | `iosMain` | `feature/contacts/src/iosMain/kotlin/com/cbgm/sparrow/feature/contacts/device/IosDeviceContactWriterRepository.kt` |
+| `IosDeviceContactsRepository` | class | `iosMain` | `feature/contacts/src/iosMain/kotlin/com/cbgm/sparrow/feature/contacts/device/IosDeviceContactsRepository.kt` |
 
 ### `:data:database`
 
@@ -4987,6 +4991,9 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SparrowNotificationIntentFactory` | object | `androidMain` | `feature/notification/src/androidMain/kotlin/com/cbgm/sparrow/feature/notification/device/SparrowNotificationIntentFactory.kt` |
 | `SparrowNotificationIntentHandler` | class | `androidMain` | `feature/notification/src/androidMain/kotlin/com/cbgm/sparrow/feature/notification/device/SparrowNotificationIntentHandler.kt` |
 | `NotificationNavigationControllerTest` | class | `commonTest` | `feature/notification/src/commonTest/kotlin/com/cbgm/sparrow/feature/notification/presentation/navigation/NotificationNavigationControllerTest.kt` |
+| `IosConversationNotificationPresenter` | class | `iosMain` | `feature/notification/src/iosMain/kotlin/com/cbgm/sparrow/feature/notification/device/IosConversationNotificationPresenter.kt` |
+| `IosInvitationNotificationPresenter` | class | `iosMain` | `feature/notification/src/iosMain/kotlin/com/cbgm/sparrow/feature/notification/device/IosInvitationNotificationPresenter.kt` |
+| `IosNotificationRuntime` | class | `iosMain` | `feature/notification/src/iosMain/kotlin/com/cbgm/sparrow/feature/notification/device/IosNotificationRuntime.kt` |
 
 ### `:core:ui`
 
@@ -5318,6 +5325,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AppLockPatternEditorError` | enum class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/applock/model/AppLockSettingsUiState.kt` |
 | `AppLockPatternType` | enum class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/applock/model/AppLockSettingsUiState.kt` |
 | `PatternEditorMode` | enum class | `commonMain` | `feature/settings/src/commonMain/kotlin/com/cbgm/sparrow/feature/settings/presentation/applock/model/AppLockSettingsUiState.kt` |
+| `IosBuildInfoLocalDataSource` | class | `iosMain` | `feature/settings/src/iosMain/kotlin/com/cbgm/sparrow/feature/settings/device/IosBuildInfoLocalDataSource.kt` |
+| `IosSystemLanguageLocalDataSource` | class | `iosMain` | `feature/settings/src/iosMain/kotlin/com/cbgm/sparrow/feature/settings/device/IosSystemLanguageLocalDataSource.kt` |
 
 ### `:feature:search`
 

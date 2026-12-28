@@ -4,7 +4,11 @@ import com.cbgm.sparrow.BuildKonfig
 import com.cbgm.sparrow.data.database.di.iosDatabaseModule
 import com.cbgm.sparrow.data.datastore.di.iosDataStoreModule
 import com.cbgm.sparrow.feature.applock.di.platformAppLockModule
+import com.cbgm.sparrow.feature.attachments.di.iosAttachmentsModule
+import com.cbgm.sparrow.feature.avatar.di.iosAvatarStorageModule
 import com.cbgm.sparrow.feature.backup.di.iosBackupModule
+import com.cbgm.sparrow.feature.contacts.di.iosContactsModule
+import com.cbgm.sparrow.feature.embedding.di.iosEmbeddingModule
 import com.cbgm.sparrow.feature.identity.device.FirebasePhoneAuthBridge
 import com.cbgm.sparrow.feature.identity.di.DEBUG_SMS_CODE_PROPERTY
 import com.cbgm.sparrow.feature.identity.di.FIREBASE_API_KEY_PROPERTY
@@ -13,7 +17,9 @@ import com.cbgm.sparrow.feature.identity.di.FIREBASE_PROJECT_ID_PROPERTY
 import com.cbgm.sparrow.feature.identity.di.iosIdentityStorageModule
 import com.cbgm.sparrow.feature.media.di.platformMediaModule
 import com.cbgm.sparrow.feature.membership.di.iosMembershipModule
+import com.cbgm.sparrow.feature.notification.di.iosNotificationModule
 import com.cbgm.sparrow.feature.ocr.di.platformOcrModule
+import com.cbgm.sparrow.feature.settings.di.iosSettingsModule
 import com.cbgm.sparrow.feature.voice.di.platformVoiceModule
 import org.koin.core.Koin
 import org.koin.core.annotation.KoinViewModelScopeApi
@@ -27,14 +33,20 @@ private var applicationKoin: Koin? = null
 private fun iosApplicationModules(phoneAuth: FirebasePhoneAuthBridge): List<Module> =
     listOf(
         iosDataStoreModule,
+        platformAppLockModule,
+        iosEmbeddingModule,
         iosDatabaseModule,
         iosIdentityStorageModule(phoneAuth),
-        platformAppLockModule,
+        iosAvatarStorageModule,
+        iosContactsModule,
+        iosAttachmentsModule,
         iosBackupModule,
         platformMediaModule,
         platformOcrModule,
         platformVoiceModule,
-        iosMembershipModule
+        iosMembershipModule,
+        iosNotificationModule,
+        iosSettingsModule
     )
 
 /** Starts Koin once, before the first screen; the iOS counterpart of `initializeAndroidDependencyInjection`. */
