@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, kotlinx.cinterop.ExperimentalForeignApi::class)
 
 package com.cbgm.sparrow.data.database.security
 
@@ -6,9 +6,13 @@ import com.cbgm.sparrow.core.crypto.SodiumRuntime
 import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.security.KeychainItem
 import com.ionspin.kotlin.crypto.aead.AuthenticatedEncryptionWithAssociatedData
-import com.ionspin.kotlin.crypto.util.LibsodiumRandom
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSCondition
+import platform.Security.SecRandomCopyBytes
+import platform.Security.errSecSuccess
+import platform.Security.kSecRandomDefault
 
 /**
  * The iOS counterpart of AndroidDatabaseKeyStorage. The random database key lives in the device-only Keychain (the
@@ -61,6 +65,8 @@ internal class IosDatabaseKeyStorage(
 
     override suspend fun unlock(patternKey: ByteArray): Boolean =
         withContext(ioDispatcher) {
+            // Before the lock: initializing may suspend and resume on another thread.
+            SodiumRuntime.initialize().getOrThrow()
             locked {
                 if (key != null) return@locked true
                 val stored = readStored() as? StoredKey.Bound ?: return@locked false
@@ -73,6 +79,7 @@ internal class IosDatabaseKeyStorage(
 
     override suspend fun bindToPattern(patternKey: ByteArray, salt: ByteArray) {
         withContext(ioDispatcher) {
+            SodiumRuntime.initialize().getOrThrow()
             locked {
                 require(salt.size == SALT_SIZE) { "The pattern salt has an invalid length" }
                 val nonce = randomBytes(NONCE_SIZE)
@@ -142,8 +149,8 @@ internal class IosDatabaseKeyStorage(
         }
     }
 
+    /** Needs libsodium initialized ([bindToPattern] does that). */
     private fun encrypt(plainKey: ByteArray, patternKey: ByteArray, nonce: ByteArray): ByteArray {
-        SodiumRuntime.initialize().getOrThrow()
         val message = plainKey.toUByteArray()
         val sodiumKey = patternKey.toUByteArray()
         return try {
@@ -159,9 +166,8 @@ internal class IosDatabaseKeyStorage(
         }
     }
 
-    /** The key opened with [patternKey], or null when the pattern key does not fit. */
+    /** The key opened with [patternKey], or null when it does not fit. Needs libsodium initialized ([unlock] does that). */
     private fun decrypt(stored: StoredKey.Bound, patternKey: ByteArray): ByteArray? {
-        SodiumRuntime.initialize().getOrThrow()
         val sodiumKey = patternKey.toUByteArray()
         return try {
             AuthenticatedEncryptionWithAssociatedData.xChaCha20Poly1305IetfDecrypt(
@@ -188,10 +194,12 @@ internal class IosDatabaseKeyStorage(
         }
     }
 
+    // The system generator: the database driver creates keys outside a coroutine, where libsodium can't be initialized.
     private fun randomBytes(size: Int): ByteArray {
-        SodiumRuntime.initialize().getOrThrow()
-        val random = LibsodiumRandom.buf(size)
-        return random.toByteArray().also { random.fill(0U) }
+        val bytes = ByteArray(size)
+        val status = bytes.usePinned { pinned -> SecRandomCopyBytes(kSecRandomDefault, size.toULong(), pinned.addressOf(0)) }
+        check(status == errSecSuccess) { "The system random generator failed ($status)" }
+        return bytes
     }
 
     private fun ByteArray.toUByteArray(): UByteArray = UByteArray(size) { index -> this[index].toUByte() }
