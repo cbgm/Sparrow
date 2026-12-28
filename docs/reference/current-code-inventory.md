@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5409**
+- Declarations detected: **5412**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -361,6 +361,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ChangePhoneNumberUiEvent` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/changenumber/model/ChangePhoneNumberUiEvent.kt` |
 | `ChangePhoneNumberUiState` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/changenumber/model/ChangePhoneNumberUiState.kt` |
 | `NoMailboxRoutes` | object | `commonTest` | `feature/identity/src/commonTest/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/NoMailboxRoutes.kt` |
+| `IosPrivateKeyStorage` | class | `iosMain` | `feature/identity/src/iosMain/kotlin/com/cbgm/sparrow/feature/identity/device/IosPrivateKeyStorage.kt` |
 
 ### `:feature:backup`
 
@@ -3686,6 +3687,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SecureGroupMessageUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/SecureGroupMessageUseCase.kt` |
 | `UpdateOwnGroupPhoneNumberUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/UpdateOwnGroupPhoneNumberUseCase.kt` |
 | `GroupMembershipStateMachineTest` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/policy/GroupMembershipStateMachineTest.kt` |
+| `IosGroupKeyStore` | class | `iosMain` | `feature/membership/src/iosMain/kotlin/com/cbgm/sparrow/feature/membership/device/IosGroupKeyStore.kt` |
 
 ### `:feature:attachments`
 
@@ -4346,6 +4348,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `BackupCorruptedException` | class | `commonMain` | `core/crypto/src/commonMain/kotlin/com/cbgm/sparrow/core/crypto/backup/BackupArchiveCipher.kt` |
 | `BackupPasswordException` | class | `commonMain` | `core/crypto/src/commonMain/kotlin/com/cbgm/sparrow/core/crypto/backup/BackupArchiveCipher.kt` |
 | `SodiumBackupArchiveCipher` | class | `commonMain` | `core/crypto/src/commonMain/kotlin/com/cbgm/sparrow/core/crypto/backup/SodiumBackupArchiveCipher.kt` |
+| `KeychainKeyCipher` | class | `iosMain` | `core/crypto/src/iosMain/kotlin/com/cbgm/sparrow/core/crypto/keychain/KeychainKeyCipher.kt` |
 
 ### `:protocol`
 
