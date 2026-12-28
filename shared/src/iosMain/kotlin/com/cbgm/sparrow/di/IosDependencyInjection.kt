@@ -3,6 +3,7 @@ package com.cbgm.sparrow.di
 import com.cbgm.sparrow.BuildKonfig
 import com.cbgm.sparrow.data.database.di.iosDatabaseModule
 import com.cbgm.sparrow.data.datastore.di.iosDataStoreModule
+import com.cbgm.sparrow.device.installCrashReportFile
 import com.cbgm.sparrow.feature.applock.di.platformAppLockModule
 import com.cbgm.sparrow.feature.attachments.di.iosAttachmentsModule
 import com.cbgm.sparrow.feature.avatar.di.iosAvatarStorageModule
@@ -53,6 +54,7 @@ private fun iosApplicationModules(phoneAuth: FirebasePhoneAuthBridge): List<Modu
 @OptIn(KoinViewModelScopeApi::class, ExperimentalNativeApi::class)
 fun initializeIosDependencyInjection(phoneAuth: FirebasePhoneAuthBridge) {
     if (applicationKoin != null) return
+    installCrashReportFile()
     applicationKoin =
         startKoin {
             options(viewModelScopeFactory())
