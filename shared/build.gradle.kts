@@ -144,6 +144,10 @@ kotlin {
             implementation(libs.okio)
         }
 
+        iosMain.dependencies {
+            implementation(projects.data.database)
+        }
+
         commonTest.dependencies {
             implementation(libs.bundles.kmp.testing)
         }

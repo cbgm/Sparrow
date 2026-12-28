@@ -1,7 +1,5 @@
 package com.cbgm.sparrow.feature.backup.di
 
-import com.cbgm.sparrow.data.database.backup.IosLocalDataSnapshot
-import com.cbgm.sparrow.data.database.backup.LocalDataSnapshot
 import com.cbgm.sparrow.feature.backup.data.datasource.BackupDocumentDataSource
 import com.cbgm.sparrow.feature.backup.device.AppRestarter
 import com.cbgm.sparrow.feature.backup.device.IdentityOnlyBackupCodec
@@ -15,5 +13,4 @@ val iosBackupModule =
         single<IdentityOnlyBackupCodec> { IosIdentityOnlyBackupCodec() }
         single<AppRestarter> { IosAppRestarter() }
         single<BackupDocumentDataSource> { IosBackupDocumentDataSource() }
-        single<LocalDataSnapshot> { IosLocalDataSnapshot() }
     }

@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5407**
+- Declarations detected: **5409**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -812,7 +812,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `EncryptedFileSystem` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/security/EncryptedFileSystem.kt` |
 | `AndroidStoredFileEncryption` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/security/AndroidStoredFileEncryption.kt` |
 | `EncryptedFileSystemTest` | class | `androidHostTest` | `data/database/src/androidHostTest/kotlin/com/cbgm/sparrow/data/database/security/EncryptedFileSystemTest.kt` |
-| `IosDatabaseKeyProtection` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/security/IosDatabaseKeyProtection.kt` |
 | `AndroidDatabaseKeyStorage` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/security/AndroidDatabaseKeyStorage.kt` |
 | `DatabaseFiles` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/security/DatabaseFiles.kt` |
 | `EncryptedDatabaseDriver` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/security/EncryptedDatabaseDriver.kt` |
@@ -824,6 +823,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `StoredFile` | data class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/backup/LocalDataSnapshot.kt` |
 | `AndroidLocalDataSnapshot` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/backup/AndroidLocalDataSnapshot.kt` |
 | `IosLocalDataSnapshot` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/backup/IosLocalDataSnapshot.kt` |
+| `IosDatabaseKeyStorage` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/security/IosDatabaseKeyStorage.kt` |
+| `IosEncryptedDatabaseDriver` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/security/IosEncryptedDatabaseDriver.kt` |
 
 ### `:feature:contactimport`
 
@@ -4290,6 +4291,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ExpectedReview` | class | `commonTest` | `core/util/src/commonTest/kotlin/com/cbgm/sparrow/core/util/result/SafeCallTest.kt` |
 | `SafeCallTest` | class | `commonTest` | `core/util/src/commonTest/kotlin/com/cbgm/sparrow/core/util/result/SafeCallTest.kt` |
 | `CalendarDate` | data class | `commonMain` | `core/util/src/commonMain/kotlin/com/cbgm/sparrow/core/util/time/CalendarDate.kt` |
+| `KeychainItem` | class | `iosMain` | `core/util/src/iosMain/kotlin/com/cbgm/sparrow/core/util/security/KeychainItem.kt` |
 
 ### `:core:crypto`
 

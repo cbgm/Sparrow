@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.di
 
 import com.cbgm.sparrow.BuildKonfig
+import com.cbgm.sparrow.data.database.di.iosDatabaseModule
 import com.cbgm.sparrow.data.datastore.di.iosDataStoreModule
 import com.cbgm.sparrow.feature.applock.di.platformAppLockModule
 import com.cbgm.sparrow.feature.backup.di.iosBackupModule
@@ -23,6 +24,7 @@ private var applicationKoin: Koin? = null
 private val iosApplicationModules: List<Module> =
     listOf(
         iosDataStoreModule,
+        iosDatabaseModule,
         platformAppLockModule,
         iosBackupModule,
         platformMediaModule,
