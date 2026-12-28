@@ -23,6 +23,7 @@ import platform.Contacts.CNLabeledValue
 import platform.Contacts.CNMutableContact
 import platform.Contacts.CNPhoneNumber
 import platform.Contacts.CNSaveRequest
+import platform.Contacts.predicateForContactsMatchingPhoneNumber
 import platform.Foundation.NSError
 import platform.Foundation.NSString
 import platform.Foundation.create
