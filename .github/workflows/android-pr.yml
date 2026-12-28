@@ -38,7 +38,7 @@ jobs:
             echo "::error::Set the CONTROL_PLANE_DIRECTORY_URL repository variable."
             exit 1
           fi
-          printf 'controlPlaneDirectoryUrl=%s\n' "$CONTROL_PLANE_DIRECTORY_URL" > local.properties
+          printf 'CONTROL_PLANE_DIRECTORY_URL=%s\n' "$CONTROL_PLANE_DIRECTORY_URL" > local.properties
 
       - name: Build Android Debug APK
         run: ./gradlew :androidApp:assembleWebsiteDebug --no-daemon --stacktrace --console=plain
@@ -80,7 +80,7 @@ jobs:
             echo "::error::Set the CONTROL_PLANE_DIRECTORY_URL repository variable."
             exit 1
           fi
-          printf 'controlPlaneDirectoryUrl=%s\n' "$CONTROL_PLANE_DIRECTORY_URL" > local.properties
+          printf 'CONTROL_PLANE_DIRECTORY_URL=%s\n' "$CONTROL_PLANE_DIRECTORY_URL" > local.properties
 
       - name: Run Quality Checks
         run: ./gradlew qualityCheck -x verifyArchitectureReport --no-daemon --stacktrace --console=plain
@@ -129,7 +129,7 @@ jobs:
             echo "::error::Set the CONTROL_PLANE_DIRECTORY_URL repository variable."
             exit 1
           fi
-          printf 'controlPlaneDirectoryUrl=%s\n' "$CONTROL_PLANE_DIRECTORY_URL" > local.properties
+          printf 'CONTROL_PLANE_DIRECTORY_URL=%s\n' "$CONTROL_PLANE_DIRECTORY_URL" > local.properties
 
       - name: Enable KVM
         run: |

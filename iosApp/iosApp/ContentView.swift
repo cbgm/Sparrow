@@ -1,10 +1,10 @@
-import UIKit
-import SwiftUI
 import Shared
+import SwiftUI
+import UIKit
 
 struct ComposeView: UIViewControllerRepresentable {
     func makeUIViewController(context: Self.Context) -> UIViewController {
-        MainViewControllerKt.MainViewController()
+        MainViewControllerKt.MainViewController(phoneSignIn: FirebaseSdkPhoneSignIn())
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Self.Context) {}

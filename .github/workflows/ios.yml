@@ -51,12 +51,29 @@ jobs:
       - name: Create local.properties
         env:
           CONTROL_PLANE_DIRECTORY_URL: ${{ vars.CONTROL_PLANE_DIRECTORY_URL }}
+          # The iOS app in the app's Firebase project, for the phone sign-in (no GoogleService-Info.plist).
+          FIREBASE_IOS_APP_ID: ${{ vars.FIREBASE_IOS_APP_ID }}
+          FIREBASE_IOS_API_KEY: ${{ vars.FIREBASE_IOS_API_KEY }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          # Optional: Firebase test mode with this code, for the project's test numbers.
+          DEBUG_SMS_CODE: ${{ vars.DEBUG_SMS_CODE }}
         run: |
           if [ -z "$CONTROL_PLANE_DIRECTORY_URL" ]; then
             echo "::error::Set the CONTROL_PLANE_DIRECTORY_URL repository variable."
             exit 1
           fi
-          printf 'controlPlaneDirectoryUrl=%s\n' "$CONTROL_PLANE_DIRECTORY_URL" > local.properties
+          if [ -z "$FIREBASE_IOS_APP_ID" ] || [ -z "$FIREBASE_IOS_API_KEY" ] || [ -z "$FIREBASE_PROJECT_ID" ]; then
+            echo "::warning::Phone verification is off: set FIREBASE_IOS_APP_ID, FIREBASE_IOS_API_KEY and FIREBASE_PROJECT_ID."
+          fi
+          {
+            echo "CONTROL_PLANE_DIRECTORY_URL=$CONTROL_PLANE_DIRECTORY_URL"
+            echo "FIREBASE_IOS_APP_ID=$FIREBASE_IOS_APP_ID"
+            echo "FIREBASE_IOS_API_KEY=$FIREBASE_IOS_API_KEY"
+            echo "FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID"
+            echo "DEBUG_SMS_CODE=$DEBUG_SMS_CODE"
+          } > local.properties
+          # Firebase's reCAPTCHA check returns through this URL scheme (iosApp/Configuration/Config.xcconfig).
+          echo "FIREBASE_URL_SCHEME=app-${FIREBASE_IOS_APP_ID//:/-}" >> "$GITHUB_ENV"
 
       - name: Compile Shared Framework for the Simulator
         run: |
@@ -77,6 +94,7 @@ jobs:
             -arch arm64 \
             SYMROOT="$PWD/iosApp/build" \
             CODE_SIGNING_ALLOWED=NO \
+            FIREBASE_URL_SCHEME="$FIREBASE_URL_SCHEME" \
             build 2>&1 | tee ios-results/xcodebuild.log
 
       - name: Start App in the Simulator
@@ -134,6 +152,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            FIREBASE_URL_SCHEME="$FIREBASE_URL_SCHEME" \
             build 2>&1 | tee xcodebuild-device.log
           mkdir -p ipa/Payload
           cp -R iosApp/build/Debug-iphoneos/Sparrow.app ipa/Payload/

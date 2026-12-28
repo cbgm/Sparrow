@@ -24,6 +24,19 @@ buildkonfig {
         // The app's Firebase project for the phone sign-in (no google-services.json).
         buildConfigField(STRING, "FIREBASE_APP_ID", localProperties.get(key = "FIREBASE_APP_ID", defaultValue = ""), const = true)
         buildConfigField(STRING, "FIREBASE_API_KEY", localProperties.get(key = "FIREBASE_API_KEY", defaultValue = ""), const = true)
+        // The iOS app is its own app in the same Firebase project (bundle ID com.cbgm.sparrow.Sparrow).
+        buildConfigField(
+            STRING,
+            "FIREBASE_IOS_APP_ID",
+            localProperties.get(key = "FIREBASE_IOS_APP_ID", defaultValue = ""),
+            const = true
+        )
+        buildConfigField(
+            STRING,
+            "FIREBASE_IOS_API_KEY",
+            localProperties.get(key = "FIREBASE_IOS_API_KEY", defaultValue = ""),
+            const = true
+        )
         buildConfigField(
             STRING,
             "FIREBASE_PROJECT_ID",
@@ -56,6 +69,19 @@ buildkonfig {
         // The app's Firebase project for the phone sign-in (no google-services.json).
         buildConfigField(STRING, "FIREBASE_APP_ID", localProperties.get(key = "FIREBASE_APP_ID", defaultValue = ""), const = true)
         buildConfigField(STRING, "FIREBASE_API_KEY", localProperties.get(key = "FIREBASE_API_KEY", defaultValue = ""), const = true)
+        // The iOS app is its own app in the same Firebase project (bundle ID com.cbgm.sparrow.Sparrow).
+        buildConfigField(
+            STRING,
+            "FIREBASE_IOS_APP_ID",
+            localProperties.get(key = "FIREBASE_IOS_APP_ID", defaultValue = ""),
+            const = true
+        )
+        buildConfigField(
+            STRING,
+            "FIREBASE_IOS_API_KEY",
+            localProperties.get(key = "FIREBASE_IOS_API_KEY", defaultValue = ""),
+            const = true
+        )
         buildConfigField(
             STRING,
             "FIREBASE_PROJECT_ID",

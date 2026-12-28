@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		5C1A0E2B7D3F4A6B8C9D0E11 /* SQLCipher in Frameworks */ = {isa = PBXBuildFile; productRef = 5C1A0E2B7D3F4A6B8C9D0E12 /* SQLCipher */; };
+		5C1A0E2B7D3F4A6B8C9D0E21 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 5C1A0E2B7D3F4A6B8C9D0E22 /* FirebaseAuth */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -46,6 +47,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5C1A0E2B7D3F4A6B8C9D0E11 /* SQLCipher in Frameworks */,
+				5C1A0E2B7D3F4A6B8C9D0E21 /* FirebaseAuth in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -91,6 +93,7 @@
 			name = iosApp;
 			packageProductDependencies = (
 				5C1A0E2B7D3F4A6B8C9D0E12 /* SQLCipher */,
+				5C1A0E2B7D3F4A6B8C9D0E22 /* FirebaseAuth */,
 			);
 			productName = iosApp;
 			productReference = AA83193580E0ED74A999CB46 /* Sparrow.app */;
@@ -122,6 +125,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				5C1A0E2B7D3F4A6B8C9D0E13 /* XCRemoteSwiftPackageReference "SQLCipher.swift" */,
+				5C1A0E2B7D3F4A6B8C9D0E23 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 65E0DBD75BF3644F17228539 /* Products */;
@@ -405,6 +409,14 @@
 				minimumVersion = 4.9.0;
 			};
 		};
+		5C1A0E2B7D3F4A6B8C9D0E23 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -412,6 +424,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 5C1A0E2B7D3F4A6B8C9D0E13 /* XCRemoteSwiftPackageReference "SQLCipher.swift" */;
 			productName = SQLCipher;
+		};
+		5C1A0E2B7D3F4A6B8C9D0E22 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5C1A0E2B7D3F4A6B8C9D0E23 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

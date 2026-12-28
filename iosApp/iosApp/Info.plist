@@ -16,5 +16,16 @@
     <string>Sparrow uses on-device speech recognition when you choose to transcribe a voice message.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to unlock Sparrow.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(FIREBASE_URL_SCHEME)</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

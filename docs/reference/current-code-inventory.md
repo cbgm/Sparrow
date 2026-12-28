@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5412**
+- Declarations detected: **5417**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -61,6 +61,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `RelayLocalDeviceIdentityStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/RelayLocalDeviceIdentityStartupTask.kt` |
 | `RepairPhoneNumberDisplayNamesStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/RepairPhoneNumberDisplayNamesStartupTask.kt` |
 | `StartPhoneNumberAnnouncementObserverStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartPhoneNumberAnnouncementObserverStartupTask.kt` |
+| `FirebasePhoneSignInCallback` | interface | `iosMain` | `shared/src/iosMain/kotlin/com/cbgm/sparrow/device/FirebasePhoneSignIn.kt` |
+| `FirebasePhoneSignIn` | interface | `iosMain` | `shared/src/iosMain/kotlin/com/cbgm/sparrow/device/FirebasePhoneSignIn.kt` |
 | `IOSPlatform` | class | `iosMain` | `shared/src/iosMain/kotlin/com/cbgm/sparrow/device/Platform.ios.kt` |
 
 ### `:data:datastore`
@@ -306,7 +308,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `PhoneVerificationStageUi` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/verification/model/PhoneVerificationUiState.kt` |
 | `PhoneVerificationUiState` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/verification/model/PhoneVerificationUiState.kt` |
 | `FirebasePhoneVerificationRepository` | class | `androidMain` | `feature/identity/src/androidMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/FirebasePhoneVerificationRepository.kt` |
-| `FirebaseProject` | class | `androidMain` | `feature/identity/src/androidMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/FirebasePhoneVerificationRepository.kt` |
 | `AndroidPrivateKeyStorage` | class | `androidMain` | `feature/identity/src/androidMain/kotlin/com/cbgm/sparrow/feature/identity/device/AndroidPrivateKeyStorage.kt` |
 | `EncryptedBlob` | data class | `androidMain` | `feature/identity/src/androidMain/kotlin/com/cbgm/sparrow/feature/identity/device/AndroidPrivateKeyStorage.kt` |
 | `DebugSmsNotifier` | class | `androidMain` | `feature/identity/src/androidMain/kotlin/com/cbgm/sparrow/feature/identity/device/DebugSmsNotifier.kt` |
@@ -329,6 +330,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AndroidPrivateKeyStorageTest` | class | `androidDeviceTest` | `feature/identity/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/identity/device/AndroidPrivateKeyStorageTest.kt` |
 | `IdentityCryptoTest` | class | `androidDeviceTest` | `feature/identity/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/identity/device/IdentityCryptoTest.kt` |
 | `IdentityLocalResetHandler` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/IdentityLocalResetHandler.kt` |
+| `FirebaseProject` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/FirebaseProject.kt` |
 | `LocalIdentityKeyRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/LocalIdentityKeyRepositoryImpl.kt` |
 | `LocalDeviceIdentity` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/LocalDeviceIdentity.kt` |
 | `PhoneNumberAnnouncement` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/PhoneNumberAnnouncement.kt` |
@@ -361,6 +363,9 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ChangePhoneNumberUiEvent` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/changenumber/model/ChangePhoneNumberUiEvent.kt` |
 | `ChangePhoneNumberUiState` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/presentation/changenumber/model/ChangePhoneNumberUiState.kt` |
 | `NoMailboxRoutes` | object | `commonTest` | `feature/identity/src/commonTest/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/NoMailboxRoutes.kt` |
+| `IosPhoneVerificationRepository` | class | `iosMain` | `feature/identity/src/iosMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/IosPhoneVerificationRepository.kt` |
+| `FirebasePhoneAuthBridge` | interface | `iosMain` | `feature/identity/src/iosMain/kotlin/com/cbgm/sparrow/feature/identity/device/FirebasePhoneAuthBridge.kt` |
+| `FirebasePhoneAuthCallback` | interface | `iosMain` | `feature/identity/src/iosMain/kotlin/com/cbgm/sparrow/feature/identity/device/FirebasePhoneAuthBridge.kt` |
 | `IosPrivateKeyStorage` | class | `iosMain` | `feature/identity/src/iosMain/kotlin/com/cbgm/sparrow/feature/identity/device/IosPrivateKeyStorage.kt` |
 
 ### `:feature:backup`

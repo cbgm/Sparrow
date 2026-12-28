@@ -5,6 +5,7 @@ import com.cbgm.sparrow.data.database.di.iosDatabaseModule
 import com.cbgm.sparrow.data.datastore.di.iosDataStoreModule
 import com.cbgm.sparrow.feature.applock.di.platformAppLockModule
 import com.cbgm.sparrow.feature.backup.di.iosBackupModule
+import com.cbgm.sparrow.feature.identity.device.FirebasePhoneAuthBridge
 import com.cbgm.sparrow.feature.identity.di.DEBUG_SMS_CODE_PROPERTY
 import com.cbgm.sparrow.feature.identity.di.FIREBASE_API_KEY_PROPERTY
 import com.cbgm.sparrow.feature.identity.di.FIREBASE_APP_ID_PROPERTY
@@ -23,11 +24,11 @@ import kotlin.experimental.ExperimentalNativeApi
 
 private var applicationKoin: Koin? = null
 
-private val iosApplicationModules: List<Module> =
+private fun iosApplicationModules(phoneAuth: FirebasePhoneAuthBridge): List<Module> =
     listOf(
         iosDataStoreModule,
         iosDatabaseModule,
-        iosIdentityStorageModule,
+        iosIdentityStorageModule(phoneAuth),
         platformAppLockModule,
         iosBackupModule,
         platformMediaModule,
@@ -38,15 +39,15 @@ private val iosApplicationModules: List<Module> =
 
 /** Starts Koin once, before the first screen; the iOS counterpart of `initializeAndroidDependencyInjection`. */
 @OptIn(KoinViewModelScopeApi::class, ExperimentalNativeApi::class)
-fun initializeIosDependencyInjection() {
+fun initializeIosDependencyInjection(phoneAuth: FirebasePhoneAuthBridge) {
     if (applicationKoin != null) return
     applicationKoin =
         startKoin {
             options(viewModelScopeFactory())
             properties(
                 mapOf(
-                    FIREBASE_APP_ID_PROPERTY to BuildKonfig.FIREBASE_APP_ID,
-                    FIREBASE_API_KEY_PROPERTY to BuildKonfig.FIREBASE_API_KEY,
+                    FIREBASE_APP_ID_PROPERTY to BuildKonfig.FIREBASE_IOS_APP_ID,
+                    FIREBASE_API_KEY_PROPERTY to BuildKonfig.FIREBASE_IOS_API_KEY,
                     FIREBASE_PROJECT_ID_PROPERTY to BuildKonfig.FIREBASE_PROJECT_ID
                 )
             )
@@ -54,6 +55,6 @@ fun initializeIosDependencyInjection() {
             if (Platform.isDebugBinary) {
                 properties(mapOf(DEBUG_SMS_CODE_PROPERTY to BuildKonfig.DEBUG_SMS_CODE))
             }
-            modules(commonApplicationModules + iosApplicationModules)
+            modules(commonApplicationModules + iosApplicationModules(phoneAuth))
         }.koin
 }

@@ -3,7 +3,7 @@
 ## 1. Make sure `local.properties` contains the directory URL
 
 ```properties
-controlPlaneDirectoryUrl=https://example.com/control-planes.json
+CONTROL_PLANE_DIRECTORY_URL=https://example.com/control-planes.json
 ```
 
 The URL must return JSON containing `controlPlanes`. It can be served as `text/plain`.

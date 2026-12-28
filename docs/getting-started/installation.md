@@ -38,21 +38,21 @@ Create `local.properties` in the repository root if Android Studio did not creat
 entry and add:
 
 ```properties
-controlPlaneDirectoryUrl=https://gist.githubusercontent.com/cbgm/26bb9651e7d2d3fd464df02e8808387f/raw/522436a432e48b9f53f3210b76278e2217f126f8/gistfile1.txt
+CONTROL_PLANE_DIRECTORY_URL=https://gist.githubusercontent.com/cbgm/26bb9651e7d2d3fd464df02e8808387f/raw/522436a432e48b9f53f3210b76278e2217f126f8/gistfile1.txt
 ```
 
 Example on Windows:
 
 ```properties
 sdk.dir=C\\:\\Users\\Chris\\AppData\\Local\\Android\\Sdk
-controlPlaneDirectoryUrl=https://example.com/control-planes.json
+CONTROL_PLANE_DIRECTORY_URL=https://example.com/control-planes.json
 ```
 
 Example on macOS:
 
 ```properties
 sdk.dir=/Users/you/Library/Android/sdk
-controlPlaneDirectoryUrl=https://example.com/control-planes.json
+CONTROL_PLANE_DIRECTORY_URL=https://example.com/control-planes.json
 ```
 
 `local.properties` is local build configuration and should not be committed with machine-specific values.
