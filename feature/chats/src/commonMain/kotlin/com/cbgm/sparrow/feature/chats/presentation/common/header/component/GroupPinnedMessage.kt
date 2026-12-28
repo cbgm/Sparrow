@@ -43,6 +43,7 @@ import com.cbgm.sparrow.core.base.messagepart.ui.model.LocationUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.PollUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.TextUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.VoiceUi
+import com.cbgm.sparrow.core.base.messagepart.ui.model.imageVideoParts
 import com.cbgm.sparrow.core.ui.helper.darker
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
@@ -329,7 +330,7 @@ private fun PinnedMessageParts(
     parts.filterIsInstance<ExpenseBoardUi>().firstOrNull()?.let { board ->
         ExpenseBoardMessageContent(board = board, modifier = Modifier.fillMaxWidth())
     }
-    parts.filterIsInstance<ImageVideoUi>().takeIf(List<ImageVideoUi>::isNotEmpty)?.let { media ->
+    parts.imageVideoParts().takeIf(List<ImageVideoUi>::isNotEmpty)?.let { media ->
         PinnedMediaGrid(media = media, onMediaClick = onAttachmentClick)
     }
     parts.filterIsInstance<FileUi>().takeIf(List<FileUi>::isNotEmpty)?.let { files ->
