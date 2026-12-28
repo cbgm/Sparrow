@@ -5,9 +5,9 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Sparrow uses the camera to take your profile picture.</string>
+	<string>Sparrow uses the camera when you take a photo or video to send, take your profile picture or scan a QR code.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Sparrow uses your photo library to choose your profile picture.</string>
+	<string>Sparrow uses your photo library when you choose photos or videos to send or a profile picture.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Sparrow uses your location only when you choose to share your current location.</string>
     <key>NSMicrophoneUsageDescription</key>
@@ -18,6 +18,8 @@
 	<string>Sparrow shows which of your contacts use Sparrow, and adds or updates contacts in your phone book when you ask it to.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to unlock Sparrow.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<true/>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
