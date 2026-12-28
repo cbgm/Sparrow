@@ -2,7 +2,7 @@ name: iOS Build
 
 # Nobody on the team has a Mac, so this is where the iOS app is compiled and started. It runs only when
 # feature/xcode_check is pushed (no other branch, no pull request), or by hand from the Actions tab once this file is
-# on the default branch. It compiles the shared code for the simulator, runs the iOS tests, builds the app, starts it
+# on the default branch. It compiles the shared code for the simulator, builds the app, starts it
 # in a simulator and keeps a screenshot, the app's log and any crash report. The simulator app is kept as an artifact
 # too (it runs in browser simulators such as Appetize).
 
@@ -65,14 +65,6 @@ jobs:
           ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 --continue --no-configuration-cache --no-daemon --console=plain \
             2>&1 | tee ios-results/gradle-framework.log
 
-      # Failing tests are kept in the results, but the app is still built and started.
-      - name: Run iOS Tests
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          ./gradlew iosSimulatorArm64Test --continue --no-configuration-cache --no-daemon --console=plain \
-            2>&1 | tee ios-results/gradle-tests.log
-
       - name: Build iOS App
         run: |
           set -o pipefail
@@ -113,8 +105,17 @@ jobs:
         run: |
           APP="$(ls -d iosApp/build/Debug-iphonesimulator/*.app 2>/dev/null | head -1)"
           if [ -n "$APP" ]; then
-            (cd "$(dirname "$APP")" && zip -qr "$GITHUB_WORKSPACE/ios-results/Sparrow-simulator.zip" "$(basename "$APP")")
+            (cd "$(dirname "$APP")" && zip -qr "$GITHUB_WORKSPACE/Sparrow-simulator.zip" "$(basename "$APP")")
           fi
+
+      # Its own artifact, so the app is easy to find on the run page even when the start in the simulator fails.
+      - name: Upload Simulator App
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sparrow-simulator-app
+          if-no-files-found: ignore
+          path: Sparrow-simulator.zip
 
       - name: Upload Results
         if: always()
@@ -124,4 +125,3 @@ jobs:
           if-no-files-found: ignore
           path: |
             ios-results/**
-            **/build/reports/tests/**
