@@ -1,4 +1,4 @@
-@file:OptIn(kotlinx.cinterop.BetaInteropApi::class, kotlinx.cinterop.ExperimentalForeignApi::class)
+@file:OptIn(kotlinx.cinterop.BetaInteropApi::class, kotlinx.cinterop.ExperimentalForeignApi::class, ExperimentalNativeApi::class)
 
 package com.cbgm.sparrow.device
 
@@ -12,20 +12,24 @@ import platform.Foundation.writeToFile
 import kotlin.concurrent.AtomicInt
 import kotlin.experimental.ExperimentalNativeApi
 import kotlin.native.Platform
+import kotlin.native.ReportUnhandledExceptionHook
+import kotlin.native.setUnhandledExceptionHook
 
 private val installed = AtomicInt(0)
+
+// The hook that was there before; it still runs after the file is written (it ends the app).
+private var previousHook: ReportUnhandledExceptionHook? = null
 
 /**
  * Debug builds only: an uncaught Kotlin exception is written to `last-crash.txt` in the app's Documents folder before
  * the app ends. iOS's own crash report leaves out the exception's message; this file has it, with the full stack trace,
  * and the Files app shows it under "On My iPhone > Sparrow" (Info.plist: UIFileSharingEnabled).
  */
-@OptIn(ExperimentalNativeApi::class)
 internal fun installCrashReportFile() {
     if (!Platform.isDebugBinary || !installed.compareAndSet(0, 1)) return
-    val previous = setUnhandledExceptionHook { throwable ->
+    previousHook = setUnhandledExceptionHook { throwable ->
         runCatching { writeCrashReport(throwable.stackTraceToString()) }
-        previous?.invoke(throwable)
+        previousHook?.invoke(throwable)
     }
 }
 
