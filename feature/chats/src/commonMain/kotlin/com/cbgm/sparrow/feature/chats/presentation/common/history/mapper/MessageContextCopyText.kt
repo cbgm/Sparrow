@@ -18,7 +18,7 @@ internal fun Flow<MessageContextUiState<MessageBubbleUi>>.withCopyText(
     flatMapLatest { context ->
         val message = context.message
         val text = message?.textOrNull()?.takeIf(String::isNotBlank)
-        val voicePartId = message?.parts?.filterIsInstance<VoiceUi>()?.firstOrNull()?.id
+        val voicePartId = message?.parts?.mapNotNull { it as? VoiceUi }?.firstOrNull()?.id
         val copyText =
             when {
                 text != null -> flowOf(text)

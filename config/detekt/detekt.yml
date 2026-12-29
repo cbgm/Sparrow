@@ -652,6 +652,10 @@ style:
         reason: 'Use the Sparrow logger instead of print.'
       - value: 'java.io.PrintStream.println'
         reason: 'Use the Sparrow logger instead of println.'
+      - value: 'kotlin.collections.filterIsInstance'
+        reason: 'Kotlin/Native on iOS let parts of other types through; use mapNotNull { it as? Type }.'
+      - value: 'kotlinx.coroutines.flow.filterIsInstance'
+        reason: 'Kotlin/Native on iOS let values of other types through; use mapNotNull { it as? Type }.'
   ForbiddenNamedParam:
     active: false
     methods: [ ]

@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5428**
+- Declarations detected: **5429**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -1571,6 +1571,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `MessageReactionRepositoryImpl` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/data/repository/MessageReactionRepositoryImpl.kt` |
 | `NotesConversationRepositoryImpl` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/data/repository/NotesConversationRepositoryImpl.kt` |
 | `PhoneNumberChangeRepositoryImpl` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/data/repository/PhoneNumberChangeRepositoryImpl.kt` |
+| `PinnedGroupPollRepositoryImpl` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/data/repository/PinnedGroupPollRepositoryImpl.kt` |
 | `ActivateAuthorizedConversation` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/command/MessageCommand.kt` |
 | `DeleteOwnDirectMessage` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/command/MessageCommand.kt` |
 | `DeleteUnsentGroupMessage` | data class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/command/MessageCommand.kt` |

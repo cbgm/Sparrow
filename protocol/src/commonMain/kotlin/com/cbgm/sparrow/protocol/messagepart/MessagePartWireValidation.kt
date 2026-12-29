@@ -39,7 +39,7 @@ internal fun List<MessagePartDto>.requireValidWireMessageParts(
         require(part.id.isNotBlank()) { "Message part ID must not be blank" }
     }
 
-    val textParts = filterIsInstance<TextDto>()
+    val textParts = mapNotNull { it as? TextDto }
     require(textParts.size <= 1) { "A message can contain at most one text part" }
     textParts.singleOrNull()?.let { textPart ->
         require(textPart.text.isNotBlank()) { "Message text must not be blank" }

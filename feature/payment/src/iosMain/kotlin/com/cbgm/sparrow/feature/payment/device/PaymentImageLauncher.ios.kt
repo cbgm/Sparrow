@@ -63,8 +63,8 @@ actual fun PaymentImageLauncher(request: PaymentImageRequest?, onComplete: (Bool
 }
 
 private fun topViewController(): UIViewController? {
-    val scenes = UIApplication.sharedApplication.connectedScenes.filterIsInstance<UIWindowScene>()
-    var current = scenes.flatMap { it.windows.filterIsInstance<UIWindow>() }
+    val scenes = UIApplication.sharedApplication.connectedScenes.mapNotNull { it as? UIWindowScene }
+    var current = scenes.flatMap { it.windows.mapNotNull { it as? UIWindow } }
         .firstOrNull { it.isKeyWindow() }?.rootViewController
     while (current?.presentedViewController != null) current = current.presentedViewController
     return current

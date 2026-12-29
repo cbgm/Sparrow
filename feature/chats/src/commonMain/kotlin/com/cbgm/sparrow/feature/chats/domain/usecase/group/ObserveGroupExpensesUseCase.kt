@@ -38,7 +38,7 @@ class ObserveGroupExpensesUseCase(
         pins.observe(groupId)
             .map { pin ->
                 pin?.message?.parts
-                    ?.filterIsInstance<ExpenseBoard>()
+                    ?.mapNotNull { it as? ExpenseBoard }
                     ?.singleOrNull { board -> board.closedAtEpochMilliseconds == null }
             }.distinctUntilChanged()
             .flatMapLatest { board ->
@@ -64,8 +64,8 @@ class ObserveGroupExpensesUseCase(
                                     administration.currentMemberContactIds,
                                     currentContacts.associate { it.id to it.displayName.orEmpty() }
                                 ),
-                                expenses = parts.filterIsInstance<Expense>().filter { it.boardId == board.id },
-                                transfers = parts.filterIsInstance<PaymentTransfer>().filter { it.boardId == board.id }
+                                expenses = parts.mapNotNull { it as? Expense }.filter { it.boardId == board.id },
+                                transfers = parts.mapNotNull { it as? PaymentTransfer }.filter { it.boardId == board.id }
                             )
                         }
                     )

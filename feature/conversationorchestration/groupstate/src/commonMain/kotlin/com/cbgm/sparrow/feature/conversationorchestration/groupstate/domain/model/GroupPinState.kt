@@ -27,7 +27,7 @@ data class GroupPinState(
 ) {
     /** The pinned expense board that is still open, if any. */
     val activeExpenseBoard: ExpenseBoard?
-        get() = parts.orEmpty().filterIsInstance<ExpenseBoard>().firstOrNull { board -> board.closedAtEpochMilliseconds == null }
+        get() = parts.orEmpty().mapNotNull { it as? ExpenseBoard }.firstOrNull { board -> board.closedAtEpochMilliseconds == null }
 
     /** An open expense board exclusively occupies the pin slot until it is closed. */
     val hasActiveExpenseBoard: Boolean

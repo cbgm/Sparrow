@@ -208,7 +208,7 @@ internal class CircuitRunner internal constructor(
      */
     private fun publishStatus(hopCount: Int) {
         val active = slotStatuses.take(activeCount.value).map { slot -> slot.value }
-        val connected = active.filterIsInstance<CircuitStatus.Connected>()
+        val connected = active.mapNotNull { it as? CircuitStatus.Connected }
         val operators =
             (0 until activeCount.value)
                 .filter { slot -> slotStatuses[slot].value is CircuitStatus.Connected }

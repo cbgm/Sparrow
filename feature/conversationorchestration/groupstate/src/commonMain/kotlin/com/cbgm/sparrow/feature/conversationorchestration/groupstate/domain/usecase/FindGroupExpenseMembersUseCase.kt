@@ -21,7 +21,7 @@ class FindGroupExpenseMembersUseCase(
         safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID is missing" }
             val board = pinRepository.find(groupId).getOrThrow()?.parts
-                ?.filterIsInstance<ExpenseBoard>()
+                ?.mapNotNull { it as? ExpenseBoard }
                 ?.singleOrNull { it.closedAtEpochMilliseconds == null }
                 ?: error("Group expenses are not active")
 

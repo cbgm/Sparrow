@@ -217,7 +217,7 @@ class CreatePollViewModel(
         when (result) {
             MediaSelectionResultUi.Dismissed -> Unit
             is MediaSelectionResultUi.Error -> Unit
-            is MediaSelectionResultUi.Selected -> applySelectedMedia(result.media.filterIsInstance<VisualMediaSelectionUi>())
+            is MediaSelectionResultUi.Selected -> applySelectedMedia(result.media.mapNotNull { it as? VisualMediaSelectionUi })
         }
     }
 

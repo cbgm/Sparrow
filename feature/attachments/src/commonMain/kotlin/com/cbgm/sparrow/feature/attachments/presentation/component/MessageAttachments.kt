@@ -69,7 +69,7 @@ fun MessageAttachments(
         attachments.filter { attachment ->
             attachment is ImageUi || attachment is VideoUi || attachment is LocationUi
         }
-    val fileItems = attachments.filterIsInstance<FileUi>()
+    val fileItems = attachments.mapNotNull { it as? FileUi }
 
     if (previewAttachments.isNotEmpty()) {
         MessageAttachmentGrid(

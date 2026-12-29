@@ -12,5 +12,5 @@ class ObservePaymentTransfersUseCase(
 ) {
     operator fun invoke(groupId: String): Flow<List<PaymentTransfer>> =
         observeConversationParts(groupId, setOf(MessageAttachmentType.PAYMENT_TRANSFER))
-            .map { partsByMessageId -> partsByMessageId.values.flatten().filterIsInstance<PaymentTransfer>() }
+            .map { partsByMessageId -> partsByMessageId.values.flatten().mapNotNull { it as? PaymentTransfer } }
 }

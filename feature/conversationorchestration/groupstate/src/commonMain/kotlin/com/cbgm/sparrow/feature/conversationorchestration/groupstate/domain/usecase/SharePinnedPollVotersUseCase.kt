@@ -21,7 +21,7 @@ class SharePinnedPollVotersUseCase(
             val messageId = pin.messageId
             val parts = pin.parts
             if (messageId == null || parts == null || parts.none { part -> part is Poll }) return@safeSuspendCall pin
-            val stored = getMessageParts(messageId).getOrThrow().filterIsInstance<Poll>().associateBy(Poll::id)
+            val stored = getMessageParts(messageId).getOrThrow().mapNotNull { it as? Poll }.associateBy(Poll::id)
             pin.copy(parts = parts.map { part -> if (part is Poll) shared(pin.groupId, stored[part.id] ?: part) else part })
         }
 

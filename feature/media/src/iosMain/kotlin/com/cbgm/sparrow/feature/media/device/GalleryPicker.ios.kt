@@ -88,7 +88,7 @@ private class GalleryPickerDelegate(
     ) {
         picker.dismissViewControllerAnimated(true, completion = null)
 
-        val results = didFinishPicking.filterIsInstance<PHPickerResult>().take(config.maxItems)
+        val results = didFinishPicking.mapNotNull { it as? PHPickerResult }.take(config.maxItems)
         if (results.isEmpty()) {
             onDismissed()
             return

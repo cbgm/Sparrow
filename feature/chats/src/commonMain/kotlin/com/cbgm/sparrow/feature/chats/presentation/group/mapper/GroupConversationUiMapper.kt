@@ -256,13 +256,13 @@ private fun String?.toGroupReplyPreview(
 
 private fun List<MessagePart>?.toReplyPreviewText(): String? =
     this
-        ?.filterIsInstance<Text>()
+        ?.mapNotNull { it as? Text }
         ?.firstOrNull()
         ?.text
         ?.takeIf(String::isNotBlank)
-        ?: this?.filterIsInstance<Poll>()?.firstOrNull()?.question
+        ?: this?.mapNotNull { it as? Poll }?.firstOrNull()?.question
         ?: this
-            ?.filterIsInstance<File>()
+            ?.mapNotNull { it as? File }
             ?.firstOrNull()
             ?.fileName
             ?.takeIf(String::isNotBlank)

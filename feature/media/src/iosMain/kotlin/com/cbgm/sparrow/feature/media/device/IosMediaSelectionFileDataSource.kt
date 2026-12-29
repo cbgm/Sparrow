@@ -83,7 +83,7 @@ class IosMediaSelectionFileDataSource : MediaSelectionFileDataSource {
     override suspend fun deleteStale(keepPaths: Set<String>): Unit = withContext(Dispatchers.Default) {
         val folderPath = requireNotNull(folder.path)
         manager.contentsOfDirectoryAtPath(folderPath, error = null)
-            ?.filterIsInstance<String>()
+            ?.mapNotNull { it as? String }
             ?.filter { it.endsWith(".content") || it.endsWith(".preview") }
             ?.forEach { name ->
                 val oldPath = "$folderPath/$name"
