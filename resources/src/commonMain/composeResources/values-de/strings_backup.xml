@@ -10,7 +10,8 @@
     <string name="feature_backup_messages_subtitle">Alle Nachrichten · %1$d Chats</string>
     <string name="feature_backup_attachments">Anhänge</string>
     <string name="feature_backup_attachments_subtitle">Bilder, Videos, Dateien, Sprache · %1$s</string>
-    <string name="feature_backup_create">Sicherung erstellen</string>
+    <string name="feature_backup_create">Sicherung speichern</string>
+    <string name="feature_backup_share">Sicherung teilen</string>
     <string name="feature_backup_restore_hint">Zum Wiederherstellen Sparrow installieren, auf der ersten Seite auf Wiederherstellen tippen und die Datei wählen.</string>
     <string name="feature_backup_password_title">Passwort für die Sicherung</string>
     <string name="feature_backup_password_description">Die Datei lässt sich nur mit diesem Passwort öffnen. Sparrow kann es nicht wiederherstellen.</string>

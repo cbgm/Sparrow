@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5429**
+- Declarations detected: **5431**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -412,8 +412,10 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AndroidAppRestarter` | class | `androidMain` | `feature/backup/src/androidMain/kotlin/com/cbgm/sparrow/feature/backup/device/AndroidAppRestarter.kt` |
 | `AndroidIdentityOnlyBackupCodec` | class | `androidMain` | `feature/backup/src/androidMain/kotlin/com/cbgm/sparrow/feature/backup/device/AndroidIdentityOnlyBackupCodec.kt` |
 | `AndroidIdentityOnlyBackupCodecTest` | class | `androidDeviceTest` | `feature/backup/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/backup/device/AndroidIdentityOnlyBackupCodecTest.kt` |
+| `BackupFileProvider` | class | `androidMain` | `feature/backup/src/androidMain/kotlin/com/cbgm/sparrow/feature/backup/device/BackupFileProvider.kt` |
 | `BackupIdentityKeys` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/data/model/BackupIdentityKeys.kt` |
 | `BackupFromNewerAppException` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/domain/model/OpenedBackup.kt` |
+| `CreateSharedBackupUseCase` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/domain/usecase/CreateSharedBackupUseCase.kt` |
 | `RepairIdentityFromBackupUseCase` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/domain/usecase/RepairIdentityFromBackupUseCase.kt` |
 | `IdentityRepairViewModel` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/repair/IdentityRepairViewModel.kt` |
 | `IdentityRepairUiEvent` | interface | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/repair/model/IdentityRepairUiEvent.kt` |

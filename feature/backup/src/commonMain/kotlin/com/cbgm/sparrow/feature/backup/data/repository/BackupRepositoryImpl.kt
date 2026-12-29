@@ -59,6 +59,9 @@ internal class BackupRepositoryImpl(
             )
         }
 
+    override suspend fun shareDestination(fileName: String): Result<String> =
+        safeSuspendCall { withContext(ioDispatcher) { documents.shareDestination(fileName) } }
+
     override suspend fun create(
         content: BackupContent,
         password: CharArray,

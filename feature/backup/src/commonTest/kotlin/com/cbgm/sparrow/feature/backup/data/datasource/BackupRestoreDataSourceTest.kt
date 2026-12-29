@@ -171,6 +171,8 @@ class BackupRestoreDataSourceTest {
         override fun size(document: String): Long? = files[document]?.size?.toLong()
 
         override fun delete(destination: String) = Unit
+
+        override fun shareDestination(fileName: String): String = fileName
     }
 
     private class FakeSnapshot : LocalDataSnapshot {

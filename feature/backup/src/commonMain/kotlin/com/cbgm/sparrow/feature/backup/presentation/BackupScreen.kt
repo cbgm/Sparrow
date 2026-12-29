@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.cbgm.sparrow.core.ui.component.SparrowApprovalButton
 import com.cbgm.sparrow.core.ui.component.SparrowBanner
 import com.cbgm.sparrow.core.ui.component.SparrowCheckboxRow
+import com.cbgm.sparrow.core.ui.component.SparrowOutlinedButton
 import com.cbgm.sparrow.core.ui.component.SparrowScrollScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowSectionLabel
 import com.cbgm.sparrow.core.ui.component.SparrowTopBar
@@ -55,6 +56,7 @@ import com.cbgm.sparrow.resources.feature_backup_messages
 import com.cbgm.sparrow.resources.feature_backup_messages_subtitle
 import com.cbgm.sparrow.resources.feature_backup_never_description
 import com.cbgm.sparrow.resources.feature_backup_restore_hint
+import com.cbgm.sparrow.resources.feature_backup_share
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -106,6 +108,15 @@ fun BackupScreen(
                             )
                         }
                         Text(text = stringResource(Res.string.feature_backup_create), style = MaterialTheme.typography.bodyMedium)
+                    }
+                )
+                Spacer(Modifier.height(MaterialTheme.spacing.small))
+                SparrowOutlinedButton(
+                    onClick = { onUiEvent(BackupUiEvent.ShareClicked) },
+                    enabled = !uiState.isCreating,
+                    content = {
+                        Icon(imageVector = SparrowIcons.Share, contentDescription = null)
+                        Text(text = stringResource(Res.string.feature_backup_share), style = MaterialTheme.typography.bodyMedium)
                     }
                 )
                 uiState.result?.let { result ->

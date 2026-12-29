@@ -15,6 +15,9 @@ interface BackupRepository {
 
     suspend fun loadOverview(): Result<BackupOverview>
 
+    /** The address for a backup [fileName] that is shared instead of saved. */
+    suspend fun shareDestination(fileName: String): Result<String>
+
     /** Writes an encrypted backup of [content] to [destination], a document the user picked. */
     suspend fun create(
         content: BackupContent,

@@ -10,7 +10,8 @@
     <string name="feature_backup_messages_subtitle">All messages · %1$d chats</string>
     <string name="feature_backup_attachments">Attachments</string>
     <string name="feature_backup_attachments_subtitle">Pictures, videos, files, voice · %1$s</string>
-    <string name="feature_backup_create">Create backup</string>
+    <string name="feature_backup_create">Save backup</string>
+    <string name="feature_backup_share">Share backup</string>
     <string name="feature_backup_restore_hint">To restore, install Sparrow, tap Restore on the first screen and pick the file.</string>
     <string name="feature_backup_password_title">Backup password</string>
     <string name="feature_backup_password_description">The file can only be opened with this password. Sparrow cannot recover it.</string>

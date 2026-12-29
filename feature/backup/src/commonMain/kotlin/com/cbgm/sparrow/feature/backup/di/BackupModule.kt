@@ -7,6 +7,7 @@ import com.cbgm.sparrow.feature.backup.data.datasource.BackupStatusDataSource
 import com.cbgm.sparrow.feature.backup.data.repository.BackupRepositoryImpl
 import com.cbgm.sparrow.feature.backup.domain.repository.BackupRepository
 import com.cbgm.sparrow.feature.backup.domain.usecase.CreateBackupUseCase
+import com.cbgm.sparrow.feature.backup.domain.usecase.CreateSharedBackupUseCase
 import com.cbgm.sparrow.feature.backup.domain.usecase.LoadBackupOverviewUseCase
 import com.cbgm.sparrow.feature.backup.domain.usecase.ObserveLastBackupUseCase
 import com.cbgm.sparrow.feature.backup.domain.usecase.OpenBackupForRestoreUseCase
@@ -54,6 +55,7 @@ val backupModule =
                 exportGroupKeys = get()
             )
         }
+        factory { CreateSharedBackupUseCase(repository = get(), createBackup = get()) }
         factory { OpenBackupForRestoreUseCase(repository = get(), checkRestorableIdentity = get()) }
         factory { RestoreBackupDataUseCase(repository = get(), restoreGroupKeys = get()) }
         factory { RepairIdentityFromBackupUseCase(repository = get(), repairIdentityKeys = get()) }
@@ -69,7 +71,8 @@ val backupModule =
             BackupViewModel(
                 observeLastBackup = get(),
                 loadBackupOverview = get(),
-                createBackup = get()
+                createBackup = get(),
+                createSharedBackup = get()
             )
         }
 

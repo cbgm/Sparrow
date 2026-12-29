@@ -13,6 +13,8 @@ sealed interface BackupUiEvent {
 
     data object CreateClicked : BackupUiEvent
 
+    data object ShareClicked : BackupUiEvent
+
     data class PasswordChanged(
         val password: String
     ) : BackupUiEvent
@@ -29,6 +31,9 @@ sealed interface BackupUiEvent {
     data class DestinationChosen(
         val destination: String?
     ) : BackupUiEvent
+
+    /** The share sheet for [BackupUiState.sharedBackup] closed. */
+    data object ShareClosed : BackupUiEvent
 
     data object ResultDismissed : BackupUiEvent
 }
