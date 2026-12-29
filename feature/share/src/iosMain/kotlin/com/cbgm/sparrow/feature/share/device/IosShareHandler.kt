@@ -12,9 +12,9 @@ import platform.Foundation.NSURL
 
 /**
  * Takes what another app hands to Sparrow, the iOS counterpart of AndroidShareIntentHandler: a file opened in Sparrow
- * ("Open in Sparrow", Info.plist: CFBundleDocumentTypes) or what was shared through the share extension
- * (ShareHandoff.swift). The files are copied right away; "Send to" opens once the copies are ready. The copies iOS put
- * into Documents/Inbox and the ones ShareHandoff wrote to the temporary folder are deleted afterwards.
+ * ("Open in Sparrow", Info.plist: CFBundleDocumentTypes) or what was shared through the share extension; ShareHandoff.swift
+ * hands both over as copies in the temporary folder. The files are copied right away; "Send to" opens once the copies
+ * are ready. ShareHandoff's copies are deleted afterwards.
  */
 class IosShareHandler(
     private val receiveSharedContent: ReceiveSharedContentUseCase,
@@ -33,7 +33,7 @@ class IosShareHandler(
             receiveSharedContent(text = text, items = files.map { (address, path) -> SharedItem(address, mimeTypeOfFile(path)) })
                 .onFailure { error -> SparrowLog.error(TAG, "Nothing that was shared to Sparrow could be added", error) }
             files.map { (_, path) -> path }
-                .filter { path -> HANDED_OVER_FOLDERS.any { folder -> folder in path } }
+                .filter { path -> HANDED_OVER_FOLDER in path }
                 .forEach { path -> NSFileManager.defaultManager.removeItemAtPath(path, error = null) }
         }
         return true
@@ -42,7 +42,7 @@ class IosShareHandler(
     private companion object {
         const val TAG = "IosShareHandler"
 
-        /** Copies made only to hand a file over: iOS's Inbox for "Open in" and ShareHandoff's folder. */
-        val HANDED_OVER_FOLDERS = listOf("/Documents/Inbox/", "/sparrow-shared/")
+        /** ShareHandoff's folder of copies made only to hand a file over. */
+        const val HANDED_OVER_FOLDER = "/sparrow-shared/"
     }
 }

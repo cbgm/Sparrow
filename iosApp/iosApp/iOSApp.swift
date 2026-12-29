@@ -30,7 +30,7 @@ struct iOSApp: App {
                     if url.scheme == "sparrow-share" {
                         ShareHandoff.receive()
                     } else if url.isFileURL {
-                        _ = IosDependencyInjectionKt.handleOpenedFile(url: url.absoluteString)
+                        ShareHandoff.receiveOpened(url)
                     } else if FirebaseApp.app() != nil {
                         _ = Auth.auth().canHandle(url)
                     }

@@ -46,24 +46,39 @@ final class ShareViewController: UIViewController {
         }
     }
 
-    /// Opens Sparrow through the app found up the responder chain; extensions have no direct way to open an app.
-    /// UIApplication.open isn't available to extensions at compile time, so it is called by its selector.
+    /// Opens Sparrow through the extension's UIApplication; extensions have no direct way to open an app.
+    /// UIApplication.shared and open aren't available to extensions at compile time, so they are reached by name: the
+    /// shared application first, else the one up the responder chain.
     private func openSparrow() async -> Bool {
         typealias Open = @convention(c) (AnyObject, Selector, NSURL, NSDictionary, (@convention(block) (Bool) -> Void)?) -> Void
         let selector = NSSelectorFromString("openURL:options:completionHandler:")
+        guard let application = sharedApplication() ?? applicationInResponderChain(),
+              application.responds(to: selector),
+              let method = application.method(for: selector)
+        else { return false }
+        let open = unsafeBitCast(method, to: Open.self)
+        return await withCheckedContinuation { continuation in
+            open(application, selector, Self.openURL as NSURL, NSDictionary()) { opened in
+                continuation.resume(returning: opened)
+            }
+        }
+    }
+
+    private func sharedApplication() -> NSObject? {
+        guard let applicationClass = NSClassFromString("UIApplication") as? NSObject.Type else { return nil }
+        let selector = NSSelectorFromString("sharedApplication")
+        guard applicationClass.responds(to: selector) else { return nil }
+        return applicationClass.perform(selector)?.takeUnretainedValue() as? NSObject
+    }
+
+    private func applicationInResponderChain() -> NSObject? {
+        guard let applicationClass = NSClassFromString("UIApplication") else { return nil }
         var responder: UIResponder? = self
         while let current = responder {
-            if current.responds(to: selector), let method = current.method(for: selector) {
-                let open = unsafeBitCast(method, to: Open.self)
-                return await withCheckedContinuation { continuation in
-                    open(current, selector, Self.openURL as NSURL, NSDictionary()) { opened in
-                        continuation.resume(returning: opened)
-                    }
-                }
-            }
+            if current.isKind(of: applicationClass) { return current }
             responder = current.next
         }
-        return false
+        return nil
     }
 
     /// A picture, video or file as its data under its type, or shared text or a web link as text.

@@ -9,8 +9,8 @@ import platform.Foundation.NSURL
 import platform.Foundation.dataWithContentsOfURL
 
 /**
- * Reads a photo or video another app opened in Sparrow ("Open in Sparrow"), by its file address, and prepares it like
- * a pick from the photo library.
+ * Reads a photo or video another app handed to Sparrow (ShareHandoff.swift copies it into the temporary folder), by its
+ * file address, and prepares it like a pick from the photo library.
  */
 @OptIn(ExperimentalForeignApi::class)
 class IosGalleryMediaDataSource : GalleryMediaDataSource {
@@ -20,14 +20,8 @@ class IosGalleryMediaDataSource : GalleryMediaDataSource {
     ): GalleryMedia {
         val url = requireNotNull(NSURL.URLWithString(reference)) { "Shared media reference is invalid" }
         val path = requireNotNull(url.path) { "Shared media has no path" }
-        // Files opened in place stay in the other app's storage and need its access grant while they are read.
-        val scoped = url.startAccessingSecurityScopedResource()
-        try {
-            val data = requireNotNull(NSData.dataWithContentsOfURL(url)) { "Shared media is not readable" }
-            val mimeType = mimeTypeOfFile(path)
-            return if (mimeType.startsWith("video/")) decodeGalleryVideo(data, config, mimeType) else decodeGalleryImage(data, config)
-        } finally {
-            if (scoped) url.stopAccessingSecurityScopedResource()
-        }
+        val data = requireNotNull(NSData.dataWithContentsOfURL(url)) { "Shared media is not readable" }
+        val mimeType = mimeTypeOfFile(path)
+        return if (mimeType.startsWith("video/")) decodeGalleryVideo(data, config, mimeType) else decodeGalleryImage(data, config)
     }
 }
