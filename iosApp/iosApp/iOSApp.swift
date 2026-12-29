@@ -1,5 +1,6 @@
 import FirebaseAuth
 import FirebaseCore
+import Shared
 import SwiftUI
 
 @main
