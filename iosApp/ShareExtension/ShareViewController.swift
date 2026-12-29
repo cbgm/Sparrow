@@ -1,27 +1,34 @@
-import Social
 import UIKit
 import UniformTypeIdentifiers
 import UserNotifications
 
-/// Sparrow in the share sheet of Photos, Safari, Files and other apps. Without a paid Apple account there is no App
-/// Group, so this extension cannot write into the app's storage. It puts what was shared on a named pasteboard instead,
-/// which only apps of the same developer can read; Sparrow picks it up the next time it opens (ShareHandoff.swift), and
-/// a notification opens it with a tap.
-final class ShareViewController: SLComposeServiceViewController {
+/// Sparrow in the share sheet of Photos, Safari, Files and other apps. It shows nothing of its own: it takes what was
+/// shared and opens Sparrow, where "Send to" appears. Without a paid Apple account there is no App Group, so the items go
+/// through a named pasteboard that only apps of the same developer can read (ShareHandoff.swift picks them up). When
+/// Sparrow can't be opened from here, a notification opens it with a tap.
+final class ShareViewController: UIViewController {
     /// Also in ShareHandoff.swift.
     private static let pasteboardName = UIPasteboard.Name("com.cbgm.sparrow.share")
+
+    /// Also in the app's Info.plist (CFBundleURLTypes) and iOSApp.swift.
+    private static let openURL = URL(string: "sparrow-share://receive")!
 
     /// Share extensions get little memory: larger files are left out.
     private static let maxFileBytes = 60 * 1024 * 1024
     private static let maxItems = 10
 
-    override func isContentValid() -> Bool { true }
+    private var started = false
 
-    override func configurationItems() -> [Any]! { [] }
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .clear
+    }
 
-    override func didSelectPost() {
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !started else { return }
+        started = true
         let providers = (extensionContext?.inputItems as? [NSExtensionItem] ?? []).flatMap { $0.attachments ?? [] }
-        let text = contentText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         Task {
             var items: [[String: Any]] = []
             for provider in providers.prefix(Self.maxItems) {
@@ -29,18 +36,29 @@ final class ShareViewController: SLComposeServiceViewController {
                     items.append(item)
                 }
             }
-            if !text.isEmpty {
-                items.append([UTType.utf8PlainText.identifier: text])
-            }
             if !items.isEmpty {
                 UIPasteboard(name: Self.pasteboardName, create: true)?.items = items
-                await Self.notifyReady()
+                if !(await openSparrow()) {
+                    await Self.notifyReady()
+                }
             }
             extensionContext?.completeRequest(returningItems: nil)
         }
     }
 
-    /// A picture, video or file as its data under its type, or a shared web link as text.
+    /// Opens Sparrow through the app found up the responder chain; extensions have no direct way to open an app.
+    private func openSparrow() async -> Bool {
+        var responder: UIResponder? = self
+        while let current = responder {
+            if let application = current as? UIApplication {
+                return await application.open(Self.openURL)
+            }
+            responder = current.next
+        }
+        return false
+    }
+
+    /// A picture, video or file as its data under its type, or shared text or a web link as text.
     private static func load(_ provider: NSItemProvider) async -> [String: Any]? {
         for kind in [UTType.movie, UTType.image, UTType.data] where provider.hasItemConformingToTypeIdentifier(kind.identifier) {
             let identifier = provider.registeredTypeIdentifiers.first { UTType($0)?.conforms(to: kind) == true } ?? kind.identifier
@@ -51,6 +69,10 @@ final class ShareViewController: SLComposeServiceViewController {
         if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier),
            let url = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier) as? URL {
             return [UTType.utf8PlainText.identifier: url.absoluteString]
+        }
+        if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier),
+           let text = try? await provider.loadItem(forTypeIdentifier: UTType.plainText.identifier) as? String {
+            return [UTType.utf8PlainText.identifier: text]
         }
         return nil
     }

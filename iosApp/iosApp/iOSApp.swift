@@ -23,10 +23,13 @@ struct iOSApp: App {
                         ShareHandoff.receive()
                     }
                 }
-                // A file another app opened in Sparrow ("Open in Sparrow", Info.plist: CFBundleDocumentTypes), or the
-                // end of Firebase's reCAPTCHA check during phone verification (FirebasePhoneSignIn.swift).
+                // The share extension opening Sparrow (ShareExtension/ShareViewController.swift), a file another app
+                // opened in Sparrow ("Open in Sparrow", Info.plist: CFBundleDocumentTypes), or the end of Firebase's
+                // reCAPTCHA check during phone verification (FirebasePhoneSignIn.swift).
                 .onOpenURL { url in
-                    if url.isFileURL {
+                    if url.scheme == "sparrow-share" {
+                        ShareHandoff.receive()
+                    } else if url.isFileURL {
                         _ = IosDependencyInjectionKt.handleOpenedFile(url: url.absoluteString)
                     } else if FirebaseApp.app() != nil {
                         _ = Auth.auth().canHandle(url)
