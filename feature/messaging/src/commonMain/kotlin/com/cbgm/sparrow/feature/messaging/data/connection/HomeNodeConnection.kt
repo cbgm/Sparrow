@@ -25,9 +25,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.isActive
@@ -305,7 +305,7 @@ internal class HomeNodeConnection(
             try {
                 merge(
                     circuits.status
-                        .mapNotNull { it as? CircuitStatus.Unavailable }
+                        .filterIsInstance<CircuitStatus.Unavailable>()
                         .map { TransportConnectionState.Failed("The circuits to ${endpoint.nodeId} closed") },
                     reselect.receiveAsFlow().map { TransportConnectionState.Disconnected }
                 ).first()

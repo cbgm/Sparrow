@@ -34,7 +34,7 @@ internal class PinnedGroupPollRepositoryImpl(
             pin?.messageContent
                 ?.let(groupMessageContentCodec::decode)
                 ?.parts
-                ?.mapNotNull { it as? PollDto }
+                ?.filterIsInstance<PollDto>()
                 ?.firstOrNull { poll -> poll.id == pollId }
                 ?.toMessagePart() as? Poll
         }

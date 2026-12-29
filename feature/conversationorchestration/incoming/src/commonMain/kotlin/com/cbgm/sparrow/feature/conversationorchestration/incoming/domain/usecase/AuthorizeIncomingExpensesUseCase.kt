@@ -27,8 +27,8 @@ class AuthorizeIncomingExpensesUseCase(
         senderContactId: String,
         parts: List<MessagePart>
     ): Result<Unit> = safeSuspendCall(logFailure = false) {
-        val expenses = parts.mapNotNull { it as? Expense }
-        val transfers = parts.mapNotNull { it as? PaymentTransfer }
+        val expenses = parts.filterIsInstance<Expense>()
+        val transfers = parts.filterIsInstance<PaymentTransfer>()
         if (expenses.isEmpty() && transfers.isEmpty()) return@safeSuspendCall
 
         val senderKey = getGroupTransportRoutingMembers(groupId).getOrThrow().orEmpty()

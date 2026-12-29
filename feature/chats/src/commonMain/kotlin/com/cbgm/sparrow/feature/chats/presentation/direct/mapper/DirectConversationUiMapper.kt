@@ -47,7 +47,7 @@ internal fun DirectMessage.toMessageBubbleUi(
     phoneBookNumbers: List<String>? = null
 ): MessageBubbleUi {
     val partsUi = parts.toMessagePartsUi()
-    val changedNumber = parts.mapNotNull { it as? Text }.firstOrNull()?.text.takeIf {
+    val changedNumber = parts.filterIsInstance<Text>().firstOrNull()?.text.takeIf {
         type == ChatMessageType.CONTACT_PHONE_NUMBER_CHANGED
     }
 
@@ -112,12 +112,12 @@ internal fun String?.toDirectReplyPreview(
 
 private fun List<MessagePart>?.toReplyPreviewText(): String? =
     this
-        ?.mapNotNull { it as? Text }
+        ?.filterIsInstance<Text>()
         ?.firstOrNull()
         ?.text
         ?.takeIf(String::isNotBlank)
         ?: this
-            ?.mapNotNull { it as? File }
+            ?.filterIsInstance<File>()
             ?.firstOrNull()
             ?.fileName
             ?.takeIf(String::isNotBlank)

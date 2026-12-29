@@ -57,7 +57,7 @@ internal class IosAppDataWipeDataSource(
     private fun clearDirectory(fileManager: NSFileManager, directory: NSURL) {
         val contents = fileManager.contentsOfDirectoryAtURL(directory, includingPropertiesForKeys = null, options = 0u, error = null)
             ?: return
-        contents.mapNotNull { it as? NSURL }.forEach { child ->
+        contents.filterIsInstance<NSURL>().forEach { child ->
             check(fileManager.removeItemAtURL(child, error = null)) { "Could not remove app data at $child" }
         }
     }

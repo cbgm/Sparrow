@@ -18,7 +18,7 @@ class ConversationVoiceController(
 
     /** Deletes the sent recording's file once sending is over. */
     fun deleteSent(parts: List<com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart>) {
-        parts.mapNotNull { it as? Voice }.singleOrNull()?.localFilePath?.let {
+        parts.filterIsInstance<Voice>().singleOrNull()?.localFilePath?.let {
             media.deleteLocalPaths(
                 listOf(it)
             )

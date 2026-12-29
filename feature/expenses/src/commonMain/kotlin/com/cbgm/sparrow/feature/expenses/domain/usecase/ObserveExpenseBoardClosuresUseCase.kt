@@ -12,5 +12,5 @@ class ObserveExpenseBoardClosuresUseCase(
 ) {
     operator fun invoke(groupId: String): Flow<List<ExpenseBoardClosed>> =
         observeConversationParts(groupId, setOf(MessageAttachmentType.EXPENSE_BOARD_CLOSED))
-            .map { partsByMessageId -> partsByMessageId.values.flatten().mapNotNull { it as? ExpenseBoardClosed } }
+            .map { partsByMessageId -> partsByMessageId.values.flatten().filterIsInstance<ExpenseBoardClosed>() }
 }

@@ -14,7 +14,7 @@ class DeleteReplacedExpenseReceiptsUseCase(
 ) {
     suspend operator fun invoke(groupId: String, parts: List<MessagePart>): Result<Unit> =
         safeSuspendCall(logFailure = false) {
-            val revisions = parts.mapNotNull { it as? Expense }.filter { it.revisionOf != null }
+            val revisions = parts.filterIsInstance<Expense>().filter { it.revisionOf != null }
             if (revisions.isNotEmpty()) {
                 val stored = observeExpenses(groupId).first()
                 revisions.forEach { revision ->
@@ -30,7 +30,7 @@ class DeleteReplacedExpenseReceiptsUseCase(
                     }
                 }
             }
-            parts.mapNotNull { it as? ExpenseBoardClosed }.forEach { closure ->
+            parts.filterIsInstance<ExpenseBoardClosed>().forEach { closure ->
                 deleteLocalExpenseReceipts.forBoard(groupId, closure.boardId).getOrThrow()
             }
         }

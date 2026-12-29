@@ -170,7 +170,7 @@ internal fun MessageList(
                                 MembershipSystemMessage(
                                     type = message.type,
                                     memberName = message.senderName,
-                                    phoneNumber = message.parts.mapNotNull { it as? TextUi }.firstOrNull()?.text,
+                                    phoneNumber = message.parts.filterIsInstance<TextUi>().firstOrNull()?.text,
                                     onUpdatePhoneBook =
                                         onUpdatePhoneBook.takeIf { message.offersPhoneBookUpdate }
                                 )

@@ -64,7 +64,7 @@ class IosDeviceContactWriterRepository(
                     keysToFetch = listOf(CNContactIdentifierKey, CNContactPhoneNumbersKey),
                     error = null
                 ) ?: return@withContext true
-                val rows = contact.phoneNumbers.mapNotNull { it as? CNLabeledValue }
+                val rows = contact.phoneNumbers.filterIsInstance<CNLabeledValue>()
                 val old = oldPhoneNumber?.let(::digitsOf)
                 val newDigits = digitsOf(newPhoneNumber)
                 // Only the number Sparrow knows the contact by is replaced; another number of the contact stays.

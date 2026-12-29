@@ -326,29 +326,29 @@ private fun PinnedMessageParts(
     onPollClose: (String, String) -> Unit
 ) {
     val parts = message.parts
-    parts.mapNotNull { it as? ExpenseBoardUi }.firstOrNull()?.let { board ->
+    parts.filterIsInstance<ExpenseBoardUi>().firstOrNull()?.let { board ->
         ExpenseBoardMessageContent(board = board, modifier = Modifier.fillMaxWidth())
     }
-    parts.mapNotNull { it as? ImageVideoUi }.takeIf(List<ImageVideoUi>::isNotEmpty)?.let { media ->
+    parts.filterIsInstance<ImageVideoUi>().takeIf(List<ImageVideoUi>::isNotEmpty)?.let { media ->
         PinnedMediaGrid(media = media, onMediaClick = onAttachmentClick)
     }
-    parts.mapNotNull { it as? FileUi }.takeIf(List<FileUi>::isNotEmpty)?.let { files ->
+    parts.filterIsInstance<FileUi>().takeIf(List<FileUi>::isNotEmpty)?.let { files ->
         PinnedFiles(files = files)
     }
-    parts.mapNotNull { it as? VoiceUi }.forEach { voice ->
+    parts.filterIsInstance<VoiceUi>().forEach { voice ->
         VoiceMessageBubbleBody(
             part = voice,
             modifier = Modifier.fillMaxWidth(),
             buttonColor = MaterialTheme.colorScheme.background.darker(0.98f)
         )
     }
-    parts.mapNotNull { it as? ContactUi }.forEach { contact ->
+    parts.filterIsInstance<ContactUi>().forEach { contact ->
         PinnedContact(contact = contact, onContactClick = onContactClick)
     }
-    parts.mapNotNull { it as? LocationUi }.forEach { location ->
+    parts.filterIsInstance<LocationUi>().forEach { location ->
         PinnedLocation(location = location, onClick = { onAttachmentClick(location.id) })
     }
-    parts.mapNotNull { it as? PollUi }.forEach { poll ->
+    parts.filterIsInstance<PollUi>().forEach { poll ->
         PollMessageContent(
             part = poll,
             onVoteSubmit = { selectedOptionIds ->
@@ -375,10 +375,10 @@ private fun MessageBubbleUi.pinnedPreviewText(fallback: String): String =
         ?.text
         ?.trim()
         ?.takeIf(String::isNotBlank)
-        ?: parts.mapNotNull { it as? PollUi }.firstOrNull()?.question?.trim()
+        ?: parts.filterIsInstance<PollUi>().firstOrNull()?.question?.trim()
             ?.takeIf(String::isNotBlank)
-        ?: parts.mapNotNull { it as? FileUi }.firstOrNull()?.fileName?.takeIf(String::isNotBlank)
-        ?: parts.mapNotNull { it as? ContactUi }.firstOrNull()
+        ?: parts.filterIsInstance<FileUi>().firstOrNull()?.fileName?.takeIf(String::isNotBlank)
+        ?: parts.filterIsInstance<ContactUi>().firstOrNull()
             ?.let { contact -> contact.displayName ?: contact.phoneNumber }
         ?: fallback
 

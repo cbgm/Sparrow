@@ -434,8 +434,8 @@ private fun BubbleContent(
         }
 
         null -> {
-            val imageVideoParts = message.parts.mapNotNull { it as? ImageVideoUi }
-            val fileParts = message.parts.mapNotNull { it as? FileUi }
+            val imageVideoParts = message.parts.filterIsInstance<ImageVideoUi>()
+            val fileParts = message.parts.filterIsInstance<FileUi>()
             val textPart =
                 message.parts.textPartOrNull()
                     ?: TextUi(

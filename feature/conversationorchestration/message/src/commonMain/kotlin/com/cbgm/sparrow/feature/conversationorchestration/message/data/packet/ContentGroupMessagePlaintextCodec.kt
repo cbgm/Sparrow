@@ -40,7 +40,7 @@ internal class ContentGroupMessagePlaintextCodec(
         }
         val content = groupMessageContentCodec.decode(plaintext)
         return GroupMessagePlaintext.Message(
-            text = content.parts.mapNotNull { it as? TextDto }.singleOrNull()?.text.orEmpty(),
+            text = content.parts.filterIsInstance<TextDto>().singleOrNull()?.text.orEmpty(),
             attachments = content.parts.filterNot { part -> part is TextDto }.map { it.toMessagePart() },
             replyToMessageId = content.replyToMessageId
         )

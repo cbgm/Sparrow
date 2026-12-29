@@ -181,7 +181,7 @@ class CreateExpenseViewModel(
                 SparrowLog.showError(getString(Res.string.feature_expenses_receipt_failed))
             }
             is MediaSelectionResultUi.Selected -> {
-                val scanned = result.media.mapNotNull { it as? VisualMediaSelectionUi }
+                val scanned = result.media.filterIsInstance<VisualMediaSelectionUi>()
                 val receipt = scanned.firstOrNull { it.type == MediaTypeUi.IMAGE }
                 deletePendingSelections(scanned - setOfNotNull(receipt))
                 if (receipt != null) {

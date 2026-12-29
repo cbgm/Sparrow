@@ -23,21 +23,21 @@ internal fun List<MessagePart>.toMessagePartsUi(
 internal fun List<MessagePartUi>.standalonePartOrNull(): MessagePartUi? =
     firstOrNull { part -> part !is TextUi && part !is ImageVideoUi && part !is FileUi }
 
-internal fun List<MessagePartUi>.textPartOrNull(): TextUi? = mapNotNull { it as? TextUi }.firstOrNull()
+internal fun List<MessagePartUi>.textPartOrNull(): TextUi? = filterIsInstance<TextUi>().firstOrNull()
 
 internal fun MessageBubbleUi.textOrNull(): String? = parts.textPartOrNull()?.text
 
 internal fun MessageBubbleUi.toMessageAttachmentsUi(): List<MessagePartUi> =
     buildList {
-        addAll(parts.mapNotNull { it as? ImageVideoUi })
-        parts.mapNotNull { it as? PollUi }.forEach { poll -> addAll(poll.images) }
-        addAll(parts.mapNotNull { it as? FileUi })
-        addAll(parts.mapNotNull { it as? LocationUi })
-        addAll(parts.mapNotNull { it as? ContactUi })
+        addAll(parts.filterIsInstance<ImageVideoUi>())
+        parts.filterIsInstance<PollUi>().forEach { poll -> addAll(poll.images) }
+        addAll(parts.filterIsInstance<FileUi>())
+        addAll(parts.filterIsInstance<LocationUi>())
+        addAll(parts.filterIsInstance<ContactUi>())
     }
 
 internal fun MessageBubbleUi.expenseActivityPartOrNull(): MessagePartUi? =
     parts.firstOrNull { part -> part is PaymentTransferUi || part is ExpenseBoardUi || part is ExpenseBoardClosedUi || part is ExpenseUi }
 
 internal val MessageBubbleUi.activeExpenseBoard: ExpenseBoardUi?
-    get() = parts.mapNotNull { it as? ExpenseBoardUi }.firstOrNull { it.closedAtEpochMilliseconds == null }
+    get() = parts.filterIsInstance<ExpenseBoardUi>().firstOrNull { it.closedAtEpochMilliseconds == null }

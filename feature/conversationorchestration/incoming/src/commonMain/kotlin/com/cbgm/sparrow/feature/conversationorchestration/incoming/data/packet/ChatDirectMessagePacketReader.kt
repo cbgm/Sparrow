@@ -9,7 +9,7 @@ import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 internal class ChatDirectMessagePacketReader : DirectMessagePacketReader {
     override fun read(packet: ChatMessagePacket): IncomingMessageContent =
         IncomingMessageContent(
-            text = packet.parts.mapNotNull { it as? TextDto }.singleOrNull()?.text.orEmpty(),
+            text = packet.parts.filterIsInstance<TextDto>().singleOrNull()?.text.orEmpty(),
             attachments = packet.parts.filterNot { part -> part is TextDto }.map { part -> part.toMessagePart() },
             replyToMessageId = packet.replyToMessageId
         )

@@ -19,7 +19,7 @@ class FindGroupPollUseCase(
                 is PollHolder.Message ->
                     getMessageParts(holder.messageId)
                         .getOrThrow()
-                        .mapNotNull { it as? Poll }
+                        .filterIsInstance<Poll>()
                         .singleOrNull { poll -> poll.id == pollId }
                 is PollHolder.Pin ->
                     pinnedGroupPollRepository.findPoll(holder.groupId, holder.messageId, pollId).getOrThrow()

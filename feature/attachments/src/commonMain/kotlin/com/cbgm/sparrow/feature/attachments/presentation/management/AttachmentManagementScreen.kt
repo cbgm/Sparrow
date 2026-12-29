@@ -122,10 +122,10 @@ fun AttachmentManagementScreen(
         uiState.attachments.filter(AttachmentManagementTab.MEDIA::contains)
     }
     val fileItems = remember(uiState.attachments) {
-        uiState.attachments.mapNotNull { it as? FileUi }
+        uiState.attachments.filterIsInstance<FileUi>()
     }
     val voiceItems = remember(uiState.attachments) {
-        uiState.attachments.mapNotNull { it as? VoiceUi }
+        uiState.attachments.filterIsInstance<VoiceUi>()
     }
     val onAttachmentClick = remember(onUiEvent) {
         { id: String -> onUiEvent(AttachmentManagementUiEvent.AttachmentClicked(id)) }

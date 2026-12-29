@@ -36,7 +36,7 @@ private fun GroupMessage.hasEditableTextOnlyContent(): Boolean =
     parts.hasEditableTextOnlyContent()
 
 private fun List<MessagePart>.hasEditableTextOnlyContent(): Boolean {
-    val textPart = mapNotNull { it as? Text }.firstOrNull()
+    val textPart = filterIsInstance<Text>().firstOrNull()
     if (textPart?.text.isNullOrBlank()) return false
 
     return none { part ->

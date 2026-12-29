@@ -99,7 +99,7 @@ internal class AliasClaimRegistrar(
         if (attestation != null && results.any { result -> result != ClaimOutcome.Unreachable }) {
             phoneAttestationState.clearToken()
         }
-        val bound = results.mapNotNull { it as? ClaimOutcome.Bound }
+        val bound = results.filterIsInstance<ClaimOutcome.Bound>()
         bindingState.value =
             when {
                 bound.any { result -> result.aliases.isNotEmpty() } -> PhoneNumberBindingStatus.BOUND

@@ -35,7 +35,7 @@ object OutgoingMessageContentPolicy {
             "Message part IDs must be unique"
         }
 
-        val textParts = parts.mapNotNull { it as? Text }
+        val textParts = parts.filterIsInstance<Text>()
         require(textParts.size <= 1) { "A message can contain at most one text part" }
         val normalizedText = textParts.singleOrNull()?.text?.trim().orEmpty()
         require(textParts.isEmpty() || normalizedText.isNotEmpty()) {
