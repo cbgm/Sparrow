@@ -44,6 +44,16 @@ internal class IosDatabaseKeyStorage(
             key?.copyOf()
         }
 
+    /** The key for Sparrow's private files, derived from the database key like on Android; waits like [awaitKey]. */
+    fun awaitFileKey(): ByteArray {
+        val databaseKey = checkNotNull(awaitKey()) { "The database key is not available" }
+        return try {
+            hmacSha256(databaseKey, FILE_KEY_LABEL)
+        } finally {
+            databaseKey.fill(0)
+        }
+    }
+
     /** Creates a new random database key, replacing any old one, and stores it without a pattern. */
     fun createKey(): ByteArray =
         locked {
@@ -230,5 +240,6 @@ internal class IosDatabaseKeyStorage(
         const val PLAIN_SIZE = 1 + KEY_SIZE
         const val BOUND_SIZE = 1 + SALT_SIZE + NONCE_SIZE + KEY_SIZE + TAG_SIZE
         val PATTERN_ASSOCIATED_DATA = "sparrow.database.key.pattern.v1".encodeToByteArray()
+        val FILE_KEY_LABEL = "sparrow.files.v1".encodeToByteArray()
     }
 }

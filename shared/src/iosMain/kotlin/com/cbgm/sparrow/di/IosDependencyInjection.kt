@@ -16,12 +16,15 @@ import com.cbgm.sparrow.feature.identity.di.FIREBASE_API_KEY_PROPERTY
 import com.cbgm.sparrow.feature.identity.di.FIREBASE_APP_ID_PROPERTY
 import com.cbgm.sparrow.feature.identity.di.FIREBASE_PROJECT_ID_PROPERTY
 import com.cbgm.sparrow.feature.identity.di.iosIdentityStorageModule
+import com.cbgm.sparrow.feature.media.device.deleteDecryptedFileCopies
+import com.cbgm.sparrow.feature.media.device.installEncryptedImageLoader
 import com.cbgm.sparrow.feature.media.di.platformMediaModule
 import com.cbgm.sparrow.feature.membership.di.iosMembershipModule
 import com.cbgm.sparrow.feature.notification.di.iosNotificationModule
 import com.cbgm.sparrow.feature.ocr.di.platformOcrModule
 import com.cbgm.sparrow.feature.settings.di.iosSettingsModule
 import com.cbgm.sparrow.feature.voice.di.platformVoiceModule
+import okio.FileSystem
 import org.koin.core.Koin
 import org.koin.core.annotation.KoinViewModelScopeApi
 import org.koin.core.context.startKoin
@@ -71,4 +74,6 @@ fun initializeIosDependencyInjection(phoneAuth: FirebasePhoneAuthBridge) {
             }
             modules(commonApplicationModules + iosApplicationModules(phoneAuth))
         }.koin
+    deleteDecryptedFileCopies()
+    installEncryptedImageLoader(fileSystem = requireNotNull(applicationKoin).get<FileSystem>())
 }

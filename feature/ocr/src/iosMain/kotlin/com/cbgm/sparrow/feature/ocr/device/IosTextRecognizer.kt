@@ -3,29 +3,36 @@ package com.cbgm.sparrow.feature.ocr.device
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.ocr.data.model.RecognizedTextLine
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
+import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import platform.Foundation.NSURL
+import okio.FileSystem
+import okio.Path.Companion.toPath
+import platform.Foundation.NSData
+import platform.Foundation.create
 import platform.Vision.VNImageRequestHandler
 import platform.Vision.VNRecognizeTextRequest
 import platform.Vision.VNRecognizedText
 import platform.Vision.VNRecognizedTextObservation
 import platform.Vision.VNRequestTextRecognitionLevelAccurate
 
+/** Reads the picture through [fileSystem], which decrypts Sparrow's encrypted files, and hands Vision its bytes. */
 @OptIn(ExperimentalForeignApi::class)
-internal class IosTextRecognizer : TextRecognizer {
+internal class IosTextRecognizer(
+    private val fileSystem: FileSystem
+) : TextRecognizer {
     override suspend fun recognize(localFilePath: String): Result<List<RecognizedTextLine>> =
         safeSuspendCall {
             withContext(Dispatchers.Default) {
                 val request = VNRecognizeTextRequest()
                 request.recognitionLevel = VNRequestTextRecognitionLevelAccurate
                 request.usesLanguageCorrection = true
-                val handler =
-                    VNImageRequestHandler(
-                        uRL = NSURL.fileURLWithPath(localFilePath),
-                        options = emptyMap<Any?, Any?>()
-                    )
+                val bytes = fileSystem.read(localFilePath.toPath()) { readByteArray() }
+                require(bytes.isNotEmpty()) { "The picture is empty" }
+                val data = bytes.usePinned { pinned -> NSData.create(bytes = pinned.addressOf(0), length = bytes.size.toULong()) }
+                val handler = VNImageRequestHandler(data = data, options = emptyMap<Any?, Any?>())
                 check(handler.performRequests(listOf(request), error = null)) {
                     "Text recognition failed"
                 }

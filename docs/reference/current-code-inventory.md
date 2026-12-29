@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5431**
+- Declarations detected: **5433**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -838,6 +838,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `IosLocalDataSnapshot` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/backup/IosLocalDataSnapshot.kt` |
 | `IosDatabaseKeyStorage` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/security/IosDatabaseKeyStorage.kt` |
 | `IosEncryptedDatabaseDriver` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/security/IosEncryptedDatabaseDriver.kt` |
+| `IosEncryptedFileSystem` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/security/IosEncryptedFileSystem.kt` |
 
 ### `:feature:contactimport`
 
@@ -3885,6 +3886,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `QrCodeImageLayoutTest` | class | `commonTest` | `feature/media/src/commonTest/kotlin/com/cbgm/sparrow/feature/media/device/QrCodeImageLayoutTest.kt` |
 | `MediaUiMapperTest` | class | `commonTest` | `feature/media/src/commonTest/kotlin/com/cbgm/sparrow/feature/media/presentation/mapper/MediaUiMapperTest.kt` |
 | `MediaModelsTest` | class | `commonTest` | `feature/media/src/commonTest/kotlin/com/cbgm/sparrow/feature/media/presentation/model/MediaModelsTest.kt` |
+| `DecryptedFileCopies` | object | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/DecryptedFileCopies.kt` |
 | `IosGalleryMediaDataSource` | class | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/IosGalleryMediaDataSource.kt` |
 
 ### `:feature:ocr`

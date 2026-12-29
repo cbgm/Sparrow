@@ -25,8 +25,8 @@ import platform.Security.kSecRandomDefault
 
 /**
  * The iOS counterpart of AndroidLocalDataSnapshot. It reads the database through a second SQLCipher connection beside
- * Room's: SQLite's WAL mode lets it read a consistent state while the app keeps writing. Sparrow's files are not
- * encrypted on iOS (iOS Data Protection covers them), so they are read and written through [fileSystem] as they are.
+ * Room's: SQLite's WAL mode lets it read a consistent state while the app keeps writing. Files are read and written
+ * through [fileSystem], which decrypts and encrypts them.
  */
 internal class IosLocalDataSnapshot(
     private val databasePath: String,

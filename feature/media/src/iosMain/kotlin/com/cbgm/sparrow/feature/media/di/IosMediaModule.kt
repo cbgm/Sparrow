@@ -12,7 +12,7 @@ import org.koin.dsl.module
 
 actual val platformMediaModule =
     module {
-        single<MediaSelectionFileDataSource> { IosMediaSelectionFileDataSource() }
+        single<MediaSelectionFileDataSource> { IosMediaSelectionFileDataSource(fileSystem = get()) }
         singleOf(::IosPickedFileDataSource) {
             bind<PickedFileDataSource>()
         }

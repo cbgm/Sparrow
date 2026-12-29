@@ -172,6 +172,7 @@ kotlin {
 
         iosMain.dependencies {
             implementation(projects.data.database)
+            implementation(libs.okio)
         }
 
         commonTest.dependencies {

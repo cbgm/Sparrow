@@ -2,16 +2,14 @@ package com.cbgm.sparrow.feature.media.device
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.addressOf
-import kotlinx.cinterop.usePinned
-import platform.Foundation.NSData
-import platform.Foundation.NSFileManager
-import platform.Foundation.NSTemporaryDirectory
+import kotlinx.coroutines.withContext
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toPath
+import org.koin.compose.koinInject
 import platform.Foundation.NSURL
-import platform.Foundation.create
-import platform.Foundation.writeToFile
 import platform.UIKit.UIApplication
 import platform.UIKit.UIDocumentInteractionController
 import platform.UIKit.UIDocumentInteractionControllerDelegateProtocol
@@ -19,12 +17,19 @@ import platform.UIKit.UIViewController
 import platform.darwin.NSObject
 
 @Composable
-actual fun rememberFileOpener(): FileOpener =
-    remember {
-        IosFileOpener()
-    }
+actual fun rememberFileOpener(): FileOpener {
+    val fileSystem = koinInject<FileSystem>()
+    return remember(fileSystem) { IosFileOpener(fileSystem) }
+}
 
-private class IosFileOpener : FileOpener {
+/**
+ * Shows a file in iOS's preview, which offers opening it in another app. The preview reads only a file by its address,
+ * so Sparrow's encrypted file is decrypted into a short-lived copy (DecryptedFileCopies), deleted when the preview
+ * closes.
+ */
+private class IosFileOpener(
+    private val fileSystem: FileSystem
+) : FileOpener {
     private var documentInteractionController: UIDocumentInteractionController? = null
 
     override suspend fun open(
@@ -33,15 +38,10 @@ private class IosFileOpener : FileOpener {
         mimeType: String
     ): Result<Unit> =
         safeSuspendCall {
-            val url = NSURL.fileURLWithPath(localFilePath)
-
-            require(
-                NSFileManager.defaultManager.fileExistsAtPath(localFilePath)
-            ) {
-                "File does not exist: $localFilePath"
-            }
-
-            openFile(url)
+            val source = localFilePath.toPath()
+            require(fileSystem.exists(source)) { "File does not exist: $localFilePath" }
+            val copy = withContext(ioDispatcher) { DecryptedFileCopies.create(fileSystem, source, fileName) }
+            openFile(copy)
         }
 
     override suspend fun open(
@@ -53,39 +53,26 @@ private class IosFileOpener : FileOpener {
             require(bytes.isNotEmpty()) {
                 "File bytes must not be empty"
             }
-
-            val path =
-                buildString {
-                    append(NSTemporaryDirectory())
-                    append("sparrow-")
-                    append(fileName)
-                }
-
-            bytes
-                .toNSData()
-                .writeToFile(
-                    path = path,
-                    atomically = true
-                )
-
-            openFile(
-                NSURL.fileURLWithPath(path)
-            )
+            val copy = withContext(ioDispatcher) { DecryptedFileCopies.create(bytes, fileName) }
+            openFile(copy)
         }
 
-    private fun openFile(url: NSURL) {
+    private fun openFile(copy: Path) {
         val viewController =
             UIApplication.sharedApplication
                 .keyWindow
                 ?.rootViewController
                 ?.topViewController()
-                ?: error("No UIViewController available")
+                ?: run {
+                    DecryptedFileCopies.delete(copy)
+                    error("No UIViewController available")
+                }
 
         val controller =
-            UIDocumentInteractionController.interactionControllerWithURL(url)
+            UIDocumentInteractionController.interactionControllerWithURL(NSURL.fileURLWithPath(copy.toString()))
 
         controller.delegate =
-            DocumentInteractionDelegate(viewController)
+            DocumentInteractionDelegate(viewController) { DecryptedFileCopies.delete(copy) }
 
         documentInteractionController = controller
 
@@ -94,25 +81,21 @@ private class IosFileOpener : FileOpener {
 }
 
 private class DocumentInteractionDelegate(
-    private val viewController: UIViewController
+    private val viewController: UIViewController,
+    private val onClosed: () -> Unit
 ) : NSObject(),
     UIDocumentInteractionControllerDelegateProtocol {
     override fun documentInteractionControllerViewControllerForPreview(
         controller: UIDocumentInteractionController
     ): UIViewController =
         viewController
+
+    override fun documentInteractionControllerDidEndPreview(controller: UIDocumentInteractionController) {
+        onClosed()
+    }
 }
 
 private fun UIViewController.topViewController(): UIViewController {
     val presented = presentedViewController
     return presented?.topViewController() ?: this
 }
-
-@OptIn(ExperimentalForeignApi::class)
-private fun ByteArray.toNSData(): NSData =
-    usePinned { pinned ->
-        NSData.create(
-            bytes = pinned.addressOf(0),
-            length = size.toULong()
-        )
-    }
