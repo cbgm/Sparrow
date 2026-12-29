@@ -23,6 +23,8 @@ import com.cbgm.sparrow.feature.membership.di.iosMembershipModule
 import com.cbgm.sparrow.feature.notification.di.iosNotificationModule
 import com.cbgm.sparrow.feature.ocr.di.platformOcrModule
 import com.cbgm.sparrow.feature.settings.di.iosSettingsModule
+import com.cbgm.sparrow.feature.share.device.IosShareHandler
+import com.cbgm.sparrow.feature.share.di.shareIosModule
 import com.cbgm.sparrow.feature.voice.di.platformVoiceModule
 import okio.FileSystem
 import org.koin.core.Koin
@@ -33,6 +35,9 @@ import org.koin.core.option.viewModelScopeFactory
 import kotlin.experimental.ExperimentalNativeApi
 
 private var applicationKoin: Koin? = null
+
+/** Files opened in Sparrow before Koin started; handled once it has. */
+private val pendingOpenedFiles = mutableListOf<String>()
 
 private fun iosApplicationModules(phoneAuth: FirebasePhoneAuthBridge): List<Module> =
     listOf(
@@ -50,7 +55,8 @@ private fun iosApplicationModules(phoneAuth: FirebasePhoneAuthBridge): List<Modu
         platformVoiceModule,
         iosMembershipModule,
         iosNotificationModule,
-        iosSettingsModule
+        iosSettingsModule,
+        shareIosModule
     )
 
 /** Starts Koin once, before the first screen; the iOS counterpart of `initializeAndroidDependencyInjection`. */
@@ -76,4 +82,14 @@ fun initializeIosDependencyInjection(phoneAuth: FirebasePhoneAuthBridge) {
         }.koin
     deleteDecryptedFileCopies()
     installEncryptedImageLoader(fileSystem = requireNotNull(applicationKoin).get<FileSystem>())
+    pendingOpenedFiles.toList().also { pendingOpenedFiles.clear() }.forEach(::handleOpenedFile)
+}
+
+/** A file another app opened in Sparrow ("Open in Sparrow"); called from iOSApp.swift. False when it is not one. */
+fun handleOpenedFile(url: String): Boolean {
+    val koin = applicationKoin ?: run {
+        pendingOpenedFiles += url
+        return true
+    }
+    return koin.get<IosShareHandler>().handle(url)
 }

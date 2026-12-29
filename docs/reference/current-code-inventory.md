@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5433**
+- Declarations detected: **5434**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -5398,6 +5398,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `RemovePendingShareMediaUseCase` | class | `commonMain` | `feature/share/src/commonMain/kotlin/com/cbgm/sparrow/feature/share/domain/usecase/RemovePendingShareMediaUseCase.kt` |
 | `TakePendingShareUseCase` | class | `commonMain` | `feature/share/src/commonMain/kotlin/com/cbgm/sparrow/feature/share/domain/usecase/TakePendingShareUseCase.kt` |
 | `PendingShareUseCasesTest` | class | `commonTest` | `feature/share/src/commonTest/kotlin/com/cbgm/sparrow/feature/share/domain/usecase/PendingShareUseCasesTest.kt` |
+| `IosShareHandler` | class | `iosMain` | `feature/share/src/iosMain/kotlin/com/cbgm/sparrow/feature/share/device/IosShareHandler.kt` |
 
 ### `:feature:safety`
 

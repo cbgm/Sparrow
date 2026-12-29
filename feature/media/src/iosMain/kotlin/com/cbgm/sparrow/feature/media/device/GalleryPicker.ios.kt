@@ -185,7 +185,7 @@ private class GallerySelectionCollector(
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun decodeGalleryImage(
+internal fun decodeGalleryImage(
     data: NSData,
     config: GalleryPickerConfig
 ): GalleryMedia {
@@ -202,9 +202,10 @@ private fun decodeGalleryImage(
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun decodeGalleryVideo(
+internal fun decodeGalleryVideo(
     data: NSData,
-    config: GalleryPickerConfig
+    config: GalleryPickerConfig,
+    mimeType: String = "video/quicktime"
 ): GalleryMedia {
     config.maxVideoBytes?.let { maxBytes ->
         require(data.length <= maxBytes.toULong()) {
@@ -214,7 +215,7 @@ private fun decodeGalleryVideo(
     return GalleryMedia(
         type = MediaContentType.VIDEO,
         bytes = data.toByteArray(),
-        mimeType = "video/quicktime"
+        mimeType = mimeType
     )
 }
 
