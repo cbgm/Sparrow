@@ -1,6 +1,7 @@
 /* German texts of the iOS permission dialogs; the English ones are in Info.plist. */
 "NSCameraUsageDescription" = "Sparrow nutzt die Kamera, wenn du ein Foto oder Video zum Senden aufnimmst, dein Profilbild machst oder einen QR-Code scannst.";
 "NSPhotoLibraryUsageDescription" = "Sparrow nutzt deine Fotomediathek, wenn du Fotos oder Videos zum Senden oder ein Profilbild auswählst.";
+"NSPhotoLibraryAddUsageDescription" = "Sparrow fügt Fotos und Videos zu deiner Fotomediathek hinzu, wenn du sie speichern möchtest.";
 "NSLocationWhenInUseUsageDescription" = "Sparrow nutzt deinen Standort nur, wenn du deinen aktuellen Standort teilen möchtest.";
 "NSMicrophoneUsageDescription" = "Sparrow braucht das Mikrofon, um Sprachnachrichten aufzunehmen.";
 "NSSpeechRecognitionUsageDescription" = "Sparrow nutzt die Spracherkennung auf dem Gerät, wenn du eine Sprachnachricht in Text umwandeln möchtest.";

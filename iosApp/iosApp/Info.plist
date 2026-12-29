@@ -8,6 +8,8 @@
 	<string>Sparrow uses the camera when you take a photo or video to send, take your profile picture or scan a QR code.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Sparrow uses your photo library when you choose photos or videos to send or a profile picture.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Sparrow adds photos and videos to your photo library when you choose to save them.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Sparrow uses your location only when you choose to share your current location.</string>
     <key>NSMicrophoneUsageDescription</key>

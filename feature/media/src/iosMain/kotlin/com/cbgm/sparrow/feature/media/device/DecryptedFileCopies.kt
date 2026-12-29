@@ -58,9 +58,14 @@ internal object DecryptedFileCopies {
 /** Removes the decrypted copies a previous run left behind; called once at app start. */
 fun deleteDecryptedFileCopies() = DecryptedFileCopies.deleteAll()
 
-/** The file extension AVPlayer needs to recognize a video of [mimeType], or null when it is not known here. */
+/** The file extension iOS needs to recognize a picture or video of [mimeType], or null when it is not known here. */
 internal fun fileExtensionFor(mimeType: String): String? =
     when (mimeType.substringBefore(';').trim().lowercase()) {
+        "image/jpeg" -> "jpg"
+        "image/png" -> "png"
+        "image/heic" -> "heic"
+        "image/gif" -> "gif"
+        "image/webp" -> "webp"
         "video/mp4" -> "mp4"
         "video/quicktime" -> "mov"
         "video/x-m4v" -> "m4v"
