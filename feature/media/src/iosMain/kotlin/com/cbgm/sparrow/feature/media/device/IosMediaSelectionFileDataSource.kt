@@ -42,7 +42,7 @@ class IosMediaSelectionFileDataSource(
             val preview = previewBytes?.let { folderPath / "$safeId.preview" }
             try {
                 fileSystem.write(original) { write(bytes) }
-                if (preview != null && previewBytes != null) fileSystem.write(preview) { write(previewBytes) }
+                if (preview != null) fileSystem.write(preview) { write(requireNotNull(previewBytes)) }
             } catch (error: Exception) {
                 fileSystem.delete(original, mustExist = false)
                 preview?.let { path -> fileSystem.delete(path, mustExist = false) }

@@ -207,7 +207,7 @@ private class QrCaptureView(
         previewLayer.videoGravity = AVLayerVideoGravityResizeAspectFill
         layer.addSublayer(previewLayer)
         camera?.let { device ->
-            val input = AVCaptureDeviceInput.deviceInputWithDevice(device, error = null) as? AVCaptureDeviceInput
+            val input = AVCaptureDeviceInput.deviceInputWithDevice(device, error = null)
             if (input != null && session.canAddInput(input)) session.addInput(input)
             val output = AVCaptureMetadataOutput()
             if (session.canAddOutput(output)) {

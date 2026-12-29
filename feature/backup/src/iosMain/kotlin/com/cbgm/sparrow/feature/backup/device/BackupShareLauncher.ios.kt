@@ -8,6 +8,7 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSURL
 import platform.UIKit.UIActivityViewController
+import platform.UIKit.popoverPresentationController
 
 /** iOS's share sheet (AirDrop, mail, Files or another app) for the backup file. */
 @OptIn(ExperimentalForeignApi::class)

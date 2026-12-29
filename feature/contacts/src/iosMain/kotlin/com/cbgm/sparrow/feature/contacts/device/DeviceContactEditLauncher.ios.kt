@@ -20,6 +20,8 @@ import platform.UIKit.UIBarButtonItem
 import platform.UIKit.UIBarButtonSystemItem
 import platform.UIKit.UINavigationController
 import platform.UIKit.UIViewController
+import platform.UIKit.modalInPresentation
+import platform.UIKit.navigationItem
 import platform.darwin.NSObject
 
 /**
