@@ -10,10 +10,36 @@
 		5C1A0E2B7D3F4A6B8C9D0E11 /* SQLCipher in Frameworks */ = {isa = PBXBuildFile; productRef = 5C1A0E2B7D3F4A6B8C9D0E12 /* SQLCipher */; };
 		5C1A0E2B7D3F4A6B8C9D0E21 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 5C1A0E2B7D3F4A6B8C9D0E22 /* FirebaseAuth */; };
 		5C1A0E2B7D3F4A6B8C9D0E31 /* MediaPipeTasksText in Frameworks */ = {isa = PBXBuildFile; productRef = 5C1A0E2B7D3F4A6B8C9D0E32 /* MediaPipeTasksText */; };
+		5C1A0E2B7D3F4A6B8C9D0E42 /* SparrowShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5C1A0E2B7D3F4A6B8C9D0E41 /* SparrowShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5C1A0E2B7D3F4A6B8C9D0E45 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BF760BBAAA685A65D7B9E215 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5C1A0E2B7D3F4A6B8C9D0E40;
+			remoteInfo = SparrowShare;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5C1A0E2B7D3F4A6B8C9D0E43 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5C1A0E2B7D3F4A6B8C9D0E42 /* SparrowShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		AA83193580E0ED74A999CB46 /* Sparrow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sparrow.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5C1A0E2B7D3F4A6B8C9D0E41 /* SparrowShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SparrowShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -23,6 +49,13 @@
 				Info.plist,
 			);
 			target = 89EF6A0CAF41B47874C9F011 /* iosApp */;
+		};
+		5C1A0E2B7D3F4A6B8C9D0E47 /* Exceptions for "ShareExtension" folder in "SparrowShare" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 5C1A0E2B7D3F4A6B8C9D0E40 /* SparrowShare */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -40,6 +73,14 @@
 			path = Configuration;
 			sourceTree = "<group>";
 		};
+		5C1A0E2B7D3F4A6B8C9D0E46 /* ShareExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				5C1A0E2B7D3F4A6B8C9D0E47 /* Exceptions for "ShareExtension" folder in "SparrowShare" target */,
+			);
+			path = ShareExtension;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -53,6 +94,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5C1A0E2B7D3F4A6B8C9D0E49 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -61,6 +109,7 @@
 			children = (
 				3CA635076DD28DA153DD8242 /* Configuration */,
 				58F159563171CD07A4E6CDDB /* iosApp */,
+				5C1A0E2B7D3F4A6B8C9D0E46 /* ShareExtension */,
 				65E0DBD75BF3644F17228539 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -69,6 +118,7 @@
 			isa = PBXGroup;
 			children = (
 				AA83193580E0ED74A999CB46 /* Sparrow.app */,
+				5C1A0E2B7D3F4A6B8C9D0E41 /* SparrowShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -84,10 +134,12 @@
 				C3E7CEFC63205175754C4D32 /* Sources */,
 				2458D841DBE51036858AE20D /* Frameworks */,
 				AFF69AA7C23EFADFAE83BB6B /* Resources */,
+				5C1A0E2B7D3F4A6B8C9D0E43 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				5C1A0E2B7D3F4A6B8C9D0E44 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				58F159563171CD07A4E6CDDB /* iosApp */,
@@ -102,6 +154,26 @@
 			productReference = AA83193580E0ED74A999CB46 /* Sparrow.app */;
 			productType = "com.apple.product-type.application";
 		};
+		5C1A0E2B7D3F4A6B8C9D0E40 /* SparrowShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5C1A0E2B7D3F4A6B8C9D0E4B /* Build configuration list for PBXNativeTarget "SparrowShare" */;
+			buildPhases = (
+				5C1A0E2B7D3F4A6B8C9D0E48 /* Sources */,
+				5C1A0E2B7D3F4A6B8C9D0E49 /* Frameworks */,
+				5C1A0E2B7D3F4A6B8C9D0E4A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5C1A0E2B7D3F4A6B8C9D0E46 /* ShareExtension */,
+			);
+			name = SparrowShare;
+			productName = SparrowShare;
+			productReference = 5C1A0E2B7D3F4A6B8C9D0E41 /* SparrowShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -113,6 +185,9 @@
 				LastUpgradeCheck = 1620;
 				TargetAttributes = {
 					89EF6A0CAF41B47874C9F011 = {
+						CreatedOnToolsVersion = 16.2;
+					};
+					5C1A0E2B7D3F4A6B8C9D0E40 = {
 						CreatedOnToolsVersion = 16.2;
 					};
 				};
@@ -138,12 +213,20 @@
 			projectRoot = "";
 			targets = (
 				89EF6A0CAF41B47874C9F011 /* iosApp */,
+				5C1A0E2B7D3F4A6B8C9D0E40 /* SparrowShare */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		AFF69AA7C23EFADFAE83BB6B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5C1A0E2B7D3F4A6B8C9D0E4A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -182,7 +265,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5C1A0E2B7D3F4A6B8C9D0E48 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		5C1A0E2B7D3F4A6B8C9D0E44 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5C1A0E2B7D3F4A6B8C9D0E40 /* SparrowShare */;
+			targetProxy = 5C1A0E2B7D3F4A6B8C9D0E45 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		4FADFF0E89078DD6E49F51FE /* Debug */ = {
@@ -382,6 +480,54 @@
 			};
 			name = Release;
 		};
+		5C1A0E2B7D3F4A6B8C9D0E4C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "${TEAM_ID}";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Sparrow;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.cbgm.sparrow.Sparrow$(TEAM_ID).ShareExtension";
+				PRODUCT_NAME = SparrowShare;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5C1A0E2B7D3F4A6B8C9D0E4D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "${TEAM_ID}";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Sparrow;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.cbgm.sparrow.Sparrow$(TEAM_ID).ShareExtension";
+				PRODUCT_NAME = SparrowShare;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -399,6 +545,15 @@
 			buildConfigurations = (
 				E14E0F7F065B4F1BA270C34C /* Debug */,
 				24E5F754EF74844FE3FD12BF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5C1A0E2B7D3F4A6B8C9D0E4B /* Build configuration list for PBXNativeTarget "SparrowShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5C1A0E2B7D3F4A6B8C9D0E4C /* Debug */,
+				5C1A0E2B7D3F4A6B8C9D0E4D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -11,29 +11,38 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSURL
 
 /**
- * Takes a file another app opens in Sparrow ("Open in Sparrow", Info.plist: CFBundleDocumentTypes), the iOS
- * counterpart of AndroidShareIntentHandler. The file is copied right away; "Send to" opens once the copy is ready.
- * A copy iOS put into Sparrow's Documents/Inbox for it is deleted afterwards, so it does not stay in the Files app.
+ * Takes what another app hands to Sparrow, the iOS counterpart of AndroidShareIntentHandler: a file opened in Sparrow
+ * ("Open in Sparrow", Info.plist: CFBundleDocumentTypes) or what was shared through the share extension
+ * (ShareHandoff.swift). The files are copied right away; "Send to" opens once the copies are ready. The copies iOS put
+ * into Documents/Inbox and the ones ShareHandoff wrote to the temporary folder are deleted afterwards.
  */
 class IosShareHandler(
     private val receiveSharedContent: ReceiveSharedContentUseCase,
     private val applicationScope: ApplicationCoroutineScope
 ) {
-    fun handle(address: String): Boolean {
-        val url = NSURL.URLWithString(address) ?: return false
-        val path = url.path ?: return false
-        if (!url.fileURL || path.startsWith(applicationSupportPath())) return false
+    /** False when [text] is blank and none of [addresses] is a file another app handed over. */
+    fun handle(text: String, addresses: List<String>): Boolean {
+        val files = addresses.mapNotNull { address ->
+            val url = NSURL.URLWithString(address) ?: return@mapNotNull null
+            val path = url.path ?: return@mapNotNull null
+            if (!url.fileURL || path.startsWith(applicationSupportPath())) null else address to path
+        }
+        if (text.isBlank() && files.isEmpty()) return false
 
         applicationScope.launch {
-            receiveSharedContent(text = "", items = listOf(SharedItem(address, mimeTypeOfFile(path))))
-                .onFailure { error -> SparrowLog.error(TAG, "Nothing that was opened in Sparrow could be added", error) }
-            if (INBOX_FOLDER in path) NSFileManager.defaultManager.removeItemAtPath(path, error = null)
+            receiveSharedContent(text = text, items = files.map { (address, path) -> SharedItem(address, mimeTypeOfFile(path)) })
+                .onFailure { error -> SparrowLog.error(TAG, "Nothing that was shared to Sparrow could be added", error) }
+            files.map { (_, path) -> path }
+                .filter { path -> HANDED_OVER_FOLDERS.any { folder -> folder in path } }
+                .forEach { path -> NSFileManager.defaultManager.removeItemAtPath(path, error = null) }
         }
         return true
     }
 
     private companion object {
         const val TAG = "IosShareHandler"
-        const val INBOX_FOLDER = "/Documents/Inbox/"
+
+        /** Copies made only to hand a file over: iOS's Inbox for "Open in" and ShareHandoff's folder. */
+        val HANDED_OVER_FOLDERS = listOf("/Documents/Inbox/", "/sparrow-shared/")
     }
 }

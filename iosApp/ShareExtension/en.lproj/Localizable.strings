@@ -1,0 +1,3 @@
+/* The notification after sharing to Sparrow (ShareViewController.swift). */
+"share_ready_title" = "Ready to send";
+"share_ready_text" = "Tap to open Sparrow and choose the chat.";

@@ -37,8 +37,8 @@ import kotlin.experimental.ExperimentalNativeApi
 
 private var applicationKoin: Koin? = null
 
-/** Files opened in Sparrow before Koin started; handled once it has. */
-private val pendingOpenedFiles = mutableListOf<String>()
+/** Shared content that arrived before Koin started: text and file addresses; handled once it has. */
+private val pendingSharedContent = mutableListOf<Pair<String, List<String>>>()
 
 private fun iosApplicationModules(phoneAuth: FirebasePhoneAuthBridge, textEmbedding: TextEmbeddingEngine): List<Module> =
     listOf(
@@ -83,14 +83,17 @@ fun initializeIosDependencyInjection(phoneAuth: FirebasePhoneAuthBridge, textEmb
         }.koin
     deleteDecryptedFileCopies()
     installEncryptedImageLoader(fileSystem = requireNotNull(applicationKoin).get<FileSystem>())
-    pendingOpenedFiles.toList().also { pendingOpenedFiles.clear() }.forEach(::handleOpenedFile)
+    pendingSharedContent.toList().also { pendingSharedContent.clear() }.forEach { (text, urls) -> handleSharedContent(text, urls) }
 }
 
 /** A file another app opened in Sparrow ("Open in Sparrow"); called from iOSApp.swift. False when it is not one. */
-fun handleOpenedFile(url: String): Boolean {
+fun handleOpenedFile(url: String): Boolean = handleSharedContent(text = "", urls = listOf(url))
+
+/** What was shared through Sparrow's share extension (ShareHandoff.swift); false when nothing of it can be used. */
+fun handleSharedContent(text: String, urls: List<String>): Boolean {
     val koin = applicationKoin ?: run {
-        pendingOpenedFiles += url
+        pendingSharedContent += text to urls
         return true
     }
-    return koin.get<IosShareHandler>().handle(url)
+    return koin.get<IosShareHandler>().handle(text, urls)
 }
