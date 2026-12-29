@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.chats.presentation.common.history.mapper
 
 import com.cbgm.sparrow.core.base.messagepart.ui.model.VoiceUi
+import com.cbgm.sparrow.core.base.messagepart.ui.model.partsOf
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageBubbleUi
 import com.cbgm.sparrow.feature.chats.presentation.common.history.model.MessageContextUiState
 import com.cbgm.sparrow.feature.voice.domain.usecase.ObserveVoiceMessageTranscriptUseCase
@@ -18,7 +19,7 @@ internal fun Flow<MessageContextUiState<MessageBubbleUi>>.withCopyText(
     flatMapLatest { context ->
         val message = context.message
         val text = message?.textOrNull()?.takeIf(String::isNotBlank)
-        val voicePartId = message?.parts?.filterIsInstance<VoiceUi>()?.firstOrNull()?.id
+        val voicePartId = message?.parts?.partsOf(VoiceUi::class)?.firstOrNull()?.id
         val copyText =
             when {
                 text != null -> flowOf(text)
