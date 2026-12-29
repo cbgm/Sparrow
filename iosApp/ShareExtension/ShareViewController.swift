@@ -47,11 +47,19 @@ final class ShareViewController: UIViewController {
     }
 
     /// Opens Sparrow through the app found up the responder chain; extensions have no direct way to open an app.
+    /// UIApplication.open isn't available to extensions at compile time, so it is called by its selector.
     private func openSparrow() async -> Bool {
+        typealias Open = @convention(c) (AnyObject, Selector, NSURL, NSDictionary, (@convention(block) (Bool) -> Void)?) -> Void
+        let selector = NSSelectorFromString("openURL:options:completionHandler:")
         var responder: UIResponder? = self
         while let current = responder {
-            if let application = current as? UIApplication {
-                return await application.open(Self.openURL)
+            if current.responds(to: selector), let method = current.method(for: selector) {
+                let open = unsafeBitCast(method, to: Open.self)
+                return await withCheckedContinuation { continuation in
+                    open(current, selector, Self.openURL as NSURL, NSDictionary()) { opened in
+                        continuation.resume(returning: opened)
+                    }
+                }
             }
             responder = current.next
         }

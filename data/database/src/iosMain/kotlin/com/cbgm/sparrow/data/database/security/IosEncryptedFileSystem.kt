@@ -83,9 +83,10 @@ class IosEncryptedFileSystem(
         return metadata.copy(size = plaintextSize(requireNotNull(metadata.size)))
     }
 
-    // libsodium's native initialization does not suspend; files are read and written outside coroutines too.
+    // Dependency injection initializes libsodium at start (IosDependencyInjection.kt); this only covers a file read
+    // before that, outside any coroutine. Blocking here while libsodium is already up could stall the main thread.
     private fun key(): ByteArray {
-        runBlocking { SodiumRuntime.initialize().getOrThrow() }
+        if (!SodiumRuntime.isInitialized()) runBlocking { SodiumRuntime.initialize().getOrThrow() }
         return fileKey()
     }
 

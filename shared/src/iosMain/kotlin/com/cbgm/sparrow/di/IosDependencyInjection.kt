@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.di
 
 import com.cbgm.sparrow.BuildKonfig
+import com.cbgm.sparrow.core.crypto.SodiumRuntime
 import com.cbgm.sparrow.data.database.di.iosDatabaseModule
 import com.cbgm.sparrow.data.datastore.di.iosDataStoreModule
 import com.cbgm.sparrow.device.installCrashReportFile
@@ -27,6 +28,7 @@ import com.cbgm.sparrow.feature.settings.di.iosSettingsModule
 import com.cbgm.sparrow.feature.share.device.IosShareHandler
 import com.cbgm.sparrow.feature.share.di.shareIosModule
 import com.cbgm.sparrow.feature.voice.di.platformVoiceModule
+import kotlinx.coroutines.runBlocking
 import okio.FileSystem
 import org.koin.core.Koin
 import org.koin.core.annotation.KoinViewModelScopeApi
@@ -65,6 +67,8 @@ private fun iosApplicationModules(phoneAuth: FirebasePhoneAuthBridge, textEmbedd
 fun initializeIosDependencyInjection(phoneAuth: FirebasePhoneAuthBridge, textEmbedding: TextEmbeddingEngine) {
     if (applicationKoin != null) return
     installCrashReportFile()
+    // Before anything reads an encrypted file (IosEncryptedFileSystem) or the Keychain keys.
+    runBlocking { SodiumRuntime.initialize().getOrThrow() }
     applicationKoin =
         startKoin {
             options(viewModelScopeFactory())
