@@ -47,7 +47,10 @@ final class SparrowAppDelegate: NSObject, UIApplicationDelegate {
             }
         }
         task.expirationHandler = { finish(false) }
-        BackgroundMessageCheckKt.checkForMessagesInBackground(phoneSignIn: FirebaseSdkPhoneSignIn.shared) { error in
+        BackgroundMessageCheckKt.checkForMessagesInBackground(
+            phoneSignIn: FirebaseSdkPhoneSignIn.shared,
+            textEmbedding: MediaPipeTextEmbedding.shared
+        ) { error in
             finish(error == nil)
         }
     }

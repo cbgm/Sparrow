@@ -16,6 +16,13 @@ kotlin {
             implementation(libs.bundles.koin.core)
         }
 
+        // MediaPipe itself comes to the iOS app as a Swift package (MediaPipeTextEmbedding.swift).
+        iosMain.dependencies {
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.darwin)
+            implementation(libs.okio)
+        }
+
         androidMain.dependencies {
             implementation(libs.androidx.work.runtime)
             implementation(libs.koin.android)

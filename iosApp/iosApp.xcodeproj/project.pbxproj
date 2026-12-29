@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		5C1A0E2B7D3F4A6B8C9D0E11 /* SQLCipher in Frameworks */ = {isa = PBXBuildFile; productRef = 5C1A0E2B7D3F4A6B8C9D0E12 /* SQLCipher */; };
 		5C1A0E2B7D3F4A6B8C9D0E21 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 5C1A0E2B7D3F4A6B8C9D0E22 /* FirebaseAuth */; };
+		5C1A0E2B7D3F4A6B8C9D0E31 /* MediaPipeTasksText in Frameworks */ = {isa = PBXBuildFile; productRef = 5C1A0E2B7D3F4A6B8C9D0E32 /* MediaPipeTasksText */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -48,6 +49,7 @@
 			files = (
 				5C1A0E2B7D3F4A6B8C9D0E11 /* SQLCipher in Frameworks */,
 				5C1A0E2B7D3F4A6B8C9D0E21 /* FirebaseAuth in Frameworks */,
+				5C1A0E2B7D3F4A6B8C9D0E31 /* MediaPipeTasksText in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -94,6 +96,7 @@
 			packageProductDependencies = (
 				5C1A0E2B7D3F4A6B8C9D0E12 /* SQLCipher */,
 				5C1A0E2B7D3F4A6B8C9D0E22 /* FirebaseAuth */,
+				5C1A0E2B7D3F4A6B8C9D0E32 /* MediaPipeTasksText */,
 			);
 			productName = iosApp;
 			productReference = AA83193580E0ED74A999CB46 /* Sparrow.app */;
@@ -127,6 +130,7 @@
 			packageReferences = (
 				5C1A0E2B7D3F4A6B8C9D0E13 /* XCRemoteSwiftPackageReference "SQLCipher.swift" */,
 				5C1A0E2B7D3F4A6B8C9D0E23 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				5C1A0E2B7D3F4A6B8C9D0E33 /* XCRemoteSwiftPackageReference "mediapipe" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 65E0DBD75BF3644F17228539 /* Products */;
@@ -418,6 +422,14 @@
 				minimumVersion = 12.0.0;
 			};
 		};
+		5C1A0E2B7D3F4A6B8C9D0E33 /* XCRemoteSwiftPackageReference "mediapipe" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google-ai-edge/mediapipe";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.1.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -430,6 +442,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 5C1A0E2B7D3F4A6B8C9D0E23 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAuth;
+		};
+		5C1A0E2B7D3F4A6B8C9D0E32 /* MediaPipeTasksText */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5C1A0E2B7D3F4A6B8C9D0E33 /* XCRemoteSwiftPackageReference "mediapipe" */;
+			productName = MediaPipeTasksText;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

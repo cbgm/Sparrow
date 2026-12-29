@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5434**
+- Declarations detected: **5438**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -63,6 +63,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `StartPhoneNumberAnnouncementObserverStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartPhoneNumberAnnouncementObserverStartupTask.kt` |
 | `FirebasePhoneSignInCallback` | interface | `iosMain` | `shared/src/iosMain/kotlin/com/cbgm/sparrow/device/FirebasePhoneSignIn.kt` |
 | `FirebasePhoneSignIn` | interface | `iosMain` | `shared/src/iosMain/kotlin/com/cbgm/sparrow/device/FirebasePhoneSignIn.kt` |
+| `OnDeviceTextEmbedding` | interface | `iosMain` | `shared/src/iosMain/kotlin/com/cbgm/sparrow/device/OnDeviceTextEmbedding.kt` |
 | `IOSPlatform` | class | `iosMain` | `shared/src/iosMain/kotlin/com/cbgm/sparrow/device/Platform.ios.kt` |
 
 ### `:data:datastore`
@@ -106,7 +107,10 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `EmbeddingGemmaParityDeviceTest` | class | `androidDeviceTest` | `feature/embedding/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/embedding/data/platform/EmbeddingGemmaParityDeviceTest.kt` |
 | `Reference` | data class | `androidDeviceTest` | `feature/embedding/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/embedding/data/platform/EmbeddingGemmaParityDeviceTest.kt` |
 | `IosEmbeddingModelLocalDataSource` | class | `iosMain` | `feature/embedding/src/iosMain/kotlin/com/cbgm/sparrow/feature/embedding/data/platform/IosEmbeddingModelLocalDataSource.kt` |
+| `IosLocalEmbeddingModelDownloader` | class | `iosMain` | `feature/embedding/src/iosMain/kotlin/com/cbgm/sparrow/feature/embedding/data/platform/IosLocalEmbeddingModelDownloader.kt` |
+| `IosLocalEmbeddingModelFiles` | class | `iosMain` | `feature/embedding/src/iosMain/kotlin/com/cbgm/sparrow/feature/embedding/data/platform/IosLocalEmbeddingModelFiles.kt` |
 | `IosLocalTextEmbedder` | class | `iosMain` | `feature/embedding/src/iosMain/kotlin/com/cbgm/sparrow/feature/embedding/data/platform/IosLocalTextEmbedder.kt` |
+| `TextEmbeddingEngine` | interface | `iosMain` | `feature/embedding/src/iosMain/kotlin/com/cbgm/sparrow/feature/embedding/device/TextEmbeddingEngine.kt` |
 
 ### `:feature:identity`
 

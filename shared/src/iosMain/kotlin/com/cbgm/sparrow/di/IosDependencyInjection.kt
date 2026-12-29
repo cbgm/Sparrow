@@ -9,6 +9,7 @@ import com.cbgm.sparrow.feature.attachments.di.iosAttachmentsModule
 import com.cbgm.sparrow.feature.avatar.di.iosAvatarStorageModule
 import com.cbgm.sparrow.feature.backup.di.iosBackupModule
 import com.cbgm.sparrow.feature.contacts.di.iosContactsModule
+import com.cbgm.sparrow.feature.embedding.device.TextEmbeddingEngine
 import com.cbgm.sparrow.feature.embedding.di.iosEmbeddingModule
 import com.cbgm.sparrow.feature.identity.device.FirebasePhoneAuthBridge
 import com.cbgm.sparrow.feature.identity.di.DEBUG_SMS_CODE_PROPERTY
@@ -39,11 +40,11 @@ private var applicationKoin: Koin? = null
 /** Files opened in Sparrow before Koin started; handled once it has. */
 private val pendingOpenedFiles = mutableListOf<String>()
 
-private fun iosApplicationModules(phoneAuth: FirebasePhoneAuthBridge): List<Module> =
+private fun iosApplicationModules(phoneAuth: FirebasePhoneAuthBridge, textEmbedding: TextEmbeddingEngine): List<Module> =
     listOf(
         iosDataStoreModule,
         platformAppLockModule,
-        iosEmbeddingModule,
+        iosEmbeddingModule(textEmbedding),
         iosDatabaseModule,
         iosIdentityStorageModule(phoneAuth),
         iosAvatarStorageModule,
@@ -61,7 +62,7 @@ private fun iosApplicationModules(phoneAuth: FirebasePhoneAuthBridge): List<Modu
 
 /** Starts Koin once, before the first screen; the iOS counterpart of `initializeAndroidDependencyInjection`. */
 @OptIn(KoinViewModelScopeApi::class, ExperimentalNativeApi::class)
-fun initializeIosDependencyInjection(phoneAuth: FirebasePhoneAuthBridge) {
+fun initializeIosDependencyInjection(phoneAuth: FirebasePhoneAuthBridge, textEmbedding: TextEmbeddingEngine) {
     if (applicationKoin != null) return
     installCrashReportFile()
     applicationKoin =
@@ -78,7 +79,7 @@ fun initializeIosDependencyInjection(phoneAuth: FirebasePhoneAuthBridge) {
             if (Platform.isDebugBinary) {
                 properties(mapOf(DEBUG_SMS_CODE_PROPERTY to BuildKonfig.DEBUG_SMS_CODE))
             }
-            modules(commonApplicationModules + iosApplicationModules(phoneAuth))
+            modules(commonApplicationModules + iosApplicationModules(phoneAuth, textEmbedding))
         }.koin
     deleteDecryptedFileCopies()
     installEncryptedImageLoader(fileSystem = requireNotNull(applicationKoin).get<FileSystem>())

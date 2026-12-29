@@ -9,7 +9,7 @@ import org.koin.mp.KoinPlatform
  * dependency injection is started here too; then Sparrow checks its mailboxes for about 25 seconds.
  */
 @Throws(Exception::class)
-suspend fun checkForMessagesInBackground(phoneSignIn: FirebasePhoneSignIn) {
-    initializeIosDependencyInjection(phoneSignIn.asPhoneAuthBridge())
+suspend fun checkForMessagesInBackground(phoneSignIn: FirebasePhoneSignIn, textEmbedding: OnDeviceTextEmbedding) {
+    initializeIosDependencyInjection(phoneSignIn.asPhoneAuthBridge(), textEmbedding.asTextEmbeddingEngine())
     KoinPlatform.getKoin().get<IosConnectionCheck>().run()
 }
