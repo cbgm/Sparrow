@@ -42,4 +42,6 @@
     <string name="feature_backup_repair_backup_mismatch">Dieses Backup gehört zu einer anderen Identität. Wähle das Backup der Identität, die auf diesem Gerät verwendet wird.</string>
     <string name="feature_backup_repair_failed">Die Schlüssel konnten nicht wiederhergestellt werden. Prüfe Backup und Passwort und versuche es erneut.</string>
     <string name="feature_backup_repair_reset_failed">Die Identität konnte nicht zurückgesetzt werden. Versuche es erneut.</string>
+    <string name="feature_backup_restored_notification_title">Sicherung wiederhergestellt</string>
+    <string name="feature_backup_restored_notification_text">Tippe, um Sparrow mit deinen wiederhergestellten Chats zu öffnen.</string>
 </resources>

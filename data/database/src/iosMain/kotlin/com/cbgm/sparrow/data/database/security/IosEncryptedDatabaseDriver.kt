@@ -16,9 +16,9 @@ import kotlin.concurrent.Volatile
  * SQLite the app links. Every connection checks that this really is SQLCipher and refuses to open otherwise, so a
  * build that accidentally links Apple's plain SQLite can never write an unencrypted database.
  *
- * The first open of a process waits until the App Lock is unlocked when the key is bound to the pattern, and starts
- * over with an empty database when a database file is left whose key is gone (the key was erased, or the app was
- * reinstalled).
+ * The first open of a process puts a database restored from a backup in place, waits until the App Lock is unlocked
+ * when the key is bound to the pattern, and starts over with an empty database when a database file is left whose key
+ * is gone (the key was erased, or the app was reinstalled).
  */
 internal class IosEncryptedDatabaseDriver(
     private val keyStorage: IosDatabaseKeyStorage
@@ -60,6 +60,7 @@ internal class IosEncryptedDatabaseDriver(
         lock.lock()
         try {
             keyStatement?.let { return it }
+            swapInRestored(fileName)
             val key = keyStorage.awaitKey() ?: run {
                 if (databaseFilesOf(fileName).any { path -> NSFileManager.defaultManager.fileExistsAtPath(path) }) {
                     logger.error { "The database key is gone; the unreadable encrypted database is replaced by an empty one" }
@@ -75,6 +76,20 @@ internal class IosEncryptedDatabaseDriver(
             return statement
         } finally {
             lock.unlock()
+        }
+    }
+
+    /**
+     * Puts the database IosLocalDataSnapshot prepared from a backup in place of the current one. Deleting first and moving
+     * second is safe to repeat: after a crash in between, the next start finds only the restored file and finishes.
+     */
+    private fun swapInRestored(fileName: String) {
+        val restored = fileName + RESTORED_DATABASE_SUFFIX
+        if (!NSFileManager.defaultManager.fileExistsAtPath(restored)) return
+        logger.info { "Putting the database restored from a backup in place" }
+        deleteDatabaseFiles(fileName)
+        check(NSFileManager.defaultManager.moveItemAtPath(restored, toPath = fileName, error = null)) {
+            "Could not move the restored database into place"
         }
     }
 
@@ -99,3 +114,6 @@ internal class IosEncryptedDatabaseDriver(
         }
     }
 }
+
+/** A database from a backup, waiting beside the database file to replace it at the next start. */
+internal const val RESTORED_DATABASE_SUFFIX = ".restored"
