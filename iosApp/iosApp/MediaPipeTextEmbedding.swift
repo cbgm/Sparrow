@@ -13,15 +13,10 @@ final class MediaPipeTextEmbedding: NSObject, OnDeviceTextEmbedding {
     func load(modelPath: String) -> String? {
         lock.lock()
         defer { lock.unlock() }
-        do {
-            let options = TextEmbedderOptions()
-            options.baseOptions.modelAssetPath = modelPath
-            embedder = try TextEmbedder(options: options)
-            return nil
-        } catch {
-            embedder = nil
-            return error.localizedDescription
-        }
+        var options = TextEmbedderOptions()
+        options.baseOptions.modelAssetPath = modelPath
+        embedder = try? TextEmbedder(options: options)
+        return embedder == nil ? "MediaPipe could not open the model at \(modelPath)" : nil
     }
 
     func embed(text: String) -> KotlinFloatArray? {
@@ -32,7 +27,7 @@ final class MediaPipeTextEmbedding: NSObject, OnDeviceTextEmbedding {
         else { return nil }
         let result = KotlinFloatArray(size: Int32(values.count))
         for (index, value) in values.enumerated() {
-            result.set(index: Int32(index), value: value.floatValue)
+            result.set(index: Int32(index), value: value)
         }
         return result
     }
