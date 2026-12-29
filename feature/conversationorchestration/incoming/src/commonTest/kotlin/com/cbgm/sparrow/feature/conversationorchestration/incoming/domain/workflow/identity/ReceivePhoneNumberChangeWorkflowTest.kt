@@ -109,6 +109,12 @@ class ReceivePhoneNumberChangeWorkflowTest {
             storePhoneNumber: Boolean,
             updatedAtEpochMilliseconds: Long
         ): Result<Unit> = error(NOT_USED)
+
+        override suspend fun storeSenderPhoneNumber(
+            peerId: String,
+            phoneNumber: String,
+            updatedAtEpochMilliseconds: Long
+        ): Result<Unit> = error(NOT_USED)
     }
 
     private companion object {

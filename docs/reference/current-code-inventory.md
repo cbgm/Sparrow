@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5427**
+- Declarations detected: **5428**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -711,6 +711,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `RequireMemberPhoneNumberUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/RequireMemberPhoneNumberUseCase.kt` |
 | `ResolveSenderDisplayNameUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ResolveSenderDisplayNameUseCase.kt` |
 | `SetBlockUnknownContactInvitesUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/SetBlockUnknownContactInvitesUseCase.kt` |
+| `StoreSenderPhoneNumberUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/StoreSenderPhoneNumberUseCase.kt` |
 | `UpsertImportedContactUseCase` | class | `commonMain` | `feature/contacts/src/commonMain/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/UpsertImportedContactUseCase.kt` |
 | `ContactIdentityProjectionTest` | class | `commonTest` | `feature/contacts/src/commonTest/kotlin/com/cbgm/sparrow/feature/contacts/domain/model/ContactIdentityProjectionTest.kt` |
 | `ReplacePhoneBookNumberUseCaseTest` | class | `commonTest` | `feature/contacts/src/commonTest/kotlin/com/cbgm/sparrow/feature/contacts/domain/usecase/ReplacePhoneBookNumberUseCaseTest.kt` |

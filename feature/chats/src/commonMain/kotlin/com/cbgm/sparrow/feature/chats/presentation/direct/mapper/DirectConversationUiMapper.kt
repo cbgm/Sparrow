@@ -27,7 +27,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
 import com.cbgm.sparrow.feature.safety.domain.model.MessageSafetyAssessment
 import com.cbgm.sparrow.feature.safety.presentation.details.mapper.toMessageSafetyWarningUi
 
-/** The contact's name, else the name the chat was opened with, else [unknownContactName]. */
+/** The contact's name, else its phone number, else the name the chat was opened with, else [unknownContactName]. */
 internal fun resolveContactName(
     contact: Contact?,
     fallbackContactName: String,
@@ -36,6 +36,7 @@ internal fun resolveContactName(
     contact
         ?.displayName
         ?.takeIf(String::isNotBlank)
+        ?: contact?.preferredPhoneNumber?.value
         ?: fallbackContactName.takeIf(String::isNotBlank)
         ?: unknownContactName
 

@@ -322,6 +322,12 @@ class ResolveIncomingIdentityPeerUseCaseTest {
             updatedAtEpochMilliseconds: Long
         ): Result<Unit> = Result.success(Unit)
 
+        override suspend fun storeSenderPhoneNumber(
+            peerId: String,
+            phoneNumber: String,
+            updatedAtEpochMilliseconds: Long
+        ): Result<Unit> = Result.success(Unit)
+
         override suspend fun changePhoneNumber(
             peerId: String,
             phoneNumber: String,

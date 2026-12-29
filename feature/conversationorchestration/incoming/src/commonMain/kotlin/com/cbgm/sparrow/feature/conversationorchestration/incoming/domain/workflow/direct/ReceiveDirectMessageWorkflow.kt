@@ -9,6 +9,7 @@ import com.cbgm.sparrow.feature.attachments.domain.usecase.CacheIncomingAttachme
 import com.cbgm.sparrow.feature.autoreply.domain.model.AutoReply
 import com.cbgm.sparrow.feature.autoreply.domain.usecase.ClaimAutoReplyForContactUseCase
 import com.cbgm.sparrow.feature.autoreply.domain.usecase.ReleaseAutoReplyRecipientUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.StoreSenderPhoneNumberUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.DirectConversationCommand
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
@@ -41,6 +42,7 @@ class ReceiveDirectMessageWorkflow internal constructor(
     private val engine: WorkflowEngine,
     private val packetReader: DirectMessagePacketReader,
     private val applyPeerProfilePicture: ApplyPeerProfilePictureUseCase,
+    private val storeSenderPhoneNumber: StoreSenderPhoneNumberUseCase,
     private val getDirectMessage: GetDirectMessageUseCase,
     private val saveIncomingDirectMessage: SaveIncomingDirectMessageUseCase,
     private val cacheIncomingAttachments: CacheIncomingAttachmentsUseCase,
@@ -67,6 +69,12 @@ class ReceiveDirectMessageWorkflow internal constructor(
             is Step.FindExisting -> findExisting(step)
             is Step.UpdateSenderProfile -> {
                 applyPeerProfilePicture(context.contactId, packet.profilePicture)
+                packet.senderPhoneNumber?.let { phoneNumber ->
+                    storeSenderPhoneNumber(context.contactId, phoneNumber, context.receivedAtEpochMilliseconds)
+                        .onFailure { error ->
+                            logger.error(error) { "Could not store the sender's phone number for ${context.contactId}" }
+                        }
+                }
                 Outcome.SenderProfileUpdated(step.content)
             }
             is Step.StoreMessage -> {

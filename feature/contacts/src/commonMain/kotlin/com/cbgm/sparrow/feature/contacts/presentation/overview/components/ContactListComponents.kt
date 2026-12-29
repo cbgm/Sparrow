@@ -48,7 +48,6 @@ import com.cbgm.sparrow.resources.feature_contacts_could_not_load_contacts
 import com.cbgm.sparrow.resources.feature_contacts_no_contacts_hint
 import com.cbgm.sparrow.resources.feature_contacts_no_contacts_yet
 import com.cbgm.sparrow.resources.feature_contacts_no_phone_number
-import com.cbgm.sparrow.resources.feature_contacts_sparrow_contact
 import com.cbgm.sparrow.resources.feature_contacts_unnamed_contact
 import org.jetbrains.compose.resources.stringResource
 
@@ -302,11 +301,7 @@ private fun ContactListItem(
                 Text(
                     text =
                         contact.preferredPhoneNumber
-                            ?: if (contact.hasSparrowIdentity) {
-                                stringResource(Res.string.feature_contacts_sparrow_contact)
-                            } else {
-                                stringResource(Res.string.feature_contacts_no_phone_number)
-                            },
+                            ?: stringResource(Res.string.feature_contacts_no_phone_number),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,

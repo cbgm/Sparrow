@@ -33,7 +33,6 @@
     <string name="feature_contacts_not_linked">Not linked</string>
     <string name="feature_contacts_return_to_contacts">Return to contacts</string>
     <string name="feature_contacts_safety_number">Safety number</string>
-    <string name="feature_contacts_sparrow_contact">Sparrow contact</string>
     <string name="feature_contacts_sparrow_contact_not_verified">Sparrow contact · not verified</string>
     <string name="feature_contacts_sparrow_identity">Sparrow identity</string>
     <string name="feature_contacts_sparrow_keys_attach_later">Public encryption and signing keys can be attached later by importing the contact's Sparrow identity.</string>

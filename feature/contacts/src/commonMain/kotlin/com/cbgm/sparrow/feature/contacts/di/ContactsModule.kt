@@ -58,6 +58,7 @@ import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactTransportR
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveIncomingPeerContactsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveSenderDisplayNameUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.SetBlockUnknownContactInvitesUseCase
+import com.cbgm.sparrow.feature.contacts.domain.usecase.StoreSenderPhoneNumberUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.UnblockContactUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.UpdateIncomingContactPhoneNumberUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.UpsertImportedContactUseCase
@@ -134,6 +135,7 @@ val contactsModule =
             )
         }
         factory { UpdateIncomingContactPhoneNumberUseCase(repository = get()) }
+        factory { StoreSenderPhoneNumberUseCase(repository = get()) }
         factory { ChangeContactPhoneNumberUseCase(repository = get()) }
         factory { ReplacePhoneBookNumberUseCase(contactRepository = get(), deviceContactWriterRepository = get()) }
 
