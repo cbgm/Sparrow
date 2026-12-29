@@ -588,20 +588,7 @@ interface ChatDao {
     SELECT
         conversations.id AS conversationId,
         conversations.contactId AS contactId,
-        COALESCE(
-            NULLIF(TRIM(contacts.displayName), ''),
-            (
-                SELECT preferred_number.value
-                FROM contact_phone_numbers AS preferred_number
-                WHERE preferred_number.id = contacts.preferredPhoneNumberId
-            ),
-            (
-                SELECT any_number.value
-                FROM contact_phone_numbers AS any_number
-                WHERE any_number.contactId = contacts.id
-                LIMIT 1
-            )
-        ) AS contactName,
+        contacts.displayName AS contactName,
         conversations.type AS conversationType,
         group_metadata.title AS conversationTitle,
         (

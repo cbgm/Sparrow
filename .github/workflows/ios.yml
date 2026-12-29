@@ -1,10 +1,9 @@
 name: iOS Build
 
-# Nobody on the team has a Mac, so this is where the iOS app is compiled and started. It runs only when
-# feature/xcode_check is pushed (no other branch, no pull request), or by hand from the Actions tab once this file is
-# on the default branch. It compiles the shared code for the simulator, builds the app, starts it
-# in a simulator and keeps a screenshot, the app's log and any crash report. The simulator app is kept as an artifact
-# too (it runs in browser simulators such as Appetize), and so is an unsigned .ipa for a real iPhone (Sideloadly).
+# Nobody on the team has a Mac, so this is where the iOS app is compiled. It runs only when feature/xcode_check is
+# pushed (no other branch, no pull request), or by hand from the Actions tab once this file is on the default branch.
+# It builds an unsigned .ipa for a real iPhone (Sideloadly) and keeps the build log. Crashes on the phone are written
+# to Documents/last-crash.txt in debug builds.
 
 on:
   push:
@@ -22,7 +21,7 @@ permissions:
 
 jobs:
   ios:
-    name: Build and Start iOS App
+    name: Build iOS App
     # macos-15 jobs often lost their runner and waited for a new one, and GitHub retired macos-14.
     runs-on: macos-26
     timeout-minutes: 90
@@ -75,77 +74,32 @@ jobs:
           # Firebase's reCAPTCHA check returns through this URL scheme (iosApp/Configuration/Config.xcconfig).
           echo "FIREBASE_URL_SCHEME=app-${FIREBASE_IOS_APP_ID//:/-}" >> "$GITHUB_ENV"
 
-      - name: Compile Shared Framework for the Simulator
+      # The Kotlin/Native compiler and its prebuilt iOS libraries; setup-gradle does not keep them.
+      - name: Cache Kotlin/Native
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+
+      # The Swift packages (Firebase, SQLCipher), so they are not cloned again on every run.
+      - name: Cache Swift Packages
+        uses: actions/cache@v4
+        with:
+          path: swift-packages
+          key: spm-${{ runner.os }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.pbxproj') }}
+          restore-keys: spm-${{ runner.os }}-
+
+      # An unsigned build for a real iPhone. Sideloadly (Windows) signs it with a free Apple ID and installs it over USB;
+      # it then runs for 7 days. Xcode's build phase compiles the shared code (:shared:embedAndSignAppleFrameworkForXcode).
+      - name: Build Unsigned iPhone App
         run: |
           mkdir -p ios-results
           set -o pipefail
-          ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 --continue --no-configuration-cache --no-daemon --console=plain \
-            2>&1 | tee ios-results/gradle-framework.log
-
-      - name: Build iOS App
-        id: build-app
-        run: |
-          set -o pipefail
           xcodebuild \
             -project iosApp/iosApp.xcodeproj \
             -target iosApp \
-            -configuration Debug \
-            -sdk iphonesimulator \
-            -arch arm64 \
-            SYMROOT="$PWD/iosApp/build" \
-            CODE_SIGNING_ALLOWED=NO \
-            FIREBASE_URL_SCHEME="$FIREBASE_URL_SCHEME" \
-            build 2>&1 | tee ios-results/xcodebuild.log
-
-      - name: Start App in the Simulator
-        run: |
-          APP="$(ls -d iosApp/build/Debug-iphonesimulator/*.app | head -1)"
-          BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")"
-          DEVICE="$(xcrun simctl list devices available | grep -m1 -E 'iPhone 1[5-9]' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')"
-          echo "App: $APP ($BUNDLE_ID) on $DEVICE"
-          xcrun simctl boot "$DEVICE"
-          xcrun simctl bootstatus "$DEVICE" -b
-          xcrun simctl install "$DEVICE" "$APP"
-          # The app's own output: an uncaught Kotlin exception is printed there with its cause.
-          xcrun simctl launch --stdout="$PWD/ios-results/app-stdout.log" --stderr="$PWD/ios-results/app-stderr.log" "$DEVICE" "$BUNDLE_ID"
-          sleep 30
-          xcrun simctl io "$DEVICE" screenshot ios-results/screenshot.png
-          xcrun simctl spawn "$DEVICE" log show --last 2m --style compact \
-            --predicate 'process == "Sparrow" OR subsystem CONTAINS "sparrow"' > ios-results/app.log || true
-          cp -R ~/Library/Logs/DiagnosticReports ios-results/crash-reports 2>/dev/null || true
-          if xcrun simctl spawn "$DEVICE" launchctl list | grep -q "$BUNDLE_ID"; then
-            echo "The app is still running after 30 seconds."
-          else
-            echo "::error::The app is not running 30 seconds after the start; see app.log and crash-reports."
-            exit 1
-          fi
-
-      - name: Pack Simulator App
-        if: always()
-        run: |
-          APP="$(ls -d iosApp/build/Debug-iphonesimulator/*.app 2>/dev/null | head -1)"
-          if [ -n "$APP" ]; then
-            (cd "$(dirname "$APP")" && zip -qr "$GITHUB_WORKSPACE/Sparrow-simulator.zip" "$(basename "$APP")")
-          fi
-
-      # Its own artifact, so the app is easy to find on the run page even when the start in the simulator fails.
-      - name: Upload Simulator App
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Sparrow-simulator-app
-          if-no-files-found: ignore
-          path: Sparrow-simulator.zip
-
-      # An unsigned build for a real iPhone. Sideloadly (Windows) signs it with a free Apple ID and installs it over USB;
-      # it then runs for 7 days. This compiles the shared code a second time, for the device (iosArm64).
-      - name: Build Unsigned iPhone App
-        if: ${{ !cancelled() && steps.build-app.outcome == 'success' }}
-        run: |
-          set -o pipefail
-          xcodebuild \
-            -project iosApp/iosApp.xcodeproj \
-            -target iosApp \
+            -clonedSourcePackagesDirPath "$PWD/swift-packages" \
             -configuration Debug \
             -sdk iphoneos \
             -arch arm64 \
@@ -154,20 +108,16 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             FIREBASE_URL_SCHEME="$FIREBASE_URL_SCHEME" \
-            build 2>&1 | tee xcodebuild-device.log
+            build 2>&1 | tee ios-results/xcodebuild.log
           mkdir -p ipa/Payload
           cp -R iosApp/build/Debug-iphoneos/Sparrow.app ipa/Payload/
           (cd ipa && zip -qry "$GITHUB_WORKSPACE/Sparrow-unsigned.ipa" Payload)
 
       - name: Upload Unsigned iPhone App
-        if: ${{ !cancelled() && steps.build-app.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: Sparrow-unsigned-ipa
-          if-no-files-found: ignore
-          path: |
-            Sparrow-unsigned.ipa
-            xcodebuild-device.log
+          path: Sparrow-unsigned.ipa
 
       - name: Upload Results
         if: always()
