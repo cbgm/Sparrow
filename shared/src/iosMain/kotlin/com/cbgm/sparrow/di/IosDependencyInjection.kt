@@ -2,6 +2,7 @@ package com.cbgm.sparrow.di
 
 import com.cbgm.sparrow.BuildKonfig
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
+import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.data.database.di.iosDatabaseModule
 import com.cbgm.sparrow.data.datastore.di.iosDataStoreModule
 import com.cbgm.sparrow.device.installCrashReportFile
@@ -99,5 +100,8 @@ fun handleSharedContent(text: String, urls: List<String>): Boolean {
         pendingSharedContent += text to urls
         return true
     }
-    return koin.get<IosShareHandler>().handle(text, urls)
+    // A Kotlin exception reaching Swift ends the app: a failed handoff is logged instead (Settings → Developer).
+    return runCatching { koin.get<IosShareHandler>().handle(text, urls) }
+        .onFailure { error -> SparrowLog.error("IosShareHandoff", "What was shared to Sparrow could not be taken", error) }
+        .getOrDefault(false)
 }

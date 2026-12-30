@@ -13,7 +13,10 @@ struct iOSApp: App {
         WindowGroup {
             ContentView()
                 // A cold start through the share extension's notification: the scene is active from the beginning.
-                .onAppear { ShareHandoff.receive() }
+                .onAppear {
+                    ShareHandoff.receive()
+                    CrashReportAlert.showIfNeeded()
+                }
                 // While Sparrow is closed, iOS wakes it now and then to check for messages (SparrowAppDelegate.swift).
                 // When it comes to the front, it picks up what was shared through its share extension (ShareHandoff.swift).
                 .onChange(of: scenePhase) { _, phase in
