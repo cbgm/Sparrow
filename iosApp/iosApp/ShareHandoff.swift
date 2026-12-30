@@ -35,19 +35,43 @@ enum ShareHandoff {
         _ = IosDependencyInjectionKt.handleOpenedFile(url: copy.absoluteString)
     }
 
+    /// Only one pickup at a time: launching, coming to the front and the extension's link can all ask at once.
+    private static var receiving = false
+
+    /// Reads the pasteboard off the main thread: reading another process's pasteboard can block, and on the main
+    /// thread at launch that left Sparrow on its blue launch screen, again at every start, as the items stayed there.
+    /// The pasteboard is removed right after it is read, so a failed pickup never repeats.
     static func receive() {
-        guard let pasteboard = UIPasteboard(name: pasteboardName, create: false), pasteboard.numberOfItems > 0 else { return }
+        guard !receiving else { return }
+        receiving = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            let (text, files) = takeSharedItems()
+            DispatchQueue.main.async {
+                receiving = false
+                guard !text.isEmpty || !files.isEmpty else { return }
+                _ = IosDependencyInjectionKt.handleSharedContent(text: text, urls: files)
+            }
+        }
+    }
+
+    private static func takeSharedItems() -> (String, [String]) {
+        guard let pasteboard = UIPasteboard(name: pasteboardName, create: false) else { return ("", []) }
+        let items = pasteboard.items
+        UIPasteboard.remove(withName: pasteboardName)
         let folder = folder
         var texts: [String] = []
         var files: [String] = []
-        for index in 0..<pasteboard.numberOfItems {
-            let itemSet = IndexSet(integer: index)
-            guard let type = pasteboard.types(forItemSet: itemSet)?.first?.first else { continue }
+        for item in items {
+            guard let entry = item.first else { continue }
+            let type = entry.key
+            let value = entry.value
             if UTType(type)?.conforms(to: .text) == true {
-                if let text = pasteboard.values(forPasteboardType: type, inItemSet: itemSet)?.first as? String {
+                if let text = value as? String {
+                    texts.append(text)
+                } else if let data = value as? Data, let text = String(data: data, encoding: .utf8) {
                     texts.append(text)
                 }
-            } else if let data = pasteboard.data(forPasteboardType: type, inItemSet: itemSet)?.first {
+            } else if let data = value as? Data {
                 let fileExtension = UTType(type)?.preferredFilenameExtension ?? "bin"
                 let file = folder.appendingPathComponent("\(UUID().uuidString).\(fileExtension)")
                 if (try? data.write(to: file, options: .completeFileProtection)) != nil {
@@ -55,8 +79,6 @@ enum ShareHandoff {
                 }
             }
         }
-        pasteboard.items = []
-        guard !texts.isEmpty || !files.isEmpty else { return }
-        _ = IosDependencyInjectionKt.handleSharedContent(text: texts.joined(separator: "\n"), urls: files)
+        return (texts.joined(separator: "\n"), files)
     }
 }
