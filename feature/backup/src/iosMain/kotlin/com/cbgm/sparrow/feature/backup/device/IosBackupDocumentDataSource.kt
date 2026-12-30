@@ -8,13 +8,14 @@ import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.value
+import okio.Buffer
 import okio.FileSystem
-import okio.ForwardingSink
 import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 import okio.Sink
 import okio.Source
+import okio.Timeout
 import platform.Foundation.NSError
 import platform.Foundation.NSFileCoordinator
 import platform.Foundation.NSFileCoordinatorWritingForReplacing
@@ -39,10 +40,18 @@ internal class IosBackupDocumentDataSource : BackupDocumentDataSource {
         val staging = temporaryFolder() / STAGING_FOLDER
         FileSystem.SYSTEM.createDirectories(staging)
         val file = staging / path.name
-        return object : ForwardingSink(FileSystem.SYSTEM.sink(file)) {
+        val staged = FileSystem.SYSTEM.sink(file)
+        // okio's ForwardingSink exists only on the JVM.
+        return object : Sink {
+            override fun write(source: Buffer, byteCount: Long) = staged.write(source, byteCount)
+
+            override fun flush() = staged.flush()
+
+            override fun timeout(): Timeout = staged.timeout()
+
             override fun close() {
                 try {
-                    super.close()
+                    staged.close()
                     copyCoordinated(file, target)
                 } finally {
                     FileSystem.SYSTEM.delete(file, mustExist = false)
