@@ -12,7 +12,7 @@ internal class PhoneAttestationRepositoryImpl(
     private val remoteDataSource: PhoneAttestationRemoteDataSource,
     private val stateDataSource: PhoneAttestationStateDataSource
 ) : PhoneAttestationRepository {
-    override fun keepToken(token: String) = stateDataSource.keepToken(token)
+    override suspend fun keepToken(token: String) = stateDataSource.keepToken(token)
 
     override suspend fun reserveSlot(): Result<PhoneVerificationSlotStatus> =
         safeSuspendCall {

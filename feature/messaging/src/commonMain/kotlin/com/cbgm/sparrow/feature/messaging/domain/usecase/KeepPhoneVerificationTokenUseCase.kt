@@ -6,5 +6,5 @@ import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneAttestationRepo
 class KeepPhoneVerificationTokenUseCase(
     private val repository: PhoneAttestationRepository
 ) {
-    operator fun invoke(token: String) = repository.keepToken(token)
+    suspend operator fun invoke(token: String) = repository.keepToken(token)
 }

@@ -6,7 +6,7 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.KeepPhoneVerificationTo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onEach
 
-/** Sends the SMS; the token of a verified number stays in memory for the first route. */
+/** Sends the SMS; the token of a verified number is kept for the first alias claim. */
 class SendPhoneVerificationCodeUseCase(
     private val repository: PhoneVerificationRepository,
     private val keepPhoneVerificationToken: KeepPhoneVerificationTokenUseCase

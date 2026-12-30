@@ -53,7 +53,8 @@ internal class IdentityExchangeDataSource(
     private val invitationHandshakeProtocol: ContactInvitationHandshakeProtocol,
     private val invitationDeclineProtocol: ContactInvitationDeclineProtocol,
     private val protocolOutbox: ProtocolOutbox,
-    private val identitySetupModeDataSource: DirectIdentitySetupModeLocalDataSource
+    private val identitySetupModeDataSource: DirectIdentitySetupModeLocalDataSource,
+    private val approvedReconnections: ApprovedIdentityReconnectionDataSource
 ) {
     private val logger = SparrowLog.withTag("IdentityExchangeDataSource")
 
@@ -523,6 +524,14 @@ internal class IdentityExchangeDataSource(
                         )
                     store.upsert(reboundExisting)
                     recoverIncomingInviteReplay(reboundExisting, profilePicture)
+                    return@withLock
+                }
+
+                // A resent copy of the invitation whose new keys the user just approved, arriving before the recovery
+                // accepted it (AcceptApprovedIdentityChangeWorkflow): stored here, it showed up as a second, normal
+                // invitation on the device that approved. The recovery accepts it instead.
+                if (approvedReconnections.find(contactId)?.approvalId == offer.exchangeId) {
+                    logger.info { "Resent invitation of an approved identity change; the recovery accepts it" }
                     return@withLock
                 }
 
