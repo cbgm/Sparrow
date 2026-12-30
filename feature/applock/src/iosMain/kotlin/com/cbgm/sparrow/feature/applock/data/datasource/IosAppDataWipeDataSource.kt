@@ -32,8 +32,11 @@ import platform.Security.kSecClassInternetPassword
 import platform.Security.kSecClassKey
 
 /**
- * iOS lets no app clear its own data, so the app removes it itself: every Keychain item of the app, the files in its
- * container and its user defaults. The app cannot end itself; the screen asks the user to close it.
+ * iOS lets no app clear its own data, so the app removes it itself: every Keychain item of the app first (the database
+ * and file keys are among them, so everything encrypted is unreadable from then on, like Android erasing the database
+ * key first), then the files in its container and its user defaults. A file iOS keeps for itself (Documents/Inbox,
+ * Library/SplashBoard) cannot be removed and is skipped instead of stopping the wipe. The app cannot end itself; the
+ * screen asks the user to close it.
  */
 internal class IosAppDataWipeDataSource(
     private val cipher: AppLockSettingsCipher
@@ -41,16 +44,19 @@ internal class IosAppDataWipeDataSource(
     override suspend fun wipe() {
         withContext(Dispatchers.Default) {
             cipher.deleteKey()
+            // The keys first: Sparrow's keys are all generic passwords, which must go; the other classes are best effort.
+            val keychainStatus = KEYCHAIN_CLASSES.associateWith(::deleteKeychainItems)
+            val keysStatus = keychainStatus.getValue(kSecClassGenericPassword)
+            check(keysStatus == errSecSuccess || keysStatus == errSecItemNotFound) {
+                "Could not erase Keychain items ($keysStatus)"
+            }
             val fileManager = NSFileManager.defaultManager
             listOf(NSApplicationSupportDirectory, NSCachesDirectory, NSDocumentDirectory, NSLibraryDirectory).forEach { directory ->
-                val url = fileManager.URLsForDirectory(directory, NSUserDomainMask).firstOrNull() as? NSURL
-                    ?: error("Could not locate app data directory $directory")
-                clearDirectory(fileManager, url)
+                (fileManager.URLsForDirectory(directory, NSUserDomainMask).firstOrNull() as? NSURL)
+                    ?.let { url -> clearDirectory(fileManager, url) }
             }
             clearDirectory(fileManager, NSURL.fileURLWithPath(NSTemporaryDirectory()))
-            val bundleIdentifier = requireNotNull(NSBundle.mainBundle.bundleIdentifier) { "Could not determine the bundle identifier" }
-            NSUserDefaults.standardUserDefaults.removePersistentDomainForName(bundleIdentifier)
-            KEYCHAIN_CLASSES.forEach(::deleteKeychainItems)
+            NSBundle.mainBundle.bundleIdentifier?.let(NSUserDefaults.standardUserDefaults::removePersistentDomainForName)
         }
     }
 
@@ -58,18 +64,20 @@ internal class IosAppDataWipeDataSource(
         val contents = fileManager.contentsOfDirectoryAtURL(directory, includingPropertiesForKeys = null, options = 0u, error = null)
             ?: return
         contents.filterIsInstance<NSURL>().forEach { child ->
-            check(fileManager.removeItemAtURL(child, error = null)) { "Could not remove app data at $child" }
+            if (!fileManager.removeItemAtURL(child, error = null)) {
+                // A folder iOS keeps for itself: remove what is inside it instead.
+                clearDirectory(fileManager, child)
+            }
         }
     }
 
     // Without a service or account the query matches every item of this class that belongs to the app.
-    private fun deleteKeychainItems(itemClass: CFTypeRef?) {
+    private fun deleteKeychainItems(itemClass: CFTypeRef?): Int {
         val query = requireNotNull(CFDictionaryCreateMutable(null, 0, null, null))
-        try {
+        return try {
             CFDictionarySetValue(query, kSecClass, itemClass)
             CFDictionarySetValue(query, kSecAttrSynchronizable, kSecAttrSynchronizableAny)
-            val status = SecItemDelete(query)
-            check(status == errSecSuccess || status == errSecItemNotFound) { "Could not erase Keychain items ($status)" }
+            SecItemDelete(query)
         } finally {
             CFRelease(query)
         }

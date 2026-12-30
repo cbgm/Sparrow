@@ -17,6 +17,9 @@ final class ShareViewController: UIViewController {
     /// pasteboard: larger files, and files past the total, are left out.
     private static let maxFileBytes = 30 * 1024 * 1024
     private static let maxTotalBytes = 40 * 1024 * 1024
+
+    /// Long enough to open Sparrow from the notification when it could not be opened directly.
+    private static let pickupWaitSeconds: TimeInterval = 60
     private static let maxItems = 10
 
     private var started = false
@@ -45,17 +48,24 @@ final class ShareViewController: UIViewController {
                 extensionContext?.completeRequest(returningItems: nil)
                 return
             }
-            UIPasteboard(name: Self.pasteboardName, create: true)?.items = items
-            // The share sheet closes first: opening Sparrow while it is still up left Sparrow stuck on its launch screen.
-            // Held strongly: the view controller has to live until Sparrow is opened.
-            extensionContext?.completeRequest(returningItems: nil) { _ in
-                Task { @MainActor in
-                    let opened = await self.openSparrow()
-                    if !opened {
-                        await Self.notifyReady()
-                    }
-                }
+            let pasteboard = UIPasteboard(name: Self.pasteboardName, create: true)
+            pasteboard?.items = items
+            if !(await openSparrow()) {
+                await Self.notifyReady()
             }
+            // A named pasteboard lives only as long as the process that made it: the extension stays until Sparrow
+            // has taken the items (ShareHandoff empties the pasteboard) or the wait runs out.
+            if let pasteboard {
+                await Self.waitForPickup(pasteboard)
+            }
+            extensionContext?.completeRequest(returningItems: nil)
+        }
+    }
+
+    private static func waitForPickup(_ pasteboard: UIPasteboard) async {
+        let deadline = Date().addingTimeInterval(Self.pickupWaitSeconds)
+        while pasteboard.numberOfItems > 0 && Date() < deadline {
+            try? await Task.sleep(nanoseconds: 200_000_000)
         }
     }
 

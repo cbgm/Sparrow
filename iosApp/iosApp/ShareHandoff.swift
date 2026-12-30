@@ -38,9 +38,9 @@ enum ShareHandoff {
     /// Only one pickup at a time: launching, coming to the front and the extension's link can all ask at once.
     private static var receiving = false
 
-    /// Reads the pasteboard off the main thread: reading another process's pasteboard can block, and on the main
-    /// thread at launch that left Sparrow on its blue launch screen, again at every start, as the items stayed there.
-    /// The pasteboard is removed right after it is read, so a failed pickup never repeats.
+    /// Reads the pasteboard off the main thread: reading another process's pasteboard can block. The pasteboard is
+    /// emptied right after it is read: that tells the waiting share extension it may end (a named pasteboard ends with
+    /// the process that made it), and a failed pickup never repeats.
     static func receive() {
         guard !receiving else { return }
         receiving = true
@@ -55,23 +55,28 @@ enum ShareHandoff {
     }
 
     private static func takeSharedItems() -> (String, [String]) {
-        guard let pasteboard = UIPasteboard(name: pasteboardName, create: false) else { return ("", []) }
-        let items = pasteboard.items
-        UIPasteboard.remove(withName: pasteboardName)
+        guard let pasteboard = UIPasteboard(name: pasteboardName, create: false), pasteboard.numberOfItems > 0 else {
+            return ("", [])
+        }
+        // Raw data per item: reading `items` turns pictures into UIImage, which loses the original file.
+        var entries: [(type: String, data: Data)] = []
+        for index in 0..<pasteboard.numberOfItems {
+            let itemSet = IndexSet(integer: index)
+            guard let type = pasteboard.types(forItemSet: itemSet)?.first?.first,
+                  let data = pasteboard.data(forPasteboardType: type, inItemSet: itemSet)?.first
+            else { continue }
+            entries.append((type, data))
+        }
+        pasteboard.items = []
         let folder = folder
         var texts: [String] = []
         var files: [String] = []
-        for item in items {
-            guard let entry = item.first else { continue }
-            let type = entry.key
-            let value = entry.value
+        for (type, data) in entries {
             if UTType(type)?.conforms(to: .text) == true {
-                if let text = value as? String {
-                    texts.append(text)
-                } else if let data = value as? Data, let text = String(data: data, encoding: .utf8) {
+                if let text = String(data: data, encoding: .utf8) {
                     texts.append(text)
                 }
-            } else if let data = value as? Data {
+            } else {
                 let fileExtension = UTType(type)?.preferredFilenameExtension ?? "bin"
                 let file = folder.appendingPathComponent("\(UUID().uuidString).\(fileExtension)")
                 if (try? data.write(to: file, options: .completeFileProtection)) != nil {
