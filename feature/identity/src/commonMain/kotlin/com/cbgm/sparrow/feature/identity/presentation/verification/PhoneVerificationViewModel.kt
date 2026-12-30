@@ -151,10 +151,17 @@ class PhoneVerificationViewModel(
         val phoneNumber = _uiState.value.phoneNumber
         _uiState.update { it.copy(stage = PhoneVerificationStageUi.SENDING, code = "") }
         sending?.cancel()
+        verificationId = null
         sending =
             scope.launch {
                 sendCode(phoneNumber).collect { result ->
                     result.onSuccess(::onStep).onFailure { error ->
+                        // The SMS went out already: a later step failing is no failed send; the code is typed instead.
+                        if (verificationId != null) {
+                            logger.warn { "Verification step after sending failed: ${error.message}" }
+                            _uiState.update { it.copy(stage = PhoneVerificationStageUi.CODE, code = "") }
+                            return@onFailure
+                        }
                         logger.warn { "Verification code could not be sent: ${error.message}" }
                         // Back to "Verify", so sending can be retried.
                         _uiState.update {

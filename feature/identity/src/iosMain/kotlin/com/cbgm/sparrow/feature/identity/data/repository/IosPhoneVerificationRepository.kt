@@ -38,10 +38,14 @@ class IosPhoneVerificationRepository(
             configure()
             val verificationId = call { callback -> phoneAuth.verifyPhoneNumber(phoneNumber, callback) }
             emit(PhoneVerificationStep.CodeSent(verificationId))
-            // Test mode: the code counts as read from the SMS, as Android's auto-retrieval does it.
+            // Test mode: the code counts as read from the SMS, as Android's auto-retrieval does it. It fits only
+            // Firebase's test numbers; for a real number the SMS code is typed as usual, so a refusal is no failure.
             testSmsCode?.let { code ->
-                emit(PhoneVerificationStep.CodeReceived(code))
-                emit(PhoneVerificationStep.Verified(token = signIn(verificationId, code)))
+                val token = signInWithTestCode(verificationId, code)
+                if (token != null) {
+                    emit(PhoneVerificationStep.CodeReceived(code))
+                    emit(PhoneVerificationStep.Verified(token = token))
+                }
             }
         }.map { step -> Result.success(step) }
             .catch { error ->
@@ -59,6 +63,16 @@ class IosPhoneVerificationRepository(
 
     private suspend fun signIn(verificationId: String, code: String): String =
         call { callback -> phoneAuth.signIn(verificationId, code, callback) }
+
+    private suspend fun signInWithTestCode(verificationId: String, code: String): String? =
+        try {
+            signIn(verificationId, code)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            logger.info { "The test code does not fit this number; the SMS code is typed instead" }
+            null
+        }
 
     // The project and app IDs are not secret; they show which Firebase project the requests go to.
     private suspend fun configure() {
