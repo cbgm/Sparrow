@@ -13,8 +13,10 @@ final class ShareViewController: UIViewController {
     /// Also in the app's Info.plist (CFBundleURLTypes) and iOSApp.swift.
     private static let openURL = URL(string: "sparrow-share://receive")!
 
-    /// Share extensions get little memory: larger files are left out.
-    private static let maxFileBytes = 60 * 1024 * 1024
+    /// Share extensions get little memory (about 120 MB) and every file is held twice, once here and once on the
+    /// pasteboard: larger files, and files past the total, are left out.
+    private static let maxFileBytes = 30 * 1024 * 1024
+    private static let maxTotalBytes = 40 * 1024 * 1024
     private static let maxItems = 10
 
     private var started = false
@@ -31,18 +33,29 @@ final class ShareViewController: UIViewController {
         let providers = (extensionContext?.inputItems as? [NSExtensionItem] ?? []).flatMap { $0.attachments ?? [] }
         Task {
             var items: [[String: Any]] = []
+            var totalBytes = 0
             for provider in providers.prefix(Self.maxItems) {
-                if let item = await Self.load(provider) {
-                    items.append(item)
+                guard let item = await Self.load(provider) else { continue }
+                let bytes = (item.values.first as? Data)?.count ?? 0
+                guard totalBytes + bytes <= Self.maxTotalBytes else { continue }
+                totalBytes += bytes
+                items.append(item)
+            }
+            guard !items.isEmpty else {
+                extensionContext?.completeRequest(returningItems: nil)
+                return
+            }
+            UIPasteboard(name: Self.pasteboardName, create: true)?.items = items
+            // The share sheet closes first: opening Sparrow while it is still up left Sparrow stuck on its launch screen.
+            // Held strongly: the view controller has to live until Sparrow is opened.
+            extensionContext?.completeRequest(returningItems: nil) { _ in
+                Task { @MainActor in
+                    let opened = await self.openSparrow()
+                    if !opened {
+                        await Self.notifyReady()
+                    }
                 }
             }
-            if !items.isEmpty {
-                UIPasteboard(name: Self.pasteboardName, create: true)?.items = items
-                if !(await openSparrow()) {
-                    await Self.notifyReady()
-                }
-            }
-            extensionContext?.completeRequest(returningItems: nil)
         }
     }
 
