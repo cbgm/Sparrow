@@ -10,7 +10,10 @@ internal data class BackupManifestDto(
     val databaseSchemaVersion: Int,
     val includesMessages: Boolean,
     val includesAttachments: Boolean,
-    val conversationCount: Int
+    val conversationCount: Int,
+    // Missing in backups made before they were added; restoring then asks for them.
+    val ownerPhoneNumber: String? = null,
+    val ownerName: String? = null
 ) {
     companion object {
         const val FORMAT_VERSION = 1

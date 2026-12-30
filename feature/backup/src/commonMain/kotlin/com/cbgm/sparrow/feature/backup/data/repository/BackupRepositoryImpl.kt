@@ -21,6 +21,7 @@ import com.cbgm.sparrow.feature.backup.device.AppRestarter
 import com.cbgm.sparrow.feature.backup.domain.model.BackupContent
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromOlderAppException
 import com.cbgm.sparrow.feature.backup.domain.model.BackupOverview
+import com.cbgm.sparrow.feature.backup.domain.model.BackupOwner
 import com.cbgm.sparrow.feature.backup.domain.model.LastBackup
 import com.cbgm.sparrow.feature.backup.domain.model.OpenedBackup
 import com.cbgm.sparrow.feature.backup.domain.repository.BackupRepository
@@ -64,6 +65,7 @@ internal class BackupRepositoryImpl(
 
     override suspend fun create(
         content: BackupContent,
+        owner: BackupOwner?,
         password: CharArray,
         destination: String,
         encryptionKeyPair: LocalEncryptionKeyPair,
@@ -76,7 +78,7 @@ internal class BackupRepositoryImpl(
                 try {
                     val createdAt = SystemClock.nowEpochMilliseconds()
                     cipher.encryptingSink(documents.openSink(destination), password).buffer().use { archive ->
-                        writeArchive(archive, content, databaseCopy, createdAt, encryptionKeyPair, signingKeyPair, groupKeys)
+                        writeArchive(archive, content, owner, databaseCopy, createdAt, encryptionKeyPair, signingKeyPair, groupKeys)
                     }
                     status.save(LastBackup(createdAt, content.includeMessages, content.includeAttachments))
                 } catch (error: Throwable) {
@@ -93,6 +95,7 @@ internal class BackupRepositoryImpl(
     private suspend fun writeArchive(
         archive: BufferedSink,
         content: BackupContent,
+        owner: BackupOwner?,
         databaseCopy: okio.Path,
         createdAt: Long,
         encryptionKeyPair: LocalEncryptionKeyPair,
@@ -107,7 +110,9 @@ internal class BackupRepositoryImpl(
                 databaseSchemaVersion = database.schemaVersion,
                 includesMessages = content.includeMessages,
                 includesAttachments = content.includeAttachments,
-                conversationCount = snapshot.conversationCount()
+                conversationCount = snapshot.conversationCount(),
+                ownerPhoneNumber = owner?.phoneNumber,
+                ownerName = owner?.name
             )
             archive.writeEntry(BackupArchiveFormat.MANIFEST, json.encodeToString(manifest).encodeToByteArray())
             writeIdentityKeys(archive, encryptionKeyPair, signingKeyPair)
@@ -142,7 +147,10 @@ internal class BackupRepositoryImpl(
                 keys = keys,
                 conversationCount = manifest.conversationCount,
                 includesMessages = manifest.includesMessages,
-                includesAttachments = manifest.includesAttachments
+                includesAttachments = manifest.includesAttachments,
+                owner = manifest.ownerPhoneNumber?.takeIf(String::isNotBlank)?.let { phoneNumber ->
+                    BackupOwner(phoneNumber = phoneNumber, name = manifest.ownerName.orEmpty())
+                }
             )
         }
 

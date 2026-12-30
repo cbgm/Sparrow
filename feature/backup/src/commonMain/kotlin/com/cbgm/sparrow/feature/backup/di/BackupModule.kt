@@ -52,7 +52,9 @@ val backupModule =
                 repository = get(),
                 getLocalEncryptionKeyPair = get(),
                 getLocalSigningKeyPair = get(),
-                exportGroupKeys = get()
+                exportGroupKeys = get(),
+                getLocalPhoneNumber = get(),
+                getLocalIdentityName = get()
             )
         }
         factory { CreateSharedBackupUseCase(repository = get(), createBackup = get()) }

@@ -25,7 +25,7 @@
     <string name="feature_backup_failed">Die Sicherung konnte nicht erstellt werden. Es wurde nichts gespeichert.</string>
     <string name="feature_backup_restore_password_hint">Wähle deine Sicherungsdatei und gib ihr Passwort ein. Gib vorher deine Telefonnummer auf der Identitätsseite ein. Eine Sicherung vom Bildschirm „Sicherung“ bringt auch deine Chats und Gruppen zurück; eine ältere Sicherung nur der Identität stellt nur deine Schlüssel wieder her.</string>
     <string name="feature_backup_restore_failed">Die Sicherung konnte nicht wiederhergestellt werden. Prüfe die Datei und das Passwort und versuche es erneut.</string>
-    <string name="feature_backup_restore_invalid_phone">Gib eine gültige Telefonnummer ein, bevor du eine Sicherung wiederherstellst.</string>
+    <string name="feature_backup_restore_invalid_phone">Diese Sicherung enthält keine Telefonnummer. Gib deine auf dieser Seite ein und stelle dann erneut wieder her.</string>
     <string name="feature_backup_restore_data_failed">Deine Identität ist wiederhergestellt, die Chats aber nicht. Prüfe, ob die Sicherungsdatei vollständig ist.</string>
     <string name="feature_backup_restore_data_title">Sicherung wird wiederhergestellt</string>
     <string name="feature_backup_restore_older_app">Diese Sicherung wurde mit einer älteren Version von Sparrow erstellt und kann mit dieser nicht wiederhergestellt werden.</string>

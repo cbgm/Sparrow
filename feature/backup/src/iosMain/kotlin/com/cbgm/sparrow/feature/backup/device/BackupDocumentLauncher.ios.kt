@@ -41,9 +41,15 @@ actual fun BackupDocumentLauncher(
     }
 }
 
+// The picked folder, held with its access grant until another folder is picked: the backup is written into it later.
+private var pickedFolder: NSURL? = null
+
 /** The backup file's address in [folder], or null when the folder cannot be written. */
 private fun destinationIn(folder: NSURL, fileName: String): String? {
+    pickedFolder?.stopAccessingSecurityScopedResource()
+    pickedFolder = null
     if (!folder.startAccessingSecurityScopedResource()) return null
+    pickedFolder = folder
     return folder.URLByAppendingPathComponent(fileName)?.absoluteString
 }
 

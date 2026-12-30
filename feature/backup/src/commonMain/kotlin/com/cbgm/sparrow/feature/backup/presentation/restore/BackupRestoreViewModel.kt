@@ -29,7 +29,8 @@ import org.jetbrains.compose.resources.getString
 
 /**
  * Restore from a backup document, shown on top of the onboarding screen: pick it, enter its password, verify the
- * phone number, then store the identity and, for a full backup, everything else before the app starts again.
+ * phone number, then store the identity and, for a full backup, everything else before the app starts again. The number
+ * and name come from the backup; only an older backup without them needs the ones typed on the phone page.
  */
 class BackupRestoreViewModel(
     private val normalizePhoneNumber: NormalizeLocalPhoneNumberUseCase,
@@ -59,14 +60,13 @@ class BackupRestoreViewModel(
         }
     }
 
-    /** Starts with the number and name entered on the phone page; the system file picker opens next. */
+    /**
+     * Starts with what is typed on the phone page, possibly nothing, which only an older backup without its owner
+     * needs; the system file picker opens next.
+     */
     fun start(phoneNumber: String, name: String) {
         if (_uiState.value.stage != BackupRestoreStageUi.IDLE) return
-        this@BackupRestoreViewModel.phoneNumber = normalizePhoneNumber(phoneNumber).getOrElse {
-            dismiss()
-            viewModelScope.launch { report(Res.string.feature_backup_restore_invalid_phone) }
-            return
-        }
+        this@BackupRestoreViewModel.phoneNumber = phoneNumber
         this@BackupRestoreViewModel.name = name
         _uiState.value = BackupRestoreUiState(stage = BackupRestoreStageUi.SELECTING)
     }
@@ -91,6 +91,18 @@ class BackupRestoreViewModel(
         _uiState.value = BackupRestoreUiState(stage = BackupRestoreStageUi.RESTORING)
         viewModelScope.launch {
             openBackup(document, password).onSuccess { read ->
+                // The backup's own number and name; the typed ones only for an older backup without them.
+                val owner = read.owner
+                val verifiedNumber = normalizePhoneNumber(owner?.phoneNumber ?: phoneNumber).getOrNull()
+                if (verifiedNumber == null) {
+                    read.keys.wipe()
+                    password.fill('\u0000')
+                    dismiss()
+                    report(Res.string.feature_backup_restore_invalid_phone)
+                    return@onSuccess
+                }
+                phoneNumber = verifiedNumber
+                name = owner?.name?.takeIf(String::isNotBlank) ?: name
                 backup = read
                 if (read is OpenedBackup.Full) this@BackupRestoreViewModel.password = password else password.fill('\u0000')
                 _uiState.value = BackupRestoreUiState(stage = BackupRestoreStageUi.VERIFYING)

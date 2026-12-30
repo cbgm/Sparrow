@@ -6,17 +6,23 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityKeyMaterial
 sealed interface OpenedBackup {
     val keys: IdentityKeyMaterial
 
+    /** Null for backups made before the number and name were stored in them. */
+    val owner: BackupOwner?
+
     /** An older backup that holds only the identity keys. */
     data class IdentityOnly(
         override val keys: IdentityKeyMaterial
-    ) : OpenedBackup
+    ) : OpenedBackup {
+        override val owner: BackupOwner? = null
+    }
 
     /** A backup made on the Backup screen: the identity, plus what is restored after it. */
     data class Full(
         override val keys: IdentityKeyMaterial,
         val conversationCount: Int,
         val includesMessages: Boolean,
-        val includesAttachments: Boolean
+        val includesAttachments: Boolean,
+        override val owner: BackupOwner?
     ) : OpenedBackup {
         override fun toString(): String =
             "Full(conversationCount=$conversationCount, includesMessages=$includesMessages, " +

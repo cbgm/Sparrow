@@ -96,7 +96,6 @@ fun PhonePage(
                 Form(
                     form = identityState,
                     clock = clock,
-                    complete = complete,
                     canRetryAutomatic = canRetryAutomatic,
                     onChooseAnotherNumber = onChooseAnotherNumber,
                     onRetryAutomaticNumber = onRetryAutomaticNumber,
@@ -130,7 +129,6 @@ fun PhonePage(
 private fun Form(
     form: IdentityCreateUiState.Form,
     clock: State<Long>,
-    complete: Boolean,
     canRetryAutomatic: Boolean,
     onChooseAnotherNumber: () -> Unit,
     onRetryAutomaticNumber: () -> Unit,
@@ -175,7 +173,6 @@ private fun Form(
         Links(
             phoneNumberBlank = form.phoneNumber.isBlank(),
             canRetryAutomatic = canRetryAutomatic,
-            canRestore = complete,
             onChooseAnotherNumber = onChooseAnotherNumber,
             onRetryAutomaticNumber = onRetryAutomaticNumber,
             onRestoreIdentity = onRestoreIdentity
@@ -189,7 +186,6 @@ private fun Form(
 private fun Links(
     phoneNumberBlank: Boolean,
     canRetryAutomatic: Boolean,
-    canRestore: Boolean,
     onChooseAnotherNumber: () -> Unit,
     onRetryAutomaticNumber: () -> Unit,
     onRestoreIdentity: () -> Unit
@@ -207,12 +203,11 @@ private fun Links(
                 color = MaterialTheme.colorScheme.secondary
             )
         }
-        if (canRestore) {
-            SparrowLink(
-                text = stringResource(Res.string.base_restore),
-                onClick = onRestoreIdentity
-            )
-        }
+        // A backup brings its own number and name: restoring needs nothing typed here.
+        SparrowLink(
+            text = stringResource(Res.string.base_restore),
+            onClick = onRestoreIdentity
+        )
     }
 }
 

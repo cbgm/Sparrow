@@ -116,7 +116,7 @@ fun AppNavigation(
     // Keys lost while running: startup runs again and offers restore or reset.
     LaunchedEffect(startupComplete, identityKeysUsable) {
         if (startupComplete && !identityKeysUsable) {
-            navigator.navigateTo(AppRoute.Startup, popUpTo = AppRoute.Main, inclusive = true)
+            navigator.navigateTo(AppRoute.Startup, popUpTo = AppRoute.Main, inclusive = true, whenSettled = true)
         }
     }
     val currentEntry by navController.currentBackStackEntryAsState()
@@ -124,7 +124,7 @@ fun AppNavigation(
 
     // Startup shows the first lock itself; afterwards a lock that comes back covers the current screen.
     LaunchedEffect(startupComplete, lockRequired) {
-        if (startupComplete && lockRequired) navigator.navigateTo(AppRoute.AppLock)
+        if (startupComplete && lockRequired) navigator.navigateTo(AppRoute.AppLock, whenSettled = true)
     }
 
     ObserveConnectionSnackbar(
@@ -158,7 +158,7 @@ fun AppNavigation(
         if (pendingShare == null || !unlocked) return@LaunchedEffect
         navController.awaitCurrentEntryResumed()
         if (navController.currentDestination?.hasRoute<AppRoute.ShareTarget>() == true) return@LaunchedEffect
-        navigator.navigateTo(AppRoute.ShareTarget, popUpTo = AppRoute.Main)
+        navigator.navigateTo(AppRoute.ShareTarget, popUpTo = AppRoute.Main, whenSettled = true)
     }
 
     Box(
@@ -177,7 +177,7 @@ fun AppNavigation(
                 // A share waiting behind the lock opens right away instead of showing the screen below first.
                 onAppLockUnlocked = {
                     if (pendingShare != null) {
-                        navigator.navigateTo(AppRoute.ShareTarget, popUpTo = AppRoute.Main)
+                        navigator.navigateTo(AppRoute.ShareTarget, popUpTo = AppRoute.Main, whenSettled = true)
                     } else {
                         navigator.popBackStack()
                     }
@@ -351,7 +351,8 @@ private fun HandlePendingNotificationNavigation(
                                 contactId = conversation.contactId,
                                 contactName = conversation.contactName
                             ),
-                            popUpTo = AppRoute.Main
+                            popUpTo = AppRoute.Main,
+                            whenSettled = true
                         )
                     }
 
@@ -360,7 +361,8 @@ private fun HandlePendingNotificationNavigation(
                             route = AppRoute.GroupConversation(
                                 conversationId = conversation.conversationId
                             ),
-                            popUpTo = AppRoute.Main
+                            popUpTo = AppRoute.Main,
+                            whenSettled = true
                         )
                     }
 
