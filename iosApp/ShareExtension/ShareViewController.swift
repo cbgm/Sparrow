@@ -2,24 +2,22 @@ import UIKit
 import UniformTypeIdentifiers
 import UserNotifications
 
-/// Sparrow in the share sheet of Photos, Safari, Files and other apps. It shows nothing of its own: it takes what was
-/// shared and opens Sparrow, where "Send to" appears. Without a paid Apple account there is no App Group, so the items go
-/// through a named pasteboard that only apps of the same developer can read (ShareHandoff.swift picks them up). When
-/// Sparrow can't be opened from here, a notification opens it with a tap.
+/// Sparrow in the share sheet of Photos, Safari, Files and other apps. It shows nothing of its own: it copies what was
+/// shared into the App Group folder Sparrow and the extension share (both .entitlements files), then opens Sparrow,
+/// where "Send to" appears (ShareHandoff.swift picks the files up). The files are copied on disk, never loaded into
+/// memory, which share extensions have little of. When Sparrow can't be opened from here, a notification opens it with
+/// a tap; the files wait in the folder until then.
 final class ShareViewController: UIViewController {
+    /// Also in ShareHandoff.swift and in both .entitlements files.
+    private static let appGroup = "group.com.cbgm.sparrow"
+
     /// Also in ShareHandoff.swift.
-    private static let pasteboardName = UIPasteboard.Name("com.cbgm.sparrow.share")
+    private static let shareFolderName = "share"
+    private static let textFileName = "text.txt"
 
     /// Also in the app's Info.plist (CFBundleURLTypes) and iOSApp.swift.
     private static let openURL = URL(string: "sparrow-share://receive")!
 
-    /// Share extensions get little memory (about 120 MB) and every file is held twice, once here and once on the
-    /// pasteboard: larger files, and files past the total, are left out.
-    private static let maxFileBytes = 30 * 1024 * 1024
-    private static let maxTotalBytes = 40 * 1024 * 1024
-
-    /// Long enough to open Sparrow from the notification when it could not be opened directly.
-    private static let pickupWaitSeconds: TimeInterval = 60
     private static let maxItems = 10
 
     private var started = false
@@ -35,38 +33,40 @@ final class ShareViewController: UIViewController {
         started = true
         let providers = (extensionContext?.inputItems as? [NSExtensionItem] ?? []).flatMap { $0.attachments ?? [] }
         Task {
-            var items: [[String: Any]] = []
-            var totalBytes = 0
-            for provider in providers.prefix(Self.maxItems) {
-                guard let item = await Self.load(provider) else { continue }
-                let bytes = (item.values.first as? Data)?.count ?? 0
-                guard totalBytes + bytes <= Self.maxTotalBytes else { continue }
-                totalBytes += bytes
-                items.append(item)
+            // Without the App Group (Sideloadly did not register it) Sparrow is still opened: it reports the missing folder.
+            if let folder = Self.freshShareFolder() {
+                var texts: [String] = []
+                for provider in providers.prefix(Self.maxItems) {
+                    if let text = await Self.loadText(provider) {
+                        texts.append(text)
+                    } else {
+                        _ = await Self.copyFile(provider, into: folder)
+                    }
+                }
+                if !texts.isEmpty {
+                    try? texts.joined(separator: "\n").write(
+                        to: folder.appendingPathComponent(Self.textFileName),
+                        atomically: true,
+                        encoding: .utf8
+                    )
+                }
             }
-            guard !items.isEmpty else {
-                extensionContext?.completeRequest(returningItems: nil)
-                return
-            }
-            let pasteboard = UIPasteboard(name: Self.pasteboardName, create: true)
-            pasteboard?.items = items
             if !(await openSparrow()) {
                 await Self.notifyReady()
-            }
-            // A named pasteboard lives only as long as the process that made it: the extension stays until Sparrow
-            // has taken the items (ShareHandoff empties the pasteboard) or the wait runs out.
-            if let pasteboard {
-                await Self.waitForPickup(pasteboard)
             }
             extensionContext?.completeRequest(returningItems: nil)
         }
     }
 
-    private static func waitForPickup(_ pasteboard: UIPasteboard) async {
-        let deadline = Date().addingTimeInterval(Self.pickupWaitSeconds)
-        while pasteboard.numberOfItems > 0 && Date() < deadline {
-            try? await Task.sleep(nanoseconds: 200_000_000)
+    /// The App Group's share folder, emptied of an earlier share that was never picked up.
+    private static func freshShareFolder() -> URL? {
+        guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup) else {
+            return nil
         }
+        let folder = container.appendingPathComponent(shareFolderName, isDirectory: true)
+        try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
     }
 
     /// Opens Sparrow through the extension's UIApplication; extensions have no direct way to open an app.
@@ -104,39 +104,43 @@ final class ShareViewController: UIViewController {
         return nil
     }
 
-    /// A picture, video or file as its data under its type, or shared text or a web link as text.
-    private static func load(_ provider: NSItemProvider) async -> [String: Any]? {
-        for kind in [UTType.movie, UTType.image, UTType.data] where provider.hasItemConformingToTypeIdentifier(kind.identifier) {
-            let identifier = provider.registeredTypeIdentifiers.first { UTType($0)?.conforms(to: kind) == true } ?? kind.identifier
-            if let data = await loadData(provider, identifier) {
-                return [identifier: data]
-            }
+    /// Shared text or a web link; nil for a picture, video or file.
+    private static func loadText(_ provider: NSItemProvider) async -> String? {
+        if [UTType.movie, UTType.image, UTType.data].contains(where: { provider.hasItemConformingToTypeIdentifier($0.identifier) }) {
+            return nil
         }
         if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier),
            let url = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier) as? URL {
-            return [UTType.utf8PlainText.identifier: url.absoluteString]
+            return url.absoluteString
         }
         if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier),
            let text = try? await provider.loadItem(forTypeIdentifier: UTType.plainText.identifier) as? String {
-            return [UTType.utf8PlainText.identifier: text]
+            return text
         }
         return nil
     }
 
-    private static func loadData(_ provider: NSItemProvider, _ identifier: String) async -> Data? {
-        await withCheckedContinuation { continuation in
-            provider.loadFileRepresentation(forTypeIdentifier: identifier) { url, _ in
-                // The file is only there during this call.
-                guard let url,
-                      let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
-                      size <= Self.maxFileBytes
-                else {
-                    continuation.resume(returning: nil)
-                    return
+    /// Copies a picture, video or file into [folder], named so Sparrow knows its type; false when it could not be read.
+    private static func copyFile(_ provider: NSItemProvider, into folder: URL) async -> Bool {
+        for kind in [UTType.movie, UTType.image, UTType.data] where provider.hasItemConformingToTypeIdentifier(kind.identifier) {
+            let identifier = provider.registeredTypeIdentifiers.first { UTType($0)?.conforms(to: kind) == true } ?? kind.identifier
+            let copied = await withCheckedContinuation { continuation in
+                provider.loadFileRepresentation(forTypeIdentifier: identifier) { url, _ in
+                    // The file is only there during this call.
+                    guard let url else {
+                        continuation.resume(returning: false)
+                        return
+                    }
+                    let fileExtension = url.pathExtension.isEmpty
+                        ? (UTType(identifier)?.preferredFilenameExtension ?? "bin")
+                        : url.pathExtension
+                    let destination = folder.appendingPathComponent("\(UUID().uuidString).\(fileExtension)")
+                    continuation.resume(returning: (try? FileManager.default.copyItem(at: url, to: destination)) != nil)
                 }
-                continuation.resume(returning: try? Data(contentsOf: url))
             }
+            if copied { return true }
         }
+        return false
     }
 
     private static func notifyReady() async {

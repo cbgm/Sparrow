@@ -109,8 +109,16 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             FIREBASE_URL_SCHEME="$FIREBASE_URL_SCHEME" \
             build 2>&1 | tee ios-results/xcodebuild.log
+          # The build itself is unsigned; an ad-hoc signature carries the App Group entitlements, which Sideloadly reads
+          # when it signs with the Apple ID (it registers the App Group). The extension first, then the app around it.
+          APP=iosApp/build/Debug-iphoneos/Sparrow.app
+          # Nested code is signed before what contains it, or codesign refuses the app.
+          find "$APP/Frameworks" "$APP/PlugIns" -maxdepth 2 \( -name "*.framework" -o -name "*.dylib" \) -print0 2>/dev/null |
+            xargs -0 -I{} codesign --force --sign - {}
+          codesign --force --sign - --entitlements iosApp/Configuration/SparrowShare.entitlements "$APP/PlugIns/SparrowShare.appex"
+          codesign --force --sign - --entitlements iosApp/Configuration/Sparrow.entitlements "$APP"
           mkdir -p ipa/Payload
-          cp -R iosApp/build/Debug-iphoneos/Sparrow.app ipa/Payload/
+          cp -R "$APP" ipa/Payload/
           (cd ipa && zip -qry "$GITHUB_WORKSPACE/Sparrow-unsigned.ipa" Payload)
 
       - name: Upload Unsigned iPhone App

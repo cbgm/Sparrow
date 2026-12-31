@@ -1,14 +1,16 @@
 import Foundation
 import Shared
-import UIKit
-import UniformTypeIdentifiers
 
-/// Picks up what the share extension (ShareExtension/ShareViewController.swift) left on the named pasteboard, or a file
-/// another app opened in Sparrow, and hands it to the shared code, which opens "Send to". The files are written to the
+/// Picks up what the share extension (ShareExtension/ShareViewController.swift) left in the App Group folder, or a file
+/// another app opened in Sparrow, and hands it to the shared code, which opens "Send to". The files are moved to the
 /// app's temporary folder first; the shared code deletes them once they are copied.
 enum ShareHandoff {
+    /// Also in ShareViewController.swift and in both .entitlements files.
+    private static let appGroup = "group.com.cbgm.sparrow"
+
     /// Also in ShareViewController.swift.
-    private static let pasteboardName = UIPasteboard.Name("com.cbgm.sparrow.share")
+    private static let shareFolderName = "share"
+    private static let textFileName = "text.txt"
 
     private static var folder: URL {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("sparrow-shared", isDirectory: true)
@@ -38,16 +40,14 @@ enum ShareHandoff {
     /// Only one pickup at a time: launching, coming to the front and the extension's link can all ask at once.
     private static var receiving = false
 
-    /// Reads the pasteboard off the main thread: reading another process's pasteboard can block. The pasteboard is
-    /// emptied right after it is read: that tells the waiting share extension it may end (a named pasteboard ends with
-    /// the process that made it), and a failed pickup never repeats.
     /// Sparrow was opened by the share extension: finding nothing then is a failure to report.
     private static var expecting = false
 
-    /// When the last pickup handed something over; another pickup right after it finds the pasteboard emptied.
+    /// When the last pickup handed something over; another pickup right after it finds the folder emptied.
     private static var lastHandedOver: Date?
 
-    /// [expectingItems]: Sparrow was opened by the share extension, so finding nothing is a failure to report.
+    /// Reads the App Group folder off the main thread, so a slow disk never holds up the screen. [expectingItems]:
+    /// Sparrow was opened by the share extension, so finding nothing is a failure to report.
     static func receive(expectingItems: Bool = false) {
         if expectingItems { expecting = true }
         guard !receiving else { return }
@@ -71,41 +71,33 @@ enum ShareHandoff {
         }
     }
 
-    /// The text, the files, and why nothing was found when that is the case.
+    /// The text, the files, and why nothing was found when that is the case. The share folder is emptied right away, so
+    /// a failed pickup never repeats.
     private static func takeSharedItems() -> (String, [String], String?) {
-        guard let pasteboard = UIPasteboard(name: pasteboardName, create: false) else {
-            return ("", [], "no share pasteboard")
+        let manager = FileManager.default
+        guard let container = manager.containerURL(forSecurityApplicationGroupIdentifier: appGroup) else {
+            return ("", [], "no App Group container (was the App Group registered when installing?)")
         }
-        guard pasteboard.numberOfItems > 0 else {
-            return ("", [], "the share pasteboard is empty")
+        let shareFolder = container.appendingPathComponent(shareFolderName, isDirectory: true)
+        let entries = (try? manager.contentsOfDirectory(at: shareFolder, includingPropertiesForKeys: nil)) ?? []
+        guard !entries.isEmpty else {
+            return ("", [], "the share folder is empty")
         }
-        // Raw data per item: reading `items` turns pictures into UIImage, which loses the original file.
-        var entries: [(type: String, data: Data)] = []
-        for index in 0..<pasteboard.numberOfItems {
-            let itemSet = IndexSet(integer: index)
-            guard let type = pasteboard.types(forItemSet: itemSet)?.first?.first,
-                  let data = pasteboard.data(forPasteboardType: type, inItemSet: itemSet)?.first
-            else { continue }
-            entries.append((type, data))
-        }
-        pasteboard.items = []
         let folder = folder
-        var texts: [String] = []
+        var text = ""
         var files: [String] = []
-        for (type, data) in entries {
-            if UTType(type)?.conforms(to: .text) == true {
-                if let text = String(data: data, encoding: .utf8) {
-                    texts.append(text)
-                }
-            } else {
-                let fileExtension = UTType(type)?.preferredFilenameExtension ?? "bin"
-                let file = folder.appendingPathComponent("\(UUID().uuidString).\(fileExtension)")
-                if (try? data.write(to: file, options: .completeFileProtection)) != nil {
-                    files.append(file.absoluteString)
-                }
+        for entry in entries {
+            if entry.lastPathComponent == textFileName {
+                text = (try? String(contentsOf: entry, encoding: .utf8)) ?? ""
+                continue
+            }
+            let file = folder.appendingPathComponent(entry.lastPathComponent)
+            if (try? manager.moveItem(at: entry, to: file)) != nil {
+                files.append(file.absoluteString)
             }
         }
-        let missing = texts.isEmpty && files.isEmpty ? "\(entries.count) items could not be read or written" : nil
-        return (texts.joined(separator: "\n"), files, missing)
+        try? manager.removeItem(at: shareFolder)
+        let missing = text.isEmpty && files.isEmpty ? "\(entries.count) items could not be moved" : nil
+        return (text, files, missing)
     }
 }

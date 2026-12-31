@@ -15,6 +15,7 @@ import com.cbgm.sparrow.feature.settings.presentation.developer.mapper.toDevelop
 import com.cbgm.sparrow.feature.settings.presentation.developer.model.DeveloperMenuUiEvent
 import com.cbgm.sparrow.feature.settings.presentation.developer.model.DeveloperMenuUiState
 import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_settings_clear_local_data_done
 import com.cbgm.sparrow.resources.feature_settings_simulate_key_loss_done
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -85,9 +86,10 @@ class DeveloperMenuViewModel(
         viewModelScope.launch {
             isClearingLocalData.value = true
             try {
-                clearLocalDataUseCase().onFailure { error ->
-                    SparrowLog.error(TAG, "Local data could not be cleared", error)
-                }
+                // Only the settings change, so nothing on screen shows it: the hint does.
+                clearLocalDataUseCase()
+                    .onSuccess { SparrowLog.hint(getString(Res.string.feature_settings_clear_local_data_done)) }
+                    .onFailure { error -> SparrowLog.error(TAG, "Local data could not be cleared", error) }
             } finally {
                 isClearingLocalData.value = false
             }
