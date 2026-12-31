@@ -43,6 +43,4 @@
     <string name="feature_backup_repair_backup_mismatch">This backup belongs to a different identity. Choose the backup of the identity used on this device.</string>
     <string name="feature_backup_repair_failed">The keys could not be restored. Check the backup and password, then try again.</string>
     <string name="feature_backup_repair_reset_failed">The identity could not be reset. Try again.</string>
-    <string name="feature_backup_restored_notification_title">Backup restored</string>
-    <string name="feature_backup_restored_notification_text">Tap to open Sparrow with your restored chats.</string>
 </resources>

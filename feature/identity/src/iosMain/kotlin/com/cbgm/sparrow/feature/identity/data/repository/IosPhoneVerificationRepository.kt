@@ -7,6 +7,7 @@ import com.cbgm.sparrow.feature.identity.device.FirebasePhoneAuthCallback
 import com.cbgm.sparrow.feature.identity.domain.model.PhoneVerificationStep
 import com.cbgm.sparrow.feature.identity.domain.repository.PhoneVerificationRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
@@ -36,7 +37,7 @@ class IosPhoneVerificationRepository(
     override fun sendCode(phoneNumber: String): Flow<Result<PhoneVerificationStep>> =
         flow {
             configure()
-            val verificationId = call { callback -> phoneAuth.verifyPhoneNumber(phoneNumber, callback) }
+            val verificationId = requestCode(phoneNumber)
             emit(PhoneVerificationStep.CodeSent(verificationId))
             // Test mode: the code counts as read from the SMS, as Android's auto-retrieval does it. It fits only
             // Firebase's test numbers; for a real number the SMS code is typed as usual, so a refusal is no failure.
@@ -60,6 +61,20 @@ class IosPhoneVerificationRepository(
         configure()
         signIn(verificationId, code)
     }
+
+    // Right after the app starts, Firebase's first request often fails while it sets itself up (it waits for a push
+    // token the app never gets, then falls back); the same request a moment later works. One quiet retry, so
+    // "Verify" needs no second tap.
+    private suspend fun requestCode(phoneNumber: String): String =
+        try {
+            call { callback -> phoneAuth.verifyPhoneNumber(phoneNumber, callback) }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            logger.info { "First code request failed, retrying: ${error.message}" }
+            delay(FIRST_REQUEST_RETRY_DELAY_MILLISECONDS)
+            call { callback -> phoneAuth.verifyPhoneNumber(phoneNumber, callback) }
+        }
 
     private suspend fun signIn(verificationId: String, code: String): String =
         call { callback -> phoneAuth.signIn(verificationId, code, callback) }
@@ -104,4 +119,8 @@ class IosPhoneVerificationRepository(
                 }
             )
         }
+
+    private companion object {
+        const val FIRST_REQUEST_RETRY_DELAY_MILLISECONDS = 1_500L
+    }
 }

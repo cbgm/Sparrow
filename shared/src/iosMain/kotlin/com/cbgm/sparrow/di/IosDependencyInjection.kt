@@ -2,10 +2,13 @@ package com.cbgm.sparrow.di
 
 import com.cbgm.sparrow.BuildKonfig
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
+import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.data.database.SparrowDatabase
 import com.cbgm.sparrow.data.database.di.iosDatabaseModule
 import com.cbgm.sparrow.data.datastore.di.iosDataStoreModule
 import com.cbgm.sparrow.device.installCrashReportFile
+import com.cbgm.sparrow.device.reloadApp
 import com.cbgm.sparrow.feature.applock.di.platformAppLockModule
 import com.cbgm.sparrow.feature.attachments.di.iosAttachmentsModule
 import com.cbgm.sparrow.feature.avatar.di.iosAvatarStorageModule
@@ -29,11 +32,13 @@ import com.cbgm.sparrow.feature.settings.di.iosSettingsModule
 import com.cbgm.sparrow.feature.share.device.IosShareHandler
 import com.cbgm.sparrow.feature.share.di.shareIosModule
 import com.cbgm.sparrow.feature.voice.di.platformVoiceModule
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import okio.FileSystem
 import org.koin.core.Koin
 import org.koin.core.annotation.KoinViewModelScopeApi
 import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
 import org.koin.core.module.Module
 import org.koin.core.option.viewModelScopeFactory
 import kotlin.experimental.ExperimentalNativeApi
@@ -53,7 +58,7 @@ private fun iosApplicationModules(phoneAuth: FirebasePhoneAuthBridge, textEmbedd
         iosAvatarStorageModule,
         iosContactsModule,
         iosAttachmentsModule,
-        iosBackupModule,
+        iosBackupModule(reloadApp = ::reloadApp),
         platformMediaModule,
         platformOcrModule,
         platformVoiceModule,
@@ -91,6 +96,20 @@ fun initializeIosDependencyInjection(phoneAuth: FirebasePhoneAuthBridge, textEmb
     pendingSharedContent.toList().also { pendingSharedContent.clear() }.forEach { (text, urls) -> handleSharedContent(text, urls) }
 }
 
+/**
+ * Ends what [initializeIosDependencyInjection] started, for a reload inside the running app (AppReload.kt): the app's
+ * background work stops and the database closes, so the next start opens it anew.
+ */
+internal fun stopIosDependencyInjection() {
+    val koin = applicationKoin ?: return
+    runCatching { koin.get<ApplicationCoroutineScope>().cancel() }
+        .onFailure { error -> SparrowLog.error("IosDependencyInjection", "Background work not stopped", error) }
+    runCatching { koin.get<SparrowDatabase>().close() }
+        .onFailure { error -> SparrowLog.error("IosDependencyInjection", "Database not closed", error) }
+    stopKoin()
+    applicationKoin = null
+}
+
 /** A file another app opened in Sparrow ("Open in Sparrow"); called from iOSApp.swift. False when it is not one. */
 fun handleOpenedFile(url: String): Boolean = handleSharedContent(text = "", urls = listOf(url))
 
@@ -100,6 +119,7 @@ fun reportSharedContentMissing(reason: String) {
 }
 
 /** What was shared through Sparrow's share extension (ShareHandoff.swift); false when nothing of it can be used. */
+@OptIn(ExperimentalNativeApi::class)
 fun handleSharedContent(text: String, urls: List<String>): Boolean {
     val koin = applicationKoin ?: run {
         pendingSharedContent += text to urls
@@ -107,6 +127,9 @@ fun handleSharedContent(text: String, urls: List<String>): Boolean {
     }
     // A Kotlin exception reaching Swift ends the app: a failed handoff is logged instead (Settings → Developer).
     return runCatching { koin.get<IosShareHandler>().handle(text, urls) }
-        .onFailure { error -> SparrowLog.error("IosShareHandoff", "What was shared to Sparrow could not be taken", error) }
+        .onFailure { error ->
+            SparrowLog.error("IosShareHandoff", "What was shared to Sparrow could not be taken", error)
+            if (Platform.isDebugBinary) SparrowLog.showError("Share handoff failed: ${error.message}")
+        }
         .getOrDefault(false)
 }

@@ -29,10 +29,14 @@ class IosShareHandler(
             val path = url.path ?: return@mapNotNull null
             if (!url.fileURL || path.startsWith(applicationSupportPath())) null else address to path
         }
-        if (text.isBlank() && files.isEmpty()) return false
+        if (text.isBlank() && files.isEmpty()) {
+            showInDebugBuilds("Share ignored: no usable file in ${addresses.size} addresses")
+            return false
+        }
 
         applicationScope.launch {
             receiveSharedContent(text = text, items = files.map { (address, path) -> SharedItem(address, mimeTypeOfFile(path)) })
+                .onSuccess { showInDebugBuilds("Share ready: ${files.size} files, opening Send to") }
                 .onFailure { error ->
                     SparrowLog.error(TAG, "Nothing that was shared to Sparrow could be added", error)
                     showInDebugBuilds("Share not added: ${(error.cause ?: error).message}")
