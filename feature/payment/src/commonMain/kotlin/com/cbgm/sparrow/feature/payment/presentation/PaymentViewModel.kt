@@ -3,7 +3,6 @@ package com.cbgm.sparrow.feature.payment.presentation
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
-import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.flatMap
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.payment.domain.usecase.DeleteBankDetailsUseCase
@@ -37,7 +36,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 
 class PaymentViewModel(
     savedStateHandle: SavedStateHandle,
@@ -229,7 +227,7 @@ class PaymentViewModel(
 
     private fun report(error: PaymentErrorUi) {
         viewModelScope.launch {
-            SparrowLog.showError(getString(error.toStringResource()))
+            showError(error.toStringResource())
         }
     }
 

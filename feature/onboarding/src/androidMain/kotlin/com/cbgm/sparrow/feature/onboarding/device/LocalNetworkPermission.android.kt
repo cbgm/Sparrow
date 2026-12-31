@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.onboarding.device
 
 import android.content.pm.PackageManager
 import android.os.Build
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -18,14 +17,14 @@ import androidx.core.content.ContextCompat
 @Composable
 actual fun LocalNetworkPermissionRequester(
     needed: Boolean,
-    deniedMessage: String
+    onDenied: () -> Unit
 ) {
     val context = LocalContext.current
-    val currentDeniedMessage by rememberUpdatedState(deniedMessage)
+    val currentOnDenied by rememberUpdatedState(onDenied)
     var asked by remember { mutableStateOf(false) }
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (!granted) Toast.makeText(context, currentDeniedMessage, Toast.LENGTH_LONG).show()
+            if (!granted) currentOnDenied()
         }
 
     LaunchedEffect(needed) {

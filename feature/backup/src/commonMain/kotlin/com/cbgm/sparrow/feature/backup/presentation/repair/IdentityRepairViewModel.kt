@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.backup.presentation.repair
 
 import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
-import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
 import com.cbgm.sparrow.feature.backup.domain.usecase.RepairIdentityFromBackupUseCase
 import com.cbgm.sparrow.feature.backup.presentation.repair.model.IdentityRepairStageUi
@@ -20,7 +19,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
 
 /** The keys of the identity are lost for good: restore them from the identity's backup, or reset. */
 class IdentityRepairViewModel(
@@ -92,7 +90,7 @@ class IdentityRepairViewModel(
                     _uiState.value = IdentityRepairUiState(IdentityRepairStageUi.FINISHED)
                 }.onFailure { error ->
                     _uiState.value = IdentityRepairUiState(IdentityRepairStageUi.PASSWORD)
-                    report(repairFailureMessage(error))
+                    showError(repairFailureMessage(error))
                 }
         }
     }
@@ -114,18 +112,14 @@ class IdentityRepairViewModel(
             else -> Res.string.feature_backup_repair_failed
         }
 
-    private suspend fun failed(message: StringResource) {
+    private fun failed(message: StringResource) {
         backToIdle()
-        report(message)
+        showError(message)
     }
 
     private fun backToIdle() {
         clearDocument()
         _uiState.value = IdentityRepairUiState()
-    }
-
-    private suspend fun report(message: StringResource) {
-        SparrowLog.showError(getString(message))
     }
 
     private fun clearDocument() {

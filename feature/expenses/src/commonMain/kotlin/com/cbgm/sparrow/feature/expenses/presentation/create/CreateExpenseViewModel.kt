@@ -77,7 +77,7 @@ class CreateExpenseViewModel(
                 }
                 .onFailure {
                     _uiState.update { it.copy(isLoading = false) }
-                    SparrowLog.showError(getString(Res.string.feature_expenses_load_failed))
+                    showError(Res.string.feature_expenses_load_failed)
                 }
         }
     }
@@ -178,7 +178,7 @@ class CreateExpenseViewModel(
         when (result) {
             MediaSelectionResultUi.Dismissed -> Unit
             is MediaSelectionResultUi.Error -> viewModelScope.launch {
-                SparrowLog.showError(getString(Res.string.feature_expenses_receipt_failed))
+                showError(Res.string.feature_expenses_receipt_failed)
             }
             is MediaSelectionResultUi.Selected -> {
                 val scanned = result.media.filterIsInstance<VisualMediaSelectionUi>()
@@ -279,7 +279,7 @@ class CreateExpenseViewModel(
                 val allocations = next.toExpenseAllocations()
                 if (amount == null || allocations == null) {
                     _uiState.update { it.copy(isSending = false) }
-                    SparrowLog.showError(getString(Res.string.feature_expenses_invalid_amount))
+                    showError(Res.string.feature_expenses_invalid_amount)
                     return@launch
                 }
                 val result =
@@ -298,7 +298,7 @@ class CreateExpenseViewModel(
                     )
                 if (result.isFailure) {
                     _uiState.update { it.copy(isSending = false) }
-                    SparrowLog.showError(getString(Res.string.feature_expenses_send_failed))
+                    showError(Res.string.feature_expenses_send_failed)
                     return@launch
                 }
                 _uiState.update { it.copy(queued = it.queued.drop(1)) }
@@ -321,7 +321,7 @@ class CreateExpenseViewModel(
                 }
                 .onFailure {
                     _uiState.update { it.copy(isSending = false) }
-                    SparrowLog.showError(getString(Res.string.feature_expenses_send_failed))
+                    showError(Res.string.feature_expenses_send_failed)
                 }
         }
     }

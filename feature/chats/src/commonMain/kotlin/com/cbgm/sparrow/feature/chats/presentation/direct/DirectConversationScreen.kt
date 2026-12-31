@@ -15,8 +15,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.cbgm.sparrow.core.ui.component.FeedbackOverlay
-import com.cbgm.sparrow.core.ui.component.FeedbackOverlayData
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowOverlay
 import com.cbgm.sparrow.core.ui.component.SparrowOverlayHost
@@ -54,7 +52,6 @@ import com.cbgm.sparrow.feature.chats.presentation.direct.model.DirectConversati
 import com.cbgm.sparrow.feature.chats.presentation.direct.model.findMessage
 import com.cbgm.sparrow.feature.contacts.presentation.overview.ContactAttachmentSelectionRoute
 import com.cbgm.sparrow.resources.Res
-import com.cbgm.sparrow.resources.common_copied
 import com.cbgm.sparrow.resources.feature_chats_start_conversation_with
 import com.cbgm.sparrow.resources.feature_search_title
 import org.jetbrains.compose.resources.stringResource
@@ -70,6 +67,7 @@ fun DirectConversationScreen(
     modifier: Modifier = Modifier,
     waitingForRoute: Boolean = false,
     onUiEvent: (DirectConversationUiEvent) -> Unit,
+    onTextCopied: () -> Unit,
     onForwardMessageRequested: (String) -> Unit,
     targetMessageId: String? = null,
     onUpdatePhoneBook: ((String) -> Unit)? = null
@@ -81,10 +79,8 @@ fun DirectConversationScreen(
     var pendingSharedContact by remember { mutableStateOf<SharedContact?>(null) }
     var messageContextAnchor by remember { mutableStateOf<MessageContextAnchor?>(null) }
     var reactionBurst by remember { mutableStateOf<MessageReactionBurst?>(null) }
-    var feedbackOverlay by remember { mutableStateOf<FeedbackOverlayData?>(null) }
 
     val clipboardWriter = rememberClipboardWriter()
-    val copiedText = stringResource(Res.string.common_copied)
     val contextMenuColor =
         if (contextState.message?.isMine == true) {
             MaterialTheme.colorScheme.primaryContainer
@@ -127,14 +123,7 @@ fun DirectConversationScreen(
             onCopyClick = {
                 val textToCopy = contextState.copyText
                 textToCopy?.let(clipboardWriter::copyText)
-                activeContextAnchor?.takeIf { textToCopy != null }?.let { contextAnchor ->
-                    feedbackOverlay =
-                        FeedbackOverlayData(
-                            anchor = contextAnchor.overlayAnchor,
-                            text = copiedText,
-                            color = contextMenuColor
-                        )
-                }
+                if (textToCopy != null) onTextCopied()
             },
             onDeleteClick = {
                 contextState.message?.id?.let { messageId ->
@@ -241,16 +230,6 @@ fun DirectConversationScreen(
                     },
                     onContactClick = { contact -> pendingSharedContact = contact },
                     onUpdatePhoneBook = onUpdatePhoneBook
-                )
-            }
-        }
-
-        feedbackOverlay?.let { feedback ->
-            SparrowOverlay(anchor = feedback.anchor) {
-                FeedbackOverlay(
-                    text = feedback.text,
-                    color = feedback.color,
-                    onDismiss = { feedbackOverlay = null }
                 )
             }
         }

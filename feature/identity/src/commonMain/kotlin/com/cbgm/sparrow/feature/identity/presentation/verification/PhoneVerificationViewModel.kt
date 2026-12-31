@@ -27,8 +27,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The SMS verification shown for "Approve and create" and "Restore". It only verifies: the
@@ -147,7 +146,7 @@ class PhoneVerificationViewModel(
         var result = reserveSlot()
         var attempt = 1
         while (result.isFailure && attempt < RESERVE_ATTEMPTS) {
-            delay(RESERVE_RETRY_DELAY_MILLISECONDS * attempt)
+            delay((RESERVE_RETRY_DELAY_MILLISECONDS * attempt).milliseconds)
             attempt++
             result = reserveSlot()
         }
@@ -236,10 +235,6 @@ class PhoneVerificationViewModel(
         hasSlot = false
         _uiState.value = PhoneVerificationUiState()
         _result.value = result
-    }
-
-    private suspend fun showError(resource: StringResource) {
-        SparrowLog.showError(getString(resource))
     }
 
     private companion object {

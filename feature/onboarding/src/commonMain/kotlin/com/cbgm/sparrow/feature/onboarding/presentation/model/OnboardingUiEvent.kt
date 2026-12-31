@@ -21,6 +21,9 @@ sealed interface OnboardingUiEvent {
 
     data object IdentityCreated : OnboardingUiEvent
 
+    /** A restored identity already knows Sparrow: the tour is skipped. */
+    data object IdentityRestored : OnboardingUiEvent
+
     data object TourStarted : OnboardingUiEvent
 
     data object TourNextClicked : OnboardingUiEvent

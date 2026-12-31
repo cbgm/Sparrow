@@ -41,7 +41,6 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DirectConversationViewModel(
@@ -77,9 +76,9 @@ class DirectConversationViewModel(
         viewModelScope.launch {
             if (replacePhoneBookNumber(contactId, phoneNumber).getOrDefault(false)) {
                 readPhoneBookAgain()
-                SparrowLog.hint(getString(Res.string.feature_chats_contact_phone_book_updated))
+                showHint(Res.string.feature_chats_contact_phone_book_updated)
             } else {
-                SparrowLog.showError(getString(Res.string.feature_chats_contact_phone_book_update_failed))
+                showError(Res.string.feature_chats_contact_phone_book_update_failed)
             }
         }
     }

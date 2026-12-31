@@ -17,17 +17,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import com.cbgm.sparrow.core.ui.component.FeedbackBubble
 import com.cbgm.sparrow.core.ui.component.SparrowApprovalButton
 import com.cbgm.sparrow.core.ui.component.SparrowDetailRow
 import com.cbgm.sparrow.core.ui.component.SparrowScrollScaffold
@@ -47,7 +41,6 @@ import com.cbgm.sparrow.feature.identity.presentation.details.model.PublicHexUi
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_back
 import com.cbgm.sparrow.resources.base_retry
-import com.cbgm.sparrow.resources.common_copied
 import com.cbgm.sparrow.resources.feature_identity_encryption_public_key
 import com.cbgm.sparrow.resources.feature_identity_encryption_public_key_description
 import com.cbgm.sparrow.resources.feature_identity_own_fingerprint_description
@@ -56,19 +49,16 @@ import com.cbgm.sparrow.resources.feature_identity_share_my_identity
 import com.cbgm.sparrow.resources.feature_identity_signing_public_key
 import com.cbgm.sparrow.resources.feature_identity_signing_public_key_description
 import com.cbgm.sparrow.resources.feature_identity_something_went_wrong
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IdentityDetailsScreen(
     uiState: IdentityDetailsUiState,
     onUiEvent: (IdentityDetailsUiEvent) -> Unit,
+    onTextCopied: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var copiedEvent by remember { mutableIntStateOf(0) }
-
     SparrowScrollScaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
@@ -119,26 +109,9 @@ fun IdentityDetailsScreen(
                         ReadyDetailsContent(
                             publicIdentity = uiState.publicIdentity,
                             onShareIdentity = { onUiEvent(IdentityDetailsUiEvent.ShareIdentityClicked) },
-                            onCopied = { copiedEvent++ }
+                            onCopied = onTextCopied
                         )
                     }
-                }
-            }
-
-            if (copiedEvent > 0) {
-                LaunchedEffect(copiedEvent) {
-                    delay(1000.milliseconds)
-                    copiedEvent = 0
-                }
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.large)
-                ) {
-                    FeedbackBubble(
-                        text = stringResource(Res.string.common_copied),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh
-                    )
                 }
             }
         }
@@ -227,7 +200,8 @@ private fun IdentityDetailsScreenPreview() {
                     encryptionPublicKey = ByteArray(32) { it.toByte() }
                 ).toUi()
             ),
-            onUiEvent = {}
+            onUiEvent = {},
+            onTextCopied = {}
         )
     }
 }

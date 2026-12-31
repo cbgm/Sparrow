@@ -17,8 +17,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.cbgm.sparrow.core.ui.component.FeedbackOverlay
-import com.cbgm.sparrow.core.ui.component.FeedbackOverlayData
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
 import com.cbgm.sparrow.core.ui.component.SparrowOverlay
 import com.cbgm.sparrow.core.ui.component.SparrowOverlayHost
@@ -63,7 +61,6 @@ import com.cbgm.sparrow.feature.chats.presentation.group.model.findMessage
 import com.cbgm.sparrow.feature.contacts.presentation.overview.ContactAttachmentSelectionRoute
 import com.cbgm.sparrow.feature.expenses.presentation.currency.ExpenseCurrencyPickerDialog
 import com.cbgm.sparrow.resources.Res
-import com.cbgm.sparrow.resources.common_copied
 import com.cbgm.sparrow.resources.feature_chats_no_messages_yet
 import com.cbgm.sparrow.resources.feature_search_title
 import org.jetbrains.compose.resources.stringResource
@@ -88,6 +85,7 @@ fun GroupConversationScreen(
     historyState: MessageHistoryUiState,
     pin: GroupPinUi?,
     onUiEvent: (GroupConversationUiEvent) -> Unit,
+    onTextCopied: () -> Unit,
     onForwardMessageRequested: (String) -> Unit,
     modifier: Modifier = Modifier,
     waitingForRoute: Boolean = false,
@@ -102,7 +100,6 @@ fun GroupConversationScreen(
     var pendingSharedContact by remember { mutableStateOf<SharedContact?>(null) }
     var messageContextAnchor by remember { mutableStateOf<MessageContextAnchor?>(null) }
     var reactionBurst by remember { mutableStateOf<MessageReactionBurst?>(null) }
-    var feedbackOverlay by remember { mutableStateOf<FeedbackOverlayData?>(null) }
 
     LaunchedEffect(uiState.pinnedMessage) {
         if (uiState.pinnedMessage == null) showPinnedMessage = false
@@ -110,7 +107,6 @@ fun GroupConversationScreen(
 
     val contextMessage = contextState.message
     val clipboardWriter = rememberClipboardWriter()
-    val copiedText = stringResource(Res.string.common_copied)
     val contextMenuColor =
         if (contextMessage?.isMine == true) {
             MaterialTheme.colorScheme.primaryContainer
@@ -160,14 +156,7 @@ fun GroupConversationScreen(
             onCopyClick = {
                 val textToCopy = contextState.copyText
                 textToCopy?.let(clipboardWriter::copyText)
-                activeContextAnchor?.takeIf { textToCopy != null }?.let { anchor ->
-                    feedbackOverlay =
-                        FeedbackOverlayData(
-                            anchor = anchor.overlayAnchor,
-                            text = copiedText,
-                            color = contextMenuColor
-                        )
-                }
+                if (textToCopy != null) onTextCopied()
             },
             onDeleteClick = {
                 contextMessage?.id?.let { onUiEvent(GroupConversationUiEvent.DeleteMessage(it)) }
@@ -302,16 +291,6 @@ fun GroupConversationScreen(
                             )
                         )
                     }
-                )
-            }
-        }
-
-        feedbackOverlay?.let { feedback ->
-            SparrowOverlay(anchor = feedback.anchor) {
-                FeedbackOverlay(
-                    text = feedback.text,
-                    color = feedback.color,
-                    onDismiss = { feedbackOverlay = null }
                 )
             }
         }

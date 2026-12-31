@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5439**
+- Declarations detected: **5435**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -392,7 +392,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `BackupRestoreViewModel` | class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/BackupRestoreViewModel.kt` |
 | `BackupRestoreDialogs` | function | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/BackupRestoreDialogs.kt` |
 | `BackupRestorePasswordDialog` | function | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/component/BackupRestorePasswordDialog.kt` |
-| `BackupRestoreProgressDialog` | function | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/component/BackupRestoreProgressDialog.kt` |
+| `BackupRestoreProgressScreen` | function | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/component/BackupRestoreProgressScreen.kt` |
 | `BackupRestoreStageUi` | enum class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/model/BackupRestoreStageUi.kt` |
 | `BackupRestoreUiEvent` | interface | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/model/BackupRestoreUiEvent.kt` |
 | `BackupRestoreUiState` | data class | `commonMain` | `feature/backup/src/commonMain/kotlin/com/cbgm/sparrow/feature/backup/presentation/restore/model/BackupRestoreUiState.kt` |
@@ -4965,8 +4965,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `RecoveryInboxViewModel` | class | `commonMain` | `navigation/src/commonMain/kotlin/com/cbgm/sparrow/navigation/presentation/inbox/RecoveryInboxViewModel.kt` |
 | `MainViewModel` | class | `commonMain` | `navigation/src/commonMain/kotlin/com/cbgm/sparrow/navigation/presentation/main/MainViewModel.kt` |
 | `MainTab` | enum class | `commonMain` | `navigation/src/commonMain/kotlin/com/cbgm/sparrow/navigation/presentation/main/model/MainTab.kt` |
-| `FeedbackKind` | enum class | `commonMain` | `navigation/src/commonMain/kotlin/com/cbgm/sparrow/navigation/routing/AppNavigation.kt` |
-| `FeedbackSnackbarVisuals` | data class | `commonMain` | `navigation/src/commonMain/kotlin/com/cbgm/sparrow/navigation/routing/AppNavigation.kt` |
 
 ### `:feature:notification`
 
@@ -5011,7 +5009,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 | Declaration | Kind | Source set | Path |
 |---|---|---|---|
-| `FeedbackOverlayData` | data class | `commonMain` | `core/ui/src/commonMain/kotlin/com/cbgm/sparrow/core/ui/component/AnchoredFeedback.kt` |
 | `SparrowBannerAction` | data class | `commonMain` | `core/ui/src/commonMain/kotlin/com/cbgm/sparrow/core/ui/component/Banner.kt` |
 | `Day` | data class | `commonMain` | `core/ui/src/commonMain/kotlin/com/cbgm/sparrow/core/ui/component/DayRail.kt` |
 | `DayRailDay` | data class | `commonMain` | `core/ui/src/commonMain/kotlin/com/cbgm/sparrow/core/ui/component/DayRail.kt` |

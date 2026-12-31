@@ -42,7 +42,9 @@ class OnboardingViewModel(
             OnboardingUiEvent.ChooseAnotherNumberClicked -> requestPhoneNumberHint()
             is OnboardingUiEvent.ConnectionModeChosen -> chooseConnectionMode(event.mode)
             is OnboardingUiEvent.ThemeModeChosen -> chooseThemeMode(event.mode)
-            OnboardingUiEvent.IdentityCreated -> _uiState.update { state -> state.copy(showsTourIntro = state.tourStep == null) }
+            OnboardingUiEvent.IdentityCreated ->
+                _uiState.update { state -> state.copy(showsTourIntro = state.tourStep == null && !state.tourFinished) }
+            OnboardingUiEvent.IdentityRestored -> _uiState.update { state -> state.copy(tourFinished = true) }
             OnboardingUiEvent.TourStarted -> _uiState.update { state -> state.copy(showsTourIntro = false, tourStep = TourStep.entries.first()) }
             OnboardingUiEvent.TourNextClicked -> showNextTourStep()
             OnboardingUiEvent.TourBackSwiped -> showPreviousTourStep()

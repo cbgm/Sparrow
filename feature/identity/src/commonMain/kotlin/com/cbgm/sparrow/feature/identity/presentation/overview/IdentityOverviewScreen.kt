@@ -21,11 +21,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -36,7 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.cbgm.sparrow.core.ui.component.FeedbackBubble
 import com.cbgm.sparrow.core.ui.component.SparrowApprovalButton
 import com.cbgm.sparrow.core.ui.component.SparrowDetailRow
 import com.cbgm.sparrow.core.ui.component.SparrowLink
@@ -58,7 +53,6 @@ import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_backup
 import com.cbgm.sparrow.resources.base_phone_number
 import com.cbgm.sparrow.resources.base_retry
-import com.cbgm.sparrow.resources.common_copied
 import com.cbgm.sparrow.resources.feature_identity_checking_secure_identity
 import com.cbgm.sparrow.resources.feature_identity_key_pattern_hint
 import com.cbgm.sparrow.resources.feature_identity_own_fingerprint_title
@@ -68,9 +62,7 @@ import com.cbgm.sparrow.resources.feature_identity_phone_verification_limit
 import com.cbgm.sparrow.resources.feature_identity_private_keys_protected
 import com.cbgm.sparrow.resources.feature_identity_share_my_identity
 import com.cbgm.sparrow.resources.feature_identity_something_went_wrong
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun IdentityOverviewScreen(
@@ -78,11 +70,11 @@ fun IdentityOverviewScreen(
     profilePictureState: IdentityProfilePictureUiState?,
     modifier: Modifier = Modifier,
     onUiEvent: (IdentityOverviewUiEvent) -> Unit,
+    onTextCopied: () -> Unit,
     scrollState: ScrollState,
     innerPadding: PaddingValues,
     onEditProfilePicture: () -> Unit = {}
 ) {
-    var copiedEvent by remember { mutableIntStateOf(0) }
     val showLoading = rememberDelayedVisibility(uiState is IdentityOverviewUiState.Loading)
 
     Box(
@@ -109,7 +101,7 @@ fun IdentityOverviewScreen(
                         onEditProfilePicture = onEditProfilePicture,
                         onOpenKeys = { onUiEvent(IdentityOverviewUiEvent.OpenKeysClicked) },
                         onOpenBackup = { onUiEvent(IdentityOverviewUiEvent.OpenBackupClicked) },
-                        onCopied = { copiedEvent++ }
+                        onCopied = onTextCopied
                     )
                 }
             }
@@ -124,23 +116,6 @@ fun IdentityOverviewScreen(
                     onRetry = {
                         onUiEvent(IdentityOverviewUiEvent.RetryClicked)
                     }
-                )
-            }
-        }
-
-        if (copiedEvent > 0) {
-            LaunchedEffect(copiedEvent) {
-                delay(1000.milliseconds)
-                copiedEvent = 0
-            }
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = innerPadding.calculateBottomPadding() + MaterialTheme.spacing.large)
-            ) {
-                FeedbackBubble(
-                    text = stringResource(Res.string.common_copied),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
                 )
             }
         }
@@ -360,6 +335,7 @@ private fun IdentityOverviewScreenPreview() {
                 signingFingerprint = "0F8D-95C9-36C5-B3A4-77E1-0A9C-5D2B-E348"
             ),
             onUiEvent = {},
+            onTextCopied = {},
             scrollState = ScrollState(0),
             innerPadding = PaddingValues(0.dp),
             profilePictureState = IdentityProfilePictureUiState(
@@ -377,6 +353,7 @@ private fun IdentityOverviewScreenLoadingPreview() {
         IdentityOverviewScreen(
             uiState = IdentityOverviewUiState.Error,
             onUiEvent = {},
+            onTextCopied = {},
             scrollState = ScrollState(0),
             innerPadding = PaddingValues(0.dp),
             profilePictureState = null

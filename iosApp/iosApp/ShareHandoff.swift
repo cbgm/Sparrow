@@ -5,9 +5,6 @@ import Shared
 /// another app opened in Sparrow, and hands it to the shared code, which opens "Send to". The files are moved to the
 /// app's temporary folder first; the shared code deletes them once they are copied.
 enum ShareHandoff {
-    /// Also in ShareViewController.swift and in both .entitlements files.
-    private static let appGroup = "group.com.cbgm.sparrow"
-
     /// Also in ShareViewController.swift.
     private static let shareFolderName = "share"
     private static let textFileName = "text.txt"
@@ -75,8 +72,9 @@ enum ShareHandoff {
     /// a failed pickup never repeats.
     private static func takeSharedItems() -> (String, [String], String?) {
         let manager = FileManager.default
-        guard let container = manager.containerURL(forSecurityApplicationGroupIdentifier: appGroup) else {
-            return ("", [], "no App Group container (was the App Group registered when installing?)")
+        guard let container = manager.containerURL(forSecurityApplicationGroupIdentifier: AppGroup.identifier) else {
+            let groups = AppGroup.provisioned.isEmpty ? "none" : AppGroup.provisioned.joined(separator: ", ")
+            return ("", [], "no App Group container for \(AppGroup.identifier); App Groups in this install: \(groups)")
         }
         let shareFolder = container.appendingPathComponent(shareFolderName, isDirectory: true)
         let entries = (try? manager.contentsOfDirectory(at: shareFolder, includingPropertiesForKeys: nil)) ?? []
@@ -100,4 +98,25 @@ enum ShareHandoff {
         let missing = text.isEmpty && files.isEmpty ? "\(entries.count) items could not be moved" : nil
         return (text, files, missing)
     }
+}
+
+enum AppGroup {
+    static let declared = "group.com.cbgm.sparrow"
+
+    static var identifier: String { provisioned.first ?? declared }
+
+    static let provisioned: [String] = {
+        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let data = try? Data(contentsOf: url),
+              let text = String(data: data, encoding: .isoLatin1),
+              let start = text.range(of: "<?xml"),
+              let end = text.range(of: "</plist>"),
+              let plist = try? PropertyListSerialization.propertyList(
+                  from: Data(text[start.lowerBound..<end.upperBound].utf8),
+                  format: nil
+              ) as? [String: Any],
+              let entitlements = plist["Entitlements"] as? [String: Any]
+        else { return [] }
+        return entitlements["com.apple.security.application-groups"] as? [String] ?? []
+    }()
 }

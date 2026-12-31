@@ -6,5 +6,5 @@ import androidx.compose.runtime.Composable
 @Composable
 actual fun LocalNetworkPermissionRequester(
     needed: Boolean,
-    deniedMessage: String
+    onDenied: () -> Unit
 ) = Unit

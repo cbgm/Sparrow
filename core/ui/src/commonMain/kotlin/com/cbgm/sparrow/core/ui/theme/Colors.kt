@@ -144,6 +144,10 @@ val ColorScheme.warning: Color
 val ColorScheme.errorBright: Color
     get() = if (isLight) LightColors.ErrorBright else DarkColors.ErrorBright
 
+/** Error red on [ColorScheme.inverseSurface]: the other scheme's red, so it stands out on the inverted background. */
+val ColorScheme.inverseError: Color
+    get() = if (isLight) DarkColors.ErrorBright else LightColors.Error
+
 /**
  * Fixed colors required by functional rendering.
  *

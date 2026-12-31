@@ -7,6 +7,7 @@ import com.cbgm.sparrow.feature.contactimport.presentation.component.ScannedIden
 import com.cbgm.sparrow.feature.contactimport.presentation.importing.model.ImportIdentityUiEvent
 import com.cbgm.sparrow.feature.media.presentation.scan.QrScanTile
 import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_contactimport_camera_permission_required
 import com.cbgm.sparrow.resources.feature_contactimport_scan_qr_code
 import com.cbgm.sparrow.resources.feature_contactimport_trust_and_import
 import org.jetbrains.compose.resources.stringResource
@@ -28,7 +29,8 @@ fun ImportIdentityRoute(
                 retryCount = uiState.scanAttempt,
                 onScanned = { qrValue ->
                     viewModel.onUiEvent(ImportIdentityUiEvent.QrCodeScanned(qrValue))
-                }
+                },
+                onPermissionDenied = { viewModel.showHint(Res.string.feature_contactimport_camera_permission_required) }
             )
         }
     )

@@ -98,7 +98,13 @@ fun OnboardingRoute(
         onIdentityUiEvent = identityViewModel::onUiEvent,
         onUiEvent = viewModel::onUiEvent
     )
-    BackupRestoreDialogs(viewModel = restoreViewModel, onRestored = identityViewModel::refreshIdentity)
+    BackupRestoreDialogs(
+        viewModel = restoreViewModel,
+        onRestored = {
+            viewModel.onUiEvent(OnboardingUiEvent.IdentityRestored)
+            identityViewModel.refreshIdentity()
+        }
+    )
     PhoneVerificationDialog(
         phoneNumber = createPhone ?: restorePhone,
         onResult = { result ->

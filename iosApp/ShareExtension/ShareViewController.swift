@@ -8,9 +8,6 @@ import UserNotifications
 /// memory, which share extensions have little of. When Sparrow can't be opened from here, a notification opens it with
 /// a tap; the files wait in the folder until then.
 final class ShareViewController: UIViewController {
-    /// Also in ShareHandoff.swift and in both .entitlements files.
-    private static let appGroup = "group.com.cbgm.sparrow"
-
     /// Also in ShareHandoff.swift.
     private static let shareFolderName = "share"
     private static let textFileName = "text.txt"
@@ -60,7 +57,7 @@ final class ShareViewController: UIViewController {
 
     /// The App Group's share folder, emptied of an earlier share that was never picked up.
     private static func freshShareFolder() -> URL? {
-        guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup) else {
+        guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppGroup.identifier) else {
             return nil
         }
         let folder = container.appendingPathComponent(shareFolderName, isDirectory: true)
@@ -150,4 +147,25 @@ final class ShareViewController: UIViewController {
         let request = UNNotificationRequest(identifier: "share-ready", content: content, trigger: nil)
         try? await UNUserNotificationCenter.current().add(request)
     }
+}
+
+enum AppGroup {
+    static let declared = "group.com.cbgm.sparrow"
+
+    static var identifier: String { provisioned.first ?? declared }
+
+    static let provisioned: [String] = {
+        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let data = try? Data(contentsOf: url),
+              let text = String(data: data, encoding: .isoLatin1),
+              let start = text.range(of: "<?xml"),
+              let end = text.range(of: "</plist>"),
+              let plist = try? PropertyListSerialization.propertyList(
+                  from: Data(text[start.lowerBound..<end.upperBound].utf8),
+                  format: nil
+              ) as? [String: Any],
+              let entitlements = plist["Entitlements"] as? [String: Any]
+        else { return [] }
+        return entitlements["com.apple.security.application-groups"] as? [String] ?? []
+    }()
 }

@@ -20,6 +20,7 @@ import com.cbgm.sparrow.feature.contacts.presentation.details.model.ContactDetai
 import com.cbgm.sparrow.feature.identity.presentation.verification.IdentityVerificationScreen
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_contact
+import com.cbgm.sparrow.resources.common_copied
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -122,7 +123,8 @@ fun ContactDetailsRoute(
                                 )
                             else -> viewModel.onUiEvent(event)
                         }
-                    }
+                    },
+                    onTextCopied = { viewModel.showConfirmation(Res.string.common_copied) }
                 )
             }
 

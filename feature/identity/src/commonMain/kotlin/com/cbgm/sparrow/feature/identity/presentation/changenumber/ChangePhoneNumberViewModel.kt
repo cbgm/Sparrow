@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.identity.presentation.changenumber
 
 import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
-import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.identity.domain.usecase.ChangeLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.NormalizeLocalPhoneNumberUseCase
@@ -72,11 +71,11 @@ class ChangePhoneNumberViewModel(
             changeLocalPhoneNumber(phoneNumber)
                 .onSuccess {
                     claimPhoneNumber(phoneNumber)
-                    SparrowLog.hint(getString(Res.string.feature_identity_change_number_done))
+                    showHint(Res.string.feature_identity_change_number_done)
                     navigator.popBackStack()
                 }.onFailure {
                     _uiState.update { state -> state.copy(isSaving = false) }
-                    SparrowLog.showError(getString(Res.string.feature_identity_change_number_failed))
+                    showError(Res.string.feature_identity_change_number_failed)
                 }
         }
     }

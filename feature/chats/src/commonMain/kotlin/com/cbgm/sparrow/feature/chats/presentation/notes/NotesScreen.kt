@@ -14,10 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.cbgm.sparrow.core.ui.component.FeedbackOverlay
-import com.cbgm.sparrow.core.ui.component.FeedbackOverlayData
 import com.cbgm.sparrow.core.ui.component.SparrowLazyScaffold
-import com.cbgm.sparrow.core.ui.component.SparrowOverlay
 import com.cbgm.sparrow.core.ui.component.SparrowOverlayHost
 import com.cbgm.sparrow.core.ui.device.clipboard.rememberClipboardWriter
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
@@ -48,7 +45,6 @@ import com.cbgm.sparrow.feature.chats.presentation.notes.model.findMessage
 import com.cbgm.sparrow.feature.contacts.presentation.overview.ContactAttachmentSelectionRoute
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.NotesConversation
 import com.cbgm.sparrow.resources.Res
-import com.cbgm.sparrow.resources.common_copied
 import com.cbgm.sparrow.resources.feature_notes_hint
 import com.cbgm.sparrow.resources.feature_notes_only_on_this_phone
 import com.cbgm.sparrow.resources.feature_notes_title
@@ -67,6 +63,7 @@ fun NotesScreen(
     indicatorState: IndicatorUiState,
     historyState: MessageHistoryUiState,
     onUiEvent: (NotesUiEvent) -> Unit,
+    onTextCopied: () -> Unit,
     onForwardMessageRequested: (String) -> Unit,
     modifier: Modifier = Modifier,
     targetMessageId: String? = null
@@ -76,10 +73,8 @@ fun NotesScreen(
     var showContactSelection by rememberSaveable { mutableStateOf(false) }
     var pendingSharedContact by remember { mutableStateOf<SharedContact?>(null) }
     var messageContextAnchor by remember { mutableStateOf<MessageContextAnchor?>(null) }
-    var feedbackOverlay by remember { mutableStateOf<FeedbackOverlayData?>(null) }
 
     val clipboardWriter = rememberClipboardWriter()
-    val copiedText = stringResource(Res.string.common_copied)
     val contextMenuColor = MaterialTheme.colorScheme.primaryContainer
     val title = stringResource(Res.string.feature_notes_title)
     val activeContextAnchor = messageContextAnchor?.takeIf { anchor -> anchor.messageId == contextState.message?.id }
@@ -101,9 +96,7 @@ fun NotesScreen(
             onCopyClick = {
                 val textToCopy = contextState.copyText
                 textToCopy?.let(clipboardWriter::copyText)
-                activeContextAnchor?.takeIf { textToCopy != null }?.let { contextAnchor ->
-                    feedbackOverlay = FeedbackOverlayData(anchor = contextAnchor.overlayAnchor, text = copiedText, color = contextMenuColor)
-                }
+                if (textToCopy != null) onTextCopied()
             },
             onDeleteClick = { contextState.message?.id?.let { onUiEvent(NotesUiEvent.DeleteMessage(it)) } },
             modifier = Modifier.fillMaxSize(),
@@ -187,12 +180,6 @@ fun NotesScreen(
                     },
                     onContactClick = { contact -> pendingSharedContact = contact }
                 )
-            }
-        }
-
-        feedbackOverlay?.let { feedback ->
-            SparrowOverlay(anchor = feedback.anchor) {
-                FeedbackOverlay(text = feedback.text, color = feedback.color, onDismiss = { feedbackOverlay = null })
             }
         }
     }

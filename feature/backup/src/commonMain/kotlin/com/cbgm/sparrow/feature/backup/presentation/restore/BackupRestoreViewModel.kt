@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.backup.presentation.restore
 
 import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
-import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromOlderAppException
 import com.cbgm.sparrow.feature.backup.domain.model.OpenedBackup
@@ -25,7 +24,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
 
 /**
  * Restore from a backup document, shown on top of the onboarding screen: pick it, enter its password, verify the
@@ -98,7 +96,7 @@ class BackupRestoreViewModel(
                     read.keys.wipe()
                     password.fill('\u0000')
                     dismiss()
-                    report(Res.string.feature_backup_restore_invalid_phone)
+                    showError(Res.string.feature_backup_restore_invalid_phone)
                     return@onSuccess
                 }
                 phoneNumber = verifiedNumber
@@ -110,7 +108,7 @@ class BackupRestoreViewModel(
             }.onFailure { error ->
                 password.fill('\u0000')
                 _uiState.value = BackupRestoreUiState(stage = BackupRestoreStageUi.PASSWORD)
-                report(openFailureMessage(error))
+                showError(openFailureMessage(error))
             }
         }
     }
@@ -138,7 +136,7 @@ class BackupRestoreViewModel(
             if (backup is OpenedBackup.Full) restoreData(backup) else complete()
         }.onFailure {
             dismiss()
-            report(Res.string.feature_backup_restore_failed)
+            showError(Res.string.feature_backup_restore_failed)
         }
     }
 
@@ -155,7 +153,7 @@ class BackupRestoreViewModel(
         }.onFailure {
             // The identity is stored; the user carries on with it, without the chats.
             complete()
-            report(Res.string.feature_backup_restore_data_failed)
+            showError(Res.string.feature_backup_restore_data_failed)
         }
     }
 
@@ -184,10 +182,6 @@ class BackupRestoreViewModel(
     private fun dismiss() {
         clearSensitiveData()
         _uiState.value = BackupRestoreUiState(stage = BackupRestoreStageUi.DISMISSED)
-    }
-
-    private suspend fun report(resource: StringResource) {
-        SparrowLog.showError(getString(resource))
     }
 
     private fun clearSensitiveData() {

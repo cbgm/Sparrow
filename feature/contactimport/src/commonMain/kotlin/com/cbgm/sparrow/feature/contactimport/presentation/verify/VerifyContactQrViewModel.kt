@@ -4,7 +4,6 @@ import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.extensions.toFingerprint
-import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.contactimport.domain.usecase.VerifyContactByQrUseCase
 import com.cbgm.sparrow.feature.contactimport.presentation.scan.model.ScannedIdentityPreview
 import com.cbgm.sparrow.feature.contactimport.presentation.verify.model.VerifyContactQrUiEvent
