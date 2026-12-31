@@ -46,10 +46,19 @@ enum ShareHandoff {
     /// When the last pickup handed something over; another pickup right after it finds the folder emptied.
     private static var lastHandedOver: Date?
 
+    /// iOS only lets the app read the clipboard once it is in front, which the extension's link can arrive before:
+    /// an expected share that is not there yet is looked for again a few times before it counts as missing.
+    private static var retriesLeft = 0
+    private static let retries = 4
+    private static let retryDelaySeconds = 0.5
+
     /// Reads the App Group folder off the main thread, so a slow disk never holds up the screen. [expectingItems]:
     /// Sparrow was opened by the share extension, so finding nothing is a failure to report.
     static func receive(expectingItems: Bool = false) {
-        if expectingItems { expecting = true }
+        if expectingItems {
+            expecting = true
+            retriesLeft = retries
+        }
         guard !receiving else { return }
         receiving = true
         DispatchQueue.global(qos: .userInitiated).async {
@@ -60,7 +69,12 @@ enum ShareHandoff {
                 expecting = false
                 guard !text.isEmpty || !files.isEmpty else {
                     let justHandedOver = lastHandedOver.map { Date().timeIntervalSince($0) < 10 } ?? false
-                    if expected, !justHandedOver, let missing {
+                    guard expected, !justHandedOver, let missing else { return }
+                    if retriesLeft > 0 {
+                        retriesLeft -= 1
+                        expecting = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + retryDelaySeconds) { receive() }
+                    } else {
                         IosDependencyInjectionKt.reportSharedContentMissing(reason: missing)
                     }
                     return
