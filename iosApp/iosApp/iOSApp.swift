@@ -31,7 +31,7 @@ struct iOSApp: App {
                 // reCAPTCHA check during phone verification (FirebasePhoneSignIn.swift).
                 .onOpenURL { url in
                     if url.scheme == "sparrow-share" {
-                        ShareHandoff.receive()
+                        ShareHandoff.receive(expectingItems: true)
                     } else if url.isFileURL {
                         ShareHandoff.receiveOpened(url)
                     } else if FirebaseApp.app() != nil {

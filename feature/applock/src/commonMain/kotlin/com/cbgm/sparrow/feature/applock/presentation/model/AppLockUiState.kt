@@ -10,9 +10,8 @@ sealed interface AppLockUiState {
         val patternError: PatternError? = null
     ) : LockScreen
 
+    /** Until the app ends: on both platforms the process ends once the data is erased. */
     data object Wiping : LockScreen
-
-    data object Wiped : LockScreen
 
     data object Unlocked : AppLockUiState
 }

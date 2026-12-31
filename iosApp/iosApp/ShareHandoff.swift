@@ -41,22 +41,43 @@ enum ShareHandoff {
     /// Reads the pasteboard off the main thread: reading another process's pasteboard can block. The pasteboard is
     /// emptied right after it is read: that tells the waiting share extension it may end (a named pasteboard ends with
     /// the process that made it), and a failed pickup never repeats.
-    static func receive() {
+    /// Sparrow was opened by the share extension: finding nothing then is a failure to report.
+    private static var expecting = false
+
+    /// When the last pickup handed something over; another pickup right after it finds the pasteboard emptied.
+    private static var lastHandedOver: Date?
+
+    /// [expectingItems]: Sparrow was opened by the share extension, so finding nothing is a failure to report.
+    static func receive(expectingItems: Bool = false) {
+        if expectingItems { expecting = true }
         guard !receiving else { return }
         receiving = true
         DispatchQueue.global(qos: .userInitiated).async {
-            let (text, files) = takeSharedItems()
+            let (text, files, missing) = takeSharedItems()
             DispatchQueue.main.async {
                 receiving = false
-                guard !text.isEmpty || !files.isEmpty else { return }
+                let expected = expecting
+                expecting = false
+                guard !text.isEmpty || !files.isEmpty else {
+                    let justHandedOver = lastHandedOver.map { Date().timeIntervalSince($0) < 10 } ?? false
+                    if expected, !justHandedOver, let missing {
+                        IosDependencyInjectionKt.reportSharedContentMissing(reason: missing)
+                    }
+                    return
+                }
+                lastHandedOver = Date()
                 _ = IosDependencyInjectionKt.handleSharedContent(text: text, urls: files)
             }
         }
     }
 
-    private static func takeSharedItems() -> (String, [String]) {
-        guard let pasteboard = UIPasteboard(name: pasteboardName, create: false), pasteboard.numberOfItems > 0 else {
-            return ("", [])
+    /// The text, the files, and why nothing was found when that is the case.
+    private static func takeSharedItems() -> (String, [String], String?) {
+        guard let pasteboard = UIPasteboard(name: pasteboardName, create: false) else {
+            return ("", [], "no share pasteboard")
+        }
+        guard pasteboard.numberOfItems > 0 else {
+            return ("", [], "the share pasteboard is empty")
         }
         // Raw data per item: reading `items` turns pictures into UIImage, which loses the original file.
         var entries: [(type: String, data: Data)] = []
@@ -84,6 +105,7 @@ enum ShareHandoff {
                 }
             }
         }
-        return (texts.joined(separator: "\n"), files)
+        let missing = texts.isEmpty && files.isEmpty ? "\(entries.count) items could not be read or written" : nil
+        return (texts.joined(separator: "\n"), files, missing)
     }
 }

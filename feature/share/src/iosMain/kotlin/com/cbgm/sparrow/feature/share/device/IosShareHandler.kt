@@ -7,6 +7,8 @@ import com.cbgm.sparrow.feature.media.device.mimeTypeOfFile
 import com.cbgm.sparrow.feature.share.domain.model.SharedItem
 import com.cbgm.sparrow.feature.share.domain.usecase.ReceiveSharedContentUseCase
 import kotlinx.coroutines.launch
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.Platform
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSURL
 
@@ -31,12 +33,27 @@ class IosShareHandler(
 
         applicationScope.launch {
             receiveSharedContent(text = text, items = files.map { (address, path) -> SharedItem(address, mimeTypeOfFile(path)) })
-                .onFailure { error -> SparrowLog.error(TAG, "Nothing that was shared to Sparrow could be added", error) }
+                .onFailure { error ->
+                    SparrowLog.error(TAG, "Nothing that was shared to Sparrow could be added", error)
+                    showInDebugBuilds("Share not added: ${(error.cause ?: error).message}")
+                }
             files.map { (_, path) -> path }
                 .filter { path -> HANDED_OVER_FOLDER in path }
                 .forEach { path -> NSFileManager.defaultManager.removeItemAtPath(path, error = null) }
         }
         return true
+    }
+
+    /** Sparrow was opened by the share extension, but ShareHandoff.swift found nothing it left: [reason] says why. */
+    fun reportNothingReceived(reason: String) {
+        SparrowLog.error(TAG, "The share extension's items were not found: $reason")
+        showInDebugBuilds("Share not received: $reason")
+    }
+
+    // Debug builds show why a share failed on screen, so a test on the iPhone does not need the error log.
+    @OptIn(ExperimentalNativeApi::class)
+    private fun showInDebugBuilds(message: String) {
+        if (Platform.isDebugBinary) SparrowLog.showError(message)
     }
 
     private companion object {

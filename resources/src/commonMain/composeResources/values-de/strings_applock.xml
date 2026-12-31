@@ -20,7 +20,6 @@
     <string name="feature_applock_pattern_verification_failed">Muster konnte nicht geprüft werden. Versuche es erneut.</string>
     <string name="feature_applock_draw_unlock_pattern">Zeichne dein Entsperrmuster</string>
     <string name="feature_applock_wiping_data">App-Daten werden gelöscht…</string>
-    <string name="feature_applock_wiped_data">App-Daten gelöscht. Schließe Sparrow und öffne es erneut.</string>
     <string name="feature_applock_wipe_failed">App-Daten konnten nicht gelöscht werden. Versuche es erneut.</string>
     <string name="feature_applock_action_failed">App-Sperreinstellungen konnten nicht geändert werden. Versuche es erneut.</string>
     <string name="feature_applock_timeout_section">Sperrverhalten</string>

@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -115,7 +116,7 @@ class PhoneVerificationViewModel(
         sending?.cancel()
         sending =
             scope.launch {
-                reserveSlot()
+                reserveSlotRetrying()
                     .onSuccess { status ->
                         when (status) {
                             is PhoneVerificationSlotStatus.Reserved -> {
@@ -138,6 +139,19 @@ class PhoneVerificationViewModel(
                         showError(Res.string.feature_identity_phone_verification_send_failed)
                     }
             }
+    }
+
+    // The first request after the app started often fails while the connection to the network is still being set up;
+    // it showed "could not be sent" although the next try a moment later worked.
+    private suspend fun reserveSlotRetrying(): Result<PhoneVerificationSlotStatus> {
+        var result = reserveSlot()
+        var attempt = 1
+        while (result.isFailure && attempt < RESERVE_ATTEMPTS) {
+            delay(RESERVE_RETRY_DELAY_MILLISECONDS * attempt)
+            attempt++
+            result = reserveSlot()
+        }
+        return result
     }
 
     private fun dismiss() {
@@ -230,5 +244,7 @@ class PhoneVerificationViewModel(
 
     private companion object {
         const val RESEND_DELAY_SECONDS = 60
+        const val RESERVE_ATTEMPTS = 3
+        const val RESERVE_RETRY_DELAY_MILLISECONDS = 1_500L
     }
 }

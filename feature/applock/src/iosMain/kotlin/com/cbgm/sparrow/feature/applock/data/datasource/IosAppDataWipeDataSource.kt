@@ -30,13 +30,14 @@ import platform.Security.kSecClassGenericPassword
 import platform.Security.kSecClassIdentity
 import platform.Security.kSecClassInternetPassword
 import platform.Security.kSecClassKey
+import kotlin.system.exitProcess
 
 /**
  * iOS lets no app clear its own data, so the app removes it itself: every Keychain item of the app first (the database
  * and file keys are among them, so everything encrypted is unreadable from then on, like Android erasing the database
  * key first), then the files in its container and its user defaults. A file iOS keeps for itself (Documents/Inbox,
- * Library/SplashBoard) cannot be removed and is skipped instead of stopping the wipe. The app cannot end itself; the
- * screen asks the user to close it.
+ * Library/SplashBoard) cannot be removed and is skipped instead of stopping the wipe. Then the app ends, like Android
+ * ends it after clearing the data: nothing is left on screen that tells of the wipe, and the next start is a new one.
  */
 internal class IosAppDataWipeDataSource(
     private val cipher: AppLockSettingsCipher
@@ -58,6 +59,7 @@ internal class IosAppDataWipeDataSource(
             clearDirectory(fileManager, NSURL.fileURLWithPath(NSTemporaryDirectory()))
             NSBundle.mainBundle.bundleIdentifier?.let(NSUserDefaults.standardUserDefaults::removePersistentDomainForName)
         }
+        exitProcess(0)
     }
 
     private fun clearDirectory(fileManager: NSFileManager, directory: NSURL) {

@@ -94,6 +94,11 @@ fun initializeIosDependencyInjection(phoneAuth: FirebasePhoneAuthBridge, textEmb
 /** A file another app opened in Sparrow ("Open in Sparrow"); called from iOSApp.swift. False when it is not one. */
 fun handleOpenedFile(url: String): Boolean = handleSharedContent(text = "", urls = listOf(url))
 
+/** Sparrow was opened by its share extension but nothing it left was found (ShareHandoff.swift); [reason] says why. */
+fun reportSharedContentMissing(reason: String) {
+    applicationKoin?.get<IosShareHandler>()?.reportNothingReceived(reason)
+}
+
 /** What was shared through Sparrow's share extension (ShareHandoff.swift); false when nothing of it can be used. */
 fun handleSharedContent(text: String, urls: List<String>): Boolean {
     val koin = applicationKoin ?: run {

@@ -48,7 +48,6 @@ import com.cbgm.sparrow.resources.feature_applock_draw_unlock_pattern
 import com.cbgm.sparrow.resources.feature_applock_pattern_too_short
 import com.cbgm.sparrow.resources.feature_applock_pattern_verification_failed
 import com.cbgm.sparrow.resources.feature_applock_wipe_failed
-import com.cbgm.sparrow.resources.feature_applock_wiped_data
 import com.cbgm.sparrow.resources.feature_applock_wiping_data
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -79,10 +78,6 @@ fun AppLockScreen(
                         CircularProgressIndicator()
                         Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
                         Text(stringResource(Res.string.feature_applock_wiping_data))
-                    }
-
-                    AppLockUiState.Wiped -> {
-                        Text(stringResource(Res.string.feature_applock_wiped_data))
                     }
 
                     is AppLockUiState.Locked -> LockedContent(state = state, onPatternDrawn = onPatternDrawn)
