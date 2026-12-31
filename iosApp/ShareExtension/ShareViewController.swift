@@ -5,8 +5,9 @@ import UserNotifications
 /// Sparrow in the share sheet of Photos, Safari, Files and other apps. It shows nothing of its own: it copies what was
 /// shared into the App Group folder Sparrow and the extension share (both .entitlements files), then opens Sparrow,
 /// where "Send to" appears (ShareHandoff.swift picks the files up). The files are copied on disk, never loaded into
-/// memory, which share extensions have little of. When Sparrow can't be opened from here, a notification opens it with
-/// a tap; the files wait in the folder until then.
+/// memory, which share extensions have little of. An install without the App Group (a free Apple ID in Sideloadly
+/// gets none) hands the items over on the clipboard instead, marked so Sparrow only takes its own. When Sparrow can't be
+/// opened from here, a notification opens it with a tap; the items wait until then.
 final class ShareViewController: UIViewController {
     /// Also in ShareHandoff.swift.
     private static let shareFolderName = "share"
@@ -16,6 +17,12 @@ final class ShareViewController: UIViewController {
     private static let openURL = URL(string: "sparrow-share://receive")!
 
     private static let maxItems = 10
+
+    /// Also in ShareHandoff.swift.
+    private static let clipboardMarker = "com.cbgm.sparrow.share"
+
+    /// The clipboard holds what it carries in memory: larger shares need the App Group.
+    private static let clipboardLimitBytes = 50 * 1024 * 1024
 
     private var started = false
 
@@ -30,7 +37,6 @@ final class ShareViewController: UIViewController {
         started = true
         let providers = (extensionContext?.inputItems as? [NSExtensionItem] ?? []).flatMap { $0.attachments ?? [] }
         Task {
-            // Without the App Group (Sideloadly did not register it) Sparrow is still opened: it reports the missing folder.
             if let folder = Self.freshShareFolder() {
                 var texts: [String] = []
                 for provider in providers.prefix(Self.maxItems) {
@@ -47,6 +53,8 @@ final class ShareViewController: UIViewController {
                         encoding: .utf8
                     )
                 }
+            } else {
+                await Self.putOnClipboard(Array(providers.prefix(Self.maxItems)))
             }
             if !(await openSparrow()) {
                 await Self.notifyReady()
@@ -138,6 +146,40 @@ final class ShareViewController: UIViewController {
             if copied { return true }
         }
         return false
+    }
+
+    /// The marker first, then one item per text or file, each under its type identifier.
+    private static func putOnClipboard(_ providers: [NSItemProvider]) async {
+        var items: [[String: Any]] = [[clipboardMarker: Data("1".utf8)]]
+        var bytes = 0
+        for provider in providers {
+            if let text = await loadText(provider) {
+                items.append([UTType.plainText.identifier: text])
+            } else if let file = await loadData(provider), bytes + file.data.count <= clipboardLimitBytes {
+                bytes += file.data.count
+                items.append([file.identifier: file.data])
+            }
+        }
+        UIPasteboard.general.setItems(
+            items,
+            options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(clipboardLifetimeSeconds)]
+        )
+    }
+
+    private static let clipboardLifetimeSeconds: TimeInterval = 300
+
+    /// A picture, video or file read into memory, with its type identifier.
+    private static func loadData(_ provider: NSItemProvider) async -> (identifier: String, data: Data)? {
+        for kind in [UTType.movie, UTType.image, UTType.data] where provider.hasItemConformingToTypeIdentifier(kind.identifier) {
+            let identifier = provider.registeredTypeIdentifiers.first { UTType($0)?.conforms(to: kind) == true } ?? kind.identifier
+            let data: Data? = await withCheckedContinuation { continuation in
+                provider.loadFileRepresentation(forTypeIdentifier: identifier) { url, _ in
+                    continuation.resume(returning: url.flatMap { try? Data(contentsOf: $0) })
+                }
+            }
+            if let data { return (identifier: identifier, data: data) }
+        }
+        return nil
     }
 
     private static func notifyReady() async {

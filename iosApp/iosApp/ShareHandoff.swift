@@ -1,13 +1,16 @@
 import Foundation
 import Shared
+import UIKit
+import UniformTypeIdentifiers
 
-/// Picks up what the share extension (ShareExtension/ShareViewController.swift) left in the App Group folder, or a file
-/// another app opened in Sparrow, and hands it to the shared code, which opens "Send to". The files are moved to the
+/// Picks up what the share extension (ShareExtension/ShareViewController.swift) left in the App Group folder or, in an
+/// install without the App Group, on the clipboard, or a file another app opened in Sparrow, and hands it to the shared code, which opens "Send to". The files are moved to the
 /// app's temporary folder first; the shared code deletes them once they are copied.
 enum ShareHandoff {
     /// Also in ShareViewController.swift.
     private static let shareFolderName = "share"
     private static let textFileName = "text.txt"
+    private static let clipboardMarker = "com.cbgm.sparrow.share"
 
     private static var folder: URL {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("sparrow-shared", isDirectory: true)
@@ -73,8 +76,7 @@ enum ShareHandoff {
     private static func takeSharedItems() -> (String, [String], String?) {
         let manager = FileManager.default
         guard let container = manager.containerURL(forSecurityApplicationGroupIdentifier: AppGroup.identifier) else {
-            let groups = AppGroup.provisioned.isEmpty ? "none" : AppGroup.provisioned.joined(separator: ", ")
-            return ("", [], "no App Group container for \(AppGroup.identifier); App Groups in this install: \(groups)")
+            return takeClipboardItems()
         }
         let shareFolder = container.appendingPathComponent(shareFolderName, isDirectory: true)
         let entries = (try? manager.contentsOfDirectory(at: shareFolder, includingPropertiesForKeys: nil)) ?? []
@@ -97,6 +99,44 @@ enum ShareHandoff {
         try? manager.removeItem(at: shareFolder)
         let missing = text.isEmpty && files.isEmpty ? "\(entries.count) items could not be moved" : nil
         return (text, files, missing)
+    }
+}
+
+extension ShareHandoff {
+    /// Only a clipboard the extension marked is read, so nothing the user copied elsewhere is taken; it is emptied after.
+    fileprivate static func takeClipboardItems() -> (String, [String], String?) {
+        let pasteboard = UIPasteboard.general
+        guard pasteboard.contains(pasteboardTypes: [clipboardMarker]) else {
+            return ("", [], "no App Group and nothing shared on the clipboard")
+        }
+        let items = pasteboard.items
+        pasteboard.items = []
+        var texts: [String] = []
+        var files: [String] = []
+        for item in items {
+            for (identifier, value) in item where identifier != clipboardMarker {
+                if let text = value as? String {
+                    texts.append(text)
+                } else if let content = fileData(value, identifier: identifier) {
+                    let file = folder.appendingPathComponent("\(UUID().uuidString).\(content.fileExtension)")
+                    if (try? content.data.write(to: file)) != nil { files.append(file.absoluteString) }
+                }
+            }
+        }
+        let text = texts.joined(separator: "\n")
+        let missing = text.isEmpty && files.isEmpty ? "the clipboard held \(items.count) items Sparrow could not read" : nil
+        return (text, files, missing)
+    }
+
+    /// iOS gives pictures back as images rather than their bytes: those are written as PNG.
+    private static func fileData(_ value: Any, identifier: String) -> (data: Data, fileExtension: String)? {
+        if let data = value as? Data {
+            return (data, UTType(identifier)?.preferredFilenameExtension ?? "bin")
+        }
+        if let png = (value as? UIImage)?.pngData() {
+            return (png, "png")
+        }
+        return nil
     }
 }
 
