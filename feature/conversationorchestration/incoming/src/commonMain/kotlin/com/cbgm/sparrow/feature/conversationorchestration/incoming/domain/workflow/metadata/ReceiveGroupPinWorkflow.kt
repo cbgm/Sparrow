@@ -4,11 +4,12 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CheckIncomingGroupStateVersionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LocalizePinnedPollVotersUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveGroupPinStateUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveIncomingPinSenderUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SaveGroupPinUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.VerifyGroupPinPacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadataUseCase
 import kotlin.reflect.KClass
@@ -23,7 +24,8 @@ import kotlin.reflect.KClass
  * both again atomically with the save, because a local pin may be saved while the sender is resolved.
  */
 class ReceiveGroupPinWorkflow internal constructor(
-    private val groupPinPacketRepository: GroupPinPacketRepository,
+    private val verifyGroupPinPacket: VerifyGroupPinPacketUseCase,
+    private val resolveGroupPinState: ResolveGroupPinStateUseCase,
     private val authorizeGroupMetadata: AuthorizeGroupMetadataUseCase,
     private val checkIncomingGroupStateVersion: CheckIncomingGroupStateVersionUseCase,
     private val resolveIncomingPinSender: ResolveIncomingPinSenderUseCase,
@@ -44,7 +46,7 @@ class ReceiveGroupPinWorkflow internal constructor(
         val packet = step.command.packet
         return when (step) {
             is Step.VerifySignature -> {
-                groupPinPacketRepository.verify(packet).getOrThrow()
+                verifyGroupPinPacket(packet).getOrThrow()
                 Outcome.SignatureValid
             }
             is Step.AuthorizeAdmin -> authorizeAdmin(step.command)
@@ -126,7 +128,7 @@ class ReceiveGroupPinWorkflow internal constructor(
         val sender = step.sender
         val pin =
             localizePinnedPollVoters(
-                groupPinPacketRepository.toGroupPinState(
+                resolveGroupPinState(
                     packet = packet,
                     senderContactId = sender.senderContactId,
                     isMine = sender.isMine,

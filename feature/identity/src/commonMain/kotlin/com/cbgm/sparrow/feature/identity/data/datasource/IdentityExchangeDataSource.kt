@@ -27,8 +27,10 @@ import com.cbgm.sparrow.feature.identity.domain.model.InvitationExpiredException
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
-import com.cbgm.sparrow.protocol.codec.enqueue
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.FindProtocolOutboxItemUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ResendProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationDeclineProtocol
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationHandshakeProtocol
@@ -53,7 +55,9 @@ internal class IdentityExchangeDataSource(
     private val invitationRequestProtocol: ContactInvitationRequestProtocol,
     private val invitationHandshakeProtocol: ContactInvitationHandshakeProtocol,
     private val invitationDeclineProtocol: ContactInvitationDeclineProtocol,
-    private val protocolOutbox: ProtocolOutbox,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
+    private val findProtocolOutboxItem: FindProtocolOutboxItemUseCase,
+    private val resendProtocolPacket: ResendProtocolPacketUseCase,
     private val identitySetupModeDataSource: DirectIdentitySetupModeLocalDataSource,
     private val approvedReconnections: ApprovedIdentityReconnectionDataSource
 ) {
@@ -181,7 +185,7 @@ internal class IdentityExchangeDataSource(
         safeSuspendCall {
             require(peerId.isNotBlank()) { "Peer ID must not be blank" }
             val localIdentity = localPublicIdentitySource.getLocalPublicIdentity().getOrThrow()
-            protocolOutbox.enqueue(
+            enqueueProtocolPacket(
                 contactId = peerId,
                 packet = IdentityPacket(
                     packetId = IdGenerator.generate(),
@@ -1171,7 +1175,7 @@ internal class IdentityExchangeDataSource(
             invitation.stage == IdentityExchangeStageDto.OUTGOING_CHALLENGE_SENT.name
         ) {
             val packetId = invitePacketId(invitation.exchangeId)
-            val outboxItem = protocolOutbox.findByPacketId(packetId).getOrThrow()
+            val outboxItem = findProtocolOutboxItem(packetId).getOrThrow()
             return when (outboxItem?.status) {
                 OutboxStatus.PENDING,
                 OutboxStatus.PROCESSING -> true
@@ -1269,17 +1273,17 @@ internal class IdentityExchangeDataSource(
         packet: SparrowPacket
     ): Result<Unit> =
         safeSuspendCall(logFailure = false) {
-            val existing = protocolOutbox.findByPacketId(packet.packetId).getOrThrow()
+            val existing = findProtocolOutboxItem(packet.packetId).getOrThrow()
             if (existing == null) {
-                protocolOutbox.enqueue(contactId, packet).getOrThrow()
+                enqueueProtocolPacket(contactId, packet).getOrThrow()
             } else {
-                protocolOutbox.resend(packet.packetId).getOrThrow()
+                resendProtocolPacket(packet.packetId).getOrThrow()
             }
         }
 
     private suspend fun resendPersistedPacket(packetId: String): Boolean {
-        val existing = protocolOutbox.findByPacketId(packetId).getOrThrow() ?: return false
-        protocolOutbox.resend(existing.packetId).getOrThrow()
+        val existing = findProtocolOutboxItem(packetId).getOrThrow() ?: return false
+        resendProtocolPacket(existing.packetId).getOrThrow()
         return true
     }
 

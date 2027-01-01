@@ -52,6 +52,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberU
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadataUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetLocalGroupIdentityUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DownloadBlobUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
 import kotlinx.coroutines.CompletableDeferred
@@ -208,7 +209,7 @@ class GroupStateRetryTest {
     private fun pinPackets(): List<Pair<String, GroupPinUpdatedPacket>> =
         outbox.enqueued.mapNotNull { (contactId, packet) -> (packet as? GroupPinUpdatedPacket)?.let { contactId to it } }
 
-    private val enqueue = EnqueueGroupPacketsUseCase(outbox, RecordPacketSendFailureUseCase(WorkflowEngineStub))
+    private val enqueue = EnqueueGroupPacketsUseCase(EnqueueProtocolPacketUseCase(outbox), RecordPacketSendFailureUseCase(WorkflowEngineStub))
     private val admin =
         RequireGroupAdminContextUseCase(
             AuthorizeGroupMetadataUseCase(

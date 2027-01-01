@@ -9,8 +9,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.comma
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectChatContactIdsUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.MarkPhoneNumberAnnouncedUseCase
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
-import com.cbgm.sparrow.protocol.codec.enqueue
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
 import kotlin.reflect.KClass
 
@@ -26,7 +26,7 @@ class AnnouncePhoneNumberWorkflow internal constructor(
     private val engine: WorkflowEngine,
     private val findDirectChatContactIds: FindDirectChatContactIdsUseCase,
     private val getIdentityPeerState: GetIdentityPeerStateUseCase,
-    private val protocolOutbox: ProtocolOutbox,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
     private val markPhoneNumberAnnounced: MarkPhoneNumberAnnouncedUseCase
 ) : WorkflowStateMachine<
         LifecycleCommand.AnnouncePhoneNumber,
@@ -72,7 +72,7 @@ class AnnouncePhoneNumberWorkflow internal constructor(
         val announcement = command.announcement
         val established = getIdentityPeerState(contactId).getOrNull()?.hasEstablishedExchange == true
         if (!established) return false
-        return protocolOutbox.enqueue(
+        return enqueueProtocolPacket(
             contactId = contactId,
             packet =
                 PhoneNumberChangedPacket(

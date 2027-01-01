@@ -29,6 +29,7 @@ import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
 import com.cbgm.sparrow.protocol.codec.KotlinxPacketCodec
 import com.cbgm.sparrow.protocol.codec.createProtocolJson
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
@@ -63,7 +64,7 @@ class AnnouncePhoneNumberWorkflowTest {
                             engine = engine,
                             findDirectChatContactIds = FindDirectChatContactIdsUseCase(chats),
                             getIdentityPeerState = GetIdentityPeerStateUseCase(identities, NoPendingChanges),
-                            protocolOutbox = outbox,
+                            enqueueProtocolPacket = EnqueueProtocolPacketUseCase(outbox),
                             markPhoneNumberAnnounced = MarkPhoneNumberAnnouncedUseCase(profile)
                         ),
                         groups

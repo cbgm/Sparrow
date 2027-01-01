@@ -43,19 +43,18 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.Stale
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.TransportConversationIndicatorObserver
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.TypedProtocolPacketHandler
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
-import com.cbgm.sparrow.feature.messaging.domain.port.DirectSendingPort
 import com.cbgm.sparrow.feature.messaging.domain.port.MailboxPort
 import com.cbgm.sparrow.feature.messaging.domain.port.MessagingIndicatorPort
 import com.cbgm.sparrow.feature.messaging.domain.port.OutboxDeliveryStateListener
-import com.cbgm.sparrow.feature.messaging.domain.port.OutboxProcessor
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.port.OutboxItemSender
 import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
+import com.cbgm.sparrow.feature.messaging.domain.usecase.HasProtectingCircuitUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SendEncodedTransportUseCase
-import com.cbgm.sparrow.feature.messaging.runtime.PersistentOutboxProcessor
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val conversationDeliveryModule =
@@ -121,7 +120,7 @@ private fun Module.registerOutbox() {
             decoyEnvelopes = get(),
             staleMailboxRoutes = get()
         )
-    }
+    } bind OutboxItemSender::class
     single {
         StaleMailboxRouteFilter(
             getRouteSigningPublicKey = get(),
@@ -134,7 +133,7 @@ private fun Module.registerOutbox() {
     single {
         DecoyEnvelopes(
             observeDecoyCount = get(),
-            hasProtectingCircuit = get<DirectSendingPort>()::hasProtectingCircuit,
+            hasProtectingCircuit = get<HasProtectingCircuitUseCase>()::invoke,
             getLocalMailboxCredentials = get(),
             sealer = get(),
             deliverMailboxEnvelope = get(),
@@ -144,14 +143,6 @@ private fun Module.registerOutbox() {
     singleOf(::CoverEnvelopeSealer) { bind<DecoySealer>() }
     singleOf(::CoverPacketHandler) { bind<TypedProtocolPacketHandler>() }
     single<ProtocolPacketHandler> { DispatchingProtocolPacketHandler(handlers = getAll<TypedProtocolPacketHandler>()) }
-    single<OutboxProcessor> {
-        val sender = get<OutgoingPacketSender>()
-        PersistentOutboxProcessor(
-            protocolOutbox = get<ProtocolOutbox>(),
-            send = { item -> sender.send(item) },
-            deliveryStateListener = get()
-        )
-    }
 }
 
 private fun Module.registerMailbox() {

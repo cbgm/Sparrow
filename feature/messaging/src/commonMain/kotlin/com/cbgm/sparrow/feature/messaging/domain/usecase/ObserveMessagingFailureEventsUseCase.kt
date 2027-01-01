@@ -7,10 +7,10 @@ import kotlinx.coroutines.flow.map
 
 /** Unlike mutable outbox snapshots, each failure remains available until acknowledged. */
 class ObserveMessagingFailureEventsUseCase(
-    private val outbox: ProtocolOutbox
+    private val protocolOutbox: ProtocolOutbox
 ) {
     operator fun invoke(): Flow<List<MessagingFailureEvent>> =
-        outbox.observeUnacknowledgedFailures().map { events ->
+        protocolOutbox.observeUnacknowledgedFailures().map { events ->
             events.map { event ->
                 MessagingFailureEvent(
                     eventId = event.eventId,

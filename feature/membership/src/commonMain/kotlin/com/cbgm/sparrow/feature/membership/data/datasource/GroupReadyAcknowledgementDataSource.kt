@@ -3,15 +3,15 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupKeyConfirmationMapper
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
-import com.cbgm.sparrow.protocol.codec.enqueue
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 
 /** Only Membership loads the installed epoch key and signs the membership-ready packet. */
 internal class GroupReadyAcknowledgementDataSource(
     private val groupKeyLocalDataSource: GroupKeyLocalDataSource,
     private val cryptoHash: CryptoHash,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
-    private val protocolOutbox: ProtocolOutbox
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase
 ) {
     suspend fun send(
         groupId: String,
@@ -29,6 +29,6 @@ internal class GroupReadyAcknowledgementDataSource(
             keyConfirmation = GroupKeyConfirmationMapper.create(cryptoHash, groupId, epoch, groupKey),
             memberSigningKeyPair = localIdentity.signingKeyPair
         ).getOrThrow()
-        protocolOutbox.enqueue(recipientContactId, acknowledgement).getOrThrow()
+        enqueueProtocolPacket(recipientContactId, acknowledgement).getOrThrow()
     }
 }

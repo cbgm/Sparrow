@@ -7,8 +7,8 @@ import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
-import com.cbgm.sparrow.protocol.codec.enqueue
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 
 /** Validates and applies only Membership-owned state for an incoming activation. */
@@ -16,7 +16,7 @@ internal class GroupIncomingActivationDataSource(
     private val securityStore: GroupSecurityStoreDataSource,
     private val membershipStore: GroupMembershipStoreDataSource,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
-    private val protocolOutbox: ProtocolOutbox,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
     private val groupMembershipLock: GroupMembershipLock
 ) {
     suspend fun authorize(
@@ -110,7 +110,7 @@ internal class GroupIncomingActivationDataSource(
                 acknowledgedAtEpochMilliseconds = receivedAtEpochMilliseconds,
                 memberSigningKeyPair = localIdentity.signingKeyPair
             ).getOrThrow()
-            protocolOutbox.enqueue(ownerContactId, acknowledgement).getOrThrow()
+            enqueueProtocolPacket(ownerContactId, acknowledgement).getOrThrow()
         }
         false
     }

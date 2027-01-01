@@ -18,7 +18,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecas
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.ConversationInfo
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.GroupMessagePlaintext
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessagePlaintextRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DecodeGroupMessagePlaintextUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetGroupMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireGroupConversationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveIncomingGroupMessageUseCase
@@ -44,7 +44,7 @@ class ReceiveGroupMessageWorkflow internal constructor(
     private val saveIncomingGroupMessage: SaveIncomingGroupMessageUseCase,
     private val requireGroupConversation: RequireGroupConversationUseCase,
     private val decryptGroupMessage: DecryptGroupMessageUseCase,
-    private val groupMessagePlaintextRepository: GroupMessagePlaintextRepository,
+    private val decodeGroupMessagePlaintext: DecodeGroupMessagePlaintextUseCase,
     private val applyPeerProfilePicture: ApplyPeerProfilePictureUseCase,
     private val prefetchLinkPreviews: PrefetchLinkPreviewsUseCase,
     private val cacheIncomingAttachments: CacheIncomingAttachmentsUseCase,
@@ -69,7 +69,7 @@ class ReceiveGroupMessageWorkflow internal constructor(
                 Outcome.ConversationFound(requireGroupConversation(packet.groupId).getOrThrow())
             is Step.DecryptMessage -> {
                 val plaintext = decryptGroupMessage(packet, context.contactId).getOrThrow()
-                when (val decoded = groupMessagePlaintextRepository.decode(plaintext)) {
+                when (val decoded = decodeGroupMessagePlaintext(plaintext)) {
                     is GroupMessagePlaintext.Operation -> Outcome.OperationDecrypted(decoded.message)
                     is GroupMessagePlaintext.Message ->
                         Outcome.MessageDecrypted(ReceivedGroupMessage(step.conversation, decoded))

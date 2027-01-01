@@ -3,8 +3,10 @@ package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
-import com.cbgm.sparrow.protocol.codec.enqueue
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.FindProtocolOutboxItemUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ResendProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 
 /**
  * Owns delivery of the existing signed revocation packet. It does not decide whether
@@ -12,7 +14,9 @@ import com.cbgm.sparrow.protocol.codec.enqueue
  */
 class DirectChatAuthorizationRevocationSender(
     private val protocol: DirectChatAuthorizationRevocationProtocol,
-    private val protocolOutbox: ProtocolOutbox
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
+    private val findProtocolOutboxItem: FindProtocolOutboxItemUseCase,
+    private val resendProtocolPacket: ResendProtocolPacketUseCase
 ) {
     suspend fun enqueueOrResend(
         peerId: String,
@@ -31,10 +35,10 @@ class DirectChatAuthorizationRevocationSender(
             ).getOrThrow()
             // Keep the same durable outbox/resend semantics as the original Identity path.
             // A previously sent/failed packet is requeued instead of generating a second row.
-            if (protocolOutbox.findByPacketId(packet.packetId).getOrThrow() == null) {
-                protocolOutbox.enqueue(peerId, packet).getOrThrow()
+            if (findProtocolOutboxItem(packet.packetId).getOrThrow() == null) {
+                enqueueProtocolPacket(peerId, packet).getOrThrow()
             } else {
-                protocolOutbox.resend(packet.packetId).getOrThrow()
+                resendProtocolPacket(packet.packetId).getOrThrow()
             }
         }
 }

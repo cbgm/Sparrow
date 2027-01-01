@@ -44,6 +44,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.RequireGroupPaymentTransferUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveGroupMemberSigningKeyUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveGroupPinSenderKeyUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveGroupPinStateUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveIncomingPinSenderUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SaveGroupAvatarUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SaveGroupDescriptionUseCase
@@ -53,6 +54,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SendCurrentGroupDescriptionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SendCurrentGroupTitleUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SharePinnedPollVotersUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.VerifyGroupAvatarPacketUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.VerifyGroupDescriptionPacketUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.VerifyGroupPinPacketUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.VerifyGroupTitlePacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.expense.ActivateGroupExpensesWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.expense.CreateGroupExpenseWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.expense.DeleteGroupExpenseWorkflow
@@ -108,6 +113,11 @@ private fun Module.registerUseCases() {
     singleOf(::CreateGroupDescriptionPacketsUseCase)
     singleOf(::CreateGroupPinPacketsUseCase)
     singleOf(::CreateGroupTitlePacketsUseCase)
+    singleOf(::ResolveGroupPinStateUseCase)
+    singleOf(::VerifyGroupAvatarPacketUseCase)
+    singleOf(::VerifyGroupDescriptionPacketUseCase)
+    singleOf(::VerifyGroupPinPacketUseCase)
+    singleOf(::VerifyGroupTitlePacketUseCase)
     singleOf(::RequireGroupPaymentTransferUseCase)
     singleOf(::FindGroupExpenseMembersUseCase)
     singleOf(::RequireGroupAdminContextUseCase)

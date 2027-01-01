@@ -19,6 +19,7 @@ import com.cbgm.sparrow.feature.membership.data.engine.GroupPacketBroadcaster
 import com.cbgm.sparrow.feature.membership.data.engine.GroupWelcomeSecurity
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
 import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
@@ -56,7 +57,7 @@ class GroupSecurityRepositoryImplTest {
         payloadEncoder = encoder,
         securityStore = GroupSecurityStoreDataSource(dao),
         groupKeyLocalDataSource = keyStorage,
-        groupPacketBroadcaster = GroupPacketBroadcaster(outbox),
+        groupPacketBroadcaster = GroupPacketBroadcaster(EnqueueProtocolPacketUseCase(outbox)),
         transactions = transactions
     )
     private val ownerSecurity =

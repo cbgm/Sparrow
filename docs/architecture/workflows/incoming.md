@@ -86,7 +86,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupMessage`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/group/ReceiveGroupMessageWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `GetGroupMessageUseCase`, `SaveIncomingGroupMessageUseCase`, `RequireGroupConversationUseCase`, `DecryptGroupMessageUseCase`, `GroupMessagePlaintextRepository`, `ApplyPeerProfilePictureUseCase`, `PrefetchLinkPreviewsUseCase`, `CacheIncomingAttachmentsUseCase`, `PersistIncomingAttachmentsUseCase`, `SendDeliveryReceiptUseCase`, `AuthorizeIncomingExpensesUseCase`, `DeleteReplacedExpenseReceiptsUseCase`
+- **Uses:** `WorkflowEngine`, `GetGroupMessageUseCase`, `SaveIncomingGroupMessageUseCase`, `RequireGroupConversationUseCase`, `DecryptGroupMessageUseCase`, `DecodeGroupMessagePlaintextUseCase`, `ApplyPeerProfilePictureUseCase`, `PrefetchLinkPreviewsUseCase`, `CacheIncomingAttachmentsUseCase`, `PersistIncomingAttachmentsUseCase`, `SendDeliveryReceiptUseCase`, `AuthorizeIncomingExpensesUseCase`, `DeleteReplacedExpenseReceiptsUseCase`
 
 ```text
 FindConversation -> DecryptMessage -> ApplyOperation                                   (an operation)
@@ -665,7 +665,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupAvatar`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/metadata/ReceiveGroupAvatarWorkflow.kt`
 - **Lock:** none
-- **Uses:** `GroupAvatarPacketRepository`, `AuthorizeGroupMetadataUseCase`, `SaveGroupAvatarUseCase`
+- **Uses:** `VerifyGroupAvatarPacketUseCase`, `AuthorizeGroupMetadataUseCase`, `SaveGroupAvatarUseCase`
 
 ```text
 VerifySignature -> AuthorizeAdmin -> SaveAvatar. Older or unauthorized updates are dropped.
@@ -686,7 +686,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupDescription`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/metadata/ReceiveGroupDescriptionWorkflow.kt`
 - **Lock:** none
-- **Uses:** `GroupDescriptionPacketRepository`, `AuthorizeGroupMetadataUseCase`, `SaveGroupDescriptionUseCase`
+- **Uses:** `VerifyGroupDescriptionPacketUseCase`, `AuthorizeGroupMetadataUseCase`, `SaveGroupDescriptionUseCase`
 
 ```text
 VerifySignature -> AuthorizeAdmin -> SaveDescription. Older or unauthorized updates are dropped.
@@ -707,7 +707,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupPin`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/metadata/ReceiveGroupPinWorkflow.kt`
 - **Lock:** none
-- **Uses:** `GroupPinPacketRepository`, `AuthorizeGroupMetadataUseCase`, `CheckIncomingGroupStateVersionUseCase`, `ResolveIncomingPinSenderUseCase`, `LocalizePinnedPollVotersUseCase`, `SaveGroupPinUseCase`
+- **Uses:** `VerifyGroupPinPacketUseCase`, `ResolveGroupPinStateUseCase`, `AuthorizeGroupMetadataUseCase`, `CheckIncomingGroupStateVersionUseCase`, `ResolveIncomingPinSenderUseCase`, `LocalizePinnedPollVotersUseCase`, `SaveGroupPinUseCase`
 
 ```text
 VerifySignature -> AuthorizeAdmin -> CheckPinSlot -> [ResolveMessageSender] -> SavePin
@@ -738,7 +738,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupTitle`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/metadata/ReceiveGroupTitleWorkflow.kt`
 - **Lock:** none
-- **Uses:** `GroupTitlePacketRepository`, `AuthorizeGroupMetadataUseCase`, `SaveGroupTitleUseCase`
+- **Uses:** `VerifyGroupTitlePacketUseCase`, `AuthorizeGroupMetadataUseCase`, `SaveGroupTitleUseCase`
 
 ```text
 VerifySignature -> AuthorizeAdmin -> SaveTitle. Older or unauthorized updates are dropped.

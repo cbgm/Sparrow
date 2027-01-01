@@ -38,6 +38,7 @@ import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import com.cbgm.sparrow.feature.messaging.domain.repository.RoutingIdRepository
 import com.cbgm.sparrow.feature.messaging.domain.usecase.CreateMailboxUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteRetiringMailboxCredentialUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalRoutingIdUseCase
@@ -136,7 +137,7 @@ internal class ProvisionerFakes {
                     FakeSignatures,
                     MailboxRoutePayloadEncoder()
                 ),
-            protocolOutbox = outbox
+            enqueueProtocolPacket = EnqueueProtocolPacketUseCase(outbox)
         )
 }
 

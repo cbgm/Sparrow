@@ -20,8 +20,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordPacketSendFailureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.StoreOutgoingDirectMessageUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.FindDirectAuthorizationBlockUseCase
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
-import com.cbgm.sparrow.protocol.codec.enqueue
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import kotlin.reflect.KClass
 
@@ -39,7 +39,7 @@ class DeliverDirectMessageWorkflow internal constructor(
     private val storeOutgoingDirectMessage: StoreOutgoingDirectMessageUseCase,
     private val discardDirectMessages: DiscardDirectMessagesUseCase,
     private val createDirectMessagePacket: CreateDirectMessagePacketUseCase,
-    private val protocolOutbox: ProtocolOutbox,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
     private val recordPacketSendFailure: RecordPacketSendFailureUseCase,
     private val keepUnsentDirectMessage: KeepUnsentDirectMessageUseCase
 ) : WorkflowStateMachine<
@@ -86,7 +86,7 @@ class DeliverDirectMessageWorkflow internal constructor(
                 Outcome.MessageKeptUnsent(step.cause)
             }
             is Step.EnqueuePacket ->
-                protocolOutbox.enqueue(step.contactId, step.packet).fold(
+                enqueueProtocolPacket(step.contactId, step.packet).fold(
                     onSuccess = { Outcome.PacketEnqueued },
                     onFailure = { error -> Outcome.EnqueueFailed(step.packet, error) }
                 )

@@ -13,15 +13,15 @@ import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
-import com.cbgm.sparrow.protocol.codec.enqueue
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
 
 @Suppress("LongParameterList")
 internal class GroupLeaveDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
-    private val protocolOutbox: ProtocolOutbox,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
@@ -203,7 +203,7 @@ internal class GroupLeaveDataSource(
                     requestedAtEpochMilliseconds = now,
                     memberSigningKeyPair = localSigningKeyPair
                 ).getOrThrow()
-        protocolOutbox.enqueue(adminParticipant.contactId, leaveRequest).getOrThrow()
+        enqueueProtocolPacket(adminParticipant.contactId, leaveRequest).getOrThrow()
         membership?.let { row ->
             membershipStore.updateStatus(
                 membershipId = row.membershipId,

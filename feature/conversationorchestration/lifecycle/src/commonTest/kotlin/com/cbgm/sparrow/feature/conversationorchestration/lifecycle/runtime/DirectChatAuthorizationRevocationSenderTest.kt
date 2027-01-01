@@ -6,6 +6,9 @@ import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.FindProtocolOutboxItemUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ResendProtocolPacketUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -28,7 +31,9 @@ class DirectChatAuthorizationRevocationSenderTest {
         val outbox = RecordingOutbox()
         val sender = DirectChatAuthorizationRevocationSender(
             DirectChatAuthorizationRevocationProtocol(crypto),
-            outbox
+            EnqueueProtocolPacketUseCase(outbox),
+            FindProtocolOutboxItemUseCase(outbox),
+            ResendProtocolPacketUseCase(outbox)
         )
         sender.enqueueOrResend("peer", "exchange", ByteArray(32) { 4 }, keys).getOrThrow()
         assertEquals(1, outbox.enqueueCount)
@@ -46,7 +51,9 @@ class DirectChatAuthorizationRevocationSenderTest {
         val outbox = RecordingOutbox(failEnqueue = true)
         val sender = DirectChatAuthorizationRevocationSender(
             DirectChatAuthorizationRevocationProtocol(crypto),
-            outbox
+            EnqueueProtocolPacketUseCase(outbox),
+            FindProtocolOutboxItemUseCase(outbox),
+            ResendProtocolPacketUseCase(outbox)
         )
         val result = sender.enqueueOrResend("peer", "exchange", ByteArray(32) { 4 }, keys)
         assertTrue(result.isFailure)

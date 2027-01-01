@@ -4,9 +4,9 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.messaging.domain.model.OutboxProcessingResult
-import com.cbgm.sparrow.feature.messaging.domain.model.OutgoingWireAcceptance
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
 import com.cbgm.sparrow.feature.messaging.domain.port.OutboxDeliveryStateListener
+import com.cbgm.sparrow.feature.messaging.domain.port.OutboxItemSender
 import com.cbgm.sparrow.feature.messaging.domain.port.OutboxProcessor
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import kotlinx.coroutines.CancellationException
@@ -24,7 +24,7 @@ import kotlinx.coroutines.sync.withPermit
  */
 class PersistentOutboxProcessor(
     private val protocolOutbox: ProtocolOutbox,
-    private val send: suspend (ProtocolOutboxItem) -> Result<OutgoingWireAcceptance>,
+    private val outboxItemSender: OutboxItemSender,
     private val deliveryStateListener: OutboxDeliveryStateListener
 ) : OutboxProcessor {
     private val logger = SparrowLog.withTag("PersistentOutboxProcessor")
@@ -76,7 +76,7 @@ class PersistentOutboxProcessor(
         val sendResult =
             safeSuspendCall(logFailure = false) {
                 deliveryStateListener.onProcessing(item.packetId).getOrThrow()
-                send(item).getOrThrow()
+                outboxItemSender.send(item).getOrThrow()
             }
         if (sendResult.isFailure) {
             val failure = sendResult.exceptionOrNull()

@@ -10,7 +10,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.GroupRecipientState
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindRetryableGroupRecipientsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordRetryRequestedUseCase
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ResendProtocolPacketUseCase
 import kotlin.reflect.KClass
 
 /**
@@ -21,7 +21,7 @@ import kotlin.reflect.KClass
  */
 class RetryGroupMessageWorkflow internal constructor(
     private val findRetryableGroupRecipients: FindRetryableGroupRecipientsUseCase,
-    private val protocolOutbox: ProtocolOutbox,
+    private val resendProtocolPacket: ResendProtocolPacketUseCase,
     private val recordRetryRequested: RecordRetryRequestedUseCase
 ) : ConversationWorkflow<
         GroupMessageCommand.RetryMessage,
@@ -67,7 +67,7 @@ class RetryGroupMessageWorkflow internal constructor(
 
     private suspend fun resend(recipient: GroupRecipientState) {
         val packetId = findRetryableGroupRecipients.requireRetryablePacketId(recipient).getOrThrow()
-        protocolOutbox.resend(packetId).getOrThrow()
+        resendProtocolPacket(packetId).getOrThrow()
         recordRetryRequested.forGroupRecipient(recipient.messageId, recipient.contactId).getOrThrow()
     }
 

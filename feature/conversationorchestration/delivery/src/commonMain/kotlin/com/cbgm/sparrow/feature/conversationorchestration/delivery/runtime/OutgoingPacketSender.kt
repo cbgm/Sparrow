@@ -7,6 +7,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePendingRemoteIden
 import com.cbgm.sparrow.feature.messaging.domain.model.OutgoingWireAcceptance
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
 import com.cbgm.sparrow.feature.messaging.domain.port.OutboxDeliveryStateListener
+import com.cbgm.sparrow.feature.messaging.domain.port.OutboxItemSender
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SendEncodedTransportUseCase
 import com.cbgm.sparrow.protocol.codec.PacketCodec
 import kotlinx.coroutines.flow.first
@@ -22,8 +23,8 @@ class OutgoingPacketSender(
     private val observePendingRemoteIdentityChanges: ObservePendingRemoteIdentityChangesUseCase,
     private val decoyEnvelopes: DecoyEnvelopes,
     private val staleMailboxRoutes: StaleMailboxRouteFilter
-) {
-    suspend fun send(item: ProtocolOutboxItem): Result<OutgoingWireAcceptance> =
+) : OutboxItemSender {
+    override suspend fun send(item: ProtocolOutboxItem): Result<OutgoingWireAcceptance> =
         safeSuspendCall(logFailure = false) {
             val contact =
                 getContact(item.contactId).getOrThrow()

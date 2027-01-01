@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecas
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.usecase.FindProtocolOutboxItemUseCase
 
 /**
  * A released message whose packet the outbox did not persist goes back to waiting: a FAILED message pointing
@@ -11,12 +11,12 @@ import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
  * the message status and nothing changes. A failed outbox lookup also leaves the message as it is.
  */
 class RestoreWaitingDirectMessageUseCase(
-    private val protocolOutbox: ProtocolOutbox,
+    private val findProtocolOutboxItem: FindProtocolOutboxItemUseCase,
     private val messageRepository: DirectMessageRepository
 ) {
     suspend operator fun invoke(messageId: String, packetId: String): Result<Unit> =
         safeSuspendCall(logFailure = false) {
-            val persisted = protocolOutbox.findByPacketId(packetId).getOrElse { return@safeSuspendCall }
+            val persisted = findProtocolOutboxItem(packetId).getOrElse { return@safeSuspendCall }
             if (persisted != null) return@safeSuspendCall
             val current = messageRepository.find(messageId).getOrThrow()
             if (current?.packetId == packetId && current.deliveryStatus in RESTORABLE_STATUSES) {

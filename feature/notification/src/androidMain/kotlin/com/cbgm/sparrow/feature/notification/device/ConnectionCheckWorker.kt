@@ -4,8 +4,9 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.messaging.domain.port.ConnectionKeepAlivePort
-import com.cbgm.sparrow.feature.messaging.domain.port.HeadlessStartPort
+import com.cbgm.sparrow.feature.messaging.domain.usecase.HoldConnectionKeepAliveUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ReleaseConnectionKeepAliveUseCase
+import com.cbgm.sparrow.feature.notification.domain.port.HeadlessStartPort
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -16,21 +17,22 @@ import kotlin.time.Duration.Companion.milliseconds
 class ConnectionCheckWorker(
     appContext: Context,
     workerParameters: WorkerParameters,
-    private val keepAlive: ConnectionKeepAlivePort,
-    private val headlessStart: HeadlessStartPort,
+    private val holdConnectionKeepAlive: HoldConnectionKeepAliveUseCase,
+    private val releaseConnectionKeepAlive: ReleaseConnectionKeepAliveUseCase,
+    private val headlessStartPort: HeadlessStartPort,
     private val checkMilliseconds: Long = CHECK_MILLISECONDS
 ) : CoroutineWorker(appContext, workerParameters) {
     private val logger = SparrowLog.withTag("ConnectionCheckWorker")
 
     override suspend fun doWork(): Result {
-        keepAlive.hold()
+        holdConnectionKeepAlive()
         return try {
-            headlessStart.start()
+            headlessStartPort.start()
             delay(checkMilliseconds.milliseconds)
             logger.info { "Checked for messages while Sparrow is closed" }
             Result.success()
         } finally {
-            keepAlive.release()
+            releaseConnectionKeepAlive()
         }
     }
 

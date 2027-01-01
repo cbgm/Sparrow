@@ -4,8 +4,8 @@ import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.data.dto.StoredKeyExchangeStatusDto
 import com.cbgm.sparrow.feature.identity.data.engine.IdentityAcknowledgementCrypto
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
-import com.cbgm.sparrow.protocol.codec.enqueue
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
@@ -15,7 +15,7 @@ internal class ManualIdentityExchangeDataSource(
     private val localSigningKeyPairSource: LocalIdentityKeyDataSource,
     private val localPublicIdentitySource: LocalIdentityKeyDataSource,
     private val identityAcknowledgementCrypto: IdentityAcknowledgementCrypto,
-    private val protocolOutbox: ProtocolOutbox
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase
 ) {
     suspend fun receiveIdentity(
         context: IncomingPacketContext,
@@ -49,18 +49,17 @@ internal class ManualIdentityExchangeDataSource(
                         senderSigningPrivateKey = localSigningKeyPair.privateKey
                     ).getOrThrow()
 
-            protocolOutbox
-                .enqueue(
-                    contactId = context.contactId,
-                    packet =
-                        IdentityAcknowledgementPacket(
-                            packetId = IdGenerator.generate(),
-                            senderSigningPublicKey = localSigningKeyPair.publicKey.copyOf(),
-                            acknowledgedEncryptionPublicKey = packet.encryptionPublicKey.copyOf(),
-                            acknowledgedSigningPublicKey = packet.signingPublicKey.copyOf(),
-                            signature = signature.copyOf()
-                        )
-                ).getOrThrow()
+            enqueueProtocolPacket(
+                contactId = context.contactId,
+                packet =
+                    IdentityAcknowledgementPacket(
+                        packetId = IdGenerator.generate(),
+                        senderSigningPublicKey = localSigningKeyPair.publicKey.copyOf(),
+                        acknowledgedEncryptionPublicKey = packet.encryptionPublicKey.copyOf(),
+                        acknowledgedSigningPublicKey = packet.signingPublicKey.copyOf(),
+                        signature = signature.copyOf()
+                    )
+            ).getOrThrow()
 
             keyExchangeStatus == StoredKeyExchangeStatusDto.MUTUAL
         }

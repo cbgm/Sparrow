@@ -4,7 +4,7 @@ import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UndeliveredGroupRecipients
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.usecase.FindProtocolOutboxItemUseCase
 
 /**
  * The recipients of a queued group message whose packet is not in the outbox. A message without recipient
@@ -13,7 +13,7 @@ import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
  */
 class FindUndeliveredGroupRecipientsUseCase(
     private val messageRepository: GroupMessageRepository,
-    private val protocolOutbox: ProtocolOutbox
+    private val findProtocolOutboxItem: FindProtocolOutboxItemUseCase
 ) {
     suspend operator fun invoke(messageId: String, recipients: List<String>): Result<UndeliveredGroupRecipients> =
         safeSuspendCall(logFailure = false) {
@@ -27,7 +27,7 @@ class FindUndeliveredGroupRecipientsUseCase(
                     state.contactId in recipients &&
                         state.deliveryStatus == MessageDeliveryStatus.QUEUED &&
                         packetId != null &&
-                        protocolOutbox.findByPacketId(packetId).getOrThrow() == null
+                        findProtocolOutboxItem(packetId).getOrThrow() == null
                 }.map { it.contactId }
             UndeliveredGroupRecipients(missing, isFirstDelivery = false)
         }

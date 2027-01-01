@@ -47,7 +47,14 @@ val conversationLifecycleModule =
         registerPublicWorkflows()
         singleOf(::WorkflowDirectReauthorization) { bind<DirectReauthorizationPort>() }
         single { DirectChatAuthorizationRevocationProtocol(signatureCrypto = get()) }
-        single { DirectChatAuthorizationRevocationSender(protocol = get(), protocolOutbox = get()) }
+        single {
+            DirectChatAuthorizationRevocationSender(
+                protocol = get(),
+                enqueueProtocolPacket = get(),
+                findProtocolOutboxItem = get(),
+                resendProtocolPacket = get()
+            )
+        }
         singleOf(::WorkflowPeerDeviceCheck) { bind<PeerDevicePort>() }
         singleOf(::ApprovedIdentityReconnectionObserver)
         singleOf(::ContactBlockObserver)

@@ -10,8 +10,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.Mailb
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.MailboxNodeUnavailableException
 import com.cbgm.sparrow.feature.messaging.domain.model.MessagingIndicator
-import com.cbgm.sparrow.feature.messaging.domain.port.DirectSendingPort
 import com.cbgm.sparrow.feature.messaging.domain.port.MessagingIndicatorPort
+import com.cbgm.sparrow.feature.messaging.domain.usecase.CheckUnprotectedSendAllowedUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeliverMailboxEnvelopeUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetContactMailboxRouteUseCase
 import com.cbgm.sparrow.protocol.codec.PacketCodec
@@ -35,7 +35,7 @@ class MailboxMessagingIndicators(
     private val transportPayloadFactory: OutgoingTransportPayloadFactory,
     private val transportPayloadCodec: TransportPayloadCodec,
     private val deliverMailboxEnvelope: DeliverMailboxEnvelopeUseCase,
-    private val sendingPolicy: DirectSendingPort
+    private val checkUnprotectedSendAllowed: CheckUnprotectedSendAllowedUseCase
 ) : MessagingIndicatorPort {
     private val logger = SparrowLog.withTag("MailboxMessagingIndicators")
     private val received = MutableSharedFlow<MessagingIndicator>(extraBufferCapacity = BUFFERED_INDICATORS, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -53,7 +53,7 @@ class MailboxMessagingIndicators(
         indicatorType: String
     ): Result<Unit> =
         safeSuspendCall(logFailure = false) {
-            if (safeSuspendCall(logFailure = false) { sendingPolicy.checkUnprotectedSendAllowed() }.isFailure) {
+            if (safeSuspendCall(logFailure = false) { checkUnprotectedSendAllowed() }.isFailure) {
                 logger.info { "Indicator $indicatorType not sent to $recipientContactId: sending directly is off and no circuit protects" }
                 return@safeSuspendCall
             }

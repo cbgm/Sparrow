@@ -15,5 +15,11 @@ val iosNotificationModule =
         single<ConversationNotificationPresenter> { IosConversationNotificationPresenter(applicationScope = get()) }
         single<InvitationNotificationPresenter> { IosInvitationNotificationPresenter(applicationScope = get()) }
         single<PlatformNotificationRuntime> { IosNotificationRuntime() }
-        factory { IosConnectionCheck(keepAlive = get(), headlessStart = get()) }
+        factory {
+            IosConnectionCheck(
+                holdConnectionKeepAlive = get(),
+                releaseConnectionKeepAlive = get(),
+                headlessStartPort = get()
+            )
+        }
     }

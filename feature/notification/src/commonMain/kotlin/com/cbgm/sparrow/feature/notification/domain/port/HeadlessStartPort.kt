@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.messaging.domain.port
+package com.cbgm.sparrow.feature.notification.domain.port
 
 /**
  * Starts the app's runtime when the process was started without the app being opened: the foreground service after

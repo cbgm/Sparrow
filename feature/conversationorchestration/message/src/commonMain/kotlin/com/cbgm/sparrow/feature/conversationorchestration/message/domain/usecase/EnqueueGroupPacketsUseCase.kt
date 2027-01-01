@@ -2,8 +2,8 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecas
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
-import com.cbgm.sparrow.protocol.codec.enqueue
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 /**
@@ -11,7 +11,7 @@ import com.cbgm.sparrow.protocol.packet.SparrowPacket
  * its message recipient is marked failed and the combined failure is reported afterwards.
  */
 class EnqueueGroupPacketsUseCase(
-    private val protocolOutbox: ProtocolOutbox,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
     private val recordPacketSendFailure: RecordPacketSendFailureUseCase
 ) {
     private val logger = SparrowLog.withTag("EnqueueGroupPacketsUseCase")
@@ -23,7 +23,7 @@ class EnqueueGroupPacketsUseCase(
         safeSuspendCall(logFailure = false) {
             val failures = mutableListOf<String>()
             packetsByContactId.forEach { (contactId, packet) ->
-                val error = protocolOutbox.enqueue(contactId, packet).exceptionOrNull() ?: return@forEach
+                val error = enqueueProtocolPacket(contactId, packet).exceptionOrNull() ?: return@forEach
                 logger.error(error) { "Could not queue group packet for $contactId" }
                 if (recordFailedRecipients) {
                     recordPacketSendFailure(packet.packetId, error.message)

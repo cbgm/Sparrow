@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.messaging.domain.usecase
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 
 class AcknowledgeMessagingFailureUseCase(
-    private val outbox: ProtocolOutbox
+    private val protocolOutbox: ProtocolOutbox
 ) {
-    suspend operator fun invoke(eventId: String): Result<Unit> = outbox.acknowledgeFailure(eventId)
+    suspend operator fun invoke(eventId: String): Result<Unit> = protocolOutbox.acknowledgeFailure(eventId)
 }

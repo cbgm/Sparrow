@@ -6,12 +6,12 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.model.
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
 import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.usecase.FindProtocolOutboxItemUseCase
 
 /** Which failed direct message may be retried, and whether its packet can simply be sent again. */
 class FindRetryableDirectMessageUseCase(
     private val messageRepository: DirectMessageRepository,
-    private val protocolOutbox: ProtocolOutbox
+    private val findProtocolOutboxItem: FindProtocolOutboxItemUseCase
 ) {
     /** Only own messages whose delivery failed can be retried. */
     suspend operator fun invoke(messageId: String): Result<StoredMessage> =
@@ -34,7 +34,7 @@ class FindRetryableDirectMessageUseCase(
      */
     suspend fun findOutboxPacketId(message: StoredMessage): Result<String?> =
         safeSuspendCall(logFailure = false) {
-            val packet = message.packetId?.let { packetId -> protocolOutbox.findByPacketId(packetId).getOrThrow() }
+            val packet = message.packetId?.let { packetId -> findProtocolOutboxItem(packetId).getOrThrow() }
             check(packet?.status != OutboxStatus.QUARANTINED) {
                 "This message belongs to the contact's previous identity. After reconnecting, send its content as a new message."
             }

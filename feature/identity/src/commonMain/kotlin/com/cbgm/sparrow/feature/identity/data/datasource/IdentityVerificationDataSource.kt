@@ -9,8 +9,8 @@ import com.cbgm.sparrow.feature.identity.data.mapper.IdentityVerificationReceipt
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
-import com.cbgm.sparrow.protocol.codec.enqueue
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.ContactVerificationReceiptPacket
 import com.cbgm.sparrow.protocol.version.ProtocolVersion
@@ -23,7 +23,7 @@ internal class IdentityVerificationDataSource(
     private val localSigningKeyPairSource: LocalIdentityKeyDataSource,
     private val detachedSignatureCrypto: DetachedSignatureCrypto,
     private val identityVerificationReceiptMapper: IdentityVerificationReceiptMapper,
-    private val protocolOutbox: ProtocolOutbox
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase
 ) {
     private val mutex = Mutex()
 
@@ -164,21 +164,20 @@ internal class IdentityVerificationDataSource(
             )
         val signature = detachedSignatureCrypto.sign(payload, signingKeyPair.privateKey).getOrThrow()
 
-        protocolOutbox
-            .enqueue(
-                contactId = contactId,
-                packet =
-                    ContactVerificationReceiptPacket(
-                        packetId = packetId,
-                        receiptId = receiptId,
-                        verifiedAtEpochMilliseconds = verifiedAt,
-                        senderEncryptionPublicKey = localIdentity.encryptionPublicKey.copyOf(),
-                        senderSigningPublicKey = localIdentity.signingPublicKey.copyOf(),
-                        verifiedEncryptionPublicKey = identity.encryptionPublicKey.copyOf(),
-                        verifiedSigningPublicKey = identity.signingPublicKey.copyOf(),
-                        signature = signature.copyOf()
-                    )
-            ).getOrThrow()
+        enqueueProtocolPacket(
+            contactId = contactId,
+            packet =
+                ContactVerificationReceiptPacket(
+                    packetId = packetId,
+                    receiptId = receiptId,
+                    verifiedAtEpochMilliseconds = verifiedAt,
+                    senderEncryptionPublicKey = localIdentity.encryptionPublicKey.copyOf(),
+                    senderSigningPublicKey = localIdentity.signingPublicKey.copyOf(),
+                    verifiedEncryptionPublicKey = identity.encryptionPublicKey.copyOf(),
+                    verifiedSigningPublicKey = identity.signingPublicKey.copyOf(),
+                    signature = signature.copyOf()
+                )
+        ).getOrThrow()
     }
 
     private fun requireLocalKeysMatch(

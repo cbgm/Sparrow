@@ -41,6 +41,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePicture
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupMessageMembershipAccessUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.SecureGroupMessageUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteBlobUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
 import com.cbgm.sparrow.feature.payment.domain.usecase.RequireMessageWithoutPaymentUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -59,7 +60,7 @@ class GroupEditLockTest {
             UnusedGroupMessagePlaintextRepository,
             EncryptGroupPayloadUseCase(SecureGroupMessageUseCase(UnusedGroupSecurity), GetLocalSigningKeyPairUseCase(UnusedSigningKeys), GetMessageProfilePictureMetadataUseCase(GetLocalProfilePictureUseCase(NoProfilePicture)))
         )
-    private val enqueue = EnqueueGroupPacketsUseCase(UnusedOutbox, RecordPacketSendFailureUseCase(engine))
+    private val enqueue = EnqueueGroupPacketsUseCase(EnqueueProtocolPacketUseCase(UnusedOutbox), RecordPacketSendFailureUseCase(engine))
     private val access =
         CheckGroupMessageAccessUseCase(
             UnusedGroupMessages,

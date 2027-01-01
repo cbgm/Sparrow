@@ -28,8 +28,10 @@ import com.cbgm.sparrow.feature.membership.domain.model.MembershipSourceIds
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipStatus
 import com.cbgm.sparrow.feature.membership.domain.model.StartedMembershipHandshake
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
-import com.cbgm.sparrow.protocol.codec.enqueue
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.FindProtocolOutboxItemUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ResendProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.packet.GroupInviteDeclinedPacket
 import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
 import com.cbgm.sparrow.protocol.packet.GroupInviteReceivedPacket
@@ -42,7 +44,9 @@ internal class MembershipRepositoryImpl(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val groupMembershipLock: GroupMembershipLock,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
-    private val protocolOutbox: ProtocolOutbox,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
+    private val findProtocolOutboxItem: FindProtocolOutboxItemUseCase,
+    private val resendProtocolPacket: ResendProtocolPacketUseCase,
     private val groupOwnerWelcome: GroupOwnerWelcomeDataSource,
     private val securityStore: GroupSecurityStoreDataSource
 ) : MembershipRepository {
@@ -91,7 +95,7 @@ internal class MembershipRepositoryImpl(
                 createdAtEpochMilliseconds = now
             )
 
-            protocolOutbox.enqueue(peerId, packet).getOrElse { error ->
+            enqueueProtocolPacket(peerId, packet).getOrElse { error ->
                 membershipStore.deleteBySourceInvitationId(sourceId)
                 throw error
             }
@@ -183,7 +187,7 @@ internal class MembershipRepositoryImpl(
                 updatedAtEpochMilliseconds = updatedAt
             )
 
-            protocolOutbox.enqueue(membership.contactId, packet).getOrElse { error ->
+            enqueueProtocolPacket(membership.contactId, packet).getOrElse { error ->
                 transition(
                     sourceId = membership.sourceInvitationId,
                     event = GroupMembershipEventDto.JOIN_SEND_FAILED,
@@ -209,7 +213,7 @@ internal class MembershipRepositoryImpl(
                         challenge = membership.challenge,
                         memberSigningKeyPair = signingKeyPair
                     ).getOrThrow()
-            protocolOutbox.enqueue(membership.contactId, packet).getOrThrow()
+            enqueueProtocolPacket(membership.contactId, packet).getOrThrow()
             membershipStore.deleteBySourceInvitationId(sourceId)
         }
 
@@ -384,7 +388,7 @@ internal class MembershipRepositoryImpl(
         if (membership.status != GroupMembershipStatusDto.STAGED.name) return null
 
         val packetId = INVITE_PACKET_ID_PREFIX + membership.sourceInvitationId
-        val queuedPacket = protocolOutbox.findByPacketId(packetId).getOrThrow()
+        val queuedPacket = findProtocolOutboxItem(packetId).getOrThrow()
         val expiresAt =
             queuedPacket?.expiresAtEpochMilliseconds
                 ?: (membership.createdAtEpochMilliseconds + MembershipHandshake.VALIDITY_MILLISECONDS)
@@ -393,7 +397,7 @@ internal class MembershipRepositoryImpl(
             return null
         }
 
-        protocolOutbox.resend(packetId).getOrThrow()
+        resendProtocolPacket(packetId).getOrThrow()
         return StartedMembershipHandshake(
             sourceId = membership.sourceInvitationId,
             groupId = membership.groupId,
@@ -489,7 +493,7 @@ internal class MembershipRepositoryImpl(
                     receivedAtEpochMilliseconds = receivedAtEpochMilliseconds,
                     memberSigningKeyPair = signingKeyPair
                 ).getOrThrow()
-        protocolOutbox.enqueue(peerId, acknowledgement).getOrThrow()
+        enqueueProtocolPacket(peerId, acknowledgement).getOrThrow()
     }
 
     private fun validateExistingIncoming(

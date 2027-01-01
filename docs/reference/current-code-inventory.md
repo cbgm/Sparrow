@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5373**
+- Declarations detected: **5387**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -1622,6 +1622,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `CheckMessageEditableUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/CheckMessageEditableUseCase.kt` |
 | `CheckPollClosePermissionUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/CheckPollClosePermissionUseCase.kt` |
 | `CreateDirectMessagePacketUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/CreateDirectMessagePacketUseCase.kt` |
+| `DecodeGroupMessagePlaintextUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/DecodeGroupMessagePlaintextUseCase.kt` |
 | `DeleteDirectConversationUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/DeleteDirectConversationUseCase.kt` |
 | `DeleteMessageReactionUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/DeleteMessageReactionUseCase.kt` |
 | `DiscardDirectMessagesUseCase` | class | `commonMain` | `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/usecase/DiscardDirectMessagesUseCase.kt` |
@@ -2185,6 +2186,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `RequireGroupAdminContextUseCase` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/usecase/RequireGroupAdminContextUseCase.kt` |
 | `RequireGroupPaymentTransferUseCase` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/usecase/RequireGroupPaymentTransferUseCase.kt` |
 | `ResolveGroupPinSenderKeyUseCase` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/usecase/ResolveGroupPinSenderKeyUseCase.kt` |
+| `ResolveGroupPinStateUseCase` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/usecase/ResolveGroupPinStateUseCase.kt` |
 | `ResolveIncomingPinSenderUseCase` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/usecase/ResolveIncomingPinSenderUseCase.kt` |
 | `SaveGroupAvatarUseCase` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/usecase/SaveGroupAvatarUseCase.kt` |
 | `SaveGroupDescriptionUseCase` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/usecase/SaveGroupDescriptionUseCase.kt` |
@@ -2194,6 +2196,10 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SendCurrentGroupDescriptionUseCase` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/usecase/SendCurrentGroupDescriptionUseCase.kt` |
 | `SendCurrentGroupTitleUseCase` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/usecase/SendCurrentGroupTitleUseCase.kt` |
 | `SharePinnedPollVotersUseCase` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/usecase/SharePinnedPollVotersUseCase.kt` |
+| `VerifyGroupAvatarPacketUseCase` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/usecase/VerifyGroupAvatarPacketUseCase.kt` |
+| `VerifyGroupDescriptionPacketUseCase` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/usecase/VerifyGroupDescriptionPacketUseCase.kt` |
+| `VerifyGroupPinPacketUseCase` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/usecase/VerifyGroupPinPacketUseCase.kt` |
+| `VerifyGroupTitlePacketUseCase` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/usecase/VerifyGroupTitlePacketUseCase.kt` |
 | `ActivateGroupExpensesWorkflow` | class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/workflow/expense/ActivateGroupExpensesWorkflow.kt` |
 | `AdminAuthorized` | object | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/workflow/expense/ActivateGroupExpensesWorkflow.kt` |
 | `AuthorizeAdmin` | data class | `commonMain` | `feature/conversationorchestration/groupstate/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/groupstate/domain/workflow/expense/ActivateGroupExpensesWorkflow.kt` |
@@ -4649,7 +4655,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `CircuitPort` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/CircuitPort.kt` |
 | `ConnectionKeepAlivePort` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/ConnectionKeepAlivePort.kt` |
 | `DirectSendingPort` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/DirectSendingPort.kt` |
-| `HeadlessStartPort` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/HeadlessStartPort.kt` |
 | `TransportConnectionPort` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/TransportConnectionPort.kt` |
 | `ControlPlaneConfigurationRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/ControlPlaneConfigurationRepository.kt` |
 | `ControlPlaneDirectoryRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/ControlPlaneDirectoryRepository.kt` |
@@ -4744,6 +4749,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ProtocolOutboxFailureEvent` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ProtocolOutboxFailureEvent.kt` |
 | `ProtocolOutboxItem` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ProtocolOutboxItem.kt` |
 | `OutboxDeliveryStateListener` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/OutboxDeliveryStateListener.kt` |
+| `OutboxItemSender` | fun interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/OutboxItemSender.kt` |
 | `OutboxProcessor` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/OutboxProcessor.kt` |
 | `OutboxRunner` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/OutboxRunner.kt` |
 | `BlobRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/BlobRepository.kt` |
@@ -4756,6 +4762,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ProtocolOutbox` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/ProtocolOutbox.kt` |
 | `AcknowledgeMailboxEnvelopeUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/AcknowledgeMailboxEnvelopeUseCase.kt` |
 | `AwaitPhoneVerificationTokenUsedUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/AwaitPhoneVerificationTokenUsedUseCase.kt` |
+| `CheckUnprotectedSendAllowedUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/CheckUnprotectedSendAllowedUseCase.kt` |
 | `ClaimPhoneNumberUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ClaimPhoneNumberUseCase.kt` |
 | `CreateMailboxUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/CreateMailboxUseCase.kt` |
 | `DeleteBlobUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/DeleteBlobUseCase.kt` |
@@ -4763,7 +4770,9 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DeleteRetiringMailboxCredentialUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/DeleteRetiringMailboxCredentialUseCase.kt` |
 | `DeliverMailboxEnvelopeUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/DeliverMailboxEnvelopeUseCase.kt` |
 | `DownloadBlobUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/DownloadBlobUseCase.kt` |
+| `EnqueueProtocolPacketUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/EnqueueProtocolPacketUseCase.kt` |
 | `FindPhoneAliasOwnerUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/FindPhoneAliasOwnerUseCase.kt` |
+| `FindProtocolOutboxItemUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/FindProtocolOutboxItemUseCase.kt` |
 | `GetContactMailboxRouteUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/GetContactMailboxRouteUseCase.kt` |
 | `GetControlPlaneConfigurationSummaryUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/GetControlPlaneConfigurationSummaryUseCase.kt` |
 | `GetLocalMailboxCredentialUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/GetLocalMailboxCredentialUseCase.kt` |
@@ -4773,12 +4782,16 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GetReceivingInvitationMailboxesUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/GetReceivingInvitationMailboxesUseCase.kt` |
 | `GetReceivingMailboxCredentialsUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/GetReceivingMailboxCredentialsUseCase.kt` |
 | `GetRetiringMailboxCredentialsUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/GetRetiringMailboxCredentialsUseCase.kt` |
+| `HasProtectingCircuitUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/HasProtectingCircuitUseCase.kt` |
+| `HoldConnectionKeepAliveUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/HoldConnectionKeepAliveUseCase.kt` |
 | `KeepPhoneVerificationTokenUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/KeepPhoneVerificationTokenUseCase.kt` |
 | `LoadControlPlaneConfigurationUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/LoadControlPlaneConfigurationUseCase.kt` |
 | `ObserveControlPlaneSourcesUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObserveControlPlaneSourcesUseCase.kt` |
 | `ObservePhoneNumberBindingUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObservePhoneNumberBindingUseCase.kt` |
 | `ObservePhoneVerificationLimitReachedUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ObservePhoneVerificationLimitReachedUseCase.kt` |
 | `OpenInvitationLetterUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/OpenInvitationLetterUseCase.kt` |
+| `ReleaseConnectionKeepAliveUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ReleaseConnectionKeepAliveUseCase.kt` |
+| `ResendProtocolPacketUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ResendProtocolPacketUseCase.kt` |
 | `ReservePhoneVerificationSlotUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ReservePhoneVerificationSlotUseCase.kt` |
 | `ResolveNodeEndpointsUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ResolveNodeEndpointsUseCase.kt` |
 | `RestoreControlPlaneDirectoryUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/RestoreControlPlaneDirectoryUseCase.kt` |
@@ -4936,6 +4949,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SparrowDeepLink` | object | `androidMain` | `feature/notification/src/androidMain/kotlin/com/cbgm/sparrow/feature/notification/device/SparrowDeepLink.kt` |
 | `SparrowNotificationIntentFactory` | object | `androidMain` | `feature/notification/src/androidMain/kotlin/com/cbgm/sparrow/feature/notification/device/SparrowNotificationIntentFactory.kt` |
 | `SparrowNotificationIntentHandler` | class | `androidMain` | `feature/notification/src/androidMain/kotlin/com/cbgm/sparrow/feature/notification/device/SparrowNotificationIntentHandler.kt` |
+| `HeadlessStartPort` | interface | `commonMain` | `feature/notification/src/commonMain/kotlin/com/cbgm/sparrow/feature/notification/domain/port/HeadlessStartPort.kt` |
 | `NotificationNavigationControllerTest` | class | `commonTest` | `feature/notification/src/commonTest/kotlin/com/cbgm/sparrow/feature/notification/presentation/navigation/NotificationNavigationControllerTest.kt` |
 | `IosConnectionCheck` | class | `iosMain` | `feature/notification/src/iosMain/kotlin/com/cbgm/sparrow/feature/notification/device/IosConnectionCheck.kt` |
 | `IosConversationNotificationPresenter` | class | `iosMain` | `feature/notification/src/iosMain/kotlin/com/cbgm/sparrow/feature/notification/device/IosConversationNotificationPresenter.kt` |

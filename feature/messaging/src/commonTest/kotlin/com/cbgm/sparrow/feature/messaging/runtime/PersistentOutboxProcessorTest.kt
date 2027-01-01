@@ -21,7 +21,7 @@ class PersistentOutboxProcessorTest {
         val listener = RecordingDeliveryListener(outbox)
         val processor = PersistentOutboxProcessor(
             protocolOutbox = outbox,
-            send = { Result.success(OutgoingWireAcceptance(100_000L)) },
+            outboxItemSender = { Result.success(OutgoingWireAcceptance(100_000L)) },
             deliveryStateListener = listener
         )
         val outcome = processor.processPending(20).getOrThrow()
@@ -39,7 +39,7 @@ class PersistentOutboxProcessorTest {
         val listener = RecordingDeliveryListener(outbox)
         val processor = PersistentOutboxProcessor(
             protocolOutbox = outbox,
-            send = { Result.failure(IllegalStateException("network down")) },
+            outboxItemSender = { Result.failure(IllegalStateException("network down")) },
             deliveryStateListener = listener
         )
         val outcome = processor.processPending(20).getOrThrow()
@@ -54,7 +54,7 @@ class PersistentOutboxProcessorTest {
         val listener = RecordingDeliveryListener(outbox)
         val processor = PersistentOutboxProcessor(
             protocolOutbox = outbox,
-            send = { Result.failure(CancellationException("Timed out waiting for 10000 ms")) },
+            outboxItemSender = { Result.failure(CancellationException("Timed out waiting for 10000 ms")) },
             deliveryStateListener = listener
         )
         val outcome = processor.processPending(20).getOrThrow()
@@ -68,7 +68,7 @@ class PersistentOutboxProcessorTest {
         val outbox = RecordingOutbox()
         val processor = PersistentOutboxProcessor(
             protocolOutbox = outbox,
-            send = { Result.failure(IllegalStateException("unexpected")) },
+            outboxItemSender = { Result.failure(IllegalStateException("unexpected")) },
             deliveryStateListener = RecordingDeliveryListener(outbox)
         )
         assertTrue(processor.processPending(0).isFailure)

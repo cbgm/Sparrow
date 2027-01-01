@@ -32,6 +32,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckMessageEditableUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckPollClosePermissionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CreateDirectMessagePacketUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DecodeGroupMessagePlaintextUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DeleteDirectConversationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DeleteMessageReactionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DiscardDirectMessagesUseCase
@@ -160,6 +161,7 @@ private fun Module.registerUseCases() {
     singleOf(::FindDirectChatContactIdsUseCase)
     singleOf(::RecordContactPhoneNumberChangeUseCase)
     singleOf(::DiscardGroupMessagesUseCase)
+    singleOf(::DecodeGroupMessagePlaintextUseCase)
     singleOf(::EncryptGroupMessageUseCase)
     singleOf(::EncryptGroupOperationUseCase)
     singleOf(::EncryptGroupPayloadUseCase)

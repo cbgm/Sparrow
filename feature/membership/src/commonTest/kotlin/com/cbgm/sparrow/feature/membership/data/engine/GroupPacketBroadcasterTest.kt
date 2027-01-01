@@ -4,6 +4,7 @@ import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
 import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -17,7 +18,7 @@ class GroupPacketBroadcasterTest {
     fun oneFailedRecipientDoesNotStopLaterRecipientsFromBeingQueued() =
         runTest {
             val outbox = RecordingProtocolOutbox(failingContactId = "contact-2")
-            val broadcaster = GroupPacketBroadcaster(outbox)
+            val broadcaster = GroupPacketBroadcaster(EnqueueProtocolPacketUseCase(outbox))
 
             val result =
                 broadcaster.enqueueAll(

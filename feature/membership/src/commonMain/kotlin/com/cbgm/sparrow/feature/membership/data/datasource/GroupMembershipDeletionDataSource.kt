@@ -10,15 +10,15 @@ import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.engine.GroupPacketBroadcaster
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
-import com.cbgm.sparrow.protocol.codec.enqueue
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 
 @Suppress("LongParameterList")
 internal class GroupMembershipDeletionDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val protocolOutbox: ProtocolOutbox,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val groupPacketBroadcaster: GroupPacketBroadcaster,
     private val administration: GroupMembershipAdministrationDataSource,
@@ -122,7 +122,7 @@ internal class GroupMembershipDeletionDataSource(
                                 memberSigningKeyPair =
                                     localIdentity.signingKeyPair
                             ).getOrThrow()
-                    protocolOutbox.enqueue(membership.contactId, decline).getOrThrow()
+                    enqueueProtocolPacket(membership.contactId, decline).getOrThrow()
                 }
             }
         }

@@ -11,8 +11,9 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindRetryableDirectMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordRetryRequestedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireDirectChatAuthorizationUseCase
-import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
-import com.cbgm.sparrow.protocol.codec.enqueue
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ResendProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import kotlin.reflect.KClass
 
@@ -27,7 +28,8 @@ class RetryDirectMessageWorkflow internal constructor(
     private val conversationRepository: DirectConversationRepository,
     private val findRetryableDirectMessage: FindRetryableDirectMessageUseCase,
     private val createDirectMessagePacket: CreateDirectMessagePacketUseCase,
-    private val protocolOutbox: ProtocolOutbox,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
+    private val resendProtocolPacket: ResendProtocolPacketUseCase,
     private val requireDirectChatAuthorization: RequireDirectChatAuthorizationUseCase,
     private val recordRetryRequested: RecordRetryRequestedUseCase
 ) : ConversationWorkflow<
@@ -57,13 +59,13 @@ class RetryDirectMessageWorkflow internal constructor(
             }
             is Step.FindPacket -> findPacket(step.target, step.message)
             is Step.ResendPacket -> {
-                protocolOutbox.resend(step.packetId).getOrThrow()
+                resendProtocolPacket(step.packetId).getOrThrow()
                 Outcome.PacketResent
             }
             is Step.CreatePacket ->
                 Outcome.PacketCreated(step.target, createDirectMessagePacket.forRetry(step.message).getOrThrow())
             is Step.EnqueuePacket -> {
-                protocolOutbox.enqueue(step.target.contactId, step.packet).getOrThrow()
+                enqueueProtocolPacket(step.target.contactId, step.packet).getOrThrow()
                 Outcome.PacketResent
             }
             is Step.RecordRetry -> {
