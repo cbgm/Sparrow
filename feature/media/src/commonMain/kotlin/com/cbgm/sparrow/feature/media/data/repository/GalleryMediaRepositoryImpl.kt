@@ -6,7 +6,7 @@ import com.cbgm.sparrow.feature.media.domain.model.GalleryMedia
 import com.cbgm.sparrow.feature.media.domain.model.GalleryPickerConfig
 import com.cbgm.sparrow.feature.media.domain.repository.GalleryMediaRepository
 
-class GalleryMediaRepositoryImpl(
+internal class GalleryMediaRepositoryImpl(
     private val dataSource: GalleryMediaDataSource
 ) : GalleryMediaRepository {
     override suspend fun read(

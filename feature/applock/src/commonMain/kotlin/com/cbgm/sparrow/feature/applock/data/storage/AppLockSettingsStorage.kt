@@ -17,7 +17,7 @@ import kotlinx.coroutines.sync.withLock
  * The App Lock settings, each encrypted with [cipher] and bound to its key, plus an encrypted manifest naming the
  * settings that exist. A setting that was altered, added or removed fails with [AppLockSettingsTamperedException].
  */
-class AppLockSettingsStorage(
+internal class AppLockSettingsStorage(
     private val dataStore: SparrowDataStore,
     private val cipher: AppLockSettingsCipher
 ) : DeviceBoundPreferenceKeys {
@@ -240,7 +240,7 @@ class AppLockSettingsStorage(
     }
 }
 
-interface AppLockSettingsCipher {
+internal interface AppLockSettingsCipher {
     suspend fun encrypt(plaintext: String, associatedData: String): String
 
     suspend fun decrypt(ciphertext: String, associatedData: String): String

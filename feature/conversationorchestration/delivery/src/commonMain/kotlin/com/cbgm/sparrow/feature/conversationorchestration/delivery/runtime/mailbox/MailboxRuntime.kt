@@ -11,7 +11,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-class MailboxRuntime(
+internal class MailboxRuntime(
     private val routeProvisioner: MailboxRouteProvisioner,
     private val pendingSynchronizer: MailboxPendingSynchronizer,
     private val arrivalListener: MailboxArrivalListener

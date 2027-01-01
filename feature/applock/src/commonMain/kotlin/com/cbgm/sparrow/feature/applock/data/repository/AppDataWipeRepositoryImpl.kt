@@ -5,7 +5,7 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.applock.data.datasource.AppDataWipeDataSource
 import com.cbgm.sparrow.feature.applock.domain.repository.AppDataWipeRepository
 
-class AppDataWipeRepositoryImpl(
+internal class AppDataWipeRepositoryImpl(
     private val dataSource: AppDataWipeDataSource
 ) : AppDataWipeRepository {
     private val logger = SparrowLog.withTag("AppDataWipe")

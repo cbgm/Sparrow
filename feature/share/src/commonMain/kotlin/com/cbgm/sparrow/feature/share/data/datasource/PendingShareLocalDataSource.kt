@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 
 /** Kept in memory only: a share is never written to disk until it is in a chat's draft. */
-class PendingShareLocalDataSource {
+internal class PendingShareLocalDataSource {
     private val share = MutableStateFlow<PendingShare?>(null)
 
     val pending: StateFlow<PendingShare?> = share.asStateFlow()

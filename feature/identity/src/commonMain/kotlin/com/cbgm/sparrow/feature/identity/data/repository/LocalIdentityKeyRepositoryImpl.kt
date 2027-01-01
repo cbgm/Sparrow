@@ -6,7 +6,7 @@ import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
 import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
 
-class LocalIdentityKeyRepositoryImpl(
+internal class LocalIdentityKeyRepositoryImpl(
     private val keyDataSource: LocalIdentityKeyDataSource
 ) : LocalIdentityKeyRepository {
     override suspend fun getLocalPublicIdentity(): Result<LocalPublicIdentity> = keyDataSource.getLocalPublicIdentity()

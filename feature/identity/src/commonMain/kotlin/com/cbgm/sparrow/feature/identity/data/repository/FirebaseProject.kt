@@ -4,7 +4,7 @@ package com.cbgm.sparrow.feature.identity.data.repository
  * The app's Firebase project (local.properties: FIREBASE_APP_ID and FIREBASE_API_KEY for Android, FIREBASE_IOS_APP_ID and
  * FIREBASE_IOS_API_KEY for iOS, FIREBASE_PROJECT_ID for both).
  */
-class FirebaseProject(
+internal class FirebaseProject(
     val appId: String,
     val apiKey: String,
     val projectId: String

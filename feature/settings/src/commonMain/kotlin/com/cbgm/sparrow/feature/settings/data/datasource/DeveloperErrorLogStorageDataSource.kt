@@ -18,7 +18,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.milliseconds
 
-class DeveloperErrorLogStorageDataSource(
+internal class DeveloperErrorLogStorageDataSource(
     private val dataStore: SparrowDataStore,
     applicationScope: ApplicationCoroutineScope
 ) : SparrowErrorSink {

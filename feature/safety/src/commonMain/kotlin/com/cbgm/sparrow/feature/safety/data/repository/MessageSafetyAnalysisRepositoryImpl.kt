@@ -8,7 +8,7 @@ import com.cbgm.sparrow.feature.safety.data.model.GeneratedMessageSafetyMlpModel
 import com.cbgm.sparrow.feature.safety.domain.model.MessageSafetyReason
 import com.cbgm.sparrow.feature.safety.domain.repository.MessageSafetyAnalysisRepository
 
-class MessageSafetyAnalysisRepositoryImpl(
+internal class MessageSafetyAnalysisRepositoryImpl(
     private val structuralAnalyzer: MessageSafetyStructuralAnalyzer,
     private val classifier: MessageSafetyClassifier
 ) : MessageSafetyAnalysisRepository {

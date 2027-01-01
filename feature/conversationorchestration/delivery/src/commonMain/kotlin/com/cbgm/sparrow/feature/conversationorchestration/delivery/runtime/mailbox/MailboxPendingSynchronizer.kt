@@ -26,14 +26,14 @@ import kotlinx.coroutines.sync.withLock
 /**
  * Processes the envelopes waiting in every local mailbox, including retiring ones a renewal replaced: they keep
  * receiving until the contact learned the new route, and are revoked only after they expired. The device's invitation
- * mailboxes ([InvitationMailboxRepository]) hold letters of senders without a mailbox route of this device; a letter whose
- * sender its key does not prove is acknowledged and dropped ([InvitationLetterRepository.open]).
+ * mailboxes ([GetReceivingInvitationMailboxesUseCase]) hold letters of senders without a mailbox route of this device; a
+ * letter whose sender its key does not prove is acknowledged and dropped ([OpenInvitationLetterUseCase]).
  *
  * An envelope that fails stays in its mailbox and is retried on the next sync; it never stops the envelopes
  * behind it or the other mailboxes. One sync runs at a time, so an envelope is never processed twice at once. While it
  * runs, [MailboxSyncStateDataSource] says so, so screens can wait for the last of several updates.
  */
-class MailboxPendingSynchronizer(
+internal class MailboxPendingSynchronizer(
     private val acknowledgeMailboxEnvelope: AcknowledgeMailboxEnvelopeUseCase,
     private val getPendingMailboxEnvelopes: GetPendingMailboxEnvelopesUseCase,
     private val getRetiringMailboxCredentials: GetRetiringMailboxCredentialsUseCase,

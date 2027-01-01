@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** The keys of this device's identity; other modules get them through identity's use cases. */
-class LocalIdentityKeyDataSource(
+internal class LocalIdentityKeyDataSource(
     private val privateKeyStorage: PrivateKeyStorage,
     private val publicIdentityDataSource: PublicIdentityDataSource
 ) {

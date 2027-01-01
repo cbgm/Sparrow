@@ -6,7 +6,7 @@ import com.cbgm.sparrow.feature.media.data.mapper.toStoredMediaSelectionPaths
 import com.cbgm.sparrow.feature.media.domain.model.StoredMediaSelectionPaths
 import com.cbgm.sparrow.feature.media.domain.repository.MediaSelectionFileRepository
 
-class MediaSelectionFileRepositoryImpl(
+internal class MediaSelectionFileRepositoryImpl(
     private val dataSource: MediaSelectionFileDataSource
 ) : MediaSelectionFileRepository {
     override suspend fun save(

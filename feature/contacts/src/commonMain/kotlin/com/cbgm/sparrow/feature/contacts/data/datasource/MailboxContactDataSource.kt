@@ -5,7 +5,7 @@ import com.cbgm.sparrow.data.database.dao.ContactRoutingIdDao
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import kotlinx.coroutines.flow.first
 
-data class MailboxContactStateDto(
+internal data class MailboxContactStateDto(
     val contactId: String,
     val hasMutualIdentity: Boolean,
     val hasRoutingId: Boolean,
@@ -13,7 +13,7 @@ data class MailboxContactStateDto(
     val sharesActiveGroup: Boolean
 )
 
-class MailboxContactDataSource(
+internal class MailboxContactDataSource(
     private val contactDao: ContactDao,
     private val contactRoutingIdDao: ContactRoutingIdDao
 ) {

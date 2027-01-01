@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.membership.data.model
 
-enum class GroupConversationStateDto {
+internal enum class GroupConversationStateDto {
     READY,
     JOINING,
     WAITING_FOR_MEMBERS,
@@ -11,7 +11,7 @@ enum class GroupConversationStateDto {
     FAILED
 }
 
-sealed interface GroupLeaveRequirementDto {
+internal sealed interface GroupLeaveRequirementDto {
     data object CanLeave : GroupLeaveRequirementDto
 
     data class PromoteAdminFirst(
@@ -19,12 +19,12 @@ sealed interface GroupLeaveRequirementDto {
     ) : GroupLeaveRequirementDto
 }
 
-data class GroupMemberProgressDto(
+internal data class GroupMemberProgressDto(
     val contactId: String,
     val status: GroupMemberProgressStatusDto
 )
 
-enum class GroupMemberProgressStatusDto {
+internal enum class GroupMemberProgressStatusDto {
     PENDING,
     JOINING,
     KEY_EXCHANGE,

@@ -11,7 +11,7 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
-class AndroidLocalEmbeddingModelDownloader(
+internal class AndroidLocalEmbeddingModelDownloader(
     private val modelFiles: AndroidLocalEmbeddingModelFiles
 ) {
     suspend fun downloadAndVerify(onProgress: suspend (Float?) -> Unit) {

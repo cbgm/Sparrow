@@ -41,6 +41,7 @@ quality/*
 19. **The network is `:feature:messaging`.** It holds the whole transport (relays, circuits, mailboxes, Control Planes, the outbox runner) and moves opaque envelopes between routing IDs. It depends on no feature and knows nothing about identity, contacts, chats or the message format: what it needs about the local device is handed to it from above. Features reach the network only through messaging's use cases or, for chats, through orchestration.
 20. **Device identity belongs to identity.** Keys, the phone number and the phone verification state are read through identity's use cases (`GetLocalSigningKeyPairUseCase`, `RequireLocalPhoneNumberUseCase`, ...). A data layer that needs them gets the value passed in by its use case (`LocalGroupIdentity` in membership), never through an interface in `:protocol` or `:core:util`.
 21. **Only chats calls orchestration.** `:feature:chats` is the only feature that depends on orchestration (through `:feature:conversationorchestration:api`); `:shared` wires it up as the composition root. Every other feature reaches the network through messaging's use cases.
+22. **Only a feature's `domain` is public.** `data`, `device` and `presentation` are `internal` unless another module truly needs them; `internal` is the boundary; no api module per feature (`:feature:conversationorchestration:api` is the only one, because orchestration is split into several modules). detekt's `InternalDataLayerRule` fails any public top-level declaration in a feature's `data` package.
 
 ## Correct orchestration example
 

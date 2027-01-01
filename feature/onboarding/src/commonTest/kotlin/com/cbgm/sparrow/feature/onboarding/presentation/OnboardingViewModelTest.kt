@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.onboarding.presentation
 
+import com.cbgm.sparrow.core.ui.locale.AppLanguage
 import com.cbgm.sparrow.core.ui.theme.AppThemeMode
 import com.cbgm.sparrow.core.ui.theme.currentAppThemeMode
 import com.cbgm.sparrow.feature.messaging.domain.model.ConnectionMode
@@ -10,11 +11,8 @@ import com.cbgm.sparrow.feature.onboarding.device.PermissionRequestResult
 import com.cbgm.sparrow.feature.onboarding.presentation.model.OnboardingPage
 import com.cbgm.sparrow.feature.onboarding.presentation.model.OnboardingUiEvent
 import com.cbgm.sparrow.feature.onboarding.presentation.model.TourStep
-import com.cbgm.sparrow.feature.settings.data.datasource.InMemorySettingsLocalDataSource
-import com.cbgm.sparrow.feature.settings.data.repository.SettingsRepositoryImpl
-import com.cbgm.sparrow.feature.settings.device.BuildInfoLocalDataSource
-import com.cbgm.sparrow.feature.settings.device.SystemLanguageLocalDataSource
 import com.cbgm.sparrow.feature.settings.domain.model.BuildInfo
+import com.cbgm.sparrow.feature.settings.domain.repository.SettingsRepository
 import com.cbgm.sparrow.feature.settings.domain.usecase.GetAppThemeModeUseCase
 import com.cbgm.sparrow.feature.settings.domain.usecase.SetAppThemeModeUseCase
 import kotlinx.coroutines.Dispatchers
@@ -37,18 +35,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class OnboardingViewModelTest {
     private val store = RecordingStore()
-    private val settingsRepository =
-        SettingsRepositoryImpl(
-            buildInfoDataSource =
-                object : BuildInfoLocalDataSource {
-                    override val build = BuildInfo("test", 1, "test", null)
-                },
-            settingsDataSource = InMemorySettingsLocalDataSource(),
-            systemLanguageDataSource =
-                object : SystemLanguageLocalDataSource {
-                    override fun getLanguageTag(): String = "en"
-                }
-        )
+    private val settingsRepository = InMemorySettingsRepository()
     private val viewModel by lazy {
         OnboardingViewModel(
             setConnectionMode = SetConnectionModeUseCase(store),
@@ -218,4 +205,27 @@ class OnboardingViewModelTest {
                 phoneNumberGranted = false
             )
     }
+}
+
+private class InMemorySettingsRepository : SettingsRepository {
+    private var language = AppLanguage.fromLanguageTag("en")
+    private var themeMode = AppThemeMode.SYSTEM
+    private var developerModeEnabled = false
+
+    override suspend fun getLanguage(): Result<AppLanguage> = Result.success(language)
+
+    override suspend fun setLanguage(language: AppLanguage): Result<Unit> = Result.success(Unit).also { this.language = language }
+
+    override suspend fun getThemeMode(): Result<AppThemeMode> = Result.success(themeMode)
+
+    override suspend fun setThemeMode(mode: AppThemeMode): Result<Unit> = Result.success(Unit).also { themeMode = mode }
+
+    override suspend fun isDeveloperModeEnabled(): Result<Boolean> = Result.success(developerModeEnabled)
+
+    override suspend fun setDeveloperModeEnabled(enabled: Boolean): Result<Unit> =
+        Result.success(Unit).also { developerModeEnabled = enabled }
+
+    override suspend fun clearLocalData(): Result<Unit> = Result.success(Unit)
+
+    override fun getBuildInfo(): Result<BuildInfo> = Result.success(BuildInfo("test", 1, "test", null))
 }

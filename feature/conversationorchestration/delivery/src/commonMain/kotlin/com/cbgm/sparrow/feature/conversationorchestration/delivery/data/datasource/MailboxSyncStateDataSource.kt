@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** Whether the mailboxes are being read ([MailboxSyncObserver]); set by the mailbox sync around each run. */
-class MailboxSyncStateDataSource : MailboxSyncObserver {
+internal class MailboxSyncStateDataSource : MailboxSyncObserver {
     private val synchronizing = MutableStateFlow(false)
 
     override val isSynchronizing: StateFlow<Boolean> = synchronizing.asStateFlow()

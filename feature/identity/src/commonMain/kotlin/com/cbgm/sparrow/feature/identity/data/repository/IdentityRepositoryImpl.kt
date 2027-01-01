@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
-class IdentityRepositoryImpl(
+internal class IdentityRepositoryImpl(
     private val identityKeyGenerator: IdentityKeyGenerator,
     private val signatureCrypto: DetachedSignatureCrypto,
     private val transportCipher: TransportMessageCipher,

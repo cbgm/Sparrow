@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.membership.data.model
 
-enum class GroupMembershipStatus {
+internal enum class GroupMembershipStatus {
     STAGED,
     IDENTITY_READY,
     JOIN_REQUEST_SENT,
@@ -13,7 +13,7 @@ enum class GroupMembershipStatus {
     ACTIVE
 }
 
-enum class GroupMembershipPerspective {
+internal enum class GroupMembershipPerspective {
     OWNER,
     MEMBER
 }

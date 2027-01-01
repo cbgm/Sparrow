@@ -8,7 +8,7 @@ import com.cbgm.sparrow.feature.chats.domain.repository.overview.ConversationOve
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class ConversationOverviewRepositoryImpl internal constructor(
+internal class ConversationOverviewRepositoryImpl(
     private val dataSource: ConversationOverviewDataSource
 ) : ConversationOverviewRepository {
     override fun observeAll(): Flow<List<ConversationOverview>> =

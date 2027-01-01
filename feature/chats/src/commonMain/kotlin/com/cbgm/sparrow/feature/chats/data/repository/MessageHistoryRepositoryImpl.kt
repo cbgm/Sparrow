@@ -8,7 +8,7 @@ import com.cbgm.sparrow.feature.chats.domain.repository.MessageHistoryRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class MessageHistoryRepositoryImpl internal constructor(
+internal class MessageHistoryRepositoryImpl(
     private val dataSource: MessageHistoryDataSource
 ) : MessageHistoryRepository {
     override suspend fun findRecentCursors(

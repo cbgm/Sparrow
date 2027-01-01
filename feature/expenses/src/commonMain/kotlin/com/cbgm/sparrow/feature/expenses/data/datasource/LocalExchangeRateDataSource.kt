@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 
-class LocalExchangeRateDataSource(
+internal class LocalExchangeRateDataSource(
     private val dataStore: SparrowDataStore
 ) {
     fun observe(): Flow<ExchangeRatesCacheDto?> =

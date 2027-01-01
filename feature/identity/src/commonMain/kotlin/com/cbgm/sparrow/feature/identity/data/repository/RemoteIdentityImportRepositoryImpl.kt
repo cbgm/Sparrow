@@ -11,6 +11,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.RemoteIdentityUpdate
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityImportRepository
 
 /** Identity owns persistence and trust transitions; Contacts only persists address-book metadata. */
+@Suppress("InternalDataLayerRule")
 class RemoteIdentityImportRepositoryImpl(
     remoteIdentityDao: RemoteIdentityDao
 ) : RemoteIdentityImportRepository {

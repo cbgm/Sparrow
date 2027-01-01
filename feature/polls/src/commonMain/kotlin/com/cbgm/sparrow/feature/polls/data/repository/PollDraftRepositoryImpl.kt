@@ -8,7 +8,7 @@ import com.cbgm.sparrow.feature.polls.data.mapper.toStored
 import com.cbgm.sparrow.feature.polls.domain.model.PollDraft
 import com.cbgm.sparrow.feature.polls.domain.repository.PollDraftRepository
 
-class PollDraftRepositoryImpl internal constructor(
+internal class PollDraftRepositoryImpl(
     private val dataSource: PollDraftDataSource
 ) : PollDraftRepository {
     override suspend fun find(groupId: String): Result<PollDraft?> =

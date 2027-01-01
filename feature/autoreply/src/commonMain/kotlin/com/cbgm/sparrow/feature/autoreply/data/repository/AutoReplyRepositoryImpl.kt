@@ -9,7 +9,7 @@ import com.cbgm.sparrow.feature.autoreply.domain.repository.AutoReplyRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class AutoReplyRepositoryImpl(
+internal class AutoReplyRepositoryImpl(
     private val dataSource: AutoReplyDataSource
 ) : AutoReplyRepository {
     override fun observeAll(): Flow<List<AutoReply>> =

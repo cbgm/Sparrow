@@ -7,7 +7,7 @@ import com.cbgm.sparrow.data.database.model.ContactWithPublicIdentityDto
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
 
-class ContactRoutingDataSource(
+internal class ContactRoutingDataSource(
     private val contactDao: ContactDao,
     private val contactRoutingIdDao: ContactRoutingIdDao,
     private val routingIdGenerator: RoutingIdGenerator

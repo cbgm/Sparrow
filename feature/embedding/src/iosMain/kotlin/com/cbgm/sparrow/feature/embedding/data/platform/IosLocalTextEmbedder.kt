@@ -8,7 +8,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Embeds text with EmbeddingGemma through MediaPipe ([engine]), with the same prompts as MediaPipeLocalTextEmbedder. */
-class IosLocalTextEmbedder(
+internal class IosLocalTextEmbedder(
     private val engine: TextEmbeddingEngine,
     private val modelFiles: IosLocalEmbeddingModelFiles
 ) : LocalTextEmbedder {

@@ -5,7 +5,7 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.security.StoredFileEncryption
 import com.cbgm.sparrow.feature.applock.domain.repository.StoredFileRepository
 
-class StoredFileRepositoryImpl(
+internal class StoredFileRepositoryImpl(
     private val encryption: StoredFileEncryption
 ) : StoredFileRepository {
     private val logger = SparrowLog.withTag("StoredFiles")

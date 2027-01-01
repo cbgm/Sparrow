@@ -6,7 +6,7 @@ import com.cbgm.sparrow.feature.media.data.mapper.toPickedFile
 import com.cbgm.sparrow.feature.media.domain.model.PickedFile
 import com.cbgm.sparrow.feature.media.domain.repository.PickedFileRepository
 
-class PickedFileRepositoryImpl(
+internal class PickedFileRepositoryImpl(
     private val dataSource: PickedFileDataSource
 ) : PickedFileRepository {
     override suspend fun read(

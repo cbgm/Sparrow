@@ -6,7 +6,7 @@ import com.cbgm.sparrow.feature.search.data.mapper.toMessageSearchResult
 import com.cbgm.sparrow.feature.search.domain.model.MessageSearchResult
 import com.cbgm.sparrow.feature.search.domain.repository.MessageSearchRepository
 
-class MessageSearchRepositoryImpl(
+internal class MessageSearchRepositoryImpl(
     private val localDataSource: MessageSearchLocalDataSource
 ) : MessageSearchRepository {
     override suspend fun search(

@@ -5,7 +5,7 @@ import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class LocalIdentityProfileDataSource(
+internal class LocalIdentityProfileDataSource(
     private val dataStore: SparrowDataStore,
     private val phoneNumberNormalizer: PhoneNumberNormalizer
 ) {

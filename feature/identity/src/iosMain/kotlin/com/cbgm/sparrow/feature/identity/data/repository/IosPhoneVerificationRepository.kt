@@ -24,7 +24,7 @@ import kotlin.coroutines.resumeWithException
  * DEBUG_SMS_CODE) Firebase test mode is used: no app check for its test numbers, and the test code counts as read from
  * the SMS. Without [firebaseProject] phone verification fails with a message instead of starting Firebase.
  */
-class IosPhoneVerificationRepository(
+internal class IosPhoneVerificationRepository(
     private val phoneAuth: FirebasePhoneAuthBridge,
     private val firebaseProject: FirebaseProject?,
     private val testSmsCode: String?

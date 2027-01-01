@@ -25,7 +25,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * Every node is waited at on its own: a node that answers slowly or not at all (its wait runs into a timeout) never
  * holds back what another node reports. Which nodes there are is looked at again every [pauseMilliseconds].
  */
-class MailboxArrivalListener(
+internal class MailboxArrivalListener(
     private val waitForMailboxEnvelopes: WaitForMailboxEnvelopesUseCase,
     private val getReceivingMailboxCredentials: GetReceivingMailboxCredentialsUseCase,
     private val pendingSynchronizer: MailboxPendingSynchronizer,

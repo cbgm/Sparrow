@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import java.io.File
 
-class AndroidEmbeddingModelLocalDataSource(
+internal class AndroidEmbeddingModelLocalDataSource(
     context: Context,
     private val modelFiles: AndroidLocalEmbeddingModelFiles
 ) : EmbeddingModelLocalDataSource {

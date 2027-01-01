@@ -53,7 +53,9 @@ di                   Koin modules
 ```
 
 - Only `domain` is public. Everything in `data`, `device` and `presentation` is `internal` unless another module
-  truly needs it.
+  truly needs it. `internal` is the boundary: don't add an api module per feature (`:feature:conversationorchestration:api`
+  is the only one, because orchestration is split into several modules). For `data` detekt checks it
+  (`InternalDataLayerRule`).
 
 ## Layers
 

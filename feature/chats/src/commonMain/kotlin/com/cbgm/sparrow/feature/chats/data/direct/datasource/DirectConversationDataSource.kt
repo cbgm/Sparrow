@@ -10,7 +10,7 @@ import com.cbgm.sparrow.data.database.entity.MessageReactionEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
-class DirectConversationDataSource(
+internal class DirectConversationDataSource(
     private val chatDao: ChatDao,
     private val reactionDao: MessageReactionDao
 ) {

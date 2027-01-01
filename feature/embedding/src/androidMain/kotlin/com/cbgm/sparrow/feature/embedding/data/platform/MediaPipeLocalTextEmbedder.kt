@@ -8,7 +8,7 @@ import com.google.mediapipe.tasks.text.textembedder.TextEmbedder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class MediaPipeLocalTextEmbedder(
+internal class MediaPipeLocalTextEmbedder(
     private val context: Context,
     private val modelDataSource: AndroidEmbeddingModelLocalDataSource
 ) : LocalTextEmbedder {

@@ -4,7 +4,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /** The on-device embedding model on iOS: downloaded on request and checked against its pinned SHA-256. */
-class IosEmbeddingModelLocalDataSource(
+internal class IosEmbeddingModelLocalDataSource(
     private val modelFiles: IosLocalEmbeddingModelFiles,
     private val downloader: IosLocalEmbeddingModelDownloader
 ) : EmbeddingModelLocalDataSource {

@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.media.filebrowser.data.model
 
-data class FileBrowserEntryDto(
+internal data class FileBrowserEntryDto(
     val reference: String,
     val sourceReference: String?,
     val displayName: String,

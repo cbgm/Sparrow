@@ -6,7 +6,7 @@ import com.cbgm.sparrow.feature.voice.data.datasource.VoiceTranscriptionSettings
 import com.cbgm.sparrow.feature.voice.domain.repository.VoiceTranscriptionSettingsRepository
 import kotlinx.coroutines.flow.Flow
 
-class VoiceTranscriptionSettingsRepositoryImpl(
+internal class VoiceTranscriptionSettingsRepositoryImpl(
     private val dataSource: VoiceTranscriptionSettingsDataSource
 ) : VoiceTranscriptionSettingsRepository {
     private val logger = SparrowLog.withTag("VoiceTranscriptionSettings")

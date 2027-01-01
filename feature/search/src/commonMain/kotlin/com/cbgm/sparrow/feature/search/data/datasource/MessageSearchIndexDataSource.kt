@@ -8,7 +8,7 @@ import com.cbgm.sparrow.feature.search.data.model.SemanticSearchIndexConfig
 import com.cbgm.sparrow.feature.search.domain.model.MessageToIndex
 import com.cbgm.sparrow.feature.search.domain.model.SemanticSearchIndexProgress
 
-class MessageSearchIndexDataSource(
+internal class MessageSearchIndexDataSource(
     private val dao: MessageSearchDao
 ) {
     suspend fun deleteOutdated() {

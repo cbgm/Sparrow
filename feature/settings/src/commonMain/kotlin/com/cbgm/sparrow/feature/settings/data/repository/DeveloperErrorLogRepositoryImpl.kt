@@ -8,7 +8,7 @@ import com.cbgm.sparrow.feature.settings.domain.repository.DeveloperErrorLogRepo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class DeveloperErrorLogRepositoryImpl(
+internal class DeveloperErrorLogRepositoryImpl(
     private val dataSource: DeveloperErrorLogStorageDataSource
 ) : DeveloperErrorLogRepository {
     override fun observeErrors(): Flow<List<DeveloperError>> =

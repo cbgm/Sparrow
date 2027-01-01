@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.media.filebrowser.data.datasource
 
-import com.cbgm.sparrow.feature.media.data.model.PickedFileDto
+import com.cbgm.sparrow.feature.media.domain.model.PickedFile
 import com.cbgm.sparrow.feature.media.filebrowser.data.model.FileBrowserDirectoryDto
 import com.cbgm.sparrow.feature.media.filebrowser.data.model.FileBrowserEntryDto
 
-interface FileBrowserDataSource {
+internal interface FileBrowserDataSource {
     fun hasFileAccess(): Boolean
 
     suspend fun setRootDirectory(reference: String)
@@ -13,5 +13,5 @@ interface FileBrowserDataSource {
 
     suspend fun listDirectory(reference: String): List<FileBrowserEntryDto>
 
-    suspend fun readFile(reference: String, maxByteSize: Long): PickedFileDto
+    suspend fun readFile(reference: String, maxByteSize: Long): PickedFile
 }

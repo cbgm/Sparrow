@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.voice.data.datasource
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import kotlinx.coroutines.flow.Flow
 
-class VoiceTranscriptionSettingsDataSource(
+internal class VoiceTranscriptionSettingsDataSource(
     private val dataStore: SparrowDataStore
 ) {
     fun observeEnabled(): Flow<Boolean> =

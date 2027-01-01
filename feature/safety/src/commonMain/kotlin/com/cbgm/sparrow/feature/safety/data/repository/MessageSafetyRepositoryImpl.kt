@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
-class MessageSafetyRepositoryImpl(
+internal class MessageSafetyRepositoryImpl(
     private val localDataSource: MessageSafetyLocalDataSource,
     applicationScope: ApplicationCoroutineScope
 ) : MessageSafetyRepository {

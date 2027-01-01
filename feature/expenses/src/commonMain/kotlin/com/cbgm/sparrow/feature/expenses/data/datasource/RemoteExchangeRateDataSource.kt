@@ -8,7 +8,7 @@ import io.ktor.http.isSuccess
 import kotlinx.serialization.json.Json
 
 /** The connected node fetches the rates, so the rate provider never sees the user's address. */
-class RemoteExchangeRateDataSource(
+internal class RemoteExchangeRateDataSource(
     private val httpClient: HttpClient
 ) {
     suspend fun fetchEuroRates(nodeBaseUrl: String): List<ExchangeRateDto> {

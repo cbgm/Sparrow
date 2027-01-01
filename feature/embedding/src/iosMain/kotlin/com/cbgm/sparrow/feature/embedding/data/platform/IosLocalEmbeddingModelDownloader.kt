@@ -23,7 +23,7 @@ import okio.use
  * verified against its SHA-256. iOS gives no background work for this, so the download runs while Sparrow is open and
  * continues from where it stopped next time.
  */
-class IosLocalEmbeddingModelDownloader(
+internal class IosLocalEmbeddingModelDownloader(
     private val modelFiles: IosLocalEmbeddingModelFiles
 ) {
     private val fileSystem = FileSystem.SYSTEM

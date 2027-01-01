@@ -16,7 +16,7 @@ import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
  * routing graph from eagerly constructing unrelated administration/deletion dependencies while
  * those remaining cross-feature seams are being removed.
  */
-class GroupMembershipLifecycleDataSource internal constructor(
+internal class GroupMembershipLifecycleDataSource(
     private val activationSource: () -> GroupMembershipActivationDataSource,
     private val administrationSource: () -> GroupMembershipAdministrationDataSource,
     private val deletionSource: () -> GroupMembershipDeletionDataSource

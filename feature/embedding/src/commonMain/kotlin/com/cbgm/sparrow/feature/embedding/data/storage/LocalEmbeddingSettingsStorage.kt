@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.embedding.data.storage
 
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 
-class LocalEmbeddingSettingsStorage(
+internal class LocalEmbeddingSettingsStorage(
     private val dataStore: SparrowDataStore
 ) {
     suspend fun isSemanticSearchEnabled(): Boolean = dataStore.getBoolean(SEARCH_ENABLED_KEY)

@@ -4,7 +4,7 @@ import com.cbgm.sparrow.data.database.entity.LinkPreviewEntity
 import com.cbgm.sparrow.feature.linkpreview.data.model.LinkPreviewDto
 import com.cbgm.sparrow.feature.linkpreview.domain.model.LinkPreview
 
-fun LinkPreviewDto.toDomain(): LinkPreview =
+internal fun LinkPreviewDto.toDomain(): LinkPreview =
     LinkPreview(
         url = url,
         title = title,
@@ -13,7 +13,7 @@ fun LinkPreviewDto.toDomain(): LinkPreview =
         imageBytes = imageBytes
     )
 
-fun LinkPreviewDto.toEntity(): LinkPreviewEntity =
+internal fun LinkPreviewDto.toEntity(): LinkPreviewEntity =
     LinkPreviewEntity(
         url = url,
         title = title,
@@ -22,7 +22,7 @@ fun LinkPreviewDto.toEntity(): LinkPreviewEntity =
         imageBytes = imageBytes
     )
 
-fun LinkPreviewEntity.toDomain(): LinkPreview =
+internal fun LinkPreviewEntity.toDomain(): LinkPreview =
     LinkPreview(
         url = url,
         title = title,

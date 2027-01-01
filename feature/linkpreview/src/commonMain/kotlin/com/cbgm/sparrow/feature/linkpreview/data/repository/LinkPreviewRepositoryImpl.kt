@@ -12,7 +12,7 @@ import com.cbgm.sparrow.feature.linkpreview.domain.repository.LinkPreviewReposit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class LinkPreviewRepositoryImpl(
+internal class LinkPreviewRepositoryImpl(
     private val remoteLinkPreviewDataSource: RemoteLinkPreviewDataSource,
     private val localLinkPreviewDataSource: LocalLinkPreviewDataSource,
     private val applicationScope: ApplicationCoroutineScope

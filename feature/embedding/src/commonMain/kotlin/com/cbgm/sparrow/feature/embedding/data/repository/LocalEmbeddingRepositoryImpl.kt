@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-class LocalEmbeddingRepositoryImpl(
+internal class LocalEmbeddingRepositoryImpl(
     private val settingsDataSource: LocalEmbeddingSettingsStorage,
     private val modelDataSource: EmbeddingModelLocalDataSource,
     private val embedder: LocalTextEmbedder,

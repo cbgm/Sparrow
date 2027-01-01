@@ -9,7 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Derives the stored verifier of a pattern; the pattern itself is never stored. */
-fun interface AppLockPatternHasher {
+internal fun interface AppLockPatternHasher {
     /** [encodedPattern]: the pattern length followed by its dot indices. Returns [VERIFIER_SIZE] bytes. */
     suspend fun derive(encodedPattern: ByteArray, salt: ByteArray): ByteArray
 
@@ -21,7 +21,7 @@ fun interface AppLockPatternHasher {
 
 /** libsodium Argon2id with the interactive limits: slow enough to make guessing offline costly, fast enough to unlock. */
 @OptIn(ExperimentalUnsignedTypes::class)
-class Argon2idAppLockPatternHasher : AppLockPatternHasher {
+internal class Argon2idAppLockPatternHasher : AppLockPatternHasher {
     override suspend fun derive(encodedPattern: ByteArray, salt: ByteArray): ByteArray =
         withContext(Dispatchers.Default) {
             require(salt.size == AppLockPatternHasher.SALT_SIZE) { "Invalid app-lock pattern salt" }

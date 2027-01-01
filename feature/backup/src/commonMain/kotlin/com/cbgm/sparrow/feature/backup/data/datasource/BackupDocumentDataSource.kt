@@ -4,7 +4,7 @@ import okio.Sink
 import okio.Source
 
 /** The document the user picked for a backup or a restore, by the address the system file picker returned. */
-interface BackupDocumentDataSource {
+internal interface BackupDocumentDataSource {
     fun openSink(destination: String): Sink
 
     fun openSource(document: String): Source

@@ -11,7 +11,7 @@ import platform.Foundation.NSURL
 
 /** Reads a document the system document picker granted (a security-scoped file URL). */
 @OptIn(ExperimentalForeignApi::class)
-class IosPickedFileDataSource : PickedFileDataSource {
+internal class IosPickedFileDataSource : PickedFileDataSource {
     override suspend fun read(
         reference: String,
         maxByteSize: Long

@@ -19,7 +19,7 @@ import com.cbgm.sparrow.feature.applock.domain.repository.AppLockRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
-class AppLockRepositoryImpl(
+internal class AppLockRepositoryImpl(
     private val settingsStorage: AppLockSettingsStorage,
     private val patternHasher: AppLockPatternHasher,
     private val secureRandomGenerator: SecureRandomGenerator,

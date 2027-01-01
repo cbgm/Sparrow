@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.attachments.data.mapper
 
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
 
-object LocationAttachmentPayload {
+internal object LocationAttachmentPayload {
     fun encode(location: CurrentLocation): ByteArray =
         "${location.latitude},${location.longitude}".encodeToByteArray()
 

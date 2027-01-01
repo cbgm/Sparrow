@@ -18,7 +18,7 @@ import platform.Foundation.timeIntervalSinceNow
 
 /** Selected media waiting to be sent, written and read through [fileSystem], which stores them encrypted. */
 @OptIn(ExperimentalForeignApi::class)
-class IosMediaSelectionFileDataSource(
+internal class IosMediaSelectionFileDataSource(
     private val fileSystem: FileSystem
 ) : MediaSelectionFileDataSource {
     private val manager get() = NSFileManager.defaultManager

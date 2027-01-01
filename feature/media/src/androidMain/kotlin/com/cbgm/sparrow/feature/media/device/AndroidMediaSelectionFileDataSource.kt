@@ -11,7 +11,7 @@ import okio.Path.Companion.toOkioPath
 import java.io.File
 
 /** Copies of picked media, written through the app's [fileSystem], so they are stored encrypted. */
-class AndroidMediaSelectionFileDataSource(
+internal class AndroidMediaSelectionFileDataSource(
     private val context: Context,
     private val fileSystem: FileSystem
 ) : MediaSelectionFileDataSource {

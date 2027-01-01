@@ -4,12 +4,12 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
 @Serializable
-data class LinkPreviewRequestDto(
+internal data class LinkPreviewRequestDto(
     val url: String
 )
 
 @Serializable
-data class LinkPreviewDto(
+internal data class LinkPreviewDto(
     val url: String,
     val title: String? = null,
     val description: String? = null,

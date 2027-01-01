@@ -13,7 +13,7 @@ import platform.Foundation.dataWithContentsOfURL
  * file address, and prepares it like a pick from the photo library.
  */
 @OptIn(ExperimentalForeignApi::class)
-class IosGalleryMediaDataSource : GalleryMediaDataSource {
+internal class IosGalleryMediaDataSource : GalleryMediaDataSource {
     override suspend fun read(
         reference: String,
         config: GalleryPickerConfig

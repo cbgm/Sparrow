@@ -11,7 +11,7 @@ import com.cbgm.sparrow.feature.chats.domain.repository.draft.ConversationDraftR
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-class ConversationDraftRepositoryImpl internal constructor(
+internal class ConversationDraftRepositoryImpl(
     private val dataSource: ConversationDraftDataSource
 ) : ConversationDraftRepository {
     // Deleted or left chats, until they are opened again.

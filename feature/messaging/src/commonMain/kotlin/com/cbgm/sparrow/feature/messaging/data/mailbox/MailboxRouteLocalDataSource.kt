@@ -4,7 +4,7 @@ import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 
 /** This device's mailbox credentials for its contacts, and the contacts' mailbox routes, as stored. */
-interface MailboxRouteLocalDataSource {
+internal interface MailboxRouteLocalDataSource {
     suspend fun localForContact(contactId: String): Result<LocalMailboxCredential?>
 
     suspend fun remoteForRecipientRoutingId(routingId: String): Result<MailboxDeliveryRoute?>

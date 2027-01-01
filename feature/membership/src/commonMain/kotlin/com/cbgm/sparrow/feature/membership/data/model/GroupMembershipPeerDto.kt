@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.membership.data.model
 
-data class GroupMembershipPeerDto(
+internal data class GroupMembershipPeerDto(
     val id: String,
     val displayName: String?,
     val preferredPhoneNumber: String?,

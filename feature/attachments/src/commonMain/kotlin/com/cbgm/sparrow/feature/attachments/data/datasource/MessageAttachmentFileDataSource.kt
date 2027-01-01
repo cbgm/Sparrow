@@ -6,7 +6,7 @@ import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
 
-class MessageAttachmentFileDataSource(
+internal class MessageAttachmentFileDataSource(
     rootDirectory: String,
     savedRootDirectory: String = rootDirectory,
     private val fileSystem: FileSystem = FileSystem.SYSTEM

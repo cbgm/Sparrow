@@ -36,7 +36,7 @@ import kotlin.coroutines.resumeWithException
  * [firebaseProject] (local.properties), not from a google-services.json; without it phone verification fails
  * with a message instead of starting Firebase.
  */
-class FirebasePhoneVerificationRepository(
+internal class FirebasePhoneVerificationRepository(
     private val context: Context,
     private val firebaseProject: FirebaseProject?,
     private val testSmsCode: String?,

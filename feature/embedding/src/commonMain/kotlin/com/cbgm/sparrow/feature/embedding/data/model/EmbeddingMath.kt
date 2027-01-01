@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.embedding.data.model
 
 import kotlin.math.sqrt
 
-fun FloatArray.normalizedPrefix(size: Int): FloatArray {
+internal fun FloatArray.normalizedPrefix(size: Int): FloatArray {
     require(size > 0 && size <= this.size)
     val result = copyOf(size)
     var squaredNorm = 0.0

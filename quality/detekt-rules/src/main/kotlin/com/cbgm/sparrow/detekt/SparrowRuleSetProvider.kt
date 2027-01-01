@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.detekt
 
 import com.cbgm.sparrow.detekt.rule.DaoUsageRule
+import com.cbgm.sparrow.detekt.rule.InternalDataLayerRule
 import com.cbgm.sparrow.detekt.rule.LayerDependencyRule
 import com.cbgm.sparrow.detekt.rule.NoNotNullAssertionRule
 import com.cbgm.sparrow.detekt.rule.NoPlatformImportInCommonMainRule
@@ -46,6 +47,9 @@ class SparrowRuleSetProvider : RuleSetProvider {
 
                 RuleName("DaoUsageRule") to
                     ::DaoUsageRule,
+
+                RuleName("InternalDataLayerRule") to
+                    ::InternalDataLayerRule,
 
                 RuleName("WeakHashAlgorithmRule") to
                     ::WeakHashAlgorithmRule,

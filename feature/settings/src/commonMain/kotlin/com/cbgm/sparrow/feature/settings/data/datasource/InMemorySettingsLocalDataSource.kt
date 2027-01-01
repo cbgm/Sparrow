@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.settings.data.datasource
 
-class InMemorySettingsLocalDataSource : SettingsLocalDataSource {
+internal class InMemorySettingsLocalDataSource : SettingsLocalDataSource {
     private var languageTag: String? = null
 
     private var themeMode: String? = null

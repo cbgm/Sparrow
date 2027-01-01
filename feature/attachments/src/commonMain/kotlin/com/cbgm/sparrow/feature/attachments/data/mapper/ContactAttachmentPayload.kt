@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.attachments.data.mapper
 
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 
-object ContactAttachmentPayload {
+internal object ContactAttachmentPayload {
     fun encode(contact: SharedContact): ByteArray =
         buildString {
             append(contact.phoneNumber)

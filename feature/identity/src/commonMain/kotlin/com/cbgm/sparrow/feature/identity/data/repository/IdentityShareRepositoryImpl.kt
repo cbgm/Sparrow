@@ -17,6 +17,7 @@ import com.cbgm.sparrow.feature.identity.domain.repository.IdentityShareReposito
  *
  * The phone field is mandatory. The name field is optional.
  */
+@Suppress("InternalDataLayerRule")
 class IdentityShareRepositoryImpl : IdentityShareRepository {
     override fun encode(payload: SharedIdentityPayload): Result<String> =
         runCatching {

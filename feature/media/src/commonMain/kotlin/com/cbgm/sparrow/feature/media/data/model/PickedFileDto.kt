@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.media.data.model
 
-data class PickedFileDto(
+internal data class PickedFileDto(
     val sourceReference: String,
     val displayName: String,
     val mimeType: String,

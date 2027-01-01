@@ -7,7 +7,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.security.MessageDigest
 
-class AndroidLocalEmbeddingModelFiles(
+internal class AndroidLocalEmbeddingModelFiles(
     context: Context
 ) {
     // Reuse the existing semantic-search directory so current installs keep their downloaded model.

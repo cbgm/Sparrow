@@ -27,7 +27,7 @@ import platform.CoreCrypto.CC_SHA256_Update
  * download and the SHA-256 it was verified with. It stays a plain file (not encrypted like Sparrow's own files): it is
  * the public model, and MediaPipe reads it by its address.
  */
-class IosLocalEmbeddingModelFiles {
+internal class IosLocalEmbeddingModelFiles {
     private val fileSystem = FileSystem.SYSTEM
     private val modelDirectory: Path get() = applicationSupportPath().toPath() / "semantic-search"
     val modelFile: Path get() = modelDirectory / LocalEmbeddingModel.MODEL_FILE_NAME

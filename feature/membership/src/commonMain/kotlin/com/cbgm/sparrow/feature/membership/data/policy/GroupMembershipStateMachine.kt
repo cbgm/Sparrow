@@ -9,7 +9,7 @@ import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
 import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipProjector
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberLifecycleSnapshot
 
-enum class GroupMembershipEvent {
+internal enum class GroupMembershipEvent {
     JOIN_REQUESTED,
     JOIN_SEND_FAILED,
     IDENTITY_CONFIRMED,
@@ -29,7 +29,7 @@ enum class GroupMembershipEvent {
  * declined or expired invitation is owned by feature:invite. A membership row only
  * tracks the security/join attempt that can eventually become an active membership.
  */
-object GroupMembershipStateMachine {
+internal object GroupMembershipStateMachine {
     fun transition(
         currentStatus: String,
         event: GroupMembershipEvent

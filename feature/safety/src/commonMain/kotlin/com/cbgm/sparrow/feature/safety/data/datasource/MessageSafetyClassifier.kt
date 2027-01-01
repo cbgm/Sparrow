@@ -4,7 +4,7 @@ import com.cbgm.sparrow.feature.safety.data.model.GeneratedMessageSafetyMlpModel
 import com.cbgm.sparrow.feature.safety.domain.model.MessageSafetyReason
 import kotlin.math.exp
 
-class MessageSafetyClassifier {
+internal class MessageSafetyClassifier {
     init {
         GeneratedMessageSafetyMlpModel.byReason.values.forEach(::validateHead)
     }

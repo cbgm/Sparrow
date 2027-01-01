@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.shareIn
 import kotlin.time.TimeSource
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-class DirectConversationReadRepositoryImpl(
+internal class DirectConversationReadRepositoryImpl(
     private val conversationDataSource: DirectConversationDataSource
 ) : DirectConversationReadRepository {
     override fun observe(

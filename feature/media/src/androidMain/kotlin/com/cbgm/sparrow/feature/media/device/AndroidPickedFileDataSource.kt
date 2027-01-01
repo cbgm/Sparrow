@@ -16,7 +16,7 @@ import java.io.ByteArrayOutputStream
  * Reads a document the system file picker granted (`content://` URI). The app needs no storage permission: the
  * picker gives it access to exactly the files the user chose.
  */
-class AndroidPickedFileDataSource(
+internal class AndroidPickedFileDataSource(
     private val context: Context
 ) : PickedFileDataSource {
     override suspend fun read(

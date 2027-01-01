@@ -18,7 +18,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-class SemanticSearchRepositoryImpl(
+internal class SemanticSearchRepositoryImpl(
     private val indexDataSource: MessageSearchIndexDataSource,
     private val localDataSource: MessageSearchLocalDataSource,
     private val embeddingDataSource: SemanticSearchEmbeddingDataSource

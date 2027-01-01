@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.safety.data.datasource
 
 import com.cbgm.sparrow.feature.safety.domain.model.MessageSafetyReason
 
-class MessageSafetyStructuralAnalyzer {
+internal class MessageSafetyStructuralAnalyzer {
     operator fun invoke(text: String): Set<MessageSafetyReason> {
         if (text.isBlank()) return emptySet()
 

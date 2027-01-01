@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.expenses.data.model
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ExchangeRateDto(
+internal data class ExchangeRateDto(
     val date: String,
     val base: String,
     val quote: String,
@@ -11,7 +11,7 @@ data class ExchangeRateDto(
 )
 
 @Serializable
-data class ExchangeRatesCacheDto(
+internal data class ExchangeRatesCacheDto(
     val date: String,
     val fetchedAtEpochMilliseconds: Long,
     val perEuro: Map<String, Double>

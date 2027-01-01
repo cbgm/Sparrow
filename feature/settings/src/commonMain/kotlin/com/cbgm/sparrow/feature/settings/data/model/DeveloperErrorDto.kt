@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.settings.data.model
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class DeveloperErrorDto(
+internal data class DeveloperErrorDto(
     val id: String,
     val timestampEpochMilliseconds: Long,
     val tag: String,

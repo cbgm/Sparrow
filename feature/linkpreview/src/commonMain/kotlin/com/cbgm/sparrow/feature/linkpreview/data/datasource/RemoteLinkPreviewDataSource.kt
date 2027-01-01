@@ -11,7 +11,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 
-class RemoteLinkPreviewDataSource(
+internal class RemoteLinkPreviewDataSource(
     private val httpClient: HttpClient
 ) {
     /** Asks the node at [nodeBaseUrl] for the preview, so the linked site never sees the user's address. */

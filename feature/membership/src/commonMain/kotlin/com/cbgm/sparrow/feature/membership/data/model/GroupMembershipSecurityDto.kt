@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.membership.data.model
 
 import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
 
-data class GroupWelcomeRecipientDto(
+internal data class GroupWelcomeRecipientDto(
     val contactId: String,
     val invitationId: String,
     val encryptionPublicKey: ByteArray
@@ -28,6 +28,6 @@ data class GroupWelcomeRecipientDto(
     }
 }
 
-data class CreatedGroupSecurityDto(
+internal data class CreatedGroupSecurityDto(
     val welcomePacketsByContactId: Map<String, GroupCreatedPacket>
 )
