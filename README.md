@@ -7,9 +7,9 @@
 [![Documentation](https://github.com/cbgm/Sparrow/actions/workflows/docs.yml/badge.svg?branch=master&event=push)](https://cbgm.github.io/Sparrow/)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4.20-7F52FF?logo=kotlin&logoColor=white)
 ![Compose Multiplatform](https://img.shields.io/badge/Compose-Multiplatform-4285F4)
-![Release](https://img.shields.io/badge/Release-1.0.0--beta.1-orange)
+![Release](https://img.shields.io/github/v/release/cbgm/Sparrow?include_prereleases&label=Release&color=orange)
 ![Android](https://img.shields.io/badge/Android-API%2029+-3DDC84?logo=android&logoColor=white)
-![iOS](https://img.shields.io/badge/iOS-Not%20usable%20yet-lightgrey?logo=apple)
+![iOS](https://img.shields.io/badge/iOS-Sideload%20(Beta)-lightgrey?logo=apple)
 ![Server](https://img.shields.io/badge/Server-Ktor%20%2B%20Docker-blue)
 ![Architecture](https://img.shields.io/badge/Architecture-Clean-success)
 ![Compose UI](https://img.shields.io/badge/UI-Compose_Multiplatform-blue)
@@ -18,12 +18,13 @@
 
 ## Project status
 
-**Sparrow 1.0 beta is the first public release.** Android is the supported client.
+**Sparrow 1.0 is in beta.** It runs on Android and iOS.
 
-- **Android:** `1.0.0-beta.1`, available on the [Releases page](https://github.com/cbgm/Sparrow/releases). It is a
-  beta: expect bugs and changes before 1.0, and keep a backup so you can restore your keys and chats.
-- **iOS:** the repository contains iOS/Kotlin Multiplatform source sets and an Xcode host, but iOS is **not a
-  supported or usable app target yet**; important platform/runtime integrations are still missing.
+- **Android:** the latest beta is on the [Releases page](https://github.com/cbgm/Sparrow/releases). It is a beta: expect
+  bugs and changes before 1.0, and keep a backup so you can restore your keys and chats.
+- **iOS:** the unsigned iPhone app (`.ipa`) is built by GitHub Actions and installed with Sideloadly; it is not on the
+  App Store or TestFlight. With a free Apple ID it runs for 7 days before it has to be installed again, and sharing into
+  Sparrow goes through the clipboard (see [First build](docs/getting-started/first-build.md#ios-note)).
 - **Servers:** the beta network starts with one Control Plane Directory, one Control Plane and two Community Nodes.
   Until more people run Community Nodes, onion circuits have fewer hops than chosen and the app says so in
   Settings → Network → Onion routing. You can run your own node with the [server bundle](docs/server/runtime-build-deployment.md); all ways to install the servers (installer window, terminal, Coolify) are in [Installing the servers](docs/server/installation.md).
@@ -55,7 +56,7 @@ end-to-end encryption; Sparrow's differentiator is the independently hostable/fe
 Read [What makes Sparrow different?](docs/why-sparrow.md) for the Tor/Signal/WhatsApp comparison, threat
 boundaries, and the exact classes implementing discovery, failover, federation and encryption.
 
-## What currently works on Android
+## What currently works
 
 The current source tree includes:
 
@@ -79,12 +80,13 @@ The current source tree includes:
 - auto-reply rules with active-rule and recipient-claim persistence;
 - target-aware avatar observation plus reusable profile-picture selection/cropping in `:feature:avatar`;
 - exact/optional on-device semantic message search and local message-safety analysis;
-- device-owner app locking in `:feature:applock`;
+- a pattern app lock in `:feature:applock` with an optional wipe pattern and a database key bound to the pattern;
+- sharing photos, videos, files and text from other apps into a chat (`:feature:share`, Android and iOS);
 - task-based application startup through `ApplicationStartupRunner` / `StartupTask`, with post-navigation runtime observers separated from the startup gate;
 - signed Control Plane discovery, multiple Control Planes, node failover and an optional preferred node;
 - onion circuits through 1–5 community relays of different operators, 1–3 parallel circuits with contacts spread over them, optional decoy envelopes, and an optional mode that never sends without a protecting route;
 - mailbox delivery for every packet without any push service: always connected, only while the app is open, or periodic checks;
-- guided onboarding with an interactive six-step tour on a sample chat;
+- guided onboarding with an interactive six-step tour on a sample chat (skipped after restoring a backup);
 - unified server management for Control Plane + one or more Community Nodes, with a separately operated signed Control Plane Directory;
 - Docker/Ktor server services, persistent registry/mailbox state, observability and deployment tooling.
 
@@ -134,7 +136,7 @@ macOS:
 - JDK 17;
 - Docker Desktop;
 - Git;
-- Xcode only if you want to inspect/build the unfinished iOS host.
+- no Xcode: the iOS app is built by GitHub Actions (`.github/workflows/ios.yml`).
 
 ### 2. Configure the Control Plane directory
 
@@ -157,8 +159,8 @@ its JSON content. The document format is:
 }
 ```
 
-The value is compiled into common KMP code as `BuildKonfig.CONTROL_PLANE_DIRECTORY_URL`, so Android and future
-iOS builds use the same common build-time configuration path once the iOS runtime is completed.
+The value is compiled into common KMP code as `BuildKonfig.CONTROL_PLANE_DIRECTORY_URL`, so Android and iOS builds use
+the same build-time configuration.
 
 ### 3. Build the Android app
 
@@ -207,18 +209,20 @@ the current node becomes unavailable.
 
 ```text
 androidApp/                       Android application entry point/release config
+iosApp/                           iOS app (SwiftUI host, share extension, Firebase bridge), built by ios.yml
 shared/                           Compose app shell, AppViewModel and common DI
 startup/                          startup UI/model
-navigation/                       navigation graphs, inbox/recovery routing
+navigation/                       navigation graphs, app-wide messages, inbox/recovery routing
+resources/                        strings (English and German) and drawables
 core/base/                        shared base/message-part domain + data/UI models
-core/util/                        cross-cutting utilities
+core/util/                        cross-cutting utilities and logging
 core/crypto/                      libsodium crypto implementations
-feature/embedding/               local embedding runtime/model lifecycle
-protocol/                        packets/codecs/operation-message contracts
 core/ui/                          reusable Compose UI/navigation primitives
-data/database/                    Room DB, DAOs/entities, protocol outbox, migrations
+protocol/                         packets/codecs/operation-message contracts
+data/database/                    Room DB (SQLCipher), DAOs/entities, protocol outbox
 data/datastore/                   settings/key-value persistence
-feature/identity/                 identity lifecycle/exchange, backup/restore, recovery state
+feature/identity/                 identity lifecycle/exchange, phone verification, recovery state
+feature/backup/                   password-protected backup file, restore on a fresh install
 feature/invite/                   generic Direct/Group invitation lifecycle
 feature/contacts/                 contact records, peer/routing resolution, blocking
 feature/contactimport/            device/QR contact and identity import
@@ -226,28 +230,28 @@ feature/autoreply/                auto-reply rules and recipient claims
 feature/avatar/                   avatar observation/cache and picture editing
 feature/linkpreview/              link extraction/cache/prefetch/UI
 feature/chats/                    Direct + Group chat UI and read-only conversation data
-feature/conversationorchestration/ api/engine/delivery/message/membership/invite/incoming workflow modules
+feature/conversationorchestration/ api/engine/delivery/message/membership/groupstate/lifecycle/incoming workflows
 feature/membership/               Group membership, welcome/activation, roles/security
 feature/attachments/              encrypted attachment transfer/cache/storage/UI models
 feature/media/                    gallery/camera/file access, media viewers/export
 feature/media/filebrowser/        own file browser (website build only)
+feature/share/                    content shared into Sparrow from other apps
 feature/voice/                    recording/playback/transcription
 feature/polls/                    poll creation/message presentation
 feature/expenses/                 group expenses, balances, currency conversion
 feature/ocr/                      on-device receipt text recognition
 feature/payment/                  SEPA settle-up and payment status
-feature/applock/                  device-owner application lock
-feature/messaging/                generic durable outbox runner
-feature/messaging/                discovery, circuits, alias claims and mailbox gateways
+feature/applock/                  pattern app lock and data wipe
+feature/messaging/                discovery, circuits, alias claims, mailbox gateways and the durable outbox runner
 feature/onboarding/               onboarding flows
 feature/settings/                 settings/network/diagnostics UI
 feature/search/                   exact + local semantic search
 feature/safety/                   local message-safety analysis/UI
-feature/notification/             Android notifications/background integration
+feature/embedding/                local embedding runtime/model lifecycle
+feature/notification/             notifications/background integration
 server/                           Ktor server modules + Compose/operator tooling
 server/control-plane-directory/   separate operator-managed signed directory service
 quality/detekt-rules/             project-specific Detekt rules
-docs/                             MkDocs engineering documentation
 ```
 
 Direct and Group chat behavior is intentionally separated. Start with
@@ -298,7 +302,7 @@ Do not manually edit `docs/generated/`.
 
 ## Releases
 
-The Git branch flow is `develop -> master -> release/x.y.z -> tag` (for the beta: `release/1.0.0`). The workflows in `.github/workflows` build pull requests, the server bundle and the documentation site; a `v*` tag (for the beta: `v1.0.0-beta.1`) triggers the complete release build.
+The Git branch flow is `develop -> master -> release/x.y.z -> tag` (for the beta: `release/1.0.0`). The workflows in `.github/workflows` build pull requests, the server bundle and the documentation site; a `v*` tag (for the beta: `v1.0.0-beta.1`) triggers the complete release build. The iPhone app is built next to it (`ios.yml`) and added to the same GitHub release once that is published, so the Mac build never holds up the release.
 
 The current **verifiable server packaging path** is `server/installer/build.py`, which creates the single public `dist/sparrow-server.zip`. The independent Control Plane Directory service is maintained in this repository but is not part of that runtime bundle; generated deployment state and credentials must never be included in release assets.
 
@@ -311,7 +315,7 @@ Start here:
 - [Documentation home](docs/index.md)
 - [Installation](docs/getting-started/installation.md)
 - [First build](docs/getting-started/first-build.md)
-- [Using the Android app](docs/getting-started/using-app.md)
+- [Using the app](docs/getting-started/using-app.md)
 - [Local development: Windows + macOS](docs/development/local-development.md)
 - [Contributing](CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)

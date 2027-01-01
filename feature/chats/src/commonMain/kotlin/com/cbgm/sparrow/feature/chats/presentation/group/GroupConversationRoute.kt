@@ -19,6 +19,8 @@ import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.core.util.logging.ChatOpenTrace
 import com.cbgm.sparrow.feature.chats.presentation.forwarding.ForwardingSelectionRoute
 import com.cbgm.sparrow.feature.chats.presentation.group.model.GroupConversationUiEvent
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.common_copied
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -70,6 +72,7 @@ fun GroupConversationRoute(
             pin = pin,
             waitingForRoute = waitingForRoute,
             onUiEvent = viewModel::onUiEvent,
+            onTextCopied = { viewModel.showConfirmation(Res.string.common_copied) },
             onForwardMessageRequested = { messageId -> forwardingMessageId = messageId },
             targetMessageId = targetMessageId,
             modifier = Modifier.fillMaxSize()

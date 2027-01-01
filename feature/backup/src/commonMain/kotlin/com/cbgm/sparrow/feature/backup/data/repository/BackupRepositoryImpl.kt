@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.backup.data.repository
 
 import com.cbgm.sparrow.core.crypto.backup.BackupArchiveCipher
+import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
@@ -20,6 +21,7 @@ import com.cbgm.sparrow.feature.backup.device.AppRestarter
 import com.cbgm.sparrow.feature.backup.domain.model.BackupContent
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromOlderAppException
 import com.cbgm.sparrow.feature.backup.domain.model.BackupOverview
+import com.cbgm.sparrow.feature.backup.domain.model.BackupOwner
 import com.cbgm.sparrow.feature.backup.domain.model.LastBackup
 import com.cbgm.sparrow.feature.backup.domain.model.OpenedBackup
 import com.cbgm.sparrow.feature.backup.domain.repository.BackupRepository
@@ -28,13 +30,13 @@ import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
 import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okio.BufferedSink
 import okio.FileSystem
 import okio.buffer
+import okio.use
 import kotlin.io.encoding.Base64
 
 internal class BackupRepositoryImpl(
@@ -58,8 +60,12 @@ internal class BackupRepositoryImpl(
             )
         }
 
+    override suspend fun shareDestination(fileName: String): Result<String> =
+        safeSuspendCall { withContext(ioDispatcher) { documents.shareDestination(fileName) } }
+
     override suspend fun create(
         content: BackupContent,
+        owner: BackupOwner?,
         password: CharArray,
         destination: String,
         encryptionKeyPair: LocalEncryptionKeyPair,
@@ -67,12 +73,12 @@ internal class BackupRepositoryImpl(
         groupKeys: List<GroupKeyMaterial>
     ): Result<Unit> =
         safeSuspendCall {
-            withContext(Dispatchers.IO) {
+            withContext(ioDispatcher) {
                 val databaseCopy = snapshot.temporaryDirectory / "${IdGenerator.generate(prefix = "backup")}.db"
                 try {
                     val createdAt = SystemClock.nowEpochMilliseconds()
                     cipher.encryptingSink(documents.openSink(destination), password).buffer().use { archive ->
-                        writeArchive(archive, content, databaseCopy, createdAt, encryptionKeyPair, signingKeyPair, groupKeys)
+                        writeArchive(archive, content, owner, databaseCopy, createdAt, encryptionKeyPair, signingKeyPair, groupKeys)
                     }
                     status.save(LastBackup(createdAt, content.includeMessages, content.includeAttachments))
                 } catch (error: Throwable) {
@@ -89,6 +95,7 @@ internal class BackupRepositoryImpl(
     private suspend fun writeArchive(
         archive: BufferedSink,
         content: BackupContent,
+        owner: BackupOwner?,
         databaseCopy: okio.Path,
         createdAt: Long,
         encryptionKeyPair: LocalEncryptionKeyPair,
@@ -103,7 +110,9 @@ internal class BackupRepositoryImpl(
                 databaseSchemaVersion = database.schemaVersion,
                 includesMessages = content.includeMessages,
                 includesAttachments = content.includeAttachments,
-                conversationCount = snapshot.conversationCount()
+                conversationCount = snapshot.conversationCount(),
+                ownerPhoneNumber = owner?.phoneNumber,
+                ownerName = owner?.name
             )
             archive.writeEntry(BackupArchiveFormat.MANIFEST, json.encodeToString(manifest).encodeToByteArray())
             writeIdentityKeys(archive, encryptionKeyPair, signingKeyPair)
@@ -138,7 +147,10 @@ internal class BackupRepositoryImpl(
                 keys = keys,
                 conversationCount = manifest.conversationCount,
                 includesMessages = manifest.includesMessages,
-                includesAttachments = manifest.includesAttachments
+                includesAttachments = manifest.includesAttachments,
+                owner = manifest.ownerPhoneNumber?.takeIf(String::isNotBlank)?.let { phoneNumber ->
+                    BackupOwner(phoneNumber = phoneNumber, name = manifest.ownerName.orEmpty())
+                }
             )
         }
 

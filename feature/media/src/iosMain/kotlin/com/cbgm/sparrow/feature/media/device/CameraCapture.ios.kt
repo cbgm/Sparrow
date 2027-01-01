@@ -10,10 +10,12 @@ import com.cbgm.sparrow.feature.media.domain.model.CameraCaptureType
 import com.cbgm.sparrow.feature.media.domain.model.CameraLens
 import com.cbgm.sparrow.feature.media.domain.model.CapturedMedia
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
 import platform.Foundation.NSData
 import platform.Foundation.NSURL
+import platform.Foundation.dataWithContentsOfURL
 import platform.UIKit.UIGraphicsBeginImageContextWithOptions
 import platform.UIKit.UIGraphicsEndImageContext
 import platform.UIKit.UIGraphicsGetImageFromCurrentImageContext
@@ -139,8 +141,7 @@ private class CameraPickerDelegate(
 
 @OptIn(ExperimentalForeignApi::class)
 private fun UIImage.toCapturedMedia(config: CameraCaptureConfig): CapturedMedia {
-    val sourceWidth = size.width
-    val sourceHeight = size.height
+    val (sourceWidth, sourceHeight) = size.useContents { width to height }
     require(sourceWidth > 0.0 && sourceHeight > 0.0) { "Captured photo has invalid dimensions" }
 
     val maxDimension = config.maxImageDimension?.toDouble()
@@ -190,7 +191,7 @@ private fun UIImage.encodeCameraPhoto(maxBytes: Int?): ByteArray {
 
 @OptIn(ExperimentalForeignApi::class)
 private fun NSURL.toCapturedMedia(config: CameraCaptureConfig): CapturedMedia {
-    val data = NSData(contentsOfURL = this) ?: error("Captured video could not be read")
+    val data = NSData.dataWithContentsOfURL(this) ?: error("Captured video could not be read")
     config.maxVideoBytes?.let { maxBytes ->
         require(data.length <= maxBytes.toULong()) { "Captured video exceeds the configured size limit" }
     }

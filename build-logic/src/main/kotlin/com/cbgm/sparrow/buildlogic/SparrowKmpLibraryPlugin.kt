@@ -7,6 +7,7 @@ import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
 class SparrowKmpLibraryPlugin : Plugin<Project> {
 
@@ -27,6 +28,18 @@ class SparrowKmpLibraryPlugin : Plugin<Project> {
                 iosArm64()
                 iosSimulatorArm64()
             }
+
+            // On iOS, common code also sees C types (libsodium's SecretStreamState is one), whose use needs this
+            // opt-in. Only the iOS compilations get it: on Android the annotation doesn't exist.
+            targets
+                .withType<KotlinNativeTarget>()
+                .configureEach {
+                    compilations.configureEach {
+                        compileTaskProvider.configure {
+                            compilerOptions.optIn.add("kotlinx.cinterop.ExperimentalForeignApi")
+                        }
+                    }
+                }
 
             targets
                 .withType<KotlinMultiplatformAndroidLibraryTarget>()

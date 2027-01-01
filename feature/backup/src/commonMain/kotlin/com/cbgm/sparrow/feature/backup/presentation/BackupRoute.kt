@@ -6,6 +6,8 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.backup.device.BackupDocumentLauncher
+import com.cbgm.sparrow.feature.backup.device.BackupShareLauncher
+import com.cbgm.sparrow.feature.backup.domain.model.backupFileName
 import com.cbgm.sparrow.feature.backup.presentation.model.BackupUiEvent
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -25,7 +27,8 @@ fun BackupRoute(
         fileName = fileName,
         onDestination = { destination -> viewModel.onUiEvent(BackupUiEvent.DestinationChosen(destination)) }
     )
+    BackupShareLauncher(
+        document = uiState.sharedBackup,
+        onClosed = { viewModel.onUiEvent(BackupUiEvent.ShareClosed) }
+    )
 }
-
-/** For example "Sparrow-Backup-1733785502000.sparrow". */
-private fun backupFileName(nowEpochMilliseconds: Long): String = "Sparrow-Backup-$nowEpochMilliseconds.sparrow"

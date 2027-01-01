@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.voice.data.repository
 
+import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.voice.data.datasource.VoiceMessageFileDataSource
 import com.cbgm.sparrow.feature.voice.data.datasource.VoiceTranscriptLocalDataSource
 import com.cbgm.sparrow.feature.voice.domain.model.VoiceTranscript
 import com.cbgm.sparrow.feature.voice.domain.repository.VoiceMessageRepository
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
@@ -18,7 +18,7 @@ internal class VoiceMessageRepositoryImpl(
 
     override suspend fun loadAudio(localFilePath: String): Result<ByteArray> =
         safeSuspendCall {
-            withContext(Dispatchers.IO) { fileDataSource.read(localFilePath) }
+            withContext(ioDispatcher) { fileDataSource.read(localFilePath) }
         }.onFailure { error ->
             logger.error(error) { "Could not load voice message audio" }
         }

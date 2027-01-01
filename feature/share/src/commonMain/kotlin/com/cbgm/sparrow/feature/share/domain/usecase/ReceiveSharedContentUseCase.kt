@@ -49,11 +49,14 @@ class ReceiveSharedContentUseCase(
             replaced?.let { previous -> deleteMediaSelectionFiles(previous.media.flatMap { it.localFilePaths }) }
 
             var totalBytes = 0L
+            var firstFailure: Throwable? = null
             for (item in accepted) {
                 val selection =
                     prepare(item)
-                        .onFailure { error -> logger.warn(error) { "Shared item not added" } }
-                        .getOrNull()
+                        .onFailure { error ->
+                            logger.warn(error) { "Shared item not added" }
+                            if (firstFailure == null) firstFailure = error
+                        }.getOrNull()
                 val added = selection?.takeIf { totalBytes + it.byteSize <= MessageAttachmentPolicy.MAX_TOTAL_ATTACHMENT_BYTES }
                 if (added != null) totalBytes += added.byteSize
                 val stillWaiting =
@@ -74,7 +77,8 @@ class ReceiveSharedContentUseCase(
             val finished = pendingShares.pending.value?.takeIf { share -> share.id == shareId } ?: return@runCatching
             if (finished.content.text.isEmpty() && finished.content.media.isEmpty()) {
                 pendingShares.remove(shareId)
-                error(NOTHING_ADDED)
+                // With why the items failed, for the error log.
+                throw IllegalStateException(NOTHING_ADDED, firstFailure)
             }
         }
 

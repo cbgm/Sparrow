@@ -1,6 +1,12 @@
 package com.cbgm.sparrow.feature.backup.device
 
-/** Restoring backups is not available on iOS yet. */
-internal class IosAppRestarter : AppRestarter {
-    override fun restart() = throw UnsupportedOperationException("Restoring backups is not available on iOS yet")
+/**
+ * iOS can't start an app again by itself, so Sparrow reloads inside the running app instead: [reload] closes the
+ * database and the app's services, then builds them and the screens anew, which opens the restored database
+ * (IosEncryptedDatabaseDriver puts it in place first). The app stays open.
+ */
+internal class IosAppRestarter(
+    private val reload: () -> Unit
+) : AppRestarter {
+    override fun restart() = reload()
 }

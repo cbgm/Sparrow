@@ -10,7 +10,9 @@ val navigationModule =
         viewModel {
             MainViewModel(
                 observePendingInvitationCount = get(),
-                observeRecoveryRequests = get()
+                observeRecoveryRequests = get(),
+                observeAppConnectionAvailability = get(),
+                observePhoneNumberBinding = get()
             )
         }
         viewModel {

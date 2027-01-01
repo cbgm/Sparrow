@@ -16,6 +16,7 @@ import com.cbgm.sparrow.feature.identity.presentation.overview.model.IdentityOve
 import com.cbgm.sparrow.feature.identity.presentation.verification.component.PhoneVerificationDialog
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.base_cancel
+import com.cbgm.sparrow.resources.common_copied
 import com.cbgm.sparrow.resources.feature_settings_profile_picture
 import com.cbgm.sparrow.resources.feature_settings_profile_picture_choose_gallery
 import com.cbgm.sparrow.resources.feature_settings_profile_picture_crop
@@ -41,6 +42,7 @@ fun IdentityOverviewRoute(
             uiState = uiState,
             profilePictureState = pictureState,
             onUiEvent = viewModel::onUiEvent,
+            onTextCopied = { viewModel.showConfirmation(Res.string.common_copied) },
             scrollState = scrollState,
             innerPadding = innerPadding,
             onEditProfilePicture = { showAvatarEditor = true },

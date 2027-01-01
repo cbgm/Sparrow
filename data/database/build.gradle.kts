@@ -16,11 +16,19 @@ kotlin {
             implementation(libs.bundles.coroutines)
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.sqlite)
+            implementation(libs.bundles.koin.core)
         }
 
         androidMain.dependencies {
             implementation(libs.koin.android)
             implementation(libs.sqlcipher.android)
+            implementation(libs.okio)
+        }
+
+        // SQLCipher itself is linked by the iOS app (iosApp); the framework driver uses whatever SQLite the app links.
+        iosMain.dependencies {
+            implementation(projects.core.crypto)
+            implementation(libs.androidx.sqlite.framework)
             implementation(libs.okio)
         }
 

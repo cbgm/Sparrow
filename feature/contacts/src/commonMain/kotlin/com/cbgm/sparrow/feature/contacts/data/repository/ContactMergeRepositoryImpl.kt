@@ -13,13 +13,15 @@ import com.cbgm.sparrow.feature.contacts.domain.model.ContactMerge
 import com.cbgm.sparrow.feature.contacts.domain.model.ContactPhoneNumberType
 import com.cbgm.sparrow.feature.contacts.domain.model.DeviceContactLinkStatus
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactMergeRepository
+import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
 import kotlinx.coroutines.flow.first
 
 internal class ContactMergeRepositoryImpl(
     private val contactDataSource: ContactLocalDataSource,
     private val contactRoutingIdDataSource: ContactRoutingIdDataSource,
     private val contactMaintenanceDataSource: ContactMaintenanceDataSource,
-    private val phoneNumberNormalizer: PhoneNumberNormalizer
+    private val phoneNumberNormalizer: PhoneNumberNormalizer,
+    private val routingIdGenerator: RoutingIdGenerator
 ) : ContactMergeRepository {
     override suspend fun getDisplayName(peerId: String): Result<String?> =
         safeSuspendCall { contactDataSource.findContactOnlyById(peerId)?.contact?.displayName }
@@ -168,6 +170,25 @@ internal class ContactMergeRepositoryImpl(
         safeSuspendCall {
             val contact = contactDataSource.findContactOnlyById(peerId) ?: return@safeSuspendCall
             if (contact.contact.deviceContactLinkStatus == DeviceContactLinkStatus.LINKED.name) return@safeSuspendCall
+            updateIncomingMetadata(
+                peerId = peerId,
+                phoneNumber = phoneNumber,
+                storePhoneNumber = true,
+                updatedAtEpochMilliseconds = updatedAtEpochMilliseconds
+            ).getOrThrow()
+        }
+
+    override suspend fun storeSenderPhoneNumber(
+        peerId: String,
+        phoneNumber: String,
+        updatedAtEpochMilliseconds: Long
+    ): Result<Unit> =
+        safeSuspendCall {
+            val contact = contactDataSource.findContactOnlyById(peerId) ?: return@safeSuspendCall
+            if (contact.phoneNumbers.isNotEmpty()) return@safeSuspendCall
+            val routingId = contactRoutingIdDataSource.findRoutingIdByContactId(peerId) ?: return@safeSuspendCall
+            if (!routingId.startsWith(BOOTSTRAP_ROUTING_ID_PREFIX)) return@safeSuspendCall
+            if (routingIdGenerator.deriveFromPhoneNumber(phoneNumber).getOrNull() != routingId) return@safeSuspendCall
             updateIncomingMetadata(
                 peerId = peerId,
                 phoneNumber = phoneNumber,

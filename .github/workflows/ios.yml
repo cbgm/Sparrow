@@ -1,0 +1,205 @@
+name: iOS Build
+
+# Nobody on the team has a Mac, so this is where the iOS app is compiled: on pushes to feature/xcode_check (a debug
+# build), to release/* branches and on v* version tags (release builds), or by hand from the Actions tab. It builds an
+# unsigned .ipa for a real iPhone (Sideloadly) and keeps the build log. Crashes on the phone are written to
+# Documents/last-crash.txt in debug builds.
+# It is a workflow of its own next to release.yml, so the slower Mac build never holds up the Android and server
+# release: a version tag's .ipa is added to the GitHub release once release.yml has published it.
+
+on:
+  push:
+    branches:
+      - "feature/xcode_check"
+      - "release/**"
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+# A newer push to the same branch replaces the run still going.
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    name: Build iOS App
+    # macos-15 jobs often lost their runner and waited for a new one, and GitHub retired macos-14.
+    runs-on: macos-26
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "zulu"
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      # Release branches and version tags get a release build with the version of release.yml; everything else a debug one.
+      - name: Resolve build type and version
+        shell: bash
+        run: |
+          set -euo pipefail
+          short_sha="${GITHUB_SHA:0:8}"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            configuration="Release"
+            version_name="${GITHUB_REF_NAME#v}"
+          elif [[ "${GITHUB_REF_NAME}" == release/* ]]; then
+            configuration="Release"
+            version_name="${GITHUB_REF_NAME#release/}-rc.${GITHUB_RUN_NUMBER}-${short_sha}"
+          else
+            configuration="Debug"
+            version_name="debug-${short_sha}"
+          fi
+          marketing_version="${version_name%%-*}"
+          [[ "${marketing_version}" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || marketing_version="1.0"
+          {
+            echo "IOS_CONFIGURATION=${configuration}"
+            echo "MARKETING_VERSION=${marketing_version}"
+            echo "IPA_NAME=sparrow-${version_name}-unsigned.ipa"
+          } >> "$GITHUB_ENV"
+
+      - name: Create local.properties
+        env:
+          CONTROL_PLANE_DIRECTORY_URL: ${{ vars.CONTROL_PLANE_DIRECTORY_URL }}
+          # The iOS app in the app's Firebase project, for the phone sign-in (no GoogleService-Info.plist).
+          FIREBASE_IOS_APP_ID: ${{ vars.FIREBASE_IOS_APP_ID }}
+          FIREBASE_IOS_API_KEY: ${{ vars.FIREBASE_IOS_API_KEY }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          # Optional: Firebase test mode with this code, for the project's test numbers; never in a release build.
+          DEBUG_SMS_CODE: ${{ (github.ref_type == 'tag' || startsWith(github.ref_name, 'release/')) && '' || vars.DEBUG_SMS_CODE }}
+        run: |
+          if [ -z "$CONTROL_PLANE_DIRECTORY_URL" ]; then
+            echo "::error::Set the CONTROL_PLANE_DIRECTORY_URL repository variable."
+            exit 1
+          fi
+          if [ -z "$FIREBASE_IOS_APP_ID" ] || [ -z "$FIREBASE_IOS_API_KEY" ] || [ -z "$FIREBASE_PROJECT_ID" ]; then
+            echo "::warning::Phone verification is off: set FIREBASE_IOS_APP_ID, FIREBASE_IOS_API_KEY and FIREBASE_PROJECT_ID."
+          fi
+          {
+            echo "CONTROL_PLANE_DIRECTORY_URL=$CONTROL_PLANE_DIRECTORY_URL"
+            echo "FIREBASE_IOS_APP_ID=$FIREBASE_IOS_APP_ID"
+            echo "FIREBASE_IOS_API_KEY=$FIREBASE_IOS_API_KEY"
+            echo "FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID"
+            echo "DEBUG_SMS_CODE=$DEBUG_SMS_CODE"
+          } > local.properties
+          # Firebase's reCAPTCHA check returns through this URL scheme (iosApp/Configuration/Config.xcconfig).
+          echo "FIREBASE_URL_SCHEME=app-${FIREBASE_IOS_APP_ID//:/-}" >> "$GITHUB_ENV"
+
+      # The Kotlin/Native compiler and its prebuilt iOS libraries; setup-gradle does not keep them.
+      - name: Cache Kotlin/Native
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+
+      # The Swift packages (Firebase, SQLCipher), so they are not cloned again on every run.
+      - name: Cache Swift Packages
+        uses: actions/cache@v4
+        with:
+          path: swift-packages
+          key: spm-${{ runner.os }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.pbxproj') }}
+          restore-keys: spm-${{ runner.os }}-
+
+      # An unsigned build for a real iPhone. Sideloadly (Windows) signs it with a free Apple ID and installs it over USB;
+      # it then runs for 7 days. Xcode's build phase compiles the shared code (:shared:embedAndSignAppleFrameworkForXcode).
+      - name: Build Unsigned iPhone App
+        run: |
+          mkdir -p ios-results
+          set -o pipefail
+          xcodebuild \
+            -project iosApp/iosApp.xcodeproj \
+            -target iosApp \
+            -clonedSourcePackagesDirPath "$PWD/swift-packages" \
+            -configuration "$IOS_CONFIGURATION" \
+            -sdk iphoneos \
+            -arch arm64 \
+            SYMROOT="$PWD/iosApp/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            FIREBASE_URL_SCHEME="$FIREBASE_URL_SCHEME" \
+            MARKETING_VERSION="$MARKETING_VERSION" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            build 2>&1 | tee ios-results/xcodebuild.log
+          # The build itself is unsigned; an ad-hoc signature carries the App Group entitlements, which Sideloadly reads
+          # when it signs with the Apple ID (it registers the App Group). The extension first, then the app around it.
+          APP="iosApp/build/${IOS_CONFIGURATION}-iphoneos/Sparrow.app"
+          # Nested code is signed before what contains it, or codesign refuses the app.
+          find "$APP/Frameworks" "$APP/PlugIns" -maxdepth 2 \( -name "*.framework" -o -name "*.dylib" \) -print0 2>/dev/null |
+            xargs -0 -I{} codesign --force --sign - {}
+          codesign --force --sign - --entitlements iosApp/Configuration/SparrowShare.entitlements "$APP/PlugIns/SparrowShare.appex"
+          codesign --force --sign - --entitlements iosApp/Configuration/Sparrow.entitlements "$APP"
+          mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          (cd ipa && zip -qry "$GITHUB_WORKSPACE/$IPA_NAME" Payload)
+
+      - name: Upload Unsigned iPhone App
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sparrow-unsigned-ipa
+          path: ${{ env.IPA_NAME }}
+
+      - name: Upload Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-results
+          if-no-files-found: ignore
+          path: |
+            ios-results/**
+
+  # release.yml creates the GitHub release only after the Android and server builds; this waits for it on a cheap Linux
+  # runner instead of holding the Mac, then adds the .ipa to it.
+  attach-to-release:
+    name: Add the iPhone app to the GitHub release
+    needs: ios
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Unsigned iPhone App
+        uses: actions/download-artifact@v4
+        with:
+          name: Sparrow-unsigned-ipa
+          path: ipa
+
+      - name: Wait for the release and upload
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 110); do
+            if gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" > /dev/null 2>&1; then
+              # The checksum list of release.yml gets the .ipa's line too, so every file of the release is in it.
+              gh release download "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --pattern SHA256SUMS.txt --dir sums
+              (cd ipa && sha256sum *.ipa) >> sums/SHA256SUMS.txt
+              gh release upload "${GITHUB_REF_NAME}" ipa/*.ipa sums/SHA256SUMS.txt --repo "${GITHUB_REPOSITORY}" --clobber
+              exit 0
+            fi
+            sleep 60
+          done
+          echo "::error::The GitHub release ${GITHUB_REF_NAME} did not appear; release.yml may have failed."
+          exit 1

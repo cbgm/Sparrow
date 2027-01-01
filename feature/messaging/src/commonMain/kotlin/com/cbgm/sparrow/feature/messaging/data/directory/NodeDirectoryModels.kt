@@ -25,7 +25,7 @@ internal data class SparrowNodeDescriptorDto(
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
+        if (other == null || this::class != other::class) return false
 
         other as SparrowNodeDescriptorDto
 
@@ -72,7 +72,7 @@ internal data class UnsignedNodeDescriptorDto(
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
+        if (other == null || this::class != other::class) return false
 
         other as UnsignedNodeDescriptorDto
 
@@ -129,7 +129,7 @@ internal data class RegistryAuthorityCertificateDto(
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
+        if (other == null || this::class != other::class) return false
 
         other as RegistryAuthorityCertificateDto
 
@@ -170,7 +170,7 @@ internal data class UnsignedRegistryAuthorityCertificateDto(
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
+        if (other == null || this::class != other::class) return false
 
         other as UnsignedRegistryAuthorityCertificateDto
 
@@ -230,7 +230,7 @@ internal data class RegistrySigningCertificateDto(
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
+        if (other == null || this::class != other::class) return false
 
         other as RegistrySigningCertificateDto
 
@@ -271,7 +271,7 @@ internal data class UnsignedRegistrySigningCertificateDto(
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
+        if (other == null || this::class != other::class) return false
 
         other as UnsignedRegistrySigningCertificateDto
 
@@ -319,7 +319,7 @@ internal data class NodeDirectoryDto(
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
+        if (other == null || this::class != other::class) return false
 
         other as NodeDirectoryDto
 
@@ -351,7 +351,7 @@ internal data class SignedNodeDirectoryDto(
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
+        if (other == null || this::class != other::class) return false
 
         other as SignedNodeDirectoryDto
 

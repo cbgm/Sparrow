@@ -35,12 +35,20 @@ class VerifyContactByQrUseCase(
                 decodeSharedIdentity(encodedIdentity)
                     .getOrThrow()
 
+            // A contact known only from its messages takes the name and number from the code; a name or number the
+            // contact already has stays.
+            val existingContact = getContact(contactId).getOrThrow()
+
             val persistedContact =
                 upsertImportedContact(
                     ImportContactRequest(
                         contactId = contactId,
-                        displayName = null,
-                        phoneNumber = null,
+                        displayName =
+                            sharedIdentity.contactDetails.displayName
+                                ?.takeIf { existingContact?.displayName.isNullOrBlank() },
+                        phoneNumber =
+                            sharedIdentity.contactDetails.phoneNumber
+                                .takeIf { existingContact?.phoneNumbers.isNullOrEmpty() },
                         encryptionPublicKey = sharedIdentity.encryptionPublicKey.copyOf(),
                         signingPublicKey = sharedIdentity.signingPublicKey.copyOf(),
                         identityImportTrust = IdentityImportTrust.VERIFIED_IN_PERSON

@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.feature.backup.domain.model.BackupContent
 import com.cbgm.sparrow.feature.backup.domain.usecase.CreateBackupUseCase
+import com.cbgm.sparrow.feature.backup.domain.usecase.CreateSharedBackupUseCase
 import com.cbgm.sparrow.feature.backup.domain.usecase.LoadBackupOverviewUseCase
 import com.cbgm.sparrow.feature.backup.domain.usecase.ObserveLastBackupUseCase
 import com.cbgm.sparrow.feature.backup.presentation.model.BackupResultUi
@@ -18,13 +19,17 @@ import kotlinx.coroutines.launch
 class BackupViewModel(
     observeLastBackup: ObserveLastBackupUseCase,
     private val loadBackupOverview: LoadBackupOverviewUseCase,
-    private val createBackup: CreateBackupUseCase
+    private val createBackup: CreateBackupUseCase,
+    private val createSharedBackup: CreateSharedBackupUseCase
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(BackupUiState())
     val uiState: StateFlow<BackupUiState> = _uiState.asStateFlow()
 
     /** Kept only between the password dialog and the file picker, then wiped. */
     private var pendingPassword: CharArray? = null
+
+    /** The password dialog was opened to share the backup, not to save it. */
+    private var isSharing = false
 
     init {
         viewModelScope.launch {
@@ -44,12 +49,14 @@ class BackupViewModel(
             is BackupUiEvent.AttachmentsToggled -> _uiState.update { state ->
                 state.copy(includeAttachments = event.included && state.includeMessages)
             }
-            BackupUiEvent.CreateClicked -> _uiState.update { state -> state.copy(showPasswordDialog = true, result = null) }
+            BackupUiEvent.CreateClicked -> openPasswordDialog(sharing = false)
+            BackupUiEvent.ShareClicked -> openPasswordDialog(sharing = true)
             is BackupUiEvent.PasswordChanged -> _uiState.update { state -> state.copy(password = event.password) }
             is BackupUiEvent.PasswordRepeatChanged -> _uiState.update { state -> state.copy(passwordRepeat = event.password) }
             BackupUiEvent.PasswordDismissed -> closePasswordDialog()
             BackupUiEvent.PasswordConfirmed -> confirmPassword()
             is BackupUiEvent.DestinationChosen -> create(event.destination)
+            BackupUiEvent.ShareClosed -> _uiState.update { state -> state.copy(sharedBackup = null) }
             BackupUiEvent.ResultDismissed -> _uiState.update { state -> state.copy(result = null) }
         }
     }
@@ -68,9 +75,19 @@ class BackupViewModel(
         }
     }
 
+    private fun openPasswordDialog(sharing: Boolean) {
+        isSharing = sharing
+        _uiState.update { state -> state.copy(showPasswordDialog = true, result = null) }
+    }
+
     private fun confirmPassword() {
         val state = _uiState.value
         if (!state.canConfirmPassword) return
+        if (isSharing) {
+            share(state.password.toCharArray())
+            closePasswordDialog()
+            return
+        }
         wipePendingPassword()
         pendingPassword = state.password.toCharArray()
         _uiState.update { current ->
@@ -104,6 +121,29 @@ class BackupViewModel(
             }
             _uiState.update { state ->
                 state.copy(isCreating = false, result = if (result.isSuccess) BackupResultUi.CREATED else BackupResultUi.FAILED)
+            }
+        }
+    }
+
+    private fun share(password: CharArray) {
+        if (_uiState.value.isCreating) {
+            password.fill('\u0000')
+            return
+        }
+        val content = _uiState.value.let { state -> BackupContent(state.includeMessages, state.includeAttachments) }
+        _uiState.update { state -> state.copy(isCreating = true, result = null) }
+        viewModelScope.launch {
+            val result = try {
+                createSharedBackup(content, password)
+            } finally {
+                password.fill('\u0000')
+            }
+            _uiState.update { state ->
+                state.copy(
+                    isCreating = false,
+                    sharedBackup = result.getOrNull(),
+                    result = if (result.isSuccess) null else BackupResultUi.FAILED
+                )
             }
         }
     }

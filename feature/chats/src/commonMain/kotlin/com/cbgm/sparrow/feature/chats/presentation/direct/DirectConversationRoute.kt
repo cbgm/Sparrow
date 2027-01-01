@@ -22,6 +22,8 @@ import com.cbgm.sparrow.feature.chats.presentation.direct.model.DirectConversati
 import com.cbgm.sparrow.feature.chats.presentation.forwarding.ForwardingSelectionRoute
 import com.cbgm.sparrow.feature.contacts.device.rememberDeviceContactEditLauncher
 import com.cbgm.sparrow.feature.contacts.device.rememberDeviceContactsPermissionRequest
+import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.common_copied
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -99,6 +101,7 @@ fun DirectConversationRoute(
             historyState = historyState,
             waitingForRoute = waitingForRoute,
             onUiEvent = viewModel::onUiEvent,
+            onTextCopied = { viewModel.showConfirmation(Res.string.common_copied) },
             onForwardMessageRequested = { messageId -> forwardingMessageId = messageId },
             targetMessageId = targetMessageId,
             onUpdatePhoneBook =

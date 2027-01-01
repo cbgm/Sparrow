@@ -5,16 +5,72 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Sparrow uses the camera to take your profile picture.</string>
+	<string>Sparrow uses the camera when you take a photo or video to send, take your profile picture or scan a QR code.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Sparrow uses your photo library to choose your profile picture.</string>
+	<string>Sparrow uses your photo library when you choose photos or videos to send or a profile picture.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Sparrow adds photos and videos to your photo library when you choose to save them.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Sparrow uses your location only when you choose to share your current location.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Sparrow needs microphone access to record voice messages.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>Sparrow uses on-device speech recognition when you choose to transcribe a voice message.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Sparrow shows which of your contacts use Sparrow, and adds or updates contacts in your phone book when you ask it to.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to unlock Sparrow.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<true/>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Files to send</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.image</string>
+				<string>public.movie</string>
+				<string>public.data</string>
+			</array>
+		</dict>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.cbgm.sparrow.message-check</string>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>Sparrow share extension</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>sparrow-share</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(FIREBASE_URL_SCHEME)</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

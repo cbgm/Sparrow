@@ -20,7 +20,6 @@
     <string name="feature_applock_pattern_verification_failed">Could not verify the pattern. Try again.</string>
     <string name="feature_applock_draw_unlock_pattern">Draw your unlock pattern</string>
     <string name="feature_applock_wiping_data">Erasing app data…</string>
-    <string name="feature_applock_wiped_data">App data erased. Close and reopen Sparrow.</string>
     <string name="feature_applock_wipe_failed">Could not erase app data. Try again.</string>
     <string name="feature_applock_action_failed">Could not update app-lock settings. Try again.</string>
     <string name="feature_applock_timeout_section">Lock behavior</string>

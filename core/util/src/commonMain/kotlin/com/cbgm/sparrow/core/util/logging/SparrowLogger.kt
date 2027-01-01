@@ -10,6 +10,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlin.concurrent.Volatile
 import kotlin.time.Duration.Companion.milliseconds
 
 interface SparrowLogger {
@@ -31,8 +32,10 @@ object SparrowLog {
     // and repeated events are not conflated. AppNavigation is the only collector.
     private val errorQueue = Channel<String>(Channel.UNLIMITED)
     private val hintQueue = Channel<String>(Channel.UNLIMITED)
+    private val confirmationQueue = Channel<String>(Channel.UNLIMITED)
     val errors: Flow<String> = errorQueue.receiveAsFlow()
     val hints: Flow<String> = hintQueue.receiveAsFlow()
+    val confirmations: Flow<String> = confirmationQueue.receiveAsFlow()
 
     // An error logged before Koin installs the persistent sink must still reach it.
     // A failed sink call is retried rather than discarding this record.
@@ -46,6 +49,9 @@ object SparrowLog {
     private val pendingErrors = Channel<PendingError>(Channel.UNLIMITED)
     private val sinkInstalled = Channel<Unit>(Channel.CONFLATED)
     private val persistenceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    // Resolves messages whose text is only read later (translations), so leaving the screen that sent one never drops it.
+    private val feedbackScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     init {
         persistenceScope.launch {
@@ -102,6 +108,23 @@ object SparrowLog {
     /** Informational feedback is not an error and does not pollute the developer error log. */
     fun hint(message: String) {
         if (message.isNotBlank()) hintQueue.trySend(message)
+    }
+
+    /** A one-word confirmation such as "Copied": shown only for a moment, smaller than a hint. */
+    fun confirm(message: String) {
+        if (message.isNotBlank()) confirmationQueue.trySend(message)
+    }
+
+    fun showError(message: suspend () -> String) {
+        feedbackScope.launch { showError(message()) }
+    }
+
+    fun hint(message: suspend () -> String) {
+        feedbackScope.launch { hint(message()) }
+    }
+
+    fun confirm(message: suspend () -> String) {
+        feedbackScope.launch { confirm(message()) }
     }
 
     fun withTag(tag: String): SparrowLogger {

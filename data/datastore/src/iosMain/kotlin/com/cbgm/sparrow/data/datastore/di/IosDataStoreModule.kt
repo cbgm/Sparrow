@@ -1,25 +1,26 @@
 package com.cbgm.sparrow.data.datastore.di
 
+import com.cbgm.sparrow.core.util.device.applicationSupportPath
 import com.cbgm.sparrow.data.datastore.SPARROW_DATA_STORE_FILE_NAME
 import com.cbgm.sparrow.data.datastore.createSparrowDataStore
+import com.cbgm.sparrow.data.datastore.group.GroupAvatarFileStore
 import org.koin.dsl.module
-import platform.Foundation.NSApplicationSupportDirectory
-import platform.Foundation.NSFileManager
-import platform.Foundation.NSUserDomainMask
 
+// One per process, not per dependency injection start: DataStore allows only one instance per file, and a reload inside
+// the running app (AppReload.kt, after a restore) starts dependency injection again.
+private val processDataStore by lazy {
+    createSparrowDataStore(filePath = "${applicationSupportPath()}/$SPARROW_DATA_STORE_FILE_NAME")
+}
+
+/** The iOS counterpart of androidDataStoreModule; both files live in the app's Application Support folder. */
 val iosDataStoreModule =
     module {
+        single { processDataStore }
         single {
-            val directory =
-                requireNotNull(
-                    NSFileManager.defaultManager.URLForDirectory(
-                        directory = NSApplicationSupportDirectory,
-                        inDomain = NSUserDomainMask,
-                        appropriateForURL = null,
-                        create = true,
-                        error = null
-                    )?.path
-                )
-            createSparrowDataStore(filePath = "$directory/$SPARROW_DATA_STORE_FILE_NAME")
+            GroupAvatarFileStore(
+                rootDirectory = applicationSupportPath(),
+                cryptoHash = get(),
+                fileSystem = get()
+            )
         }
     }

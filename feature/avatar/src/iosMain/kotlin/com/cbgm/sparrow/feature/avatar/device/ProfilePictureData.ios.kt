@@ -3,10 +3,12 @@ package com.cbgm.sparrow.feature.avatar.device
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.useContents
 import kotlinx.cinterop.usePinned
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
 import platform.Foundation.NSData
+import platform.Foundation.create
 import platform.UIKit.UIGraphicsBeginImageContextWithOptions
 import platform.UIKit.UIGraphicsEndImageContext
 import platform.UIKit.UIGraphicsGetImageFromCurrentImageContext
@@ -16,8 +18,7 @@ import platform.posix.memcpy
 
 @OptIn(ExperimentalForeignApi::class)
 internal fun UIImage.normalizedProfilePictureBytes(): ByteArray? {
-    val width = size.width
-    val height = size.height
+    val (width, height) = size.useContents { width to height }
 
     if (width <= 0.0 || height <= 0.0) {
         return null

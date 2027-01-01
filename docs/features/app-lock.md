@@ -42,7 +42,7 @@ The wipe only happens when Sparrow itself runs. A forensic copy of the phone's f
 `WipeAppDataUseCase` → `AppDataWipeRepository` → the platform `AppDataWipeDataSource`:
 
 - **Android** (`AndroidAppDataWipeDataSource`) first destroys the database key (`DatabaseKeyProtection.erase`), so the encrypted database is unreadable at once, then deletes the App Lock key and calls `ActivityManager.clearApplicationUserData()`, which clears databases, files, settings and the app's Keystore keys and ends the process.
-- **iOS** (`IosAppDataWipeDataSource`) deletes every Keychain item of the app, the files in its container and its user defaults; iOS lets no app end itself, so the screen asks to close and reopen Sparrow. A small install marker lets a new installation discard a Keychain key left behind by uninstalling.
+- **iOS** (`IosAppDataWipeDataSource`) deletes every Keychain item of the app first (the generic passwords must go, the rest is best effort), then the files in its container and its user defaults, and ends the process; the next start is a fresh install. A small install marker lets a new installation discard a Keychain key left behind by uninstalling.
 
 ## Limits
 

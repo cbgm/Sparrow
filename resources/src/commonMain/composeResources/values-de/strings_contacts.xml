@@ -33,7 +33,6 @@
     <string name="feature_contacts_not_linked">Nicht verknüpft</string>
     <string name="feature_contacts_return_to_contacts">Zurück zu den Kontakten</string>
     <string name="feature_contacts_safety_number">Sicherheitsnummer</string>
-    <string name="feature_contacts_sparrow_contact">Sparrow-Kontakt</string>
     <string name="feature_contacts_sparrow_contact_not_verified">Sparrow-Kontakt · nicht verifiziert</string>
     <string name="feature_contacts_sparrow_identity">Sparrow-Identität</string>
     <string name="feature_contacts_sparrow_keys_attach_later">Öffentliche Verschlüsselungs- und Signaturschlüssel können später durch den Import der Sparrow-Identität dieses Kontakts hinzugefügt werden.</string>

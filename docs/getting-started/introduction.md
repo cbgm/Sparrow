@@ -14,11 +14,11 @@ where the semantics are actually common.
 | Target | Status |
 |---|---|
 | Android | Usable development target and current product target |
-| iOS | Project/Xcode/KMP source sets exist, but important runtime/platform functionality is not implemented yet |
+| iOS | Runs on real iPhones (built by GitHub Actions, installed with Sideloadly); not on the App Store |
 | Server | JVM/Ktor services running in Docker |
 
-Do not interpret the presence of `iosMain` source sets as feature parity. The iOS host currently exists mainly so
-shared code can evolve toward multiplatform support.
+iOS shares the app code with Android. Where a platform differs (receiving while closed, the App Group for sharing,
+restarting after a restore), the feature pages say so.
 
 ## Client responsibilities
 

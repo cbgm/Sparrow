@@ -10,7 +10,8 @@
     <string name="feature_backup_messages_subtitle">Alle Nachrichten · %1$d Chats</string>
     <string name="feature_backup_attachments">Anhänge</string>
     <string name="feature_backup_attachments_subtitle">Bilder, Videos, Dateien, Sprache · %1$s</string>
-    <string name="feature_backup_create">Sicherung erstellen</string>
+    <string name="feature_backup_create">Sicherung speichern</string>
+    <string name="feature_backup_share">Sicherung teilen</string>
     <string name="feature_backup_restore_hint">Zum Wiederherstellen Sparrow installieren, auf der ersten Seite auf Wiederherstellen tippen und die Datei wählen.</string>
     <string name="feature_backup_password_title">Passwort für die Sicherung</string>
     <string name="feature_backup_password_description">Die Datei lässt sich nur mit diesem Passwort öffnen. Sparrow kann es nicht wiederherstellen.</string>
@@ -24,13 +25,13 @@
     <string name="feature_backup_failed">Die Sicherung konnte nicht erstellt werden. Es wurde nichts gespeichert.</string>
     <string name="feature_backup_restore_password_hint">Wähle deine Sicherungsdatei und gib ihr Passwort ein. Gib vorher deine Telefonnummer auf der Identitätsseite ein. Eine Sicherung vom Bildschirm „Sicherung“ bringt auch deine Chats und Gruppen zurück; eine ältere Sicherung nur der Identität stellt nur deine Schlüssel wieder her.</string>
     <string name="feature_backup_restore_failed">Die Sicherung konnte nicht wiederhergestellt werden. Prüfe die Datei und das Passwort und versuche es erneut.</string>
-    <string name="feature_backup_restore_invalid_phone">Gib eine gültige Telefonnummer ein, bevor du eine Sicherung wiederherstellst.</string>
+    <string name="feature_backup_restore_invalid_phone">Diese Sicherung enthält keine Telefonnummer. Gib deine auf dieser Seite ein und stelle dann erneut wieder her.</string>
     <string name="feature_backup_restore_data_failed">Deine Identität ist wiederhergestellt, die Chats aber nicht. Prüfe, ob die Sicherungsdatei vollständig ist.</string>
     <string name="feature_backup_restore_data_title">Sicherung wird wiederhergestellt</string>
     <string name="feature_backup_restore_older_app">Diese Sicherung wurde mit einer älteren Version von Sparrow erstellt und kann mit dieser nicht wiederhergestellt werden.</string>
     <plurals name="feature_backup_restore_data_progress">
-        <item quantity="one">%1$d Chat</item>
-        <item quantity="other">%1$d Chats</item>
+        <item quantity="one">%1$d Chat · %2$d %%</item>
+        <item quantity="other">%1$d Chats · %2$d %%</item>
     </plurals>
     <string name="feature_backup_repair_title">Deine Identität kann auf diesem Gerät nicht mehr verwendet werden</string>
     <string name="feature_backup_repair_message">Die Schlüssel deiner Identität auf diesem Telefon sind verloren, zum Beispiel nachdem die App-Daten auf ein anderes Telefon übertragen wurden oder sich die Displaysperre geändert hat. Deine Chats und Kontakte sind noch da. Stelle die Schlüssel aus deiner Sicherung wieder her, um alles zu behalten. Ohne Sicherung ist nur ein Zurücksetzen möglich, das alle Chats und Kontakte löscht.</string>

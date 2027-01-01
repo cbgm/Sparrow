@@ -16,7 +16,10 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -131,10 +134,17 @@ class HttpMailboxRemoteDataSourceTest {
     fun eachCircuitWaitsOnlyForItsOwnMailboxes() =
         runTest {
             val bodies = mutableListOf<String>()
+            val bodiesLock = Mutex()
+            val bothWaitsSent = CompletableDeferred<Unit>()
             val engine =
                 MockEngine { request ->
                     val body = (request.body as io.ktor.http.content.TextContent).text
-                    bodies += body
+                    // The first answer ends the other wait, so both are held until both have arrived.
+                    bodiesLock.withLock {
+                        bodies += body
+                        if (bodies.size == 2) bothWaitsSent.complete(Unit)
+                    }
+                    bothWaitsSent.await()
                     respond(
                         content = """{"ready":["${if ("box-a" in body) "box-a" else "box-b"}"]}""",
                         status = HttpStatusCode.OK,

@@ -53,6 +53,7 @@ import com.cbgm.sparrow.core.base.messagepart.ui.model.ImageUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.MessagePartUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.VideoUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.VoiceUi
+import com.cbgm.sparrow.core.base.messagepart.ui.model.partsOf
 import com.cbgm.sparrow.core.ui.component.SparrowAlertDialog
 import com.cbgm.sparrow.core.ui.component.SparrowDateRangeDialog
 import com.cbgm.sparrow.core.ui.component.SparrowDialogAction
@@ -122,10 +123,10 @@ fun AttachmentManagementScreen(
         uiState.attachments.filter(AttachmentManagementTab.MEDIA::contains)
     }
     val fileItems = remember(uiState.attachments) {
-        uiState.attachments.filterIsInstance<FileUi>()
+        uiState.attachments.partsOf(FileUi::class)
     }
     val voiceItems = remember(uiState.attachments) {
-        uiState.attachments.filterIsInstance<VoiceUi>()
+        uiState.attachments.partsOf(VoiceUi::class)
     }
     val onAttachmentClick = remember(onUiEvent) {
         { id: String -> onUiEvent(AttachmentManagementUiEvent.AttachmentClicked(id)) }

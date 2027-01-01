@@ -6,6 +6,7 @@
     <string name="feature_settings_danger_zone_description">Diese Aktionen sind destruktiv und nur für lokale Debugging-Zwecke vorgesehen.</string>
     <string name="feature_settings_simulate_key_loss">Verlust des Identitätsschlüssels simulieren</string>
     <string name="feature_settings_simulate_key_loss_done">Keystore-Schlüssel entfernt.</string>
+    <string name="feature_settings_clear_local_data_done">Einstellungen auf den Stand nach der Installation zurückgesetzt.</string>
     <string name="feature_settings_data_disclaimer">Datenschutzhinweis</string>
     <string name="feature_settings_data_disclaimer_subtitle">Welche Daten Sparrow lokal und in der Server-Infrastruktur speichert</string>
     <string name="feature_settings_developer_menu">Entwicklermenü</string>

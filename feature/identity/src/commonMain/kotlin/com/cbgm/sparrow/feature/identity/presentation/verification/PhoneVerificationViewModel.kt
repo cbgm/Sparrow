@@ -20,14 +20,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The SMS verification shown for "Approve and create" and "Restore". It only verifies: the
@@ -115,7 +115,7 @@ class PhoneVerificationViewModel(
         sending?.cancel()
         sending =
             scope.launch {
-                reserveSlot()
+                reserveSlotRetrying()
                     .onSuccess { status ->
                         when (status) {
                             is PhoneVerificationSlotStatus.Reserved -> {
@@ -140,6 +140,19 @@ class PhoneVerificationViewModel(
             }
     }
 
+    // The first request after the app started often fails while the connection to the network is still being set up;
+    // it showed "could not be sent" although the next try a moment later worked.
+    private suspend fun reserveSlotRetrying(): Result<PhoneVerificationSlotStatus> {
+        var result = reserveSlot()
+        var attempt = 1
+        while (result.isFailure && attempt < RESERVE_ATTEMPTS) {
+            delay((RESERVE_RETRY_DELAY_MILLISECONDS * attempt).milliseconds)
+            attempt++
+            result = reserveSlot()
+        }
+        return result
+    }
+
     private fun dismiss() {
         if (_uiState.value.stage != PhoneVerificationStageUi.CONFIRMING) {
             finish(PhoneVerificationResultUi.Cancelled)
@@ -151,10 +164,17 @@ class PhoneVerificationViewModel(
         val phoneNumber = _uiState.value.phoneNumber
         _uiState.update { it.copy(stage = PhoneVerificationStageUi.SENDING, code = "") }
         sending?.cancel()
+        verificationId = null
         sending =
             scope.launch {
                 sendCode(phoneNumber).collect { result ->
                     result.onSuccess(::onStep).onFailure { error ->
+                        // The SMS went out already: a later step failing is no failed send; the code is typed instead.
+                        if (verificationId != null) {
+                            logger.warn { "Verification step after sending failed: ${error.message}" }
+                            _uiState.update { it.copy(stage = PhoneVerificationStageUi.CODE, code = "") }
+                            return@onFailure
+                        }
                         logger.warn { "Verification code could not be sent: ${error.message}" }
                         // Back to "Verify", so sending can be retried.
                         _uiState.update {
@@ -217,11 +237,9 @@ class PhoneVerificationViewModel(
         _result.value = result
     }
 
-    private suspend fun showError(resource: StringResource) {
-        SparrowLog.showError(getString(resource))
-    }
-
     private companion object {
         const val RESEND_DELAY_SECONDS = 60
+        const val RESERVE_ATTEMPTS = 3
+        const val RESERVE_RETRY_DELAY_MILLISECONDS = 1_500L
     }
 }

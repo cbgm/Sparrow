@@ -1,4 +1,5 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
 plugins {
     alias(libs.plugins.sparrow.kmp.compose.feature)
@@ -23,6 +24,19 @@ buildkonfig {
         // The app's Firebase project for the phone sign-in (no google-services.json).
         buildConfigField(STRING, "FIREBASE_APP_ID", localProperties.get(key = "FIREBASE_APP_ID", defaultValue = ""), const = true)
         buildConfigField(STRING, "FIREBASE_API_KEY", localProperties.get(key = "FIREBASE_API_KEY", defaultValue = ""), const = true)
+        // The iOS app is its own app in the same Firebase project (bundle ID com.cbgm.sparrow.Sparrow).
+        buildConfigField(
+            STRING,
+            "FIREBASE_IOS_APP_ID",
+            localProperties.get(key = "FIREBASE_IOS_APP_ID", defaultValue = ""),
+            const = true
+        )
+        buildConfigField(
+            STRING,
+            "FIREBASE_IOS_API_KEY",
+            localProperties.get(key = "FIREBASE_IOS_API_KEY", defaultValue = ""),
+            const = true
+        )
         buildConfigField(
             STRING,
             "FIREBASE_PROJECT_ID",
@@ -55,6 +69,19 @@ buildkonfig {
         // The app's Firebase project for the phone sign-in (no google-services.json).
         buildConfigField(STRING, "FIREBASE_APP_ID", localProperties.get(key = "FIREBASE_APP_ID", defaultValue = ""), const = true)
         buildConfigField(STRING, "FIREBASE_API_KEY", localProperties.get(key = "FIREBASE_API_KEY", defaultValue = ""), const = true)
+        // The iOS app is its own app in the same Firebase project (bundle ID com.cbgm.sparrow.Sparrow).
+        buildConfigField(
+            STRING,
+            "FIREBASE_IOS_APP_ID",
+            localProperties.get(key = "FIREBASE_IOS_APP_ID", defaultValue = ""),
+            const = true
+        )
+        buildConfigField(
+            STRING,
+            "FIREBASE_IOS_API_KEY",
+            localProperties.get(key = "FIREBASE_IOS_API_KEY", defaultValue = ""),
+            const = true
+        )
         buildConfigField(
             STRING,
             "FIREBASE_PROJECT_ID",
@@ -71,6 +98,15 @@ kotlin {
 
         androidResources {
             enable = true
+        }
+    }
+
+    // The iOS app imports the shared code as one framework named Shared (iosApp/iosApp/ContentView.swift).
+    // iOS targets exist only on a Mac (SparrowKmpLibraryPlugin), so elsewhere this configures nothing.
+    targets.withType<KotlinNativeTarget>().configureEach {
+        binaries.framework {
+            baseName = "Shared"
+            isStatic = true
         }
     }
 
@@ -131,6 +167,11 @@ kotlin {
 
             implementation(libs.koin.android)
             implementation(libs.koin.androidx.workmanager)
+            implementation(libs.okio)
+        }
+
+        iosMain.dependencies {
+            implementation(projects.data.database)
             implementation(libs.okio)
         }
 

@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 
 class ExpenseDetailViewModel(
     savedStateHandle: SavedStateHandle,
@@ -51,7 +50,7 @@ class ExpenseDetailViewModel(
             }
             .catch { error ->
                 logger.error(error) { "Expense could not be loaded" }
-                SparrowLog.showError(getString(Res.string.feature_expenses_load_failed))
+                showError(Res.string.feature_expenses_load_failed)
                 navigator.popBackStack()
             }.stateIn(
                 scope = viewModelScope,
@@ -74,7 +73,7 @@ class ExpenseDetailViewModel(
             submitRequest(ExpenseRequest.Delete(groupId, expense))
                 .onFailure { error ->
                     logger.error(error) { "Expense could not be deleted" }
-                    SparrowLog.showError(getString(Res.string.feature_expenses_delete_failed))
+                    showError(Res.string.feature_expenses_delete_failed)
                 }
         }
     }

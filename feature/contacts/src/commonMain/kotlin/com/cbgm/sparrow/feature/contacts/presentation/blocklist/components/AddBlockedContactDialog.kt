@@ -46,7 +46,6 @@ import com.cbgm.sparrow.resources.feature_contacts_add_blocked_contact
 import com.cbgm.sparrow.resources.feature_contacts_no_contacts_to_block
 import com.cbgm.sparrow.resources.feature_contacts_no_phone_number
 import com.cbgm.sparrow.resources.feature_contacts_phone_number
-import com.cbgm.sparrow.resources.feature_contacts_sparrow_contact
 import com.cbgm.sparrow.resources.feature_contacts_unnamed_contact
 import com.cbgm.sparrow.resources.feature_identity_recovery_block_action
 import org.jetbrains.compose.resources.stringResource
@@ -211,9 +210,4 @@ fun AddBlockedContactDialog(
 
 @Composable
 private fun ContactUi.subtitle(): String =
-    preferredPhoneNumber
-        ?: if (hasSparrowIdentity) {
-            stringResource(Res.string.feature_contacts_sparrow_contact)
-        } else {
-            stringResource(Res.string.feature_contacts_no_phone_number)
-        }
+    preferredPhoneNumber ?: stringResource(Res.string.feature_contacts_no_phone_number)

@@ -21,8 +21,17 @@ fun NavHostController.bind(navigator: AppNavigator) {
     LaunchedEffect(navigator.navigationEvents, lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             navigator.navigationEvents.collect { event ->
-                // Ignore navigation requests while the current entry is transitioning.
-                if (currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED) handle(event)
+                when {
+                    // The app's own navigation (after startup, an unlock) must not be lost: it waits for the screen.
+                    // Dropped, startup stayed on its empty screen (iOS, started from the share sheet).
+                    event is AppNavigationEvent.NavigateTo && event.whenSettled -> {
+                        awaitCurrentEntryResumed()
+                        handle(event)
+                    }
+
+                    // A tap's navigation is ignored while the current entry is transitioning (no double navigation).
+                    currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED -> handle(event)
+                }
             }
         }
     }

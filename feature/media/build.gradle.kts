@@ -45,6 +45,7 @@ kotlin {
         if (isMacOs) {
             iosMain.dependencies {
                 implementation(libs.coil.compose)
+                implementation(libs.okio)
             }
         }
 

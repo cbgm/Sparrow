@@ -1,6 +1,8 @@
 package com.cbgm.sparrow.feature.backup.device
 
+import android.content.ContentResolver
 import android.content.Context
+import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import androidx.core.net.toUri
@@ -9,6 +11,7 @@ import okio.Sink
 import okio.Source
 import okio.sink
 import okio.source
+import java.io.File
 
 /**
  * Writes to and reads from the document Android's file picker created or opened; Sparrow needs no storage permission
@@ -34,6 +37,24 @@ internal class AndroidBackupDocumentDataSource(
         }
 
     override fun delete(destination: String) {
-        DocumentsContract.deleteDocument(context.contentResolver, destination.toUri())
+        val uri = destination.toUri()
+        if (uri.scheme == ContentResolver.SCHEME_FILE) {
+            uri.path?.let(::File)?.delete()
+        } else {
+            DocumentsContract.deleteDocument(context.contentResolver, uri)
+        }
+    }
+
+    // A file address: the content resolver writes it directly, and BackupFileProvider shares it.
+    override fun shareDestination(fileName: String): String {
+        val folder = File(context.cacheDir, SHARE_FOLDER)
+        folder.deleteRecursively()
+        check(folder.mkdirs()) { "Cannot create the folder for shared backups" }
+        return Uri.fromFile(File(folder, fileName)).toString()
+    }
+
+    private companion object {
+        /** Also in res/xml/backup_file_paths.xml. */
+        const val SHARE_FOLDER = "backup-share"
     }
 }

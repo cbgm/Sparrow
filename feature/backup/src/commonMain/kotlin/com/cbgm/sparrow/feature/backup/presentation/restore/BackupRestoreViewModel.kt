@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.backup.presentation.restore
 
 import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
-import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromOlderAppException
 import com.cbgm.sparrow.feature.backup.domain.model.OpenedBackup
@@ -25,11 +24,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
 
 /**
  * Restore from a backup document, shown on top of the onboarding screen: pick it, enter its password, verify the
- * phone number, then store the identity and, for a full backup, everything else before the app starts again.
+ * phone number, then store the identity and, for a full backup, everything else before the app starts again. The number
+ * and name come from the backup; only an older backup without them needs the ones typed on the phone page.
  */
 class BackupRestoreViewModel(
     private val normalizePhoneNumber: NormalizeLocalPhoneNumberUseCase,
@@ -59,14 +58,13 @@ class BackupRestoreViewModel(
         }
     }
 
-    /** Starts with the number and name entered on the phone page; the system file picker opens next. */
+    /**
+     * Starts with what is typed on the phone page, possibly nothing, which only an older backup without its owner
+     * needs; the system file picker opens next.
+     */
     fun start(phoneNumber: String, name: String) {
         if (_uiState.value.stage != BackupRestoreStageUi.IDLE) return
-        this@BackupRestoreViewModel.phoneNumber = normalizePhoneNumber(phoneNumber).getOrElse {
-            dismiss()
-            viewModelScope.launch { report(Res.string.feature_backup_restore_invalid_phone) }
-            return
-        }
+        this@BackupRestoreViewModel.phoneNumber = phoneNumber
         this@BackupRestoreViewModel.name = name
         _uiState.value = BackupRestoreUiState(stage = BackupRestoreStageUi.SELECTING)
     }
@@ -91,6 +89,18 @@ class BackupRestoreViewModel(
         _uiState.value = BackupRestoreUiState(stage = BackupRestoreStageUi.RESTORING)
         viewModelScope.launch {
             openBackup(document, password).onSuccess { read ->
+                // The backup's own number and name; the typed ones only for an older backup without them.
+                val owner = read.owner
+                val verifiedNumber = normalizePhoneNumber(owner?.phoneNumber ?: phoneNumber).getOrNull()
+                if (verifiedNumber == null) {
+                    read.keys.wipe()
+                    password.fill('\u0000')
+                    dismiss()
+                    showError(Res.string.feature_backup_restore_invalid_phone)
+                    return@onSuccess
+                }
+                phoneNumber = verifiedNumber
+                name = owner?.name?.takeIf(String::isNotBlank) ?: name
                 backup = read
                 if (read is OpenedBackup.Full) this@BackupRestoreViewModel.password = password else password.fill('\u0000')
                 _uiState.value = BackupRestoreUiState(stage = BackupRestoreStageUi.VERIFYING)
@@ -98,7 +108,7 @@ class BackupRestoreViewModel(
             }.onFailure { error ->
                 password.fill('\u0000')
                 _uiState.value = BackupRestoreUiState(stage = BackupRestoreStageUi.PASSWORD)
-                report(openFailureMessage(error))
+                showError(openFailureMessage(error))
             }
         }
     }
@@ -126,7 +136,7 @@ class BackupRestoreViewModel(
             if (backup is OpenedBackup.Full) restoreData(backup) else complete()
         }.onFailure {
             dismiss()
-            report(Res.string.feature_backup_restore_failed)
+            showError(Res.string.feature_backup_restore_failed)
         }
     }
 
@@ -143,7 +153,7 @@ class BackupRestoreViewModel(
         }.onFailure {
             // The identity is stored; the user carries on with it, without the chats.
             complete()
-            report(Res.string.feature_backup_restore_data_failed)
+            showError(Res.string.feature_backup_restore_data_failed)
         }
     }
 
@@ -172,10 +182,6 @@ class BackupRestoreViewModel(
     private fun dismiss() {
         clearSensitiveData()
         _uiState.value = BackupRestoreUiState(stage = BackupRestoreStageUi.DISMISSED)
-    }
-
-    private suspend fun report(resource: StringResource) {
-        SparrowLog.showError(getString(resource))
     }
 
     private fun clearSensitiveData() {

@@ -11,6 +11,8 @@ data class BackupUiState(
     val passwordRepeat: String = "",
     /** Raised by one each time the system file picker has to open. */
     val destinationRequest: Int = 0,
+    /** The address of a backup made for sharing, while the share sheet is open for it. */
+    val sharedBackup: String? = null,
     val isCreating: Boolean = false,
     val result: BackupResultUi? = null
 ) {

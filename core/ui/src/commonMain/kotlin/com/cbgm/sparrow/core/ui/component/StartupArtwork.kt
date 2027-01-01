@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -124,6 +125,38 @@ fun SparrowAnimation(
                         drawRing(frame.ring, shapes, primary)
                         drawRing(pulseRing, shapes, primary)
                     }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The finished mark, filled like the splash icon, as a progress display: the shield fills with the primary colour from
+ * the bottom while [progress] runs from 0 to 1 and stays a pale tint above; the head is always full.
+ */
+@Composable
+fun SparrowMarkProgress(
+    progress: Float,
+    modifier: Modifier = Modifier
+) {
+    val primary = MaterialTheme.colorScheme.primary
+    val background = MaterialTheme.colorScheme.background
+    val shapes = remember { SparrowShapes() }
+
+    Canvas(modifier = modifier.aspectRatio(1f)) {
+        val unit = min(size.width, size.height) / VIEWPORT
+        translate(left = (size.width - VIEWPORT * unit) / 2f, top = (size.height - VIEWPORT * unit) / 2f) {
+            scale(unit, pivot = Offset.Zero) {
+                drawPath(shapes.shield, primary, alpha = PROGRESS_TRACK_ALPHA)
+                clipRect(top = lerp(SHIELD_BOTTOM, SHIELD_TOP, progress), right = VIEWPORT, bottom = VIEWPORT) {
+                    drawPath(shapes.shield, primary)
+                }
+                drawPath(shapes.innerShield, background, style = Stroke(width = SPLASH_CUT_WIDTH))
+                head(Offset(HEAD_X, SHIELD_HEAD_Y), SHIELD_HEAD_SCALE) {
+                    drawPath(shapes.head, primary)
+                    drawPath(shapes.eye, background)
+                    drawPath(shapes.beakLine, background, style = Stroke(SPLASH_CUT_WIDTH, cap = StrokeCap.Round))
                 }
             }
         }
@@ -282,7 +315,7 @@ private fun Offset.rotatedAround(
     return Offset(center.x + dx * cos(radians) - dy * sin(radians), center.y + dx * sin(radians) + dy * cos(radians))
 }
 
-/** Where everything stands [millis] into the animation. */
+/** Where everything stands at one moment of the animation. */
 private class SparrowFrame(
     val visibility: Float,
     val offsetX: Float,
@@ -332,6 +365,7 @@ private class SparrowShapes {
     val beakLine = path(BEAK_LINE)
     val innerShield = path(INNER_SHIELD)
     val ring = path(RING)
+    val shield = path(SHIELD)
 
     private fun path(data: String): Path = PathParser().parsePathString(data).toPath()
 }
@@ -356,6 +390,12 @@ private const val FIRST_PULSE_DELAY_MILLIS = 1720L
 private const val PULSE_BUMP = 0.018f
 private const val PULSE_BUMP_RISE = 0.12f
 private const val PULSE_BUMP_FALL = 0.4f
+private const val SHIELD_TOP = 326f
+private const val SHIELD_BOTTOM = 846f
+private const val SHIELD_HEAD_Y = 372f
+private const val SHIELD_HEAD_SCALE = 1.1f
+private const val SPLASH_CUT_WIDTH = 7f
+private const val PROGRESS_TRACK_ALPHA = 0.25f
 
 /** Flying left wing, clockwise: shoulder, three feather tips with the notches between them, wing root. */
 private val FlightCorners =
@@ -401,10 +441,26 @@ private const val RING =
     "M500 358 C412.5 360 315 348 250 324 C242.5 440 250 560 307.5 660 C355 742 425 800 500 846 " +
         "C575 800 645 742 692.5 660 C750 560 757.5 440 750 324 C685 348 587.5 360 500 358 Z"
 
+/** The filled shield of the splash icon. */
+private const val SHIELD =
+    "M500 358 C412.5 360 315 348 250 326 C247.5 358 246.2 390 247.5 420 C248.8 450 251.2 476 257.5 500 " +
+        "C263.8 526 270 554 280 580 C290 606 302.5 634 320 660 C337.5 686 356.2 712 377.5 736 " +
+        "C410 774 452.5 816 500 846 C547.5 816 590 774 622.5 736 C643.8 712 662.5 686 680 660 " +
+        "C697.5 634 710 606 720 580 C730 554 736.2 526 742.5 500 C748.8 476 751.2 450 752.5 420 " +
+        "C753.8 390 752.5 358 750 326 C685 348 587.5 360 500 358 Z"
+
 @Preview
 @Composable
 private fun SparrowAnimationPreview() {
     SparrowTheme {
         SparrowAnimation(modifier = Modifier.size(210.dp))
+    }
+}
+
+@Preview
+@Composable
+private fun SparrowMarkProgressPreview() {
+    SparrowTheme {
+        SparrowMarkProgress(progress = 0.42f, modifier = Modifier.size(210.dp))
     }
 }

@@ -22,6 +22,10 @@ kotlin {
             implementation(libs.okio)
         }
 
+        iosMain.dependencies {
+            implementation(libs.okio)
+        }
+
         commonTest.dependencies {
             implementation(libs.bundles.kmp.testing)
         }

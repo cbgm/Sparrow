@@ -16,9 +16,22 @@ The user never reads an exception message, a class name or a log tag.
 
 - `SparrowLog.error` / `logger.error`: Logcat and the developer error log (Settings → Developer) only.
 - `SparrowLog.showError(text)`: the only way an error reaches the user, always a translated string resource (EN and DE).
-  The red snackbar stays until the user dismisses it; the same text is not shown again for a minute after that.
-- In a ViewModel, `userFacingError(tag, failure, Res.string.…)` logs the failure for developers and returns the
-  translated sentence for the screen. Conversations use `ConversationErrors.report(Res.string.…, failure)`.
+  It stays until the user dismisses it; the same text is not shown again for a minute after that.
+- `SparrowLog.hint(text)`: information that is not an error ("Settings reset…", "Back online"); it goes away by itself.
+- `SparrowLog.confirm(text)`: a one-word confirmation such as "Copied", shown for one second.
+- In a ViewModel, `BaseViewModel.showError`, `showHint` and `showConfirmation` take the string resource. The text is
+  read in `SparrowLog`'s own scope, so a message sent right before the screen closes still shows. A copy in Compose calls
+  the screen's `onTextCopied`, which the route wires to `viewModel.showConfirmation(Res.string.common_copied)`; Compose
+  code never calls `SparrowLog` itself.
+- `userFacingError(tag, failure, Res.string.…)` logs the failure for developers and returns the translated sentence for
+  the screen. Conversations use `ConversationErrors.report(Res.string.…, failure)`.
+
+`GlobalFeedback.kt` (`:navigation`) shows all three for the whole app. Errors and hints use one bar along the bottom
+edge: full width, the top edge curving up, a line along the curve, and the Sparrow mark flying in with two speed lines.
+It is the theme's inverse surface (dark in the light theme, light in the dark theme); the line and the sparrow are the
+inverse primary colour for a hint and `inverseError` for an error, which also has a close button. A confirmation is a
+small pill of the same colours above the navigation bar. App-wide hints that no screen owns (offline, back online, a
+number to verify on a new network) come from `MainViewModel`.
 
 ### Expected failures are not errors
 

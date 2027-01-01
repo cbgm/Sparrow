@@ -189,24 +189,3 @@ private suspend fun <T> Task<T>.await(): T =
             }
         }
     }
-
-/** The app's Firebase project (FIREBASE_APP_ID, FIREBASE_API_KEY and FIREBASE_PROJECT_ID in local.properties). */
-class FirebaseProject(
-    val appId: String,
-    val apiKey: String,
-    val projectId: String
-) {
-    companion object {
-        /** Null unless all three values are set. */
-        fun of(
-            appId: String?,
-            apiKey: String?,
-            projectId: String?
-        ): FirebaseProject? =
-            if (appId.isNullOrBlank() || apiKey.isNullOrBlank() || projectId.isNullOrBlank()) {
-                null
-            } else {
-                FirebaseProject(appId, apiKey, projectId)
-            }
-    }
-}

@@ -50,14 +50,16 @@ class StartupViewModel(
                     route = AppRoute.ShareTarget,
                     popUpTo = AppRoute.Startup,
                     inclusive = true,
-                    below = listOf(AppRoute.Main)
+                    below = listOf(AppRoute.Main),
+                    whenSettled = true
                 )
             } else {
                 StartupTrace.event("StartupViewModel navigation to Main requested")
                 navigator.navigateTo(
                     route = AppRoute.Main,
                     popUpTo = AppRoute.Startup,
-                    inclusive = true
+                    inclusive = true,
+                    whenSettled = true
                 )
             }
         }

@@ -226,10 +226,10 @@ internal class VerifiedControlPlaneDirectoryState(
         // Fresh signed entries always come first, then the vouched ones. Retained stale entries are a
         // fallback only and must not outrank an endpoint from the latest snapshot.
         payload.controlPlanes.forEach { plane -> put(plane.baseUrl, plane.controlPlaneId) }
-        vouched.forEach { entry -> putIfAbsent(entry.plane.baseUrl, entry.plane.controlPlaneId) }
+        vouched.forEach { entry -> getOrPut(entry.plane.baseUrl) { entry.plane.controlPlaneId } }
         stalePlanes.values
             .sortedBy(StaleDirectoryPlaneDto::staleSinceEpochMilliseconds)
-            .forEach { stale -> putIfAbsent(stale.baseUrl, stale.controlPlaneId) }
+            .forEach { stale -> getOrPut(stale.baseUrl) { stale.controlPlaneId } }
     }
 
     private fun decodeStalePlanes(encoded: String?): Map<String, StaleDirectoryPlaneDto> {

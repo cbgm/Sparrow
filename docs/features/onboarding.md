@@ -36,6 +36,7 @@ flowchart LR
     T --> PHONE[Phone number + name]
     PHONE --> V[SMS verification]
     V --> ID[Create or restore identity]
+    ID -->|restored| MAIN
     ID --> TI[Tour intro]
     TI -->|Start tour| TOUR[Key-feature tour]
     TI -->|Skip| MAIN[Main application]
@@ -79,6 +80,8 @@ Cancelling the dialog creates or restores nothing; the verification cannot be sk
 
 ## Key-feature tour
 
+A restored identity already knows Sparrow: `OnboardingUiEvent.IdentityRestored` finishes onboarding without the tour.
+
 Once the identity exists (`OnboardingUiEvent.IdentityCreated`), `TourIntro` offers "A quick look around?": six
 short steps on a sample chat, about a minute. *Skip* finishes onboarding, *Start tour* opens `KeyFeatureTour`.
 The tour explains only what no screen explains by itself (`TourStep`):
@@ -98,8 +101,6 @@ step's try moves the tour on by itself. *Next* and swiping back move between ste
 
 ## Platform notes
 
-Android has the usable onboarding permission/phone/contact integrations and the Firebase-based SMS
-verification. Location permission for sharing the current location is requested at runtime by
-the attachment action rather than being a required onboarding permission. The KMP project
-contains iOS source sets, but iOS has no phone verification implementation yet and is not
-currently a usable client; it should not be documented as having completed onboarding parity.
+Android and iOS both have the onboarding permission, phone and contact integrations and the Firebase-based SMS
+verification; on iOS the receiving page shows a note instead of the choice. Location permission for sharing the current
+location is requested at runtime by the attachment action rather than being a required onboarding permission.

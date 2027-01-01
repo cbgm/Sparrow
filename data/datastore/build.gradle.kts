@@ -20,5 +20,9 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.koin.android)
         }
+
+        iosMain.dependencies {
+            implementation(projects.core.util)
+        }
     }
 }

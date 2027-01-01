@@ -39,6 +39,16 @@ interface ContactMergeRepository {
     ): Result<Unit>
 
     /**
+     * Stores the [phoneNumber] a direct message was sent from on a contact that has none, when the number derives to
+     * the bootstrap routing ID the contact was created for.
+     */
+    suspend fun storeSenderPhoneNumber(
+        peerId: String,
+        phoneNumber: String,
+        updatedAtEpochMilliseconds: Long
+    ): Result<Unit>
+
+    /**
      * The peer told its new [phoneNumber]. A contact from the phone book keeps the phone book's numbers: the next sync
      * would set them again.
      */

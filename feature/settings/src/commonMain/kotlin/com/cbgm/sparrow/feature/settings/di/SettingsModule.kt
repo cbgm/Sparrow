@@ -121,7 +121,19 @@ val settingsModule =
         }
 
         factory {
-            ClearLocalDataUseCase(settingsRepository = get(), resetDirectIdentitySetupMode = get(), clearContactBlocklist = get())
+            ClearLocalDataUseCase(
+                settingsRepository = get(),
+                setAppThemeMode = get(),
+                getAppLanguage = get(),
+                setAppLanguage = get(),
+                resetDirectIdentitySetupMode = get(),
+                clearContactBlocklist = get(),
+                setSemanticSearchEnabled = get(),
+                setLocalEmbeddingFeatureEnabled = get(),
+                setVoiceTranscriptionEnabled = get(),
+                setAppLockTimeout = get(),
+                setAppLockWipeAfterFailedAttempts = get()
+            )
         }
 
         factory {

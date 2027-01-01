@@ -3,7 +3,6 @@ package com.cbgm.sparrow.feature.chats.presentation
 import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
-import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.chats.presentation.create.model.ContactsFlowUiEvent
 import com.cbgm.sparrow.feature.conversationorchestration.api.ConversationOrchestrator
 import com.cbgm.sparrow.feature.conversationorchestration.api.awaitResult
@@ -14,7 +13,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.api.model.Conversation
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_contact_blocked
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 
 class ContactsFlowViewModel(
     private val orchestrator: ConversationOrchestrator
@@ -56,9 +54,9 @@ class ContactsFlowViewModel(
     }
 
     /** A blocked contact is not an error: the user is told and can unblock it right away. */
-    private suspend fun showBlockedContact(error: Throwable) {
+    private fun showBlockedContact(error: Throwable) {
         if ((error as? ConversationFailureException)?.failure?.reason != ConversationFailureReason.CONTACT_BLOCKED) return
-        SparrowLog.hint(getString(Res.string.feature_chats_contact_blocked))
+        showHint(Res.string.feature_chats_contact_blocked)
         navigator.navigateTo(AppRoute.BlockedContacts)
     }
 

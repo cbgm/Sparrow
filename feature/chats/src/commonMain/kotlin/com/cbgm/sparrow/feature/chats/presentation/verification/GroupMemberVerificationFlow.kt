@@ -14,6 +14,7 @@ import com.cbgm.sparrow.feature.media.presentation.scan.QrScanTile
 import com.cbgm.sparrow.resources.Res
 import com.cbgm.sparrow.resources.feature_chats_group_qr_identity_mismatch
 import com.cbgm.sparrow.resources.feature_chats_scan_identity_qr
+import com.cbgm.sparrow.resources.feature_contactimport_camera_permission_required
 import com.cbgm.sparrow.resources.feature_contactimport_invalid_identity_qr
 import com.cbgm.sparrow.resources.feature_contactimport_qr_verification_failed
 import com.cbgm.sparrow.resources.feature_contactimport_trust_and_verify
@@ -43,7 +44,8 @@ internal fun GroupMemberVerificationFlow(
         label = stringResource(Res.string.feature_chats_scan_identity_qr),
         enabled = enabled && !uiState.isProcessing,
         retryCount = uiState.scanAttempt,
-        onScanned = { value -> viewModel.onUiEvent(GroupMemberQrVerificationUiEvent.QrCodeScanned(value)) }
+        onScanned = { value -> viewModel.onUiEvent(GroupMemberQrVerificationUiEvent.QrCodeScanned(value)) },
+        onPermissionDenied = { viewModel.showHint(Res.string.feature_contactimport_camera_permission_required) }
     )
 
     ScannedIdentityConfirmationDialog(

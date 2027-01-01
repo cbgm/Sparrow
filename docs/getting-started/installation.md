@@ -24,7 +24,7 @@ Install:
 2. Android Studio and the Android SDK.
 3. JDK 17.
 4. Docker Desktop.
-5. Xcode only if you want to inspect the unfinished iOS host.
+5. Xcode is not needed: the iOS app is built by GitHub Actions (see [First build](first-build.md#ios-note)).
 
 The Android app can be developed normally on macOS. The server installer (`server/installer`, Control Plane +
 Community Node) opens the same window on Windows, macOS and Linux; it needs Python 3.9+ with Tk (on Linux usually
@@ -38,21 +38,21 @@ Create `local.properties` in the repository root if Android Studio did not creat
 entry and add:
 
 ```properties
-controlPlaneDirectoryUrl=https://gist.githubusercontent.com/cbgm/26bb9651e7d2d3fd464df02e8808387f/raw/522436a432e48b9f53f3210b76278e2217f126f8/gistfile1.txt
+CONTROL_PLANE_DIRECTORY_URL=https://gist.githubusercontent.com/cbgm/26bb9651e7d2d3fd464df02e8808387f/raw/522436a432e48b9f53f3210b76278e2217f126f8/gistfile1.txt
 ```
 
 Example on Windows:
 
 ```properties
 sdk.dir=C\\:\\Users\\Chris\\AppData\\Local\\Android\\Sdk
-controlPlaneDirectoryUrl=https://example.com/control-planes.json
+CONTROL_PLANE_DIRECTORY_URL=https://example.com/control-planes.json
 ```
 
 Example on macOS:
 
 ```properties
 sdk.dir=/Users/you/Library/Android/sdk
-controlPlaneDirectoryUrl=https://example.com/control-planes.json
+CONTROL_PLANE_DIRECTORY_URL=https://example.com/control-planes.json
 ```
 
 `local.properties` is local build configuration and should not be committed with machine-specific values.

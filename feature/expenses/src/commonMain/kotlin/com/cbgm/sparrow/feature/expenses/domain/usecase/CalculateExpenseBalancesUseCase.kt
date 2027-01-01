@@ -43,7 +43,7 @@ class CalculateExpenseBalancesUseCase {
         require(balancesByMember.values.fold(0L, ::addAmountsSafely) == 0L) {
             "Expense balances do not balance"
         }
-        return balancesByMember.toSortedMap().map { (memberId, amount) ->
+        return balancesByMember.entries.sortedBy { it.key }.map { (memberId, amount) ->
             ExpenseBalance(memberId, amount)
         }
     }

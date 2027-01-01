@@ -29,6 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.messagepart.ui.model.TextUi
+import com.cbgm.sparrow.core.base.messagepart.ui.model.partsOf
 import com.cbgm.sparrow.core.ui.component.SparrowDayRail
 import com.cbgm.sparrow.core.ui.component.SparrowDaySeparator
 import com.cbgm.sparrow.core.ui.component.rememberDayRailState
@@ -170,7 +171,7 @@ internal fun MessageList(
                                 MembershipSystemMessage(
                                     type = message.type,
                                     memberName = message.senderName,
-                                    phoneNumber = message.parts.filterIsInstance<TextUi>().firstOrNull()?.text,
+                                    phoneNumber = message.parts.partsOf(TextUi::class).firstOrNull()?.text,
                                     onUpdatePhoneBook =
                                         onUpdatePhoneBook.takeIf { message.offersPhoneBookUpdate }
                                 )

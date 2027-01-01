@@ -6,6 +6,7 @@ import platform.Foundation.NSCalendarUnitYear
 import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSTimeZone
+import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.localTimeZone
 
 @OptIn(ExperimentalForeignApi::class)

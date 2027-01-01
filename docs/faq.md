@@ -6,7 +6,7 @@ Yes: Sparrow 1.0 beta (`1.0.0-beta.1`) is the first public release, on the [GitH
 
 ## Which client is usable?
 
-Android. iOS source sets/Xcode host exist, but major runtime/platform functionality is still missing; iOS is not currently supported.
+Android and iOS. The iPhone app is built by GitHub Actions and installed with Sideloadly; it is not on the App Store (see [First build](getting-started/first-build.md#ios-note)).
 
 ## How do I know whether a server is healthy?
 

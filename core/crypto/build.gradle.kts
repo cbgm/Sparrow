@@ -18,6 +18,10 @@ kotlin {
             implementation(libs.okio)
         }
 
+        iosMain.dependencies {
+            implementation(projects.core.util)
+        }
+
         commonTest.dependencies {
             implementation(libs.bundles.kmp.testing)
         }

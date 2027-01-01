@@ -27,6 +27,17 @@ FIREBASE_API_KEY=AIza...
 FIREBASE_PROJECT_ID=sparrow-a9048
 ```
 
+The iOS app is its own app in the same project (bundle ID `com.cbgm.sparrow.Sparrow`), with its own app ID and API
+key (`GOOGLE_APP_ID` and `API_KEY` in its `GoogleService-Info.plist`, which is not committed either). The iOS
+workflow takes them from the repository variables of the same names. The iOS app starts Firebase through the
+Firebase iOS SDK (`iosApp/iosApp/FirebasePhoneSignIn.swift`), and Firebase's reCAPTCHA check returns through the URL
+scheme `app-` + the app ID with dashes for colons (`FIREBASE_URL_SCHEME` in `iosApp/Configuration/Config.xcconfig`).
+
+```properties
+FIREBASE_IOS_APP_ID=1:...:ios:...
+FIREBASE_IOS_API_KEY=AIza...
+```
+
 ### Phone verification in debug builds
 
 Sign-up verifies the phone number once by SMS (Firebase); it cannot be skipped, in debug builds

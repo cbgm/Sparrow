@@ -306,6 +306,21 @@ object SparrowIcons {
         )
     }
 
+    /** The Sparrow mark in flight, filled: both wings spread and the head with its beak. */
+    val Sparrow: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Sparrow",
+            defaultWidth = 36.dp,
+            defaultHeight = 12.dp,
+            viewportWidth = 840f,
+            viewportHeight = 280f
+        ).apply {
+            listOf(SparrowLeftWing, SparrowRightWing, SparrowHead).forEach { path ->
+                addPath(pathData = addPathNodes(path), fill = SolidColor(Color.Black))
+            }
+        }.build()
+    }
+
     private fun lineIcon(
         name: String,
         autoMirror: Boolean,
@@ -332,4 +347,13 @@ object SparrowIcons {
 
     private const val IconSize = 24f
     private const val StrokeWidth = 1.5f
+    private const val SparrowLeftWing =
+        "M410,210 Q231.9,65.5 6,26 Q52.9,55.3 96,90 Q66.6,99.8 38,112 Q86.6,119.1 134,132 Q114.3,148.2 96,166 " +
+            "Q145.9,162 196,164 Q284,242.2 398,272 Q404,241 410,210 Z"
+    private const val SparrowRightWing =
+        "M430,210 Q608.1,65.5 834,26 Q787.1,55.3 744,90 Q773.4,99.8 802,112 Q753.4,119.1 706,132 Q725.7,148.2 744,166 " +
+            "Q694.1,162 644,164 Q556,242.2 442,272 Q436,241 430,210 Z"
+    private const val SparrowHead =
+        "M334 92 L372 76 L360 52 C394 20 450 6 498 16 C532 22 556 40 568 62 L634 94 L572 120 C560 134 538 142 520 144 " +
+            "C512 170 500 192 486 204 C466 210 438 210 420 204 C394 188 374 166 360 136 C348 122 338 108 334 92 Z"
 }

@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.connection
 
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
+import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.preferences.TransportPreferencesLocalDataSource
@@ -14,7 +15,6 @@ import com.cbgm.sparrow.feature.messaging.domain.rule.PreferredNodeReturnPolicy
 import com.cbgm.sparrow.feature.messaging.domain.rule.isRecoverableConnectivityFailure
 import com.cbgm.sparrow.feature.messaging.domain.rule.isUnavailableNodeDirectory
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancelAndJoin
@@ -77,8 +77,8 @@ internal class HomeNodeConnection(
             return
         }
 
-        connectionLoopJob = applicationScope.launch(Dispatchers.IO) { runConnectionLoop() }
-        aliasClaimJob = applicationScope.launch(Dispatchers.IO) { aliasClaims.run() }
+        connectionLoopJob = applicationScope.launch(ioDispatcher) { runConnectionLoop() }
+        aliasClaimJob = applicationScope.launch(ioDispatcher) { aliasClaims.run() }
     }
 
     override suspend fun stop() {

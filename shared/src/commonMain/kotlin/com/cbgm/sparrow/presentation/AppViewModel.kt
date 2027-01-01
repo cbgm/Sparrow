@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.presentation
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.logging.StartupTrace
 import com.cbgm.sparrow.feature.applock.domain.usecase.KeepAppLockSettingsCurrentUseCase
@@ -16,7 +16,6 @@ import com.cbgm.sparrow.runtime.foreground.ForegroundRuntime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 
 class AppViewModel(
     private val foregroundRuntime: ForegroundRuntime,
@@ -26,7 +25,7 @@ class AppViewModel(
     private val takeReplacedDeviceLockNotice: TakeReplacedDeviceLockNoticeUseCase,
     private val lockApp: LockAppUseCase,
     keepAppLockSettingsCurrent: KeepAppLockSettingsCurrentUseCase
-) : ViewModel() {
+) : BaseViewModel() {
     private val logger = SparrowLog.withTag("AppViewModel")
 
     /** While the app lock is on, the app's content must not show up in the recent-apps preview. */
@@ -50,7 +49,7 @@ class AppViewModel(
     private fun notifyReplacedDeviceLock() {
         viewModelScope.launch {
             takeReplacedDeviceLockNotice()
-                .onSuccess { replaced -> if (replaced) SparrowLog.hint(getString(Res.string.feature_applock_replaced_device_lock)) }
+                .onSuccess { replaced -> if (replaced) showHint(Res.string.feature_applock_replaced_device_lock) }
                 .onFailure { error -> logger.warn(error) { "Could not check the replaced app lock" } }
         }
     }

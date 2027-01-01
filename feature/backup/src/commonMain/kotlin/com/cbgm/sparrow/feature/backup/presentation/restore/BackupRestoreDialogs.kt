@@ -6,7 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cbgm.sparrow.core.ui.device.document.OpenDocumentLauncher
 import com.cbgm.sparrow.feature.backup.presentation.restore.component.BackupRestorePasswordDialog
-import com.cbgm.sparrow.feature.backup.presentation.restore.component.BackupRestoreProgressDialog
+import com.cbgm.sparrow.feature.backup.presentation.restore.component.BackupRestoreProgressScreen
 import com.cbgm.sparrow.feature.backup.presentation.restore.model.BackupRestoreStageUi
 import com.cbgm.sparrow.feature.backup.presentation.restore.model.BackupRestoreUiEvent
 
@@ -36,5 +36,5 @@ fun BackupRestoreDialogs(
         onConfirm = { viewModel.onUiEvent(BackupRestoreUiEvent.ConfirmClicked) },
         onDismiss = { viewModel.onUiEvent(BackupRestoreUiEvent.DismissClicked) }
     )
-    BackupRestoreProgressDialog(state = state)
+    BackupRestoreProgressScreen(state = state)
 }

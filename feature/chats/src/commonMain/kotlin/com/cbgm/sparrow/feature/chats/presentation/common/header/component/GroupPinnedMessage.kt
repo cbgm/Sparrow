@@ -43,6 +43,7 @@ import com.cbgm.sparrow.core.base.messagepart.ui.model.LocationUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.PollUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.TextUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.VoiceUi
+import com.cbgm.sparrow.core.base.messagepart.ui.model.partsOf
 import com.cbgm.sparrow.core.ui.helper.darker
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
@@ -326,29 +327,29 @@ private fun PinnedMessageParts(
     onPollClose: (String, String) -> Unit
 ) {
     val parts = message.parts
-    parts.filterIsInstance<ExpenseBoardUi>().firstOrNull()?.let { board ->
+    parts.partsOf(ExpenseBoardUi::class).firstOrNull()?.let { board ->
         ExpenseBoardMessageContent(board = board, modifier = Modifier.fillMaxWidth())
     }
-    parts.filterIsInstance<ImageVideoUi>().takeIf(List<ImageVideoUi>::isNotEmpty)?.let { media ->
+    parts.partsOf(ImageVideoUi::class).takeIf(List<ImageVideoUi>::isNotEmpty)?.let { media ->
         PinnedMediaGrid(media = media, onMediaClick = onAttachmentClick)
     }
-    parts.filterIsInstance<FileUi>().takeIf(List<FileUi>::isNotEmpty)?.let { files ->
+    parts.partsOf(FileUi::class).takeIf(List<FileUi>::isNotEmpty)?.let { files ->
         PinnedFiles(files = files)
     }
-    parts.filterIsInstance<VoiceUi>().forEach { voice ->
+    parts.partsOf(VoiceUi::class).forEach { voice ->
         VoiceMessageBubbleBody(
             part = voice,
             modifier = Modifier.fillMaxWidth(),
             buttonColor = MaterialTheme.colorScheme.background.darker(0.98f)
         )
     }
-    parts.filterIsInstance<ContactUi>().forEach { contact ->
+    parts.partsOf(ContactUi::class).forEach { contact ->
         PinnedContact(contact = contact, onContactClick = onContactClick)
     }
-    parts.filterIsInstance<LocationUi>().forEach { location ->
+    parts.partsOf(LocationUi::class).forEach { location ->
         PinnedLocation(location = location, onClick = { onAttachmentClick(location.id) })
     }
-    parts.filterIsInstance<PollUi>().forEach { poll ->
+    parts.partsOf(PollUi::class).forEach { poll ->
         PollMessageContent(
             part = poll,
             onVoteSubmit = { selectedOptionIds ->
@@ -375,10 +376,10 @@ private fun MessageBubbleUi.pinnedPreviewText(fallback: String): String =
         ?.text
         ?.trim()
         ?.takeIf(String::isNotBlank)
-        ?: parts.filterIsInstance<PollUi>().firstOrNull()?.question?.trim()
+        ?: parts.partsOf(PollUi::class).firstOrNull()?.question?.trim()
             ?.takeIf(String::isNotBlank)
-        ?: parts.filterIsInstance<FileUi>().firstOrNull()?.fileName?.takeIf(String::isNotBlank)
-        ?: parts.filterIsInstance<ContactUi>().firstOrNull()
+        ?: parts.partsOf(FileUi::class).firstOrNull()?.fileName?.takeIf(String::isNotBlank)
+        ?: parts.partsOf(ContactUi::class).firstOrNull()
             ?.let { contact -> contact.displayName ?: contact.phoneNumber }
         ?: fallback
 

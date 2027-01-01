@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.messaging.di
 import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.core.crypto.sealing.SealedMessageCipher
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.data.datastore.DeviceBoundPreferenceKeys
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.controlplane.AliasClaimRegistrar
@@ -48,6 +49,7 @@ import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneAttestationRepo
 import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneNumberBindingRepository
 import io.ktor.client.HttpClient
 import org.koin.core.qualifier.named
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 /** The Control Planes: their addresses, health, directory and the requests that go to them through relays. */
@@ -100,7 +102,7 @@ internal val controlPlaneModule =
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER))
             )
         }
-        single { PhoneAttestationStateDataSource() }
+        single { PhoneAttestationStateDataSource(dataStore = get()) } bind DeviceBoundPreferenceKeys::class
         single<PhoneNumberBindingRepository> { PhoneNumberBindingRepositoryImpl(aliasClaims = get(), localIdentity = get()) }
         single<PhoneAttestationRepository> {
             PhoneAttestationRepositoryImpl(remoteDataSource = get(), stateDataSource = get())

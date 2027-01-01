@@ -59,7 +59,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 
 class GroupVerificationViewModel(
     private val savedStateHandle: SavedStateHandle,
@@ -523,7 +522,7 @@ class GroupVerificationViewModel(
             orchestrator.awaitResult(GroupAdministrationCommand.AddMembers(conversationId, setOf(contactId)))
                 .onSuccess {
                     memberManagementState.update { state -> state.copy(isUpdating = false) }
-                    SparrowLog.hint(getString(Res.string.feature_chats_group_invitation_resent))
+                    showHint(Res.string.feature_chats_group_invitation_resent)
                 }.onFailure { error ->
                     val text = userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_invitation_resend_failed)
                     memberManagementState.update { state -> state.copy(isUpdating = false, errorMessage = text) }
@@ -536,7 +535,7 @@ class GroupVerificationViewModel(
         if (!uiState.value.summary.isLocalAdmin) return
         viewModelScope.launch {
             orchestrator.awaitResult(GroupAdministrationCommand.ResendGroupDetails(conversationId, contactId))
-                .onSuccess { SparrowLog.hint(getString(Res.string.feature_chats_group_details_resent)) }
+                .onSuccess { showHint(Res.string.feature_chats_group_details_resent) }
                 .onFailure { error ->
                     SparrowLog.showError(
                         userFacingError("GroupVerificationViewModel", error, Res.string.feature_chats_error_details_resend_failed)

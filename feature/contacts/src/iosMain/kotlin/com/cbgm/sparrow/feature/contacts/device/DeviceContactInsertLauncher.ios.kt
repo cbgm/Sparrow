@@ -50,10 +50,12 @@ actual fun rememberDeviceContactInsertLauncher(
 
             val contact = CNMutableContact().apply {
                 if (number.isNotEmpty()) {
-                    phoneNumbers = listOf(
-                        CNLabeledValue(
-                            label = CNLabelPhoneNumberMobile,
-                            value = CNPhoneNumber(stringValue = number)
+                    setPhoneNumbers(
+                        listOf(
+                            CNLabeledValue(
+                                label = CNLabelPhoneNumberMobile,
+                                value = CNPhoneNumber(stringValue = number)
+                            )
                         )
                     )
                 }

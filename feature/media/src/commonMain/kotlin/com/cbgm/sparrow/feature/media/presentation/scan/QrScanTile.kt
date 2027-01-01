@@ -36,28 +36,24 @@ import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Dimens
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.spacing
-import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.media.device.QrCodePreview
 import com.cbgm.sparrow.feature.media.device.rememberCameraPermissionRequest
-import com.cbgm.sparrow.resources.Res
-import com.cbgm.sparrow.resources.feature_contactimport_camera_permission_required
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun QrScanTile(
     label: String,
     enabled: Boolean,
     onScanned: (String) -> Unit,
+    onPermissionDenied: () -> Unit,
     modifier: Modifier = Modifier,
     retryCount: Int = 0
 ) {
     var isScanning by rememberSaveable { mutableStateOf(false) }
     val currentOnScanned by rememberUpdatedState(onScanned)
-    val permissionHint = stringResource(Res.string.feature_contactimport_camera_permission_required)
     val requestPermission =
         rememberCameraPermissionRequest(
             onPermissionGranted = { isScanning = true },
-            onPermissionDenied = { SparrowLog.hint(permissionHint) }
+            onPermissionDenied = onPermissionDenied
         )
     val scanning = isScanning && enabled
 
@@ -171,7 +167,8 @@ private fun QrScanTilePreview() {
         QrScanTile(
             label = "Scan identity QR",
             enabled = true,
-            onScanned = {}
+            onScanned = {},
+            onPermissionDenied = {}
         )
     }
 }

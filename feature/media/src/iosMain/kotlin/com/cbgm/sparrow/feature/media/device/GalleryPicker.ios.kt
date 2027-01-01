@@ -8,10 +8,8 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.media.domain.model.GalleryMedia
 import com.cbgm.sparrow.feature.media.domain.model.GalleryPickerConfig
 import com.cbgm.sparrow.feature.media.domain.model.MediaContentType
-import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.addressOf
-import kotlinx.cinterop.usePinned
+import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
 import platform.Foundation.NSData
@@ -27,7 +25,6 @@ import platform.UIKit.UIGraphicsGetImageFromCurrentImageContext
 import platform.UIKit.UIImage
 import platform.UIKit.UIImageJPEGRepresentation
 import platform.darwin.NSObject
-import platform.posix.memcpy
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -188,7 +185,7 @@ private class GallerySelectionCollector(
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun decodeGalleryImage(
+internal fun decodeGalleryImage(
     data: NSData,
     config: GalleryPickerConfig
 ): GalleryMedia {
@@ -199,15 +196,16 @@ private fun decodeGalleryImage(
         type = MediaContentType.IMAGE,
         bytes = bytes,
         mimeType = "image/jpeg",
-        width = normalized.size.width.roundToInt().coerceAtLeast(1),
-        height = normalized.size.height.roundToInt().coerceAtLeast(1)
+        width = normalized.size.useContents { width }.roundToInt().coerceAtLeast(1),
+        height = normalized.size.useContents { height }.roundToInt().coerceAtLeast(1)
     )
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun decodeGalleryVideo(
+internal fun decodeGalleryVideo(
     data: NSData,
-    config: GalleryPickerConfig
+    config: GalleryPickerConfig,
+    mimeType: String = "video/quicktime"
 ): GalleryMedia {
     config.maxVideoBytes?.let { maxBytes ->
         require(data.length <= maxBytes.toULong()) {
@@ -217,14 +215,13 @@ private fun decodeGalleryVideo(
     return GalleryMedia(
         type = MediaContentType.VIDEO,
         bytes = data.toByteArray(),
-        mimeType = "video/quicktime"
+        mimeType = mimeType
     )
 }
 
 @OptIn(ExperimentalForeignApi::class)
 private fun UIImage.normalized(maxImageDimension: Int?): UIImage {
-    val sourceWidth = size.width
-    val sourceHeight = size.height
+    val (sourceWidth, sourceHeight) = size.useContents { width to height }
     require(sourceWidth > 0.0 && sourceHeight > 0.0) { "Selected image has invalid dimensions" }
 
     if (maxImageDimension == null) return this
@@ -258,17 +255,6 @@ private fun UIImage.encode(maxImageBytes: Int?): ByteArray {
         if (maxImageBytes == null || bytes.size <= maxImageBytes) return bytes
     }
     error("Selected image is too large after normalization")
-}
-
-@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
-private fun NSData.toByteArray(): ByteArray {
-    require(length <= Int.MAX_VALUE.toULong()) { "Media is too large" }
-    if (length == 0UL) return ByteArray(0)
-    return ByteArray(length.toInt()).also { result ->
-        result.usePinned { pinned ->
-            memcpy(pinned.addressOf(0), bytes, length)
-        }
-    }
 }
 
 private const val IMAGE_TYPE_IDENTIFIER = "public.image"

@@ -14,4 +14,10 @@ interface BackupDocumentDataSource {
 
     /** Removes a document that was left incomplete. */
     fun delete(destination: String)
+
+    /**
+     * The address of a new file [fileName] in Sparrow's own folder for backups that are shared instead of saved. Shared
+     * backups from before are removed: a receiving app may read its file a while after the share sheet closed.
+     */
+    fun shareDestination(fileName: String): String
 }

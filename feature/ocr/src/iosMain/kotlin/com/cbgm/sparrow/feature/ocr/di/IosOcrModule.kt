@@ -6,5 +6,5 @@ import org.koin.dsl.module
 
 actual val platformOcrModule =
     module {
-        single<TextRecognizer> { IosTextRecognizer() }
+        single<TextRecognizer> { IosTextRecognizer(fileSystem = get()) }
     }

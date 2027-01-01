@@ -49,7 +49,7 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveDirectMessage`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/direct/ReceiveDirectMessageWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `DirectMessagePacketReader`, `ApplyPeerProfilePictureUseCase`, `GetDirectMessageUseCase`, `SaveIncomingDirectMessageUseCase`, `CacheIncomingAttachmentsUseCase`, `StoreIncomingDirectAttachmentsUseCase`, `SendDeliveryReceiptUseCase`, `ClaimAutoReplyForContactUseCase`, `ReleaseAutoReplyRecipientUseCase`
+- **Uses:** `WorkflowEngine`, `DirectMessagePacketReader`, `ApplyPeerProfilePictureUseCase`, `StoreSenderPhoneNumberUseCase`, `GetDirectMessageUseCase`, `SaveIncomingDirectMessageUseCase`, `CacheIncomingAttachmentsUseCase`, `StoreIncomingDirectAttachmentsUseCase`, `SendDeliveryReceiptUseCase`, `ClaimAutoReplyForContactUseCase`, `ReleaseAutoReplyRecipientUseCase`
 
 ```text
 ReadMessage -> FindExisting -> [UpdateSenderProfile -> StoreMessage] -> StoreAttachments -> SendDeliveryReceipt

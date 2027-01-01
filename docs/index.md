@@ -4,8 +4,8 @@ Sparrow is an actively developed Kotlin Multiplatform secure-messaging project w
 federated Kotlin/Docker server stack.
 
 !!! warning "Platform status"
-    Android is the usable client. iOS source sets and an Xcode host exist, but important platform/runtime
-    functionality is still missing, so iOS is not currently a supported app target.
+    Android and iOS both run Sparrow. The iPhone app is built by GitHub Actions and installed with Sideloadly; it is
+    not on the App Store.
 
 !!! info "Release/build source of truth"
     The current public server packager in this source tree builds one unified `dist/sparrow-server.zip`. CI lives in `.github/workflows`: Android and server checks on pull requests to `develop`, the server bundle on server changes, the documentation site on `master`, and releases from `v*` tags, which also deploy Coolify production (see [Release Process](development/release-process.md)).

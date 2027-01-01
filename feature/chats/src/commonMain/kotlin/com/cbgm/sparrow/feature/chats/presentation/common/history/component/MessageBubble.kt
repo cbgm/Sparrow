@@ -52,6 +52,8 @@ import com.cbgm.sparrow.core.base.messagepart.ui.model.PollUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.TextUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.VideoUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.VoiceUi
+import com.cbgm.sparrow.core.base.messagepart.ui.model.isPart
+import com.cbgm.sparrow.core.base.messagepart.ui.model.partsOf
 import com.cbgm.sparrow.core.ui.animation.rememberHighlightColor
 import com.cbgm.sparrow.core.ui.component.DeliveryDotsState
 import com.cbgm.sparrow.core.ui.component.SparrowDeliveryDots
@@ -270,8 +272,8 @@ private fun MessageBubbleUi.primaryContent(showTextBubble: Boolean): PrimaryCont
         is ContactUi -> PrimaryContent.CONTACT
         is LocationUi -> PrimaryContent.LOCATION
         null -> when {
-            parts.any { it is ImageVideoUi } -> PrimaryContent.IMAGE_VIDEO
-            parts.any { it is FileUi } -> PrimaryContent.FILE
+            parts.any { it.isPart(ImageVideoUi::class) } -> PrimaryContent.IMAGE_VIDEO
+            parts.any { it.isPart(FileUi::class) } -> PrimaryContent.FILE
             showTextBubble -> PrimaryContent.TEXT
             else -> PrimaryContent.NONE
         }
@@ -434,8 +436,8 @@ private fun BubbleContent(
         }
 
         null -> {
-            val imageVideoParts = message.parts.filterIsInstance<ImageVideoUi>()
-            val fileParts = message.parts.filterIsInstance<FileUi>()
+            val imageVideoParts = message.parts.partsOf(ImageVideoUi::class)
+            val fileParts = message.parts.partsOf(FileUi::class)
             val textPart =
                 message.parts.textPartOrNull()
                     ?: TextUi(

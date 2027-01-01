@@ -3,6 +3,7 @@ package com.cbgm.sparrow.core.crypto
 import com.ionspin.kotlin.crypto.LibsodiumInitializer
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.concurrent.Volatile
 
 /**
  * Initializes libsodium once for the current application process.

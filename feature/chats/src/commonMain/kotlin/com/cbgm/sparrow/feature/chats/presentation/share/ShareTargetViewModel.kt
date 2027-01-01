@@ -146,12 +146,12 @@ class ShareTargetViewModel(
     }
 
     /** A blocked contact is not an error: the user is told and the share stays until another chat is picked. */
-    private suspend fun showBlockedContact(error: Throwable) {
+    private fun showBlockedContact(error: Throwable) {
         if ((error as? ConversationFailureException)?.failure?.reason != ConversationFailureReason.CONTACT_BLOCKED) {
             SparrowLog.error("ShareTargetViewModel", "Chat for the share not opened", error)
             return
         }
-        SparrowLog.hint(getString(Res.string.feature_chats_contact_blocked))
+        showHint(Res.string.feature_chats_contact_blocked)
     }
 
     private fun close() {

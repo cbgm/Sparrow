@@ -15,6 +15,7 @@ import com.cbgm.sparrow.feature.settings.presentation.developer.mapper.toDevelop
 import com.cbgm.sparrow.feature.settings.presentation.developer.model.DeveloperMenuUiEvent
 import com.cbgm.sparrow.feature.settings.presentation.developer.model.DeveloperMenuUiState
 import com.cbgm.sparrow.resources.Res
+import com.cbgm.sparrow.resources.feature_settings_clear_local_data_done
 import com.cbgm.sparrow.resources.feature_settings_simulate_key_loss_done
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -27,7 +28,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 import kotlin.time.Duration.Companion.milliseconds
 
 class DeveloperMenuViewModel(
@@ -85,9 +85,10 @@ class DeveloperMenuViewModel(
         viewModelScope.launch {
             isClearingLocalData.value = true
             try {
-                clearLocalDataUseCase().onFailure { error ->
-                    SparrowLog.error(TAG, "Local data could not be cleared", error)
-                }
+                // Only the settings change, so nothing on screen shows it: the hint does.
+                clearLocalDataUseCase()
+                    .onSuccess { showHint(Res.string.feature_settings_clear_local_data_done) }
+                    .onFailure { error -> SparrowLog.error(TAG, "Local data could not be cleared", error) }
             } finally {
                 isClearingLocalData.value = false
             }
@@ -97,7 +98,7 @@ class DeveloperMenuViewModel(
     private fun simulateKeyLoss() {
         viewModelScope.launch {
             discardIdentityKeyStoreKey()
-                .onSuccess { SparrowLog.hint(getString(Res.string.feature_settings_simulate_key_loss_done)) }
+                .onSuccess { showHint(Res.string.feature_settings_simulate_key_loss_done) }
                 .onFailure { error -> SparrowLog.error(TAG, "Key-store key could not be removed", error) }
         }
     }

@@ -50,7 +50,7 @@ actual fun BlockScreenshotEffect(enabled: Boolean) {
                 protectionView.hidden = !shouldCoverContent
 
                 if (shouldCoverContent) {
-                    protectionView.frame = hostView.bounds
+                    protectionView.setFrame(hostView.bounds)
                     hostView.bringSubviewToFront(protectionView)
                 }
             }

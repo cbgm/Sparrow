@@ -113,12 +113,11 @@ class AppLockViewModel(
     // A lost Keystore key counts as tampering too: it cannot be told apart, and the verifier is unreadable either way.
     private fun wipe() {
         val state = _uiState.value
-        if (state is AppLockUiState.Wiping || state is AppLockUiState.Wiped) return
+        if (state is AppLockUiState.Wiping) return
         _uiState.value = AppLockUiState.Wiping
         viewModelScope.launch {
-            // On Android the process usually ends during the wipe; reaching the result is the iOS case or a refusal.
-            _uiState.value =
-                if (wipeAppData().isSuccess) AppLockUiState.Wiped else AppLockUiState.Locked(patternError = PatternError.WIPE_FAILED)
+            // The process ends during a wipe that worked; only a refusal comes back here.
+            wipeAppData().onFailure { _uiState.value = AppLockUiState.Locked(patternError = PatternError.WIPE_FAILED) }
         }
     }
 

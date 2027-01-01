@@ -4,7 +4,6 @@ import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.extensions.toFingerprint
-import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.flatMap
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.avatar.domain.model.AvatarEditResult
@@ -37,7 +36,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 
 class IdentityOverviewViewModel(
     private val getPublicIdentity: GetPublicIdentityUseCase,
@@ -147,7 +145,7 @@ class IdentityOverviewViewModel(
                 safeSuspendCall(logFailure = false) {
                     consumeAvatarEditResult(result).flatMap { bytes -> setLocalProfilePicture(bytes) }
                 }.flatMap { it }.onFailure {
-                    SparrowLog.showError(getString(Res.string.feature_identity_picture_save_failed))
+                    showError(Res.string.feature_identity_picture_save_failed)
                 }
             } finally {
                 updatePicture(pictureState.copy(isSaving = false))
@@ -162,7 +160,7 @@ class IdentityOverviewViewModel(
             try {
                 safeSuspendCall(logFailure = false) { removeLocalProfilePicture() }
                     .flatMap { it }.onFailure {
-                        SparrowLog.showError(getString(Res.string.feature_identity_picture_remove_failed))
+                        showError(Res.string.feature_identity_picture_remove_failed)
                     }
             } finally {
                 updatePicture(pictureState.copy(isSaving = false))
@@ -204,12 +202,12 @@ class IdentityOverviewViewModel(
         }
     }
 
-    private suspend fun loadFailed() {
+    private fun loadFailed() {
         _uiState.value = IdentityOverviewUiState.Error
         showFailure()
     }
 
-    private suspend fun showFailure() {
-        SparrowLog.showError(getString(Res.string.feature_identity_overview_load_failed))
+    private fun showFailure() {
+        showError(Res.string.feature_identity_overview_load_failed)
     }
 }

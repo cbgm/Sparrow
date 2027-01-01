@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.backup.domain.repository
 
 import com.cbgm.sparrow.feature.backup.domain.model.BackupContent
 import com.cbgm.sparrow.feature.backup.domain.model.BackupOverview
+import com.cbgm.sparrow.feature.backup.domain.model.BackupOwner
 import com.cbgm.sparrow.feature.backup.domain.model.LastBackup
 import com.cbgm.sparrow.feature.backup.domain.model.OpenedBackup
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityKeyMaterial
@@ -15,9 +16,13 @@ interface BackupRepository {
 
     suspend fun loadOverview(): Result<BackupOverview>
 
-    /** Writes an encrypted backup of [content] to [destination], a document the user picked. */
+    /** The address for a backup [fileName] that is shared instead of saved. */
+    suspend fun shareDestination(fileName: String): Result<String>
+
+    /** Writes an encrypted backup of [content] and its [owner] to [destination], a document the user picked. */
     suspend fun create(
         content: BackupContent,
+        owner: BackupOwner?,
         password: CharArray,
         destination: String,
         encryptionKeyPair: LocalEncryptionKeyPair,

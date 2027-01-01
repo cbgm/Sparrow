@@ -49,6 +49,7 @@ import com.cbgm.sparrow.core.ui.component.screenContentPadding
 import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.Alpha
 import com.cbgm.sparrow.core.ui.theme.Dimens
+import com.cbgm.sparrow.core.ui.theme.FunctionalColors
 import com.cbgm.sparrow.core.ui.theme.SparrowTheme
 import com.cbgm.sparrow.core.ui.theme.asTint
 import com.cbgm.sparrow.core.ui.theme.circle
@@ -315,7 +316,7 @@ private fun GeneratedIdentityContent(
 
         Box(
             modifier = Modifier
-                .background(color = MaterialTheme.colorScheme.onSurface, shape = MaterialTheme.shapes.medium)
+                .background(color = FunctionalColors.QrCodeBackground, shape = MaterialTheme.shapes.medium)
                 .padding(MaterialTheme.spacing.medium)
         ) {
             QrCode(

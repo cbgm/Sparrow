@@ -114,5 +114,4 @@ files are removed at the next start.
 
 ## Platform notes
 
-The payment screen is used on Android. iOS implementations of the storage and share launcher
-exist, but the iOS app as a whole is not runnable yet.
+The payment screen works on Android and iOS.
