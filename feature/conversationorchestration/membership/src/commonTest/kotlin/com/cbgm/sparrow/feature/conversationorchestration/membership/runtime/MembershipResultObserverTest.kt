@@ -12,18 +12,20 @@ import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipDeclineResult
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipHandshake
+import com.cbgm.sparrow.feature.membership.domain.model.MembershipInvite
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipJoinRequest
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipPerspective
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipResult
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipSigningProof
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipStatus
-import com.cbgm.sparrow.feature.membership.domain.model.StartedMembershipHandshake
+import com.cbgm.sparrow.feature.membership.domain.model.PendingMembershipInvite
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveMembershipResultsUseCase
 import com.cbgm.sparrow.protocol.packet.GroupInviteDeclinedPacket
 import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
 import com.cbgm.sparrow.protocol.packet.GroupInviteReceivedPacket
 import com.cbgm.sparrow.protocol.packet.GroupJoinRequestPacket
+import com.cbgm.sparrow.protocol.packet.OutgoingPacket
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
@@ -138,7 +140,10 @@ class MembershipResultObserverTest {
             title: String,
             peerId: String,
             localIdentity: LocalGroupIdentity
-        ): Result<StartedMembershipHandshake> = error(NOT_USED)
+        ): Result<MembershipInvite> = error(NOT_USED)
+
+        override suspend fun findPendingHandshake(groupId: String, peerId: String): Result<PendingMembershipInvite?> =
+            error(NOT_USED)
 
         override suspend fun inspectIncomingOffer(
             peerId: String,
@@ -151,13 +156,17 @@ class MembershipResultObserverTest {
             receivedAtEpochMilliseconds: Long,
             shouldStage: Boolean,
             localIdentity: LocalGroupIdentity
-        ): Result<Unit> = error(NOT_USED)
+        ): Result<GroupInviteReceivedPacket> = error(NOT_USED)
 
         override suspend fun getHandshake(sourceId: String): Result<MembershipHandshake?> = error(NOT_USED)
 
-        override suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> = error(NOT_USED)
+        override suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<OutgoingPacket> =
+            error(NOT_USED)
 
-        override suspend fun declineHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> = error(NOT_USED)
+        override suspend fun recordJoinSendFailure(sourceId: String): Result<Unit> = error(NOT_USED)
+
+        override suspend fun declineHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<OutgoingPacket> =
+            error(NOT_USED)
 
         override suspend fun receiveOfferReceipt(
             peerId: String,

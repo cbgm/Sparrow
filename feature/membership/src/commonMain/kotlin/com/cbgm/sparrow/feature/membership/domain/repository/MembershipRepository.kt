@@ -5,14 +5,16 @@ import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipDeclineResult
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipHandshake
+import com.cbgm.sparrow.feature.membership.domain.model.MembershipInvite
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipJoinRequest
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipResult
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipSigningProof
-import com.cbgm.sparrow.feature.membership.domain.model.StartedMembershipHandshake
+import com.cbgm.sparrow.feature.membership.domain.model.PendingMembershipInvite
 import com.cbgm.sparrow.protocol.packet.GroupInviteDeclinedPacket
 import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
 import com.cbgm.sparrow.protocol.packet.GroupInviteReceivedPacket
 import com.cbgm.sparrow.protocol.packet.GroupJoinRequestPacket
+import com.cbgm.sparrow.protocol.packet.OutgoingPacket
 import kotlinx.coroutines.flow.Flow
 
 interface MembershipRepository {
@@ -23,7 +25,9 @@ interface MembershipRepository {
         title: String,
         peerId: String,
         localIdentity: LocalGroupIdentity
-    ): Result<StartedMembershipHandshake>
+    ): Result<MembershipInvite>
+
+    suspend fun findPendingHandshake(groupId: String, peerId: String): Result<PendingMembershipInvite?>
 
     suspend fun inspectIncomingOffer(
         peerId: String,
@@ -36,13 +40,15 @@ interface MembershipRepository {
         receivedAtEpochMilliseconds: Long,
         shouldStage: Boolean,
         localIdentity: LocalGroupIdentity
-    ): Result<Unit>
+    ): Result<GroupInviteReceivedPacket>
 
     suspend fun getHandshake(sourceId: String): Result<MembershipHandshake?>
 
-    suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit>
+    suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<OutgoingPacket>
 
-    suspend fun declineHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit>
+    suspend fun recordJoinSendFailure(sourceId: String): Result<Unit>
+
+    suspend fun declineHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<OutgoingPacket>
 
     suspend fun receiveOfferReceipt(
         peerId: String,

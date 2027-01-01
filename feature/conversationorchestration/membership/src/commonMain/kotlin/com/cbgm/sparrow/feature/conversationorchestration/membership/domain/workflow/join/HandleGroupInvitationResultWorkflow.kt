@@ -15,8 +15,12 @@ import com.cbgm.sparrow.feature.membership.domain.model.MembershipOwnerKeys
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipStatus
 import com.cbgm.sparrow.feature.membership.domain.model.requireAcceptableFor
 import com.cbgm.sparrow.feature.membership.domain.usecase.AcceptGroupMembershipUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.ClearMembershipHandshakeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeclineGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetMembershipHandshakeUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.RecordGroupJoinSendFailureUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import kotlin.reflect.KClass
 
 /**
@@ -32,7 +36,10 @@ class HandleGroupInvitationResultWorkflow internal constructor(
     private val stageRemoteIdentity: StageRemoteIdentityUseCase,
     private val acceptRemoteIdentityHandshake: AcceptRemoteIdentityHandshakeUseCase,
     private val acceptGroupMembership: AcceptGroupMembershipUseCase,
+    private val recordGroupJoinSendFailure: RecordGroupJoinSendFailureUseCase,
     private val declineGroupMembership: DeclineGroupMembershipUseCase,
+    private val clearMembershipHandshake: ClearMembershipHandshakeUseCase,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
     private val conversationRepository: GroupConversationRepository,
     private val discardDeclinedGroupConversation: DiscardDeclinedGroupConversationUseCase
 ) : WorkflowStateMachine<
@@ -67,7 +74,7 @@ class HandleGroupInvitationResultWorkflow internal constructor(
                 Outcome.OwnerIdentityAccepted
             }
             is Step.AcceptMembership -> {
-                acceptGroupMembership(result.invitationId).getOrThrow()
+                acceptMembership(result.invitationId)
                 Outcome.MembershipAccepted
             }
             is Step.ShowConversation -> {
@@ -75,7 +82,7 @@ class HandleGroupInvitationResultWorkflow internal constructor(
                 Outcome.Done
             }
             is Step.DeclineMembership -> {
-                declineGroupMembership(result.invitationId).getOrThrow()
+                declineMembership(result.invitationId)
                 Outcome.MembershipDeclined(step.handshake)
             }
             is Step.DiscardConversation -> {
@@ -97,6 +104,20 @@ class HandleGroupInvitationResultWorkflow internal constructor(
                 Transition.Next(Step.DiscardConversation(outcome.handshake, step.command))
             Outcome.Done -> Transition.Complete()
         }
+
+    private suspend fun acceptMembership(invitationId: String) {
+        val joinRequest = acceptGroupMembership(invitationId).getOrThrow()
+        enqueueProtocolPacket(joinRequest).getOrElse { error ->
+            recordGroupJoinSendFailure(invitationId).getOrThrow()
+            throw error
+        }
+    }
+
+    private suspend fun declineMembership(invitationId: String) {
+        val decline = declineGroupMembership(invitationId).getOrThrow()
+        enqueueProtocolPacket(decline).getOrThrow()
+        clearMembershipHandshake(invitationId).getOrThrow()
+    }
 
     private suspend fun findHandshake(command: MembershipCommand.HandleGroupInvitationResult): Outcome {
         val result = command.result

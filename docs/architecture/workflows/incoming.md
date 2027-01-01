@@ -424,7 +424,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupInvite`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupInviteWorkflow.kt`
 - **Lock:** none
-- **Uses:** `InspectIncomingGroupOfferUseCase`, `ShouldRecordPendingInvitationUseCase`, `ReceiveIncomingGroupMembershipUseCase`, `CheckGroupInvitationTargetUseCase`, `EvaluateGroupInvitationIdentityUseCase`, `StageIncomingGroupConversationUseCase`, `StageRemoteIdentityUseCase`, `StageIncomingIdentityReviewUseCase`, `RecordPendingInvitationUseCase`, `ApplyPeerProfilePictureUseCase`
+- **Uses:** `InspectIncomingGroupOfferUseCase`, `ShouldRecordPendingInvitationUseCase`, `ReceiveIncomingGroupMembershipUseCase`, `EnqueueProtocolPacketUseCase`, `CheckGroupInvitationTargetUseCase`, `EvaluateGroupInvitationIdentityUseCase`, `StageIncomingGroupConversationUseCase`, `StageRemoteIdentityUseCase`, `StageIncomingIdentityReviewUseCase`, `RecordPendingInvitationUseCase`, `ApplyPeerProfilePictureUseCase`
 
 ```text
 InspectOffer -> CheckRecordable -> CheckTarget -> StageConversation -> EvaluateOwnerIdentity -> [StageOwnerIdentity]

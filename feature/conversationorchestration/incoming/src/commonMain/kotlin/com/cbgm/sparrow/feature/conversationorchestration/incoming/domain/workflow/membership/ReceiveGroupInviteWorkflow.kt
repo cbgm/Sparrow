@@ -17,6 +17,8 @@ import com.cbgm.sparrow.feature.invite.domain.usecase.RecordPendingInvitationUse
 import com.cbgm.sparrow.feature.invite.domain.usecase.ShouldRecordPendingInvitationUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
 import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveIncomingGroupMembershipUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import kotlin.reflect.KClass
 
 /**
@@ -34,6 +36,7 @@ class ReceiveGroupInviteWorkflow internal constructor(
     private val inspectIncomingGroupOffer: InspectIncomingGroupOfferUseCase,
     private val shouldRecordPendingInvitation: ShouldRecordPendingInvitationUseCase,
     private val receiveIncomingGroupMembership: ReceiveIncomingGroupMembershipUseCase,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
     private val checkGroupInvitationTarget: CheckGroupInvitationTargetUseCase,
     private val evaluateGroupInvitationIdentity: EvaluateGroupInvitationIdentityUseCase,
     private val stageIncomingGroupConversation: StageIncomingGroupConversationUseCase,
@@ -61,12 +64,7 @@ class ReceiveGroupInviteWorkflow internal constructor(
                     ?: Outcome.Dropped
             is Step.CheckRecordable -> checkRecordable(step.offer, context.receivedAtEpochMilliseconds)
             is Step.ReceiveWithoutStaging -> {
-                receiveIncomingGroupMembership(
-                    context.contactId,
-                    packet,
-                    context.receivedAtEpochMilliseconds,
-                    shouldStage = false
-                ).getOrThrow()
+                receiveOffer(step.command, shouldStage = false)
                 Outcome.ReceivedWithoutStaging(step.offer, step.refreshProfilePicture)
             }
             is Step.CheckPinnedOwner -> checkPinnedOwner(step.offer, context.contactId)
@@ -93,12 +91,7 @@ class ReceiveGroupInviteWorkflow internal constructor(
                 Outcome.OwnerIdentityStaged(step.offer)
             }
             is Step.StageOffer -> {
-                receiveIncomingGroupMembership(
-                    context.contactId,
-                    packet,
-                    context.receivedAtEpochMilliseconds,
-                    shouldStage = true
-                ).getOrThrow()
+                receiveOffer(step.command, shouldStage = true)
                 Outcome.OfferStaged(step.offer, step.ownerKeysChanged)
             }
             is Step.StageIdentityReview -> {
@@ -118,6 +111,18 @@ class ReceiveGroupInviteWorkflow internal constructor(
                 Outcome.Done
             }
         }
+    }
+
+    private suspend fun receiveOffer(command: IncomingCommand.ReceiveGroupInvite, shouldStage: Boolean) {
+        val context = command.context
+        val receipt =
+            receiveIncomingGroupMembership(
+                context.contactId,
+                command.packet,
+                context.receivedAtEpochMilliseconds,
+                shouldStage = shouldStage
+            ).getOrThrow()
+        enqueueProtocolPacket(context.contactId, receipt).getOrThrow()
     }
 
     override fun transition(step: Step, outcome: Outcome): Transition<Step> =

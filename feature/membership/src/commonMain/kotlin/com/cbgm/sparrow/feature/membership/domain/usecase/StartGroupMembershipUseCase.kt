@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.membership.domain.model.StartedMembershipHandshake
+import com.cbgm.sparrow.feature.membership.domain.model.MembershipInvite
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
 
@@ -15,7 +15,7 @@ class StartGroupMembershipUseCase(
         groupId: String,
         title: String,
         peerId: String
-    ): Result<StartedMembershipHandshake> =
+    ): Result<MembershipInvite> =
         safeSuspendCall(logFailure = false) {
             val security = groupMembershipRepository.getVerificationMembershipContext(groupId).getOrThrow().security
             check(security?.isLocalAdmin == true) { "Only a group admin can add members" }

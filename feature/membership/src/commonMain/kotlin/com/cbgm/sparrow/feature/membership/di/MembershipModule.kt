@@ -56,6 +56,7 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.DeleteGroupMembershipU
 import com.cbgm.sparrow.feature.membership.domain.usecase.ExportGroupKeysUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindCommittedGroupMemberRemovalUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindGroupCurrentEpochUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.FindPendingGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindReadyAcknowledgedMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupCurrentEpochUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupLeaveRequirementUseCase
@@ -85,6 +86,7 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveGroupMembership
 import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveGroupMembershipReceiptUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveGroupReadyAcknowledgementUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveIncomingGroupMembershipUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.RecordGroupJoinSendFailureUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.RemoveGroupMemberUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ResolveGroupTransportEncryptionPublicKeyUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.RestoreGroupKeysUseCase
@@ -177,6 +179,8 @@ val membershipModule =
         singleOf(::UpdateOwnGroupPhoneNumberUseCase)
         singleOf(::ReceiveGroupMemberPhoneNumberUseCase)
         singleOf(::StartGroupMembershipUseCase)
+        singleOf(::FindPendingGroupMembershipUseCase)
+        singleOf(::RecordGroupJoinSendFailureUseCase)
         singleOf(::InspectIncomingGroupMembershipUseCase)
         singleOf(::InspectGroupInvitationTargetUseCase)
         singleOf(::ReceiveIncomingGroupMembershipUseCase)

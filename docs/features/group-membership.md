@@ -95,6 +95,8 @@ The detailed steps depend on which side is owner/member and whether identity rev
 Invitation/handshake:
 
 - `StartGroupMembershipUseCase`
+- `FindPendingGroupMembershipUseCase`
+- `RecordGroupJoinSendFailureUseCase`
 - `ReceiveIncomingGroupMembershipUseCase`
 - `InspectIncomingGroupMembershipUseCase`
 - `GetMembershipHandshakeUseCase`

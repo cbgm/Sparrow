@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.workflow.administration
 
+import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.ConversationWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
@@ -10,7 +11,13 @@ import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.comm
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupConversationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.RecordGroupInvitationUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.StartedMembershipHandshake
+import com.cbgm.sparrow.feature.membership.domain.usecase.ClearMembershipHandshakeUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.FindPendingGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.StartGroupMembershipUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.FindProtocolOutboxItemUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ResendProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import kotlin.reflect.KClass
 
 /**
@@ -21,7 +28,12 @@ import kotlin.reflect.KClass
 class AddGroupMembersWorkflow internal constructor(
     private val engine: WorkflowEngine,
     private val conversationRepository: GroupConversationRepository,
+    private val findPendingGroupMembership: FindPendingGroupMembershipUseCase,
     private val startGroupMembership: StartGroupMembershipUseCase,
+    private val clearMembershipHandshake: ClearMembershipHandshakeUseCase,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
+    private val findProtocolOutboxItem: FindProtocolOutboxItemUseCase,
+    private val resendProtocolPacket: ResendProtocolPacketUseCase,
     private val recordGroupInvitation: RecordGroupInvitationUseCase
 ) : ConversationWorkflow<
         GroupAdministrationCommand.AddMembers,
@@ -46,7 +58,7 @@ class AddGroupMembersWorkflow internal constructor(
             }
             is Step.StartMembership ->
                 Outcome.MembershipStarted(
-                    started = startGroupMembership(step.command.groupId, step.title, step.contactId).getOrThrow(),
+                    started = startMembership(step),
                     title = step.title,
                     remaining = step.remaining
                 )
@@ -71,6 +83,29 @@ class AddGroupMembersWorkflow internal constructor(
                 Transition.Next(Step.RefreshVerification(outcome.title, outcome.remaining, step.command))
             is Outcome.VerificationRefreshed -> nextMember(outcome.remaining, outcome.title, step.command)
         }
+
+    private suspend fun startMembership(step: Step.StartMembership): StartedMembershipHandshake {
+        resendPendingInvite(step.command.groupId, step.contactId)?.let { return it }
+        val invite = startGroupMembership(step.command.groupId, step.title, step.contactId).getOrThrow()
+        enqueueProtocolPacket(step.contactId, invite.packet).getOrElse { error ->
+            clearMembershipHandshake(invite.handshake.sourceId).getOrThrow()
+            throw error
+        }
+        return invite.handshake
+    }
+
+    /** A still staged invite is sent again as long as it sits in the outbox and has not expired. */
+    private suspend fun resendPendingInvite(groupId: String, contactId: String): StartedMembershipHandshake? {
+        val pending = findPendingGroupMembership(groupId, contactId).getOrThrow() ?: return null
+        val queued = findProtocolOutboxItem(pending.packetId).getOrThrow()
+        val expiresAt = queued?.expiresAtEpochMilliseconds ?: pending.handshake.expiresAtEpochMilliseconds
+        if (queued == null || SystemClock.nowEpochMilliseconds() > expiresAt) {
+            clearMembershipHandshake(pending.handshake.sourceId).getOrThrow()
+            return null
+        }
+        resendProtocolPacket(pending.packetId).getOrThrow()
+        return pending.handshake.copy(expiresAtEpochMilliseconds = expiresAt)
+    }
 
     private fun nextMember(
         remaining: List<String>,
