@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.controlplane
 
+import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxDeliveryRouteDto
 import com.cbgm.sparrow.feature.messaging.data.mailbox.createGatewayJson
-import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -54,7 +54,7 @@ class AliasClaimModelsTest {
 
     @Test
     fun theInvitationRouteIsSignedBetweenTheAttestationAndTheTime() {
-        val route = MailboxDeliveryRoute("route", "node-a", "https://node-a.test", "mailbox", "send", 0L, 9L, byteArrayOf())
+        val route = MailboxDeliveryRouteDto("route", "node-a", "https://node-a.test", "mailbox", "send", 0L, 9L, byteArrayOf())
         val unsigned =
             UnsignedAliasClaimDto(
                 routingId = "scrouting1_device",

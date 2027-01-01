@@ -59,7 +59,9 @@ val backupModule =
         }
         factory { CreateSharedBackupUseCase(repository = get(), createBackup = get()) }
         factory { OpenBackupForRestoreUseCase(repository = get(), checkRestorableIdentity = get()) }
-        factory { RestoreBackupDataUseCase(repository = get(), restoreGroupKeys = get()) }
+        factory {
+            RestoreBackupDataUseCase(repository = get(), restoreGroupKeys = get(), awaitPhoneVerificationTokenUsed = get())
+        }
         factory { RepairIdentityFromBackupUseCase(repository = get(), repairIdentityKeys = get()) }
 
         viewModel {

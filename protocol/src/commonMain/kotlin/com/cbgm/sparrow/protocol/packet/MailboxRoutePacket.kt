@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.protocol.packet
 
-import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -9,5 +8,5 @@ import kotlinx.serialization.Serializable
 data class MailboxRoutePacket(
     override val packetId: String,
     override val version: Int = 1,
-    val deliveryRoute: MailboxDeliveryRoute
+    val deliveryRoute: MailboxDeliveryRouteDto
 ) : SparrowPacket

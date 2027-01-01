@@ -11,6 +11,7 @@ import com.cbgm.sparrow.feature.messaging.runtime.mailbox.MailboxRoutePayloadEnc
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.MailboxRoutePacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
+import com.cbgm.sparrow.protocol.packet.toMailboxDeliveryRoute
 
 class MailboxRoutePacketHandler(
     private val getRouteSigningPublicKey: GetMailboxRouteSigningPublicKeyUseCase,
@@ -27,7 +28,7 @@ class MailboxRoutePacketHandler(
         packet: SparrowPacket
     ): Result<Unit> =
         runCatching {
-            val route = (packet as MailboxRoutePacket).deliveryRoute
+            val route = (packet as MailboxRoutePacket).deliveryRoute.toMailboxDeliveryRoute()
             validateRoute(route)
             val signingPublicKey =
                 getRouteSigningPublicKey(context.contactId).getOrThrow()

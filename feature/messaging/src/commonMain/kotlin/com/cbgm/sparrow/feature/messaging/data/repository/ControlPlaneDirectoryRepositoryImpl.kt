@@ -1,5 +1,6 @@
-package com.cbgm.sparrow.feature.messaging.data.controlplane
+package com.cbgm.sparrow.feature.messaging.data.repository
 
+import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneDirectorySynchronizer
 import com.cbgm.sparrow.feature.messaging.domain.repository.ControlPlaneDirectoryRepository
 
 internal class ControlPlaneDirectoryRepositoryImpl(

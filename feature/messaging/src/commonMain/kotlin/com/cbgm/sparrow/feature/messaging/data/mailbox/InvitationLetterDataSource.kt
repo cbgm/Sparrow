@@ -49,7 +49,7 @@ internal class InvitationLetterDataSource(
                         envelopeId = envelopeId,
                         senderRoutingId = FederatedEnvelope.HIDDEN_ROUTING_ID,
                         recipientDeviceRoutingId = FederatedEnvelope.HIDDEN_ROUTING_ID,
-                        mailboxRoute = invitation.route,
+                        mailboxRoute = invitation.route.toMailboxDeliveryRoute(),
                         encryptedPayload = payloadCodec.encode(sealed),
                         createdAtEpochMilliseconds = createdAtEpochMilliseconds,
                         expiresAtEpochMilliseconds = expiresAt

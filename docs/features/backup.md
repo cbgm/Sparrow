@@ -91,8 +91,14 @@ sequenceDiagram
     UI->>SAVE: identity keys + phone + name
     UI->>DATA: document + password
     DATA->>R: restoreData (group keys, settings, files, database)
+    DATA->>DATA: AwaitPhoneVerificationTokenUsedUseCase (messaging, at most 20 s)
     DATA->>R: restartApp
 ```
+
+- The phone verification token lives in memory only, so it would not survive the restart. `RestoreBackupDataUseCase`
+  therefore waits up to 20 seconds until the first alias claim has used it (`AwaitPhoneVerificationTokenUsedUseCase`)
+  and only then restarts. If no Control Plane answers in time, the app restarts anyway and the number has to be
+  verified again in Settings → Profile.
 
 - `:feature:backup` depends on `:feature:identity` for the identity part (`CheckRestorableIdentityUseCase`,
   `SaveRestoredIdentityUseCase`, `IdentityKeyMaterial`, the phone verification); identity knows nothing about backup

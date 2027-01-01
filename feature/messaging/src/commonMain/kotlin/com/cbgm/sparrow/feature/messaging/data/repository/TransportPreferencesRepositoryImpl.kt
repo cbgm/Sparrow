@@ -1,5 +1,6 @@
-package com.cbgm.sparrow.feature.messaging.data.preferences
+package com.cbgm.sparrow.feature.messaging.data.repository
 
+import com.cbgm.sparrow.feature.messaging.data.preferences.TransportPreferencesLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.ConnectionMode
 import com.cbgm.sparrow.feature.messaging.domain.repository.TransportPreferencesRepository
 import kotlinx.coroutines.flow.Flow

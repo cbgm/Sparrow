@@ -24,6 +24,7 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveLocalMailboxCredent
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveRetiringMailboxCredentialUseCase
 import com.cbgm.sparrow.protocol.codec.enqueue
 import com.cbgm.sparrow.protocol.packet.MailboxRoutePacket
+import com.cbgm.sparrow.protocol.packet.toMailboxDeliveryRouteDto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -157,7 +158,7 @@ class MailboxRouteProvisioner(
                             packet =
                                 MailboxRoutePacket(
                                     packetId = "mailbox-route-${credential.deliveryRoute.routeId}-$ROUTE_PACKET_GENERATION",
-                                    deliveryRoute = credential.deliveryRoute
+                                    deliveryRoute = credential.deliveryRoute.toMailboxDeliveryRouteDto()
                                 )
                         ).getOrThrow()
                 log.info { "Mailbox route for contact $contactId: ${queued.packetId.take(20)}… is ${queued.status}" }

@@ -75,7 +75,7 @@ internal class HttpMailboxRemoteDataSource internal constructor(
         val created = response.body<CreateMailboxResponseDto>()
         return LocalMailboxCredential(
             contactId = contactId,
-            deliveryRoute = created.deliveryRoute,
+            deliveryRoute = created.deliveryRoute.toMailboxDeliveryRoute(),
             accessEndpoint = accessEndpoint,
             retrievalCapability = created.retrievalCapability
         )

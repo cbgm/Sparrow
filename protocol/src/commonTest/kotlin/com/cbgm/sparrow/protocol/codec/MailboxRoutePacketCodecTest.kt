@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.protocol.codec
 
-import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
+import com.cbgm.sparrow.protocol.packet.MailboxDeliveryRouteDto
 import com.cbgm.sparrow.protocol.packet.MailboxRoutePacket
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -13,7 +13,7 @@ class MailboxRoutePacketCodecTest {
             MailboxRoutePacket(
                 packetId = "packet-1",
                 deliveryRoute =
-                    MailboxDeliveryRoute(
+                    MailboxDeliveryRouteDto(
                         routeId = "route-1",
                         nodeId = "node-b",
                         nodeEndpoint = "https://node-b.example",

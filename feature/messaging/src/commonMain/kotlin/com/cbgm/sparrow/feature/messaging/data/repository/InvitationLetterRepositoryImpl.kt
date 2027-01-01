@@ -1,5 +1,6 @@
-package com.cbgm.sparrow.feature.messaging.data.mailbox
+package com.cbgm.sparrow.feature.messaging.data.repository
 
+import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationLetterDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationLetterContent
 import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationLetterRepository

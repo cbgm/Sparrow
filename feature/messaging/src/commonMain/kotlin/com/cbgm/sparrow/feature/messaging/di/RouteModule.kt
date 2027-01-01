@@ -4,9 +4,9 @@ import com.cbgm.sparrow.core.crypto.circuit.CircuitCipher
 import com.cbgm.sparrow.core.crypto.sealing.SealedMessageCipher
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryCache
+import com.cbgm.sparrow.feature.messaging.data.repository.RouteProtectionRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.route.DirectSendingPolicy
 import com.cbgm.sparrow.feature.messaging.data.route.RelaySelector
-import com.cbgm.sparrow.feature.messaging.data.route.RouteProtectionRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.route.RouteStateSource
 import com.cbgm.sparrow.feature.messaging.data.route.circuit.CircuitRunner
 import com.cbgm.sparrow.feature.messaging.data.route.relay.OnionRelayClient

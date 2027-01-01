@@ -11,8 +11,8 @@ import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryCache
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryVerifier
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointSelector
+import com.cbgm.sparrow.feature.messaging.data.repository.NodeEndpointRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.domain.repository.NodeEndpointRepository
 import io.ktor.client.HttpClient
 import org.koin.core.qualifier.named

@@ -1,5 +1,6 @@
-package com.cbgm.sparrow.feature.messaging.data.routing
+package com.cbgm.sparrow.feature.messaging.data.repository
 
+import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.repository.RoutingIdRepository
 
 internal class RoutingIdRepositoryImpl(

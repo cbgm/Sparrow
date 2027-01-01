@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.messaging.data.mailbox
 
-import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -46,6 +45,6 @@ internal data class MailboxWaitResponseDto(
 
 @Serializable
 internal data class CreateMailboxResponseDto(
-    val deliveryRoute: MailboxDeliveryRoute,
+    val deliveryRoute: MailboxDeliveryRouteDto,
     val retrievalCapability: String
 )

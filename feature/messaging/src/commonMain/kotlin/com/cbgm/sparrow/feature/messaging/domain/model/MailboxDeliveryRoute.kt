@@ -1,8 +1,5 @@
 package com.cbgm.sparrow.feature.messaging.domain.model
 
-import kotlinx.serialization.Serializable
-
-@Serializable
 data class MailboxDeliveryRoute(
     val routeId: String,
     val nodeId: String,

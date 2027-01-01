@@ -8,12 +8,9 @@ import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.controlplane.AliasClaimRegistrar
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneCandidateVerifier
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneConfigurationRepositoryImpl
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneDirectoryRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneDirectorySynchronizer
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneHealthRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneLocalDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneStatusRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneVouchRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneVouchVerifier
 import com.cbgm.sparrow.feature.messaging.data.controlplane.DataStoreControlPlaneLocalDataSource
@@ -33,6 +30,9 @@ import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataS
 import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource
 import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationMailboxDataSource
 import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxCreationWorkSolver
+import com.cbgm.sparrow.feature.messaging.data.repository.ControlPlaneConfigurationRepositoryImpl
+import com.cbgm.sparrow.feature.messaging.data.repository.ControlPlaneDirectoryRepositoryImpl
+import com.cbgm.sparrow.feature.messaging.data.repository.ControlPlaneStatusRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.repository.PhoneAttestationRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.repository.PhoneNumberBindingRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.route.RelaySelector

@@ -1,5 +1,6 @@
-package com.cbgm.sparrow.feature.messaging.data.mailbox
+package com.cbgm.sparrow.feature.messaging.data.repository
 
+import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository

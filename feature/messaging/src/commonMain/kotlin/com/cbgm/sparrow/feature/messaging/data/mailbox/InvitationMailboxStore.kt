@@ -3,7 +3,6 @@ package com.cbgm.sparrow.feature.messaging.data.mailbox
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationMailbox
 import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
-import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -32,12 +31,12 @@ internal class DataStoreInvitationMailboxStore(
 
     @Serializable
     private class StoredInvitationMailbox(
-        val deliveryRoute: MailboxDeliveryRoute,
+        val deliveryRoute: MailboxDeliveryRouteDto,
         val accessEndpoint: String,
         val retrievalCapability: String
     ) {
         constructor(credential: LocalMailboxCredential) : this(
-            credential.deliveryRoute,
+            credential.deliveryRoute.toMailboxDeliveryRouteDto(),
             credential.accessEndpoint,
             credential.retrievalCapability
         )
@@ -45,7 +44,7 @@ internal class DataStoreInvitationMailboxStore(
         fun credential(): LocalMailboxCredential =
             LocalMailboxCredential(
                 contactId = InvitationMailbox.CONTACT_ID,
-                deliveryRoute = deliveryRoute,
+                deliveryRoute = deliveryRoute.toMailboxDeliveryRoute(),
                 accessEndpoint = accessEndpoint,
                 retrievalCapability = retrievalCapability
             )

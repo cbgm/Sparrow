@@ -5,8 +5,11 @@ import kotlinx.coroutines.flow.Flow
 
 /** Proving the phone number to the current network's phone verifier. */
 interface PhoneAttestationRepository {
-    /** Keeps the sign-up's verification token for the next alias claim, on this device only, until used or expired. */
+    /** Keeps the sign-up's verification token for the next alias claim, in memory only, until used or expired. */
     suspend fun keepToken(token: String)
+
+    /** Returns once no verification token waits for an alias claim any more. */
+    suspend fun awaitTokenUsed(): Result<Unit>
 
     /** Reserves a sign-up slot at the phone verifier before the SMS is sent and keeps it for the attestation. */
     suspend fun reserveSlot(): Result<PhoneVerificationSlotStatus>

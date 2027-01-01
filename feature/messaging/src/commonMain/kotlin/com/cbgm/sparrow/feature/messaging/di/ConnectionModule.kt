@@ -6,11 +6,11 @@ import com.cbgm.sparrow.feature.messaging.data.connection.HomeNodeConnection
 import com.cbgm.sparrow.feature.messaging.data.connection.NodeDirectoryRefresh
 import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.connection.TransportDiagnosticsDataSource
-import com.cbgm.sparrow.feature.messaging.data.connection.TransportDiagnosticsRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.controlplane.AliasClaimRegistrar
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.controlplane.NodeControlPlaneDiscoverySynchronizer
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.repository.TransportDiagnosticsRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.route.circuit.CircuitRunner
 import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.port.TransportConnectionPort

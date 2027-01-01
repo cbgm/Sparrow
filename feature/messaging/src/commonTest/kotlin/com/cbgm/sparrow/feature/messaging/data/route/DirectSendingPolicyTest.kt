@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.route
 
 import com.cbgm.sparrow.feature.messaging.FakeTransportPreferencesRepository
+import com.cbgm.sparrow.feature.messaging.data.repository.RouteProtectionRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.domain.model.CircuitStatus
 import com.cbgm.sparrow.feature.messaging.domain.model.RouteProtection
 import com.cbgm.sparrow.feature.messaging.domain.port.CircuitPort

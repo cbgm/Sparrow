@@ -1,6 +1,7 @@
-package com.cbgm.sparrow.feature.messaging.data.connection
+package com.cbgm.sparrow.feature.messaging.data.repository
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.messaging.data.connection.TransportDiagnosticsDataSource
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.TransportDiagnostics

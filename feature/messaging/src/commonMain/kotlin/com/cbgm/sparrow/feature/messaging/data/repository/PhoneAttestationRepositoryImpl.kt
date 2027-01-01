@@ -14,6 +14,9 @@ internal class PhoneAttestationRepositoryImpl(
 ) : PhoneAttestationRepository {
     override suspend fun keepToken(token: String) = stateDataSource.keepToken(token)
 
+    override suspend fun awaitTokenUsed(): Result<Unit> =
+        safeSuspendCall(logFailure = false) { stateDataSource.awaitTokenUsed() }
+
     override suspend fun reserveSlot(): Result<PhoneVerificationSlotStatus> =
         safeSuspendCall {
             when (val slot = remoteDataSource.reserve()) {

@@ -49,7 +49,7 @@ internal class InvitationTestWorld {
 
     /** Publishes the invitation mailbox of [device] under its routing ID and its phone alias. */
     fun publish(device: Device) {
-        val result = InvitationRouteResultDto(device.routingId, InvitationRouteDto(device.route, device.key))
+        val result = InvitationRouteResultDto(device.routingId, InvitationRouteDto(device.route.toMailboxDeliveryRouteDto(), device.key))
         presence[device.routingId] = result
         presence[device.alias] = result
     }

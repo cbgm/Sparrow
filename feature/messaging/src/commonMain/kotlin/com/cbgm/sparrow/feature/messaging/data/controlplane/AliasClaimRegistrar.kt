@@ -10,6 +10,7 @@ import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryVerifier
 import com.cbgm.sparrow.feature.messaging.data.directory.SignedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource
 import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationMailboxDataSource
+import com.cbgm.sparrow.feature.messaging.data.mailbox.toMailboxDeliveryRouteDto
 import com.cbgm.sparrow.feature.messaging.data.route.relay.ControlPlaneRelayPolicy
 import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
@@ -140,7 +141,7 @@ internal class AliasClaimRegistrar(
                 .getOrNull()
                 ?: invitationMailbox.receiving().getOrNull()?.firstOrNull()
                 ?: return null
-        return InvitationRouteDto(mailbox.deliveryRoute, localIdentity.require().encryptionKeyPair.publicKey)
+        return InvitationRouteDto(mailbox.deliveryRoute.toMailboxDeliveryRouteDto(), localIdentity.require().encryptionKeyPair.publicKey)
     }
 
     private suspend fun Throwable.reportLimit() {

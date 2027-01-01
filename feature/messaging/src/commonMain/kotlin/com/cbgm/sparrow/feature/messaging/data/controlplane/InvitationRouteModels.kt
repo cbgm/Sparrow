@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.controlplane
 
 import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxCreationWorkDto
-import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
+import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxDeliveryRouteDto
 import kotlinx.serialization.Serializable
 
 /**
@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 internal class InvitationRouteDto(
-    val route: MailboxDeliveryRoute,
+    val route: MailboxDeliveryRouteDto,
     val encryptionPublicKey: ByteArray
 )
 

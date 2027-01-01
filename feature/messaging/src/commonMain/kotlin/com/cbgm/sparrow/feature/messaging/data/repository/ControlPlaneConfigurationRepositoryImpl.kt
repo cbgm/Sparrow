@@ -1,5 +1,6 @@
-package com.cbgm.sparrow.feature.messaging.data.controlplane
+package com.cbgm.sparrow.feature.messaging.data.repository
 
+import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.repository.ControlPlaneConfigurationRepository
 import kotlinx.coroutines.flow.StateFlow
