@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.expenses.data.datasource
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.expenses.data.model.ExchangeRatesCacheDto
 import kotlinx.coroutines.flow.Flow
@@ -20,7 +21,7 @@ internal class LocalExchangeRateDataSource(
     }
 
     private fun String.decode(): ExchangeRatesCacheDto? =
-        runCatching { Json.decodeFromString(ExchangeRatesCacheDto.serializer(), this) }.getOrNull()
+        safeCall(logFailure = false) { Json.decodeFromString(ExchangeRatesCacheDto.serializer(), this) }.getOrNull()
 
     private companion object {
         const val KEY_EXCHANGE_RATES = "expenses.exchange_rates"

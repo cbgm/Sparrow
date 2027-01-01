@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.uikit.LocalUIViewController
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.media.domain.model.GalleryMedia
 import com.cbgm.sparrow.feature.media.domain.model.GalleryPickerConfig
 import com.cbgm.sparrow.feature.media.domain.model.MediaContentType
@@ -102,7 +103,7 @@ private class GalleryPickerDelegate(
                     provider.loadDataRepresentationForTypeIdentifier(IMAGE_TYPE_IDENTIFIER) { data, error ->
                         val selection =
                             if (data != null && error == null) {
-                                runCatching { decodeGalleryImage(data, config) }
+                                safeCall(logFailure = false) { decodeGalleryImage(data, config) }
                                     .onFailure { failure -> SparrowLog.error("GalleryPicker", "Could not decode chosen image", failure) }
                                     .getOrNull()
                             } else {
@@ -121,7 +122,7 @@ private class GalleryPickerDelegate(
                     provider.loadDataRepresentationForTypeIdentifier(VIDEO_TYPE_IDENTIFIER) { data, error ->
                         val selection =
                             if (data != null && error == null) {
-                                runCatching { decodeGalleryVideo(data, config) }
+                                safeCall(logFailure = false) { decodeGalleryVideo(data, config) }
                                     .onFailure { failure -> SparrowLog.error("GalleryPicker", "Could not decode chosen video", failure) }
                                     .getOrNull()
                             } else {

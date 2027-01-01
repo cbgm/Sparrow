@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.mailbox
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationMailbox
 import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
@@ -20,7 +21,7 @@ internal class DataStoreInvitationMailboxStore(
     override suspend fun all(): List<LocalMailboxCredential> =
         dataStore
             .getString(KEY)
-            ?.let { encoded -> runCatching { json.decodeFromString<List<StoredInvitationMailbox>>(encoded) }.getOrNull() }
+            ?.let { encoded -> safeSuspendCall(logFailure = false) { json.decodeFromString<List<StoredInvitationMailbox>>(encoded) }.getOrNull() }
             .orEmpty()
             .map(StoredInvitationMailbox::credential)
 

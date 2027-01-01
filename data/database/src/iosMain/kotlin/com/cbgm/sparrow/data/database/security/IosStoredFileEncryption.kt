@@ -2,6 +2,7 @@ package com.cbgm.sparrow.data.database.security
 
 import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path
@@ -29,11 +30,11 @@ internal class IosStoredFileEncryption(
                 val files = if (metadata.isDirectory) plain.listRecursively(root).toList() else listOf(root)
                 // Interrupted conversions first: they decide which copy of a file stays.
                 files.filter { file -> file.name.endsWith(PLAINTEXT_SUFFIX) }.forEach { backup ->
-                    runCatching { finishInterrupted(backup) }
+                    safeCall(logFailure = false) { finishInterrupted(backup) }
                         .onFailure { error -> logger.warn { "Could not finish a file encryption: ${error.message}" } }
                 }
                 files.forEach { file ->
-                    runCatching { if (encrypt(file)) converted++ }
+                    safeCall(logFailure = false) { if (encrypt(file)) converted++ }
                         .onFailure { error -> logger.warn { "Could not encrypt a stored file: ${error.message}" } }
                 }
             }

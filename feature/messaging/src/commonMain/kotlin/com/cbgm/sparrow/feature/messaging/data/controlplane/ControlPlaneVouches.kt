@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.messaging.data.controlplane
 import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.util.extensions.toHexString
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -59,7 +60,7 @@ internal class ControlPlaneVouchVerifier(
 ) {
     /** The signature checks out with [voucherPublicKey] and the vouch is well formed; it may still be expired. */
     suspend fun isAuthentic(vouch: ControlPlaneVouchDto, voucherPublicKey: String): Boolean =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val payload = vouch.payload
             require(payload.protocol == VOUCH_PROTOCOL) { "Unsupported vouch protocol" }
             require(

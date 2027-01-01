@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.uikit.LocalUIViewController
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSURL
 import platform.UIKit.UIDocumentPickerDelegateProtocol
@@ -27,7 +28,7 @@ actual fun rememberSystemFilePickerLauncher(
     return remember(viewController, delegate, allowsMultiple) {
         object : SystemFilePickerLauncher {
             override fun launch() {
-                runCatching {
+                safeCall(logFailure = false) {
                     val picker = UIDocumentPickerViewController(forOpeningContentTypes = listOf(UTTypeItem), asCopy = false)
                     picker.allowsMultipleSelection = allowsMultiple
                     picker.delegate = delegate

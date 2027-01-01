@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox
 
 import com.cbgm.sparrow.core.crypto.transport.TransportPayloadCodec
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.decoy.DecoyEnvelopes
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.StaleMailboxRouteFilter
@@ -25,7 +26,7 @@ class OutgoingPacketSender(
     private val staleMailboxRoutes: StaleMailboxRouteFilter
 ) {
     suspend fun send(item: ProtocolOutboxItem): Result<OutgoingWireAcceptance> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val contact =
                 getContact(item.contactId).getOrThrow()
                     ?: error("Outbox contact was not found")

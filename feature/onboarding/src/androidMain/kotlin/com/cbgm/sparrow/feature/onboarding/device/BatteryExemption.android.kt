@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import com.cbgm.sparrow.core.util.result.safeCall
 
 /**
  * Opens Android's battery optimization list, where the user sets Sparrow to "Not optimized". Google Play allows the
@@ -32,7 +33,7 @@ actual fun BatteryExemptionRequester(
             onResult(true)
             return@LaunchedEffect
         }
-        runCatching { launcher.launch(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }.onFailure { onResult(false) }
+        safeCall(logFailure = false) { launcher.launch(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }.onFailure { onResult(false) }
     }
 }
 

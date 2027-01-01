@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
@@ -29,7 +30,7 @@ internal class GroupMembershipDeletionDataSource(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<Long> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             val localRole = securityStore.findLocalRole(groupId)
             if (localRole != null) {
@@ -37,7 +38,7 @@ internal class GroupMembershipDeletionDataSource(
                     administration.leaveGroup(groupId, context, localIdentity = localIdentity).getOrThrow()
                 }
                 membershipStore.deleteByGroupId(groupId)
-                return@runCatching SystemClock.nowEpochMilliseconds()
+                return@safeSuspendCall SystemClock.nowEpochMilliseconds()
             }
 
             val memberships = membershipStore.findByGroupId(groupId)

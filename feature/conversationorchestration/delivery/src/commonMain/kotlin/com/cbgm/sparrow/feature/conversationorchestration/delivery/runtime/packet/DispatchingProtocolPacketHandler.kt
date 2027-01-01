@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.packet
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
@@ -13,7 +14,7 @@ class DispatchingProtocolPacketHandler(
         context: IncomingPacketContext,
         packet: SparrowPacket
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val matchingHandler =
                 handlers.firstOrNull { handler ->
                     handler.canHandle(packet = packet)

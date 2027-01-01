@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.identity.crypto
 
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
 import com.cbgm.sparrow.core.crypto.error.SignatureVerificationException
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.ionspin.kotlin.crypto.signature.Signature
 
 class SodiumIdentityAcknowledgementCrypto(
@@ -14,7 +15,7 @@ class SodiumIdentityAcknowledgementCrypto(
         senderSigningPublicKey: ByteArray,
         senderSigningPrivateKey: ByteArray
     ): Result<ByteArray> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             SodiumRuntime.initialize().getOrThrow()
 
             require(senderSigningPrivateKey.isNotEmpty()) {
@@ -42,7 +43,7 @@ class SodiumIdentityAcknowledgementCrypto(
         senderSigningPublicKey: ByteArray,
         signature: ByteArray
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             SodiumRuntime.initialize().getOrThrow()
 
             require(signature.isNotEmpty()) {

@@ -1,11 +1,12 @@
 package com.cbgm.sparrow.feature.messaging.data.controlplane
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryVerifier
 import com.cbgm.sparrow.feature.messaging.data.directory.SignedNodeDirectoryDto
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -20,10 +21,10 @@ internal class SignedDirectoryControlPlaneCandidateVerifier(
     private val transportConfig: TransportConfig
 ) : ControlPlaneCandidateVerifier {
     override suspend fun verify(baseUrl: String): Result<Unit> =
-        runCatching {
-            withTimeout(VERIFICATION_TIMEOUT_MILLISECONDS.milliseconds) {
+        safeSuspendCall(logFailure = false) {
+            withTimeoutOrNull(VERIFICATION_TIMEOUT_MILLISECONDS.milliseconds) {
                 verifySignedDirectory(baseUrl)
-            }
+            } ?: error("Control Plane directory verification timed out")
         }
 
     private suspend fun verifySignedDirectory(baseUrl: String) {

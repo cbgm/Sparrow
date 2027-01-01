@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -60,7 +61,7 @@ class AnnounceGroupPhoneNumberWorkflow internal constructor(
 
     /** True when a new member list of [groupId] with the user's new number was signed and sent. */
     private suspend fun updateOwnGroup(groupId: String): Boolean =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val context = getGroupMembershipContext(groupId).getOrThrow()
             updateOwnGroupPhoneNumber(groupId, context).getOrThrow()
             engine.run(MembershipCommand.RefreshOwnedGroupVerification(groupId)).getOrThrow()

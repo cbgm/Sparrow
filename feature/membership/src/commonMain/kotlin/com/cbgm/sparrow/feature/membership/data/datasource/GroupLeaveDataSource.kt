@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.model.GROUP_ADMIN_ROLE
@@ -35,7 +36,7 @@ internal class GroupLeaveDataSource(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupLocalMembershipEndDto> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             require(contactId.isNotBlank()) { "Contact ID must not be blank" }
             membershipLock.withLock {
@@ -51,7 +52,7 @@ internal class GroupLeaveDataSource(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupLocalMembershipEndDto> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             membershipLock.withLock {
                 val localRole = securityStore.findLocalRole(groupId)

@@ -2,6 +2,7 @@ package com.cbgm.sparrow.core.crypto.signature
 
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
 import com.cbgm.sparrow.core.crypto.error.SignatureVerificationException
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.ionspin.kotlin.crypto.signature.Signature
 
 class SodiumDetachedSignatureCrypto : DetachedSignatureCrypto {
@@ -10,7 +11,7 @@ class SodiumDetachedSignatureCrypto : DetachedSignatureCrypto {
         payload: ByteArray,
         signingPrivateKey: ByteArray
     ): Result<ByteArray> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(payload.isNotEmpty()) {
                 "Signature payload must not be empty"
             }
@@ -33,7 +34,7 @@ class SodiumDetachedSignatureCrypto : DetachedSignatureCrypto {
         signingPublicKey: ByteArray,
         signature: ByteArray
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(payload.isNotEmpty()) {
                 "Signature payload must not be empty"
             }

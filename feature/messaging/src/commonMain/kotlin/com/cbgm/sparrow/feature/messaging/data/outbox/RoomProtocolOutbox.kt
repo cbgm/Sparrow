@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.outbox
 
 import com.cbgm.sparrow.core.util.id.IdGenerator
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.dao.ProtocolOutboxDao
 import com.cbgm.sparrow.data.database.entity.ProtocolOutboxEntity
@@ -19,7 +20,7 @@ internal class RoomProtocolOutbox(
         packetId: String,
         encodedPacket: ByteArray
     ): Result<ProtocolOutboxItem> {
-        return runCatching {
+        return safeSuspendCall(logFailure = false) {
             require(contactId.isNotBlank()) {
                 "Contact ID must not be blank"
             }
@@ -34,7 +35,7 @@ internal class RoomProtocolOutbox(
                 check(existing.status != OutboxStatus.QUARANTINED.name) {
                     "Packet is bound to a retired recipient identity; create a new packet after authorization"
                 }
-                return@runCatching existing.toProtocolOutboxItem()
+                return@safeSuspendCall existing.toProtocolOutboxItem()
             }
 
             val now = SystemClock.nowEpochMilliseconds()
@@ -91,7 +92,7 @@ internal class RoomProtocolOutbox(
         }
 
     override suspend fun acknowledgeFailure(eventId: String): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(eventId.isNotBlank()) { "Failure event ID must not be blank" }
             outboxDao.acknowledgeFailure(eventId)
         }
@@ -100,7 +101,7 @@ internal class RoomProtocolOutbox(
         outboxDao.observeNextSentExpiry()
 
     override suspend fun expireSent(nowEpochMilliseconds: Long): Result<List<ProtocolOutboxItem>> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(nowEpochMilliseconds >= 0L) { "Current time must not be negative" }
 
             outboxDao.findExpiredSent(nowEpochMilliseconds).mapNotNull { entity ->
@@ -129,7 +130,7 @@ internal class RoomProtocolOutbox(
         }
 
     override suspend fun getPending(limit: Int): Result<List<ProtocolOutboxItem>> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(limit > 0) {
                 "Pending-item limit must be positive"
             }
@@ -138,7 +139,7 @@ internal class RoomProtocolOutbox(
         }
 
     override suspend fun markProcessing(itemId: String): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(itemId.isNotBlank()) {
                 "Outbox item ID must not be blank"
             }
@@ -159,27 +160,27 @@ internal class RoomProtocolOutbox(
         }
 
     override suspend fun requeueInterrupted(): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             outboxDao.requeueInterrupted(
                 updatedAt = SystemClock.nowEpochMilliseconds()
             )
         }
 
     override suspend fun retryFailed(): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             outboxDao.retryFailed(
                 updatedAt = SystemClock.nowEpochMilliseconds()
             )
         }
 
     override suspend fun retryTransientFailed(nowEpochMilliseconds: Long): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(nowEpochMilliseconds >= 0L)
             outboxDao.retryTransientFailed(nowEpochMilliseconds)
         }.map { }
 
     override suspend fun findByPacketId(packetId: String): Result<ProtocolOutboxItem?> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(packetId.isNotBlank()) {
                 "Packet ID must not be blank"
             }
@@ -197,7 +198,7 @@ internal class RoomProtocolOutbox(
         itemId: String,
         expiresAtEpochMilliseconds: Long
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(itemId.isNotBlank()) {
                 "Outbox item ID must not be blank"
             }
@@ -223,7 +224,7 @@ internal class RoomProtocolOutbox(
         itemId: String,
         errorMessage: String
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(itemId.isNotBlank()) {
                 "Outbox item ID must not be blank"
             }
@@ -247,7 +248,7 @@ internal class RoomProtocolOutbox(
         }
 
     override suspend fun retry(itemId: String): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(itemId.isNotBlank()) {
                 "Outbox item ID must not be blank"
             }
@@ -266,12 +267,12 @@ internal class RoomProtocolOutbox(
         }
 
     override suspend fun resend(packetId: String): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(packetId.isNotBlank()) {
                 "Packet ID must not be blank"
             }
 
-            val existing = outboxDao.findByPacketId(packetId = packetId) ?: return@runCatching
+            val existing = outboxDao.findByPacketId(packetId = packetId) ?: return@safeSuspendCall
 
             when (existing.status.toOutboxStatus()) {
                 OutboxStatus.PENDING,

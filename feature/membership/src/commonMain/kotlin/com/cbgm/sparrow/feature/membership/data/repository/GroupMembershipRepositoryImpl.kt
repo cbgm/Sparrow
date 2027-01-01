@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.membership.data.repository
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupConversationMembershipDataSource
@@ -75,7 +76,7 @@ internal class GroupMembershipRepositoryImpl(
         conversationMembership.observeConversationMembership(groupId)
 
     override suspend fun getVerificationMembershipContext(groupId: String): Result<GroupVerificationMembershipContext> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val security = securityStore.findState(groupId)
             val keys = security?.let { state ->
                 securityStore.findMemberKeys(groupId, state.currentEpoch)
@@ -118,7 +119,7 @@ internal class GroupMembershipRepositoryImpl(
         senderContactId: String,
         packetId: String,
         epoch: Int
-    ): Result<GroupIncomingWelcomeAuthorization?> = runCatching {
+    ): Result<GroupIncomingWelcomeAuthorization?> = safeSuspendCall(logFailure = false) {
         incomingWelcome.authorize(groupId, senderContactId, packetId, epoch)
     }
 
@@ -128,7 +129,7 @@ internal class GroupMembershipRepositoryImpl(
         welcomePacketId: String,
         recipientContactId: String,
         localIdentity: LocalGroupIdentity
-    ): Result<Unit> = runCatching {
+    ): Result<Unit> = safeSuspendCall(logFailure = false) {
         readyAcknowledgement.send(groupId, epoch, welcomePacketId, recipientContactId, localIdentity = localIdentity)
     }
 
@@ -138,7 +139,7 @@ internal class GroupMembershipRepositoryImpl(
         isFirstWelcome: Boolean,
         removedContactIds: Set<String>,
         persistedAt: Long
-    ): Result<Unit> = runCatching {
+    ): Result<Unit> = safeSuspendCall(logFailure = false) {
         incomingWelcome.complete(groupId, senderContactId, isFirstWelcome, removedContactIds, persistedAt)
     }
 
@@ -148,7 +149,7 @@ internal class GroupMembershipRepositoryImpl(
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
         localIdentity: LocalGroupIdentity
-    ): Result<Boolean> = runCatching {
+    ): Result<Boolean> = safeSuspendCall(logFailure = false) {
         incomingActivation.authorize(packet, ownerContactId, ownerSigningPublicKey, transportMode, localIdentity = localIdentity)
     }
 
@@ -160,7 +161,7 @@ internal class GroupMembershipRepositoryImpl(
         memberContactId: String?,
         receivedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
-    ): Result<Boolean> = runCatching {
+    ): Result<Boolean> = safeSuspendCall(logFailure = false) {
         incomingActivation.apply(
             packet,
             ownerContactId,
@@ -176,25 +177,25 @@ internal class GroupMembershipRepositoryImpl(
         packet: GroupMemberRemovedPacket,
         senderContactId: String,
         localIdentity: LocalGroupIdentity
-    ): Result<Boolean> = runCatching {
+    ): Result<Boolean> = safeSuspendCall(logFailure = false) {
         incomingRemoval.authorize(packet, senderContactId, localIdentity = localIdentity)
     }
 
     override suspend fun completeIncomingGroupRemoval(packet: GroupMemberRemovedPacket): Result<Unit> =
-        runCatching { incomingRemoval.complete(packet) }
+        safeSuspendCall(logFailure = false) { incomingRemoval.complete(packet) }
 
     override suspend fun authorizeIncomingGroupDeletion(
         packet: GroupConversationDeletedPacket,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray
-    ): Result<Unit> = runCatching {
+    ): Result<Unit> = safeSuspendCall(logFailure = false) {
         incomingDeletion.authorize(packet, ownerContactId, ownerSigningPublicKey)
     }
 
     override suspend fun completeIncomingGroupDeletion(
         packet: GroupConversationDeletedPacket,
         ownerContactId: String
-    ): Result<Unit> = runCatching {
+    ): Result<Unit> = safeSuspendCall(logFailure = false) {
         incomingDeletion.complete(packet, ownerContactId)
     }
 
@@ -243,7 +244,7 @@ internal class GroupMembershipRepositoryImpl(
         groupId: String,
         epoch: Int,
         signingPublicKey: ByteArray
-    ): Result<GroupMetadataMessageSender> = runCatching {
+    ): Result<GroupMetadataMessageSender> = safeSuspendCall(logFailure = false) {
         val state = securityStore.findState(groupId) ?: error("Group security state was not found")
         val isLocal = state.localSigningPublicKey.contentEquals(signingPublicKey)
         GroupMetadataMessageSender(
@@ -263,7 +264,7 @@ internal class GroupMembershipRepositoryImpl(
         groupId: String,
         isMine: Boolean,
         senderContactId: String?
-    ): Result<ByteArray?> = runCatching {
+    ): Result<ByteArray?> = safeSuspendCall(logFailure = false) {
         val state = securityStore.findState(groupId) ?: error("Group security state was not found")
         if (isMine) {
             state.localSigningPublicKey.copyOf()
@@ -282,7 +283,7 @@ internal class GroupMembershipRepositoryImpl(
         groupId: String,
         contactId: String,
         useLatestMemberKey: Boolean
-    ): Result<ByteArray?> = runCatching {
+    ): Result<ByteArray?> = safeSuspendCall(logFailure = false) {
         require(groupId.isNotBlank()) { "Group ID must not be blank" }
         require(contactId.isNotBlank()) { "Contact ID must not be blank" }
         val memberKey =
@@ -296,9 +297,9 @@ internal class GroupMembershipRepositoryImpl(
 
     override suspend fun getCurrentTransportRoutingMembers(
         groupId: String
-    ): Result<List<GroupTransportRoutingMember>?> = runCatching {
+    ): Result<List<GroupTransportRoutingMember>?> = safeSuspendCall(logFailure = false) {
         require(groupId.isNotBlank()) { "Group ID must not be blank" }
-        val state = securityStore.findState(groupId) ?: return@runCatching null
+        val state = securityStore.findState(groupId) ?: return@safeSuspendCall null
         securityStore.findMemberKeys(groupId, state.currentEpoch).map { member ->
             GroupTransportRoutingMember(
                 contactId = member.contactId,
@@ -308,7 +309,7 @@ internal class GroupMembershipRepositoryImpl(
     }
 
     override suspend fun getAllCurrentTransportRoutingMembers(): Result<List<GroupTransportRoutingMember>> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             securityStore.findAllCurrentMemberKeys().map { member ->
                 GroupTransportRoutingMember(
                     contactId = member.contactId,
@@ -317,16 +318,16 @@ internal class GroupMembershipRepositoryImpl(
             }
         }
 
-    override suspend fun findCurrentEpoch(groupId: String): Result<Int?> = runCatching {
+    override suspend fun findCurrentEpoch(groupId: String): Result<Int?> = safeSuspendCall(logFailure = false) {
         securityStore.findState(groupId)?.currentEpoch
     }
 
-    override suspend fun getCurrentEpoch(groupId: String): Result<Int> = runCatching {
+    override suspend fun getCurrentEpoch(groupId: String): Result<Int> = safeSuspendCall(logFailure = false) {
         securityStore.findState(groupId)?.currentEpoch
             ?: error("Group security state was not found")
     }
 
-    override suspend fun inspectMessageAccess(groupId: String): Result<GroupMessageMembershipAccess> = runCatching {
+    override suspend fun inspectMessageAccess(groupId: String): Result<GroupMessageMembershipAccess> = safeSuspendCall(logFailure = false) {
         val memberships = membershipStore.findByGroupId(groupId)
         GroupMessageMembershipAccess(
             isJoinPending = memberships.any { member ->
@@ -346,7 +347,7 @@ internal class GroupMembershipRepositoryImpl(
         )
     }
 
-    override suspend fun inspectInvitationTarget(groupId: String): Result<GroupInvitationTarget> = runCatching {
+    override suspend fun inspectInvitationTarget(groupId: String): Result<GroupInvitationTarget> = safeSuspendCall(logFailure = false) {
         val securityState = securityStore.findState(groupId)
         GroupInvitationTarget(
             pendingInviterContactIds = membershipStore.findByGroupId(groupId)
@@ -359,7 +360,7 @@ internal class GroupMembershipRepositoryImpl(
         )
     }
 
-    override suspend fun wasGroupDeleted(groupId: String): Result<Boolean> = runCatching {
+    override suspend fun wasGroupDeleted(groupId: String): Result<Boolean> = safeSuspendCall(logFailure = false) {
         membershipStore.findByGroupId(groupId).any {
             it.status == GroupMembershipStatus.GROUP_DELETED.name
         }
@@ -370,7 +371,7 @@ internal class GroupMembershipRepositoryImpl(
         localSigningPublicKey: ByteArray,
         action: String,
         localIdentity: LocalGroupIdentity
-    ): Result<GroupMetadataSendContext> = runCatching {
+    ): Result<GroupMetadataSendContext> = safeSuspendCall(logFailure = false) {
         val state = securityStore.findState(groupId)
             ?: recoverPendingOwnerEpoch(groupId, localSigningPublicKey, localIdentity = localIdentity)
         check(state.localRole.isGroupAdminRole()) { "Only a group admin may change the $action" }
@@ -429,9 +430,9 @@ internal class GroupMembershipRepositoryImpl(
         contactId: String,
         adminSigningPublicKey: ByteArray,
         action: String
-    ): Result<Boolean> = runCatching {
+    ): Result<Boolean> = safeSuspendCall(logFailure = false) {
         val state = securityStore.findState(groupId) ?: error("Group security state was not found")
-        if (epoch < state.currentEpoch) return@runCatching false
+        if (epoch < state.currentEpoch) return@safeSuspendCall false
         check(epoch == state.currentEpoch) { "Group $action update belongs to a future group epoch" }
         check(
             securityStore.findMemberKeys(groupId, epoch).any { member ->
@@ -516,19 +517,19 @@ internal class GroupMembershipRepositoryImpl(
     override suspend fun findCommittedRemoval(
         groupId: String,
         contactId: String
-    ): Result<GroupCommittedMemberRemoval?> = runCatching {
+    ): Result<GroupCommittedMemberRemoval?> = safeSuspendCall(logFailure = false) {
         require(groupId.isNotBlank()) { "Group ID must not be blank" }
         require(contactId.isNotBlank()) { "Contact ID must not be blank" }
         val state = securityStore.findState(groupId)
-        if (state == null || !state.localRole.isGroupAdminRole()) return@runCatching null
-        if (securityStore.findCurrentRemoteMemberKey(groupId, contactId) != null) return@runCatching null
+        if (state == null || !state.localRole.isGroupAdminRole()) return@safeSuspendCall null
+        if (securityStore.findCurrentRemoteMemberKey(groupId, contactId) != null) return@safeSuspendCall null
         val membership =
             membershipStore.findByGroupContactAndPerspective(
                 groupId = groupId,
                 contactId = contactId,
                 perspective = GroupMembershipPerspective.OWNER.name
             )
-        if (membership != null && membership.status != GroupMembershipStatus.REMOVED.name) return@runCatching null
+        if (membership != null && membership.status != GroupMembershipStatus.REMOVED.name) return@safeSuspendCall null
         GroupCommittedMemberRemoval(
             result = GroupMemberRemovalResult(
                 groupId = groupId,
@@ -572,11 +573,11 @@ internal class GroupMembershipRepositoryImpl(
     ): Result<GroupLocalMembershipEnd> = operations.transferAdminAndLeave(groupId, contactId, context, localIdentity = localIdentity).map { it.toDomain() }
 
     override suspend fun getLeaveRequirement(groupId: String): Result<GroupLeaveRequirement> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             val securityState = securityStore.findState(groupId)
             if (securityState == null || !securityState.localRole.isGroupAdminRole()) {
-                return@runCatching GroupLeaveRequirement.CanLeave
+                return@safeSuspendCall GroupLeaveRequirement.CanLeave
             }
 
             val memberKeys =

@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.directory
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import kotlinx.serialization.json.Json
 
@@ -10,7 +11,7 @@ internal class DataStoreNodeDirectoryCache(
 ) : NodeDirectoryCache {
     override suspend fun read(): CachedNodeDirectoryDto? =
         dataStore.getString(DIRECTORY_KEY)?.let { encoded ->
-            runCatching { json.decodeFromString<CachedNodeDirectoryDto>(encoded) }
+            safeSuspendCall(logFailure = false) { json.decodeFromString<CachedNodeDirectoryDto>(encoded) }
                 .onFailure { error -> SparrowLog.error("DataStoreNodeDirectoryCache", "Saved node directory could not be decoded", error) }
                 .getOrNull()
         }

@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.identity.data.datasource
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.identity.LocalIdentityDataResetter
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityChangeHandler
 
@@ -7,7 +8,7 @@ import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityChangeHa
 internal class IdentityLocalResetHandler(
     private val localIdentityDataResetter: LocalIdentityDataResetter
 ) : LocalIdentityChangeHandler {
-    override suspend fun onLocalIdentityChanged(): Result<Unit> = runCatching { localIdentityDataResetter.reset() }
+    override suspend fun onLocalIdentityChanged(): Result<Unit> = safeSuspendCall(logFailure = false) { localIdentityDataResetter.reset() }
 
-    override suspend fun hasConversations(): Result<Boolean> = runCatching { localIdentityDataResetter.hasConversations() }
+    override suspend fun hasConversations(): Result<Boolean> = safeSuspendCall(logFailure = false) { localIdentityDataResetter.hasConversations() }
 }

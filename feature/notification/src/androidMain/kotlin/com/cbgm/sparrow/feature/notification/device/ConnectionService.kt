@@ -6,6 +6,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.messaging.domain.port.ConnectionKeepAlivePort
 import com.cbgm.sparrow.feature.messaging.domain.port.HeadlessStartPort
 import kotlinx.coroutines.CoroutineScope
@@ -33,7 +34,7 @@ class ConnectionService : Service() {
         keepAlive.hold()
         // Started without the app (after a reboot), the runtime is not running yet.
         scope.launch {
-            runCatching { headlessStart.start() }.onFailure { error -> logger.warn { "Sparrow could not start in the background: ${error.message}" } }
+            safeCall(logFailure = false) { headlessStart.start() }.onFailure { error -> logger.warn { "Sparrow could not start in the background: ${error.message}" } }
         }
         logger.info { "Connection kept while Sparrow is closed" }
     }

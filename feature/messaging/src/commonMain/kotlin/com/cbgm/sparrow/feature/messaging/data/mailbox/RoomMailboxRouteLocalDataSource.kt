@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.mailbox
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.dao.MailboxRouteDao
 import com.cbgm.sparrow.data.database.entity.LocalMailboxCredentialEntity
 import com.cbgm.sparrow.data.database.entity.RemoteMailboxRouteEntity
@@ -10,21 +11,21 @@ import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 internal class RoomMailboxRouteLocalDataSource(
     private val dao: MailboxRouteDao
 ) : MailboxRouteLocalDataSource {
-    override suspend fun localForContact(contactId: String): Result<LocalMailboxCredential?> = runCatching { dao.findLocal(contactId)?.toLocalMailboxCredential() }
+    override suspend fun localForContact(contactId: String): Result<LocalMailboxCredential?> = safeSuspendCall(logFailure = false) { dao.findLocal(contactId)?.toLocalMailboxCredential() }
 
-    override suspend fun remoteForRecipientRoutingId(routingId: String): Result<MailboxDeliveryRoute?> = runCatching { dao.findRemoteByRoutingId(routingId)?.toMailboxDeliveryRoute() }
+    override suspend fun remoteForRecipientRoutingId(routingId: String): Result<MailboxDeliveryRoute?> = safeSuspendCall(logFailure = false) { dao.findRemoteByRoutingId(routingId)?.toMailboxDeliveryRoute() }
 
-    override suspend fun remoteForContact(contactId: String): Result<MailboxDeliveryRoute?> = runCatching { dao.findRemote(contactId)?.toMailboxDeliveryRoute() }
+    override suspend fun remoteForContact(contactId: String): Result<MailboxDeliveryRoute?> = safeSuspendCall(logFailure = false) { dao.findRemote(contactId)?.toMailboxDeliveryRoute() }
 
-    override suspend fun allLocal(): Result<List<LocalMailboxCredential>> = runCatching { dao.allLocal().map(LocalMailboxCredentialEntity::toLocalMailboxCredential) }
+    override suspend fun allLocal(): Result<List<LocalMailboxCredential>> = safeSuspendCall(logFailure = false) { dao.allLocal().map(LocalMailboxCredentialEntity::toLocalMailboxCredential) }
 
-    override suspend fun saveLocal(credential: LocalMailboxCredential): Result<Unit> = runCatching { dao.upsertLocal(credential.toLocalMailboxCredentialEntity()) }
+    override suspend fun saveLocal(credential: LocalMailboxCredential): Result<Unit> = safeSuspendCall(logFailure = false) { dao.upsertLocal(credential.toLocalMailboxCredentialEntity()) }
 
     override suspend fun saveRemote(
         contactId: String,
         route: MailboxDeliveryRoute
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val current = dao.findRemote(contactId)
             if (current == null || route.sequence > current.sequence ||
                 (route.sequence == current.sequence && route.routeId == current.routeId)
@@ -33,32 +34,32 @@ internal class RoomMailboxRouteLocalDataSource(
             }
         }
 
-    override suspend fun markLocalRevocationPending(contactId: String): Result<Unit> = runCatching { dao.markLocalRevocationPending(contactId) }
+    override suspend fun markLocalRevocationPending(contactId: String): Result<Unit> = safeSuspendCall(logFailure = false) { dao.markLocalRevocationPending(contactId) }
 
-    override suspend fun deleteLocal(contactId: String): Result<Unit> = runCatching { dao.deleteLocal(contactId) }
+    override suspend fun deleteLocal(contactId: String): Result<Unit> = safeSuspendCall(logFailure = false) { dao.deleteLocal(contactId) }
 
-    override suspend fun deleteRemote(contactId: String): Result<Unit> = runCatching { dao.deleteRemote(contactId) }
+    override suspend fun deleteRemote(contactId: String): Result<Unit> = safeSuspendCall(logFailure = false) { dao.deleteRemote(contactId) }
 
-    override suspend fun deleteAllRemote(): Result<Unit> = runCatching { dao.deleteAllRemote() }
+    override suspend fun deleteAllRemote(): Result<Unit> = safeSuspendCall(logFailure = false) { dao.deleteAllRemote() }
 
     override suspend fun allRetiring(): Result<List<LocalMailboxCredential>> =
-        runCatching { dao.allRetiring().map(RetiringMailboxCredentialEntity::toLocalMailboxCredential) }
+        safeSuspendCall(logFailure = false) { dao.allRetiring().map(RetiringMailboxCredentialEntity::toLocalMailboxCredential) }
 
     override suspend fun retireLocal(
         retiring: LocalMailboxCredential,
         replacement: LocalMailboxCredential
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             dao.retireLocal(retiring.toRetiringMailboxCredentialEntity(), replacement.toLocalMailboxCredentialEntity())
         }
 
     override suspend fun saveRetiring(credential: LocalMailboxCredential): Result<Unit> =
-        runCatching { dao.upsertRetiring(credential.toRetiringMailboxCredentialEntity()) }
+        safeSuspendCall(logFailure = false) { dao.upsertRetiring(credential.toRetiringMailboxCredentialEntity()) }
 
     override suspend fun markRetiringRevocationPending(contactId: String): Result<Unit> =
-        runCatching { dao.markRetiringRevocationPending(contactId) }
+        safeSuspendCall(logFailure = false) { dao.markRetiringRevocationPending(contactId) }
 
-    override suspend fun deleteRetiring(routeId: String): Result<Unit> = runCatching { dao.deleteRetiring(routeId) }
+    override suspend fun deleteRetiring(routeId: String): Result<Unit> = safeSuspendCall(logFailure = false) { dao.deleteRetiring(routeId) }
 }
 
 private fun RetiringMailboxCredentialEntity.toLocalMailboxCredential() =

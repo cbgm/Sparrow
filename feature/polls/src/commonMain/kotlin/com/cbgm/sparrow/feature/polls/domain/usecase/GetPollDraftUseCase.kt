@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.polls.domain.usecase
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.media.domain.model.VisualMediaSelection
 import com.cbgm.sparrow.feature.media.domain.usecase.MediaSelectionFileExistsUseCase
 import com.cbgm.sparrow.feature.polls.domain.model.RestoredPollDraft
@@ -14,8 +15,8 @@ class GetPollDraftUseCase(
     private val mediaSelectionFileExists: MediaSelectionFileExistsUseCase
 ) {
     suspend operator fun invoke(groupId: String): Result<RestoredPollDraft?> =
-        runCatching {
-            val draft = drafts.find(groupId).getOrThrow() ?: return@runCatching null
+        safeSuspendCall(logFailure = false) {
+            val draft = drafts.find(groupId).getOrThrow() ?: return@safeSuspendCall null
             val available = draft.media.mapNotNull { item -> item.availableOrNull() }
             val restored = draft.copy(media = available)
             if (restored != draft) {

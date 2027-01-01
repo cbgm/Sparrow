@@ -7,6 +7,7 @@ import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFilesUseCase
 import com.cbgm.sparrow.feature.media.domain.usecase.PrepareMediaSelectionUseCase
 import com.cbgm.sparrow.feature.media.filebrowser.domain.model.FileBrowserDirectory
@@ -252,7 +253,7 @@ class FileBrowserViewModel(
 
         _uiState.update { state -> state.copy(isConfirming = true, errorMessage = null) }
         viewModelScope.launch {
-            runCatching {
+            safeCall(logFailure = false) {
                 val prepared = mutableListOf<MediaSelectionUi>()
                 try {
                     selectedReferences.forEach { reference ->

@@ -6,6 +6,7 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.Text
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.attachments.presentation.mapper.toMessagePart
 import com.cbgm.sparrow.feature.chats.domain.model.LocationShareEvent
 import com.cbgm.sparrow.feature.chats.domain.model.LocationShareState
@@ -172,10 +173,10 @@ class ConversationComposerController(
     }
 
     /** Prepare parts synchronously; the caller sends via existing group/direct message use cases. */
-    fun prepareParts(): Result<List<MessagePart>> = runCatching {
+    fun prepareParts(): Result<List<MessagePart>> = safeCall(logFailure = false) {
         val text = messageText.value.trim()
         val selected = selectedMedia.value
-        if (text.isEmpty() && selected.isEmpty()) return@runCatching emptyList()
+        if (text.isEmpty() && selected.isEmpty()) return@safeCall emptyList()
         buildList {
             if (text.isNotEmpty()) {
                 add(

@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.controlplane
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryCache
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
@@ -63,7 +64,7 @@ internal class DataStoreControlPlaneLocalDataSource(
         val savedDirectory = dataStore.getString(KEY_DIRECTORY_URL)
             ?.takeIf(String::isNotBlank)
         _directoryUrl.value = savedDirectory?.let { saved ->
-            runCatching { normalizeHttpUrl(saved) }
+            safeSuspendCall(logFailure = false) { normalizeHttpUrl(saved) }
                 .getOrNull()
                 ?.takeIf { it.startsWith("https://") }
         }
@@ -106,7 +107,7 @@ internal class DataStoreControlPlaneLocalDataSource(
     override fun markUnreachable(endpoint: ControlPlaneEndpoint) = endpointStatuses.markUnreachable(endpoint)
 
     override suspend fun replace(baseUrls: List<String>): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             configurationMutex.withLock {
                 initializeLocked()
                 val updated = baseUrls.normalizeUrls()
@@ -118,7 +119,7 @@ internal class DataStoreControlPlaneLocalDataSource(
         }
 
     override suspend fun addManual(baseUrl: String): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             configurationMutex.withLock {
                 initializeLocked()
                 val normalized = normalizeHttpUrl(baseUrl)
@@ -130,7 +131,7 @@ internal class DataStoreControlPlaneLocalDataSource(
         }
 
     override suspend fun importManual(baseUrls: List<String>): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             configurationMutex.withLock {
                 initializeLocked()
                 require(baseUrls.isNotEmpty() && baseUrls.size <= 64) {
@@ -152,7 +153,7 @@ internal class DataStoreControlPlaneLocalDataSource(
         }
 
     override suspend fun removeManual(baseUrl: String): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             configurationMutex.withLock {
                 initializeLocked()
                 val normalized = normalizeHttpUrl(baseUrl)
@@ -199,7 +200,7 @@ internal class DataStoreControlPlaneLocalDataSource(
     }
 
     override suspend fun useDefaultDirectoryUrlIfUnconfigured(url: String): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             configurationMutex.withLock {
                 initializeLocked()
                 // A build-time URL is a one-time bootstrap, never a recurring
@@ -231,7 +232,7 @@ internal class DataStoreControlPlaneLocalDataSource(
         }
 
     override suspend fun setDirectoryUrl(url: String?): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             configurationMutex.withLock {
                 initializeLocked()
                 val normalized = url?.takeIf(String::isNotBlank)?.let(::normalizeHttpUrl)
@@ -286,7 +287,7 @@ internal class DataStoreControlPlaneLocalDataSource(
         importManual(baseUrls)
 
     override suspend fun clearJsonDirectory(): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             configurationMutex.withLock {
                 initializeLocked()
                 dataStore.edit {
@@ -300,7 +301,7 @@ internal class DataStoreControlPlaneLocalDataSource(
         }
 
     override suspend fun clearJsonDirectoryCache(): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             configurationMutex.withLock {
                 initializeLocked()
                 dataStore.edit { removeString(KEY_JSON_DIRECTORY_CONTROL_PLANES) }
@@ -320,7 +321,7 @@ internal class DataStoreControlPlaneLocalDataSource(
         staleBaseUrls: Set<String>,
         vouchedBaseUrls: Set<String>
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             configurationMutex.withLock {
                 initializeLocked()
                 val normalizedRoots = rootsByBaseUrl.mapKeys { (baseUrl, _) -> normalizeHttpUrl(baseUrl) }
@@ -344,7 +345,7 @@ internal class DataStoreControlPlaneLocalDataSource(
         }
 
     override suspend fun replaceDirectory(baseUrls: List<String>): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             configurationMutex.withLock {
                 initializeLocked()
                 val updated = baseUrls.normalizeUrls()

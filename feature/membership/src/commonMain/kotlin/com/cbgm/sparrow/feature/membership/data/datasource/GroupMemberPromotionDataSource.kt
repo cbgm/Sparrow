@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.membership.data.model.GROUP_ADMIN_ROLE
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPeerDto
@@ -20,7 +21,7 @@ internal class GroupMemberPromotionDataSource(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberPromotionResult> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             require(contactId.isNotBlank()) { "Contact ID must not be blank" }
             membershipLock.withLock {
@@ -72,7 +73,7 @@ internal class GroupMemberPromotionDataSource(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             membershipLock.withLock {
                 val state = securityStore.findState(groupId) ?: return@withLock

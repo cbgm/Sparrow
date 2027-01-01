@@ -7,6 +7,7 @@ import com.cbgm.sparrow.core.base.messagepart.ui.model.LocationUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.MessagePartSourceUi
 import com.cbgm.sparrow.core.base.messagepart.ui.model.MessagePartUi
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.domain.usecase.LoadAttachmentContentUseCase
@@ -88,5 +89,5 @@ private fun MessagePartUi.pinnedBlob(): EncryptedBlobReference? = (source as? Me
 private fun LocationUi.carriedLocation(): CurrentLocation? {
     val lat = latitude ?: return null
     val lon = longitude ?: return null
-    return runCatching { CurrentLocation(lat, lon) }.getOrNull()
+    return safeCall(logFailure = false) { CurrentLocation(lat, lon) }.getOrNull()
 }

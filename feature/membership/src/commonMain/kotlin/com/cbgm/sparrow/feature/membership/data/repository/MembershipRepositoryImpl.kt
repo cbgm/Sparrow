@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.membership.data.repository
 
 import com.cbgm.sparrow.core.util.id.IdGenerator
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLock
@@ -57,13 +58,13 @@ internal class MembershipRepositoryImpl(
         peerId: String,
         localIdentity: LocalGroupIdentity
     ): Result<StartedMembershipHandshake> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             require(title.isNotBlank()) { "Group title must not be blank" }
             require(peerId.isNotBlank()) { "Peer ID must not be blank" }
 
             val now = SystemClock.nowEpochMilliseconds()
-            resendPendingHandshake(groupId, peerId, now)?.let { return@runCatching it }
+            resendPendingHandshake(groupId, peerId, now)?.let { return@safeSuspendCall it }
 
             val sourceId = IdGenerator.generate(prefix = MembershipSourceIds.PREFIX)
             val expiresAt = now + MembershipHandshake.VALIDITY_MILLISECONDS
@@ -108,7 +109,7 @@ internal class MembershipRepositoryImpl(
         peerId: String,
         packet: GroupInvitePacket
     ): Result<IncomingMembershipOffer> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(peerId.isNotBlank()) { "Peer ID must not be blank" }
             membershipPacketProtocol.verifyInvite(packet).getOrThrow()
             IncomingMembershipOffer(
@@ -130,13 +131,13 @@ internal class MembershipRepositoryImpl(
         shouldStage: Boolean,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             membershipPacketProtocol.verifyInvite(packet).getOrThrow()
             val existing = membershipStore.findBySourceInvitationId(packet.invitationId)
             if (existing != null) {
                 validateExistingIncoming(existing, peerId, packet)
                 acknowledgeIncomingOffer(peerId, packet, receivedAtEpochMilliseconds, localIdentity = localIdentity)
-                return@runCatching
+                return@safeSuspendCall
             }
 
             if (shouldStage) {
@@ -151,12 +152,12 @@ internal class MembershipRepositoryImpl(
         }
 
     override suspend fun getHandshake(sourceId: String): Result<MembershipHandshake?> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             membershipStore.findBySourceInvitationId(sourceId)?.toDomainHandshake()
         }
 
     override suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val membership = requireMemberHandshake(sourceId)
             check(membership.status == GroupMembershipStatus.STAGED.name) {
                 "Membership cannot be accepted from status ${membership.status}"
@@ -193,7 +194,7 @@ internal class MembershipRepositoryImpl(
         }
 
     override suspend fun declineHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val membership = requireMemberHandshake(sourceId)
             check(membership.status == GroupMembershipStatus.STAGED.name) {
                 "Membership cannot be declined from status ${membership.status}"
@@ -216,9 +217,9 @@ internal class MembershipRepositoryImpl(
         peerId: String,
         packet: GroupInviteReceivedPacket
     ): Result<MembershipSigningProof?> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val membership = membershipStore.findBySourceInvitationId(packet.invitationId)
-                ?: return@runCatching null
+                ?: return@safeSuspendCall null
             check(membership.perspective == GroupMembershipPerspective.OWNER.name) {
                 "Membership receipt does not belong to an owner-side handshake"
             }
@@ -241,9 +242,9 @@ internal class MembershipRepositoryImpl(
         peerId: String,
         packet: GroupInviteDeclinedPacket
     ): Result<MembershipDeclineResult?> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val membership = membershipStore.findBySourceInvitationId(packet.invitationId)
-                ?: return@runCatching null
+                ?: return@safeSuspendCall null
             validateMembershipPacket(
                 membership = membership,
                 peerId = peerId,
@@ -278,9 +279,9 @@ internal class MembershipRepositoryImpl(
         peerId: String,
         packet: GroupJoinRequestPacket
     ): Result<MembershipJoinRequest?> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val membership = membershipStore.findBySourceInvitationId(packet.invitationId)
-                ?: return@runCatching null
+                ?: return@safeSuspendCall null
             validateMembershipPacket(
                 membership = membership,
                 peerId = peerId,
@@ -319,7 +320,7 @@ internal class MembershipRepositoryImpl(
         memberPhoneNumber: String,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val membership = requireNotNull(membershipStore.findBySourceInvitationId(sourceId)) {
                 "Membership handshake was not found"
             }
@@ -356,7 +357,7 @@ internal class MembershipRepositoryImpl(
         sourceId: String,
         updatedAtEpochMilliseconds: Long
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             transition(
                 sourceId = sourceId,
                 event = GroupMembershipEvent.REMOVE,
@@ -365,7 +366,7 @@ internal class MembershipRepositoryImpl(
         }
 
     override suspend fun clearHandshake(sourceId: String): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             membershipStore.deleteBySourceInvitationId(sourceId)
         }
 

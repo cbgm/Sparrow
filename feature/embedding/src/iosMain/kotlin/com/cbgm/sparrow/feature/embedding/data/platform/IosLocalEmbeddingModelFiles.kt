@@ -4,6 +4,7 @@ package com.cbgm.sparrow.feature.embedding.data.platform
 
 import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.device.applicationSupportPath
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModel
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.alloc
@@ -82,7 +83,7 @@ internal class IosLocalEmbeddingModelFiles {
         }
 
     private fun verifyStoredHash(): Boolean {
-        val expected = runCatching { fileSystem.read(hashFile) { readUtf8() }.trim() }.getOrDefault("")
+        val expected = safeCall(logFailure = false) { fileSystem.read(hashFile) { readUtf8() }.trim() }.getOrDefault("")
         if (expected != LocalEmbeddingModel.MODEL_SHA256 || !fileSystem.exists(modelFile)) return false
         return sha256(modelFile) == expected
     }

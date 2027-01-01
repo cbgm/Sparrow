@@ -1,6 +1,8 @@
 package com.cbgm.sparrow.feature.messaging.data.directory
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneDirectorySynchronizer
@@ -37,7 +39,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
         localRoutingId: String,
         forceRefresh: Boolean
     ): Result<List<NodeEndpoint>> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(localRoutingId.isNotBlank()) {
                 "Local routing ID must not be blank"
             }
@@ -54,7 +56,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
     // validity plus the existing grace period (the same rule as the offline fallback). Trust in
     // old directories is not extended; beyond that window callers must fetch a fresh one.
     override suspend fun resolveCached(localRoutingId: String): Result<List<NodeEndpoint>?> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(localRoutingId.isNotBlank()) {
                 "Local routing ID must not be blank"
             }
@@ -324,7 +326,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
         rootNodeId: String,
         previous: CachedNodeDirectoryDto?
     ) {
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             // Persist the endpoint/root binding ONLY after signature verification.
             // Carry forward the root of older source-aware cache records, too.
             val trustedRoots = previous?.trustedRootsByControlPlane.orEmpty().toMutableMap()
@@ -385,7 +387,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
     }
 
     private fun CachedNodeDirectoryDto.decode(): SignedNodeDirectoryDto? =
-        runCatching {
+        safeCall(logFailure = false) {
             json.decodeFromString<SignedNodeDirectoryDto>(encodedDirectory)
         }.getOrNull()
 }

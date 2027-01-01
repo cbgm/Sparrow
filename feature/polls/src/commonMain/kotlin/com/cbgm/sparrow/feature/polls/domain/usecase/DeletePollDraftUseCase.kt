@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.polls.domain.usecase
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFileUseCase
 import com.cbgm.sparrow.feature.polls.domain.repository.PollDraftRepository
 
@@ -12,8 +13,8 @@ class DeletePollDraftUseCase(
     private val logger = SparrowLog.withTag("DeletePollDraftUseCase")
 
     suspend operator fun invoke(groupId: String): Result<Unit> =
-        runCatching {
-            val draft = drafts.find(groupId).getOrThrow() ?: return@runCatching
+        safeSuspendCall(logFailure = false) {
+            val draft = drafts.find(groupId).getOrThrow() ?: return@safeSuspendCall
             drafts.delete(groupId).getOrThrow()
             for (path in draft.media.flatMap { listOfNotNull(it.localFilePath, it.thumbnailFilePath) }.distinct()) {
                 // A copy that stays behind is removed by the startup clean-up a week later.

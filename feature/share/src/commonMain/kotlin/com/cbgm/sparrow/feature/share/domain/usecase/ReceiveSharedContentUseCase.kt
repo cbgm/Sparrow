@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.share.domain.usecase
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessageAttachmentPolicy
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.media.domain.model.GalleryPickerConfig
 import com.cbgm.sparrow.feature.media.domain.model.MediaSelection
 import com.cbgm.sparrow.feature.media.domain.model.localFilePaths
@@ -32,7 +33,7 @@ class ReceiveSharedContentUseCase(
         text: String,
         items: List<SharedItem>
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val trimmedText = text.trim()
             val accepted = items.distinctBy(SharedItem::reference).take(MessageAttachmentPolicy.MAX_ATTACHMENTS_PER_MESSAGE)
             check(trimmedText.isNotEmpty() || accepted.isNotEmpty()) { NOTHING_ADDED }
@@ -71,10 +72,10 @@ class ReceiveSharedContentUseCase(
                     }
                 if (selection != null && (added == null || !stillWaiting)) deleteMediaSelectionFiles(selection.localFilePaths)
                 // Closed or replaced meanwhile: the rest is not needed any more.
-                if (!stillWaiting) return@runCatching
+                if (!stillWaiting) return@safeSuspendCall
             }
 
-            val finished = pendingShares.pending.value?.takeIf { share -> share.id == shareId } ?: return@runCatching
+            val finished = pendingShares.pending.value?.takeIf { share -> share.id == shareId } ?: return@safeSuspendCall
             if (finished.content.text.isEmpty() && finished.content.media.isEmpty()) {
                 pendingShares.remove(shareId)
                 // With why the items failed, for the error log.
@@ -83,7 +84,7 @@ class ReceiveSharedContentUseCase(
         }
 
     private suspend fun prepare(item: SharedItem): Result<MediaSelection> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             if (item.mimeType.startsWith("image/") || item.mimeType.startsWith("video/")) {
                 val media = readGalleryMedia(item.reference, GALLERY_CONFIG).getOrThrow()
                 prepareMediaSelection.fromGalleryMedia(media).getOrThrow()

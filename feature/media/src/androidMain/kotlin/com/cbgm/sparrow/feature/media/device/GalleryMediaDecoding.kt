@@ -6,6 +6,7 @@ import android.graphics.ImageDecoder
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import androidx.core.graphics.scale
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.media.domain.model.GalleryMedia
 import com.cbgm.sparrow.feature.media.domain.model.GalleryPickerConfig
 import com.cbgm.sparrow.feature.media.domain.model.MediaContentType
@@ -102,7 +103,7 @@ private fun decodeGalleryVideo(
     var height: Int? = null
     var durationMilliseconds: Long? = null
     var previewBytes: ByteArray? = null
-    runCatching {
+    safeCall(logFailure = false) {
         MediaMetadataRetriever().use { retriever ->
             retriever.setDataSource(context, uri)
             width = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull()

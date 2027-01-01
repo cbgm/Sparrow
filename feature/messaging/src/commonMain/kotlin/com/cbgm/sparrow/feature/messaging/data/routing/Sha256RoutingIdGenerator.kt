@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.routing
 
 import com.cbgm.sparrow.core.util.phone.PhoneNumberNormalizer
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
 import okio.ByteString.Companion.toByteString
 
@@ -8,7 +9,7 @@ internal class Sha256RoutingIdGenerator(
     private val phoneNumberNormalizer: PhoneNumberNormalizer
 ) : RoutingIdGenerator {
     override fun deriveFromPhoneNumber(phoneNumber: String): Result<String> =
-        runCatching {
+        safeCall(logFailure = false) {
             val normalizedPhoneNumber =
                 phoneNumberNormalizer.normalize(phoneNumber = phoneNumber).getOrThrow()
 
@@ -24,7 +25,7 @@ internal class Sha256RoutingIdGenerator(
         }
 
     override fun deriveFromSigningPublicKey(signingPublicKey: ByteArray): Result<String> =
-        runCatching {
+        safeCall(logFailure = false) {
             require(signingPublicKey.isNotEmpty()) {
                 "Signing public key must not be empty"
             }

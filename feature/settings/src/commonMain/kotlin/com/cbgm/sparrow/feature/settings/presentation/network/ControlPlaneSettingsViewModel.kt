@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.cbgm.sparrow.core.ui.error.userFacingError
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneSources
@@ -502,7 +503,7 @@ private fun String.normalizeHttpUrl(): String? {
         } else {
             "https://$trimmed"
         }
-    return runCatching { ControlPlaneEndpoint(normalized).baseUrl }.getOrNull()
+    return safeCall(logFailure = false) { ControlPlaneEndpoint(normalized).baseUrl }.getOrNull()
 }
 
 private fun String.normalizeDirectoryOrigin(): String? {

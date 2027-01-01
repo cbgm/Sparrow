@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mail
 
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxRouteSigningPublicKeyUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.packet.TypedProtocolPacketHandler
@@ -27,7 +28,7 @@ class MailboxRoutePacketHandler(
         context: IncomingPacketContext,
         packet: SparrowPacket
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val route = (packet as MailboxRoutePacket).deliveryRoute.toMailboxDeliveryRoute()
             validateRoute(route)
             val signingPublicKey =

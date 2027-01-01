@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.membership.crypto
 
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
 import com.cbgm.sparrow.core.crypto.error.SignatureVerificationException
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.ionspin.kotlin.crypto.aead.AuthenticatedEncryptionWithAssociatedData
 import com.ionspin.kotlin.crypto.box.Box
 import com.ionspin.kotlin.crypto.signature.Signature
@@ -10,7 +11,7 @@ import com.ionspin.kotlin.crypto.util.LibsodiumRandom
 class SodiumGroupCrypto : GroupCrypto {
     @OptIn(ExperimentalUnsignedTypes::class)
     override suspend fun generateGroupKey(): Result<ByteArray> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             SodiumRuntime.initialize().getOrThrow()
 
             AuthenticatedEncryptionWithAssociatedData
@@ -20,7 +21,7 @@ class SodiumGroupCrypto : GroupCrypto {
 
     @OptIn(ExperimentalUnsignedTypes::class)
     override suspend fun generateInvitationChallenge(): Result<ByteArray> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             SodiumRuntime.initialize().getOrThrow()
             LibsodiumRandom.buf(INVITATION_CHALLENGE_SIZE).toByteArray()
         }
@@ -30,7 +31,7 @@ class SodiumGroupCrypto : GroupCrypto {
         groupKey: ByteArray,
         recipientEncryptionPublicKey: ByteArray
     ): Result<ByteArray> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             requireGroupKey(groupKey)
             requireEncryptionPublicKey(recipientEncryptionPublicKey)
             SodiumRuntime.initialize().getOrThrow()
@@ -48,7 +49,7 @@ class SodiumGroupCrypto : GroupCrypto {
         localEncryptionPublicKey: ByteArray,
         localEncryptionPrivateKey: ByteArray
     ): Result<ByteArray> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(wrappedGroupKey.isNotEmpty()) { "Wrapped group key must not be empty" }
             requireEncryptionPublicKey(localEncryptionPublicKey)
             require(localEncryptionPrivateKey.size == ENCRYPTION_PRIVATE_KEY_SIZE) {
@@ -71,7 +72,7 @@ class SodiumGroupCrypto : GroupCrypto {
         associatedData: ByteArray,
         groupKey: ByteArray
     ): Result<GroupCiphertext> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(plaintext.isNotEmpty()) { "Group-message plaintext must not be empty" }
             requireGroupKey(groupKey)
             SodiumRuntime.initialize().getOrThrow()
@@ -97,7 +98,7 @@ class SodiumGroupCrypto : GroupCrypto {
         associatedData: ByteArray,
         groupKey: ByteArray
     ): Result<ByteArray> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(ciphertext.nonce.size == GROUP_MESSAGE_NONCE_SIZE) {
                 "Group-message nonce must be $GROUP_MESSAGE_NONCE_SIZE bytes"
             }
@@ -118,7 +119,7 @@ class SodiumGroupCrypto : GroupCrypto {
         payload: ByteArray,
         signingPrivateKey: ByteArray
     ): Result<ByteArray> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(payload.isNotEmpty()) { "Signed group payload must not be empty" }
             require(signingPrivateKey.isNotEmpty()) { "Signing private key must not be empty" }
             SodiumRuntime.initialize().getOrThrow()
@@ -136,7 +137,7 @@ class SodiumGroupCrypto : GroupCrypto {
         signature: ByteArray,
         signingPublicKey: ByteArray
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(payload.isNotEmpty()) { "Signed group payload must not be empty" }
             require(signature.isNotEmpty()) { "Group signature must not be empty" }
             require(signingPublicKey.isNotEmpty()) { "Signing public key must not be empty" }

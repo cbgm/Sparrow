@@ -6,6 +6,7 @@ import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.backup.LocalDataSnapshot
@@ -82,7 +83,7 @@ internal class BackupRepositoryImpl(
                     }
                     status.save(LastBackup(createdAt, content.includeMessages, content.includeAttachments))
                 } catch (error: Throwable) {
-                    runCatching { documents.delete(destination) }
+                    safeCall(logFailure = false) { documents.delete(destination) }
                     throw error
                 } finally {
                     FileSystem.SYSTEM.delete(databaseCopy, mustExist = false)

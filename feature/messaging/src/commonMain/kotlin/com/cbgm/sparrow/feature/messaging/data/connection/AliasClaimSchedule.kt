@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.connection
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.messaging.data.controlplane.AliasClaimRegistrar
 import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import kotlinx.coroutines.CancellationException
@@ -24,7 +25,7 @@ internal class AliasClaimSchedule(
     suspend fun run() {
         while (currentCoroutineContext().isActive) {
             val bound =
-                runCatching { aliasClaims.claim(routingIdDataSource.getLocalRoutingId().getOrThrow()) }
+                safeSuspendCall(logFailure = false) { aliasClaims.claim(routingIdDataSource.getLocalRoutingId().getOrThrow()) }
                     .onFailure { failure ->
                         if (failure is CancellationException) throw failure
                         logger.warn { "Phone alias claim failed: ${failure::class.simpleName}" }

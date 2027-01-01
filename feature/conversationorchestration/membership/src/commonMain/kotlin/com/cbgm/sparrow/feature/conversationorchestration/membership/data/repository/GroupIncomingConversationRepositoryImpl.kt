@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository
 
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.ConversationEntity
 import com.cbgm.sparrow.data.database.entity.ConversationParticipantEntity
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.datasource.GroupIncomingConversationDataSource
@@ -18,8 +19,8 @@ internal class GroupIncomingConversationRepositoryImpl(
         invitationId: String?,
         isFirstWelcome: Boolean,
         persistedAt: Long
-    ): Result<Unit> = runCatching {
-        if (!isFirstWelcome) return@runCatching
+    ): Result<Unit> = safeSuspendCall(logFailure = false) {
+        if (!isFirstWelcome) return@safeSuspendCall
         val latestEndAt = listOfNotNull(
             dataSource.findMessageTimestampByTransportMode(
                 packet.groupId,
@@ -29,12 +30,12 @@ internal class GroupIncomingConversationRepositoryImpl(
                 packet.groupId,
                 MessageTransportMode.LOCAL_GROUP_MEMBERSHIP_REMOVED
             )
-        ).maxOrNull() ?: return@runCatching
+        ).maxOrNull() ?: return@safeSuspendCall
         val latestStartAt = dataSource.findMessageTimestampByTransportMode(
             packet.groupId,
             MessageTransportMode.LOCAL_GROUP_MEMBERSHIP_STARTED
         )
-        if (latestStartAt != null && latestStartAt > latestEndAt) return@runCatching
+        if (latestStartAt != null && latestStartAt > latestEndAt) return@safeSuspendCall
 
         dataSource.upsertMessage(
             GroupSystemMessageFactory.localMembershipStarted(
@@ -47,7 +48,7 @@ internal class GroupIncomingConversationRepositoryImpl(
     }
 
     override suspend fun getParticipantIds(groupId: String): Result<List<String>> =
-        runCatching { dataSource.findConversationParticipants(groupId).map { it.contactId } }
+        safeSuspendCall(logFailure = false) { dataSource.findConversationParticipants(groupId).map { it.contactId } }
 
     override suspend fun installWelcome(
         packet: GroupCreatedPacket,
@@ -58,7 +59,7 @@ internal class GroupIncomingConversationRepositoryImpl(
         isFirstWelcome: Boolean,
         persistedAt: Long,
         dropsLocalChange: Boolean
-    ): Result<Set<String>> = runCatching {
+    ): Result<Set<String>> = safeSuspendCall(logFailure = false) {
         require(contactIdsByMember.size == packet.members.size) {
             "Group welcome contact mapping is incomplete"
         }
@@ -103,7 +104,7 @@ internal class GroupIncomingConversationRepositoryImpl(
         removed
     }
 
-    override suspend fun applyRemoval(packet: GroupMemberRemovedPacket): Result<Unit> = runCatching {
+    override suspend fun applyRemoval(packet: GroupMemberRemovedPacket): Result<Unit> = safeSuspendCall(logFailure = false) {
         val wasLocallyHidden = dataSource.hasMessageWithTransportMode(
             conversationId = packet.groupId,
             transportMode = MessageTransportMode.LOCAL_CONVERSATION_DELETED
@@ -129,7 +130,7 @@ internal class GroupIncomingConversationRepositoryImpl(
         dataSource.deleteVerificationRows(packet.groupId)
     }
 
-    override suspend fun prepareDeletion(groupId: String): Result<Unit> = runCatching {
+    override suspend fun prepareDeletion(groupId: String): Result<Unit> = safeSuspendCall(logFailure = false) {
         dataSource.deleteConversationParticipants(groupId)
         dataSource.deleteVerificationRows(groupId)
     }
@@ -137,7 +138,7 @@ internal class GroupIncomingConversationRepositoryImpl(
     override suspend fun finishDeletion(
         groupId: String,
         deletedAtEpochMilliseconds: Long
-    ): Result<Unit> = runCatching {
+    ): Result<Unit> = safeSuspendCall(logFailure = false) {
         dataSource.updateConversationTimestamp(groupId, deletedAtEpochMilliseconds)
     }
 

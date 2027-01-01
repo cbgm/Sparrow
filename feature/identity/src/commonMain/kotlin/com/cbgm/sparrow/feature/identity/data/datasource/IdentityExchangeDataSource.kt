@@ -1268,7 +1268,7 @@ internal class IdentityExchangeDataSource(
         contactId: String,
         packet: SparrowPacket
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val existing = protocolOutbox.findByPacketId(packet.packetId).getOrThrow()
             if (existing == null) {
                 protocolOutbox.enqueue(contactId, packet).getOrThrow()

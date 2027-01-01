@@ -2,6 +2,8 @@ package com.cbgm.sparrow.feature.messaging.data.directory
 
 import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.core.util.result.safeCall
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import kotlinx.serialization.json.Json
 
 internal class NodeDirectoryVerifier(
@@ -17,7 +19,7 @@ internal class NodeDirectoryVerifier(
         allowDirectoryExpiredUntilEpochMilliseconds: Long? = null,
         descriptorExpiryGraceMilliseconds: Long = 0L
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(descriptorExpiryGraceMilliseconds >= 0L) {
                 "Node descriptor expiry grace must not be negative"
             }
@@ -76,7 +78,7 @@ internal class NodeDirectoryVerifier(
         }
 
     fun rootNodeId(signedDirectory: SignedNodeDirectoryDto): Result<String> =
-        runCatching {
+        safeCall(logFailure = false) {
             val certificate = signedDirectory.authorityCertificate
             if (certificate == null) {
                 val derivedNodeId = nodeId(signedDirectory.authorityPublicKey)

@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.attachments.data.mapper
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 
 internal object ContactAttachmentPayload {
@@ -11,7 +12,7 @@ internal object ContactAttachmentPayload {
         }.encodeToByteArray()
 
     fun decode(bytes: ByteArray): SharedContact? {
-        val value = runCatching { bytes.decodeToString() }.getOrNull() ?: return null
+        val value = safeCall(logFailure = false) { bytes.decodeToString() }.getOrNull() ?: return null
         val separatorIndex = value.indexOf(SEPARATOR)
         if (separatorIndex < 0) return null
 
@@ -24,7 +25,7 @@ internal object ContactAttachmentPayload {
                 .trim()
                 .takeIf(String::isNotBlank)
 
-        return runCatching {
+        return safeCall(logFailure = false) {
             SharedContact(
                 displayName = displayName,
                 phoneNumber = phoneNumber

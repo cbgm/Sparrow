@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.mailbox
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.messaging.data.route.circuit.CircuitMailboxUnreachableException
 import com.cbgm.sparrow.feature.messaging.domain.model.MailboxGoneException
 import com.cbgm.sparrow.feature.messaging.domain.model.MailboxNodeUnavailableException
@@ -19,7 +20,7 @@ internal suspend fun HttpResponse.checkMailboxStatus(
         status in NODE_DOWN -> throw MailboxNodeUnavailableException(IllegalStateException("$action failed with $status"))
         status in MAILBOX_GONE -> throw MailboxGoneException(status.value)
         // The node names why it refused (for example MAILBOX_NOT_FOUND or MAILBOX_QUOTA_EXCEEDED); keep it for the log.
-        else -> error("$action failed with $status ${runCatching { bodyAsText().take(MAX_REASON_LENGTH) }.getOrDefault("")}".trim())
+        else -> error("$action failed with $status ${safeCall(logFailure = false) { bodyAsText().take(MAX_REASON_LENGTH) }.getOrDefault("")}".trim())
     }
 }
 

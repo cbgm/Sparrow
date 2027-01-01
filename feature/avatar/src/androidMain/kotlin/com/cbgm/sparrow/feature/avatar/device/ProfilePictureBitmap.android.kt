@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
+import com.cbgm.sparrow.core.util.result.safeCall
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import kotlin.math.ceil
@@ -13,7 +14,7 @@ internal fun decodeProfilePictureBitmap(
     uri: Uri,
     maxDimension: Int = DEFAULT_MAX_DECODE_DIMENSION
 ): Bitmap? =
-    runCatching {
+    safeCall(logFailure = false) {
         decodeProfilePictureBitmap(
             source = ImageDecoder.createSource(context.contentResolver, uri),
             maxDimension = maxDimension
@@ -24,7 +25,7 @@ internal fun decodeProfilePictureBitmap(
     bytes: ByteArray,
     maxDimension: Int = DEFAULT_MAX_DECODE_DIMENSION
 ): Bitmap? =
-    runCatching {
+    safeCall(logFailure = false) {
         decodeProfilePictureBitmap(
             source = ImageDecoder.createSource(ByteBuffer.wrap(bytes)),
             maxDimension = maxDimension

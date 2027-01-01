@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.core.crypto.backup
 
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.ionspin.kotlin.crypto.pwhash.PasswordHash
 import com.ionspin.kotlin.crypto.pwhash.crypto_pwhash_SALTBYTES
 import com.ionspin.kotlin.crypto.pwhash.crypto_pwhash_argon2id_ALG_ARGON2ID13
@@ -52,7 +53,7 @@ class SodiumBackupArchiveCipher : BackupArchiveCipher {
     override suspend fun decryptingSource(source: Source, password: CharArray): Source {
         SodiumRuntime.initialize().getOrThrow()
         val input = source.buffer()
-        val magic = runCatching { input.readByteString(MAGIC.size.toLong()) }.getOrNull()
+        val magic = safeSuspendCall(logFailure = false) { input.readByteString(MAGIC.size.toLong()) }.getOrNull()
         if (magic != MAGIC) throw BackupCorruptedException("This is not a Sparrow backup")
         val version = input.readByte().toInt()
         if (version != FORMAT_VERSION) throw BackupCorruptedException("Unsupported backup format $version")

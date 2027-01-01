@@ -13,6 +13,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.viewinterop.UIKitView
 import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.media.presentation.model.VisualMediaUi
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -57,7 +58,7 @@ internal actual fun VideoPlayer(media: VisualMediaUi, localFilePath: String?, is
         val path = localFilePath ?: return@produceState
         val name = "${media.id}.${fileExtensionFor(media.mimeType) ?: DEFAULT_VIDEO_EXTENSION}"
         val created = withContext(ioDispatcher) {
-            runCatching { DecryptedFileCopies.create(fileSystem, path.toPath(), name) }
+            safeCall(logFailure = false) { DecryptedFileCopies.create(fileSystem, path.toPath(), name) }
                 .onFailure { error -> SparrowLog.error("VideoPlayer", "The video could not be decrypted", error) }
                 .getOrNull()
         }

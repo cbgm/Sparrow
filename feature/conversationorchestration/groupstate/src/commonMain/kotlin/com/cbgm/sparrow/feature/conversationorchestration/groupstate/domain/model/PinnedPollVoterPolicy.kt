@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -18,6 +19,6 @@ object PinnedPollVoterPolicy {
     fun signingKeyOf(voterId: String): ByteArray? =
         voterId.takeIf { id -> id.startsWith(PREFIX) }
             ?.removePrefix(PREFIX)
-            ?.let { encoded -> runCatching { Base64.decode(encoded) }.getOrNull() }
+            ?.let { encoded -> safeCall(logFailure = false) { Base64.decode(encoded) }.getOrNull() }
             ?.takeIf(ByteArray::isNotEmpty)
 }

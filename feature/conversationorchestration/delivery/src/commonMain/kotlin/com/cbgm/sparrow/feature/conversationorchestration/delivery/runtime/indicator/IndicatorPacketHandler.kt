@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.indicator
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.packet.TypedProtocolPacketHandler
 import com.cbgm.sparrow.feature.messaging.domain.model.MessagingIndicator
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
@@ -19,7 +20,7 @@ class IndicatorPacketHandler(
         context: IncomingPacketContext,
         packet: SparrowPacket
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val indicator = packet as IndicatorPacket
             val age = context.receivedAtEpochMilliseconds - indicator.sentAtEpochMilliseconds
             if (age in -MAXIMUM_CLOCK_SKEW_MILLISECONDS..MAXIMUM_AGE_MILLISECONDS) {

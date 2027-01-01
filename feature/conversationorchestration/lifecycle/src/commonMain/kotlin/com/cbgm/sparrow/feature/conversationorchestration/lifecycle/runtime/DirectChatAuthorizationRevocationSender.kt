@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import com.cbgm.sparrow.protocol.codec.enqueue
@@ -19,7 +20,7 @@ class DirectChatAuthorizationRevocationSender(
         inviteChallenge: ByteArray,
         signingKeyPair: LocalSigningKeyPair
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(peerId.isNotBlank()) { "Peer ID must not be blank" }
             require(exchangeId.isNotBlank()) { "Exchange ID must not be blank" }
             val packet = protocol.createPacket(

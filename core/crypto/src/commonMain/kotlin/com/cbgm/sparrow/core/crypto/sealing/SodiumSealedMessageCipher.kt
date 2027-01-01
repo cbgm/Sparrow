@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.core.crypto.sealing
 
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.ionspin.kotlin.crypto.aead.AuthenticatedEncryptionWithAssociatedData
 import com.ionspin.kotlin.crypto.box.Box
 import com.ionspin.kotlin.crypto.scalarmult.ScalarMultiplication
@@ -20,7 +21,7 @@ class SodiumSealedMessageCipher : SealedMessageCipher {
         recipientPublicKey: ByteArray,
         context: String
     ): Result<ByteArray> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             SodiumRuntime.initialize().getOrThrow()
             sealWith(message, recipientPublicKey, context, Box.keypair().secretKey.toByteArray())
         }
@@ -29,7 +30,7 @@ class SodiumSealedMessageCipher : SealedMessageCipher {
         sealed: ByteArray,
         replyKey: ByteArray
     ): ByteArray? =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             SodiumRuntime.initialize().getOrThrow()
             AuthenticatedEncryptionWithAssociatedData
                 .chaCha20Poly1305IetfDecrypt(sealed.toUByteArray(), UByteArray(0), UByteArray(NONCE_BYTES), replyKey.toUByteArray())

@@ -1,10 +1,11 @@
 package com.cbgm.sparrow.feature.messaging.data.controlplane
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
 
 internal fun String?.toUrlSet(): Set<String> =
     this?.lineSequence()?.mapNotNull { value ->
-        runCatching { normalizeHttpUrl(value) }.getOrNull()?.takeIf { url ->
+        safeCall(logFailure = false) { normalizeHttpUrl(value) }.getOrNull()?.takeIf { url ->
             CONTROL_PLANE_ORIGIN.matches(url)
         }
     }?.toSet() ?: emptySet()

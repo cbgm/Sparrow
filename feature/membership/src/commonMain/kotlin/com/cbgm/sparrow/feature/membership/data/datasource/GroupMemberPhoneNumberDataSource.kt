@@ -1,5 +1,7 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
+import com.cbgm.sparrow.core.util.result.safeCall
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.membership.data.model.GROUP_LEFT_ROLE
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPeerDto
@@ -36,7 +38,7 @@ internal class GroupMemberPhoneNumberDataSource(
         changedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
     ): Result<List<String>> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val groupIds = securityStore.findAllCurrentMemberKeys().map { key -> key.groupId }.distinct()
             groupIds.filter { groupId ->
                 val state = securityStore.findState(groupId) ?: return@filter false
@@ -57,7 +59,7 @@ internal class GroupMemberPhoneNumberDataSource(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             membershipLock.withLock {
                 val currentEpoch =
                     securityStore.findOwnedGroupEpoch(groupId)
@@ -78,7 +80,7 @@ internal class GroupMemberPhoneNumberDataSource(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberPhoneNumberUpdate?> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             membershipLock.withLock {
                 val currentEpoch =
                     securityStore.findOwnedGroupEpoch(packet.groupId)
@@ -132,7 +134,7 @@ internal class GroupMemberPhoneNumberDataSource(
             .findCurrentParticipants(groupId)
             .filter { participant -> participant.role.isGroupAdminRole() }
             .forEach { admin ->
-                runCatching {
+                safeCall(logFailure = false) {
                     val packet =
                         membershipPacketProtocol
                             .createMemberPhoneNumberChanged(

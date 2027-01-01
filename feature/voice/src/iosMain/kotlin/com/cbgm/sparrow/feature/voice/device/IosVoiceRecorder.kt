@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.voice.device
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.voice.domain.model.VoiceRecording
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.get
@@ -17,7 +18,7 @@ class IosVoiceRecorder : VoiceRecorder {
     private var recordedPcmBytes = 0L
     private var sampleRate = DEFAULT_SAMPLE_RATE
 
-    override suspend fun start(): Result<Unit> = runCatching {
+    override suspend fun start(): Result<Unit> = safeSuspendCall(logFailure = false) {
         check(audioEngine == null) { "Voice recording is already active" }
         check(requestMicrophonePermission()) { "Microphone permission is required" }
 
@@ -64,7 +65,7 @@ class IosVoiceRecorder : VoiceRecorder {
         releaseEngine()
     }
 
-    override suspend fun stop(): Result<VoiceRecording> = runCatching {
+    override suspend fun stop(): Result<VoiceRecording> = safeSuspendCall(logFailure = false) {
         val engine = checkNotNull(audioEngine) { "Voice recording is not active" }
         engine.stop()
         engine.inputNode.removeTapOnBus(0u)

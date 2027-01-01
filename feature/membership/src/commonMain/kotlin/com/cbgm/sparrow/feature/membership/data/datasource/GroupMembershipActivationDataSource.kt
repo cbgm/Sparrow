@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
@@ -29,7 +30,7 @@ internal class GroupMembershipActivationDataSource(
         receivedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             membershipLock.withLock {
                 // A later accepted member may already have rotated the group to a
                 // newer epoch. The previous epoch key was intentionally pruned:
@@ -209,7 +210,7 @@ internal class GroupMembershipActivationDataSource(
         transportMode: String,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             membershipLock.withLock {
                 check(transportMode == SEALED_BOX_TRANSPORT_MODE) {
                     "Group member activation acknowledgement requires encrypted transport"

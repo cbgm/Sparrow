@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.controlplane
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import kotlinx.coroutines.CancellationException
@@ -234,7 +235,7 @@ internal class VerifiedControlPlaneDirectoryState(
 
     private fun decodeStalePlanes(encoded: String?): Map<String, StaleDirectoryPlaneDto> {
         if (encoded.isNullOrBlank()) return emptyMap()
-        return runCatching {
+        return safeCall(logFailure = false) {
             json.decodeFromString<List<StaleDirectoryPlaneDto>>(encoded)
                 .filter { stale ->
                     stale.baseUrl.startsWith("https://") &&
@@ -250,7 +251,7 @@ internal class VerifiedControlPlaneDirectoryState(
 
     private fun decodeVouches(encoded: String?): Map<String, List<ControlPlaneVouchDto>> {
         if (encoded.isNullOrBlank()) return emptyMap()
-        return runCatching { json.decodeFromString<Map<String, List<ControlPlaneVouchDto>>>(encoded) }
+        return safeCall(logFailure = false) { json.decodeFromString<Map<String, List<ControlPlaneVouchDto>>>(encoded) }
             .getOrElse { error ->
                 logger.warn { "Ignoring invalid cached Control Plane vouches: ${error.message}" }
                 emptyMap()

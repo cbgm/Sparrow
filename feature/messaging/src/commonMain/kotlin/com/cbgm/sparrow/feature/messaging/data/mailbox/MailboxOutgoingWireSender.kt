@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.messaging.data.mailbox
 
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
 import com.cbgm.sparrow.feature.messaging.data.controlplane.PhoneAliasBinding
@@ -43,7 +44,7 @@ internal class MailboxOutgoingWireSender(
         encodedTransportPayload: String,
         recipientContactId: String?
     ): Result<OutgoingWireAcceptance> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(recipientAddress.isNotBlank()) { "Recipient address must not be blank" }
             require(encodedTransportPayload.isNotBlank()) { "Transport payload must not be blank" }
 

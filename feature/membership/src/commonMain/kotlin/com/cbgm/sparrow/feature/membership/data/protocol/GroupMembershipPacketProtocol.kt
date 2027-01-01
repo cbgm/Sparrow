@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.membership.data.protocol
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomePacketIds
@@ -43,7 +44,7 @@ internal class GroupMembershipPacketProtocol(
         deletedAtEpochMilliseconds: Long,
         ownerSigningKeyPair: LocalSigningKeyPair
     ): Result<GroupConversationDeletedPacket> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val unsignedPacket =
                 GroupConversationDeletedPacket(
                     packetId = "group-conversation-deleted-$invitationId",
@@ -74,7 +75,7 @@ internal class GroupMembershipPacketProtocol(
         ownerSigningKeyPair: LocalSigningKeyPair,
         profilePicture: ProfilePictureMetadata = ProfilePictureMetadata()
     ): Result<GroupInvitePacket> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             check(ownerIdentity.signingPublicKey.contentEquals(ownerSigningKeyPair.publicKey)) {
                 "Owner signing identity does not match the local signing key"
             }
@@ -115,7 +116,7 @@ internal class GroupMembershipPacketProtocol(
         receivedAtEpochMilliseconds: Long,
         memberSigningKeyPair: LocalSigningKeyPair
     ): Result<GroupInviteReceivedPacket> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val unsignedPacket =
                 GroupInviteReceivedPacket(
                     packetId = inviteReceivedPacketId(invite.invitationId),
@@ -151,7 +152,7 @@ internal class GroupMembershipPacketProtocol(
         memberSigningKeyPair: LocalSigningKeyPair,
         profilePicture: ProfilePictureMetadata = ProfilePictureMetadata()
     ): Result<GroupJoinRequestPacket> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             check(memberIdentity.signingPublicKey.contentEquals(memberSigningKeyPair.publicKey)) {
                 "Member signing identity does not match the local signing key"
             }
@@ -190,7 +191,7 @@ internal class GroupMembershipPacketProtocol(
         challenge: ByteArray,
         memberSigningKeyPair: LocalSigningKeyPair
     ): Result<GroupInviteDeclinedPacket> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val unsignedPacket =
                 GroupInviteDeclinedPacket(
                     packetId = declinePacketId(invitationId),
@@ -225,7 +226,7 @@ internal class GroupMembershipPacketProtocol(
         requestedAtEpochMilliseconds: Long,
         memberSigningKeyPair: LocalSigningKeyPair
     ): Result<GroupLeaveRequestPacket> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val unsignedPacket =
                 GroupLeaveRequestPacket(
                     packetId = leaveRequestPacketId(invitationId, epoch),
@@ -265,7 +266,7 @@ internal class GroupMembershipPacketProtocol(
         adminContactId: String,
         memberSigningKeyPair: LocalSigningKeyPair
     ): Result<GroupMemberPhoneNumberChangedPacket> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val unsignedPacket =
                 GroupMemberPhoneNumberChangedPacket(
                     // One packet per change, group and admin: a repeated announcement queues nothing twice.
@@ -304,7 +305,7 @@ internal class GroupMembershipPacketProtocol(
         keyConfirmation: ByteArray,
         memberSigningKeyPair: LocalSigningKeyPair
     ): Result<GroupReadyAcknowledgementPacket> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val unsignedPacket =
                 GroupReadyAcknowledgementPacket(
                     packetId = "group-ready-$groupId-$epoch-$welcomePacketId",
@@ -343,7 +344,7 @@ internal class GroupMembershipPacketProtocol(
         recipientContactId: String,
         ownerSigningKeyPair: LocalSigningKeyPair
     ): Result<GroupMemberActivatedPacket> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val unsignedPacket =
                 GroupMemberActivatedPacket(
                     packetId =
@@ -387,7 +388,7 @@ internal class GroupMembershipPacketProtocol(
         activationPacket: GroupMemberActivatedPacket,
         acknowledgedAtEpochMilliseconds: Long,
         memberSigningKeyPair: LocalSigningKeyPair
-    ): Result<GroupMemberActivationAcknowledgementPacket> = runCatching {
+    ): Result<GroupMemberActivationAcknowledgementPacket> = safeSuspendCall(logFailure = false) {
         val unsigned = GroupMemberActivationAcknowledgementPacket(
             packetId = "group-member-activation-acknowledgement-${activationPacket.packetId}",
             groupId = activationPacket.groupId,
@@ -437,7 +438,7 @@ internal class GroupMembershipPacketProtocol(
         removedAtEpochMilliseconds: Long,
         ownerSigningKeyPair: LocalSigningKeyPair
     ): Result<GroupMemberRemovedPacket> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val unsignedPacket =
                 GroupMemberRemovedPacket(
                     packetId = memberRemovedPacketId(invitationId, epoch),

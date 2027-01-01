@@ -54,7 +54,7 @@ class MailboxMessagingIndicators(
         indicatorType: String
     ): Result<Unit> =
         safeSuspendCall(logFailure = false) {
-            if (runCatching { sendingPolicy.checkUnprotectedSendAllowed() }.isFailure) {
+            if (safeSuspendCall(logFailure = false) { sendingPolicy.checkUnprotectedSendAllowed() }.isFailure) {
                 logger.info { "Indicator $indicatorType not sent to $recipientContactId: sending directly is off and no circuit protects" }
                 return@safeSuspendCall
             }

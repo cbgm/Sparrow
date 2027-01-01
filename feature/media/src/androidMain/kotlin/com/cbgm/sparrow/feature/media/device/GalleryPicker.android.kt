@@ -35,6 +35,7 @@ import com.cbgm.sparrow.core.ui.icon.SparrowIcons
 import com.cbgm.sparrow.core.ui.theme.rectangle
 import com.cbgm.sparrow.core.ui.theme.spacing
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.media.domain.model.GalleryMedia
 import com.cbgm.sparrow.feature.media.domain.model.GalleryPickerConfig
 import kotlinx.coroutines.Dispatchers
@@ -72,7 +73,7 @@ actual fun rememberGalleryPickerLauncher(
         }
 
         scope.launch {
-            runCatching {
+            safeCall(logFailure = false) {
                 withContext(Dispatchers.IO) {
                     uris
                         .distinctBy(Uri::toString)

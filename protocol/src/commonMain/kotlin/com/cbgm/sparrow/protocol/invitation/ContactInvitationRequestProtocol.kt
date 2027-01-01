@@ -2,6 +2,7 @@ package com.cbgm.sparrow.protocol.invitation
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.protocol.packet.ContactInvitePacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.protocol.version.ProtocolVersion
@@ -21,7 +22,7 @@ class ContactInvitationRequestProtocol(
         encryptionPublicKey: ByteArray,
         signingKeyPair: LocalSigningKeyPair,
         autoSharesIdentity: Boolean = false
-    ): Result<ContactInvitePacket> = runCatching {
+    ): Result<ContactInvitePacket> = safeSuspendCall(logFailure = false) {
         require(invitationId.isNotBlank()) { "Invitation ID must not be blank" }
         val packetId = "contact-invite-$invitationId"
         val signature = signatureCrypto.sign(
@@ -58,7 +59,7 @@ class ContactInvitationRequestProtocol(
     suspend fun verifyPacket(
         packet: ContactInvitePacket,
         receivedAtEpochMilliseconds: Long
-    ): Result<Unit> = runCatching {
+    ): Result<Unit> = safeSuspendCall(logFailure = false) {
         check(packet.packetId == "contact-invite-${packet.invitationId}") {
             "Packet ID does not match the invitation transition"
         }

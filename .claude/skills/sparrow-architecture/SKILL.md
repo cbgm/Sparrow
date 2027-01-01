@@ -109,6 +109,8 @@ di                   Koin modules
 
 - No `if` directly inside a `when` branch: the branch calls its own function, which does the check.
 - No `!!`.
+- No `runCatching` in app code: `safeCall` / `safeSuspendCall` (they rethrow cancellation; pass `logFailure = false`
+  where a failure is expected). detekt checks it (`NoRunCatchingRule`).
 - No comments that repeat the code. KDoc explains why something is the way it is.
 - Imports sorted alphabetically, no unused imports (ktlint does not remove them: check by hand, but keep
   `getValue` / `setValue` delegate imports).

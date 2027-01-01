@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.attachments.data.mapper
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
 
 internal object LocationAttachmentPayload {
@@ -12,6 +13,6 @@ internal object LocationAttachmentPayload {
 
         val latitude = parts[0].toDoubleOrNull() ?: return null
         val longitude = parts[1].toDoubleOrNull() ?: return null
-        return runCatching { CurrentLocation(latitude, longitude) }.getOrNull()
+        return safeCall(logFailure = false) { CurrentLocation(latitude, longitude) }.getOrNull()
     }
 }

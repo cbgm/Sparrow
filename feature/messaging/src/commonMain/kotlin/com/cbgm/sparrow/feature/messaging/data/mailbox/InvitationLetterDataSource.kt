@@ -87,7 +87,7 @@ internal class InvitationLetterDataSource(
             transportCipher
                 .decryptFromSender(sealed, keys.publicKey, keys.privateKey)
                 .getOrElse { throw InvalidInvitationLetterException("Invitation letter does not open") }
-        return runCatching { json.decodeFromString<InvitationLetterDto>(plaintext.decodeToString()) }
+        return safeSuspendCall(logFailure = false) { json.decodeFromString<InvitationLetterDto>(plaintext.decodeToString()) }
             .getOrElse { throw InvalidInvitationLetterException("Invitation letter is unreadable") }
     }
 

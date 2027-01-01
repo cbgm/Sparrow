@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.core.crypto
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.ionspin.kotlin.crypto.LibsodiumInitializer
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -38,7 +39,7 @@ object SodiumRuntime {
                 return@withLock Result.failure(error)
             }
 
-            runCatching {
+            safeSuspendCall(logFailure = false) {
                 LibsodiumInitializer.initialize()
 
                 initialized = true

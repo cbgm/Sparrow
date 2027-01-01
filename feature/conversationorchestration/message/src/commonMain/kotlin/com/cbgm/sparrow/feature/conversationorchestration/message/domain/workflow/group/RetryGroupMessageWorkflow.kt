@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.group
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationFailure
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationFailureReason
@@ -39,7 +40,7 @@ class RetryGroupMessageWorkflow internal constructor(
             }
             is Step.ResendToRecipient -> {
                 val recipient = step.remaining.first()
-                val failure = runCatching { resend(recipient) }.exceptionOrNull()
+                val failure = safeCall(logFailure = false) { resend(recipient) }.exceptionOrNull()
                     ?.let { error -> "${recipient.contactId}: ${error.message ?: error::class.simpleName.orEmpty()}" }
                 Outcome.RecipientAttempted(step.remaining.drop(1), step.failures + listOfNotNull(failure))
             }

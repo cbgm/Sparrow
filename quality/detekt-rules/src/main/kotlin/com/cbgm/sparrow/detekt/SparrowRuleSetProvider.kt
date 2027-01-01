@@ -5,6 +5,7 @@ import com.cbgm.sparrow.detekt.rule.InternalDataLayerRule
 import com.cbgm.sparrow.detekt.rule.LayerDependencyRule
 import com.cbgm.sparrow.detekt.rule.NoNotNullAssertionRule
 import com.cbgm.sparrow.detekt.rule.NoPlatformImportInCommonMainRule
+import com.cbgm.sparrow.detekt.rule.NoRunCatchingRule
 import com.cbgm.sparrow.detekt.rule.NoTestImportInProductionRule
 import com.cbgm.sparrow.detekt.rule.RepositoryDependencyRule
 import com.cbgm.sparrow.detekt.rule.UseCaseDependencyRule
@@ -47,6 +48,9 @@ class SparrowRuleSetProvider : RuleSetProvider {
 
                 RuleName("DaoUsageRule") to
                     ::DaoUsageRule,
+
+                RuleName("NoRunCatchingRule") to
+                    ::NoRunCatchingRule,
 
                 RuleName("InternalDataLayerRule") to
                     ::InternalDataLayerRule,

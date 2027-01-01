@@ -986,3 +986,6 @@ Sparrow:
 
   InternalDataLayerRule:
     active: true
+
+  NoRunCatchingRule:
+    active: true

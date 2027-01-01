@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.runtime.outbox
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.messaging.domain.model.OutboxProcessingResult
 import com.cbgm.sparrow.feature.messaging.domain.model.OutgoingWireAcceptance
@@ -29,7 +30,7 @@ class PersistentOutboxProcessor(
     private val logger = SparrowLog.withTag("PersistentOutboxProcessor")
 
     override suspend fun processPending(limit: Int): Result<OutboxProcessingResult> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(limit > 0) { "Outbox processing limit must be positive" }
             val results = processByRecipient(protocolOutbox.getPending(limit).getOrThrow())
             OutboxProcessingResult(
@@ -40,7 +41,7 @@ class PersistentOutboxProcessor(
         }
 
     override suspend fun expireAccepted(): Result<Int> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val expiredItems =
                 protocolOutbox.expireSent(SystemClock.nowEpochMilliseconds()).getOrThrow()
             expiredItems.forEach { item ->
@@ -73,7 +74,7 @@ class PersistentOutboxProcessor(
         }
 
         val sendResult =
-            runCatching {
+            safeSuspendCall(logFailure = false) {
                 deliveryStateListener.onProcessing(item.packetId).getOrThrow()
                 send(item).getOrThrow()
             }

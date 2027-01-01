@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.cbgm.sparrow.core.util.result.safeCall
 
 @Composable
 actual fun rememberDeviceContactInsertLauncher(
@@ -44,7 +45,7 @@ actual fun rememberDeviceContactInsertLauncher(
                 }
             }
 
-            runCatching { launcher.launch(intent) }
+            safeCall(logFailure = false) { launcher.launch(intent) }
         }
     }
 }

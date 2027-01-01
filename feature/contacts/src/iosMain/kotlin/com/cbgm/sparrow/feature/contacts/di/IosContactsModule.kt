@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.contacts.di
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.contacts.device.IosDeviceContactWriterRepository
 import com.cbgm.sparrow.feature.contacts.device.IosDeviceContactsRepository
 import com.cbgm.sparrow.feature.contacts.device.hasContactsAccess
@@ -13,6 +14,6 @@ val iosContactsModule =
         single<DeviceContactsRepository> { IosDeviceContactsRepository() }
         single<DeviceContactWriterRepository> { IosDeviceContactWriterRepository() }
         single<DeviceContactsPermissionRepository> {
-            DeviceContactsPermissionRepository { runCatching { hasContactsAccess() } }
+            DeviceContactsPermissionRepository { safeCall(logFailure = false) { hasContactsAccess() } }
         }
     }

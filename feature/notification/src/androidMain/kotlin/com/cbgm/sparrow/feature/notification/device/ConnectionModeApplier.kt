@@ -7,6 +7,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.messaging.domain.model.ConnectionMode
 import java.util.concurrent.TimeUnit
 
@@ -35,7 +36,7 @@ class ConnectionModeApplier(
 
     /** Android refuses a foreground service started while the app is in the background, except after a reboot. */
     private fun startService() {
-        runCatching { ContextCompat.startForegroundService(context, Intent(context, ConnectionService::class.java)) }
+        safeCall(logFailure = false) { ContextCompat.startForegroundService(context, Intent(context, ConnectionService::class.java)) }
             .onFailure { error -> logger.warn { "Connection service not started: ${error.message}" } }
     }
 

@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.mailbox
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -21,7 +22,7 @@ internal inline fun <reified T> Json.decodeEnvelopes(elements: JsonArray): Decod
     val envelopes = mutableListOf<T>()
     val unreadableEnvelopeIds = mutableListOf<String>()
     elements.forEach { element ->
-        runCatching { decodeFromJsonElement<T>(element) }
+        safeCall(logFailure = false) { decodeFromJsonElement<T>(element) }
             .onSuccess(envelopes::add)
             .onFailure { element.envelopeIdOrNull()?.let(unreadableEnvelopeIds::add) }
     }

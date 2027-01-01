@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.contacts.domain.model.Contact
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import com.cbgm.sparrow.protocol.packet.ContactInviteAcceptedPacket
@@ -35,7 +36,7 @@ class OutgoingPacketTransportPolicy {
         packet: SparrowPacket,
         contact: Contact
     ): Result<OutgoingTransportRequirement> =
-        runCatching {
+        safeCall(logFailure = false) {
             when (packet) {
                 // The recipient's key is not known yet; the invite carries no profile picture for that reason.
                 is ContactInvitePacket ->

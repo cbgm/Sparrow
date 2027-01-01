@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.messaging.data.route.circuit
 
 import com.cbgm.sparrow.core.crypto.circuit.CircuitCipher
 import com.cbgm.sparrow.core.crypto.circuit.CircuitHopKeys
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.messaging.data.route.RelayHop
 import io.ktor.websocket.Frame
@@ -153,8 +154,8 @@ internal class Circuit(
 
     suspend fun close() {
         isClosed = true
-        runCatching { session.send(Frame.Binary(true, CircuitCell(CIRCUIT_ID, CircuitCell.DESTROY, ByteArray(0)).encode())) }
-        runCatching { session.close() }
+        safeSuspendCall(logFailure = false) { session.send(Frame.Binary(true, CircuitCell(CIRCUIT_ID, CircuitCell.DESTROY, ByteArray(0)).encode())) }
+        safeSuspendCall(logFailure = false) { session.close() }
     }
 
     /** Opens a stream for [block] to send on and read its answers from, closed again afterwards; a silent circuit is blamed on its last hop. */

@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.mailbox
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.messaging.data.route.circuit.CircuitKey
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationMailbox
@@ -43,7 +44,7 @@ internal class HttpMailboxRemoteDataSource internal constructor(
         sequence: Long,
         expiresAtEpochMilliseconds: Long
     ): Result<LocalMailboxCredential> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             open(contactId, accessEndpoint) { work -> CreateMailboxRequestDto(nodeId, routeEndpoint, sequence, expiresAtEpochMilliseconds, work) }
         }
 
@@ -53,7 +54,7 @@ internal class HttpMailboxRemoteDataSource internal constructor(
         accessEndpoint: String,
         expiresAtEpochMilliseconds: Long
     ): Result<LocalMailboxCredential> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             open(InvitationMailbox.CONTACT_ID, accessEndpoint) { work ->
                 CreateMailboxRequestDto(nodeId, routeEndpoint, routeSequence = 0L, expiresAtEpochMilliseconds, work, invitation = true)
             }
@@ -82,7 +83,7 @@ internal class HttpMailboxRemoteDataSource internal constructor(
     }
 
     override suspend fun pending(credential: LocalMailboxCredential) =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val route = credential.deliveryRoute
             val response =
                 httpClient.get(
@@ -105,7 +106,7 @@ internal class HttpMailboxRemoteDataSource internal constructor(
         credential: LocalMailboxCredential,
         envelopeId: String
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val route = credential.deliveryRoute
             val response =
                 httpClient.delete(
@@ -118,7 +119,7 @@ internal class HttpMailboxRemoteDataSource internal constructor(
         }.markingNodeUnavailable()
 
     override suspend fun revoke(credential: LocalMailboxCredential): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val route = credential.deliveryRoute
             val response =
                 httpClient.delete(
@@ -133,10 +134,10 @@ internal class HttpMailboxRemoteDataSource internal constructor(
         }
 
     override suspend fun deliver(envelope: FederatedEnvelope): Result<Unit> =
-        runCatching { put(MailboxEnvelopeRequestDto(envelope.toDto())) }.markingNodeUnavailable()
+        safeSuspendCall(logFailure = false) { put(MailboxEnvelopeRequestDto(envelope.toDto())) }.markingNodeUnavailable()
 
     override suspend fun depositInvitation(envelope: FederatedEnvelope): Result<Unit> =
-        runCatching { put(MailboxEnvelopeRequestDto(envelope.toDto(), depositWork = creationWork.solve())) }.markingNodeUnavailable()
+        safeSuspendCall(logFailure = false) { put(MailboxEnvelopeRequestDto(envelope.toDto(), depositWork = creationWork.solve())) }.markingNodeUnavailable()
 
     private suspend fun put(request: MailboxEnvelopeRequestDto) {
         val route = requireNotNull(request.envelope.mailboxRoute) { "The envelope names no mailbox" }
@@ -159,7 +160,7 @@ internal class HttpMailboxRemoteDataSource internal constructor(
         accessEndpoint: String,
         credentials: List<LocalMailboxCredential>
     ): Result<Set<String>> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val onCircuits = credentials.groupBy { credential -> circuitSlot(credential.contactId) }.values
             val outcomes = Channel<Result<List<String>>>(onCircuits.size)
             coroutineScope {

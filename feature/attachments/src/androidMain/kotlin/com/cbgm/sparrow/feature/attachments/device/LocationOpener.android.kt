@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
 
 @Composable
@@ -18,7 +19,7 @@ private class AndroidLocationOpener(
     private val context: Context
 ) : LocationOpener {
     override fun open(location: CurrentLocation): Result<Unit> =
-        runCatching {
+        safeCall(logFailure = false) {
             val coordinates = "${location.latitude},${location.longitude}"
             val intent = Intent(
                 Intent.ACTION_VIEW,

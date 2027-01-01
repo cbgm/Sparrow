@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.uikit.LocalUIViewController
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import kotlinx.cinterop.ObjCAction
 import platform.Contacts.CNContact
 import platform.Contacts.CNContactStore
@@ -38,14 +39,14 @@ actual fun rememberDeviceContactEditLauncher(
     val closer = remember { ContactCardCloser { currentOnContactEdited.value() } }
     return remember(viewController, closer) {
         { deviceContactId, phoneNumber ->
-            runCatching {
-                if (!hasContactsAccess()) return@runCatching
+            safeCall(logFailure = false) {
+                if (!hasContactsAccess()) return@safeCall
                 val store = CNContactStore()
                 val contact = store.unifiedContactWithIdentifier(
                     deviceContactId,
                     keysToFetch = listOf(CNContactViewController.descriptorForRequiredKeys()),
                     error = null
-                ) ?: return@runCatching
+                ) ?: return@safeCall
                 val card = CNContactViewController.viewControllerForContact(contact.withPhoneNumber(phoneNumber.trim()))
                 card.contactStore = store
                 card.allowsEditing = true

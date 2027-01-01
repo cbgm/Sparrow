@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.invite.domain.model.InvitationPayloadType
 import com.cbgm.sparrow.feature.invite.domain.usecase.MarkInvitationTransportFailedUseCase
 import com.cbgm.sparrow.protocol.codec.PacketCodec
@@ -13,7 +14,7 @@ class InvitationTransportFailureHandler(
     private val markInvitationTransportFailed: MarkInvitationTransportFailedUseCase
 ) {
     suspend fun onFailed(encodedPacket: ByteArray): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             when (
                 val packet = packetCodec.decode(encodedPacket)
                     .onFailure { failure ->

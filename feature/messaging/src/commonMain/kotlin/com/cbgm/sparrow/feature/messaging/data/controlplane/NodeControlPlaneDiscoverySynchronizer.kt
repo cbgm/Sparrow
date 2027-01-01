@@ -1,6 +1,8 @@
 package com.cbgm.sparrow.feature.messaging.data.controlplane
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
 
 internal class NodeControlPlaneDiscoverySynchronizer(
@@ -11,11 +13,11 @@ internal class NodeControlPlaneDiscoverySynchronizer(
     private val logger = SparrowLog.withTag("ControlPlaneDiscovery")
 
     suspend fun refreshFromNode(websocketUrl: String): Result<Int> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             if (configuration.directoryUrl.value != null) {
                 // Signed-directory publication is the sole authority for dynamic
                 // endpoint enrollment/revocation. Node hints cannot bypass it.
-                return@runCatching 0
+                return@safeSuspendCall 0
             }
             val candidates = source.fetch(websocketUrl).getOrThrow().normalizedCandidates()
             val verified = verifyCandidates(candidates)
@@ -52,7 +54,7 @@ internal class NodeControlPlaneDiscoverySynchronizer(
             .toList()
 
     private fun normalizeCandidate(value: String): String? =
-        runCatching {
+        safeCall(logFailure = false) {
             val normalized = value.trim().trimEnd('/')
             require(
                 normalized.startsWith("http://") || normalized.startsWith("https://")

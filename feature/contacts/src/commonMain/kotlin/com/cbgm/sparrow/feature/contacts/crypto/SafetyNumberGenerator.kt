@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.contacts.crypto
 
 import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.core.util.bytes.ByteArrays
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
 
 class SafetyNumberGenerator(
@@ -11,7 +12,7 @@ class SafetyNumberGenerator(
         firstIdentity: PublicIdentity,
         secondIdentity: PublicIdentity
     ): Result<SafetyNumber> =
-        runCatching {
+        safeCall(logFailure = false) {
             val firstEncoded = encodeIdentity(identity = firstIdentity)
 
             val secondEncoded = encodeIdentity(identity = secondIdentity)

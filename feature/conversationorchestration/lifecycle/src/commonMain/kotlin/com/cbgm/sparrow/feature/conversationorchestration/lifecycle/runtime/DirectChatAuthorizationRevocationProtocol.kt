@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.util.bytes.ByteArrays
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.protocol.packet.DirectChatAuthorizationRevokedPacket
 import com.cbgm.sparrow.protocol.version.ProtocolVersion
 
@@ -16,7 +17,7 @@ class DirectChatAuthorizationRevocationProtocol(
         revokedAtEpochMilliseconds: Long,
         signingKeyPair: LocalSigningKeyPair
     ): Result<DirectChatAuthorizationRevokedPacket> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val packetId = "direct-chat-authorization-revoked-$invitationId"
             val version = ProtocolVersion.CURRENT
             val signingPublicKey = signingKeyPair.publicKey
@@ -45,7 +46,7 @@ class DirectChatAuthorizationRevocationProtocol(
         }
 
     suspend fun verifyPacket(packet: DirectChatAuthorizationRevokedPacket): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             check(packet.packetId == "direct-chat-authorization-revoked-${packet.invitationId}") {
                 "Packet ID does not match the invitation transition"
             }

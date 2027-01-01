@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.protocol.codec
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
 import com.cbgm.sparrow.protocol.version.ProtocolVersion
 import kotlinx.serialization.json.Json
@@ -8,7 +9,7 @@ class KotlinxPacketCodec(
     private val json: Json
 ) : PacketCodec {
     override fun encode(packet: SparrowPacket): Result<ByteArray> =
-        runCatching {
+        safeCall(logFailure = false) {
             require(ProtocolVersion.isSupported(packet.version)) {
                 "Unsupported protocol version: ${packet.version}"
             }
@@ -21,7 +22,7 @@ class KotlinxPacketCodec(
         }
 
     override fun decode(encodedPacket: ByteArray): Result<SparrowPacket> =
-        runCatching {
+        safeCall(logFailure = false) {
             require(encodedPacket.isNotEmpty()) {
                 "Encoded packet must not be empty"
             }

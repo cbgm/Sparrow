@@ -2,6 +2,7 @@ package com.cbgm.sparrow.protocol.invitation
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.protocol.packet.ContactInviteAcceptedPacket
 import com.cbgm.sparrow.protocol.packet.ContactReadyPacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
@@ -15,7 +16,7 @@ class ContactInvitationHandshakeProtocol(
     suspend fun verifyAccepted(
         packet: ContactInviteAcceptedPacket,
         receivedAtEpochMilliseconds: Long
-    ): Result<Unit> = runCatching {
+    ): Result<Unit> = safeSuspendCall(logFailure = false) {
         check(packet.packetId == "contact-invite-accepted-${packet.invitationId}") {
             "Packet ID does not match the invitation transition"
         }
@@ -46,7 +47,7 @@ class ContactInvitationHandshakeProtocol(
         packet: ContactReadyPacket,
         remoteSigningPublicKey: ByteArray,
         receivedAtEpochMilliseconds: Long
-    ): Result<Unit> = runCatching {
+    ): Result<Unit> = safeSuspendCall(logFailure = false) {
         check(packet.packetId == "contact-ready-${packet.invitationId}") {
             "Packet ID does not match the invitation transition"
         }
@@ -82,7 +83,7 @@ class ContactInvitationHandshakeProtocol(
         responderEncryptionPublicKey: ByteArray,
         signingKeyPair: LocalSigningKeyPair,
         autoSharesIdentity: Boolean = false
-    ): Result<ContactInviteAcceptedPacket> = runCatching {
+    ): Result<ContactInviteAcceptedPacket> = safeSuspendCall(logFailure = false) {
         val packetId = "contact-invite-accepted-$invitationId"
         val signature = signatureCrypto.sign(
             payloadEncoder.encodeAccepted(
@@ -126,7 +127,7 @@ class ContactInvitationHandshakeProtocol(
         acceptedResponderSigningPublicKey: ByteArray,
         senderEncryptionPublicKey: ByteArray,
         signingKeyPair: LocalSigningKeyPair
-    ): Result<ContactReadyPacket> = runCatching {
+    ): Result<ContactReadyPacket> = safeSuspendCall(logFailure = false) {
         val packetId = "contact-ready-$invitationId"
         val signature = signatureCrypto.sign(
             payloadEncoder.encodeReady(

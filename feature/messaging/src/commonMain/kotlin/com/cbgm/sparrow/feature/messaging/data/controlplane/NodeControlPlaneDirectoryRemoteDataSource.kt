@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.controlplane
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -14,7 +15,7 @@ internal class HttpNodeControlPlaneDirectoryRemoteDataSource(
     private val httpClient: HttpClient
 ) : NodeControlPlaneDirectoryRemoteDataSource {
     override suspend fun fetch(websocketUrl: String): Result<List<String>> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val nodeBaseUrl = websocketUrl.toHttpBaseUrl()
             val response = httpClient.get("$nodeBaseUrl/v1/control-planes")
             check(response.status.isSuccess()) {

@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.route
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryCache
 import com.cbgm.sparrow.feature.messaging.data.directory.SignedNodeDirectoryDto
@@ -59,7 +60,7 @@ internal class RelaySelector(
     ): List<RelayHop> {
         val relays =
             cache.read()
-                ?.let { cached -> runCatching { json.decodeFromString<SignedNodeDirectoryDto>(cached.encodedDirectory) }.getOrNull() }
+                ?.let { cached -> safeCall(logFailure = false) { json.decodeFromString<SignedNodeDirectoryDto>(cached.encodedDirectory) }.getOrNull() }
                 ?.directory
                 ?.nodes
                 .orEmpty()

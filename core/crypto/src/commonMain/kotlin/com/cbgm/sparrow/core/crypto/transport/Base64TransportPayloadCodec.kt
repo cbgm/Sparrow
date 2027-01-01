@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.core.crypto.transport
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -21,7 +22,7 @@ class Base64TransportPayloadCodec : TransportPayloadCodec {
 
     @OptIn(ExperimentalEncodingApi::class)
     override fun decode(encoded: String): Result<EncryptedTransportPayload> =
-        runCatching {
+        safeCall(logFailure = false) {
             val parts: List<String> = encoded.split(':', limit = 4)
 
             require(parts.size == 4) {

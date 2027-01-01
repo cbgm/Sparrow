@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 
 /** The Storage Access Framework picker: no storage permission, access only to the chosen documents. */
 @Composable
@@ -27,7 +28,7 @@ actual fun rememberSystemFilePickerLauncher(
     return remember(allowsMultiple, single, multiple) {
         object : SystemFilePickerLauncher {
             override fun launch() {
-                runCatching {
+                safeCall(logFailure = false) {
                     if (allowsMultiple) multiple.launch(ALL_TYPES) else single.launch(ALL_TYPES)
                 }.onFailure { error ->
                     SparrowLog.error("SystemFilePicker", "The file picker could not be opened", error)

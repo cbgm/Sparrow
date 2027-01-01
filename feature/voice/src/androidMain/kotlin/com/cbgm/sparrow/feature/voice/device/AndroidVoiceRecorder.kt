@@ -8,6 +8,7 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import androidx.core.content.ContextCompat
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.voice.domain.model.VoiceRecording
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -25,7 +26,7 @@ class AndroidVoiceRecorder(
     private var output: ByteArrayOutputStream? = null
     private var recordedPcmBytes = 0L
 
-    override suspend fun start(): Result<Unit> = runCatching {
+    override suspend fun start(): Result<Unit> = safeSuspendCall(logFailure = false) {
         check(audioRecord == null) { "Voice recording is already active" }
 
         if (
@@ -76,7 +77,7 @@ class AndroidVoiceRecorder(
             }
     }
 
-    override suspend fun stop(): Result<VoiceRecording> = runCatching {
+    override suspend fun stop(): Result<VoiceRecording> = safeSuspendCall(logFailure = false) {
         val recorder = checkNotNull(audioRecord) { "Voice recording is not active" }
         recorder.stop()
         readJob?.cancelAndJoin()
@@ -104,7 +105,7 @@ class AndroidVoiceRecorder(
     }
 
     private suspend fun release() {
-        runCatching { audioRecord?.stop() }
+        safeSuspendCall(logFailure = false) { audioRecord?.stop() }
         readJob?.cancelAndJoin()
         readJob = null
         audioRecord?.release()

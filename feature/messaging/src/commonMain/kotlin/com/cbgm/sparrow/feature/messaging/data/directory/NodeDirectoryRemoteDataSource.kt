@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.directory
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
@@ -12,7 +13,7 @@ internal class HttpNodeDirectoryRemoteDataSource(
     private val httpClient: HttpClient
 ) : NodeDirectoryRemoteDataSource {
     override suspend fun fetch(registryBaseUrl: String): Result<String> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             httpClient
                 .get("${registryBaseUrl.trimEnd('/')}/v1/nodes")
                 .bodyAsText()

@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetBlockedContactIdsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxContactStatesUseCase
@@ -57,7 +58,7 @@ class MailboxRouteProvisioner(
      * then on. Cheap otherwise: no node is asked.
      */
     suspend fun provisionMissing(): Result<Int> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val withMailbox = getLocalMailboxCredentials().getOrThrow().mapTo(HashSet(), LocalMailboxCredential::contactId)
             val blocked = getBlockedContactIds().getOrThrow()
             val missing =
@@ -71,7 +72,7 @@ class MailboxRouteProvisioner(
     suspend fun provision(): Result<Int> = provisioning.withLock { provisionNow() }
 
     private suspend fun provisionNow(): Result<Int> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val now = SystemClock.nowEpochMilliseconds()
             // Node discovery validates signatures before returning a directory. It is
             // required before deciding that a saved mailbox belongs to an old server. Never infer this
