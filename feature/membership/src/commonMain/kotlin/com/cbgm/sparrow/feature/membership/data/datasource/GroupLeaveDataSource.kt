@@ -9,7 +9,7 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipParticipantDt
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPeerDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketProtocol
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
@@ -23,7 +23,7 @@ import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
 internal class GroupLeaveDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val protocolOutbox: ProtocolOutbox,
-    private val membershipPacketProtocol: GroupMembershipPacketProtocol,
+    private val membershipPacketProtocol: GroupMembershipPacketMapper,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
     private val membershipLock: GroupMembershipLock,

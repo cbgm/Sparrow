@@ -33,8 +33,8 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.Voice
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.attachments.data.datasource.MessageAttachmentDataSource
 import com.cbgm.sparrow.feature.attachments.data.datasource.MessageAttachmentFileDataSource
-import com.cbgm.sparrow.feature.attachments.data.mapper.ContactAttachmentPayload
-import com.cbgm.sparrow.feature.attachments.data.mapper.LocationAttachmentPayload
+import com.cbgm.sparrow.feature.attachments.data.mapper.ContactAttachmentPayloadMapper
+import com.cbgm.sparrow.feature.attachments.data.mapper.LocationAttachmentPayloadMapper
 import com.cbgm.sparrow.feature.attachments.data.mapper.flattenForPersistence
 import com.cbgm.sparrow.feature.attachments.data.mapper.toDto
 import com.cbgm.sparrow.feature.attachments.data.mapper.withPersistedParts
@@ -202,7 +202,7 @@ internal class MessageAttachmentOperationsRepositoryImpl(
                 val longitude = part.longitude
                 val bytes =
                     if (latitude != null && longitude != null) {
-                        LocationAttachmentPayload.encode(CurrentLocation(latitude, longitude))
+                        LocationAttachmentPayloadMapper.encode(CurrentLocation(latitude, longitude))
                     } else {
                         dataSource.loadBytes(part.id)
                     }
@@ -219,7 +219,7 @@ internal class MessageAttachmentOperationsRepositoryImpl(
                 val phoneNumber = part.phoneNumber
                 val bytes =
                     if (phoneNumber != null) {
-                        ContactAttachmentPayload.encode(
+                        ContactAttachmentPayloadMapper.encode(
                             SharedContact(
                                 displayName = part.displayName,
                                 phoneNumber = phoneNumber

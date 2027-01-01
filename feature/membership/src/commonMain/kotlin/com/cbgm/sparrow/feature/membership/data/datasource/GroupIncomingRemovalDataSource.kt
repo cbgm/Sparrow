@@ -6,7 +6,7 @@ import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketProtocol
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.policy.PendingGroupRemovalPolicy
@@ -17,7 +17,7 @@ import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 internal class GroupIncomingRemovalDataSource(
     private val groupMembershipDao: GroupMembershipDao,
     private val groupSecurityDao: GroupSecurityDao,
-    private val packetProtocol: GroupMembershipPacketProtocol,
+    private val packetProtocol: GroupMembershipPacketMapper,
     private val securityStore: GroupSecurityStoreDataSource,
     private val groupKeyStore: GroupKeyStore
 ) {

@@ -4,10 +4,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupDescriptionDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupPinDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupTitleDataSource
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupAvatarPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupDescriptionPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupPinPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupTitlePacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupAvatarPacketMapper
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupDescriptionPacketMapper
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupPinPacketMapper
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupTitlePacketMapper
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupDescriptionRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupPinRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupTitleRepositoryImpl
@@ -92,12 +92,12 @@ private fun Module.registerData() {
     singleOf(::GroupDescriptionDataSource)
     singleOf(::GroupPinDataSource)
     singleOf(::GroupTitleDataSource)
-    singleOf(::EncryptedGroupAvatarPacketCodec) { bind<GroupAvatarPacketCodec>() }
-    singleOf(::EncryptedGroupDescriptionPacketCodec) { bind<GroupDescriptionPacketCodec>() }
+    singleOf(::EncryptedGroupAvatarPacketMapper) { bind<GroupAvatarPacketCodec>() }
+    singleOf(::EncryptedGroupDescriptionPacketMapper) { bind<GroupDescriptionPacketCodec>() }
     singleOf(::GroupDescriptionRepositoryImpl) { bind<GroupDescriptionRepository>() }
-    singleOf(::EncryptedGroupPinPacketCodec) { bind<GroupPinPacketCodec>() }
+    singleOf(::EncryptedGroupPinPacketMapper) { bind<GroupPinPacketCodec>() }
     singleOf(::GroupPinRepositoryImpl) { bind<GroupPinRepository>() }
-    singleOf(::EncryptedGroupTitlePacketCodec) { bind<GroupTitlePacketCodec>() }
+    singleOf(::EncryptedGroupTitlePacketMapper) { bind<GroupTitlePacketCodec>() }
     singleOf(::GroupTitleRepositoryImpl) { bind<GroupTitleRepository>() }
 }
 

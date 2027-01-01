@@ -7,7 +7,7 @@ import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketProtocol
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
@@ -19,7 +19,7 @@ internal class GroupMembershipDeletionDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
     private val protocolOutbox: ProtocolOutbox,
-    private val membershipPacketProtocol: GroupMembershipPacketProtocol,
+    private val membershipPacketProtocol: GroupMembershipPacketMapper,
     private val packetBroadcaster: GroupPacketBroadcaster,
     private val administration: GroupMembershipAdministrationDataSource,
     private val membershipLock: GroupMembershipLock,

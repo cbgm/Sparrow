@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.repository
 
-import com.cbgm.sparrow.feature.messaging.data.controlplane.InvitationRouteRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationRouteRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneAliasOwnerRepository
 
 /** The owner from the invitation-route lookup (paid with the proof of work, through the relays). */

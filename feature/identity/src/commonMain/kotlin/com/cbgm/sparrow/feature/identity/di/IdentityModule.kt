@@ -20,7 +20,7 @@ import com.cbgm.sparrow.feature.identity.data.datasource.PendingRemoteIdentityCh
 import com.cbgm.sparrow.feature.identity.data.datasource.PublicIdentityDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.RemoteIdentityDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.SparrowDataStorePublicIdentityDataSource
-import com.cbgm.sparrow.feature.identity.data.mapper.IdentityVerificationReceiptEncoder
+import com.cbgm.sparrow.feature.identity.data.mapper.IdentityVerificationReceiptMapper
 import com.cbgm.sparrow.feature.identity.data.repository.ApprovedIdentityReconnectionRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.DirectIdentitySetupModeRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.IdentityExchangeRepositoryImpl
@@ -181,7 +181,7 @@ val identityModule =
             RemoteIdentityImportRepositoryImpl(remoteIdentityDao = get())
         }
         factory { ImportRemoteIdentityUseCase(repository = get(), getRemoteIdentity = get(), revokeContactMailboxes = get()) }
-        singleOf(::IdentityVerificationReceiptEncoder)
+        singleOf(::IdentityVerificationReceiptMapper)
         singleOf(::IdentityVerificationDataSource)
         singleOf(::IdentityVerificationRepositoryImpl) { bind<IdentityVerificationRepository>() }
         factory { VerifyRemoteIdentityUseCase(repository = get()) }

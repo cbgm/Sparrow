@@ -5,7 +5,7 @@ import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.dao.RemoteIdentityDao
-import com.cbgm.sparrow.feature.identity.data.mapper.IdentityVerificationReceiptEncoder
+import com.cbgm.sparrow.feature.identity.data.mapper.IdentityVerificationReceiptMapper
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
@@ -22,7 +22,7 @@ internal class IdentityVerificationDataSource(
     private val localPublicIdentitySource: LocalIdentityKeyDataSource,
     private val localSigningKeyPairSource: LocalIdentityKeyDataSource,
     private val detachedSignatureCrypto: DetachedSignatureCrypto,
-    private val payloadEncoder: IdentityVerificationReceiptEncoder,
+    private val payloadEncoder: IdentityVerificationReceiptMapper,
     private val protocolOutbox: ProtocolOutbox
 ) {
     private val mutex = Mutex()

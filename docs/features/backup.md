@@ -57,7 +57,7 @@ sequenceDiagram
 - `SodiumBackupArchiveCipher` (`:core:crypto`) derives the key with Argon2id (64 MiB, 3 passes) and encrypts with
   libsodium's XChaCha20-Poly1305 secret stream in 64 KiB frames; a wrong password and a cut-off or changed file are told
   apart (`BackupPasswordException`, `BackupCorruptedException`).
-- Inside, `BackupArchiveFormat` writes named entries in chunks, so nothing has to be held in memory as a whole.
+- Inside, `BackupArchiveMapper` writes named entries in chunks, so nothing has to be held in memory as a whole.
 - If anything fails, the half-written document is deleted.
 
 ## Restoring

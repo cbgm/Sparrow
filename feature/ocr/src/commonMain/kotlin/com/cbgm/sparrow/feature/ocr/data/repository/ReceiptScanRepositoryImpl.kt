@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.ocr.data.repository
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.ocr.data.mapper.ReceiptTextParser
+import com.cbgm.sparrow.feature.ocr.data.mapper.ReceiptTextMapper
 import com.cbgm.sparrow.feature.ocr.device.TextRecognizer
 import com.cbgm.sparrow.feature.ocr.domain.model.ReceiptScan
 import com.cbgm.sparrow.feature.ocr.domain.repository.ReceiptScanRepository
@@ -18,7 +18,7 @@ internal class ReceiptScanRepositoryImpl(
         safeSuspendCall {
             val lines = textRecognizer.recognize(localFilePath).getOrThrow()
             logger.debug { "Recognized receipt lines:\n${lines.joinToString("\n")}" }
-            withContext(Dispatchers.Default) { ReceiptTextParser.parse(lines) }
+            withContext(Dispatchers.Default) { ReceiptTextMapper.parse(lines) }
                 .also { scan -> logger.debug { "Receipt scan result: $scan" } }
         }
 }

@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.repository
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.messaging.data.blob.HttpBlobRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.HttpBlobRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.BlobUpload
 import com.cbgm.sparrow.feature.messaging.domain.model.StoredBlob
 import com.cbgm.sparrow.feature.messaging.domain.repository.BlobRepository

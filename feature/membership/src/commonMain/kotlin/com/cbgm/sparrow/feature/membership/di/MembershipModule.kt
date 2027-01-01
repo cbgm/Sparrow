@@ -25,8 +25,8 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupPacketBroadcaste
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupReadyAcknowledgementDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurity
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketProtocol
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadEncoder
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
 import com.cbgm.sparrow.feature.membership.data.repository.GroupMembershipRepositoryImpl
 import com.cbgm.sparrow.feature.membership.data.repository.GroupSecurityRepositoryImpl
 import com.cbgm.sparrow.feature.membership.data.repository.MembershipRepositoryImpl
@@ -101,9 +101,9 @@ val membershipModule =
     module {
         single<GroupCrypto> { SodiumGroupCrypto() }
         singleOf(::GroupMembershipLock)
-        singleOf(::GroupMembershipPayloadEncoder)
+        singleOf(::GroupMembershipPayloadMapper)
         single {
-            GroupMembershipPacketProtocol(
+            GroupMembershipPacketMapper(
                 groupCrypto = get(),
                 payloadEncoder = get()
             )

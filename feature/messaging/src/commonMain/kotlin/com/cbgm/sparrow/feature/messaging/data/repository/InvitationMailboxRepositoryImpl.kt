@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.repository
 
-import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationMailboxDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationMailboxDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
 import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationMailboxRepository
 

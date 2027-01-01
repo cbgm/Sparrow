@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketProtocol
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
@@ -15,7 +15,7 @@ import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 internal class GroupIncomingActivationDataSource(
     private val securityStore: GroupSecurityStoreDataSource,
     private val membershipStore: GroupMembershipStoreDataSource,
-    private val membershipProtocol: GroupMembershipPacketProtocol,
+    private val membershipProtocol: GroupMembershipPacketMapper,
     private val protocolOutbox: ProtocolOutbox,
     private val lock: GroupMembershipLock
 ) {

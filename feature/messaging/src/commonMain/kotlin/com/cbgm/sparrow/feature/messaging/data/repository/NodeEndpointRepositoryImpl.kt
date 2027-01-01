@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.repository
 
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.repository.NodeEndpointRepository
 

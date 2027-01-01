@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.messaging.data.repository
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.messaging.data.connection.TransportDiagnosticsDataSource
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.RoutingIdLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.TransportDiagnosticsDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.TransportDiagnostics
 import com.cbgm.sparrow.feature.messaging.domain.repository.TransportDiagnosticsRepository
 import com.cbgm.sparrow.feature.messaging.domain.rule.isRecoverableConnectivityFailure

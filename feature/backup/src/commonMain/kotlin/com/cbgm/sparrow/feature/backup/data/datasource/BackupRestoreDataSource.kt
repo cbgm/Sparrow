@@ -10,10 +10,10 @@ import com.cbgm.sparrow.feature.backup.data.dto.BackupManifestDto
 import com.cbgm.sparrow.feature.backup.data.dto.GroupKeyDto
 import com.cbgm.sparrow.feature.backup.data.dto.OpenedBackupDto
 import com.cbgm.sparrow.feature.backup.data.dto.PreferenceEntryDto
-import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveFormat
-import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveFormat.readEntryBytes
-import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveFormat.readEntryContent
-import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveFormat.readEntryName
+import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveMapper
+import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveMapper.readEntryBytes
+import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveMapper.readEntryContent
+import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveMapper.readEntryName
 import com.cbgm.sparrow.feature.backup.device.IdentityOnlyBackupCodec
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
@@ -54,14 +54,14 @@ internal class BackupRestoreDataSource(
 
     private suspend fun openFull(document: String, password: CharArray): OpenedBackupDto =
         open(documents.openSource(document), password).use { archive ->
-            check(archive.readEntryName() == BackupArchiveFormat.MANIFEST) { "The backup has no overview" }
+            check(archive.readEntryName() == BackupArchiveMapper.MANIFEST) { "The backup has no overview" }
             val manifest = json.decodeFromString<BackupManifestDto>(archive.readEntryBytes(MAX_SMALL_ENTRY).decodeToString())
             if (manifest.formatVersion > BackupManifestDto.FORMAT_VERSION ||
                 manifest.databaseSchemaVersion > DatabaseConstants.SCHEMA_VERSION
             ) {
                 throw BackupFromNewerAppException()
             }
-            check(archive.readEntryName() == BackupArchiveFormat.IDENTITY_KEYS) { "The backup has no identity" }
+            check(archive.readEntryName() == BackupArchiveMapper.IDENTITY_KEYS) { "The backup has no identity" }
             val keys = archive.readEntryBytes(IDENTITY_KEYS_BYTES.toLong())
             try {
                 check(keys.size == IDENTITY_KEYS_BYTES) { "The backup's identity is damaged" }
@@ -112,15 +112,15 @@ internal class BackupRestoreDataSource(
                     while (true) {
                         val name = archive.readEntryName() ?: break
                         when {
-                            name == BackupArchiveFormat.GROUP_KEYS -> groupKeys = readGroupKeys(archive)
-                            name == BackupArchiveFormat.PREFERENCES -> preferences.restore(
+                            name == BackupArchiveMapper.GROUP_KEYS -> groupKeys = readGroupKeys(archive)
+                            name == BackupArchiveMapper.PREFERENCES -> preferences.restore(
                                 json.decodeFromString<List<PreferenceEntryDto>>(archive.readEntryBytes(MAX_PREFERENCES).decodeToString())
                             )
-                            name == BackupArchiveFormat.DATABASE_KEY -> databaseKey = archive.readEntryBytes(MAX_SMALL_ENTRY)
-                            name == BackupArchiveFormat.DATABASE ->
+                            name == BackupArchiveMapper.DATABASE_KEY -> databaseKey = archive.readEntryBytes(MAX_SMALL_ENTRY)
+                            name == BackupArchiveMapper.DATABASE ->
                                 FileSystem.SYSTEM.sink(databaseCopy).buffer().use { sink -> archive.readEntryContent(sink) }
-                            name.startsWith(BackupArchiveFormat.FILE_PREFIX) ->
-                                snapshot.restoreStoredFile(name.removePrefix(BackupArchiveFormat.FILE_PREFIX)).buffer().use { sink ->
+                            name.startsWith(BackupArchiveMapper.FILE_PREFIX) ->
+                                snapshot.restoreStoredFile(name.removePrefix(BackupArchiveMapper.FILE_PREFIX)).buffer().use { sink ->
                                     archive.readEntryContent(sink)
                                 }
                             // The overview and the identity keys were handled before the phone was verified.

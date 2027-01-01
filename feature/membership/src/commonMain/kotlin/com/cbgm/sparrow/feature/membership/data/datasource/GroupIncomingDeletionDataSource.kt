@@ -4,7 +4,7 @@ import com.cbgm.sparrow.data.database.dao.GroupMembershipDao
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketProtocol
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
@@ -12,7 +12,7 @@ import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 /** Validates and records deletion in Membership's OWN table. Chats cleanup is orchestrated separately. */
 internal class GroupIncomingDeletionDataSource(
     private val groupMembershipDao: GroupMembershipDao,
-    private val packetProtocol: GroupMembershipPacketProtocol,
+    private val packetProtocol: GroupMembershipPacketMapper,
     private val securityStore: GroupSecurityStoreDataSource,
     private val groupKeyStore: GroupKeyStore
 ) {

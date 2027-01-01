@@ -5,8 +5,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.membership.data.dataso
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.datasource.GroupIncomingConversationDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.datasource.GroupLocalCleanupDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.datasource.GroupVerificationDataSource
-import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.GroupVerificationPayloadEncoder
-import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.SignedGroupVerificationPacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.GroupVerificationPayloadMapper
+import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.SignedGroupVerificationPacketMapper
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository.GroupConversationRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository.GroupIncomingConversationRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository.GroupVerificationRepositoryImpl
@@ -71,7 +71,7 @@ val conversationMembershipModule =
         registerUseCases()
         registerInternalWorkflows()
         registerPublicWorkflows()
-        singleOf(::GroupVerificationPayloadEncoder)
+        singleOf(::GroupVerificationPayloadMapper)
         singleOf(::MembershipResultObserver)
     }
 
@@ -82,7 +82,7 @@ private fun Module.registerData() {
     singleOf(::GroupVerificationDataSource)
     singleOf(::GroupConversationRepositoryImpl) { bind<GroupConversationRepository>() }
     singleOf(::GroupIncomingConversationRepositoryImpl) { bind<GroupIncomingConversationRepository>() }
-    singleOf(::SignedGroupVerificationPacketCodec) { bind<GroupVerificationPacketCodec>() }
+    singleOf(::SignedGroupVerificationPacketMapper) { bind<GroupVerificationPacketCodec>() }
     singleOf(::GroupVerificationRepositoryImpl) { bind<GroupVerificationRepository>() }
 }
 

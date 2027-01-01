@@ -96,6 +96,8 @@ di                   Koin modules
 - Suffixes by layer: `…Entity` for database (Room) models, `…Dto` for every other model in the data layer (network,
   wire, DataStore, files), `…Ui` for presentation models; domain models carry just the name (`Contact`, `Message`).
 - Mappers name their target: `toX()`, `toXDto()`, `toXUi()`.
+- Every file in `data/mapper` is named `…Mapper.kt`, and a mapper class or object is named `…Mapper` (no `…Codec`,
+  `…Encoder`, `…Parser`, `…Factory`). Models never sit in `data/mapper`: they go to `data/dto`.
 - Interfaces: `…Repository` for data, `…Port` for running processes. Implementations: `…RepositoryImpl`;
   datasources say how they reach the data (`…RemoteDataSource`, `…LocalDataSource`, `DataStore…`).
 - Forbidden class names and suffixes: `Coordinator`, `Provider`, `Settings`, `Manager`, `Default…`, `…Impl` outside

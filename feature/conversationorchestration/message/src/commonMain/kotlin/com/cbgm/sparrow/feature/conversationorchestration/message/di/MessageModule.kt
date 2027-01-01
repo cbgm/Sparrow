@@ -7,8 +7,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasourc
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasource.MessageReactionDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasource.PhoneNumberChangeDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasource.PinnedGroupPollDataSource
-import com.cbgm.sparrow.feature.conversationorchestration.message.data.mapper.ContentGroupMessagePlaintextCodec
-import com.cbgm.sparrow.feature.conversationorchestration.message.data.mapper.ProfileDirectMessagePacketFactory
+import com.cbgm.sparrow.feature.conversationorchestration.message.data.mapper.ContentGroupMessagePlaintextMapper
+import com.cbgm.sparrow.feature.conversationorchestration.message.data.mapper.ProfileDirectMessagePacketMapper
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.ConversationUnseenCountRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.DirectConversationRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.DirectMessageRepositoryImpl
@@ -150,8 +150,8 @@ private fun Module.registerData() {
     singleOf(::MessageReactionRepositoryImpl) { bind<MessageReactionRepository>() }
     singleOf(::PinnedGroupPollRepositoryImpl) { bind<PinnedGroupPollRepository>() }
     singleOf(::PhoneNumberChangeRepositoryImpl) { bind<PhoneNumberChangeRepository>() }
-    singleOf(::ProfileDirectMessagePacketFactory) { bind<DirectMessagePacketFactory>() }
-    singleOf(::ContentGroupMessagePlaintextCodec) { bind<GroupMessagePlaintextCodec>() }
+    singleOf(::ProfileDirectMessagePacketMapper) { bind<DirectMessagePacketFactory>() }
+    singleOf(::ContentGroupMessagePlaintextMapper) { bind<GroupMessagePlaintextCodec>() }
 }
 
 private fun Module.registerUseCases() {

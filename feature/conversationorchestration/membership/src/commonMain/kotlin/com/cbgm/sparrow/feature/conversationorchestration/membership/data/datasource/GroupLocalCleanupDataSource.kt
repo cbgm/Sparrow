@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.membership.data.datas
 
 import com.cbgm.sparrow.data.database.dao.ChatDao
 import com.cbgm.sparrow.data.database.dao.GroupVerificationDao
-import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.GroupSystemMessageFactory
+import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.GroupSystemMessageMapper
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 
 /** Local conversation cleanup after the local member left or deleted a group. */
@@ -18,7 +18,7 @@ internal class GroupLocalCleanupDataSource(
         endedAtEpochMilliseconds: Long
     ) {
         val message =
-            GroupSystemMessageFactory.localMembershipLeft(
+            GroupSystemMessageMapper.localMembershipLeft(
                 conversationId = groupId,
                 invitationId = referenceId,
                 epoch = epoch,
@@ -31,7 +31,7 @@ internal class GroupLocalCleanupDataSource(
 
     suspend fun deleteConversationHistory(groupId: String, deletedAtEpochMilliseconds: Long) {
         val marker =
-            GroupSystemMessageFactory.localConversationDeletedMarker(
+            GroupSystemMessageMapper.localConversationDeletedMarker(
                 conversationId = groupId,
                 createdAtEpochMilliseconds = deletedAtEpochMilliseconds
             )

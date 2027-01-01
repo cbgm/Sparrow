@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.repository
 
-import com.cbgm.sparrow.feature.messaging.data.controlplane.AliasClaimRegistrar
-import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.AliasClaimRegistrar
+import com.cbgm.sparrow.feature.messaging.data.datasource.LocalTransportIdentityDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.PhoneNumberBindingStatus
 import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneNumberBindingRepository
 import kotlinx.coroutines.flow.Flow

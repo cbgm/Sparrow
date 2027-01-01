@@ -61,7 +61,7 @@ any number. Renewing an already proven number needs no SMS.
   resolved like any other concurrent epoch.
 - **Members receiving the new epoch:** `GroupIncomingWelcomeAuthorization.previousPhoneNumbersByContactId` holds the
   numbers of the previous epoch; `GroupIncomingConversationRepositoryImpl` adds the line
-  (`GroupSystemMessageFactory.memberPhoneNumberChanged`, same transport mode) for every member that stays with another
+  (`GroupSystemMessageMapper.memberPhoneNumberChanged`, same transport mode) for every member that stays with another
   number.
 - **Receiving:** the router treats the packet like a direct message (authorized chat, encrypted transport, deferred
   while the invitation is in flight). `ReceivePhoneNumberChangeWorkflow` stores the number

@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.messaging.data.repository
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.messaging.data.controlplane.PhoneAttestationRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.PhoneAttestationStateDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.PhoneVerificationSlot
+import com.cbgm.sparrow.feature.messaging.data.datasource.PhoneAttestationRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.PhoneAttestationStateDataSource
+import com.cbgm.sparrow.feature.messaging.data.dto.PhoneVerificationSlot
 import com.cbgm.sparrow.feature.messaging.domain.model.PhoneVerificationSlotStatus
 import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneAttestationRepository
 import kotlinx.coroutines.flow.Flow

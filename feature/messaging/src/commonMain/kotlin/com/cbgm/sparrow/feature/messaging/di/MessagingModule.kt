@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.di
 
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
-import com.cbgm.sparrow.feature.messaging.data.outbox.RoomProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.data.repository.RoomProtocolOutbox
 import com.cbgm.sparrow.feature.messaging.domain.port.OutboxProcessor
 import com.cbgm.sparrow.feature.messaging.domain.port.OutboxRunner
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
@@ -9,8 +9,8 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.AcknowledgeMessagingFai
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveMessagingFailureEventsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ObserveMessagingIndicatorsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SendMessagingIndicatorUseCase
-import com.cbgm.sparrow.feature.messaging.runtime.mailbox.MailboxRoutePayloadEncoder
-import com.cbgm.sparrow.feature.messaging.runtime.outbox.RetryingOutboxRunner
+import com.cbgm.sparrow.feature.messaging.runtime.MailboxRoutePayloadEncoder
+import com.cbgm.sparrow.feature.messaging.runtime.RetryingOutboxRunner
 import org.koin.dsl.module
 
 val messagingModule =
