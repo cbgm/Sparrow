@@ -8,6 +8,7 @@ import com.cbgm.sparrow.feature.membership.data.dto.CreatedGroupSecurityDto
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_OWNER_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
 import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
 import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder

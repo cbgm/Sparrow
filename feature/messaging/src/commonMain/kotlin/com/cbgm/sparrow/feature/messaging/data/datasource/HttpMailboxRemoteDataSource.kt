@@ -11,6 +11,7 @@ import com.cbgm.sparrow.feature.messaging.data.dto.MailboxWaitEntryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.MailboxWaitRequestDto
 import com.cbgm.sparrow.feature.messaging.data.dto.MailboxWaitResponseDto
 import com.cbgm.sparrow.feature.messaging.data.dto.toDomain
+import com.cbgm.sparrow.feature.messaging.data.engine.MailboxCreationWorkSolver
 import com.cbgm.sparrow.feature.messaging.data.mapper.MAILBOX_GONE
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationMailbox

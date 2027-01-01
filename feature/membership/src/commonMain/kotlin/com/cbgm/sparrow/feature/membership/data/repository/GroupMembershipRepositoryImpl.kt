@@ -10,7 +10,6 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingRemovalD
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingWelcomeDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMemberPhoneNumberDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLifecycleDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupReadyAcknowledgementDataSource
@@ -21,6 +20,7 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupLeaveRequirementDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.data.mapper.toDomain
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState

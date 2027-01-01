@@ -4,7 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import com.cbgm.sparrow.data.database.security.DatabaseKeyProtection
 import com.cbgm.sparrow.feature.applock.data.datasource.AppDataWipeDataSource
-import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsCipher
+import com.cbgm.sparrow.feature.applock.data.engine.AppLockSettingsCipher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

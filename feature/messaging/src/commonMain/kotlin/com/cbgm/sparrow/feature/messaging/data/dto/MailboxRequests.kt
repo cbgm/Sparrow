@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.dto
 
-import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxCreationWorkSolver
+import com.cbgm.sparrow.feature.messaging.data.engine.MailboxCreationWorkSolver
 import kotlinx.serialization.Serializable
 
 @Serializable

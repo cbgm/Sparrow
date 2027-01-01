@@ -14,6 +14,8 @@ import com.cbgm.sparrow.feature.messaging.data.dto.SignedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
 import com.cbgm.sparrow.feature.messaging.data.dto.UnsignedAliasClaimDto
 import com.cbgm.sparrow.feature.messaging.data.dto.toMailboxDeliveryRouteDto
+import com.cbgm.sparrow.feature.messaging.data.engine.ControlPlaneRelayPolicy
+import com.cbgm.sparrow.feature.messaging.data.engine.NodeDirectoryVerifier
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.model.PhoneNumberBindingStatus
 import io.ktor.client.HttpClient
@@ -38,7 +40,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Claims the device's phone alias at every Control Plane the user has (from the directory or added by hand), through
- * the relays of the Control Plane HTTP client ([com.cbgm.sparrow.feature.messaging.data.datasource.OnionRelayEngine]). For each
+ * the relays of the Control Plane HTTP client ([com.cbgm.sparrow.feature.messaging.data.engine.OnionRelayEngine]). For each
  * one it takes the presence directory's key from that Control Plane's own signed node directory, checked against its
  * pinned root, so neither a relay nor the gateway can swap in a key. A Control Plane whose root is not pinned yet is
  * skipped until the app has used it. Every claim names the device's invitation mailbox ([InvitationMailboxRepository])

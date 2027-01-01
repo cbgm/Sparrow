@@ -5,8 +5,8 @@ import com.cbgm.sparrow.core.crypto.sealing.SealedMessageCipher
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryCacheDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.OnionRelayRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.RelaySelector
 import com.cbgm.sparrow.feature.messaging.data.datasource.RouteStateLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.engine.RelaySelector
 import com.cbgm.sparrow.feature.messaging.data.repository.CircuitRunner
 import com.cbgm.sparrow.feature.messaging.data.repository.DirectSendingPolicy
 import com.cbgm.sparrow.feature.messaging.data.repository.RouteProtectionRepositoryImpl

@@ -6,7 +6,6 @@ import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.crypto.transport.TransportMessageCipher
 import com.cbgm.sparrow.core.crypto.transport.TransportPayloadCodec
 import com.cbgm.sparrow.feature.messaging.data.datasource.AliasClaimRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.CircuitFileTransfers
 import com.cbgm.sparrow.feature.messaging.data.datasource.CircuitMailboxRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.DataStoreInvitationMailboxDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.HttpBlobRemoteDataSource
@@ -16,7 +15,6 @@ import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationMailboxDataS
 import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationMailboxLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationRouteRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.LocalTransportIdentityDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxCreationWorkSolver
 import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxRouteLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
@@ -24,6 +22,8 @@ import com.cbgm.sparrow.feature.messaging.data.datasource.RoomMailboxRouteLocalD
 import com.cbgm.sparrow.feature.messaging.data.datasource.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.createMailboxHttpClient
 import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
+import com.cbgm.sparrow.feature.messaging.data.engine.CircuitFileTransfers
+import com.cbgm.sparrow.feature.messaging.data.engine.MailboxCreationWorkSolver
 import com.cbgm.sparrow.feature.messaging.data.repository.BlobRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.repository.CircuitRunner
 import com.cbgm.sparrow.feature.messaging.data.repository.InvitationLetterRepositoryImpl

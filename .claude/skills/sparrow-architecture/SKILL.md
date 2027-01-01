@@ -45,7 +45,8 @@ domain/port          interfaces for running processes (connections, background w
 domain/usecase       one job per use case
 domain/rule          pure logic without IO
 data/repository      …RepositoryImpl / port implementations
-data/datasource      storage, network and platform access
+data/datasource      where data lives: Room, DataStore, files, server APIs (…LocalDataSource / …RemoteDataSource)
+data/engine          what repositories and datasources use that is not storage: crypto, ML, schedulers, selectors
 data/dto, data/entity, data/mapper
 presentation         ViewModel, …UiState, …UiEvent, component/, mapper/, model/
 device               platform implementations (androidMain / iosMain)
@@ -57,8 +58,8 @@ di                   Koin modules
   (exceptions are domain models), `domain/mapper` or `domain/dispatch`.
 - These packages are flat: no topic folders (`data/group/repository`, `data/mailbox/…`) and no other packages next to
   them. Inside `data`, whatever converts between representations (encoders, codecs, parsers, packet factories) is a
-  mapper in `data/mapper`; whatever reaches storage, network, crypto or the platform is a datasource in
-  `data/datasource`.
+  mapper in `data/mapper`; only storage is a datasource; everything else (crypto, ML, background loops, selection
+  logic) keeps a name that says what it does and sits in `data/engine`.
 - Only `domain` is public. Everything in `data`, `device` and `presentation` is `internal` unless another module
   truly needs it. `internal` is the boundary: don't add an api module per feature (`:feature:conversationorchestration:api`
   is the only one, because orchestration is split into several modules). For `data` detekt checks it

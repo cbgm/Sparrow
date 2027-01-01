@@ -1,16 +1,16 @@
 package com.cbgm.sparrow.feature.messaging.data.repository
 
 import com.cbgm.sparrow.feature.messaging.FakeTransportPreferencesRepository
-import com.cbgm.sparrow.feature.messaging.data.datasource.Circuit
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryCacheDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.ReadableCircuitCipher
-import com.cbgm.sparrow.feature.messaging.data.datasource.RelaySelector
-import com.cbgm.sparrow.feature.messaging.data.datasource.SimulatedRelays
 import com.cbgm.sparrow.feature.messaging.data.dto.CachedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.NodeCapabilityDto
 import com.cbgm.sparrow.feature.messaging.data.dto.NodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SignedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SparrowNodeDescriptorDto
+import com.cbgm.sparrow.feature.messaging.data.engine.Circuit
+import com.cbgm.sparrow.feature.messaging.data.engine.ReadableCircuitCipher
+import com.cbgm.sparrow.feature.messaging.data.engine.RelaySelector
+import com.cbgm.sparrow.feature.messaging.data.engine.SimulatedRelays
 import com.cbgm.sparrow.feature.messaging.data.mapper.createGatewayJson
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine

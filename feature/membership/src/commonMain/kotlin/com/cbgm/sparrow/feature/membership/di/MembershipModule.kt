@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.feature.membership.di
 
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupConversationMembershipDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupEpochDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupEpochSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingActivationDataSource
@@ -16,16 +15,17 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipActiva
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipAdministrationDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipDeletionDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLifecycleDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipPacketDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerWelcomeDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupPacketBroadcaster
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupReadyAcknowledgementDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurity
-import com.cbgm.sparrow.feature.membership.data.datasource.SodiumGroupCrypto
+import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
+import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
+import com.cbgm.sparrow.feature.membership.data.engine.GroupPacketBroadcaster
+import com.cbgm.sparrow.feature.membership.data.engine.GroupWelcomeSecurity
+import com.cbgm.sparrow.feature.membership.data.engine.SodiumGroupCrypto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
 import com.cbgm.sparrow.feature.membership.data.repository.GroupMembershipRepositoryImpl
 import com.cbgm.sparrow.feature.membership.data.repository.GroupSecurityRepositoryImpl

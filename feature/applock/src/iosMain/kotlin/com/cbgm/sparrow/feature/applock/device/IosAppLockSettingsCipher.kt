@@ -5,7 +5,7 @@ package com.cbgm.sparrow.feature.applock.device
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
 import com.cbgm.sparrow.core.util.extensions.hexToByteArray
 import com.cbgm.sparrow.core.util.extensions.toHexString
-import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsCipher
+import com.cbgm.sparrow.feature.applock.data.engine.AppLockSettingsCipher
 import com.ionspin.kotlin.crypto.aead.AuthenticatedEncryptionWithAssociatedData
 import com.ionspin.kotlin.crypto.util.LibsodiumRandom
 import kotlinx.cinterop.addressOf

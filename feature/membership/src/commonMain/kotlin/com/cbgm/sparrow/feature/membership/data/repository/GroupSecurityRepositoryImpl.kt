@@ -6,12 +6,12 @@ import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupKeyLocalDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupCiphertextDto
+import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
+import com.cbgm.sparrow.feature.membership.data.engine.GroupWelcomeSecurity
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupKeyConfirmationMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomeMemberKey

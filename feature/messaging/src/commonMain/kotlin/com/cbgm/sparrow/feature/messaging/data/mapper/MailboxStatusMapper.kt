@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.mapper
 
 import com.cbgm.sparrow.core.util.result.safeCall
-import com.cbgm.sparrow.feature.messaging.data.datasource.CircuitMailboxUnreachableException
+import com.cbgm.sparrow.feature.messaging.data.engine.CircuitMailboxUnreachableException
 import com.cbgm.sparrow.feature.messaging.domain.model.MailboxGoneException
 import com.cbgm.sparrow.feature.messaging.domain.model.MailboxNodeUnavailableException
 import com.cbgm.sparrow.feature.messaging.domain.rule.isRecoverableConnectivityFailure

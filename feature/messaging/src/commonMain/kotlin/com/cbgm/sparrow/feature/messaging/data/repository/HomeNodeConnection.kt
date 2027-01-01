@@ -3,12 +3,12 @@ package com.cbgm.sparrow.feature.messaging.data.repository
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.messaging.data.datasource.AliasClaimScheduler
-import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryRefresher
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.TransportDiagnosticsDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.TransportPreferencesLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.engine.AliasClaimScheduler
+import com.cbgm.sparrow.feature.messaging.data.engine.NodeDirectoryRefresher
 import com.cbgm.sparrow.feature.messaging.domain.model.CircuitStatus
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.model.TransportConnectionState

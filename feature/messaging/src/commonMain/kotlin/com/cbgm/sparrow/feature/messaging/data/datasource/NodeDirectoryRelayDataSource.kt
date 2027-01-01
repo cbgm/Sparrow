@@ -1,5 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.datasource
 
+import com.cbgm.sparrow.feature.messaging.data.engine.RelaySelector
+
 /**
  * Before the first connection (onboarding) no node directory is cached, so no relay is known: the signed node
  * directory is fetched then, the same way the connection would fetch it.

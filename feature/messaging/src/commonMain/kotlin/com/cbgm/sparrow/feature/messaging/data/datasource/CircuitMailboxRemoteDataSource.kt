@@ -3,6 +3,9 @@ package com.cbgm.sparrow.feature.messaging.data.datasource
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.messaging.data.dto.CircuitHttpRequestDto
 import com.cbgm.sparrow.feature.messaging.data.dto.CircuitHttpResponseDto
+import com.cbgm.sparrow.feature.messaging.data.engine.Circuit
+import com.cbgm.sparrow.feature.messaging.data.engine.CircuitMailboxUnreachableException
+import com.cbgm.sparrow.feature.messaging.data.engine.CircuitRequestRefusedException
 import com.cbgm.sparrow.feature.messaging.data.repository.CircuitRunner
 import com.cbgm.sparrow.feature.messaging.domain.model.CircuitHopCount
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtectedRouteMissingException

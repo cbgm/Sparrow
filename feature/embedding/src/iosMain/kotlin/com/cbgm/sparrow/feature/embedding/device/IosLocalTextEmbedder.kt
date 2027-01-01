@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.embedding.device
 
-import com.cbgm.sparrow.feature.embedding.data.datasource.LocalTextEmbedder
+import com.cbgm.sparrow.feature.embedding.data.engine.LocalTextEmbedder
 import com.cbgm.sparrow.feature.embedding.domain.model.EmbeddingInputType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex

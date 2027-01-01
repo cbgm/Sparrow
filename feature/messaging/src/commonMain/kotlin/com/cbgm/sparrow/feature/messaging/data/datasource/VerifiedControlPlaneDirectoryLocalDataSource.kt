@@ -10,6 +10,8 @@ import com.cbgm.sparrow.feature.messaging.data.dto.DirectoryPlaneDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SignedDirectoryDownloadDto
 import com.cbgm.sparrow.feature.messaging.data.dto.TrustedControlPlaneDto
 import com.cbgm.sparrow.feature.messaging.data.dto.VouchedControlPlaneDto
+import com.cbgm.sparrow.feature.messaging.data.engine.ControlPlaneDirectoryVerifier
+import com.cbgm.sparrow.feature.messaging.data.engine.ControlPlaneVouchVerifier
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json

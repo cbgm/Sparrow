@@ -1,17 +1,17 @@
 package com.cbgm.sparrow.feature.messaging.di
 
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
-import com.cbgm.sparrow.feature.messaging.data.datasource.ControlPlaneDirectorySynchronizer
 import com.cbgm.sparrow.feature.messaging.data.datasource.ControlPlaneLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.DataStoreNodeDirectoryCacheDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.DirectoryNodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.HttpNodeDirectoryRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryCacheDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryVerifier
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointSelector
 import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
+import com.cbgm.sparrow.feature.messaging.data.engine.ControlPlaneDirectorySynchronizer
+import com.cbgm.sparrow.feature.messaging.data.engine.NodeDirectoryVerifier
+import com.cbgm.sparrow.feature.messaging.data.engine.NodeEndpointSelector
 import com.cbgm.sparrow.feature.messaging.data.repository.NodeEndpointRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.domain.repository.NodeEndpointRepository
 import io.ktor.client.HttpClient

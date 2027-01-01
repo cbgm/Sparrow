@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.embedding.di
 
 import com.cbgm.sparrow.feature.embedding.data.datasource.EmbeddingModelLocalDataSource
-import com.cbgm.sparrow.feature.embedding.data.datasource.LocalTextEmbedder
+import com.cbgm.sparrow.feature.embedding.data.engine.LocalTextEmbedder
 import com.cbgm.sparrow.feature.embedding.device.AndroidEmbeddingModelLocalDataSource
 import com.cbgm.sparrow.feature.embedding.device.AndroidLocalEmbeddingModelFiles
 import com.cbgm.sparrow.feature.embedding.device.MediaPipeLocalTextEmbedder

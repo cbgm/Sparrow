@@ -5,7 +5,7 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.embedding.data.datasource.EmbeddingModelLocalDataSource
 import com.cbgm.sparrow.feature.embedding.data.datasource.EmbeddingSettingsLocalDataSource
-import com.cbgm.sparrow.feature.embedding.data.datasource.LocalTextEmbedder
+import com.cbgm.sparrow.feature.embedding.data.engine.LocalTextEmbedder
 import com.cbgm.sparrow.feature.embedding.domain.model.EmbeddingInputType
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingFeature
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModel

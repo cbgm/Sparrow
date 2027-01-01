@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.messaging.data.datasource
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.messaging.data.dto.ControlPlaneVouchDto
 import com.cbgm.sparrow.feature.messaging.data.dto.ControlPlaneVouchesDto
+import com.cbgm.sparrow.feature.messaging.data.engine.ControlPlaneVouchVerifier
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText

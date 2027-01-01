@@ -3,6 +3,9 @@ package com.cbgm.sparrow.feature.messaging.data.datasource
 import com.cbgm.sparrow.feature.messaging.FakeTransportPreferencesRepository
 import com.cbgm.sparrow.feature.messaging.data.dto.CachedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.FileTransferRequestDto
+import com.cbgm.sparrow.feature.messaging.data.engine.CircuitFileTransfers
+import com.cbgm.sparrow.feature.messaging.data.engine.ReadableCircuitCipher
+import com.cbgm.sparrow.feature.messaging.data.engine.RelaySelector
 import com.cbgm.sparrow.feature.messaging.data.mapper.createGatewayJson
 import com.cbgm.sparrow.feature.messaging.data.repository.CircuitRunner
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtectedRouteMissingException

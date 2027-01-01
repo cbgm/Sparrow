@@ -3,7 +3,7 @@
 package com.cbgm.sparrow.feature.applock.device
 
 import com.cbgm.sparrow.feature.applock.data.datasource.AppDataWipeDataSource
-import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsCipher
+import com.cbgm.sparrow.feature.applock.data.engine.AppLockSettingsCipher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import platform.CoreFoundation.CFDictionaryCreateMutable

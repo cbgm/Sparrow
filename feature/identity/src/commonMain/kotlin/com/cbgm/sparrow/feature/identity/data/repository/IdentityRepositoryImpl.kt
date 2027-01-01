@@ -3,9 +3,9 @@ package com.cbgm.sparrow.feature.identity.data.repository
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.crypto.transport.TransportMessageCipher
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.identity.data.datasource.IdentityKeyGenerator
 import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentityKeyDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.PublicIdentityDataSource
+import com.cbgm.sparrow.feature.identity.data.engine.IdentityKeyGenerator
 import com.cbgm.sparrow.feature.identity.device.PrivateKeyState
 import com.cbgm.sparrow.feature.identity.device.PrivateKeyStorage
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityMismatchException

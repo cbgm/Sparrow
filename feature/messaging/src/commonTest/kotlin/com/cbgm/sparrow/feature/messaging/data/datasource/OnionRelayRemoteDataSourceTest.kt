@@ -11,6 +11,9 @@ import com.cbgm.sparrow.feature.messaging.data.dto.RelayLayerDto
 import com.cbgm.sparrow.feature.messaging.data.dto.RelayRequirementDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SignedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SparrowNodeDescriptorDto
+import com.cbgm.sparrow.feature.messaging.data.engine.OnionRelayEngine
+import com.cbgm.sparrow.feature.messaging.data.engine.RelaySelector
+import com.cbgm.sparrow.feature.messaging.data.engine.createControlPlaneHttpClient
 import com.cbgm.sparrow.feature.messaging.data.mapper.createGatewayJson
 import com.cbgm.sparrow.feature.messaging.data.mapper.relayUrl
 import io.ktor.client.HttpClient

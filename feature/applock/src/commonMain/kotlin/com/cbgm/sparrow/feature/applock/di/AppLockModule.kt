@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.applock.di
 
 import com.cbgm.sparrow.data.datastore.DeviceBoundPreferenceKeys
-import com.cbgm.sparrow.feature.applock.data.datasource.AppLockPatternHasher
 import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsLocalDataSource
-import com.cbgm.sparrow.feature.applock.data.datasource.Argon2idAppLockPatternHasher
+import com.cbgm.sparrow.feature.applock.data.engine.AppLockPatternHasher
+import com.cbgm.sparrow.feature.applock.data.engine.Argon2idAppLockPatternHasher
 import com.cbgm.sparrow.feature.applock.data.repository.AppDataWipeRepositoryImpl
 import com.cbgm.sparrow.feature.applock.data.repository.AppLockRepositoryImpl
 import com.cbgm.sparrow.feature.applock.data.repository.StoredFileRepositoryImpl

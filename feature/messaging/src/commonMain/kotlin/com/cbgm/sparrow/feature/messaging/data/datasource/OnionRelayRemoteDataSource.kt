@@ -8,6 +8,8 @@ import com.cbgm.sparrow.feature.messaging.data.dto.RelayExitResponseDto
 import com.cbgm.sparrow.feature.messaging.data.dto.RelayForwardDto
 import com.cbgm.sparrow.feature.messaging.data.dto.RelayHopDto
 import com.cbgm.sparrow.feature.messaging.data.dto.RelayLayerDto
+import com.cbgm.sparrow.feature.messaging.data.engine.RelayHopFailedException
+import com.cbgm.sparrow.feature.messaging.data.engine.RelaySelector
 import com.cbgm.sparrow.feature.messaging.data.mapper.relayUrl
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.expectSuccess

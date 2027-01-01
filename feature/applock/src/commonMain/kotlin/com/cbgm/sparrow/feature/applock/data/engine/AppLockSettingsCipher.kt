@@ -1,0 +1,11 @@
+package com.cbgm.sparrow.feature.applock.data.engine
+
+internal interface AppLockSettingsCipher {
+    suspend fun encrypt(plaintext: String, associatedData: String): String
+
+    suspend fun decrypt(ciphertext: String, associatedData: String): String
+
+    suspend fun hasKey(): Boolean
+
+    suspend fun deleteKey()
+}

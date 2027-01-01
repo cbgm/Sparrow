@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.messaging.data.datasource
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.messaging.data.dto.InvitationRouteLookupDto
 import com.cbgm.sparrow.feature.messaging.data.dto.InvitationRouteResultDto
+import com.cbgm.sparrow.feature.messaging.data.engine.MailboxCreationWorkSolver
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.ClientRequestException
@@ -17,7 +18,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * Looks up the invitation route of a phone alias or a device routing ID at the user's Control Planes, one after the
- * other, through the relays of the Control Plane client ([com.cbgm.sparrow.feature.messaging.data.datasource.OnionRelayEngine]):
+ * other, through the relays of the Control Plane client ([com.cbgm.sparrow.feature.messaging.data.engine.OnionRelayEngine]):
  * the presence directory does not see who asks. Every lookup is paid with the mailbox proof of work.
  */
 internal class InvitationRouteRemoteDataSource(

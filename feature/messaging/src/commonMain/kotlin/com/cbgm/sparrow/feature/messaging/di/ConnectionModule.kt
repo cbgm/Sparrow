@@ -2,14 +2,14 @@ package com.cbgm.sparrow.feature.messaging.di
 
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.feature.messaging.data.datasource.AliasClaimRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.AliasClaimScheduler
-import com.cbgm.sparrow.feature.messaging.data.datasource.ControlPlaneDiscoverySynchronizer
 import com.cbgm.sparrow.feature.messaging.data.datasource.ControlPlaneLocalDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryRefresher
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.TransportDiagnosticsDataSource
 import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
+import com.cbgm.sparrow.feature.messaging.data.engine.AliasClaimScheduler
+import com.cbgm.sparrow.feature.messaging.data.engine.ControlPlaneDiscoverySynchronizer
+import com.cbgm.sparrow.feature.messaging.data.engine.NodeDirectoryRefresher
 import com.cbgm.sparrow.feature.messaging.data.repository.CircuitRunner
 import com.cbgm.sparrow.feature.messaging.data.repository.HomeNodeConnection
 import com.cbgm.sparrow.feature.messaging.data.repository.TransportDiagnosticsRepositoryImpl

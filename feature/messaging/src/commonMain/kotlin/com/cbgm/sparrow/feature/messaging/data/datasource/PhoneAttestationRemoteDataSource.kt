@@ -13,6 +13,7 @@ import com.cbgm.sparrow.feature.messaging.data.dto.SealedPhoneAttestationDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SealedPhoneAttestationRequestDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SealedPhoneSlotDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SignedPhoneKeysDto
+import com.cbgm.sparrow.feature.messaging.data.engine.MailboxCreationWorkSolver
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException

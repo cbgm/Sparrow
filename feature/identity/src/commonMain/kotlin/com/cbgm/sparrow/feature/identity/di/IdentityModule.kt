@@ -3,10 +3,8 @@ package com.cbgm.sparrow.feature.identity.di
 import com.cbgm.sparrow.core.util.phone.PhoneNumberNormalizer
 import com.cbgm.sparrow.feature.identity.data.datasource.ApprovedIdentityReconnectionDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.DirectIdentitySetupModeLocalDataSource
-import com.cbgm.sparrow.feature.identity.data.datasource.IdentityAcknowledgementCrypto
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityExchangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityExchangeStoreDataSource
-import com.cbgm.sparrow.feature.identity.data.datasource.IdentityKeyGenerator
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityResetLocalDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityVerificationDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentityKeyDataSource
@@ -16,9 +14,11 @@ import com.cbgm.sparrow.feature.identity.data.datasource.ManualIdentityExchangeD
 import com.cbgm.sparrow.feature.identity.data.datasource.PendingRemoteIdentityChangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.PublicIdentityDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.RemoteIdentityDataSource
-import com.cbgm.sparrow.feature.identity.data.datasource.SodiumIdentityAcknowledgementCrypto
-import com.cbgm.sparrow.feature.identity.data.datasource.SodiumIdentityKeyGenerator
 import com.cbgm.sparrow.feature.identity.data.datasource.SparrowDataStorePublicIdentityDataSource
+import com.cbgm.sparrow.feature.identity.data.engine.IdentityAcknowledgementCrypto
+import com.cbgm.sparrow.feature.identity.data.engine.IdentityKeyGenerator
+import com.cbgm.sparrow.feature.identity.data.engine.SodiumIdentityAcknowledgementCrypto
+import com.cbgm.sparrow.feature.identity.data.engine.SodiumIdentityKeyGenerator
 import com.cbgm.sparrow.feature.identity.data.mapper.IdentityAcknowledgementPayloadMapper
 import com.cbgm.sparrow.feature.identity.data.mapper.IdentityVerificationReceiptMapper
 import com.cbgm.sparrow.feature.identity.data.repository.ApprovedIdentityReconnectionRepositoryImpl
