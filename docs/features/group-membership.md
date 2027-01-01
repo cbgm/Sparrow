@@ -13,7 +13,7 @@
 
 State/protocol/security:
 
-- `GroupMembershipStateMachine`
+- `GroupMembershipStatusMapper`
 - `GroupMembershipLock`
 - `GroupMembershipPacketDataSource`
 - `GroupMembershipPayloadMapper`

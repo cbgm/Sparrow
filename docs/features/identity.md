@@ -12,7 +12,7 @@ Key types include:
 - `ObserveLocalDeviceIdentityUseCase`: keys and phone number on every change; orchestration's `LocalDeviceIdentityRelay` hands them to the network (`SetLocalTransportIdentityUseCase` in `:feature:messaging`), which never reads identity data itself
 - `PublicIdentity`
 - `CreateIdentityUseCase`
-- `SodiumIdentityKeyGenerator` in `:core:crypto`
+- `SodiumIdentityKeyDataSource` in `:core:crypto`
 - `PrivateKeyStorage` / Android private-key storage
 - `LocalIdentityProfileDataSource`
 - `GetLocalPhoneNumberUseCase`, `NormalizeLocalPhoneNumberUseCase`, `SaveLocalPhoneNameUseCase`

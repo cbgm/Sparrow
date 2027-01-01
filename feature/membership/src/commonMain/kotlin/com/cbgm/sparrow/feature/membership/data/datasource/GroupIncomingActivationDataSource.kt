@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import com.cbgm.sparrow.protocol.codec.enqueue
@@ -68,9 +68,9 @@ internal class GroupIncomingActivationDataSource(
             val updated = membershipStore.updateStatus(
                 membershipId = membership.membershipId,
                 expectedStatus = GroupMembershipStatusDto.WAITING_FOR_ACTIVATION.name,
-                newStatus = GroupMembershipStateMachine.transition(
+                newStatus = GroupMembershipStatusMapper.transition(
                     membership.status,
-                    GroupMembershipEvent.MEMBER_ACTIVATED
+                    GroupMembershipEventDto.MEMBER_ACTIVATED
                 ).name,
                 updatedAt = maxOf(
                     membership.createdAtEpochMilliseconds,

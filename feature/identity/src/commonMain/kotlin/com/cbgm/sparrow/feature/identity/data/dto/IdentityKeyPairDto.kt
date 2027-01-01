@@ -1,7 +1,7 @@
-package com.cbgm.sparrow.feature.identity.crypto
+package com.cbgm.sparrow.feature.identity.data.dto
 
 @OptIn(ExperimentalUnsignedTypes::class)
-data class IdentityKeyPair(
+internal data class IdentityKeyPairDto(
     val encryptionPublicKey: UByteArray,
     val encryptionPrivateKey: UByteArray,
     val signingPublicKey: UByteArray,
@@ -30,7 +30,7 @@ data class IdentityKeyPair(
             return true
         }
 
-        if (other !is IdentityKeyPair) {
+        if (other !is IdentityKeyPairDto) {
             return false
         }
 

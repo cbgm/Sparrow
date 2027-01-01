@@ -4,10 +4,10 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalReason
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
@@ -204,9 +204,9 @@ internal class GroupMemberRemovalDataSource(
             membershipId = row.membershipId,
             expectedStatus = row.status,
             newStatus =
-                GroupMembershipStateMachine.transition(
+                GroupMembershipStatusMapper.transition(
                     row.status,
-                    GroupMembershipEvent.REMOVE
+                    GroupMembershipEventDto.REMOVE
                 ).name,
             updatedAt = updatedAt
         )

@@ -10,11 +10,11 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreD
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerWelcomeDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.data.mapper.toMembershipResult
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
@@ -179,14 +179,14 @@ internal class MembershipRepositoryImpl(
             val updatedAt = maxOf(membership.createdAtEpochMilliseconds, SystemClock.nowEpochMilliseconds())
             transition(
                 sourceId = membership.sourceInvitationId,
-                event = GroupMembershipEvent.JOIN_REQUESTED,
+                event = GroupMembershipEventDto.JOIN_REQUESTED,
                 updatedAtEpochMilliseconds = updatedAt
             )
 
             protocolOutbox.enqueue(membership.contactId, packet).getOrElse { error ->
                 transition(
                     sourceId = membership.sourceInvitationId,
-                    event = GroupMembershipEvent.JOIN_SEND_FAILED,
+                    event = GroupMembershipEventDto.JOIN_SEND_FAILED,
                     updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds()
                 )
                 throw error
@@ -328,7 +328,7 @@ internal class MembershipRepositoryImpl(
                 "Only the owner may send a group welcome"
             }
             if (membership.status == GroupMembershipStatusDto.STAGED.name) {
-                transition(sourceId, GroupMembershipEvent.IDENTITY_CONFIRMED, updatedAtEpochMilliseconds)
+                transition(sourceId, GroupMembershipEventDto.IDENTITY_CONFIRMED, updatedAtEpochMilliseconds)
             } else {
                 check(
                     membership.status in setOf(
@@ -360,7 +360,7 @@ internal class MembershipRepositoryImpl(
         safeSuspendCall(logFailure = false) {
             transition(
                 sourceId = sourceId,
-                event = GroupMembershipEvent.REMOVE,
+                event = GroupMembershipEventDto.REMOVE,
                 updatedAtEpochMilliseconds = updatedAtEpochMilliseconds
             )
         }
@@ -534,7 +534,7 @@ internal class MembershipRepositoryImpl(
 
     private suspend fun transition(
         sourceId: String,
-        event: GroupMembershipEvent,
+        event: GroupMembershipEventDto,
         updatedAtEpochMilliseconds: Long
     ) {
         membershipLock.withLock {
@@ -542,7 +542,7 @@ internal class MembershipRepositoryImpl(
                 requireNotNull(membershipStore.findBySourceInvitationId(sourceId)) {
                     "Membership handshake was not found"
                 }
-            val nextStatus = GroupMembershipStateMachine.transition(current.status, event)
+            val nextStatus = GroupMembershipStatusMapper.transition(current.status, event)
             val updatedAt = maxOf(current.createdAtEpochMilliseconds, updatedAtEpochMilliseconds)
             val changed =
                 membershipStore.updateStatus(

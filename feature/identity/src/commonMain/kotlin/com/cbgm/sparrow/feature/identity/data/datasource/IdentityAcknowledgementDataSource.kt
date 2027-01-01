@@ -1,6 +1,6 @@
-package com.cbgm.sparrow.feature.identity.crypto
+package com.cbgm.sparrow.feature.identity.data.datasource
 
-interface IdentityAcknowledgementCrypto {
+internal interface IdentityAcknowledgementDataSource {
     suspend fun sign(
         acknowledgedEncryptionPublicKey: ByteArray,
         acknowledgedSigningPublicKey: ByteArray,

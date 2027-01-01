@@ -1,26 +1,14 @@
-package com.cbgm.sparrow.feature.membership.data.policy
+package com.cbgm.sparrow.feature.membership.data.mapper
 
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupConversationStateDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupLeaveRequirementDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMemberProgressDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMemberProgressStatusDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipProjector
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberLifecycleSnapshot
-
-internal enum class GroupMembershipEvent {
-    JOIN_REQUESTED,
-    JOIN_SEND_FAILED,
-    IDENTITY_CONFIRMED,
-    WELCOME_SENT,
-    WELCOME_RECEIVED,
-    MEMBER_READY,
-    MEMBER_ACTIVATED,
-    LEAVE_REQUESTED,
-    REMOVE,
-    GROUP_DELETED
-}
 
 /**
  * Single source of truth for the membership/security lifecycle.
@@ -29,10 +17,10 @@ internal enum class GroupMembershipEvent {
  * declined or expired invitation is owned by feature:invite. A membership row only
  * tracks the security/join attempt that can eventually become an active membership.
  */
-internal object GroupMembershipStateMachine {
+internal object GroupMembershipStatusMapper {
     fun transition(
         currentStatus: String,
-        event: GroupMembershipEvent
+        event: GroupMembershipEventDto
     ): GroupMembershipStatusDto {
         val current = currentStatus.toGroupMembershipStatus()
         val next = nextStatus(current, event)
@@ -89,56 +77,56 @@ internal object GroupMembershipStateMachine {
 
     private fun nextStatus(
         current: GroupMembershipStatusDto,
-        event: GroupMembershipEvent
+        event: GroupMembershipEventDto
     ): GroupMembershipStatusDto? =
         when (event) {
-            GroupMembershipEvent.JOIN_REQUESTED ->
+            GroupMembershipEventDto.JOIN_REQUESTED ->
                 GroupMembershipStatusDto.JOIN_REQUEST_SENT.takeIf {
                     current == GroupMembershipStatusDto.STAGED
                 }
 
-            GroupMembershipEvent.JOIN_SEND_FAILED ->
+            GroupMembershipEventDto.JOIN_SEND_FAILED ->
                 GroupMembershipStatusDto.FAILED.takeIf {
                     current == GroupMembershipStatusDto.JOIN_REQUEST_SENT
                 }
 
-            GroupMembershipEvent.IDENTITY_CONFIRMED ->
+            GroupMembershipEventDto.IDENTITY_CONFIRMED ->
                 GroupMembershipStatusDto.IDENTITY_READY.takeIf {
                     current == GroupMembershipStatusDto.STAGED
                 }
 
-            GroupMembershipEvent.WELCOME_SENT ->
+            GroupMembershipEventDto.WELCOME_SENT ->
                 GroupMembershipStatusDto.WELCOME_SENT.takeIf {
                     current == GroupMembershipStatusDto.IDENTITY_READY
                 }
 
-            GroupMembershipEvent.WELCOME_RECEIVED ->
+            GroupMembershipEventDto.WELCOME_RECEIVED ->
                 GroupMembershipStatusDto.WAITING_FOR_ACTIVATION.takeIf {
                     current == GroupMembershipStatusDto.JOIN_REQUEST_SENT
                 }
 
-            GroupMembershipEvent.MEMBER_READY ->
+            GroupMembershipEventDto.MEMBER_READY ->
                 GroupMembershipStatusDto.ACTIVE.takeIf {
                     current == GroupMembershipStatusDto.WELCOME_SENT
                 }
 
-            GroupMembershipEvent.MEMBER_ACTIVATED ->
+            GroupMembershipEventDto.MEMBER_ACTIVATED ->
                 GroupMembershipStatusDto.ACTIVE.takeIf {
                     current == GroupMembershipStatusDto.WAITING_FOR_ACTIVATION
                 }
 
-            GroupMembershipEvent.LEAVE_REQUESTED ->
+            GroupMembershipEventDto.LEAVE_REQUESTED ->
                 GroupMembershipStatusDto.LEAVE_REQUESTED.takeIf {
                     current !in TERMINAL_STATUSES
                 }
 
-            GroupMembershipEvent.REMOVE ->
+            GroupMembershipEventDto.REMOVE ->
                 GroupMembershipStatusDto.REMOVED.takeIf {
                     current != GroupMembershipStatusDto.REMOVED &&
                         current != GroupMembershipStatusDto.GROUP_DELETED
                 }
 
-            GroupMembershipEvent.GROUP_DELETED ->
+            GroupMembershipEventDto.GROUP_DELETED ->
                 GroupMembershipStatusDto.GROUP_DELETED.takeIf {
                     current != GroupMembershipStatusDto.GROUP_DELETED
                 }

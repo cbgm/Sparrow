@@ -4,10 +4,10 @@ import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
@@ -194,9 +194,9 @@ internal class GroupMembershipActivationDataSource(
                 membershipId = membership.membershipId,
                 expectedStatus = GroupMembershipStatusDto.WELCOME_SENT.name,
                 newStatus =
-                    GroupMembershipStateMachine.transition(
+                    GroupMembershipStatusMapper.transition(
                         membership.status,
-                        GroupMembershipEvent.MEMBER_READY
+                        GroupMembershipEventDto.MEMBER_READY
                     ).name,
                 updatedAt = activationTimestamp
             )

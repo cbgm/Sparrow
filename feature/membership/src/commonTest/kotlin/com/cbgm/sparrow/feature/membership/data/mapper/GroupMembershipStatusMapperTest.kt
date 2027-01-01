@@ -1,16 +1,17 @@
-package com.cbgm.sparrow.feature.membership.data.policy
+package com.cbgm.sparrow.feature.membership.data.mapper
 
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupConversationStateDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupLeaveRequirementDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMemberProgressStatusDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-class GroupMembershipStateMachineTest {
+class GroupMembershipStatusMapperTest {
     @Test
     fun stagedMemberWaitsWhileJoinRequestIsJoining() {
         val staged = listOf(membership(GroupMembershipStatusDto.STAGED))
@@ -18,11 +19,11 @@ class GroupMembershipStateMachineTest {
 
         assertEquals(
             GroupConversationStateDto.WAITING_FOR_MEMBERS,
-            GroupMembershipStateMachine.conversationState(staged)
+            GroupMembershipStatusMapper.conversationState(staged)
         )
         assertEquals(
             GroupConversationStateDto.JOINING,
-            GroupMembershipStateMachine.conversationState(joining)
+            GroupMembershipStatusMapper.conversationState(joining)
         )
     }
 
@@ -42,11 +43,11 @@ class GroupMembershipStateMachineTest {
 
         assertEquals(
             GroupConversationStateDto.READY,
-            GroupMembershipStateMachine.conversationState(partiallyActive)
+            GroupMembershipStatusMapper.conversationState(partiallyActive)
         )
         assertEquals(
             GroupConversationStateDto.READY,
-            GroupMembershipStateMachine.conversationState(fullyActive)
+            GroupMembershipStatusMapper.conversationState(fullyActive)
         )
     }
 
@@ -60,11 +61,11 @@ class GroupMembershipStateMachineTest {
 
         assertEquals(
             GroupConversationStateDto.READY,
-            GroupMembershipStateMachine.conversationState(memberships)
+            GroupMembershipStatusMapper.conversationState(memberships)
         )
         assertEquals(
             listOf("contact-1"),
-            GroupMembershipStateMachine.memberProgress(memberships).map { member -> member.contactId }
+            GroupMembershipStatusMapper.memberProgress(memberships).map { member -> member.contactId }
         )
     }
 
@@ -74,14 +75,14 @@ class GroupMembershipStateMachineTest {
 
         assertEquals(
             GroupConversationStateDto.REMOVED,
-            GroupMembershipStateMachine.conversationState(
+            GroupMembershipStatusMapper.conversationState(
                 memberships = removed,
                 isLocallyInactive = true
             )
         )
         assertEquals(
             GroupConversationStateDto.READY,
-            GroupMembershipStateMachine.conversationState(
+            GroupMembershipStatusMapper.conversationState(
                 memberships = removed,
                 isLocallyInactive = false
             )
@@ -91,7 +92,7 @@ class GroupMembershipStateMachineTest {
     @Test
     fun soleAdminMustPromoteWhenOtherMembersRemain() {
         val requirement =
-            GroupMembershipStateMachine.leaveRequirement(
+            GroupMembershipStatusMapper.leaveRequirement(
                 isLocalAdmin = true,
                 currentMemberContactIds = setOf("member-1", "member-2"),
                 currentAdminContactIds = emptySet()
@@ -107,7 +108,7 @@ class GroupMembershipStateMachineTest {
     fun adminCanLeaveWhenAnotherAdminRemainsOrGroupIsEmpty() {
         assertEquals(
             GroupLeaveRequirementDto.CanLeave,
-            GroupMembershipStateMachine.leaveRequirement(
+            GroupMembershipStatusMapper.leaveRequirement(
                 isLocalAdmin = true,
                 currentMemberContactIds = setOf("admin-2"),
                 currentAdminContactIds = setOf("admin-2")
@@ -115,7 +116,7 @@ class GroupMembershipStateMachineTest {
         )
         assertEquals(
             GroupLeaveRequirementDto.CanLeave,
-            GroupMembershipStateMachine.leaveRequirement(
+            GroupMembershipStatusMapper.leaveRequirement(
                 isLocalAdmin = true,
                 currentMemberContactIds = emptySet(),
                 currentAdminContactIds = emptySet()
@@ -129,7 +130,7 @@ class GroupMembershipStateMachineTest {
 
         assertEquals(
             GroupConversationStateDto.LEAVING,
-            GroupMembershipStateMachine.conversationState(leaving)
+            GroupMembershipStatusMapper.conversationState(leaving)
         )
     }
 
@@ -139,27 +140,27 @@ class GroupMembershipStateMachineTest {
 
         assertEquals(
             GroupConversationStateDto.DELETED,
-            GroupMembershipStateMachine.conversationState(deleted)
+            GroupMembershipStatusMapper.conversationState(deleted)
         )
-        assertEquals(emptyList(), GroupMembershipStateMachine.memberProgress(deleted))
+        assertEquals(emptyList(), GroupMembershipStatusMapper.memberProgress(deleted))
     }
 
     @Test
     fun incomingMembershipEventsFollowOneExplicitStatePath() {
         val joinSent =
-            GroupMembershipStateMachine.transition(
+            GroupMembershipStatusMapper.transition(
                 GroupMembershipStatusDto.STAGED.name,
-                GroupMembershipEvent.JOIN_REQUESTED
+                GroupMembershipEventDto.JOIN_REQUESTED
             )
         val waitingForActivation =
-            GroupMembershipStateMachine.transition(
+            GroupMembershipStatusMapper.transition(
                 joinSent.name,
-                GroupMembershipEvent.WELCOME_RECEIVED
+                GroupMembershipEventDto.WELCOME_RECEIVED
             )
         val active =
-            GroupMembershipStateMachine.transition(
+            GroupMembershipStatusMapper.transition(
                 waitingForActivation.name,
-                GroupMembershipEvent.MEMBER_ACTIVATED
+                GroupMembershipEventDto.MEMBER_ACTIVATED
             )
 
         assertEquals(GroupMembershipStatusDto.JOIN_REQUEST_SENT, joinSent)
@@ -170,19 +171,19 @@ class GroupMembershipStateMachineTest {
     @Test
     fun outgoingMembershipEventsFollowOneExplicitStatePath() {
         val identityReady =
-            GroupMembershipStateMachine.transition(
+            GroupMembershipStatusMapper.transition(
                 GroupMembershipStatusDto.STAGED.name,
-                GroupMembershipEvent.IDENTITY_CONFIRMED
+                GroupMembershipEventDto.IDENTITY_CONFIRMED
             )
         val welcomeSent =
-            GroupMembershipStateMachine.transition(
+            GroupMembershipStatusMapper.transition(
                 identityReady.name,
-                GroupMembershipEvent.WELCOME_SENT
+                GroupMembershipEventDto.WELCOME_SENT
             )
         val active =
-            GroupMembershipStateMachine.transition(
+            GroupMembershipStatusMapper.transition(
                 welcomeSent.name,
-                GroupMembershipEvent.MEMBER_READY
+                GroupMembershipEventDto.MEMBER_READY
             )
 
         assertEquals(GroupMembershipStatusDto.IDENTITY_READY, identityReady)
@@ -193,7 +194,7 @@ class GroupMembershipStateMachineTest {
     @Test
     fun stagedMembershipIsExposedAsPendingProgress() {
         val states =
-            GroupMembershipStateMachine.memberProgress(
+            GroupMembershipStatusMapper.memberProgress(
                 listOf(membership(GroupMembershipStatusDto.STAGED))
             )
 
@@ -204,14 +205,14 @@ class GroupMembershipStateMachineTest {
     @Test
     fun joinSendFailureBecomesFailedMembership() {
         val joinSent =
-            GroupMembershipStateMachine.transition(
+            GroupMembershipStatusMapper.transition(
                 GroupMembershipStatusDto.STAGED.name,
-                GroupMembershipEvent.JOIN_REQUESTED
+                GroupMembershipEventDto.JOIN_REQUESTED
             )
         val failed =
-            GroupMembershipStateMachine.transition(
+            GroupMembershipStatusMapper.transition(
                 joinSent.name,
-                GroupMembershipEvent.JOIN_SEND_FAILED
+                GroupMembershipEventDto.JOIN_SEND_FAILED
             )
 
         assertEquals(GroupMembershipStatusDto.FAILED, failed)
@@ -220,9 +221,9 @@ class GroupMembershipStateMachineTest {
     @Test
     fun invalidMembershipTransitionFailsImmediately() {
         assertFailsWith<IllegalStateException> {
-            GroupMembershipStateMachine.transition(
+            GroupMembershipStatusMapper.transition(
                 GroupMembershipStatusDto.ACTIVE.name,
-                GroupMembershipEvent.JOIN_REQUESTED
+                GroupMembershipEventDto.JOIN_REQUESTED
             )
         }
     }

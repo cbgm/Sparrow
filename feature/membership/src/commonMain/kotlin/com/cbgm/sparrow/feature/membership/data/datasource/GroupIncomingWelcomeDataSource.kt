@@ -1,11 +1,11 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
 
 /** Owns the membership/security state used by a received group welcome. Chats installs only chat state. */
@@ -83,9 +83,9 @@ internal class GroupIncomingWelcomeDataSource(
                 val updated = membershipStore.updateStatus(
                     membershipId = membership.membershipId,
                     expectedStatus = GroupMembershipStatusDto.JOIN_REQUEST_SENT.name,
-                    newStatus = GroupMembershipStateMachine.transition(
+                    newStatus = GroupMembershipStatusMapper.transition(
                         membership.status,
-                        GroupMembershipEvent.WELCOME_RECEIVED
+                        GroupMembershipEventDto.WELCOME_RECEIVED
                     ).name,
                     updatedAt = maxOf(membership.createdAtEpochMilliseconds, persistedAt)
                 )

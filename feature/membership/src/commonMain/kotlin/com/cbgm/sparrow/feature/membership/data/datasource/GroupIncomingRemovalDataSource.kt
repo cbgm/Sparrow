@@ -4,11 +4,11 @@ import com.cbgm.sparrow.data.database.dao.GroupMembershipDao
 import com.cbgm.sparrow.data.database.dao.GroupSecurityDao
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
-import com.cbgm.sparrow.feature.membership.data.policy.PendingGroupRemovalPolicy
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
+import com.cbgm.sparrow.feature.membership.data.mapper.PendingGroupRemovalMapper
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 
@@ -27,7 +27,7 @@ internal class GroupIncomingRemovalDataSource(
     ): Boolean {
         if (packet.epoch == GroupMemberRemovedPacket.PENDING_INVITATION_EPOCH) {
             val membership = groupMembershipDao.findBySourceInvitationId(packet.invitationId)
-            val signingKey = PendingGroupRemovalPolicy.signingKey(packet, senderContactId, membership)
+            val signingKey = PendingGroupRemovalMapper.signingKey(packet, senderContactId, membership)
                 ?: return false
             groupMembershipPacketDataSource.verifyMemberRemoved(packet, signingKey).getOrThrow()
             return true
@@ -62,9 +62,9 @@ internal class GroupIncomingRemovalDataSource(
         groupMembershipDao.updateStatus(
             membershipId = membership.membershipId,
             expectedStatus = membership.status,
-            newStatus = GroupMembershipStateMachine.transition(
+            newStatus = GroupMembershipStatusMapper.transition(
                 membership.status,
-                GroupMembershipEvent.REMOVE
+                GroupMembershipEventDto.REMOVE
             ).name,
             updatedAt = packet.removedAtEpochMilliseconds
         )

@@ -21,8 +21,8 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupLeaveRequirementDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.data.mapper.toDomain
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipSnapshot
@@ -465,7 +465,7 @@ internal class GroupMembershipRepositoryImpl(
 
             val localIsAdmin = securityState.localRole.isGroupAdminRole()
             val leaveRequirement =
-                GroupMembershipStateMachine.leaveRequirement(
+                GroupMembershipStatusMapper.leaveRequirement(
                     isLocalAdmin = localIsAdmin,
                     currentMemberContactIds = currentMembers,
                     currentAdminContactIds = currentAdmins
@@ -591,7 +591,7 @@ internal class GroupMembershipRepositoryImpl(
                     .filter { memberKey -> memberKey.role.isGroupAdminRole() }
                     .mapTo(mutableSetOf()) { memberKey -> memberKey.contactId }
 
-            GroupMembershipStateMachine
+            GroupMembershipStatusMapper
                 .leaveRequirement(
                     isLocalAdmin = true,
                     currentMemberContactIds = currentMembers,

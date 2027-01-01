@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.identity.data.repository
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.crypto.transport.TransportMessageCipher
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.identity.crypto.IdentityKeyGenerator
+import com.cbgm.sparrow.feature.identity.data.datasource.IdentityKeyDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentityKeyDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.PublicIdentityDataSource
 import com.cbgm.sparrow.feature.identity.device.PrivateKeyState
@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
 internal class IdentityRepositoryImpl(
-    private val identityKeyGenerator: IdentityKeyGenerator,
+    private val identityKeyDataSource: IdentityKeyDataSource,
     private val signatureCrypto: DetachedSignatureCrypto,
     private val transportCipher: TransportMessageCipher,
     private val privateKeyStorage: PrivateKeyStorage,
@@ -90,7 +90,7 @@ internal class IdentityRepositoryImpl(
                     "Identity or partial identity state already exists"
                 }
 
-                val keyPair = identityKeyGenerator.generate().getOrThrow()
+                val keyPair = identityKeyDataSource.generate().getOrThrow()
 
                 privateKeyStorage.saveIdentityPrivateKeys(
                     encryptionPrivateKey = keyPair.encryptionPrivateKey,

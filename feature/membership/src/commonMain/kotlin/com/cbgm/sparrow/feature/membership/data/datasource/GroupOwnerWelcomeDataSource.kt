@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPeerDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 
 /** Persists owner epoch and queues signed welcomes after a verified join request. */
@@ -109,9 +109,9 @@ internal class GroupOwnerWelcomeDataSource(
             store.updateStatus(
                 membershipId = handshake.membershipId,
                 expectedStatus = GroupMembershipStatusDto.IDENTITY_READY.name,
-                newStatus = GroupMembershipStateMachine.transition(
+                newStatus = GroupMembershipStatusMapper.transition(
                     handshake.status,
-                    GroupMembershipEvent.WELCOME_SENT
+                    GroupMembershipEventDto.WELCOME_SENT
                 ).name,
                 updatedAt = maxOf(handshake.createdAtEpochMilliseconds, updatedAtEpochMilliseconds)
             ) == 1

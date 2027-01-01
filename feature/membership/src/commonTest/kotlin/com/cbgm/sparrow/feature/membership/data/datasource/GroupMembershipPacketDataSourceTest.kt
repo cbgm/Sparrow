@@ -6,7 +6,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.membership.crypto.GroupCiphertext
 import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
-import com.cbgm.sparrow.feature.membership.data.policy.PendingGroupRemovalPolicy
+import com.cbgm.sparrow.feature.membership.data.mapper.PendingGroupRemovalMapper
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -201,7 +201,7 @@ class GroupMembershipPacketDataSourceTest {
             updatedAtEpochMilliseconds = 100L
         )
         val packet = signedRemoval(OWNER_SIGNING_KEY)
-        val pinnedKey = requireNotNull(PendingGroupRemovalPolicy.signingKey(packet, "inviter", pending))
+        val pinnedKey = requireNotNull(PendingGroupRemovalMapper.signingKey(packet, "inviter", pending))
         assertTrue(manager.verifyMemberRemoved(packet, pinnedKey).isSuccess)
         assertTrue(manager.verifyMemberRemoved(signedRemoval(byteArrayOf(99)), pinnedKey).isFailure)
         assertTrue(manager.verifyMemberRemoved(packet.copy(removedAtEpochMilliseconds = 301L), pinnedKey).isFailure)

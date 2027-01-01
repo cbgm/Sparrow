@@ -1,8 +1,8 @@
-package com.cbgm.sparrow.feature.identity.crypto
+package com.cbgm.sparrow.feature.identity.data.mapper
 
 import com.cbgm.sparrow.core.util.bytes.ByteArrays
 
-class IdentityAcknowledgementPayloadEncoder {
+internal class IdentityAcknowledgementPayloadMapper {
     fun encode(
         acknowledgedEncryptionPublicKey: ByteArray,
         acknowledgedSigningPublicKey: ByteArray,

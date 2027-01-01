@@ -6,8 +6,8 @@ Sparrow separates client cryptography, identity verification and server infrastr
 
 | Purpose | Implementation |
 |---|---|
-| Identity encryption key pair | `SodiumIdentityKeyGenerator` using libsodium `Box.keypair()` |
-| Identity signing key pair | `SodiumIdentityKeyGenerator` using libsodium `Signature.keypair()` |
+| Identity encryption key pair | `SodiumIdentityKeyDataSource` using libsodium `Box.keypair()` |
+| Identity signing key pair | `SodiumIdentityKeyDataSource` using libsodium `Signature.keypair()` |
 | Direct transport payload encryption | `SodiumTransportMessageCipher` using libsodium sealed boxes |
 | Detached signatures | `SodiumDetachedSignatureCrypto` |
 | Group symmetric encryption | `SodiumGroupCrypto` using XChaCha20-Poly1305-IETF |

@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.identity.data.datasource
 
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.identity.crypto.IdentityAcknowledgementCrypto
 import com.cbgm.sparrow.feature.identity.data.dto.StoredKeyExchangeStatusDto
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import com.cbgm.sparrow.protocol.codec.enqueue
@@ -14,7 +13,7 @@ internal class ManualIdentityExchangeDataSource(
     private val remoteIdentityDataSource: RemoteIdentityDataSource,
     private val localSigningKeyPairSource: LocalIdentityKeyDataSource,
     private val localPublicIdentitySource: LocalIdentityKeyDataSource,
-    private val identityAcknowledgementCrypto: IdentityAcknowledgementCrypto,
+    private val identityAcknowledgementDataSource: IdentityAcknowledgementDataSource,
     private val protocolOutbox: ProtocolOutbox
 ) {
     suspend fun receiveIdentity(
@@ -41,7 +40,7 @@ internal class ManualIdentityExchangeDataSource(
 
             val localSigningKeyPair = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
             val signature =
-                identityAcknowledgementCrypto
+                identityAcknowledgementDataSource
                     .sign(
                         acknowledgedEncryptionPublicKey = packet.encryptionPublicKey,
                         acknowledgedSigningPublicKey = packet.signingPublicKey,
@@ -85,7 +84,7 @@ internal class ManualIdentityExchangeDataSource(
                 "Acknowledgement refers to a different local signing key"
             }
 
-            identityAcknowledgementCrypto
+            identityAcknowledgementDataSource
                 .verify(
                     acknowledgedEncryptionPublicKey = packet.acknowledgedEncryptionPublicKey,
                     acknowledgedSigningPublicKey = packet.acknowledgedSigningPublicKey,

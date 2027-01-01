@@ -190,7 +190,7 @@ Invitation lifecycle is now a dedicated `:feature:invite` concern, while the `:f
 
 ### Group membership module
 
-Group membership/security is implemented in `:feature:membership` rather than inside Chats. This includes `GroupMembershipStateMachine`, `GroupSecurityRepositoryImpl`, Group welcome/activation datasources, admin promotion/removal/leave, current epoch/member routing, and the membership result stream. See [Group membership and group security](group-membership.md).
+Group membership/security is implemented in `:feature:membership` rather than inside Chats. This includes `GroupMembershipStatusMapper`, `GroupSecurityRepositoryImpl`, Group welcome/activation datasources, admin promotion/removal/leave, current epoch/member routing, and the membership result stream. See [Group membership and group security](group-membership.md).
 
 ### Voice and transcription
 

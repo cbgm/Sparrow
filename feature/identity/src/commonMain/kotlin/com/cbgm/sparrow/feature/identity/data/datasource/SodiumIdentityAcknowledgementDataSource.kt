@@ -1,13 +1,14 @@
-package com.cbgm.sparrow.feature.identity.crypto
+package com.cbgm.sparrow.feature.identity.data.datasource
 
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
 import com.cbgm.sparrow.core.crypto.error.SignatureVerificationException
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.feature.identity.data.mapper.IdentityAcknowledgementPayloadMapper
 import com.ionspin.kotlin.crypto.signature.Signature
 
-class SodiumIdentityAcknowledgementCrypto(
-    private val payloadEncoder: IdentityAcknowledgementPayloadEncoder
-) : IdentityAcknowledgementCrypto {
+internal class SodiumIdentityAcknowledgementDataSource(
+    private val identityAcknowledgementPayloadMapper: IdentityAcknowledgementPayloadMapper
+) : IdentityAcknowledgementDataSource {
     @OptIn(ExperimentalUnsignedTypes::class)
     override suspend fun sign(
         acknowledgedEncryptionPublicKey: ByteArray,
@@ -23,7 +24,7 @@ class SodiumIdentityAcknowledgementCrypto(
             }
 
             val payload =
-                payloadEncoder.encode(
+                identityAcknowledgementPayloadMapper.encode(
                     acknowledgedEncryptionPublicKey = acknowledgedEncryptionPublicKey,
                     acknowledgedSigningPublicKey = acknowledgedSigningPublicKey,
                     senderSigningPublicKey = senderSigningPublicKey
@@ -51,7 +52,7 @@ class SodiumIdentityAcknowledgementCrypto(
             }
 
             val payload =
-                payloadEncoder.encode(
+                identityAcknowledgementPayloadMapper.encode(
                     acknowledgedEncryptionPublicKey = acknowledgedEncryptionPublicKey,
                     acknowledgedSigningPublicKey = acknowledgedSigningPublicKey,
                     senderSigningPublicKey = senderSigningPublicKey

@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.identity.crypto
+package com.cbgm.sparrow.feature.identity.data.datasource
 
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
 import kotlinx.coroutines.test.runTest
@@ -8,9 +8,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalUnsignedTypes::class)
-class SodiumIdentityKeyGeneratorTest {
+class SodiumIdentityKeyDataSourceTest {
     private val generator =
-        SodiumIdentityKeyGenerator()
+        SodiumIdentityKeyDataSource()
 
     @BeforeTest
     fun initializeSodium() =

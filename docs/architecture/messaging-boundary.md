@@ -14,7 +14,7 @@ Messaging crosses several modules, but the current code has a deliberate split b
 | Conversation presentation/read side | `:feature:chats` | ViewModels/controllers, read repositories, observe use cases; writes via `ConversationOrchestrator` |
 | Invitation lifecycle | `:feature:invite` | `InvitationRepositoryImpl`, `InvitationLifecycleDataSource`, `InvitationResultObserver` (consumer in orchestration) |
 | Identity/trust/recovery | `:feature:identity` | `IdentityExchangeDataSource`, pending identity changes, approved reconnection repositories/use cases |
-| Group membership/security | `:feature:membership` | `GroupMembershipStateMachine`, `GroupSecurityRepositoryImpl`, membership use cases |
+| Group membership/security | `:feature:membership` | `GroupMembershipStatusMapper`, `GroupSecurityRepositoryImpl`, membership use cases |
 | Wire/discovery | `:feature:messaging` | `HomeNodeConnection`, `CircuitRunner`, `MailboxOutgoingWireSender`, mailbox/control-plane clients |
 
 ## Outgoing boundary

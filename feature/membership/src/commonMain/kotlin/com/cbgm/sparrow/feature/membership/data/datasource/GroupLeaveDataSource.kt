@@ -5,12 +5,12 @@ import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_ADMIN_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GroupLocalMembershipEndDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipParticipantDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPeerDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
@@ -209,9 +209,9 @@ internal class GroupLeaveDataSource(
                 membershipId = row.membershipId,
                 expectedStatus = row.status,
                 newStatus =
-                    GroupMembershipStateMachine.transition(
+                    GroupMembershipStatusMapper.transition(
                         row.status,
-                        GroupMembershipEvent.LEAVE_REQUESTED
+                        GroupMembershipEventDto.LEAVE_REQUESTED
                     ).name,
                 updatedAt = now
             )
