@@ -11,6 +11,8 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.backup.LocalDataSnapshot
 import com.cbgm.sparrow.data.database.util.DatabaseConstants
+import com.cbgm.sparrow.feature.backup.data.datasource.BackupArchiveDataSource
+import com.cbgm.sparrow.feature.backup.data.datasource.BackupArchiveDataSource.writeEntry
 import com.cbgm.sparrow.feature.backup.data.datasource.BackupDocumentDataSource
 import com.cbgm.sparrow.feature.backup.data.datasource.BackupPreferencesDataSource
 import com.cbgm.sparrow.feature.backup.data.datasource.BackupRestoreDataSource
@@ -18,8 +20,6 @@ import com.cbgm.sparrow.feature.backup.data.datasource.BackupStatusDataSource
 import com.cbgm.sparrow.feature.backup.data.dto.BackupIdentityKeysDto
 import com.cbgm.sparrow.feature.backup.data.dto.BackupManifestDto
 import com.cbgm.sparrow.feature.backup.data.dto.GroupKeyDto
-import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveMapper
-import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveMapper.writeEntry
 import com.cbgm.sparrow.feature.backup.device.AppRestarter
 import com.cbgm.sparrow.feature.backup.domain.model.BackupContent
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromOlderAppException
@@ -115,15 +115,15 @@ internal class BackupRepositoryImpl(
                 ownerPhoneNumber = owner?.phoneNumber,
                 ownerName = owner?.name
             )
-            archive.writeEntry(BackupArchiveMapper.MANIFEST, json.encodeToString(manifest).encodeToByteArray())
+            archive.writeEntry(BackupArchiveDataSource.MANIFEST, json.encodeToString(manifest).encodeToByteArray())
             writeIdentityKeys(archive, encryptionKeyPair, signingKeyPair)
             writeGroupKeys(archive, groupKeys)
-            archive.writeEntry(BackupArchiveMapper.PREFERENCES, json.encodeToString(preferences.export()).encodeToByteArray())
-            archive.writeEntry(BackupArchiveMapper.DATABASE_KEY, database.key)
-            FileSystem.SYSTEM.source(databaseCopy).use { source -> archive.writeEntry(BackupArchiveMapper.DATABASE, source) }
+            archive.writeEntry(BackupArchiveDataSource.PREFERENCES, json.encodeToString(preferences.export()).encodeToByteArray())
+            archive.writeEntry(BackupArchiveDataSource.DATABASE_KEY, database.key)
+            FileSystem.SYSTEM.source(databaseCopy).use { source -> archive.writeEntry(BackupArchiveDataSource.DATABASE, source) }
             snapshot.storedFiles(content.includeAttachments).forEach { file ->
                 snapshot.openStoredFile(file.relativePath).use { source ->
-                    archive.writeEntry(BackupArchiveMapper.FILE_PREFIX + file.relativePath, source)
+                    archive.writeEntry(BackupArchiveDataSource.FILE_PREFIX + file.relativePath, source)
                 }
             }
         } finally {
@@ -171,7 +171,7 @@ internal class BackupRepositoryImpl(
     ) {
         val material = encryption.publicKey + signing.publicKey + encryption.privateKey + signing.privateKey
         try {
-            archive.writeEntry(BackupArchiveMapper.IDENTITY_KEYS, material)
+            archive.writeEntry(BackupArchiveDataSource.IDENTITY_KEYS, material)
         } finally {
             material.fill(0)
             encryption.privateKey.fill(0)
@@ -189,7 +189,7 @@ internal class BackupRepositoryImpl(
     private fun writeGroupKeys(archive: BufferedSink, keys: List<GroupKeyMaterial>) {
         try {
             val entries = keys.map { key -> GroupKeyDto(key.groupId, key.epoch, Base64.encode(key.key)) }
-            archive.writeEntry(BackupArchiveMapper.GROUP_KEYS, json.encodeToString(entries).encodeToByteArray())
+            archive.writeEntry(BackupArchiveDataSource.GROUP_KEYS, json.encodeToString(entries).encodeToByteArray())
         } finally {
             keys.forEach { key -> key.key.fill(0) }
         }

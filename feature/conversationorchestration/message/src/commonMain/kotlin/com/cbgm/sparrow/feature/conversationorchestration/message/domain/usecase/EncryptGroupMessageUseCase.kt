@@ -4,7 +4,7 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.attachments.domain.usecase.PrepareOutgoingAttachmentsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.GroupMessagePlaintextCodec
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessagePlaintextRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
 import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 
@@ -12,7 +12,7 @@ import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 class EncryptGroupMessageUseCase(
     private val messageRepository: GroupMessageRepository,
     private val prepareOutgoingAttachments: PrepareOutgoingAttachmentsUseCase,
-    private val plaintextCodec: GroupMessagePlaintextCodec,
+    private val groupMessagePlaintextRepository: GroupMessagePlaintextRepository,
     private val encryptGroupPayload: EncryptGroupPayloadUseCase
 ) {
     /** A message stored earlier: its text is loaded again and its attachments are prepared for upload. */
@@ -39,7 +39,7 @@ class EncryptGroupMessageUseCase(
             groupId = message.conversationId,
             messageId = message.id,
             sentAtEpochMilliseconds = message.createdAtEpochMilliseconds,
-            plaintext = plaintextCodec.encodeMessage(
+            plaintext = groupMessagePlaintextRepository.encodeMessage(
                 messageId = message.id,
                 text = text,
                 parts = parts,

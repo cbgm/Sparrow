@@ -7,10 +7,9 @@ import com.cbgm.sparrow.data.database.backup.LocalDataSnapshot
 import com.cbgm.sparrow.data.database.backup.StoredFile
 import com.cbgm.sparrow.data.database.util.DatabaseConstants
 import com.cbgm.sparrow.data.datastore.createSparrowDataStore
+import com.cbgm.sparrow.feature.backup.data.datasource.BackupArchiveDataSource.writeEntry
 import com.cbgm.sparrow.feature.backup.data.dto.BackupIdentityKeysDto
 import com.cbgm.sparrow.feature.backup.data.dto.BackupManifestDto
-import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveMapper
-import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveMapper.writeEntry
 import com.cbgm.sparrow.feature.backup.device.IdentityOnlyBackupCodec
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
 import kotlinx.coroutines.test.runTest
@@ -113,7 +112,7 @@ class BackupRestoreDataSourceTest {
     ): ByteArray {
         val archive = Buffer()
         archive.writeEntry(
-            BackupArchiveMapper.MANIFEST,
+            BackupArchiveDataSource.MANIFEST,
             Json.encodeToString(
                 BackupManifestDto(
                     formatVersion = BackupManifestDto.FORMAT_VERSION,
@@ -125,12 +124,12 @@ class BackupRestoreDataSourceTest {
                 )
             ).encodeToByteArray()
         )
-        archive.writeEntry(BackupArchiveMapper.IDENTITY_KEYS, KEYS)
-        archive.writeEntry(BackupArchiveMapper.GROUP_KEYS, "[{\"groupId\":\"group-1\",\"epoch\":1,\"key\":\"AAEC\"}]".encodeToByteArray())
-        archive.writeEntry(BackupArchiveMapper.PREFERENCES, "[]".encodeToByteArray())
-        archive.writeEntry(BackupArchiveMapper.DATABASE_KEY, byteArrayOf(9, 9))
-        archive.writeEntry(BackupArchiveMapper.DATABASE, "database".encodeToByteArray())
-        if (file != null) archive.writeEntry(BackupArchiveMapper.FILE_PREFIX + file.first, file.second)
+        archive.writeEntry(BackupArchiveDataSource.IDENTITY_KEYS, KEYS)
+        archive.writeEntry(BackupArchiveDataSource.GROUP_KEYS, "[{\"groupId\":\"group-1\",\"epoch\":1,\"key\":\"AAEC\"}]".encodeToByteArray())
+        archive.writeEntry(BackupArchiveDataSource.PREFERENCES, "[]".encodeToByteArray())
+        archive.writeEntry(BackupArchiveDataSource.DATABASE_KEY, byteArrayOf(9, 9))
+        archive.writeEntry(BackupArchiveDataSource.DATABASE, "database".encodeToByteArray())
+        if (file != null) archive.writeEntry(BackupArchiveDataSource.FILE_PREFIX + file.first, file.second)
         return MAGIC + PASSWORD.encodeToByteArray() + archive.readByteArray()
     }
 

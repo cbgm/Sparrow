@@ -9,7 +9,7 @@ Write side (`:feature:conversationorchestration:groupstate` / `incoming`):
 - `PinGroupMessageWorkflow`, `UnpinGroupMessageWorkflow` (`GroupMessageCommand.PinMessage` / `UnpinMessage`)
 - `SendCurrentGroupPinWorkflow`
 - `ReceiveGroupPinWorkflow`
-- `GroupPinState`, `GroupPinRepository` / `GroupPinRepositoryImpl`, `GroupPinDataSource`, `GroupPinPacketCodec`
+- `GroupPinState`, `GroupPinRepository` / `GroupPinRepositoryImpl`, `GroupPinDataSource`, `GroupPinPacketRepository`
 
 Read side (`:feature:chats`):
 

@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.useca
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DeferredPacketWait
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.GroupPacketEpochPolicy
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.GroupPacketEpochPolicy
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindGroupCurrentEpochUseCase
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
 

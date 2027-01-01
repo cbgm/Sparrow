@@ -1,15 +1,15 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.packet.GroupVerificationPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.policy.GroupVerificationPacketPolicy
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationPacketRepository
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.rule.GroupVerificationPacketPolicy
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotRequestPacket
 
 /** The admin authenticates a current member's request for the verification rows. */
 class AcceptVerificationSnapshotRequestUseCase(
     private val verificationInputs: GroupVerificationInputsUseCase,
-    private val packetCodec: GroupVerificationPacketCodec
+    private val groupVerificationPacketRepository: GroupVerificationPacketRepository
 ) {
     suspend operator fun invoke(
         context: IncomingPacketContext,
@@ -32,6 +32,6 @@ class AcceptVerificationSnapshotRequestUseCase(
             check(participantKey.signingPublicKey.contentEquals(packet.requesterSigningPublicKey)) {
                 "Snapshot requester signing key changed"
             }
-            packetCodec.verifySnapshotRequest(packet, participantKey.signingPublicKey).getOrThrow()
+            groupVerificationPacketRepository.verifySnapshotRequest(packet, participantKey.signingPublicKey).getOrThrow()
         }
 }

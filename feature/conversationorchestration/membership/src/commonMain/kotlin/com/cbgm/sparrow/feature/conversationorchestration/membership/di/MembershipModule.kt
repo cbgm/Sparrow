@@ -6,13 +6,13 @@ import com.cbgm.sparrow.feature.conversationorchestration.membership.data.dataso
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.datasource.GroupLocalCleanupDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.datasource.GroupVerificationDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.GroupVerificationPayloadMapper
-import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.SignedGroupVerificationPacketMapper
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository.GroupConversationRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository.GroupIncomingConversationRepositoryImpl
+import com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository.GroupVerificationPacketRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository.GroupVerificationRepositoryImpl
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.packet.GroupVerificationPacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupConversationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupIncomingConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.AcceptParticipantVerificationReceiptUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.AcceptVerificationSnapshotRequestUseCase
@@ -82,7 +82,7 @@ private fun Module.registerData() {
     singleOf(::GroupVerificationDataSource)
     singleOf(::GroupConversationRepositoryImpl) { bind<GroupConversationRepository>() }
     singleOf(::GroupIncomingConversationRepositoryImpl) { bind<GroupIncomingConversationRepository>() }
-    singleOf(::SignedGroupVerificationPacketMapper) { bind<GroupVerificationPacketCodec>() }
+    singleOf(::GroupVerificationPacketRepositoryImpl) { bind<GroupVerificationPacketRepository>() }
     singleOf(::GroupVerificationRepositoryImpl) { bind<GroupVerificationRepository>() }
 }
 

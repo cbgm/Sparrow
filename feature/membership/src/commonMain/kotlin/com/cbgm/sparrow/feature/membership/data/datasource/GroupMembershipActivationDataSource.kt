@@ -6,7 +6,6 @@ import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
@@ -18,7 +17,7 @@ import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 @Suppress("LongParameterList")
 internal class GroupMembershipActivationDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
-    private val membershipPacketProtocol: GroupMembershipPacketMapper,
+    private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val membershipLock: GroupMembershipLock,
     private val securityStore: GroupSecurityStoreDataSource,
     private val epochSecurity: GroupEpochSecurityDataSource,
@@ -77,7 +76,7 @@ internal class GroupMembershipActivationDataSource(
                 contactId = memberContactId
             ) ?: error("Group member signing identity was not found")
         val expectedWelcomePacketId =
-            membershipPacketProtocol.welcomePacketId(
+            groupMembershipPacketDataSource.welcomePacketId(
                 groupId = packet.groupId,
                 invitationId = referenceId,
                 epoch = packet.epoch
@@ -85,7 +84,7 @@ internal class GroupMembershipActivationDataSource(
         check(packet.welcomePacketId == expectedWelcomePacketId) {
             "Ready acknowledgement references the wrong welcome"
         }
-        membershipPacketProtocol
+        groupMembershipPacketDataSource
             .verifyReadyAcknowledgement(packet, memberKey.signingPublicKey)
             .getOrThrow()
         val state = securityStore.findState(packet.groupId)
@@ -236,7 +235,7 @@ internal class GroupMembershipActivationDataSource(
                 ) {
                     "Acknowledgement signing identity does not match the group member"
                 }
-                membershipPacketProtocol
+                groupMembershipPacketDataSource
                     .verifyMemberActivationAcknowledgement(
                         packet = packet,
                         expectedMemberSigningPublicKey = acknowledgingMember.signingPublicKey
@@ -330,7 +329,7 @@ internal class GroupMembershipActivationDataSource(
         recipientContactId: String,
         ownerSigningKeyPair: LocalSigningKeyPair
     ): GroupMemberActivatedPacket =
-        membershipPacketProtocol
+        groupMembershipPacketDataSource
             .createMemberActivated(
                 groupId = groupId,
                 epoch = epoch,

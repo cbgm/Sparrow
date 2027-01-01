@@ -22,7 +22,7 @@ internal class IdentityVerificationDataSource(
     private val localPublicIdentitySource: LocalIdentityKeyDataSource,
     private val localSigningKeyPairSource: LocalIdentityKeyDataSource,
     private val detachedSignatureCrypto: DetachedSignatureCrypto,
-    private val payloadEncoder: IdentityVerificationReceiptMapper,
+    private val identityVerificationReceiptMapper: IdentityVerificationReceiptMapper,
     private val protocolOutbox: ProtocolOutbox
 ) {
     private val mutex = Mutex()
@@ -103,7 +103,7 @@ internal class IdentityVerificationDataSource(
             }
 
             val payload =
-                payloadEncoder.encodeReceipt(
+                identityVerificationReceiptMapper.encodeReceipt(
                     packetId = packet.packetId,
                     version = packet.version,
                     receiptId = packet.receiptId,
@@ -152,7 +152,7 @@ internal class IdentityVerificationDataSource(
         val packetId = "contact-verification-receipt-$receiptId"
         val verifiedAt = SystemClock.nowEpochMilliseconds()
         val payload =
-            payloadEncoder.encodeReceipt(
+            identityVerificationReceiptMapper.encodeReceipt(
                 packetId = packetId,
                 version = ProtocolVersion.CURRENT,
                 receiptId = receiptId,

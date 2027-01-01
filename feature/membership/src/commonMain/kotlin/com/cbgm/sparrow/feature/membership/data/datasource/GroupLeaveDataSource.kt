@@ -9,7 +9,6 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipParticipantDt
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPeerDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
@@ -23,7 +22,7 @@ import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
 internal class GroupLeaveDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val protocolOutbox: ProtocolOutbox,
-    private val membershipPacketProtocol: GroupMembershipPacketMapper,
+    private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
     private val membershipLock: GroupMembershipLock,
@@ -195,7 +194,7 @@ internal class GroupLeaveDataSource(
         val now = SystemClock.nowEpochMilliseconds()
         val localSigningKeyPair = localIdentity.signingKeyPair
         val leaveRequest =
-            membershipPacketProtocol
+            groupMembershipPacketDataSource
                 .createLeaveRequest(
                     invitationId = membership?.sourceInvitationId ?: "member-${localSigningKeyPair.publicKey.contentHashCode()}",
                     groupId = groupId,

@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.packet.GroupVerificationPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.policy.GroupVerificationPacketPolicy
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.rule.GroupVerificationPacketPolicy
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.GroupVerificationReceiptPacket
@@ -14,7 +14,7 @@ class AcceptParticipantVerificationReceiptUseCase(
     private val verificationInputs: GroupVerificationInputsUseCase,
     private val refreshOwnedGroupVerification: RefreshOwnedGroupVerificationUseCase,
     private val getLocalPublicIdentity: GetLocalPublicIdentityUseCase,
-    private val packetCodec: GroupVerificationPacketCodec
+    private val groupVerificationPacketRepository: GroupVerificationPacketRepository
 ) {
     suspend operator fun invoke(context: IncomingPacketContext, packet: GroupVerificationReceiptPacket): Result<Unit> =
         safeSuspendCall(logFailure = false) {
@@ -44,7 +44,7 @@ class AcceptParticipantVerificationReceiptUseCase(
             check(adminIdentity.signingPublicKey.contentEquals(packet.ownerSigningPublicKey)) {
                 "Group verification receipt targets a different admin signing key"
             }
-            packetCodec.verifyReceipt(packet, participantKey.signingPublicKey).getOrThrow()
+            groupVerificationPacketRepository.verifyReceipt(packet, participantKey.signingPublicKey).getOrThrow()
 
             refreshOwnedGroupVerification(packet.groupId).getOrThrow()
             val row =

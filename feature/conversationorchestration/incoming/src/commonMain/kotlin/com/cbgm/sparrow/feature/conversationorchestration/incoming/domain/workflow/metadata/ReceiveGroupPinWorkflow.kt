@@ -4,7 +4,7 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupPinPacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CheckIncomingGroupStateVersionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LocalizePinnedPollVotersUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveIncomingPinSenderUseCase
@@ -23,7 +23,7 @@ import kotlin.reflect.KClass
  * both again atomically with the save, because a local pin may be saved while the sender is resolved.
  */
 class ReceiveGroupPinWorkflow internal constructor(
-    private val packetCodec: GroupPinPacketCodec,
+    private val groupPinPacketRepository: GroupPinPacketRepository,
     private val authorizeGroupMetadata: AuthorizeGroupMetadataUseCase,
     private val checkIncomingGroupStateVersion: CheckIncomingGroupStateVersionUseCase,
     private val resolveIncomingPinSender: ResolveIncomingPinSenderUseCase,
@@ -44,7 +44,7 @@ class ReceiveGroupPinWorkflow internal constructor(
         val packet = step.command.packet
         return when (step) {
             is Step.VerifySignature -> {
-                packetCodec.verify(packet).getOrThrow()
+                groupPinPacketRepository.verify(packet).getOrThrow()
                 Outcome.SignatureValid
             }
             is Step.AuthorizeAdmin -> authorizeAdmin(step.command)
@@ -126,7 +126,7 @@ class ReceiveGroupPinWorkflow internal constructor(
         val sender = step.sender
         val pin =
             localizePinnedPollVoters(
-                packetCodec.toGroupPinState(
+                groupPinPacketRepository.toGroupPinState(
                     packet = packet,
                     senderContactId = sender.senderContactId,
                     isMine = sender.isMine,

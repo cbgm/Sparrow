@@ -4,7 +4,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transit
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupTitleState
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupTitlePacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitlePacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SaveGroupTitleUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadataUseCase
@@ -12,7 +12,7 @@ import kotlin.reflect.KClass
 
 /** VerifySignature -> AuthorizeAdmin -> SaveTitle. Older or unauthorized updates are dropped. */
 class ReceiveGroupTitleWorkflow internal constructor(
-    private val packetCodec: GroupTitlePacketCodec,
+    private val groupTitlePacketRepository: GroupTitlePacketRepository,
     private val authorizeGroupMetadata: AuthorizeGroupMetadataUseCase,
     private val saveGroupTitle: SaveGroupTitleUseCase
 ) : WorkflowStateMachine<
@@ -28,7 +28,7 @@ class ReceiveGroupTitleWorkflow internal constructor(
         val packet = step.command.packet
         return when (step) {
             is Step.VerifySignature -> {
-                packetCodec.verify(packet).getOrThrow()
+                groupTitlePacketRepository.verify(packet).getOrThrow()
                 Outcome.SignatureValid
             }
             is Step.AuthorizeAdmin -> authorizeAdmin(step.command)

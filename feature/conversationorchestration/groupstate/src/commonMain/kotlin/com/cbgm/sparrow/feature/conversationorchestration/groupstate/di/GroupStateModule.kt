@@ -4,19 +4,19 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupDescriptionDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupPinDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupTitleDataSource
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupAvatarPacketMapper
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupDescriptionPacketMapper
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupPinPacketMapper
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupTitlePacketMapper
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupAvatarPacketRepositoryImpl
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupDescriptionPacketRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupDescriptionRepositoryImpl
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupPinPacketRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupPinRepositoryImpl
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupTitlePacketRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupTitleRepositoryImpl
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupAvatarPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupDescriptionPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupPinPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupTitlePacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupAvatarPacketRepository
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupDescriptionPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupDescriptionRepository
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinRepository
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitlePacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitleRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CheckIncomingGroupStateVersionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ClearGroupStateUseCase
@@ -92,12 +92,12 @@ private fun Module.registerData() {
     singleOf(::GroupDescriptionDataSource)
     singleOf(::GroupPinDataSource)
     singleOf(::GroupTitleDataSource)
-    singleOf(::EncryptedGroupAvatarPacketMapper) { bind<GroupAvatarPacketCodec>() }
-    singleOf(::EncryptedGroupDescriptionPacketMapper) { bind<GroupDescriptionPacketCodec>() }
+    singleOf(::GroupAvatarPacketRepositoryImpl) { bind<GroupAvatarPacketRepository>() }
+    singleOf(::GroupDescriptionPacketRepositoryImpl) { bind<GroupDescriptionPacketRepository>() }
     singleOf(::GroupDescriptionRepositoryImpl) { bind<GroupDescriptionRepository>() }
-    singleOf(::EncryptedGroupPinPacketMapper) { bind<GroupPinPacketCodec>() }
+    singleOf(::GroupPinPacketRepositoryImpl) { bind<GroupPinPacketRepository>() }
     singleOf(::GroupPinRepositoryImpl) { bind<GroupPinRepository>() }
-    singleOf(::EncryptedGroupTitlePacketMapper) { bind<GroupTitlePacketCodec>() }
+    singleOf(::GroupTitlePacketRepositoryImpl) { bind<GroupTitlePacketRepository>() }
     singleOf(::GroupTitleRepositoryImpl) { bind<GroupTitleRepository>() }
 }
 

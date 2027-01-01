@@ -2,9 +2,9 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.useca
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectInvalid
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectUnless
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.OperationConversation
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.rejectInvalid
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.rejectUnless
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.PollHolder
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckMessageEditableUseCase

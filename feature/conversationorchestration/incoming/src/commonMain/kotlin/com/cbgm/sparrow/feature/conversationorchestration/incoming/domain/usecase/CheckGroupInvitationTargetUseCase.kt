@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectUnless
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.GroupInvitationTargetPolicy
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.rejectUnless
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.GroupInvitationTargetPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.FindGroupConversationKindUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
 import com.cbgm.sparrow.feature.membership.domain.usecase.InspectGroupInvitationTargetUseCase

@@ -18,6 +18,7 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipAdmini
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipDeletionDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLifecycleDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLock
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipPacketDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerWelcomeDataSource
@@ -25,7 +26,6 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupPacketBroadcaste
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupReadyAcknowledgementDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurity
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
 import com.cbgm.sparrow.feature.membership.data.repository.GroupMembershipRepositoryImpl
 import com.cbgm.sparrow.feature.membership.data.repository.GroupSecurityRepositoryImpl
@@ -103,9 +103,9 @@ val membershipModule =
         singleOf(::GroupMembershipLock)
         singleOf(::GroupMembershipPayloadMapper)
         single {
-            GroupMembershipPacketMapper(
+            GroupMembershipPacketDataSource(
                 groupCrypto = get(),
-                payloadEncoder = get()
+                groupMembershipPayloadMapper = get()
             )
         }
         singleOf(::GroupMembershipStoreDataSource)

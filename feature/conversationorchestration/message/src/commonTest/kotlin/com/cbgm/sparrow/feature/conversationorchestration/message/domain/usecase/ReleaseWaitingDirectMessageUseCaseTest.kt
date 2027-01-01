@@ -11,7 +11,7 @@ import com.cbgm.sparrow.feature.attachments.domain.usecase.PrepareOutgoingAttach
 import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UnreadIncomingMessage
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.DirectMessagePacketFactory
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessagePacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoAttachmentBlobs
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoBlobTransfers
@@ -32,7 +32,7 @@ import kotlin.test.assertTrue
 /** The list of waiting messages a release walks may be stale; a message is read again before it is sent. */
 class ReleaseWaitingDirectMessageUseCaseTest {
     private val messages = FakeMessages()
-    private val packets = RecordingPacketFactory()
+    private val packets = RecordingDirectMessagePacketRepository()
     private val useCase =
         ReleaseWaitingDirectMessageUseCase(
             messages,
@@ -103,7 +103,7 @@ class ReleaseWaitingDirectMessageUseCaseTest {
             createdAtEpochMilliseconds = 1
         )
 
-    private class RecordingPacketFactory : DirectMessagePacketFactory {
+    private class RecordingDirectMessagePacketRepository : DirectMessagePacketRepository {
         val texts = mutableListOf<String>()
         var beforeReturn: () -> Unit = {}
 

@@ -6,7 +6,6 @@ import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalReason
@@ -23,7 +22,7 @@ import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
 internal class GroupMemberRemovalDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val protocolOutbox: ProtocolOutbox,
-    private val membershipPacketProtocol: GroupMembershipPacketMapper,
+    private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
     private val membershipLock: GroupMembershipLock,
@@ -61,7 +60,7 @@ internal class GroupMemberRemovalDataSource(
                 check(memberKey.signingPublicKey.contentEquals(packet.memberSigningPublicKey)) {
                     "Group leave request signing identity does not match the member"
                 }
-                membershipPacketProtocol
+                groupMembershipPacketDataSource
                     .verifyLeaveRequest(
                         packet = packet,
                         expectedMemberSigningPublicKey = memberKey.signingPublicKey
@@ -182,7 +181,7 @@ internal class GroupMemberRemovalDataSource(
         localIdentity: LocalGroupIdentity
     ) {
         val packet =
-            membershipPacketProtocol
+            groupMembershipPacketDataSource
                 .createMemberRemoved(
                     invitationId = removal.referenceId,
                     groupId = groupId,

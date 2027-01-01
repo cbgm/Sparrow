@@ -11,8 +11,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.command
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.DirectConversationTarget
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.DirectRecipient
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredOutgoingMessage
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.policy.UnsentMessagePolicy
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.rule.UnsentMessagePolicy
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CreateDirectMessagePacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DiscardDirectMessagesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.KeepUnsentDirectMessageUseCase

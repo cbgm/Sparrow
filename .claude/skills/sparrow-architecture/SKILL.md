@@ -52,6 +52,9 @@ device               platform implementations (androidMain / iosMain)
 di                   Koin modules
 ```
 
+- Orchestration modules also have `domain/command` and `domain/workflow`; orchestration and messaging also have
+  `runtime` for the processes `shared` starts. Nothing else: no `domain/packet`, `domain/policy`, `domain/error`
+  (exceptions are domain models), `domain/mapper` or `domain/dispatch`.
 - These packages are flat: no topic folders (`data/group/repository`, `data/mailbox/…`) and no other packages next to
   them. Inside `data`, whatever converts between representations (encoders, codecs, parsers, packet factories) is a
   mapper in `data/mapper`; whatever reaches storage, network, crypto or the platform is a datasource in

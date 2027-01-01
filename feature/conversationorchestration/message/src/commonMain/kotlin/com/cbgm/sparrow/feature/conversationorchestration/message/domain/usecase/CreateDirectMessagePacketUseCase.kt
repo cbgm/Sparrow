@@ -4,7 +4,7 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.attachments.domain.usecase.PrepareOutgoingAttachmentsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredOutgoingMessage
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.DirectMessagePacketFactory
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessagePacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
@@ -15,7 +15,7 @@ import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 class CreateDirectMessagePacketUseCase(
     private val messageRepository: DirectMessageRepository,
     private val prepareOutgoingAttachments: PrepareOutgoingAttachmentsUseCase,
-    private val packetFactory: DirectMessagePacketFactory,
+    private val directMessagePacketRepository: DirectMessagePacketRepository,
     private val requireLocalPhoneNumber: RequireLocalPhoneNumberUseCase,
     private val getMessageProfilePictureMetadata: GetMessageProfilePictureMetadataUseCase
 ) {
@@ -26,7 +26,7 @@ class CreateDirectMessagePacketUseCase(
     suspend operator fun invoke(stored: StoredOutgoingMessage): Result<ChatMessagePacket> =
         safeSuspendCall(logFailure = false) {
             val packet =
-                packetFactory.create(
+                directMessagePacketRepository.create(
                     messageId = stored.message.id,
                     text = stored.text,
                     parts = prepareOutgoingAttachments(stored.message.id).getOrThrow(),
@@ -59,7 +59,7 @@ class CreateDirectMessagePacketUseCase(
      * text is read before the parts, so preparing attachments happens only for readable messages.
      */
     private suspend fun create(message: StoredMessage): ChatMessagePacket =
-        packetFactory.create(
+        directMessagePacketRepository.create(
             messageId = message.id,
             text = messageRepository.findText(message.id).getOrThrow().orEmpty(),
             parts = prepareOutgoingAttachments(message.id).getOrThrow(),

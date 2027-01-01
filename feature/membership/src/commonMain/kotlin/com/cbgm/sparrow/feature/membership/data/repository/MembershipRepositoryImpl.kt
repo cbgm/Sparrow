@@ -5,13 +5,13 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLock
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipPacketDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerWelcomeDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
 import com.cbgm.sparrow.feature.membership.data.mapper.toMembershipResult
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
@@ -41,7 +41,7 @@ import kotlinx.coroutines.flow.map
 internal class MembershipRepositoryImpl(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val membershipLock: GroupMembershipLock,
-    private val membershipPacketProtocol: GroupMembershipPacketMapper,
+    private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val protocolOutbox: ProtocolOutbox,
     private val groupOwnerWelcome: GroupOwnerWelcomeDataSource,
     private val securityStore: GroupSecurityStoreDataSource
@@ -71,7 +71,7 @@ internal class MembershipRepositoryImpl(
             val localPublicIdentity = localIdentity.publicIdentity
             val signingKeyPair = localIdentity.signingKeyPair
             val packet =
-                membershipPacketProtocol
+                groupMembershipPacketDataSource
                     .createInvite(
                         invitationId = sourceId,
                         groupId = groupId,
@@ -111,7 +111,7 @@ internal class MembershipRepositoryImpl(
     ): Result<IncomingMembershipOffer> =
         safeSuspendCall(logFailure = false) {
             require(peerId.isNotBlank()) { "Peer ID must not be blank" }
-            membershipPacketProtocol.verifyInvite(packet).getOrThrow()
+            groupMembershipPacketDataSource.verifyInvite(packet).getOrThrow()
             IncomingMembershipOffer(
                 sourceId = packet.invitationId,
                 groupId = packet.groupId,
@@ -132,7 +132,7 @@ internal class MembershipRepositoryImpl(
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         safeSuspendCall(logFailure = false) {
-            membershipPacketProtocol.verifyInvite(packet).getOrThrow()
+            groupMembershipPacketDataSource.verifyInvite(packet).getOrThrow()
             val existing = membershipStore.findBySourceInvitationId(packet.invitationId)
             if (existing != null) {
                 validateExistingIncoming(existing, peerId, packet)
@@ -166,7 +166,7 @@ internal class MembershipRepositoryImpl(
             val localPublicIdentity = localIdentity.publicIdentity
             val signingKeyPair = localIdentity.signingKeyPair
             val packet =
-                membershipPacketProtocol
+                groupMembershipPacketDataSource
                     .createJoinRequest(
                         invitationId = membership.sourceInvitationId,
                         groupId = membership.groupId,
@@ -202,7 +202,7 @@ internal class MembershipRepositoryImpl(
 
             val signingKeyPair = localIdentity.signingKeyPair
             val packet =
-                membershipPacketProtocol
+                groupMembershipPacketDataSource
                     .createDecline(
                         invitationId = membership.sourceInvitationId,
                         groupId = membership.groupId,
@@ -229,7 +229,7 @@ internal class MembershipRepositoryImpl(
                 groupId = packet.groupId,
                 challenge = packet.challenge
             )
-            membershipPacketProtocol.verifyInviteReceived(packet).getOrThrow()
+            groupMembershipPacketDataSource.verifyInviteReceived(packet).getOrThrow()
             MembershipSigningProof(
                 sourceId = membership.sourceInvitationId,
                 groupId = membership.groupId,
@@ -251,7 +251,7 @@ internal class MembershipRepositoryImpl(
                 groupId = packet.groupId,
                 challenge = packet.challenge
             )
-            membershipPacketProtocol.verifyDecline(packet).getOrThrow()
+            groupMembershipPacketDataSource.verifyDecline(packet).getOrThrow()
 
             val disposition =
                 if (
@@ -288,7 +288,7 @@ internal class MembershipRepositoryImpl(
                 groupId = packet.groupId,
                 challenge = packet.challenge
             )
-            membershipPacketProtocol.verifyJoinRequest(packet).getOrThrow()
+            groupMembershipPacketDataSource.verifyJoinRequest(packet).getOrThrow()
 
             val alreadyAccepted =
                 membership.status == GroupMembershipStatusDto.WELCOME_SENT.name ||
@@ -483,7 +483,7 @@ internal class MembershipRepositoryImpl(
     ) {
         val signingKeyPair = localIdentity.signingKeyPair
         val acknowledgement =
-            membershipPacketProtocol
+            groupMembershipPacketDataSource
                 .createInviteReceived(
                     invite = packet,
                     receivedAtEpochMilliseconds = receivedAtEpochMilliseconds,

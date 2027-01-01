@@ -4,8 +4,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transit
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.mapper.toInvitationRecord
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.GroupInvitationIdentityDisposition
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.GroupInvitationIdentityDisposition
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.toInvitationRecord
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.CheckGroupInvitationTargetUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.EvaluateGroupInvitationIdentityUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.InspectIncomingGroupOfferUseCase

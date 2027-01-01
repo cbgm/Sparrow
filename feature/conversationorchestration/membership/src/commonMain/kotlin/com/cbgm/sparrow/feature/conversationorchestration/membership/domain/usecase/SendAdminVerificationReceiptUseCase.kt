@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.use
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupVerificationStatus
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.packet.GroupVerificationPacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import com.cbgm.sparrow.protocol.codec.enqueue
@@ -12,7 +12,7 @@ class SendAdminVerificationReceiptUseCase(
     private val verificationRepository: GroupVerificationRepository,
     private val verificationInputs: GroupVerificationInputsUseCase,
     private val loadSigner: LoadGroupVerificationSignerUseCase,
-    private val packetCodec: GroupVerificationPacketCodec,
+    private val groupVerificationPacketRepository: GroupVerificationPacketRepository,
     private val protocolOutbox: ProtocolOutbox
 ) {
     suspend operator fun invoke(groupId: String, adminContactId: String): Result<Unit> =
@@ -29,7 +29,7 @@ class SendAdminVerificationReceiptUseCase(
             val adminKey = context.requireCurrentRemoteAdmin(adminContactId)
             val signer = loadSigner().getOrThrow()
             val packet =
-                packetCodec.createReceipt(groupId, membership.sourceInvitationId, adminKey, signer).getOrThrow()
+                groupVerificationPacketRepository.createReceipt(groupId, membership.sourceInvitationId, adminKey, signer).getOrThrow()
             protocolOutbox.enqueue(contactId = adminContactId, packet = packet).getOrThrow()
         }
 }

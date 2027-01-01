@@ -3,7 +3,6 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyConfirmation
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import com.cbgm.sparrow.protocol.codec.enqueue
@@ -12,7 +11,7 @@ import com.cbgm.sparrow.protocol.codec.enqueue
 internal class GroupReadyAcknowledgementDataSource(
     private val groupKeyStore: GroupKeyStore,
     private val cryptoHash: CryptoHash,
-    private val membershipPacketProtocol: GroupMembershipPacketMapper,
+    private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val protocolOutbox: ProtocolOutbox
 ) {
     suspend fun send(
@@ -24,7 +23,7 @@ internal class GroupReadyAcknowledgementDataSource(
     ) {
         val groupKey = groupKeyStore.load(groupId, epoch)
             ?: error("Installed group key was not found for ready acknowledgement")
-        val acknowledgement = membershipPacketProtocol.createReadyAcknowledgement(
+        val acknowledgement = groupMembershipPacketDataSource.createReadyAcknowledgement(
             groupId = groupId,
             epoch = epoch,
             welcomePacketId = welcomePacketId,

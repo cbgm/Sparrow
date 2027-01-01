@@ -5,7 +5,7 @@ import com.cbgm.sparrow.feature.identity.data.datasource.IdentityExchangeDataSou
 import com.cbgm.sparrow.feature.identity.data.datasource.ManualIdentityExchangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.RemoteIdentityDataSource
 import com.cbgm.sparrow.feature.identity.data.dto.IdentityAcceptanceReviewRequiredDtoException
-import com.cbgm.sparrow.feature.identity.domain.error.IdentityAcceptanceRequiresReviewException
+import com.cbgm.sparrow.feature.identity.domain.model.IdentityAcceptanceRequiresReviewException
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchange
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeAcceptance
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeBinding

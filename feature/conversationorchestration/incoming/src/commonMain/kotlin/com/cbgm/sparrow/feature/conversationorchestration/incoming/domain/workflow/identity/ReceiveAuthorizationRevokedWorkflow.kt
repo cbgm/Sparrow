@@ -5,8 +5,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transit
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.IncomingAuthorizationRevocationDecision
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.decideIncomingAuthorizationRevocation
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.IncomingAuthorizationRevocationDecision
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.decideIncomingAuthorizationRevocation
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.DirectChatAuthorizationRevocationProtocol
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeBinding
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeBindingUseCase

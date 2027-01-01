@@ -27,10 +27,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.mode
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupTitleState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.IncompleteGroupPin
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupPinPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupTitlePacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupDescriptionRepository
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinRepository
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitlePacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitleRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupPinPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LoadPinnableMessagePartsUseCase
@@ -302,7 +302,7 @@ internal object FakeAvatarRepository : GroupAvatarRepository {
 }
 
 /** Unsigned packets: the workflows only hand them to the outbox. */
-internal object FakeTitleCodec : GroupTitlePacketCodec {
+internal object FakeGroupTitlePacketRepository : GroupTitlePacketRepository {
     private var next = 0
 
     override suspend fun create(
@@ -324,7 +324,7 @@ internal object FakeTitleCodec : GroupTitlePacketCodec {
     override suspend fun verify(packet: GroupTitleUpdatedPacket): Result<Unit> = error(NOT_USED)
 }
 
-internal object FakePinCodec : GroupPinPacketCodec {
+internal object FakeGroupPinPacketRepository : GroupPinPacketRepository {
     private var next = 0
 
     override suspend fun create(
@@ -366,9 +366,9 @@ internal object NoRemoteIdentities : RemoteIdentityReadRepository {
 }
 
 /** Pin packets of the tests carry no polls, so sharing poll voters never resolves a key. */
-internal fun createGroupPinPackets(codec: GroupPinPacketCodec = FakePinCodec): CreateGroupPinPacketsUseCase =
+internal fun createGroupPinPackets(groupPinPacketRepository: GroupPinPacketRepository = FakeGroupPinPacketRepository): CreateGroupPinPacketsUseCase =
     CreateGroupPinPacketsUseCase(
-        codec,
+        groupPinPacketRepository,
         SharePinnedPollVotersUseCase(
             GetMessagePartsUseCase(FakeAttachmentOperations()),
             ResolveGroupMemberSigningKeyUseCase(

@@ -3,10 +3,10 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.di
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.datasource.ParkedEnvelopeDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.datasource.ParkedMessageOperationDataSource
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.mapper.ChatDirectMessagePacketMapper
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.repository.IncomingDirectMessagePacketRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.repository.ParkedEnvelopeRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.repository.ParkedMessageOperationRepositoryImpl
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.packet.DirectMessagePacketReader
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.repository.IncomingDirectMessagePacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.repository.ParkedEnvelopeRepository
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.repository.ParkedMessageOperationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.AuthorizeIncomingExpensesUseCase
@@ -86,7 +86,7 @@ val conversationIncomingModule =
     }
 
 private fun Module.registerData() {
-    singleOf(::ChatDirectMessagePacketMapper) { bind<DirectMessagePacketReader>() }
+    singleOf(::IncomingDirectMessagePacketRepositoryImpl) { bind<IncomingDirectMessagePacketRepository>() }
     singleOf(::ParkedMessageOperationDataSource)
     singleOf(::ParkedMessageOperationRepositoryImpl) { bind<ParkedMessageOperationRepository>() }
     singleOf(::ParkedEnvelopeDataSource)

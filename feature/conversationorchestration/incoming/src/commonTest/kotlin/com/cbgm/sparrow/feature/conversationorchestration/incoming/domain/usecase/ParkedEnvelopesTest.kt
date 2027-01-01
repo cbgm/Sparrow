@@ -9,8 +9,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DirectPeerAccess
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.IncomingEnvelopeHandling
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.ParkedEnvelope
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.GroupPacketEpochPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.repository.ParkedEnvelopeRepository
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.GroupPacketEpochPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.operation.FakeGroupMembershipRepository
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchange
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeAcceptance

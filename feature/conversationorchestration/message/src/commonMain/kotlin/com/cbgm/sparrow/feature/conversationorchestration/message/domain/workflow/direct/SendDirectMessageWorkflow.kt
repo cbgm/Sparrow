@@ -13,10 +13,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.command
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.DirectInvitationState
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.DirectSendAuthorization
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.OutgoingMessageContent
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.policy.OutgoingMessageContentPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.DirectReauthorizationPort
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.port.PeerDevicePort
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.rule.OutgoingMessageContentPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.InspectDirectInvitationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireDirectChatAuthorizationUseCase
 import kotlin.reflect.KClass

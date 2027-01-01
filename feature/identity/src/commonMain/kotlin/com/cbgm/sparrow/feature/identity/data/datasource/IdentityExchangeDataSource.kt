@@ -10,7 +10,6 @@ import com.cbgm.sparrow.data.database.entity.IdentityExchangeEntity
 import com.cbgm.sparrow.feature.identity.data.dto.IdentityAcceptanceReviewRequiredDtoException
 import com.cbgm.sparrow.feature.identity.data.dto.IdentityExchangeBindingDto
 import com.cbgm.sparrow.feature.identity.data.dto.IdentityExchangeStageDto
-import com.cbgm.sparrow.feature.identity.domain.error.InvitationExpiredException
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
 import com.cbgm.sparrow.feature.identity.domain.model.DirectIdentitySetupMode
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchange
@@ -24,6 +23,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityHandshakeState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityPeerState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResultStatus
+import com.cbgm.sparrow.feature.identity.domain.model.InvitationExpiredException
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus

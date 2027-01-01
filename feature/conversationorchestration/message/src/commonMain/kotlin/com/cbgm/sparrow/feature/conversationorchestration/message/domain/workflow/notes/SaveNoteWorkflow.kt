@@ -6,8 +6,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Convers
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.OutgoingMessageContent
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.policy.OutgoingMessageContentPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.NotesConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.rule.OutgoingMessageContentPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.StoreOutgoingDirectMessageUseCase
 import kotlin.reflect.KClass
 

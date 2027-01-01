@@ -7,7 +7,6 @@ import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
@@ -19,7 +18,7 @@ internal class GroupMembershipDeletionDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
     private val protocolOutbox: ProtocolOutbox,
-    private val membershipPacketProtocol: GroupMembershipPacketMapper,
+    private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val packetBroadcaster: GroupPacketBroadcaster,
     private val administration: GroupMembershipAdministrationDataSource,
     private val membershipLock: GroupMembershipLock,
@@ -74,7 +73,7 @@ internal class GroupMembershipDeletionDataSource(
                     .filterNot { membership -> membership.status.isTerminalStatus() }
                     .associate { membership ->
                         membership.contactId to
-                            membershipPacketProtocol
+                            groupMembershipPacketDataSource
                                 .createConversationDeleted(
                                     invitationId = membership.sourceInvitationId,
                                     groupId = groupId,
@@ -114,7 +113,7 @@ internal class GroupMembershipDeletionDataSource(
                 GroupMembershipStatusDto.JOIN_REQUEST_SENT.name,
                 GroupMembershipStatusDto.WAITING_FOR_ACTIVATION.name -> {
                     val decline =
-                        membershipPacketProtocol
+                        groupMembershipPacketDataSource
                             .createDecline(
                                 invitationId = membership.sourceInvitationId,
                                 groupId = groupId,

@@ -4,17 +4,17 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ReconcileContactTransportRoutingUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactIdByRoutingIdUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.routing.GroupRoutingResolver
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.IncomingPacketDeferredException
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.GroupRoutingResolver
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DeferredPacketWait
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.IncomingEnvelopeHandling
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.IncomingPacketDeferredException
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.ParkedEnvelope
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ParkEnvelopeUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ReplayParkedEnvelopesUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalEncryptionKeyPairUseCase
 import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
-import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessingResult
-import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessor
+import com.cbgm.sparrow.feature.messaging.runtime.IncomingEnvelopeProcessingResult
+import com.cbgm.sparrow.feature.messaging.runtime.IncomingEnvelopeProcessor
 
 /**
  * Processes envelopes of every transport (live, push store, mailboxes). An envelope whose packet arrived too

@@ -3,7 +3,6 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
@@ -15,7 +14,7 @@ import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 internal class GroupIncomingActivationDataSource(
     private val securityStore: GroupSecurityStoreDataSource,
     private val membershipStore: GroupMembershipStoreDataSource,
-    private val membershipProtocol: GroupMembershipPacketMapper,
+    private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val protocolOutbox: ProtocolOutbox,
     private val lock: GroupMembershipLock
 ) {
@@ -40,7 +39,7 @@ internal class GroupIncomingActivationDataSource(
         check(admin.signingPublicKey.contentEquals(ownerSigningPublicKey)) {
             "Group admin signing identity changed"
         }
-        membershipProtocol.verifyMemberActivated(packet, ownerSigningPublicKey).getOrThrow()
+        groupMembershipPacketDataSource.verifyMemberActivated(packet, ownerSigningPublicKey).getOrThrow()
         val localPublicIdentity = localIdentity.publicIdentity
         return packet.member.encryptionPublicKey.contentEquals(localPublicIdentity.encryptionPublicKey) &&
             packet.member.signingPublicKey.contentEquals(localPublicIdentity.signingPublicKey)
@@ -105,7 +104,7 @@ internal class GroupIncomingActivationDataSource(
             )
         )
         if (packet.activationRound > GroupMemberActivatedPacket.FINAL_ROUND) {
-            val acknowledgement = membershipProtocol.createMemberActivationAcknowledgement(
+            val acknowledgement = groupMembershipPacketDataSource.createMemberActivationAcknowledgement(
                 activationPacket = packet,
                 acknowledgedAtEpochMilliseconds = receivedAtEpochMilliseconds,
                 memberSigningKeyPair = localIdentity.signingKeyPair

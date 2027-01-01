@@ -6,7 +6,6 @@ import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketMapper
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.policy.PendingGroupRemovalPolicy
@@ -17,7 +16,7 @@ import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 internal class GroupIncomingRemovalDataSource(
     private val groupMembershipDao: GroupMembershipDao,
     private val groupSecurityDao: GroupSecurityDao,
-    private val packetProtocol: GroupMembershipPacketMapper,
+    private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
     private val groupKeyStore: GroupKeyStore
 ) {
@@ -30,7 +29,7 @@ internal class GroupIncomingRemovalDataSource(
             val membership = groupMembershipDao.findBySourceInvitationId(packet.invitationId)
             val signingKey = PendingGroupRemovalPolicy.signingKey(packet, senderContactId, membership)
                 ?: return false
-            packetProtocol.verifyMemberRemoved(packet, signingKey).getOrThrow()
+            groupMembershipPacketDataSource.verifyMemberRemoved(packet, signingKey).getOrThrow()
             return true
         }
         val state = groupSecurityDao.findState(packet.groupId)
@@ -39,7 +38,7 @@ internal class GroupIncomingRemovalDataSource(
             ?: error("Group removal sender is not part of the current epoch")
         check(authority.role.isGroupAdminRole()) { "Group update sender is not an admin" }
         val expectedSigningKey = authority.signingPublicKey
-        packetProtocol.verifyMemberRemoved(packet, expectedSigningKey).getOrThrow()
+        groupMembershipPacketDataSource.verifyMemberRemoved(packet, expectedSigningKey).getOrThrow()
         val active = securityStore.findState(packet.groupId)
         val localSigningPublicKey = localIdentity.publicIdentity.signingPublicKey
         if (active != null) {

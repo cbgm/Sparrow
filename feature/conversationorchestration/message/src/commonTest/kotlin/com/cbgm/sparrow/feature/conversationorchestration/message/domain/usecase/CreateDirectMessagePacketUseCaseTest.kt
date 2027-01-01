@@ -11,7 +11,7 @@ import com.cbgm.sparrow.feature.attachments.domain.usecase.PrepareOutgoingAttach
 import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UnreadIncomingMessage
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.DirectMessagePacketFactory
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessagePacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoAttachmentBlobs
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoBlobTransfers
@@ -30,12 +30,12 @@ import kotlin.test.assertEquals
 /** A packet must never point at an attachment that is not uploaded yet. */
 class CreateDirectMessagePacketUseCaseTest {
     private val attachments = FakeAttachments()
-    private val packetFactory = RecordingPacketFactory()
+    private val directMessagePacketRepository = RecordingDirectMessagePacketRepository()
     private val useCase =
         CreateDirectMessagePacketUseCase(
             FakeMessages(),
             PrepareOutgoingAttachmentsUseCase(attachments, NoAttachmentBlobs, UploadBlobUseCase(NoBlobTransfers)),
-            packetFactory,
+            directMessagePacketRepository,
             RequireLocalPhoneNumberUseCase(TestLocalProfile),
             GetMessageProfilePictureMetadataUseCase(GetLocalProfilePictureUseCase(NoProfilePicture))
         )
@@ -44,14 +44,14 @@ class CreateDirectMessagePacketUseCaseTest {
     fun releasedMessageUploadsItsAttachmentsBeforeThePacketIsBuilt() = runBlocking {
         useCase.forRelease(message())
         assertEquals(listOf(MESSAGE_ID), attachments.prepared)
-        assertEquals(listOf(UPLOADED_PART), packetFactory.parts)
+        assertEquals(listOf(UPLOADED_PART), directMessagePacketRepository.parts)
     }
 
     @Test
     fun retriedMessageUploadsItsAttachmentsBeforeThePacketIsBuilt() = runBlocking {
         useCase.forRetry(message())
         assertEquals(listOf(MESSAGE_ID), attachments.prepared)
-        assertEquals(listOf(UPLOADED_PART), packetFactory.parts)
+        assertEquals(listOf(UPLOADED_PART), directMessagePacketRepository.parts)
     }
 
     private fun message() =
@@ -71,7 +71,7 @@ class CreateDirectMessagePacketUseCaseTest {
         )
 
     /** Stops after recording the parts; the packet itself does not matter here. */
-    private class RecordingPacketFactory : DirectMessagePacketFactory {
+    private class RecordingDirectMessagePacketRepository : DirectMessagePacketRepository {
         var parts: List<MessagePart>? = null
 
         override suspend fun create(

@@ -19,8 +19,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.G
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.GroupRecipientState
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UnreadIncomingMessage
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.GroupMessagePlaintextCodec
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessagePlaintextRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.identity.domain.model.PhoneNumberAnnouncement
@@ -363,7 +363,7 @@ internal object TestLocalProfile : LocalIdentityProfileRepository {
     override suspend fun deletePhoneName(): Result<Unit> = error(NOT_USED)
 }
 
-internal object UnusedPlaintextCodec : GroupMessagePlaintextCodec {
+internal object UnusedGroupMessagePlaintextRepository : GroupMessagePlaintextRepository {
     override fun encodeMessage(
         messageId: String,
         text: String,

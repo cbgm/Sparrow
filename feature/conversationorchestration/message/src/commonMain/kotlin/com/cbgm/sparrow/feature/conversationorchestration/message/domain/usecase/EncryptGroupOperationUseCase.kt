@@ -2,14 +2,14 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecas
 
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.GroupMessagePlaintextCodec
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessagePlaintextRepository
 import com.cbgm.sparrow.protocol.message.MessageOperation
 import com.cbgm.sparrow.protocol.message.OperationMessage
 import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 
 /** Encrypts an edit, delete, reaction or poll operation as a new group event for the recipients. */
 class EncryptGroupOperationUseCase(
-    private val plaintextCodec: GroupMessagePlaintextCodec,
+    private val groupMessagePlaintextRepository: GroupMessagePlaintextRepository,
     private val encryptGroupPayload: EncryptGroupPayloadUseCase
 ) {
     suspend operator fun invoke(
@@ -22,7 +22,7 @@ class EncryptGroupOperationUseCase(
             groupId = groupId,
             messageId = eventId,
             sentAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
-            plaintext = plaintextCodec.encodeOperation(OperationMessage(operation)),
+            plaintext = groupMessagePlaintextRepository.encodeOperation(OperationMessage(operation)),
             recipients = recipients,
             packetIdFor = { contactId -> "group-operation-$eventId-$contactId" }
         )
