@@ -1,16 +1,16 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository
 
+import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAdminContext
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupDescriptionState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupDescriptionPacketRepository
-import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
 import com.cbgm.sparrow.protocol.packet.GroupDescriptionUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder
 
 internal class GroupDescriptionPacketRepositoryImpl(
-    private val groupCrypto: GroupCrypto,
+    private val signatureCrypto: DetachedSignatureCrypto,
     private val payloadEncoder: GroupProtocolPayloadEncoder
 ) : GroupDescriptionPacketRepository {
     override suspend fun create(state: GroupDescriptionState, context: GroupAdminContext): Result<GroupDescriptionUpdatedPacket> =
@@ -26,7 +26,7 @@ internal class GroupDescriptionPacketRepositoryImpl(
                     adminSignature = UNSIGNED_PACKET_MARKER
                 )
             val signature =
-                groupCrypto
+                signatureCrypto
                     .sign(
                         payload = payloadEncoder.encodeDescriptionUpdated(unsigned),
                         signingPrivateKey = context.signingKeyPair.privateKey
@@ -35,7 +35,7 @@ internal class GroupDescriptionPacketRepositoryImpl(
         }
 
     override suspend fun verify(packet: GroupDescriptionUpdatedPacket): Result<Unit> =
-        groupCrypto.verify(
+        signatureCrypto.verify(
             payload = payloadEncoder.encodeDescriptionUpdated(packet),
             signature = packet.adminSignature,
             signingPublicKey = packet.adminSigningPublicKey

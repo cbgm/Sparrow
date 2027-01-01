@@ -55,4 +55,7 @@ interface GroupSecurityRepository {
 
     /** Stores the group keys of a backup in the device key store. */
     suspend fun restoreGroupKeys(keys: List<GroupKeyMaterial>): Result<Unit>
+
+    /** Deletes every key of [groupId] from the device key store, after the local member left or deleted it. */
+    suspend fun deleteGroupKeys(groupId: String): Result<Unit>
 }

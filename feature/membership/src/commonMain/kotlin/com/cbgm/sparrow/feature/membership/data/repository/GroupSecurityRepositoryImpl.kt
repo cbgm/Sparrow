@@ -6,13 +6,13 @@ import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
-import com.cbgm.sparrow.feature.membership.crypto.GroupCiphertext
-import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
-import com.cbgm.sparrow.feature.membership.crypto.GroupKeyConfirmation
-import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupCryptoDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupKeyLocalDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurity
+import com.cbgm.sparrow.feature.membership.data.dto.GroupCiphertextDto
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupKeyConfirmationMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomeMemberKey
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
@@ -25,11 +25,11 @@ import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.protocol.version.ProtocolVersion
 
 internal class GroupSecurityRepositoryImpl internal constructor(
-    private val groupCrypto: GroupCrypto,
+    private val groupCryptoDataSource: GroupCryptoDataSource,
     private val cryptoHash: CryptoHash,
     private val payloadEncoder: GroupProtocolPayloadEncoder,
     private val groupSecurityStore: GroupSecurityStoreDataSource,
-    private val groupKeyDataSource: GroupKeyStore,
+    private val groupKeyLocalDataSource: GroupKeyLocalDataSource,
     private val groupWelcomeSecurity: GroupWelcomeSecurity,
     private val ownerSecurity: GroupOwnerSecurityDataSource
 ) : GroupSecurityRepository {
@@ -56,7 +56,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
         epoch: Int,
         groupKey: ByteArray
     ): Result<ByteArray> =
-        safeCall { GroupKeyConfirmation.create(cryptoHash, groupId, epoch, groupKey) }
+        safeCall { GroupKeyConfirmationMapper.create(cryptoHash, groupId, epoch, groupKey) }
 
     override suspend fun openWelcome(
         packet: GroupCreatedPacket,
@@ -116,7 +116,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
                 "Local signing identity is not a member of the current group epoch"
             }
             val groupKey =
-                groupKeyDataSource
+                groupKeyLocalDataSource
                     .load(groupId, state.currentEpoch)
                     ?: error("Group key was not found")
             val associatedData =
@@ -129,7 +129,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
                     profilePicture = profilePicture
                 )
             val encrypted =
-                groupCrypto
+                groupCryptoDataSource
                     .encryptMessage(
                         plaintext = plaintext.encodeToByteArray(),
                         associatedData = associatedData,
@@ -142,7 +142,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
                     ciphertext = encrypted.ciphertext
                 )
             val signature =
-                groupCrypto
+                groupCryptoDataSource
                     .sign(
                         payload = signaturePayload,
                         signingPrivateKey = localSigningKeyPair.privateKey
@@ -192,7 +192,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
                     ciphertext = packet.ciphertext
                 )
 
-            groupCrypto
+            groupCryptoDataSource
                 .verify(
                     payload = signaturePayload,
                     signature = packet.senderSignature,
@@ -200,14 +200,14 @@ internal class GroupSecurityRepositoryImpl internal constructor(
                 ).getOrThrow()
 
             val groupKey =
-                groupKeyDataSource
+                groupKeyLocalDataSource
                     .load(packet.groupId, packet.epoch)
                     ?: error("Group key was not found")
             val plaintext =
-                groupCrypto
+                groupCryptoDataSource
                     .decryptMessage(
                         ciphertext =
-                            GroupCiphertext(
+                            GroupCiphertextDto(
                                 nonce = packet.nonce,
                                 ciphertext = packet.ciphertext
                             ),
@@ -221,10 +221,12 @@ internal class GroupSecurityRepositoryImpl internal constructor(
         }
 
     override suspend fun exportGroupKeys(): Result<List<GroupKeyMaterial>> =
-        safeSuspendCall { groupKeyDataSource.all() }
+        safeSuspendCall { groupKeyLocalDataSource.all() }
 
     override suspend fun restoreGroupKeys(keys: List<GroupKeyMaterial>): Result<Unit> =
         safeSuspendCall {
-            keys.forEach { key -> groupKeyDataSource.save(groupId = key.groupId, epoch = key.epoch, groupKey = key.key) }
+            keys.forEach { key -> groupKeyLocalDataSource.save(groupId = key.groupId, epoch = key.epoch, groupKey = key.key) }
         }
+
+    override suspend fun deleteGroupKeys(groupId: String): Result<Unit> = safeSuspendCall { groupKeyLocalDataSource.deleteGroup(groupId) }
 }

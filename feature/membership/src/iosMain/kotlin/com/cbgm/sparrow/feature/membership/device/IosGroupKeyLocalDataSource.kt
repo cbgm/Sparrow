@@ -3,18 +3,18 @@ package com.cbgm.sparrow.feature.membership.device
 import com.cbgm.sparrow.core.crypto.keychain.KeychainKeyCipher
 import com.cbgm.sparrow.data.datastore.DeviceBoundPreferenceKeys
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
-import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupKeyLocalDataSource
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import kotlin.io.encoding.Base64
 
 /**
- * The iOS counterpart of AndroidGroupKeyStore, with the same entries in the data store: every group key is kept there
+ * The iOS counterpart of AndroidGroupKeyLocalDataSource, with the same entries in the data store: every group key is kept there
  * only encrypted with a key that lives in the device-only Keychain ([KeychainKeyCipher]).
  */
-class IosGroupKeyStore(
+internal class IosGroupKeyLocalDataSource(
     private val dataStore: SparrowDataStore,
     private val cipher: KeychainKeyCipher = KeychainKeyCipher(service = KEYCHAIN_SERVICE)
-) : GroupKeyStore,
+) : GroupKeyLocalDataSource,
     DeviceBoundPreferenceKeys {
     override val keyPrefixes: Set<String> = setOf(ENTRY_PREFIX)
 

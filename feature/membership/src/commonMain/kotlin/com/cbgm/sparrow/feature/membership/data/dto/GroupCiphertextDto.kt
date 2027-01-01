@@ -1,6 +1,6 @@
-package com.cbgm.sparrow.feature.membership.crypto
+package com.cbgm.sparrow.feature.membership.data.dto
 
-data class GroupCiphertext(
+internal data class GroupCiphertextDto(
     val nonce: ByteArray,
     val ciphertext: ByteArray
 ) {
@@ -11,7 +11,7 @@ data class GroupCiphertext(
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (other !is GroupCiphertext) return false
+        if (other !is GroupCiphertextDto) return false
 
         return nonce.contentEquals(other.nonce) &&
             ciphertext.contentEquals(other.ciphertext)

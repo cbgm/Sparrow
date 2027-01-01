@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.data.database.dao.GroupMembershipDao
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
-import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
@@ -13,7 +12,7 @@ internal class GroupIncomingDeletionDataSource(
     private val groupMembershipDao: GroupMembershipDao,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val groupKeyStore: GroupKeyStore
+    private val groupKeyLocalDataSource: GroupKeyLocalDataSource
 ) {
     suspend fun authorize(
         packet: GroupConversationDeletedPacket,
@@ -27,7 +26,7 @@ internal class GroupIncomingDeletionDataSource(
     suspend fun complete(packet: GroupConversationDeletedPacket, ownerContactId: String) {
         val membership = requireMembership(packet, ownerContactId)
         // The key and Membership security state are owned here, never by the Chats port.
-        groupKeyStore.deleteGroup(packet.groupId)
+        groupKeyLocalDataSource.deleteGroup(packet.groupId)
         securityStore.deleteGroup(packet.groupId)
         if (membership.status == GroupMembershipStatusDto.GROUP_DELETED.name) return
         val updated = groupMembershipDao.updateStatus(

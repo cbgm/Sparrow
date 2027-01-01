@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_ADMIN_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GroupLocalMembershipEndDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
@@ -27,7 +26,7 @@ internal class GroupLeaveDataSource(
     private val securityStore: GroupSecurityStoreDataSource,
     private val membershipLock: GroupMembershipLock,
     private val epochDataSource: GroupEpochDataSource,
-    private val groupKeyStore: GroupKeyStore
+    private val groupKeyLocalDataSource: GroupKeyLocalDataSource
 ) {
     suspend fun transferAdminAndLeave(
         groupId: String,
@@ -232,7 +231,7 @@ internal class GroupLeaveDataSource(
     ): GroupLocalMembershipEndDto {
         securityStore.retireLocalMembership(groupId, endedAtEpochMilliseconds)
         // A group the user left keeps no key on the device.
-        groupKeyStore.deleteGroup(groupId)
+        groupKeyLocalDataSource.deleteGroup(groupId)
         membershipStore.deleteByGroupId(groupId)
         return GroupLocalMembershipEndDto(
             groupId = groupId,

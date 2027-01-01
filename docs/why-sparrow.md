@@ -112,7 +112,7 @@ services work with encrypted protocol payloads/envelopes rather than chat plaint
 Client-side implementations include:
 
 - `SodiumTransportMessageCipher` for sealed-box Direct transport payloads;
-- `SodiumGroupCrypto` and `GroupSecurityRepositoryImpl` for Group content/key handling;
+- `SodiumGroupCryptoDataSource` and `GroupSecurityRepositoryImpl` for Group content/key handling;
 - `SodiumDetachedSignatureCrypto` for detached signatures;
 - `AndroidPrivateKeyStorage` for Android private-key protection at rest.
 

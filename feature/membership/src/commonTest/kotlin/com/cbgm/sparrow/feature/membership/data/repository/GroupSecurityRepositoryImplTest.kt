@@ -6,16 +6,16 @@ import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.data.database.dao.GroupSecurityDao
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
-import com.cbgm.sparrow.feature.membership.crypto.GroupCiphertext
-import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
-import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupCryptoDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupEpochSecurityDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupKeyLocalDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupPacketBroadcaster
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurity
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_ADMIN_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_MEMBER_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupCiphertextDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
@@ -43,36 +43,36 @@ class GroupSecurityRepositoryImplTest {
     private val crypto = DeterministicGroupCrypto()
     private val groupWelcomeSecurity =
         GroupWelcomeSecurity(
-            groupCrypto = crypto,
+            groupCryptoDataSource = crypto,
             payloadEncoder = encoder,
             groupSecurityStore = GroupSecurityStoreDataSource(dao),
-            groupKeyDataSource = keyStorage
+            groupKeyLocalDataSource = keyStorage
         )
     private val transactions = RecordingTransactions()
     private val outbox = RecordingOutbox(transactions)
     private val epochSecurity = GroupEpochSecurityDataSource(
-        groupCrypto = crypto,
+        groupCryptoDataSource = crypto,
         cryptoHash = Sha256CryptoHash(),
         payloadEncoder = encoder,
         securityStore = GroupSecurityStoreDataSource(dao),
-        groupKeyDataSource = keyStorage,
+        groupKeyLocalDataSource = keyStorage,
         packetBroadcaster = GroupPacketBroadcaster(outbox),
         transactions = transactions
     )
     private val ownerSecurity =
         GroupOwnerSecurityDataSource(
-            groupCrypto = crypto,
+            groupCryptoDataSource = crypto,
             payloadEncoder = encoder,
             securityStore = GroupSecurityStoreDataSource(dao),
-            groupKeyStore = keyStorage
+            groupKeyLocalDataSource = keyStorage
         )
     private val manager =
         GroupSecurityRepositoryImpl(
-            groupCrypto = crypto,
+            groupCryptoDataSource = crypto,
             cryptoHash = Sha256CryptoHash(),
             payloadEncoder = encoder,
             groupSecurityStore = GroupSecurityStoreDataSource(dao),
-            groupKeyDataSource = keyStorage,
+            groupKeyLocalDataSource = keyStorage,
             groupWelcomeSecurity = groupWelcomeSecurity,
             ownerSecurity = ownerSecurity
         )
@@ -709,7 +709,7 @@ class GroupSecurityRepositoryImplTest {
         )
     }
 
-    private class DeterministicGroupCrypto : GroupCrypto {
+    private class DeterministicGroupCrypto : GroupCryptoDataSource {
         var generatedGroupKeyCount = 0
 
         override suspend fun generateGroupKey(): Result<ByteArray> {
@@ -734,16 +734,16 @@ class GroupSecurityRepositoryImplTest {
             plaintext: ByteArray,
             associatedData: ByteArray,
             groupKey: ByteArray
-        ): Result<GroupCiphertext> =
+        ): Result<GroupCiphertextDto> =
             Result.success(
-                GroupCiphertext(
+                GroupCiphertextDto(
                     nonce = NONCE,
                     ciphertext = plaintext.reversedArray()
                 )
             )
 
         override suspend fun decryptMessage(
-            ciphertext: GroupCiphertext,
+            ciphertext: GroupCiphertextDto,
             associatedData: ByteArray,
             groupKey: ByteArray
         ): Result<ByteArray> = Result.success(ciphertext.ciphertext.reversedArray())
@@ -765,7 +765,7 @@ class GroupSecurityRepositoryImplTest {
             }
     }
 
-    private class InMemoryGroupKeyStore : GroupKeyStore {
+    private class InMemoryGroupKeyStore : GroupKeyLocalDataSource {
         private val values = mutableMapOf<Pair<String, Int>, ByteArray>()
 
         override suspend fun save(

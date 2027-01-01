@@ -1,6 +1,8 @@
-package com.cbgm.sparrow.feature.membership.crypto
+package com.cbgm.sparrow.feature.membership.data.datasource
 
-interface GroupCrypto {
+import com.cbgm.sparrow.feature.membership.data.dto.GroupCiphertextDto
+
+internal interface GroupCryptoDataSource {
     suspend fun generateGroupKey(): Result<ByteArray>
 
     suspend fun generateInvitationChallenge(): Result<ByteArray>
@@ -20,10 +22,10 @@ interface GroupCrypto {
         plaintext: ByteArray,
         associatedData: ByteArray,
         groupKey: ByteArray
-    ): Result<GroupCiphertext>
+    ): Result<GroupCiphertextDto>
 
     suspend fun decryptMessage(
-        ciphertext: GroupCiphertext,
+        ciphertext: GroupCiphertextDto,
         associatedData: ByteArray,
         groupKey: ByteArray
     ): Result<ByteArray>

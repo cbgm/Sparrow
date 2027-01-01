@@ -1,16 +1,16 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository
 
+import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatarState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAdminContext
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupAvatarPacketRepository
-import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
 import com.cbgm.sparrow.protocol.packet.GroupAvatarUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder
 
 internal class GroupAvatarPacketRepositoryImpl(
-    private val groupCrypto: GroupCrypto,
+    private val signatureCrypto: DetachedSignatureCrypto,
     private val payloadEncoder: GroupProtocolPayloadEncoder
 ) : GroupAvatarPacketRepository {
     override suspend fun create(state: GroupAvatarState, context: GroupAdminContext): Result<GroupAvatarUpdatedPacket> =
@@ -25,7 +25,7 @@ internal class GroupAvatarPacketRepositoryImpl(
                     adminSignature = UNSIGNED_PACKET_MARKER
                 )
             val signature =
-                groupCrypto
+                signatureCrypto
                     .sign(
                         payload = payloadEncoder.encodeAvatarUpdated(unsigned),
                         signingPrivateKey = context.signingKeyPair.privateKey
@@ -34,7 +34,7 @@ internal class GroupAvatarPacketRepositoryImpl(
         }
 
     override suspend fun verify(packet: GroupAvatarUpdatedPacket): Result<Unit> =
-        groupCrypto.verify(
+        signatureCrypto.verify(
             payload = payloadEncoder.encodeAvatarUpdated(packet),
             signature = packet.adminSignature,
             signingPublicKey = packet.adminSigningPublicKey

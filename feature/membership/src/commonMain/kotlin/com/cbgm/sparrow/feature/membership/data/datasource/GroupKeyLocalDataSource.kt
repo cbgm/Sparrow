@@ -1,8 +1,8 @@
-package com.cbgm.sparrow.feature.membership.crypto
+package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 
-interface GroupKeyStore {
+internal interface GroupKeyLocalDataSource {
     suspend fun save(
         groupId: String,
         epoch: Int,

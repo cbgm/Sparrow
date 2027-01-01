@@ -5,7 +5,7 @@ import android.security.keystore.KeyProperties
 import android.util.Base64
 import com.cbgm.sparrow.data.datastore.DeviceBoundPreferenceKeys
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
-import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupKeyLocalDataSource
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import java.security.KeyStore
 import javax.crypto.Cipher
@@ -13,9 +13,9 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-class AndroidGroupKeyStore(
+internal class AndroidGroupKeyLocalDataSource(
     private val dataStore: SparrowDataStore
-) : GroupKeyStore,
+) : GroupKeyLocalDataSource,
     DeviceBoundPreferenceKeys {
     override val keyPrefixes: Set<String> = setOf(ENTRY_PREFIX)
 

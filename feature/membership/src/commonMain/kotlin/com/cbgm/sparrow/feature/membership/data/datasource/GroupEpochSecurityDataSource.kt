@@ -5,12 +5,10 @@ import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.transaction.DatabaseTransactionRunner
-import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
-import com.cbgm.sparrow.feature.membership.crypto.GroupKeyConfirmation
-import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.dto.CreatedGroupSecurityDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupKeyConfirmationMapper
 import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
 import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
@@ -24,18 +22,18 @@ import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder
  * for them. The previous epoch's key stays, so messages sent just before the change can still be read.
  */
 internal class GroupEpochSecurityDataSource(
-    private val groupCrypto: GroupCrypto,
+    private val groupCryptoDataSource: GroupCryptoDataSource,
     private val cryptoHash: CryptoHash,
     private val payloadEncoder: GroupProtocolPayloadEncoder,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val groupKeyDataSource: GroupKeyStore,
+    private val groupKeyLocalDataSource: GroupKeyLocalDataSource,
     private val packetBroadcaster: GroupPacketBroadcaster,
     private val transactions: DatabaseTransactionRunner
 ) {
     suspend fun verifyKeyConfirmation(groupId: String, epoch: Int, confirmation: ByteArray) {
-        val key = groupKeyDataSource.load(groupId, epoch)
+        val key = groupKeyLocalDataSource.load(groupId, epoch)
             ?: error("Group key was not found")
-        check(GroupKeyConfirmation.create(cryptoHash, groupId, epoch, key).contentEquals(confirmation)) {
+        check(GroupKeyConfirmationMapper.create(cryptoHash, groupId, epoch, key).contentEquals(confirmation)) {
             "Group key confirmation does not match"
         }
     }
@@ -66,8 +64,8 @@ internal class GroupEpochSecurityDataSource(
             check(memberKeys.all { memberKey -> memberKey.epoch == nextEpoch }) {
                 "Every member key must belong to the next group epoch"
             }
-            val groupKey = groupCrypto.generateGroupKey().getOrThrow()
-            groupKeyDataSource
+            val groupKey = groupCryptoDataSource.generateGroupKey().getOrThrow()
+            groupKeyLocalDataSource
                 .save(
                     groupId = groupId,
                     epoch = nextEpoch,
@@ -85,7 +83,7 @@ internal class GroupEpochSecurityDataSource(
             val packets =
                 recipients.associate { recipient ->
                     val wrappedGroupKey =
-                        groupCrypto
+                        groupCryptoDataSource
                             .wrapGroupKey(
                                 groupKey = groupKey,
                                 recipientEncryptionPublicKey = recipient.encryptionPublicKey
@@ -103,7 +101,7 @@ internal class GroupEpochSecurityDataSource(
                             membershipChange = membershipChange
                         )
                     val signature =
-                        groupCrypto
+                        groupCryptoDataSource
                             .sign(
                                 payload = payloadEncoder.encodeWelcome(unsignedPacket),
                                 signingPrivateKey = localSigningKeyPair.privateKey
@@ -120,7 +118,7 @@ internal class GroupEpochSecurityDataSource(
                 packetBroadcaster.enqueueAll(packets).getOrThrow()
             }
 
-            groupKeyDataSource
+            groupKeyLocalDataSource
                 .deleteBefore(
                     groupId = groupId,
                     epoch = nextEpoch - 1

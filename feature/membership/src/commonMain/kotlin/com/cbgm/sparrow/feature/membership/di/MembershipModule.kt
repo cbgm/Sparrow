@@ -1,8 +1,7 @@
 package com.cbgm.sparrow.feature.membership.di
 
-import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
-import com.cbgm.sparrow.feature.membership.crypto.SodiumGroupCrypto
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupConversationMembershipDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupCryptoDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupEpochDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupEpochSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingActivationDataSource
@@ -26,6 +25,7 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupPacketBroadcaste
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupReadyAcknowledgementDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurity
+import com.cbgm.sparrow.feature.membership.data.datasource.SodiumGroupCryptoDataSource
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
 import com.cbgm.sparrow.feature.membership.data.repository.GroupMembershipRepositoryImpl
 import com.cbgm.sparrow.feature.membership.data.repository.GroupSecurityRepositoryImpl
@@ -49,6 +49,7 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.CompleteIncomingGroupW
 import com.cbgm.sparrow.feature.membership.domain.usecase.ConfirmGroupMembershipIdentityUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeclineGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DecryptGroupMessageUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.DeleteGroupKeysUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeleteGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ExportGroupKeysUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindCommittedGroupMemberRemovalUseCase
@@ -99,12 +100,12 @@ import org.koin.dsl.module
 
 val membershipModule =
     module {
-        single<GroupCrypto> { SodiumGroupCrypto() }
+        single<GroupCryptoDataSource> { SodiumGroupCryptoDataSource() }
         singleOf(::GroupMembershipLock)
         singleOf(::GroupMembershipPayloadMapper)
         single {
             GroupMembershipPacketDataSource(
-                groupCrypto = get(),
+                groupCryptoDataSource = get(),
                 groupMembershipPayloadMapper = get()
             )
         }
@@ -195,6 +196,7 @@ val membershipModule =
         singleOf(::SecureGroupMessageUseCase)
         factoryOf(::ExportGroupKeysUseCase)
         factoryOf(::RestoreGroupKeysUseCase)
+        factoryOf(::DeleteGroupKeysUseCase)
         singleOf(::DecryptGroupMessageUseCase)
         singleOf(::DeclineGroupMembershipUseCase)
         singleOf(::DeleteGroupMembershipUseCase)

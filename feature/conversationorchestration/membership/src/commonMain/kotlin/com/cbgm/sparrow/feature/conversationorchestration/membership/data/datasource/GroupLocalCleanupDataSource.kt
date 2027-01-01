@@ -3,13 +3,11 @@ package com.cbgm.sparrow.feature.conversationorchestration.membership.data.datas
 import com.cbgm.sparrow.data.database.dao.ChatDao
 import com.cbgm.sparrow.data.database.dao.GroupVerificationDao
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.GroupSystemMessageMapper
-import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 
 /** Local conversation cleanup after the local member left or deleted a group. */
 internal class GroupLocalCleanupDataSource(
     private val chatDao: ChatDao,
-    private val groupVerificationDao: GroupVerificationDao,
-    private val groupKeyDataSource: GroupKeyStore
+    private val groupVerificationDao: GroupVerificationDao
 ) {
     suspend fun endMembership(
         groupId: String,
@@ -25,7 +23,6 @@ internal class GroupLocalCleanupDataSource(
                 createdAtEpochMilliseconds = endedAtEpochMilliseconds
             )
         chatDao.applyLocalGroupRemoval(message.message, message.text)
-        groupKeyDataSource.deleteGroup(groupId)
         groupVerificationDao.deleteByGroupId(groupId)
     }
 
@@ -36,7 +33,6 @@ internal class GroupLocalCleanupDataSource(
                 createdAtEpochMilliseconds = deletedAtEpochMilliseconds
             )
         chatDao.hideGroupConversation(marker.message, marker.text)
-        groupKeyDataSource.deleteGroup(groupId)
         groupVerificationDao.deleteByGroupId(groupId)
     }
 }

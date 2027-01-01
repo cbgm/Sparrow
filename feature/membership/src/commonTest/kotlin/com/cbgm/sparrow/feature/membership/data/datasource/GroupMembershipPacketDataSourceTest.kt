@@ -3,8 +3,7 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
-import com.cbgm.sparrow.feature.membership.crypto.GroupCiphertext
-import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupCiphertextDto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
 import com.cbgm.sparrow.feature.membership.data.mapper.PendingGroupRemovalMapper
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
@@ -17,7 +16,7 @@ import kotlin.test.assertTrue
 class GroupMembershipPacketDataSourceTest {
     private val manager =
         GroupMembershipPacketDataSource(
-            groupCrypto = DeterministicGroupCrypto(),
+            groupCryptoDataSource = DeterministicGroupCrypto(),
             groupMembershipPayloadMapper = GroupMembershipPayloadMapper()
         )
 
@@ -318,7 +317,7 @@ class GroupMembershipPacketDataSourceTest {
             assertTrue(manager.verifyMemberPhoneNumberChanged(change, OWNER_SIGNING_KEY).isFailure)
         }
 
-    private class DeterministicGroupCrypto : GroupCrypto {
+    private class DeterministicGroupCrypto : GroupCryptoDataSource {
         override suspend fun generateGroupKey(): Result<ByteArray> = Result.success(ByteArray(32))
 
         override suspend fun generateInvitationChallenge(): Result<ByteArray> = Result.success(CHALLENGE.copyOf())
@@ -338,10 +337,10 @@ class GroupMembershipPacketDataSourceTest {
             plaintext: ByteArray,
             associatedData: ByteArray,
             groupKey: ByteArray
-        ): Result<GroupCiphertext> = Result.success(GroupCiphertext(nonce = byteArrayOf(1), ciphertext = plaintext))
+        ): Result<GroupCiphertextDto> = Result.success(GroupCiphertextDto(nonce = byteArrayOf(1), ciphertext = plaintext))
 
         override suspend fun decryptMessage(
-            ciphertext: GroupCiphertext,
+            ciphertext: GroupCiphertextDto,
             associatedData: ByteArray,
             groupKey: ByteArray
         ): Result<ByteArray> = Result.success(ciphertext.ciphertext)

@@ -9,6 +9,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repo
 import com.cbgm.sparrow.feature.expenses.domain.usecase.DeleteLocalExpenseReceiptsUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLocalMembershipEnd
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
+import com.cbgm.sparrow.feature.membership.domain.usecase.DeleteGroupKeysUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.LeaveGroupUseCase
 import kotlin.reflect.KClass
 
@@ -16,7 +17,8 @@ import kotlin.reflect.KClass
 class LeaveGroupWorkflow internal constructor(
     private val conversationRepository: GroupConversationRepository,
     private val leaveGroup: LeaveGroupUseCase,
-    private val deleteLocalExpenseReceipts: DeleteLocalExpenseReceiptsUseCase
+    private val deleteLocalExpenseReceipts: DeleteLocalExpenseReceiptsUseCase,
+    private val deleteGroupKeys: DeleteGroupKeysUseCase
 ) : ConversationWorkflow<GroupAdministrationCommand.LeaveGroup, LeaveGroupWorkflow.Step, LeaveGroupWorkflow.Outcome> {
     override val commandType: KClass<GroupAdministrationCommand.LeaveGroup> =
         GroupAdministrationCommand.LeaveGroup::class
@@ -33,6 +35,7 @@ class LeaveGroupWorkflow internal constructor(
             is Step.LeaveGroup -> Outcome.MembershipEnded(leaveGroup(step.command.groupId, step.context).getOrThrow())
             is Step.EndLocalMembership -> {
                 conversationRepository.endLocalMembership(step.end).getOrThrow()
+                deleteGroupKeys(step.command.groupId).getOrThrow()
                 Outcome.LocalMembershipEnded
             }
             is Step.DeleteExpenseReceipts -> {

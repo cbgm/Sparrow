@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repos
 
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toDto
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
+import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.completePinnedContent
@@ -10,14 +11,13 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAdminContext
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinPacketRepository
-import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
 import com.cbgm.sparrow.protocol.message.GroupMessageContent
 import com.cbgm.sparrow.protocol.message.GroupMessageContentCodec
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder
 
 internal class GroupPinPacketRepositoryImpl(
-    private val groupCrypto: GroupCrypto,
+    private val signatureCrypto: DetachedSignatureCrypto,
     private val payloadEncoder: GroupProtocolPayloadEncoder,
     private val groupMessageContentCodec: GroupMessageContentCodec
 ) : GroupPinPacketRepository {
@@ -43,7 +43,7 @@ internal class GroupPinPacketRepositoryImpl(
                         pin.pinnedBySigningPublicKey?.takeIf { pin.messageId != null }?.copyOf() ?: byteArrayOf()
                 )
             val signature =
-                groupCrypto
+                signatureCrypto
                     .sign(
                         payload = encodedPayload(unsigned),
                         signingPrivateKey = context.signingKeyPair.privateKey
@@ -59,7 +59,7 @@ internal class GroupPinPacketRepositoryImpl(
     }
 
     override suspend fun verify(packet: GroupPinUpdatedPacket): Result<Unit> =
-        groupCrypto.verify(
+        signatureCrypto.verify(
             payload = encodedPayload(packet),
             signature = packet.adminSignature,
             signingPublicKey = packet.adminSigningPublicKey

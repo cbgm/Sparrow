@@ -3,7 +3,6 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
-import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
@@ -22,7 +21,7 @@ internal class GroupMembershipDeletionDataSource(
     private val packetBroadcaster: GroupPacketBroadcaster,
     private val administration: GroupMembershipAdministrationDataSource,
     private val membershipLock: GroupMembershipLock,
-    private val groupKeyStore: GroupKeyStore
+    private val groupKeyLocalDataSource: GroupKeyLocalDataSource
 ) {
     suspend fun deleteGroupConversation(
         groupId: String,
@@ -86,7 +85,7 @@ internal class GroupMembershipDeletionDataSource(
             packetBroadcaster.enqueueAll(packetsByContactId).getOrThrow()
 
             securityStore.deleteGroup(groupId)
-            groupKeyStore.deleteGroup(groupId)
+            groupKeyLocalDataSource.deleteGroup(groupId)
             membershipStore.deleteByGroupId(groupId)
             now
         }
@@ -131,7 +130,7 @@ internal class GroupMembershipDeletionDataSource(
             memberships.maxOfOrNull(GroupMembershipEntity::createdAtEpochMilliseconds) ?: 0L
         )
         securityStore.deleteGroup(groupId)
-        groupKeyStore.deleteGroup(groupId)
+        groupKeyLocalDataSource.deleteGroup(groupId)
         membershipStore.deleteByGroupId(groupId)
         return deletedAt
     }

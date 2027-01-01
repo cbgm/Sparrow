@@ -8,7 +8,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertNull
 
-class AndroidGroupKeyStoreTest {
+class AndroidGroupKeyLocalDataSourceTest {
     @Test
     fun storesGroupKeysEncryptedByGroupAndEpoch() =
         runTest {
@@ -17,7 +17,7 @@ class AndroidGroupKeyStoreTest {
                 createSparrowDataStore(
                     filePath = context.filesDir.resolve("group-key-test-${System.nanoTime()}.preferences_pb").absolutePath
                 )
-            val dataSource = AndroidGroupKeyStore(dataStore = dataStore)
+            val dataSource = AndroidGroupKeyLocalDataSource(dataStore = dataStore)
             val groupId = "storage-test-${System.currentTimeMillis()}"
             val firstKey = ByteArray(32) { 1 }
             val secondKey = ByteArray(32) { 2 }

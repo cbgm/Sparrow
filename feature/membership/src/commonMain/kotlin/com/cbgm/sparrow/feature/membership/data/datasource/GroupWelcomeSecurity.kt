@@ -4,8 +4,6 @@ import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
-import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
-import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
 import com.cbgm.sparrow.feature.membership.domain.policy.ConcurrentGroupEpochPolicy
@@ -15,10 +13,10 @@ import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder
 
 internal class GroupWelcomeSecurity(
-    private val groupCrypto: GroupCrypto,
+    private val groupCryptoDataSource: GroupCryptoDataSource,
     private val payloadEncoder: GroupProtocolPayloadEncoder,
     private val groupSecurityStore: GroupSecurityStoreDataSource,
-    private val groupKeyDataSource: GroupKeyStore
+    private val groupKeyLocalDataSource: GroupKeyLocalDataSource
 ) {
     suspend fun openWelcome(
         packet: GroupCreatedPacket,
@@ -79,7 +77,7 @@ internal class GroupWelcomeSecurity(
                 }
             }
 
-            groupCrypto
+            groupCryptoDataSource
                 .verify(
                     payload = payloadEncoder.encodeWelcome(packet),
                     signature = packet.ownerSignature,
@@ -107,14 +105,14 @@ internal class GroupWelcomeSecurity(
 
             val groupKey =
                 if (existingState == null || packet.epoch > existingState.currentEpoch || contested) {
-                    groupCrypto
+                    groupCryptoDataSource
                         .unwrapGroupKey(
                             wrappedGroupKey = packet.wrappedGroupKey,
                             localEncryptionPublicKey = localEncryptionKeyPair.publicKey,
                             localEncryptionPrivateKey = localEncryptionKeyPair.privateKey
                         ).getOrThrow()
                 } else {
-                    groupKeyDataSource
+                    groupKeyLocalDataSource
                         .load(packet.groupId, packet.epoch)
                         ?: error("Existing group key was not found")
                 }
@@ -166,7 +164,7 @@ internal class GroupWelcomeSecurity(
                 "Group welcome authority is not an admin"
             }
 
-            groupKeyDataSource
+            groupKeyLocalDataSource
                 .save(
                     groupId = packet.groupId,
                     epoch = packet.epoch,
@@ -208,7 +206,7 @@ internal class GroupWelcomeSecurity(
 
             // The previous epoch's key stays for messages that were sent just before the change.
             if (packet.epoch > INITIAL_EPOCH) {
-                groupKeyDataSource
+                groupKeyLocalDataSource
                     .deleteBefore(
                         groupId = packet.groupId,
                         epoch = packet.epoch - 1

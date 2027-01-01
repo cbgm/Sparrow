@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.feature.membership.crypto
+package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
 import com.ionspin.kotlin.crypto.box.Box
@@ -11,11 +11,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalUnsignedTypes::class)
-class SodiumGroupCryptoTest {
+class SodiumGroupCryptoDataSourceTest {
     @Test
     fun invitationChallengeUsesIndependentRandomBytes() =
         runTest {
-            val groupCrypto = SodiumGroupCrypto()
+            val groupCrypto = SodiumGroupCryptoDataSource()
             val first = groupCrypto.generateInvitationChallenge().getOrThrow()
             val second = groupCrypto.generateInvitationChallenge().getOrThrow()
 
@@ -27,7 +27,7 @@ class SodiumGroupCryptoTest {
     @Test
     fun wrapsSignsEncryptsAndDecryptsGroupMaterial() =
         runTest {
-            val groupCrypto = SodiumGroupCrypto()
+            val groupCrypto = SodiumGroupCryptoDataSource()
             val identity = generateIdentityKeys()
             val groupKey = groupCrypto.generateGroupKey().getOrThrow()
             val wrappedKey =
@@ -84,7 +84,7 @@ class SodiumGroupCryptoTest {
     @Test
     fun rejectsTamperedGroupCiphertextAndSignature() =
         runTest {
-            val groupCrypto = SodiumGroupCrypto()
+            val groupCrypto = SodiumGroupCryptoDataSource()
             val identity = generateIdentityKeys()
             val groupKey = groupCrypto.generateGroupKey().getOrThrow()
             val associatedData = "authenticated header".encodeToByteArray()

@@ -1,14 +1,15 @@
-package com.cbgm.sparrow.feature.membership.crypto
+package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
 import com.cbgm.sparrow.core.crypto.error.SignatureVerificationException
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.feature.membership.data.dto.GroupCiphertextDto
 import com.ionspin.kotlin.crypto.aead.AuthenticatedEncryptionWithAssociatedData
 import com.ionspin.kotlin.crypto.box.Box
 import com.ionspin.kotlin.crypto.signature.Signature
 import com.ionspin.kotlin.crypto.util.LibsodiumRandom
 
-class SodiumGroupCrypto : GroupCrypto {
+internal class SodiumGroupCryptoDataSource : GroupCryptoDataSource {
     @OptIn(ExperimentalUnsignedTypes::class)
     override suspend fun generateGroupKey(): Result<ByteArray> =
         safeSuspendCall(logFailure = false) {
@@ -71,7 +72,7 @@ class SodiumGroupCrypto : GroupCrypto {
         plaintext: ByteArray,
         associatedData: ByteArray,
         groupKey: ByteArray
-    ): Result<GroupCiphertext> =
+    ): Result<GroupCiphertextDto> =
         safeSuspendCall(logFailure = false) {
             require(plaintext.isNotEmpty()) { "Group-message plaintext must not be empty" }
             requireGroupKey(groupKey)
@@ -86,7 +87,7 @@ class SodiumGroupCrypto : GroupCrypto {
                     key = groupKey.toUByteArray()
                 )
 
-            GroupCiphertext(
+            GroupCiphertextDto(
                 nonce = nonce.toByteArray(),
                 ciphertext = ciphertext.toByteArray()
             )
@@ -94,7 +95,7 @@ class SodiumGroupCrypto : GroupCrypto {
 
     @OptIn(ExperimentalUnsignedTypes::class)
     override suspend fun decryptMessage(
-        ciphertext: GroupCiphertext,
+        ciphertext: GroupCiphertextDto,
         associatedData: ByteArray,
         groupKey: ByteArray
     ): Result<ByteArray> =

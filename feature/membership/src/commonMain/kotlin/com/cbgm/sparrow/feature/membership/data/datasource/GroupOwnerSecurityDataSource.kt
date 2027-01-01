@@ -4,8 +4,6 @@ import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
-import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
-import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.dto.CreatedGroupSecurityDto
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_OWNER_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
@@ -16,10 +14,10 @@ import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder
 
 /** The first epoch of a group this device owns: its key, its security state and the first welcomes. */
 internal class GroupOwnerSecurityDataSource(
-    private val groupCrypto: GroupCrypto,
+    private val groupCryptoDataSource: GroupCryptoDataSource,
     private val payloadEncoder: GroupProtocolPayloadEncoder,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val groupKeyStore: GroupKeyStore
+    private val groupKeyLocalDataSource: GroupKeyLocalDataSource
 ) {
     suspend fun initializeOwnedGroup(
         groupId: String,
@@ -33,7 +31,7 @@ internal class GroupOwnerSecurityDataSource(
                 check(
                     state.localRole.isGroupAdminRole() &&
                         state.localSigningPublicKey.contentEquals(localSigningKeyPair.publicKey) &&
-                        groupKeyStore.load(groupId, state.currentEpoch) != null
+                        groupKeyLocalDataSource.load(groupId, state.currentEpoch) != null
                 ) { "Existing group security state is not a usable local owner epoch" }
                 return@safeSuspendCall
             }
@@ -88,8 +86,8 @@ internal class GroupOwnerSecurityDataSource(
                 }
             val groupKey =
                 if (existingState == null) {
-                    groupCrypto.generateGroupKey().getOrThrow().also { generatedKey ->
-                        groupKeyStore
+                    groupCryptoDataSource.generateGroupKey().getOrThrow().also { generatedKey ->
+                        groupKeyLocalDataSource
                             .save(
                                 groupId = groupId,
                                 epoch = INITIAL_EPOCH,
@@ -97,7 +95,7 @@ internal class GroupOwnerSecurityDataSource(
                             )
                     }
                 } else {
-                    groupKeyStore
+                    groupKeyLocalDataSource
                         .load(groupId, INITIAL_EPOCH)
                         ?: error("Existing owner group key was not found")
                 }
@@ -111,7 +109,7 @@ internal class GroupOwnerSecurityDataSource(
             val packets =
                 recipients.associate { recipient ->
                     val wrappedGroupKey =
-                        groupCrypto
+                        groupCryptoDataSource
                             .wrapGroupKey(
                                 groupKey = groupKey,
                                 recipientEncryptionPublicKey = recipient.encryptionPublicKey
@@ -128,7 +126,7 @@ internal class GroupOwnerSecurityDataSource(
                             ownerSignature = UNSIGNED_PACKET_MARKER
                         )
                     val signature =
-                        groupCrypto
+                        groupCryptoDataSource
                             .sign(
                                 payload = payloadEncoder.encodeWelcome(unsignedPacket),
                                 signingPrivateKey = localSigningKeyPair.privateKey

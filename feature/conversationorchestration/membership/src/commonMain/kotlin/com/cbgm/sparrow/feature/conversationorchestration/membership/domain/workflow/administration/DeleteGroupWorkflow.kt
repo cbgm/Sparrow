@@ -9,6 +9,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.groupAdministrationLockKey
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupConversationRepository
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
+import com.cbgm.sparrow.feature.membership.domain.usecase.DeleteGroupKeysUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeleteGroupMembershipUseCase
 import kotlin.reflect.KClass
 
@@ -22,7 +23,8 @@ class DeleteGroupWorkflow internal constructor(
     private val conversationRepository: GroupConversationRepository,
     private val deleteConversationAttachments: DeleteConversationAttachmentsUseCase,
     private val deleteGroupMembership: DeleteGroupMembershipUseCase,
-    private val clearGroupState: ClearGroupStateUseCase
+    private val clearGroupState: ClearGroupStateUseCase,
+    private val deleteGroupKeys: DeleteGroupKeysUseCase
 ) : ConversationWorkflow<
         GroupAdministrationCommand.DeleteGroup,
         DeleteGroupWorkflow.Step,
@@ -51,6 +53,7 @@ class DeleteGroupWorkflow internal constructor(
                     step.command.groupId,
                     step.deletedAtEpochMilliseconds
                 ).getOrThrow()
+                deleteGroupKeys(step.command.groupId).getOrThrow()
                 Outcome.LocalConversationDeleted
             }
             is Step.ClearGroupState -> {

@@ -25,7 +25,7 @@ Do not move this decision into the transport layer. The transport layer should r
 
 ## Group encryption
 
-`SodiumGroupCrypto` uses:
+`SodiumGroupCryptoDataSource` uses:
 
 - 32-byte group keys;
 - XChaCha20-Poly1305-IETF for authenticated encryption;
@@ -40,7 +40,7 @@ Do not move this decision into the transport layer. The transport layer should r
 sequenceDiagram
     participant G as SendGroupMessageWorkflow
     participant SM as GroupSecurityRepositoryImpl
-    participant C as SodiumGroupCrypto
+    participant C as SodiumGroupCryptoDataSource
     participant O as ProtocolOutbox
 
     G->>SM: EncryptMessage step: GroupSecurityRepository.encryptMessage(groupId, messageId, timestamp, plaintext, signing key)

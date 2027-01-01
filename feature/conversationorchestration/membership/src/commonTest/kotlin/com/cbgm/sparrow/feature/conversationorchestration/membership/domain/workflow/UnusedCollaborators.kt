@@ -117,6 +117,8 @@ internal object UnusedGroupSecurity : GroupSecurityRepository {
     override suspend fun exportGroupKeys(): Result<List<GroupKeyMaterial>> = error(NOT_USED)
 
     override suspend fun restoreGroupKeys(keys: List<GroupKeyMaterial>): Result<Unit> = error(NOT_USED)
+
+    override suspend fun deleteGroupKeys(groupId: String): Result<Unit> = error(NOT_USED)
 }
 
 internal object UnusedSigningKeys : LocalIdentityKeyRepository {
