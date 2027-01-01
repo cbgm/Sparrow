@@ -83,6 +83,8 @@ di                   Koin modules
   interface for them in `:protocol` or `:core:util`.
 - **Only chats calls orchestration** (through its api module); `:shared` only wires it up. Every other feature reaches
   the network through messaging.
+- **No Gradle `api(...)` between orchestration modules.** Each one declares with `implementation` exactly the
+  orchestration modules it imports; nothing comes in transitively.
 - **Commit names** start with Add, Fix, Refactor or Remove.
 
 ## Naming
