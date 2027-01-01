@@ -11,18 +11,18 @@ internal class MessageSearchIndexDataSource(
     private val dao: MessageSearchDao
 ) {
     suspend fun deleteOutdated() {
-        dao.deleteEmbeddingsForOtherModels(SemanticSearchIndexConfig.VERSION)
+        dao.deleteEmbeddingsForOtherModels(SEMANTIC_SEARCH_INDEX_VERSION)
     }
 
     suspend fun progress(): SemanticSearchIndexProgress {
         val total = dao.getSearchableMessageCount()
-        val processed = dao.getIndexedMessageCount(SemanticSearchIndexConfig.VERSION).coerceAtMost(total)
+        val processed = dao.getIndexedMessageCount(SEMANTIC_SEARCH_INDEX_VERSION).coerceAtMost(total)
         return SemanticSearchIndexProgress(processed = processed, total = total)
     }
 
     suspend fun messagesToIndex(limit: Int): List<MessageToIndex> =
         dao.getMessagesMissingEmbedding(
-            modelVersion = SemanticSearchIndexConfig.VERSION,
+            modelVersion = SEMANTIC_SEARCH_INDEX_VERSION,
             limit = limit
         ).map { message -> MessageToIndex(messageId = message.messageId, text = message.toEmbeddingText()) }
 
@@ -30,7 +30,7 @@ internal class MessageSearchIndexDataSource(
         dao.upsertEmbedding(
             MessageSearchEmbeddingEntity(
                 messageId = messageId,
-                modelVersion = SemanticSearchIndexConfig.VERSION,
+                modelVersion = SEMANTIC_SEARCH_INDEX_VERSION,
                 embedding = EmbeddingCodecMapper.encode(embedding)
             )
         )
@@ -40,3 +40,9 @@ internal class MessageSearchIndexDataSource(
         dao.deleteAllEmbeddings()
     }
 }
+
+/**
+ * Version 2 embeds message metadata (sender and conversation) together with message text.
+ * Changing the indexed representation must bump this version so the derived index rebuilds.
+ */
+internal const val SEMANTIC_SEARCH_INDEX_VERSION = 2

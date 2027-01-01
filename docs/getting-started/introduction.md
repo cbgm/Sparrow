@@ -77,9 +77,9 @@ Ed25519 `publicKey`) and then `/v1/control-planes`, a signed envelope:
 }
 ```
 
-`SignedControlPlaneDirectoryVerifier` checks the signature over the canonical payload, the timestamps
+`ControlPlaneDirectoryVerificationDataSource` checks the signature over the canonical payload, the timestamps
 (at most 24 h validity), HTTPS origins and that each `controlPlaneId` matches its key.
-`VerifiedControlPlaneDirectoryState` pins the directory key on the first verified snapshot and
+`VerifiedControlPlaneDirectoryLocalDataSource` pins the directory key on the first verified snapshot and
 refuses a different key later, rejects version rollbacks and reinstated revoked IDs, and keeps the
 last verified snapshot for offline starts. Removing the directory in Settings forgets the pin. An
 unsigned `{"controlPlanes": [...]}` list is only accepted as a one-time manual import in Settings

@@ -39,11 +39,11 @@ flowchart LR
 
 The exact Sparrow pieces are implemented by classes such as:
 
-- `ControlPlaneDirectorySynchronizer` — loads the external Control Plane directory;
-- `SignedDirectoryControlPlaneCandidateVerifier` — verifies Control Plane candidates;
-- `HttpNodeDirectoryRemoteDataSource` / `NodeDirectoryVerifier` — obtains and verifies signed Community Node descriptors;
+- `ControlPlaneDirectorySyncDataSource` — loads the external Control Plane directory;
+- `SignedDirectoryControlPlaneCandidateRemoteDataSource` — verifies Control Plane candidates;
+- `HttpNodeDirectoryRemoteDataSource` / `NodeDirectoryVerificationDataSource` — obtains and verifies signed Community Node descriptors;
 - `HomeNodeConnection` — selects the home node and fails over between nodes;
-- `FailedNodeTracker` — keeps temporarily failed nodes out of immediate reselection;
+- `FailedNodeLocalDataSource` — keeps temporarily failed nodes out of immediate reselection;
 - `CircuitRunner` — keeps a circuit through relays, starting at the home node;
 - `NodeRegistrationAgent` — registers/heartbeats a Community Node against reachable Control Planes;
 - `MailboxStorage` / `PostgresMailboxStore` — store offline encrypted envelopes.

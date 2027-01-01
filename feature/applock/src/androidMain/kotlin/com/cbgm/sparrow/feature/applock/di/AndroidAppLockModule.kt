@@ -1,16 +1,16 @@
 package com.cbgm.sparrow.feature.applock.di
 
 import com.cbgm.sparrow.feature.applock.data.datasource.AppDataWipeDataSource
-import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsCipher
+import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsCipherDataSource
 import com.cbgm.sparrow.feature.applock.device.AndroidAppDataWipeDataSource
-import com.cbgm.sparrow.feature.applock.device.AndroidAppLockSettingsCipher
+import com.cbgm.sparrow.feature.applock.device.AndroidAppLockSettingsCipherDataSource
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 actual val platformAppLockModule =
     module {
-        single<AppLockSettingsCipher> { AndroidAppLockSettingsCipher() }
+        single<AppLockSettingsCipherDataSource> { AndroidAppLockSettingsCipherDataSource() }
         single<AppDataWipeDataSource> {
-            AndroidAppDataWipeDataSource(context = androidContext(), cipher = get(), databaseKey = get())
+            AndroidAppDataWipeDataSource(context = androidContext(), appLockSettingsCipherDataSource = get(), databaseKey = get())
         }
     }

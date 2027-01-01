@@ -12,7 +12,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 internal class GroupMemberPromotionDataSource(
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val membershipLock: GroupMembershipLock,
+    private val groupMembershipLockDataSource: GroupMembershipLockDataSource,
     private val epochDataSource: GroupEpochDataSource
 ) {
     suspend fun promoteMember(
@@ -24,7 +24,7 @@ internal class GroupMemberPromotionDataSource(
         safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             require(contactId.isNotBlank()) { "Contact ID must not be blank" }
-            membershipLock.withLock {
+            groupMembershipLockDataSource.withLock {
                 promoteMemberLocked(groupId, contactId, context, localIdentity = localIdentity)
             }
         }
@@ -75,7 +75,7 @@ internal class GroupMemberPromotionDataSource(
     ): Result<Unit> =
         safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
-            membershipLock.withLock {
+            groupMembershipLockDataSource.withLock {
                 val state = securityStore.findState(groupId) ?: return@withLock
                 if (!state.localRole.isGroupAdminRole() || state.currentEpoch != expectedEpoch) return@withLock
                 val updatedAt = maxOf(context.createdAtEpochMilliseconds, SystemClock.nowEpochMilliseconds())

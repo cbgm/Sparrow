@@ -14,8 +14,8 @@ internal class GroupOwnerWelcomeDataSource(
     private val epoch: GroupEpochDataSource,
     private val ownerSecurity: GroupOwnerSecurityDataSource,
     private val epochSecurity: GroupEpochSecurityDataSource,
-    private val broadcaster: GroupPacketBroadcaster,
-    private val lock: GroupMembershipLock
+    private val groupPacketBroadcastDataSource: GroupPacketBroadcastDataSource,
+    private val groupMembershipLockDataSource: GroupMembershipLockDataSource
 ) {
     suspend fun sendWelcome(
         sourceId: String,
@@ -26,7 +26,7 @@ internal class GroupOwnerWelcomeDataSource(
         memberPhoneNumber: String,
         updatedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
-    ) = lock.withLock {
+    ) = groupMembershipLockDataSource.withLock {
         val handshake = requireNotNull(store.findBySourceInvitationId(sourceId)) {
             "Group membership handshake was not found"
         }
@@ -78,7 +78,7 @@ internal class GroupOwnerWelcomeDataSource(
                 memberKeys = epoch.createMemberKeys(handshake.groupId, 1, participants),
                 recipients = recipients,
                 localSigningKeyPair = localSigning
-            ).getOrThrow().also { created -> broadcaster.enqueueAll(created.welcomePacketsByContactId).getOrThrow() }
+            ).getOrThrow().also { created -> groupPacketBroadcastDataSource.enqueueAll(created.welcomePacketsByContactId).getOrThrow() }
         } else if (current.isEmpty() && currentState.currentEpoch == 1) {
             // Creation has already persisted the owner-only first epoch and key.
             // Admit the first member to that SAME epoch, including recovery if
@@ -91,7 +91,7 @@ internal class GroupOwnerWelcomeDataSource(
                 memberKeys = epoch.createMemberKeys(handshake.groupId, 1, participants),
                 recipients = recipients,
                 localSigningKeyPair = localSigning
-            ).getOrThrow().also { created -> broadcaster.enqueueAll(created.welcomePacketsByContactId).getOrThrow() }
+            ).getOrThrow().also { created -> groupPacketBroadcastDataSource.enqueueAll(created.welcomePacketsByContactId).getOrThrow() }
         } else {
             // The rotation queues its welcomes in the same transaction as the new epoch.
             epochSecurity.rotateOwnedGroup(

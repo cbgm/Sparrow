@@ -4,6 +4,7 @@ import com.cbgm.sparrow.feature.messaging.data.dto.NodeCapabilityDto
 import com.cbgm.sparrow.feature.messaging.data.dto.NodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SignedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SparrowNodeDescriptorDto
+import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
 import com.cbgm.sparrow.feature.messaging.domain.model.GatewayNode
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.model.toGatewayNode
@@ -13,7 +14,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PreferredNodeSelectionTest {
-    private val selector = NodeEndpointSelector(TransportConfig())
+    private val selector = NodeEndpointSelectionDataSource(TransportConfigDto())
     private val directory =
         SignedNodeDirectoryDto(
             directory =
@@ -79,7 +80,7 @@ class PreferredNodeSelectionTest {
             clientEndpoint = "wss://$nodeId.example.org/v1/gateway",
             mailboxEndpoint = "https://$nodeId.example.org/mailbox",
             identityPublicKey = byteArrayOf(),
-            protocolVersions = setOf(TransportConfig().supportedProtocolVersion),
+            protocolVersions = setOf(TransportConfigDto().supportedProtocolVersion),
             capabilities = setOf(NodeCapabilityDto.GATEWAY),
             validUntilEpochMilliseconds = 1L,
             signature = byteArrayOf()

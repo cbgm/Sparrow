@@ -72,7 +72,7 @@ class HttpMailboxRemoteDataSourceTest {
                         install(ContentNegotiation) { json(createGatewayJson()) }
                     },
                     createGatewayJson(),
-                    MailboxCreationWorkSolver(Sha256CryptoHash())
+                    MailboxCreationWorkDataSource(Sha256CryptoHash())
                 )
 
             assertIs<MailboxNodeUnavailableException>(gateway.pending(credential).exceptionOrNull())
@@ -121,7 +121,7 @@ class HttpMailboxRemoteDataSourceTest {
                         install(ContentNegotiation) { json(createGatewayJson()) }
                     },
                     createGatewayJson(),
-                    MailboxCreationWorkSolver(Sha256CryptoHash())
+                    MailboxCreationWorkDataSource(Sha256CryptoHash())
                 )
 
             val envelopes = gateway.pending(credential).getOrThrow()
@@ -155,7 +155,7 @@ class HttpMailboxRemoteDataSourceTest {
                 HttpMailboxRemoteDataSource(
                     HttpClient(engine) { install(ContentNegotiation) { json(createGatewayJson()) } },
                     createGatewayJson(),
-                    MailboxCreationWorkSolver(Sha256CryptoHash()),
+                    MailboxCreationWorkDataSource(Sha256CryptoHash()),
                     circuitSlot = { contactId -> if (contactId == "contact-box-a") 0 else 1 }
                 )
 
@@ -183,7 +183,7 @@ class HttpMailboxRemoteDataSourceTest {
                 HttpMailboxRemoteDataSource(
                     HttpClient(engine) { install(ContentNegotiation) { json(createGatewayJson()) } },
                     createGatewayJson(),
-                    MailboxCreationWorkSolver(Sha256CryptoHash()),
+                    MailboxCreationWorkDataSource(Sha256CryptoHash()),
                     circuitSlot = { contactId -> if (contactId == "contact-box-a") 0 else 1 }
                 )
 
@@ -202,14 +202,14 @@ class HttpMailboxRemoteDataSourceTest {
                 install(ContentNegotiation) { json(createGatewayJson()) }
             },
             createGatewayJson(),
-            MailboxCreationWorkSolver(Sha256CryptoHash())
+            MailboxCreationWorkDataSource(Sha256CryptoHash())
         )
 
     private fun gateway(status: HttpStatusCode) =
         HttpMailboxRemoteDataSource(
             HttpClient(MockEngine { respond(content = "", status = status) }) { expectSuccess = true },
             createGatewayJson(),
-            MailboxCreationWorkSolver(Sha256CryptoHash())
+            MailboxCreationWorkDataSource(Sha256CryptoHash())
         )
 
     private val credential =

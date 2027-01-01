@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.datasource
 
 import com.cbgm.sparrow.core.util.time.SystemClock
+import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.model.TransportConnectionState
 import com.cbgm.sparrow.feature.messaging.domain.model.TransportDiagnostics
@@ -12,20 +13,20 @@ import kotlinx.coroutines.flow.StateFlow
  */
 internal class TransportDiagnosticsDataSource(
     private val controlPlaneConfiguration: ControlPlaneLocalDataSource,
-    transportConfig: TransportConfig
+    transportConfigDto: TransportConfigDto
 ) {
     private var resolvedEndpoints: List<NodeEndpoint> = emptyList()
 
     private val failedNodeTracker =
-        FailedNodeTracker(
-            cooldownMilliseconds = transportConfig.failedNodeCooldownMilliseconds,
+        FailedNodeLocalDataSource(
+            cooldownMilliseconds = transportConfigDto.failedNodeCooldownMilliseconds,
             now = SystemClock::nowEpochMilliseconds
         )
 
     private val state =
-        TransportDiagnosticsState(
+        TransportDiagnosticsLocalDataSource(
             registryUrl = controlPlaneConfiguration.activeEndpoint.value?.baseUrl,
-            missingNodeCooldownMilliseconds = transportConfig.failedNodeCooldownMilliseconds,
+            missingNodeCooldownMilliseconds = transportConfigDto.failedNodeCooldownMilliseconds,
             now = SystemClock::nowEpochMilliseconds
         )
 

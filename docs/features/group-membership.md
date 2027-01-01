@@ -14,11 +14,11 @@
 State/protocol/security:
 
 - `GroupMembershipStatusMapper`
-- `GroupMembershipLock`
+- `GroupMembershipLockDataSource`
 - `GroupMembershipPacketDataSource`
 - `GroupMembershipPayloadMapper`
 - `GroupSecurityRepositoryImpl`
-- `GroupWelcomeSecurity`
+- `GroupWelcomeSecurityDataSource`
 
 Repositories/datasources:
 

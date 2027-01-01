@@ -5,12 +5,13 @@ import com.cbgm.sparrow.core.crypto.transport.TransportEncryptionMode
 import com.cbgm.sparrow.core.crypto.transport.TransportMessageCipher
 import com.cbgm.sparrow.core.crypto.transport.TransportPayloadCodec
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.feature.messaging.data.dto.InvitationLetterDto
+import com.cbgm.sparrow.feature.messaging.data.dto.UnsignedInvitationLetterDto
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.InvalidInvitationLetterException
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationLetterContent
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationRouteMissingException
 import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /** Invitation letters signed with the device key and sealed with the transport cipher. */
@@ -106,31 +107,4 @@ internal class InvitationLetterDataSource(
         const val BOOTSTRAP_ROUTING_ID_PREFIX = "scphone1_"
         const val ENVELOPE_LIFETIME_MILLISECONDS = 7L * 24L * 60L * 60L * 1_000L
     }
-}
-
-@Serializable
-internal class UnsignedInvitationLetterDto(
-    val senderRoutingId: String,
-    val recipientRoutingId: String,
-    val signingPublicKey: ByteArray,
-    val payload: String,
-    val createdAtEpochMilliseconds: Long
-) {
-    fun signed(signature: ByteArray): InvitationLetterDto =
-        InvitationLetterDto(senderRoutingId, recipientRoutingId, signingPublicKey, payload, createdAtEpochMilliseconds, signature)
-}
-
-@Serializable
-internal class InvitationLetterDto(
-    val senderRoutingId: String,
-    val recipientRoutingId: String,
-    val signingPublicKey: ByteArray,
-    val payload: String,
-    val createdAtEpochMilliseconds: Long,
-    val signature: ByteArray
-) {
-    fun unsigned(): UnsignedInvitationLetterDto =
-        UnsignedInvitationLetterDto(senderRoutingId, recipientRoutingId, signingPublicKey, payload, createdAtEpochMilliseconds)
-
-    override fun toString(): String = "InvitationLetterDto(redacted)"
 }

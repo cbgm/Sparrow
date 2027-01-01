@@ -17,13 +17,13 @@ import kotlinx.serialization.json.Json
 
 /**
  * Looks up the invitation route of a phone alias or a device routing ID at the user's Control Planes, one after the
- * other, through the relays of the Control Plane client ([com.cbgm.sparrow.feature.messaging.data.datasource.OnionRelayEngine]):
+ * other, through the relays of the Control Plane client ([com.cbgm.sparrow.feature.messaging.data.datasource.OnionRelayEngineDataSource]):
  * the presence directory does not see who asks. Every lookup is paid with the mailbox proof of work.
  */
 internal class InvitationRouteRemoteDataSource(
     private val controlPlaneHttpClient: HttpClient,
     private val controlPlaneConfiguration: ControlPlaneLocalDataSource,
-    private val work: MailboxCreationWorkSolver,
+    private val mailboxCreationWorkDataSource: MailboxCreationWorkDataSource,
     private val json: Json
 ) {
     /**
@@ -53,7 +53,7 @@ internal class InvitationRouteRemoteDataSource(
                 controlPlaneHttpClient
                     .post("${baseUrl.trimEnd('/')}$PATH") {
                         contentType(ContentType.Application.Json)
-                        setBody(json.encodeToString(InvitationRouteLookupDto(routingId, work.solve())))
+                        setBody(json.encodeToString(InvitationRouteLookupDto(routingId, mailboxCreationWorkDataSource.solve())))
                     }.bodyAsText()
             Answer.Found(json.decodeFromString<InvitationRouteResultDto>(body))
         } catch (cancellation: CancellationException) {

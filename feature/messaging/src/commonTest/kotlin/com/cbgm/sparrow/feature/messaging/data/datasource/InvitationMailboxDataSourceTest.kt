@@ -34,7 +34,7 @@ class InvitationMailboxDataSourceTest {
                     override suspend fun getLocalBootstrapRoutingId(): Result<String> = error("not used")
                 },
             mailboxDataSource = mailboxes,
-            store = store,
+            invitationMailboxLocalDataSource = store,
             now = { now }
         )
 
@@ -103,7 +103,7 @@ class InvitationMailboxDataSourceTest {
             assertTrue(renewal.current().isFailure)
         }
 
-    private class MemoryStore : InvitationMailboxStore {
+    private class MemoryStore : InvitationMailboxLocalDataSource {
         var mailboxes: List<LocalMailboxCredential> = emptyList()
 
         override suspend fun all(): List<LocalMailboxCredential> = mailboxes

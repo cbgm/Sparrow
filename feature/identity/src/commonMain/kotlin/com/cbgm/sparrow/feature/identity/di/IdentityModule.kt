@@ -7,7 +7,7 @@ import com.cbgm.sparrow.feature.identity.data.datasource.IdentityAcknowledgement
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityExchangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityExchangeStoreDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityKeyDataSource
-import com.cbgm.sparrow.feature.identity.data.datasource.IdentityLocalResetHandler
+import com.cbgm.sparrow.feature.identity.data.datasource.IdentityResetLocalDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityVerificationDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentityKeyDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentityProfileDataSource
@@ -148,7 +148,7 @@ val identityModule =
         }
         single<IdentityKeyDataSource> { SodiumIdentityKeyDataSource() }
         single<LocalIdentityChangeHandler> {
-            IdentityLocalResetHandler(localIdentityDataResetter = get())
+            IdentityResetLocalDataSource(localIdentityDataResetter = get())
         }
         singleOf(::LocalIdentitySharingDataSource)
         singleOf(::LocalIdentitySharingRepositoryImpl) { bind<LocalIdentitySharingRepository>() }

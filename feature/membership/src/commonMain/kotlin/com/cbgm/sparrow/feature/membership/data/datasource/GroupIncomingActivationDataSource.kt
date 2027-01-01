@@ -16,7 +16,7 @@ internal class GroupIncomingActivationDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val protocolOutbox: ProtocolOutbox,
-    private val lock: GroupMembershipLock
+    private val groupMembershipLockDataSource: GroupMembershipLockDataSource
 ) {
     suspend fun authorize(
         packet: GroupMemberActivatedPacket,
@@ -53,7 +53,7 @@ internal class GroupIncomingActivationDataSource(
         memberContactId: String?,
         receivedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
-    ): Boolean = lock.withLock {
+    ): Boolean = groupMembershipLockDataSource.withLock {
         val local = authorize(packet, ownerContactId, ownerSigningPublicKey, transportMode, localIdentity = localIdentity)
         if (local) {
             check(packet.activationRound == GroupMemberActivatedPacket.FINAL_ROUND) {

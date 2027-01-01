@@ -4,7 +4,9 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
+import com.cbgm.sparrow.feature.messaging.data.dto.CachedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SignedNodeDirectoryDto
+import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
 import kotlinx.coroutines.CancellationException
@@ -19,12 +21,12 @@ import kotlin.time.Duration.Companion.milliseconds
 internal class DirectoryNodeEndpointRemoteDataSource(
     private val source: NodeDirectoryRemoteDataSource,
     private val json: Json,
-    private val cache: NodeDirectoryCache,
-    private val verifier: NodeDirectoryVerifier,
-    private val config: TransportConfig,
+    private val nodeDirectoryCacheDataSource: NodeDirectoryCacheDataSource,
+    private val nodeDirectoryVerificationDataSource: NodeDirectoryVerificationDataSource,
+    private val transportConfigDto: TransportConfigDto,
     private val controlPlaneConfiguration: ControlPlaneLocalDataSource,
-    private val endpointSelector: NodeEndpointSelector,
-    private val controlPlaneDirectorySynchronizer: ControlPlaneDirectorySynchronizer? = null,
+    private val nodeEndpointSelectionDataSource: NodeEndpointSelectionDataSource,
+    private val controlPlaneDirectorySyncDataSource: ControlPlaneDirectorySyncDataSource? = null,
     private val now: () -> Long = SystemClock::nowEpochMilliseconds,
     private val preferences: TransportPreferencesLocalDataSource? = null
 ) : NodeEndpointRemoteDataSource {
@@ -59,24 +61,24 @@ internal class DirectoryNodeEndpointRemoteDataSource(
             }
 
             resolutionMutex.withLock {
-                val cached = cache.read()
+                val cached = nodeDirectoryCacheDataSource.read()
                 val cachedDirectory = cached?.decode()
-                val trustedRootNodeId = config.trustedRegistryRootNodeId ?: cached?.trustedRootForSource()
+                val trustedRootNodeId = transportConfigDto.trustedRegistryRootNodeId ?: cached?.trustedRootForSource()
                 if (cachedDirectory == null || trustedRootNodeId == null || !isCachedSourceConfigured(cached)) {
                     return@withLock null
                 }
-                verifier
+                nodeDirectoryVerificationDataSource
                     .verify(
                         signedDirectory = cachedDirectory,
                         trustedRootNodeId = trustedRootNodeId,
-                        supportedProtocolVersion = config.supportedProtocolVersion,
+                        supportedProtocolVersion = transportConfigDto.supportedProtocolVersion,
                         nowEpochMilliseconds = now(),
                         allowDirectoryExpiredUntilEpochMilliseconds =
                             cachedDirectory.directory.validUntilEpochMilliseconds +
-                                config.cachedDirectoryGraceMilliseconds,
-                        descriptorExpiryGraceMilliseconds = config.cachedDirectoryGraceMilliseconds
+                                transportConfigDto.cachedDirectoryGraceMilliseconds,
+                        descriptorExpiryGraceMilliseconds = transportConfigDto.cachedDirectoryGraceMilliseconds
                     ).getOrNull() ?: return@withLock null
-                endpointSelector.select(cachedDirectory, localRoutingId, preferredNodeId())
+                nodeEndpointSelectionDataSource.select(cachedDirectory, localRoutingId, preferredNodeId())
             }
         }
 
@@ -84,18 +86,18 @@ internal class DirectoryNodeEndpointRemoteDataSource(
         localRoutingId: String,
         forceRefresh: Boolean
     ): List<NodeEndpoint> {
-        val cached = cache.read()
+        val cached = nodeDirectoryCacheDataSource.read()
         val cachedDirectory = cached?.decode()
         val currentTime = now()
         val trustedRootNodeId =
-            config.trustedRegistryRootNodeId ?: cached?.trustedRootForSource()
+            transportConfigDto.trustedRegistryRootNodeId ?: cached?.trustedRootForSource()
 
         val cachedSourceIsConfigured = isCachedSourceConfigured(cached)
         if (
             !forceRefresh && cachedSourceIsConfigured &&
             isReusable(cachedDirectory, trustedRootNodeId, currentTime)
         ) {
-            return endpointSelector.select(checkNotNull(cachedDirectory), localRoutingId, preferredNodeId())
+            return nodeEndpointSelectionDataSource.select(checkNotNull(cachedDirectory), localRoutingId, preferredNodeId())
         }
 
         val selectedDirectory =
@@ -111,7 +113,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
                     remoteError = remoteError
                 )
             }
-        return endpointSelector.select(selectedDirectory, localRoutingId, preferredNodeId())
+        return nodeEndpointSelectionDataSource.select(selectedDirectory, localRoutingId, preferredNodeId())
     }
 
     private suspend fun preferredNodeId(): String? = preferences?.observePreferredNode()?.first()
@@ -139,7 +141,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
         val initialResult = fetchFromCurrentControlPlanes(cached, currentTime)
         if (initialResult.isSuccess) return initialResult
 
-        val synchronizer = controlPlaneDirectorySynchronizer ?: return initialResult
+        val synchronizer = controlPlaneDirectorySyncDataSource ?: return initialResult
         if (controlPlaneConfiguration.directoryUrl.value == null) return initialResult
         if (currentTime - lastDirectoryRecoveryAttemptEpochMilliseconds < DIRECTORY_RECOVERY_RETRY_MILLISECONDS) {
             return initialResult
@@ -218,12 +220,12 @@ internal class DirectoryNodeEndpointRemoteDataSource(
             return false
         }
         val cacheAge = currentTime - cachedDirectory.directory.generatedAtEpochMilliseconds
-        return cacheAge < config.directoryRefreshIntervalMilliseconds &&
-            verifier
+        return cacheAge < transportConfigDto.directoryRefreshIntervalMilliseconds &&
+            nodeDirectoryVerificationDataSource
                 .verify(
                     signedDirectory = cachedDirectory,
                     trustedRootNodeId = trustedRootNodeId,
-                    supportedProtocolVersion = config.supportedProtocolVersion,
+                    supportedProtocolVersion = transportConfigDto.supportedProtocolVersion,
                     nowEpochMilliseconds = currentTime
                 ).isSuccess
     }
@@ -236,11 +238,11 @@ internal class DirectoryNodeEndpointRemoteDataSource(
         source.fetch(endpoint.baseUrl).mapCatching { encodedDirectory ->
             val remoteDirectory = json.decodeFromString<SignedNodeDirectoryDto>(encodedDirectory)
             val rootNodeId = trustedRoot(endpoint, remoteDirectory, cached)
-            verifier
+            nodeDirectoryVerificationDataSource
                 .verify(
                     signedDirectory = remoteDirectory,
                     trustedRootNodeId = rootNodeId,
-                    supportedProtocolVersion = config.supportedProtocolVersion,
+                    supportedProtocolVersion = transportConfigDto.supportedProtocolVersion,
                     nowEpochMilliseconds = currentTime
                 ).getOrThrow()
             cacheVerifiedDirectory(endpoint, remoteDirectory, rootNodeId, cached)
@@ -264,10 +266,10 @@ internal class DirectoryNodeEndpointRemoteDataSource(
         ) {
             require(directoryRoot != null) { "Discovered Control Plane has no verified identity" }
             require(
-                config.trustedRegistryRootNodeId == null ||
-                    config.trustedRegistryRootNodeId == directoryRoot
+                transportConfigDto.trustedRegistryRootNodeId == null ||
+                    transportConfigDto.trustedRegistryRootNodeId == directoryRoot
             ) { "Control Plane identity conflicts with explicitly pinned root" }
-            val remoteRoot = verifier.rootNodeId(remoteDirectory).getOrThrow()
+            val remoteRoot = nodeDirectoryVerificationDataSource.rootNodeId(remoteDirectory).getOrThrow()
             require(remoteRoot == directoryRoot) { "Discovered Control Plane signing root does not match directory" }
             val previousRoot = cached?.trustedRootFor(endpoint.baseUrl)
             require(previousRoot == null || previousRoot == directoryRoot) {
@@ -275,7 +277,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
             }
             return directoryRoot
         }
-        config.trustedRegistryRootNodeId?.let { return it }
+        transportConfigDto.trustedRegistryRootNodeId?.let { return it }
         val previousRoot =
             cached?.trustedRootFor(endpoint.baseUrl)
                 ?: cached?.takeIf { it.sourceControlPlaneBaseUrl == endpoint.baseUrl }
@@ -286,7 +288,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
             // may legitimately have a new registry signing root. The replacement is
             // only persisted AFTER the complete new directory passes verification.
             // A hard-pinned root is handled above and can never be replaced here.
-            val remoteRoot = verifier.rootNodeId(remoteDirectory).getOrThrow()
+            val remoteRoot = nodeDirectoryVerificationDataSource.rootNodeId(remoteDirectory).getOrThrow()
             if (previousRoot == remoteRoot) return previousRoot
             if (
                 endpoint.baseUrl.startsWith("https://") &&
@@ -302,7 +304,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
             return previousRoot
         }
 
-        val remoteRoot = verifier.rootNodeId(remoteDirectory).getOrThrow()
+        val remoteRoot = nodeDirectoryVerificationDataSource.rootNodeId(remoteDirectory).getOrThrow()
         // Legacy caches lack source provenance. Keep their root when it matches,
         // but do not incorrectly bind A's root to a different Control Plane B.
         if (cached?.sourceControlPlaneBaseUrl == null &&
@@ -336,7 +338,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
                 }
             }
             trustedRoots[endpoint.baseUrl] = rootNodeId
-            cache.write(
+            nodeDirectoryCacheDataSource.write(
                 CachedNodeDirectoryDto(
                     encodedDirectory = json.encodeToString(remoteDirectory),
                     trustedRootNodeId = rootNodeId,
@@ -360,16 +362,16 @@ internal class DirectoryNodeEndpointRemoteDataSource(
         val fallbackRootNodeId = trustedRootNodeId ?: throw remoteError
         val cacheExpiry =
             fallbackDirectory.directory.validUntilEpochMilliseconds +
-                config.cachedDirectoryGraceMilliseconds
+                transportConfigDto.cachedDirectoryGraceMilliseconds
 
-        verifier
+        nodeDirectoryVerificationDataSource
             .verify(
                 signedDirectory = fallbackDirectory,
                 trustedRootNodeId = fallbackRootNodeId,
-                supportedProtocolVersion = config.supportedProtocolVersion,
+                supportedProtocolVersion = transportConfigDto.supportedProtocolVersion,
                 nowEpochMilliseconds = currentTime,
                 allowDirectoryExpiredUntilEpochMilliseconds = cacheExpiry,
-                descriptorExpiryGraceMilliseconds = config.cachedDirectoryGraceMilliseconds
+                descriptorExpiryGraceMilliseconds = transportConfigDto.cachedDirectoryGraceMilliseconds
             ).getOrElse { throw remoteError }
 
         logger.warn {

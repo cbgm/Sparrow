@@ -3,7 +3,10 @@ package com.cbgm.sparrow.feature.messaging.data.datasource
 import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.core.crypto.sealing.SealedMessageCipher
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.feature.messaging.data.dto.PhoneAttestationRequestDto
+import com.cbgm.sparrow.feature.messaging.data.dto.PhoneSlotRequestDto
 import com.cbgm.sparrow.feature.messaging.data.dto.PhoneVerificationSlot
+import com.cbgm.sparrow.feature.messaging.data.dto.SealedPhoneAttestationRequestDto
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpointStatus
 import io.ktor.client.HttpClient
@@ -117,9 +120,9 @@ class PhoneAttestationRemoteDataSourceTest {
             signatureCrypto = signatures,
             cipher = cipher,
             json = Json,
-            work = MailboxCreationWorkSolver(Sha256(), bits = 0),
-            relays =
-                object : RelayDirectoryLoader {
+            mailboxCreationWorkDataSource = MailboxCreationWorkDataSource(Sha256(), bits = 0),
+            relayDirectoryDataSource =
+                object : RelayDirectoryDataSource {
                     override suspend fun ensureRelays() {
                         relaysLoaded++
                     }

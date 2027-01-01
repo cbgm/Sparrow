@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.embedding.di
 
-import com.cbgm.sparrow.feature.embedding.data.datasource.LocalEmbeddingSettingsStorage
+import com.cbgm.sparrow.feature.embedding.data.datasource.EmbeddingSettingsLocalDataSource
 import com.cbgm.sparrow.feature.embedding.data.repository.LocalEmbeddingRepositoryImpl
 import com.cbgm.sparrow.feature.embedding.domain.repository.LocalEmbeddingRepository
 import com.cbgm.sparrow.feature.embedding.domain.usecase.EmbedTextUseCase
@@ -11,12 +11,12 @@ import org.koin.dsl.module
 
 val embeddingModule =
     module {
-        single { LocalEmbeddingSettingsStorage(dataStore = get()) }
+        single { EmbeddingSettingsLocalDataSource(dataStore = get()) }
         single<LocalEmbeddingRepository> {
             LocalEmbeddingRepositoryImpl(
-                settingsDataSource = get(),
+                embeddingSettingsLocalDataSource = get(),
                 modelDataSource = get(),
-                embedder = get(),
+                textEmbeddingLocalDataSource = get(),
                 applicationScope = get()
             )
         }

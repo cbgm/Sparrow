@@ -4,6 +4,8 @@ import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.messaging.data.datasource.HttpBlobRemoteDataSource.Companion.CHUNK_BYTES
 import com.cbgm.sparrow.feature.messaging.data.datasource.HttpBlobRemoteDataSource.Companion.MAXIMUM_ATTEMPTS
+import com.cbgm.sparrow.feature.messaging.data.dto.FileTransferRequestDto
+import com.cbgm.sparrow.feature.messaging.data.dto.FileTransferResponseDto
 import com.cbgm.sparrow.feature.messaging.data.dto.MailboxCreationWorkDto
 import com.cbgm.sparrow.feature.messaging.domain.model.BlobUpload
 import com.cbgm.sparrow.feature.messaging.domain.model.FileTransferFailedException
@@ -16,15 +18,15 @@ import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Blobs in chunks of [CHUNK_BYTES], each transfer through a circuit of its own ([FileTransfers]). A new blob is
+ * Blobs in chunks of [CHUNK_BYTES], each transfer through a circuit of its own ([FileTransferDataSource]). A new blob is
  * opened, paid with a proof of work, at the session node at the end of the circuit; nothing there names the sender.
  * A transfer that breaks off goes on with the chunks still missing, through a new circuit, up to [MAXIMUM_ATTEMPTS]
  * times. The last chunk is padded with random bytes to a size class, so a node sees only roughly how large a file is.
  */
 internal class HttpBlobRemoteDataSource(
-    private val transfers: FileTransfers,
+    private val fileTransferDataSource: FileTransferDataSource,
     private val json: Json,
-    private val creationWork: MailboxCreationWorkSolver,
+    private val mailboxCreationWorkDataSource: MailboxCreationWorkDataSource,
     private val cryptoHash: CryptoHash,
     private val nodeEndpointDataSource: NodeEndpointRemoteDataSource,
     private val routingIdDataSource: RoutingIdLocalDataSource,
@@ -39,7 +41,7 @@ internal class HttpBlobRemoteDataSource(
         var opened: OpenedBlob? = null
         val stored = HashSet<Int>()
         return retrying("upload") {
-            transfers.transfer { route ->
+            fileTransferDataSource.transfer { route ->
                 val target = opened ?: open(route, blob, padded.size.toLong()).also { opened = it }
                 if (stored.isEmpty()) stored += storedChunks(route, target.baseUrl, blob)
                 chunks.indices.filterNot(stored::contains).forEach { index ->
@@ -62,10 +64,10 @@ internal class HttpBlobRemoteDataSource(
         val chunkCount = ((paddedSize(ciphertextByteSize) + CHUNK_BYTES - 1) / CHUNK_BYTES).toInt()
         val chunks = arrayOfNulls<ByteArray>(chunkCount)
         return retrying("download") {
-            transfers.transfer { route ->
+            fileTransferDataSource.transfer { route ->
                 for (index in 0 until chunkCount) {
                     if (chunks[index] != null) continue
-                    val response = route.request(FileTransferRequest("GET", "$baseUrl/v1/blobs/$blobId/chunks/$index", readCapability))
+                    val response = route.request(FileTransferRequestDto("GET", "$baseUrl/v1/blobs/$blobId/chunks/$index", readCapability))
                     if (index == 0 && response.status == HTTP_NOT_FOUND) return@transfer wholeBlob(route, baseUrl, blobId, readCapability, ciphertextByteSize)
                     response.requireSuccess("Blob chunk $index download")
                     chunks[index] = response.body
@@ -81,12 +83,12 @@ internal class HttpBlobRemoteDataSource(
         deleteCapability: String
     ) {
         val baseUrl = baseUrl(nodeId)
-        val response = transfers.transfer { route -> route.request(FileTransferRequest("DELETE", "$baseUrl/v1/blobs/$blobId", deleteCapability)) }
+        val response = fileTransferDataSource.transfer { route -> route.request(FileTransferRequestDto("DELETE", "$baseUrl/v1/blobs/$blobId", deleteCapability)) }
         check(response.isSuccess || response.status == HTTP_NOT_FOUND) { "Blob delete failed with HTTP ${response.status}" }
     }
 
     private suspend fun open(
-        route: FileTransferRoute,
+        route: FileTransferRouteDataSource,
         blob: BlobUpload,
         byteSize: Long
     ): OpenedBlob {
@@ -99,10 +101,10 @@ internal class HttpBlobRemoteDataSource(
                 deleteCapabilitySha256 = blob.deleteCapabilitySha256,
                 uploadCapabilitySha256 = blob.uploadCapabilitySha256,
                 expiresAtEpochMilliseconds = blob.expiresAtEpochMilliseconds,
-                creationWork = creationWork.solve()
+                mailboxCreationWorkDataSource = mailboxCreationWorkDataSource.solve()
             )
         val response =
-            route.request(FileTransferRequest("POST", "$baseUrl/v1/blobs", contentType = JSON, body = json.encodeToString(request).encodeToByteArray()))
+            route.request(FileTransferRequestDto("POST", "$baseUrl/v1/blobs", contentType = JSON, body = json.encodeToString(request).encodeToByteArray()))
         response.requireSuccess("Opening the blob")
         val opened = json.decodeFromString<OpenBlobResponseDto>(response.body.decodeToString())
         check(opened.chunkBytes == CHUNK_BYTES) { "The blob node uses chunks of ${opened.chunkBytes} bytes" }
@@ -110,18 +112,18 @@ internal class HttpBlobRemoteDataSource(
     }
 
     private suspend fun storedChunks(
-        route: FileTransferRoute,
+        route: FileTransferRouteDataSource,
         baseUrl: String,
         blob: BlobUpload
     ): List<Int> {
-        val response = route.request(FileTransferRequest("GET", "$baseUrl/v1/blobs/${blob.blobId}/chunks", blob.uploadCapability))
+        val response = route.request(FileTransferRequestDto("GET", "$baseUrl/v1/blobs/${blob.blobId}/chunks", blob.uploadCapability))
         response.requireSuccess("Asking for the stored chunks")
         return json.decodeFromString<BlobChunksResponseDto>(response.body.decodeToString()).stored
     }
 
     /** Sends a chunk; the node answers the hash of what it stored, and a chunk that arrived changed is sent once more. */
     private suspend fun putChunk(
-        route: FileTransferRoute,
+        route: FileTransferRouteDataSource,
         baseUrl: String,
         blob: BlobUpload,
         index: Int,
@@ -130,7 +132,7 @@ internal class HttpBlobRemoteDataSource(
         val expected = cryptoHash.sha256(chunk).hex()
         repeat(CHUNK_SEND_ATTEMPTS) {
             val response =
-                route.request(FileTransferRequest("PUT", "$baseUrl/v1/blobs/${blob.blobId}/chunks/$index", blob.uploadCapability, OCTET_STREAM, chunk))
+                route.request(FileTransferRequestDto("PUT", "$baseUrl/v1/blobs/${blob.blobId}/chunks/$index", blob.uploadCapability, OCTET_STREAM, chunk))
             response.requireSuccess("Blob chunk $index upload")
             if (json.decodeFromString<BlobChunkStoredDto>(response.body.decodeToString()).sha256 == expected) return
             logger.warn { "Blob chunk $index arrived changed; sending it again" }
@@ -157,14 +159,14 @@ internal class HttpBlobRemoteDataSource(
 
     /** A blob sent before chunks existed, in one piece; only small ones fit through a circuit. */
     private suspend fun wholeBlob(
-        route: FileTransferRoute,
+        route: FileTransferRouteDataSource,
         baseUrl: String,
         blobId: String,
         readCapability: String,
         ciphertextByteSize: Long
     ): ByteArray {
         if (ciphertextByteSize > MAXIMUM_WHOLE_BLOB_BYTES) throw BlobRejectedException("A blob sent in one piece is too large for a circuit")
-        val response = route.request(FileTransferRequest("GET", "$baseUrl/v1/blobs/$blobId", readCapability))
+        val response = route.request(FileTransferRequestDto("GET", "$baseUrl/v1/blobs/$blobId", readCapability))
         response.requireSuccess("Blob download")
         check(response.body.size.toLong() == ciphertextByteSize) { "Blob download ended before the declared ciphertext size" }
         return response.body
@@ -224,7 +226,7 @@ internal class HttpBlobRemoteDataSource(
         return httpUrl.substringBefore("/v1/gateway").substringBefore("/v1/circuit").trimEnd('/')
     }
 
-    private fun FileTransferResponse.requireSuccess(what: String) {
+    private fun FileTransferResponseDto.requireSuccess(what: String) {
         if (status in CLIENT_ERRORS) throw BlobRejectedException("$what failed with HTTP $status")
         check(isSuccess) { "$what failed with HTTP $status" }
     }
@@ -282,7 +284,7 @@ private data class OpenBlobRequestDto(
     val deleteCapabilitySha256: String,
     val uploadCapabilitySha256: String,
     val expiresAtEpochMilliseconds: Long,
-    val creationWork: MailboxCreationWorkDto
+    val mailboxCreationWorkDataSource: MailboxCreationWorkDto
 )
 
 @Serializable

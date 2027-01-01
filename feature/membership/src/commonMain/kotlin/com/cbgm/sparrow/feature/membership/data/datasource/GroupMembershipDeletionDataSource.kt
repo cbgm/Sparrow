@@ -18,9 +18,9 @@ internal class GroupMembershipDeletionDataSource(
     private val securityStore: GroupSecurityStoreDataSource,
     private val protocolOutbox: ProtocolOutbox,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
-    private val packetBroadcaster: GroupPacketBroadcaster,
+    private val groupPacketBroadcastDataSource: GroupPacketBroadcastDataSource,
     private val administration: GroupMembershipAdministrationDataSource,
-    private val membershipLock: GroupMembershipLock,
+    private val groupMembershipLockDataSource: GroupMembershipLockDataSource,
     private val groupKeyLocalDataSource: GroupKeyLocalDataSource
 ) {
     suspend fun deleteGroupConversation(
@@ -56,7 +56,7 @@ internal class GroupMembershipDeletionDataSource(
         memberships: List<GroupMembershipEntity>,
         localIdentity: LocalGroupIdentity
     ): Long =
-        membershipLock.withLock {
+        groupMembershipLockDataSource.withLock {
             val now =
                 maxOf(
                     SystemClock.nowEpochMilliseconds(),
@@ -82,7 +82,7 @@ internal class GroupMembershipDeletionDataSource(
                                     ownerSigningKeyPair = signingKeyPair
                                 ).getOrThrow()
                     }
-            packetBroadcaster.enqueueAll(packetsByContactId).getOrThrow()
+            groupPacketBroadcastDataSource.enqueueAll(packetsByContactId).getOrThrow()
 
             securityStore.deleteGroup(groupId)
             groupKeyLocalDataSource.deleteGroup(groupId)

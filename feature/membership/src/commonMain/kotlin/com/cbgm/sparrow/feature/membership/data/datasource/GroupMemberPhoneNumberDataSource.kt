@@ -25,7 +25,7 @@ internal class GroupMemberPhoneNumberDataSource(
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val protocolOutbox: ProtocolOutbox,
-    private val membershipLock: GroupMembershipLock
+    private val groupMembershipLockDataSource: GroupMembershipLockDataSource
 ) {
     /**
      * Sends the new number to every admin of the groups the user is a member of. Returns the groups the user
@@ -59,7 +59,7 @@ internal class GroupMemberPhoneNumberDataSource(
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         safeSuspendCall(logFailure = false) {
-            membershipLock.withLock {
+            groupMembershipLockDataSource.withLock {
                 val currentEpoch =
                     securityStore.findOwnedGroupEpoch(groupId)
                         ?: error("Active group security state was not found")
@@ -80,7 +80,7 @@ internal class GroupMemberPhoneNumberDataSource(
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberPhoneNumberUpdate?> =
         safeSuspendCall(logFailure = false) {
-            membershipLock.withLock {
+            groupMembershipLockDataSource.withLock {
                 val currentEpoch =
                     securityStore.findOwnedGroupEpoch(packet.groupId)
                         ?: error("Active group security state was not found")

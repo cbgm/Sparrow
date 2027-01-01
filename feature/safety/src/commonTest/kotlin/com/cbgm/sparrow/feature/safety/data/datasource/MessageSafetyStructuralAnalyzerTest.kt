@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 class MessageSafetyStructuralAnalyzerTest {
-    private val analyzer = MessageSafetyStructuralAnalyzer()
+    private val analyzer = MessageSafetyStructureDataSource()
 
     @Test
     fun normalHttpsLinkIsNotFlagged() {

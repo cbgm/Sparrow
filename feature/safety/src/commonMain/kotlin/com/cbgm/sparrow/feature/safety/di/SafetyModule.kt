@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.safety.di
 
-import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyClassifier
+import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyClassifierDataSource
 import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyLocalDataSource
-import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyStructuralAnalyzer
+import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyStructureDataSource
 import com.cbgm.sparrow.feature.safety.data.repository.MessageSafetyAnalysisRepositoryImpl
 import com.cbgm.sparrow.feature.safety.data.repository.MessageSafetyRepositoryImpl
 import com.cbgm.sparrow.feature.safety.domain.repository.MessageSafetyAnalysisRepository
@@ -19,12 +19,12 @@ import org.koin.dsl.module
 val safetyModule =
     module {
         single { MessageSafetyLocalDataSource(dao = get()) }
-        single { MessageSafetyStructuralAnalyzer() }
-        single { MessageSafetyClassifier() }
+        single { MessageSafetyStructureDataSource() }
+        single { MessageSafetyClassifierDataSource() }
         single<MessageSafetyAnalysisRepository> {
             MessageSafetyAnalysisRepositoryImpl(
-                structuralAnalyzer = get(),
-                classifier = get()
+                messageSafetyStructureDataSource = get(),
+                messageSafetyClassifierDataSource = get()
             )
         }
         single<MessageSafetyRepository> {

@@ -18,10 +18,10 @@ import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 internal class GroupMembershipActivationDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
-    private val membershipLock: GroupMembershipLock,
+    private val groupMembershipLockDataSource: GroupMembershipLockDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
     private val epochSecurity: GroupEpochSecurityDataSource,
-    private val packetBroadcaster: GroupPacketBroadcaster
+    private val groupPacketBroadcastDataSource: GroupPacketBroadcastDataSource
 ) {
     suspend fun receiveReadyAcknowledgement(
         memberContactId: String,
@@ -30,7 +30,7 @@ internal class GroupMembershipActivationDataSource(
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         safeSuspendCall(logFailure = false) {
-            membershipLock.withLock {
+            groupMembershipLockDataSource.withLock {
                 // A later accepted member may already have rotated the group to a
                 // newer epoch. The previous epoch key was intentionally pruned:
                 // its late ACK cannot activate anyone or be applied to the new epoch.
@@ -182,7 +182,7 @@ internal class GroupMembershipActivationDataSource(
                 ownerSigningKeyPair = adminSigningKeyPair
             )
 
-        packetBroadcaster.enqueueAll(packetsByContactId).getOrThrow()
+        groupPacketBroadcastDataSource.enqueueAll(packetsByContactId).getOrThrow()
     }
 
     private suspend fun markMemberActive(
@@ -210,7 +210,7 @@ internal class GroupMembershipActivationDataSource(
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         safeSuspendCall(logFailure = false) {
-            membershipLock.withLock {
+            groupMembershipLockDataSource.withLock {
                 check(transportMode == SEALED_BOX_TRANSPORT_MODE) {
                     "Group member activation acknowledgement requires encrypted transport"
                 }
@@ -269,7 +269,7 @@ internal class GroupMembershipActivationDataSource(
 
         when (packet.activationRound) {
             GroupMemberActivatedPacket.DISCOVERY_ROUND ->
-                packetBroadcaster
+                groupPacketBroadcastDataSource
                     .enqueueAll(
                         mapOf(
                             activatedMember.contactId to
@@ -287,7 +287,7 @@ internal class GroupMembershipActivationDataSource(
                     ).getOrThrow()
 
             GroupMemberActivatedPacket.RECIPROCAL_ROUND ->
-                packetBroadcaster
+                groupPacketBroadcastDataSource
                     .enqueueAll(
                         linkedMapOf(
                             acknowledgingMember.contactId to

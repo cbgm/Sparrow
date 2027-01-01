@@ -1,6 +1,8 @@
 package com.cbgm.sparrow.feature.messaging.data.datasource
 
 import com.cbgm.sparrow.core.crypto.hash.Sha256CryptoHash
+import com.cbgm.sparrow.feature.messaging.data.dto.FileTransferRequestDto
+import com.cbgm.sparrow.feature.messaging.data.dto.FileTransferResponseDto
 import com.cbgm.sparrow.feature.messaging.domain.model.BlobUpload
 import com.cbgm.sparrow.feature.messaging.domain.model.FileTransferFailedException
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
@@ -85,13 +87,13 @@ class HttpBlobRemoteDataSourceTest {
         }
 
     private fun gateway(
-        transfers: FileTransfers = CountingTransfers(node),
+        transfers: FileTransferDataSource = CountingTransfers(node),
         websocketUrl: String = "wss://node-a.test/v1/gateway"
     ) =
         HttpBlobRemoteDataSource(
-            transfers = transfers,
+            fileTransferDataSource = transfers,
             json = Json,
-            creationWork = MailboxCreationWorkSolver(hash, bits = 0),
+            mailboxCreationWorkDataSource = MailboxCreationWorkDataSource(hash, bits = 0),
             cryptoHash = hash,
             nodeEndpointDataSource =
                 object : NodeEndpointRemoteDataSource {
@@ -123,17 +125,17 @@ class HttpBlobRemoteDataSourceTest {
 
     private class CountingTransfers(
         private val node: FakeBlobNode
-    ) : FileTransfers {
+    ) : FileTransferDataSource {
         var circuits = 0
 
-        override suspend fun <T> transfer(block: suspend (FileTransferRoute) -> T): T {
+        override suspend fun <T> transfer(block: suspend (FileTransferRouteDataSource) -> T): T {
             circuits++
             return block(node)
         }
     }
 
     /** One blob node behind a circuit that ends at it. */
-    private inner class FakeBlobNode : FileTransferRoute {
+    private inner class FakeBlobNode : FileTransferRouteDataSource {
         override val sessionNodeId = "node-a"
         override val sessionNodeBaseUrl = "https://node-a.test"
         val chunks = HashMap<Int, ByteArray>()
@@ -142,7 +144,7 @@ class HttpBlobRemoteDataSourceTest {
         var failPutAt: Int? = null
         var refuses = false
 
-        override suspend fun request(request: FileTransferRequest): FileTransferResponse {
+        override suspend fun request(request: FileTransferRequestDto): FileTransferResponseDto {
             if (refuses) throw CircuitRequestRefusedException()
             val path = request.url.removePrefix("https://node-a.test")
             val chunkIndex = path.substringAfter("/chunks/", "").toIntOrNull()
@@ -153,15 +155,15 @@ class HttpBlobRemoteDataSourceTest {
                 }
                 request.method == "GET" && path.endsWith("/chunks") -> respond("""{"stored":[${chunks.keys.sorted().joinToString(",")}]}""")
                 request.method == "PUT" && chunkIndex != null -> put(chunkIndex, request.body)
-                request.method == "GET" && chunkIndex != null -> FileTransferResponse(200, chunks.getValue(chunkIndex))
-                else -> FileTransferResponse(400, ByteArray(0))
+                request.method == "GET" && chunkIndex != null -> FileTransferResponseDto(200, chunks.getValue(chunkIndex))
+                else -> FileTransferResponseDto(400, ByteArray(0))
             }
         }
 
         private fun put(
             index: Int,
             body: ByteArray
-        ): FileTransferResponse {
+        ): FileTransferResponseDto {
             putOrder += index
             if (failPutAt == index) {
                 failPutAt = null
@@ -172,7 +174,7 @@ class HttpBlobRemoteDataSourceTest {
             return respond("""{"index":$index,"sha256":"$sha256"}""")
         }
 
-        private fun respond(json: String) = FileTransferResponse(200, json.encodeToByteArray())
+        private fun respond(json: String) = FileTransferResponseDto(200, json.encodeToByteArray())
     }
 
     private companion object {

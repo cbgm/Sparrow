@@ -10,9 +10,9 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupCryptoDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupEpochSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupKeyLocalDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupPacketBroadcaster
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupPacketBroadcastDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurity
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_ADMIN_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_MEMBER_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GroupCiphertextDto
@@ -42,7 +42,7 @@ class GroupSecurityRepositoryImplTest {
     private val keyStorage = InMemoryGroupKeyStore()
     private val crypto = DeterministicGroupCrypto()
     private val groupWelcomeSecurity =
-        GroupWelcomeSecurity(
+        GroupWelcomeSecurityDataSource(
             groupCryptoDataSource = crypto,
             payloadEncoder = encoder,
             groupSecurityStore = GroupSecurityStoreDataSource(dao),
@@ -56,7 +56,7 @@ class GroupSecurityRepositoryImplTest {
         payloadEncoder = encoder,
         securityStore = GroupSecurityStoreDataSource(dao),
         groupKeyLocalDataSource = keyStorage,
-        packetBroadcaster = GroupPacketBroadcaster(outbox),
+        groupPacketBroadcastDataSource = GroupPacketBroadcastDataSource(outbox),
         transactions = transactions
     )
     private val ownerSecurity =
@@ -73,7 +73,7 @@ class GroupSecurityRepositoryImplTest {
             payloadEncoder = encoder,
             groupSecurityStore = GroupSecurityStoreDataSource(dao),
             groupKeyLocalDataSource = keyStorage,
-            groupWelcomeSecurity = groupWelcomeSecurity,
+            groupWelcomeSecurityDataSource = groupWelcomeSecurity,
             ownerSecurity = ownerSecurity
         )
 

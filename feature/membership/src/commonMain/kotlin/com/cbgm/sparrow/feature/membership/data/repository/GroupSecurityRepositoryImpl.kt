@@ -10,7 +10,7 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupCryptoDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupKeyLocalDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurity
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.dto.GroupCiphertextDto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupKeyConfirmationMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
@@ -30,7 +30,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
     private val payloadEncoder: GroupProtocolPayloadEncoder,
     private val groupSecurityStore: GroupSecurityStoreDataSource,
     private val groupKeyLocalDataSource: GroupKeyLocalDataSource,
-    private val groupWelcomeSecurity: GroupWelcomeSecurity,
+    private val groupWelcomeSecurityDataSource: GroupWelcomeSecurityDataSource,
     private val ownerSecurity: GroupOwnerSecurityDataSource
 ) : GroupSecurityRepository {
     override suspend fun initializeOwnedGroup(
@@ -66,7 +66,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
         localEncryptionKeyPair: LocalEncryptionKeyPair,
         localSigningPublicKey: ByteArray
     ): Result<OpenedGroupWelcomeDto> =
-        groupWelcomeSecurity.openWelcome(
+        groupWelcomeSecurityDataSource.openWelcome(
             packet = packet,
             senderContactId = senderContactId,
             expectedOwnerEncryptionPublicKey = expectedOwnerEncryptionPublicKey,
@@ -83,7 +83,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
         memberKeys: List<GroupWelcomeMemberKey>,
         receivedAtEpochMilliseconds: Long
     ): Result<Unit> =
-        groupWelcomeSecurity.persistJoinedGroup(
+        groupWelcomeSecurityDataSource.persistJoinedGroup(
             openedWelcome = openedWelcome,
             ownerContactId = ownerContactId,
             authoritySigningPublicKey = authoritySigningPublicKey,

@@ -4,8 +4,8 @@ import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.embedding.data.datasource.EmbeddingModelLocalDataSource
-import com.cbgm.sparrow.feature.embedding.data.datasource.LocalEmbeddingSettingsStorage
-import com.cbgm.sparrow.feature.embedding.data.datasource.LocalTextEmbedder
+import com.cbgm.sparrow.feature.embedding.data.datasource.EmbeddingSettingsLocalDataSource
+import com.cbgm.sparrow.feature.embedding.data.datasource.TextEmbeddingLocalDataSource
 import com.cbgm.sparrow.feature.embedding.domain.model.EmbeddingInputType
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingFeature
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModel
@@ -23,9 +23,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 internal class LocalEmbeddingRepositoryImpl(
-    private val settingsDataSource: LocalEmbeddingSettingsStorage,
+    private val embeddingSettingsLocalDataSource: EmbeddingSettingsLocalDataSource,
     private val modelDataSource: EmbeddingModelLocalDataSource,
-    private val embedder: LocalTextEmbedder,
+    private val textEmbeddingLocalDataSource: TextEmbeddingLocalDataSource,
     private val applicationScope: ApplicationCoroutineScope
 ) : LocalEmbeddingRepository {
     private val mutableState = MutableStateFlow(LocalEmbeddingState())
@@ -39,8 +39,8 @@ internal class LocalEmbeddingRepositoryImpl(
                 val restored =
                     try {
                         LocalEmbeddingState(
-                            semanticSearchEnabled = settingsDataSource.isSemanticSearchEnabled(),
-                            messageSafetyEnabled = settingsDataSource.isMessageSafetyEnabled()
+                            semanticSearchEnabled = embeddingSettingsLocalDataSource.isSemanticSearchEnabled(),
+                            messageSafetyEnabled = embeddingSettingsLocalDataSource.isMessageSafetyEnabled()
                         )
                     } catch (cancellation: CancellationException) {
                         throw cancellation
@@ -60,7 +60,7 @@ internal class LocalEmbeddingRepositoryImpl(
                 if (!restored.isModelNeeded) {
                     preparationJob?.cancelAndJoin()
                     preparationJob = null
-                    embedder.close()
+                    textEmbeddingLocalDataSource.close()
                     modelDataSource.deleteModel()
                     mutableState.value = restored.copy(modelState = LocalEmbeddingModelState.NotNeeded)
                     return@withLock
@@ -76,8 +76,8 @@ internal class LocalEmbeddingRepositoryImpl(
         safeSuspendCall {
             lifecycleMutex.withLock {
                 when (feature) {
-                    LocalEmbeddingFeature.MESSAGE_SEARCH -> settingsDataSource.setSemanticSearchEnabled(enabled)
-                    LocalEmbeddingFeature.MESSAGE_SAFETY -> settingsDataSource.setMessageSafetyEnabled(enabled)
+                    LocalEmbeddingFeature.MESSAGE_SEARCH -> embeddingSettingsLocalDataSource.setSemanticSearchEnabled(enabled)
+                    LocalEmbeddingFeature.MESSAGE_SAFETY -> embeddingSettingsLocalDataSource.setMessageSafetyEnabled(enabled)
                 }
 
                 val current = mutableState.value
@@ -91,7 +91,7 @@ internal class LocalEmbeddingRepositoryImpl(
                 if (!updated.isModelNeeded) {
                     preparationJob?.cancelAndJoin()
                     preparationJob = null
-                    embedder.close()
+                    textEmbeddingLocalDataSource.close()
                     modelDataSource.deleteModel()
                     mutableState.value = updated.copy(modelState = LocalEmbeddingModelState.NotNeeded)
                     return@withLock
@@ -137,12 +137,12 @@ internal class LocalEmbeddingRepositoryImpl(
         dimensions: Int
     ): Result<FloatArray> =
         safeSuspendCall(logFailure = false) {
-            embedder.embed(text = text, inputType = inputType).normalizedPrefix(dimensions)
+            textEmbeddingLocalDataSource.embed(text = text, inputType = inputType).normalizedPrefix(dimensions)
         }
 
     private suspend fun validateEmbedder() {
         val embedding =
-            embedder.embed(
+            textEmbeddingLocalDataSource.embed(
                 text = "local embedding readiness check",
                 inputType = EmbeddingInputType.QUERY
             )

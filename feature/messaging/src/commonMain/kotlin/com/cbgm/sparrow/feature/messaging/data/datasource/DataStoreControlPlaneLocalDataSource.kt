@@ -14,9 +14,9 @@ import kotlinx.coroutines.sync.withLock
 
 internal class DataStoreControlPlaneLocalDataSource(
     private val dataStore: SparrowDataStore,
-    private val nodeDirectoryCache: NodeDirectoryCache
+    private val nodeDirectoryCacheDataSource: NodeDirectoryCacheDataSource
 ) : ControlPlaneLocalDataSource {
-    private val endpointStatuses = ControlPlaneStatuses()
+    private val endpointStatuses = ControlPlaneStatusLocalDataSource()
     private val _manualBaseUrls = MutableStateFlow(emptySet<String>())
     private val _directoryBaseUrls = MutableStateFlow(emptySet<String>())
     private val _directoryUrl = MutableStateFlow<String?>(null)
@@ -181,11 +181,11 @@ internal class DataStoreControlPlaneLocalDataSource(
         }
 
     private suspend fun forgetPreviousRegistryRoot(baseUrl: String) {
-        val cached = nodeDirectoryCache.read() ?: return
+        val cached = nodeDirectoryCacheDataSource.read() ?: return
         // Keep other servers' pinned roots but invalidate the removed server's
         // old signed directory as a fallback. Never run this automatically on
         // signature mismatch; only explicit removal can reset trust.
-        nodeDirectoryCache.write(
+        nodeDirectoryCacheDataSource.write(
             cached.copy(
                 sourceControlPlaneBaseUrl =
                     if (cached.sourceControlPlaneBaseUrl == baseUrl ||

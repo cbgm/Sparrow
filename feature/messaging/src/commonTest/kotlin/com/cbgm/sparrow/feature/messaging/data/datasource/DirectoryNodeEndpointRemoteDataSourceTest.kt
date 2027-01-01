@@ -2,10 +2,12 @@ package com.cbgm.sparrow.feature.messaging.data.datasource
 
 import com.cbgm.sparrow.core.crypto.hash.Sha256CryptoHash
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.feature.messaging.data.dto.CachedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.NodeCapabilityDto
 import com.cbgm.sparrow.feature.messaging.data.dto.NodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SignedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SparrowNodeDescriptorDto
+import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
 import com.cbgm.sparrow.feature.messaging.data.mapper.createGatewayJson
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpointStatus
@@ -303,19 +305,19 @@ class DirectoryNodeEndpointRemoteDataSourceTest {
                 DirectoryNodeEndpointRemoteDataSource(
                     source = source,
                     json = json,
-                    cache = RecordingNodeDirectoryCache(),
-                    verifier =
-                        NodeDirectoryVerifier(
+                    nodeDirectoryCacheDataSource = RecordingNodeDirectoryCache(),
+                    nodeDirectoryVerificationDataSource =
+                        NodeDirectoryVerificationDataSource(
                             signatureCrypto = AcceptingSignatureCrypto,
                             cryptoHash = cryptoHash,
                             json = json
                         ),
-                    config =
-                        TransportConfig(
+                    transportConfigDto =
+                        TransportConfigDto(
                             trustedRegistryRootNodeId = trustedDirectory.authorityNodeId
                         ),
                     controlPlaneConfiguration = configuration,
-                    endpointSelector = NodeEndpointSelector(config = TransportConfig()),
+                    nodeEndpointSelectionDataSource = NodeEndpointSelectionDataSource(transportConfigDto = TransportConfigDto()),
                     now = { NOW }
                 )
 
@@ -506,23 +508,23 @@ class DirectoryNodeEndpointRemoteDataSourceTest {
 
     private fun perPlaneResolver(
         source: NodeDirectoryRemoteDataSource,
-        cache: NodeDirectoryCache,
+        cache: NodeDirectoryCacheDataSource,
         configuration: FakeControlPlaneConfiguration,
         now: () -> Long = { NOW }
     ): DirectoryNodeEndpointRemoteDataSource =
         DirectoryNodeEndpointRemoteDataSource(
             source = source,
             json = json,
-            cache = cache,
-            verifier =
-                NodeDirectoryVerifier(
+            nodeDirectoryCacheDataSource = cache,
+            nodeDirectoryVerificationDataSource =
+                NodeDirectoryVerificationDataSource(
                     signatureCrypto = AcceptingSignatureCrypto,
                     cryptoHash = cryptoHash,
                     json = json
                 ),
-            config = TransportConfig(trustedRegistryRootNodeId = null),
+            transportConfigDto = TransportConfigDto(trustedRegistryRootNodeId = null),
             controlPlaneConfiguration = configuration,
-            endpointSelector = NodeEndpointSelector(config = TransportConfig()),
+            nodeEndpointSelectionDataSource = NodeEndpointSelectionDataSource(transportConfigDto = TransportConfigDto()),
             now = now
         )
 
@@ -539,7 +541,7 @@ class DirectoryNodeEndpointRemoteDataSourceTest {
 
     private fun resolver(
         source: NodeDirectoryRemoteDataSource,
-        cache: NodeDirectoryCache,
+        cache: NodeDirectoryCacheDataSource,
         now: () -> Long
     ): DirectoryNodeEndpointRemoteDataSource {
         val trustedDirectory = signedDirectory()
@@ -547,21 +549,21 @@ class DirectoryNodeEndpointRemoteDataSourceTest {
         return DirectoryNodeEndpointRemoteDataSource(
             source = source,
             json = json,
-            cache = cache,
-            verifier =
-                NodeDirectoryVerifier(
+            nodeDirectoryCacheDataSource = cache,
+            nodeDirectoryVerificationDataSource =
+                NodeDirectoryVerificationDataSource(
                     signatureCrypto = AcceptingSignatureCrypto,
                     cryptoHash = cryptoHash,
                     json = json
                 ),
-            config =
-                TransportConfig(
+            transportConfigDto =
+                TransportConfigDto(
                     trustedRegistryRootNodeId = trustedDirectory.authorityNodeId,
                     directoryRefreshIntervalMilliseconds = 60_000L,
                     cachedDirectoryGraceMilliseconds = CACHE_GRACE_MILLISECONDS
                 ),
             controlPlaneConfiguration = controlPlanes,
-            endpointSelector = NodeEndpointSelector(config = TransportConfig()),
+            nodeEndpointSelectionDataSource = NodeEndpointSelectionDataSource(transportConfigDto = TransportConfigDto()),
             now = now
         )
     }
@@ -725,7 +727,7 @@ class DirectoryNodeEndpointRemoteDataSourceTest {
 
     private class RecordingNodeDirectoryCache(
         var value: CachedNodeDirectoryDto? = null
-    ) : NodeDirectoryCache {
+    ) : NodeDirectoryCacheDataSource {
         override suspend fun read(): CachedNodeDirectoryDto? = value
 
         override suspend fun write(directory: CachedNodeDirectoryDto) {

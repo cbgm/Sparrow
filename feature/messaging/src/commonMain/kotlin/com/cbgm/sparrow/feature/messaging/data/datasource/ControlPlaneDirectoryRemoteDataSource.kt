@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.datasource
 
+import com.cbgm.sparrow.feature.messaging.data.dto.SignedDirectoryDownloadDto
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
@@ -18,7 +19,7 @@ internal class ControlPlaneDirectoryRemoteDataSource(
     private val httpClient: HttpClient,
     private val json: Json
 ) {
-    suspend fun fetchSigned(url: String): SignedDirectoryDownload {
+    suspend fun fetchSigned(url: String): SignedDirectoryDownloadDto {
         val baseUrl = normalizeDirectoryOrigin(url)
         val bootstrap = json.parseToJsonElement(
             getText("$baseUrl/.well-known/sparrow-directory", MAX_BOOTSTRAP_BYTES)
@@ -29,7 +30,7 @@ internal class ControlPlaneDirectoryRemoteDataSource(
                 bootstrap.getValue("controlPlanesEndpoint").jsonPrimitive.content == "/v1/control-planes"
         ) { "Unsupported directory bootstrap document" }
 
-        return SignedDirectoryDownload(
+        return SignedDirectoryDownloadDto(
             baseUrl = baseUrl,
             publicKey = bootstrap.getValue("publicKey").jsonPrimitive.content,
             keyId = bootstrap.getValue("keyId").jsonPrimitive.content,
@@ -111,10 +112,3 @@ internal class ControlPlaneDirectoryRemoteDataSource(
         val PLANE_ORIGIN = Regex("^https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?$")
     }
 }
-
-internal data class SignedDirectoryDownload(
-    val baseUrl: String,
-    val publicKey: String,
-    val keyId: String,
-    val envelope: String
-)

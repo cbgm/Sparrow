@@ -4,9 +4,9 @@ import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationTestWorld
 import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxRouteLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.PhoneAliasBinding
+import com.cbgm.sparrow.feature.messaging.data.datasource.PhoneAliasBindingLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.RoutingIdLocalDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.TransportConfig
+import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.InvalidInvitationLetterException
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationRouteMissingException
@@ -125,7 +125,7 @@ class MailboxOutgoingWireSenderTest {
     fun aFirstInvitationWaitsInTheOutboxWhileTheOwnPhoneAliasIsNotBound() =
         runTest {
             world.publish(bob)
-            val unbound = PhoneAliasBinding { _, timeout -> withTimeout(timeout.milliseconds) { delay((timeout * 2).milliseconds) } }
+            val unbound = PhoneAliasBindingLocalDataSource { _, timeout -> withTimeout(timeout.milliseconds) { delay((timeout * 2).milliseconds) } }
 
             val failure = sender(binding = unbound).send(bob.alias, "encoded-payload").exceptionOrNull()
 
@@ -155,7 +155,7 @@ class MailboxOutgoingWireSenderTest {
 
     private fun sender(
         routes: MailboxRouteLocalDataSource = FakeMailboxRouteLocalDataSource(route = null),
-        binding: PhoneAliasBinding = PhoneAliasBinding { _, _ -> },
+        binding: PhoneAliasBindingLocalDataSource = PhoneAliasBindingLocalDataSource { _, _ -> },
         localRoutingId: Result<String> = Result.success("local-routing-id"),
         nodes: List<NodeEndpoint>? = listOf(NodeEndpoint("node-b", "wss://b.test/v1/gateway"))
     ) = MailboxOutgoingWireSender(
@@ -165,11 +165,11 @@ class MailboxOutgoingWireSenderTest {
 
                 override suspend fun getLocalBootstrapRoutingId(): Result<String> = Result.success("local-bootstrap-routing-id")
             },
-        transportConfig = TransportConfig(acknowledgementTimeoutMilliseconds = 2_500L),
+        transportConfigDto = TransportConfigDto(acknowledgementTimeoutMilliseconds = 2_500L),
         mailboxRoutes = routes,
         mailboxDataSource = mailboxes,
         invitationLetters = world.letters(world.device("alice")),
-        aliasBinding = binding,
+        binding = binding,
         nodeEndpoints =
             object : NodeEndpointRemoteDataSource {
                 override suspend fun resolve(

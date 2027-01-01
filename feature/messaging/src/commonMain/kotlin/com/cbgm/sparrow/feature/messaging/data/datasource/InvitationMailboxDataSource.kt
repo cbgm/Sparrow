@@ -20,7 +20,7 @@ internal class InvitationMailboxDataSource(
     private val nodeEndpointDataSource: NodeEndpointRemoteDataSource,
     private val routingIdDataSource: RoutingIdLocalDataSource,
     private val mailboxDataSource: MailboxRemoteDataSource,
-    private val store: InvitationMailboxStore,
+    private val invitationMailboxLocalDataSource: InvitationMailboxLocalDataSource,
     private val now: () -> Long = SystemClock::nowEpochMilliseconds
 ) {
     private val renewing = Mutex()
@@ -29,13 +29,13 @@ internal class InvitationMailboxDataSource(
         safeSuspendCall(logFailure = false) {
             renewing.withLock {
                 val at = now()
-                val stored = store.all()
+                val stored = invitationMailboxLocalDataSource.all()
                 val live = stored.filter { mailbox -> mailbox.deliveryRoute.expiresAtEpochMilliseconds > at }
                 // Without a fresh directory (offline) a mailbox that does not expire soon is kept as it is.
                 val nodes = mailboxNodes()
                 val current = live.firstOrNull()?.takeIf { mailbox -> mailbox.staysUsable(at, nodes.getOrNull()) }
                 if (current != null) {
-                    if (live != stored) store.replace(live)
+                    if (live != stored) invitationMailboxLocalDataSource.replace(live)
                     return@withLock current
                 }
                 val node = nodes.getOrThrow().first()
@@ -47,7 +47,7 @@ internal class InvitationMailboxDataSource(
                             accessEndpoint = checkNotNull(node.mailboxAccessEndpoint),
                             expiresAtEpochMilliseconds = at + LIFETIME_MILLISECONDS
                         ).getOrThrow()
-                store.replace(listOf(opened) + live)
+                invitationMailboxLocalDataSource.replace(listOf(opened) + live)
                 opened
             }
         }
@@ -55,7 +55,7 @@ internal class InvitationMailboxDataSource(
     suspend fun receiving(): Result<List<LocalMailboxCredential>> =
         safeSuspendCall(logFailure = false) {
             val at = now()
-            val live = store.all().filter { mailbox -> mailbox.deliveryRoute.expiresAtEpochMilliseconds > at }
+            val live = invitationMailboxLocalDataSource.all().filter { mailbox -> mailbox.deliveryRoute.expiresAtEpochMilliseconds > at }
             // Without a cached directory (offline, first start) every live mailbox is kept.
             val nodes =
                 nodeEndpointDataSource

@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.dto
 
-import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxCreationWorkSolver
+import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxCreationWorkDataSource
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -13,7 +13,7 @@ internal data class CreateMailboxRequestDto(
     val invitation: Boolean = false
 )
 
-/** The proof of work that pays for a new mailbox ([MailboxCreationWorkSolver]). */
+/** The proof of work that pays for a new mailbox ([MailboxCreationWorkDataSource]). */
 @Serializable
 internal data class MailboxCreationWorkDto(
     val stamp: String,

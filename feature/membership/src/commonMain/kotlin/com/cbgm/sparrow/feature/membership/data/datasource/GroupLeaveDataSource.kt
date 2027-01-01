@@ -24,7 +24,7 @@ internal class GroupLeaveDataSource(
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val membershipLock: GroupMembershipLock,
+    private val groupMembershipLockDataSource: GroupMembershipLockDataSource,
     private val epochDataSource: GroupEpochDataSource,
     private val groupKeyLocalDataSource: GroupKeyLocalDataSource
 ) {
@@ -37,7 +37,7 @@ internal class GroupLeaveDataSource(
         safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             require(contactId.isNotBlank()) { "Contact ID must not be blank" }
-            membershipLock.withLock {
+            groupMembershipLockDataSource.withLock {
                 check(securityStore.findLocalRole(groupId)?.isGroupAdminRole() == true) {
                     "Only a group admin can transfer administration before leaving"
                 }
@@ -52,7 +52,7 @@ internal class GroupLeaveDataSource(
     ): Result<GroupLocalMembershipEndDto> =
         safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
-            membershipLock.withLock {
+            groupMembershipLockDataSource.withLock {
                 val localRole = securityStore.findLocalRole(groupId)
                 if (localRole?.isGroupAdminRole() == true) {
                     leaveAsAdmin(groupId, promoteContactId = null, context = context, localIdentity = localIdentity)

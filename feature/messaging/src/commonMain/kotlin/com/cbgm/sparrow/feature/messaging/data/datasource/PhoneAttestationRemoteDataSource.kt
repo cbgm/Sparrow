@@ -3,7 +3,16 @@ package com.cbgm.sparrow.feature.messaging.data.datasource
 import com.cbgm.sparrow.core.crypto.sealing.SealedMessageCipher
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.feature.messaging.data.dto.PhoneAttestationRequestDto
+import com.cbgm.sparrow.feature.messaging.data.dto.PhoneKeysDto
+import com.cbgm.sparrow.feature.messaging.data.dto.PhoneLimitDto
+import com.cbgm.sparrow.feature.messaging.data.dto.PhoneSlotDto
+import com.cbgm.sparrow.feature.messaging.data.dto.PhoneSlotRequestDto
 import com.cbgm.sparrow.feature.messaging.data.dto.PhoneVerificationSlot
+import com.cbgm.sparrow.feature.messaging.data.dto.SealedPhoneAttestationDto
+import com.cbgm.sparrow.feature.messaging.data.dto.SealedPhoneAttestationRequestDto
+import com.cbgm.sparrow.feature.messaging.data.dto.SealedPhoneSlotDto
+import com.cbgm.sparrow.feature.messaging.data.dto.SignedPhoneKeysDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
@@ -14,7 +23,6 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.io.encoding.Base64
 
@@ -37,8 +45,8 @@ internal class PhoneAttestationRemoteDataSource(
     private val signatureCrypto: DetachedSignatureCrypto,
     private val cipher: SealedMessageCipher,
     private val json: Json,
-    private val work: MailboxCreationWorkSolver,
-    private val relays: RelayDirectoryLoader
+    private val mailboxCreationWorkDataSource: MailboxCreationWorkDataSource,
+    private val relayDirectoryDataSource: RelayDirectoryDataSource
 ) {
     /**
      * The attestation that the number of [token] belongs to [routingId], as the verifier signed it; uses up [slot]. A
@@ -61,8 +69,8 @@ internal class PhoneAttestationRemoteDataSource(
 
     suspend fun reserve(): PhoneVerificationSlot {
         val directoryUrl = controlPlaneConfiguration.directoryUrl.value?.trimEnd('/') ?: return PhoneVerificationSlot.NotOffered
-        relays.ensureRelays()
-        val proof = work.solve()
+        relayDirectoryDataSource.ensureRelays()
+        val proof = mailboxCreationWorkDataSource.solve()
         val replyKey = cipher.newReplyKey()
         val request =
             PhoneSlotRequestDto(
@@ -152,67 +160,3 @@ internal class PhoneAttestationRemoteDataSource(
 
 /** The phone verifier reached its daily maximum of verifications. */
 internal class PhoneVerificationLimitReachedException : IllegalStateException("Daily limit of phone verifications reached")
-
-/** Sealed for the verifier's request key; the keys must be exactly these (`phone_verifier.py`). */
-@Serializable
-internal class PhoneAttestationRequestDto(
-    val token: String,
-    val routingId: String,
-    val replyKey: String,
-    val slot: String? = null
-) {
-    override fun toString(): String = "PhoneAttestationRequestDto(redacted)"
-}
-
-/** Sealed for the verifier's request key, under its slot context (`phone_verifier.py`). */
-@Serializable
-internal class PhoneSlotRequestDto(
-    val stamp: String,
-    val createdAtEpochMilliseconds: Long,
-    val nonce: Long,
-    val replyKey: String
-)
-
-@Serializable
-internal class SealedPhoneSlotDto(
-    val sealedSlot: String
-)
-
-@Serializable
-internal class PhoneSlotDto(
-    val slot: String,
-    val expiresAtEpochMilliseconds: Long,
-    val resends: Int
-) {
-    override fun toString(): String = "PhoneSlotDto(redacted)"
-}
-
-/** The answer when today is full: when the next day starts. */
-@Serializable
-internal class PhoneLimitDto(
-    val error: String,
-    val retryAtEpochMilliseconds: Long
-)
-
-@Serializable
-internal class SealedPhoneAttestationRequestDto(
-    val sealedRequest: String
-)
-
-@Serializable
-internal class SealedPhoneAttestationDto(
-    val sealedAttestation: String
-)
-
-@Serializable
-internal class SignedPhoneKeysDto(
-    val payload: String,
-    val signature: String
-)
-
-@Serializable
-internal class PhoneKeysDto(
-    val protocol: String,
-    val attestationKey: String,
-    val requestKey: String
-)

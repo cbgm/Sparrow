@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.messaging.data.repository
 
 import com.cbgm.sparrow.feature.messaging.FakeTransportPreferencesRepository
-import com.cbgm.sparrow.feature.messaging.data.datasource.CachedNodeDirectoryDto
-import com.cbgm.sparrow.feature.messaging.data.datasource.Circuit
-import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryCache
+import com.cbgm.sparrow.feature.messaging.data.datasource.CircuitDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryCacheDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.ReadableCircuitCipher
-import com.cbgm.sparrow.feature.messaging.data.datasource.RelaySelector
+import com.cbgm.sparrow.feature.messaging.data.datasource.RelaySelectionDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.SimulatedRelays
+import com.cbgm.sparrow.feature.messaging.data.dto.CachedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.NodeCapabilityDto
 import com.cbgm.sparrow.feature.messaging.data.dto.NodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SignedNodeDirectoryDto
@@ -101,7 +101,7 @@ class CircuitRunnerTest {
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun TestScope.awaitBothCircuits(runner: CircuitRunner): Pair<Circuit, Circuit> {
+    private fun TestScope.awaitBothCircuits(runner: CircuitRunner): Pair<CircuitDataSource, CircuitDataSource> {
         val keys = keyFor(runner, slot = 0) to keyFor(runner, slot = 1)
         repeat(MAXIMUM_STEPS) {
             val first = runner.currentCircuit(keys.first)
@@ -131,7 +131,7 @@ class CircuitRunnerTest {
                 signature = byteArrayOf(1)
             )
         val cache =
-            object : NodeDirectoryCache {
+            object : NodeDirectoryCacheDataSource {
                 override suspend fun read() = CachedNodeDirectoryDto(json.encodeToString(directory), "root")
 
                 override suspend fun write(directory: CachedNodeDirectoryDto) = Unit
@@ -139,7 +139,7 @@ class CircuitRunnerTest {
         return CircuitRunner(
             httpClient = HttpClient(MockEngine { respond("") }),
             cipher = cipher,
-            selector = RelaySelector(cache, json, preferences = null, connectedNodeId = { "own" }, now = { 1L }),
+            relaySelectionDataSource = RelaySelectionDataSource(cache, json, preferences = null, connectedNodeId = { "own" }, now = { 1L }),
             preferences = FakeTransportPreferencesRepository(),
             openSession = { _ -> SimulatedRelays(scope, cipher).session }
         )

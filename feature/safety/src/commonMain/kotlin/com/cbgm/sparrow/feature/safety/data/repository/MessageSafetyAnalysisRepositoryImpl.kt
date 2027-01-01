@@ -2,15 +2,15 @@ package com.cbgm.sparrow.feature.safety.data.repository
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModel
-import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyClassifier
-import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyStructuralAnalyzer
+import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyClassifierDataSource
+import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyStructureDataSource
 import com.cbgm.sparrow.feature.safety.data.model.GeneratedMessageSafetyMlpModel
 import com.cbgm.sparrow.feature.safety.domain.model.MessageSafetyReason
 import com.cbgm.sparrow.feature.safety.domain.repository.MessageSafetyAnalysisRepository
 
 internal class MessageSafetyAnalysisRepositoryImpl(
-    private val structuralAnalyzer: MessageSafetyStructuralAnalyzer,
-    private val classifier: MessageSafetyClassifier
+    private val messageSafetyStructureDataSource: MessageSafetyStructureDataSource,
+    private val messageSafetyClassifierDataSource: MessageSafetyClassifierDataSource
 ) : MessageSafetyAnalysisRepository {
     init {
         check(GeneratedMessageSafetyMlpModel.EMBEDDING_DIMENSIONS == LocalEmbeddingModel.OUTPUT_DIMENSIONS) {
@@ -25,8 +25,8 @@ internal class MessageSafetyAnalysisRepositoryImpl(
     override suspend fun analyze(text: String, embedding: FloatArray?): Result<Set<MessageSafetyReason>> =
         safeSuspendCall {
             linkedSetOf<MessageSafetyReason>().apply {
-                addAll(structuralAnalyzer(text))
-                embedding?.let { addAll(classifier.classify(it)) }
+                addAll(messageSafetyStructureDataSource(text))
+                embedding?.let { addAll(messageSafetyClassifierDataSource.classify(it)) }
             }
         }
 }

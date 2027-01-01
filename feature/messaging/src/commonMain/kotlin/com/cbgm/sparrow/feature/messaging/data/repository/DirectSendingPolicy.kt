@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.repository
 
-import com.cbgm.sparrow.feature.messaging.data.datasource.RouteStateSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.RouteStateLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.TransportPreferencesLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.CircuitHopCount
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtectedRouteMissingException
@@ -14,13 +14,13 @@ import kotlinx.coroutines.flow.map
 internal class DirectSendingPolicy(
     private val circuits: CircuitPort,
     private val preferences: TransportPreferencesLocalDataSource,
-    private val routeState: RouteStateSource
+    private val routeStateLocalDataSource: RouteStateLocalDataSource
 ) : DirectSendingPort {
     /**
      * Whether messages and changes (group name, description, picture, …) wait for a route: the same settled state as
      * the shield, so both change together. A state flow, so a screen gets its first value at once.
      */
-    override fun observeWaiting(): Flow<Boolean> = routeState.state.map { state -> state.waiting }.distinctUntilChanged()
+    override fun observeWaiting(): Flow<Boolean> = routeStateLocalDataSource.state.map { state -> state.waiting }.distinctUntilChanged()
 
     override suspend fun sendsDirectly(): Boolean = preferences.observeSendsDirectly().first()
 

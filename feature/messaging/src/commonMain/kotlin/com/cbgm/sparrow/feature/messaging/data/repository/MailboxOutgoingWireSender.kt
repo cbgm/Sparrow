@@ -8,9 +8,9 @@ import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationLetterDataSo
 import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxRouteLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.PhoneAliasBinding
+import com.cbgm.sparrow.feature.messaging.data.datasource.PhoneAliasBindingLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.RoutingIdLocalDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.TransportConfig
+import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import com.cbgm.sparrow.feature.messaging.domain.model.OutgoingWireAcceptance
@@ -27,11 +27,11 @@ import kotlinx.coroutines.TimeoutCancellationException
  */
 internal class MailboxOutgoingWireSender(
     private val routingIdDataSource: RoutingIdLocalDataSource,
-    private val transportConfig: TransportConfig,
+    private val transportConfigDto: TransportConfigDto,
     private val mailboxRoutes: MailboxRouteLocalDataSource,
     private val mailboxDataSource: MailboxRemoteDataSource,
     private val invitationLetters: InvitationLetterDataSource,
-    private val aliasBinding: PhoneAliasBinding,
+    private val phoneAliasBindingLocalDataSource: PhoneAliasBindingLocalDataSource,
     private val nodeEndpoints: NodeEndpointRemoteDataSource
 ) : OutgoingWireRepository {
     private val logger = SparrowLog.withTag("MailboxOutgoingWireSender")
@@ -115,7 +115,7 @@ internal class MailboxOutgoingWireSender(
         if (!recipientAddress.startsWith(BOOTSTRAP_ROUTING_ID_PREFIX)) return routingIdDataSource.getLocalRoutingId().getOrThrow()
         val alias = routingIdDataSource.getLocalBootstrapRoutingId().getOrThrow()
         try {
-            aliasBinding.awaitBound(alias, transportConfig.acknowledgementTimeoutMilliseconds)
+            phoneAliasBindingLocalDataSource.awaitBound(alias, transportConfigDto.acknowledgementTimeoutMilliseconds)
         } catch (timeout: TimeoutCancellationException) {
             logger.warn { "First invite not sent: own phone number is not bound at any Control Plane" }
             throw IllegalStateException("Own phone number is not bound at any Control Plane yet", timeout)

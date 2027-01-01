@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.messaging.data.datasource
 import com.cbgm.sparrow.core.crypto.transport.Base64TransportPayloadCodec
 import com.cbgm.sparrow.core.crypto.transport.EncryptedTransportPayload
 import com.cbgm.sparrow.core.crypto.transport.TransportEncryptionMode
+import com.cbgm.sparrow.feature.messaging.data.dto.InvitationLetterDto
 import com.cbgm.sparrow.feature.messaging.data.mapper.createGatewayJson
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.InvalidInvitationLetterException

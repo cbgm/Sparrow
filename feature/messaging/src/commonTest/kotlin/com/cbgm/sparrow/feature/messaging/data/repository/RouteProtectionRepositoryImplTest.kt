@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.repository
 
 import com.cbgm.sparrow.feature.messaging.FakeTransportPreferencesRepository
-import com.cbgm.sparrow.feature.messaging.data.datasource.RouteStateSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.RouteStateLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.CircuitStatus
 import com.cbgm.sparrow.feature.messaging.domain.model.RouteProtection
 import com.cbgm.sparrow.feature.messaging.domain.port.CircuitPort
@@ -22,7 +22,7 @@ class RouteProtectionRepositoryImplTest {
     fun aShortDropChangesNothing() =
         runTest {
             val repository = RouteProtectionRepositoryImpl(
-                RouteStateSource(circuits, FakeTransportPreferencesRepository(sendsDirectly = false), backgroundScope),
+                RouteStateLocalDataSource(circuits, FakeTransportPreferencesRepository(sendsDirectly = false), backgroundScope),
                 backgroundScope
             )
             circuits.status.value = connected(hops = 2, requested = 2)
@@ -37,7 +37,7 @@ class RouteProtectionRepositoryImplTest {
     fun moreHopsThanTheNodesAllowShowAtOnce() =
         runTest {
             val repository = RouteProtectionRepositoryImpl(
-                RouteStateSource(circuits, FakeTransportPreferencesRepository(sendsDirectly = false), backgroundScope),
+                RouteStateLocalDataSource(circuits, FakeTransportPreferencesRepository(sendsDirectly = false), backgroundScope),
                 backgroundScope
             )
             circuits.status.value = connected(hops = 2, requested = 2)

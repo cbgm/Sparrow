@@ -32,6 +32,6 @@ Settings exposes the feature toggle plus preparation/downloading/analyzing/ready
 - `ProcessMessageSafetyBatchUseCase`
 - `MessageSafetyAnalysisRepository` / `MessageSafetyAnalysisRepositoryImpl`
 - `MessageSafetyRepository` / `MessageSafetyRepositoryImpl`
-- `MessageSafetyStructuralAnalyzer`
-- `MessageSafetyClassifier`
+- `MessageSafetyStructureDataSource`
+- `MessageSafetyClassifierDataSource`
 - `MessageSafetyDetailsViewModel`

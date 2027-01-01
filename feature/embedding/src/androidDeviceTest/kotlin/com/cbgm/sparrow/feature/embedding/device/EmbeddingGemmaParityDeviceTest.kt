@@ -28,7 +28,7 @@ class EmbeddingGemmaParityDeviceTest {
         ensurePinnedModel(modelFiles)
 
         val modelDataSource = AndroidEmbeddingModelLocalDataSource(context, modelFiles)
-        val embedder = MediaPipeLocalTextEmbedder(context, modelDataSource)
+        val embedder = MediaPipeTextEmbeddingDataSource(context, modelDataSource)
 
         try {
             REFERENCES.forEach { reference ->

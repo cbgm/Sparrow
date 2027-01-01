@@ -3,8 +3,8 @@ package com.cbgm.sparrow.feature.search.data.repository
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.search.data.datasource.MessageSearchIndexDataSource
 import com.cbgm.sparrow.feature.search.data.datasource.MessageSearchLocalDataSource
+import com.cbgm.sparrow.feature.search.data.datasource.SEMANTIC_SEARCH_INDEX_VERSION
 import com.cbgm.sparrow.feature.search.data.datasource.SemanticSearchEmbeddingDataSource
-import com.cbgm.sparrow.feature.search.data.datasource.SemanticSearchIndexConfig
 import com.cbgm.sparrow.feature.search.data.mapper.toMessageSearchResult
 import com.cbgm.sparrow.feature.search.domain.model.MessageSearchResult
 import com.cbgm.sparrow.feature.search.domain.model.MessageToIndex
@@ -63,7 +63,7 @@ internal class SemanticSearchRepositoryImpl(
             }
 
             val indexedMessages = localDataSource.getIndexedMessages(
-                modelVersion = SemanticSearchIndexConfig.VERSION,
+                modelVersion = SEMANTIC_SEARCH_INDEX_VERSION,
                 conversationId = conversationId
             )
 

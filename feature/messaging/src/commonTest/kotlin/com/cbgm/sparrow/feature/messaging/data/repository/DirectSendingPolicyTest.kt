@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.repository
 
 import com.cbgm.sparrow.feature.messaging.FakeTransportPreferencesRepository
-import com.cbgm.sparrow.feature.messaging.data.datasource.RouteStateSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.RouteStateLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.CircuitStatus
 import com.cbgm.sparrow.feature.messaging.domain.model.RouteProtection
 import com.cbgm.sparrow.feature.messaging.domain.port.CircuitPort
@@ -24,7 +24,7 @@ class DirectSendingPolicyTest {
     fun aShortDropNeverShowsAsWaiting() =
         runTest {
             val preferences = FakeTransportPreferencesRepository(sendsDirectly = false)
-            val policy = DirectSendingPolicy(circuits, preferences, RouteStateSource(circuits, preferences, backgroundScope))
+            val policy = DirectSendingPolicy(circuits, preferences, RouteStateLocalDataSource(circuits, preferences, backgroundScope))
             val seen = mutableListOf<Boolean>()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { policy.observeWaiting().toList(seen) }
 
@@ -40,7 +40,7 @@ class DirectSendingPolicyTest {
     fun aLongerWaitShowsAndEndsAtOnce() =
         runTest {
             val preferences = FakeTransportPreferencesRepository(sendsDirectly = false)
-            val policy = DirectSendingPolicy(circuits, preferences, RouteStateSource(circuits, preferences, backgroundScope))
+            val policy = DirectSendingPolicy(circuits, preferences, RouteStateLocalDataSource(circuits, preferences, backgroundScope))
             val seen = mutableListOf<Boolean>()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { policy.observeWaiting().toList(seen) }
 
@@ -56,7 +56,7 @@ class DirectSendingPolicyTest {
     fun theFirstValueComesAtOnceSoNoScreenWaitsForIt() =
         runTest {
             val preferences = FakeTransportPreferencesRepository(sendsDirectly = false)
-            val policy = DirectSendingPolicy(circuits, preferences, RouteStateSource(circuits, preferences, backgroundScope))
+            val policy = DirectSendingPolicy(circuits, preferences, RouteStateLocalDataSource(circuits, preferences, backgroundScope))
             val seen = mutableListOf<Boolean>()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { policy.observeWaiting().toList(seen) }
 
@@ -75,7 +75,7 @@ class DirectSendingPolicyTest {
     fun theBannerAndTheShieldChangeTogether() =
         runTest {
             val preferences = FakeTransportPreferencesRepository(sendsDirectly = false)
-            val routeState = RouteStateSource(circuits, preferences, backgroundScope)
+            val routeState = RouteStateLocalDataSource(circuits, preferences, backgroundScope)
             val policy = DirectSendingPolicy(circuits, preferences, routeState)
             val shield = RouteProtectionRepositoryImpl(routeState, backgroundScope)
             val waiting = mutableListOf<Boolean>()

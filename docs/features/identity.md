@@ -48,9 +48,9 @@ credential only to obtain a one-time Firebase ID token and signs out again immed
 
 Before the first SMS the dialog reserves a sign-up slot at the phone verifier
 (messaging's `ReservePhoneVerificationSlotUseCase` over `PhoneAttestationRemoteDataSource`).
-The request carries only a small proof of work (`MailboxCreationWorkSolver`, 18 bits) and a reply key, sealed
+The request carries only a small proof of work (`MailboxCreationWorkDataSource`, 18 bits) and a reply key, sealed
 for the verifier's request key and sent through the relays like the attestation; during onboarding the signed
-node directory is loaded first (`NodeDirectoryRelayLoader`), so the verifier never sees the app's address. The
+node directory is loaded first (`NodeDirectoryRelayDataSource`), so the verifier never sees the app's address. The
 answer is a random slot token (valid for an hour) and how often the code may be sent again, or `429` with the
 start of the next UTC day: then no SMS is sent. A Directory without phone verification offers no slot
 (`NotOffered`): the SMS is sent and the number stays unverified. The slot is kept in memory with the token
@@ -65,7 +65,7 @@ The dialog only verifies. `IdentityCreateViewModel` creates the keys, and
 `BackupRestoreViewModel` (`:feature:backup`) saves a restored identity, only after the result is `Verified`.
 
 The token is kept **in memory only** (`LocalIdentityProfileDataSource.keepPhoneVerificationToken`,
-lifetime 50 minutes) and is never persisted. `AliasClaimRegistrar` in `:feature:messaging` sends it
+lifetime 50 minutes) and is never persisted. `AliasClaimRemoteDataSource` in `:feature:messaging` sends it
 once, sealed and through two relays, to the phone verifier next to the Control Plane Directory
 (`PhoneAttestationRemoteDataSource`), which checks it with Firebase and answers with an attestation
 signed under the pinned Directory key: this phone alias belongs to this device. The attestation goes

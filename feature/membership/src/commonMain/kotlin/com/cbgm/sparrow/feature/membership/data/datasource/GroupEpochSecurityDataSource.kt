@@ -27,7 +27,7 @@ internal class GroupEpochSecurityDataSource(
     private val payloadEncoder: GroupProtocolPayloadEncoder,
     private val securityStore: GroupSecurityStoreDataSource,
     private val groupKeyLocalDataSource: GroupKeyLocalDataSource,
-    private val packetBroadcaster: GroupPacketBroadcaster,
+    private val groupPacketBroadcastDataSource: GroupPacketBroadcastDataSource,
     private val transactions: DatabaseTransactionRunner
 ) {
     suspend fun verifyKeyConfirmation(groupId: String, epoch: Int, confirmation: ByteArray) {
@@ -115,7 +115,7 @@ internal class GroupEpochSecurityDataSource(
                     state = nextState,
                     memberKeys = memberKeys
                 )
-                packetBroadcaster.enqueueAll(packets).getOrThrow()
+                groupPacketBroadcastDataSource.enqueueAll(packets).getOrThrow()
             }
 
             groupKeyLocalDataSource
