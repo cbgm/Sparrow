@@ -6,9 +6,9 @@ import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketProtocol
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
-import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket

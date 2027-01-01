@@ -7,8 +7,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasourc
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasource.MessageReactionDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasource.PhoneNumberChangeDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasource.PinnedGroupPollDataSource
-import com.cbgm.sparrow.feature.conversationorchestration.message.data.packet.ContentGroupMessagePlaintextCodec
-import com.cbgm.sparrow.feature.conversationorchestration.message.data.packet.ProfileDirectMessagePacketFactory
+import com.cbgm.sparrow.feature.conversationorchestration.message.data.mapper.ContentGroupMessagePlaintextCodec
+import com.cbgm.sparrow.feature.conversationorchestration.message.data.mapper.ProfileDirectMessagePacketFactory
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.ConversationUnseenCountRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.DirectConversationRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.DirectMessageRepositoryImpl

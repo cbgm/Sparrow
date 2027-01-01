@@ -7,10 +7,10 @@ import com.cbgm.sparrow.data.database.backup.LocalDataSnapshot
 import com.cbgm.sparrow.data.database.backup.StoredFile
 import com.cbgm.sparrow.data.database.util.DatabaseConstants
 import com.cbgm.sparrow.data.datastore.createSparrowDataStore
-import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat
-import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.writeEntry
 import com.cbgm.sparrow.feature.backup.data.dto.BackupIdentityKeysDto
 import com.cbgm.sparrow.feature.backup.data.dto.BackupManifestDto
+import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveFormat
+import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveFormat.writeEntry
 import com.cbgm.sparrow.feature.backup.device.IdentityOnlyBackupCodec
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
 import kotlinx.coroutines.test.runTest

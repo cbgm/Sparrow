@@ -12,7 +12,7 @@ import com.cbgm.sparrow.feature.membership.crypto.GroupKeyConfirmation
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
-import com.cbgm.sparrow.feature.membership.data.security.GroupWelcomeSecurity
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurity
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomeMemberKey
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto

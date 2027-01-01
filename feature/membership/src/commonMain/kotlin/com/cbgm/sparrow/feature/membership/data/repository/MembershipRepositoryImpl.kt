@@ -11,10 +11,10 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDat
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPacketProtocol
 import com.cbgm.sparrow.feature.membership.data.mapper.toMembershipResult
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
-import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity

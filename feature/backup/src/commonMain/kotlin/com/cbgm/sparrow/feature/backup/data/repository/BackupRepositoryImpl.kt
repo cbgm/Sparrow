@@ -11,8 +11,6 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.backup.LocalDataSnapshot
 import com.cbgm.sparrow.data.database.util.DatabaseConstants
-import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat
-import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.writeEntry
 import com.cbgm.sparrow.feature.backup.data.datasource.BackupDocumentDataSource
 import com.cbgm.sparrow.feature.backup.data.datasource.BackupPreferencesDataSource
 import com.cbgm.sparrow.feature.backup.data.datasource.BackupRestoreDataSource
@@ -20,6 +18,8 @@ import com.cbgm.sparrow.feature.backup.data.datasource.BackupStatusDataSource
 import com.cbgm.sparrow.feature.backup.data.dto.BackupIdentityKeysDto
 import com.cbgm.sparrow.feature.backup.data.dto.BackupManifestDto
 import com.cbgm.sparrow.feature.backup.data.dto.GroupKeyDto
+import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveFormat
+import com.cbgm.sparrow.feature.backup.data.mapper.BackupArchiveFormat.writeEntry
 import com.cbgm.sparrow.feature.backup.device.AppRestarter
 import com.cbgm.sparrow.feature.backup.domain.model.BackupContent
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromOlderAppException

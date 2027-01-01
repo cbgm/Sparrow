@@ -6,10 +6,10 @@ import com.cbgm.sparrow.core.util.extensions.toHexString
 import com.cbgm.sparrow.data.database.security.DatabaseKeyProtection
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.data.datastore.createSparrowDataStore
+import com.cbgm.sparrow.feature.applock.data.datasource.AppLockPatternHasher
 import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsCipher
 import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsStorage
 import com.cbgm.sparrow.feature.applock.data.datasource.ENCRYPTED_VALUE_PREFIX
-import com.cbgm.sparrow.feature.applock.data.security.AppLockPatternHasher
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockSettingsTamperedException
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout

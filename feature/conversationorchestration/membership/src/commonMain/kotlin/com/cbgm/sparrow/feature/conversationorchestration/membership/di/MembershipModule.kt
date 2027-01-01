@@ -5,8 +5,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.membership.data.dataso
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.datasource.GroupIncomingConversationDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.datasource.GroupLocalCleanupDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.datasource.GroupVerificationDataSource
-import com.cbgm.sparrow.feature.conversationorchestration.membership.data.packet.GroupVerificationPayloadEncoder
-import com.cbgm.sparrow.feature.conversationorchestration.membership.data.packet.SignedGroupVerificationPacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.GroupVerificationPayloadEncoder
+import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.SignedGroupVerificationPacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository.GroupConversationRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository.GroupIncomingConversationRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository.GroupVerificationRepositoryImpl

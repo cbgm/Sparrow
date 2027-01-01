@@ -7,8 +7,8 @@ import com.cbgm.sparrow.core.util.extensions.toHexString
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.security.DatabaseKeyProtection
+import com.cbgm.sparrow.feature.applock.data.datasource.AppLockPatternHasher
 import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsStorage
-import com.cbgm.sparrow.feature.applock.data.security.AppLockPatternHasher
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockConfiguration
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockFailedAttemptLimit
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockPattern

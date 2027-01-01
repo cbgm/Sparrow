@@ -52,6 +52,10 @@ device               platform implementations (androidMain / iosMain)
 di                   Koin modules
 ```
 
+- These packages are flat: no topic folders (`data/group/repository`, `data/mailbox/…`) and no other packages next to
+  them. Inside `data`, whatever converts between representations (encoders, codecs, parsers, packet factories) is a
+  mapper in `data/mapper`; whatever reaches storage, network, crypto or the platform is a datasource in
+  `data/datasource`.
 - Only `domain` is public. Everything in `data`, `device` and `presentation` is `internal` unless another module
   truly needs it. `internal` is the boundary: don't add an api module per feature (`:feature:conversationorchestration:api`
   is the only one, because orchestration is split into several modules). For `data` detekt checks it

@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.di
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.datasource.ParkedEnvelopeDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.datasource.ParkedMessageOperationDataSource
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.packet.ChatDirectMessagePacketReader
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.mapper.ChatDirectMessagePacketReader
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.repository.ParkedEnvelopeRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.repository.ParkedMessageOperationRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.dispatch.ControlPacketDispatcher

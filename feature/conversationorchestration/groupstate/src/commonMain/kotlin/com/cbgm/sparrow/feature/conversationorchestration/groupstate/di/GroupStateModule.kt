@@ -4,10 +4,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupDescriptionDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupPinDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupTitleDataSource
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.packet.EncryptedGroupAvatarPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.packet.EncryptedGroupDescriptionPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.packet.EncryptedGroupPinPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.packet.EncryptedGroupTitlePacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupAvatarPacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupDescriptionPacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupPinPacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.EncryptedGroupTitlePacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupDescriptionRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupPinRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupTitleRepositoryImpl

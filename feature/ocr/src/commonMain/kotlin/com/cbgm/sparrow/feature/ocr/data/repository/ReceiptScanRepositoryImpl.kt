@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.ocr.data.repository
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.ocr.data.parser.ReceiptTextParser
+import com.cbgm.sparrow.feature.ocr.data.mapper.ReceiptTextParser
 import com.cbgm.sparrow.feature.ocr.device.TextRecognizer
 import com.cbgm.sparrow.feature.ocr.domain.model.ReceiptScan
 import com.cbgm.sparrow.feature.ocr.domain.repository.ReceiptScanRepository
