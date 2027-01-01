@@ -45,7 +45,7 @@ internal class PhoneAttestationRemoteDataSource(
     private val signatureCrypto: DetachedSignatureCrypto,
     private val cipher: SealedMessageCipher,
     private val json: Json,
-    private val mailboxCreationWorkDataSource: MailboxCreationWorkDataSource,
+    private val mailboxCreationWorkSolver: MailboxCreationWorkSolver,
     private val relayDirectoryDataSource: RelayDirectoryDataSource
 ) {
     /**
@@ -70,7 +70,7 @@ internal class PhoneAttestationRemoteDataSource(
     suspend fun reserve(): PhoneVerificationSlot {
         val directoryUrl = controlPlaneConfiguration.directoryUrl.value?.trimEnd('/') ?: return PhoneVerificationSlot.NotOffered
         relayDirectoryDataSource.ensureRelays()
-        val proof = mailboxCreationWorkDataSource.solve()
+        val proof = mailboxCreationWorkSolver.solve()
         val replyKey = cipher.newReplyKey()
         val request =
             PhoneSlotRequestDto(

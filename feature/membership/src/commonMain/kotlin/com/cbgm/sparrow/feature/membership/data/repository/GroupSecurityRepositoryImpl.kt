@@ -6,11 +6,11 @@ import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupCryptoDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupKeyLocalDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurityDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupCiphertextDto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupKeyConfirmationMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
@@ -25,12 +25,12 @@ import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.protocol.version.ProtocolVersion
 
 internal class GroupSecurityRepositoryImpl internal constructor(
-    private val groupCryptoDataSource: GroupCryptoDataSource,
+    private val groupCrypto: GroupCrypto,
     private val cryptoHash: CryptoHash,
     private val payloadEncoder: GroupProtocolPayloadEncoder,
     private val groupSecurityStore: GroupSecurityStoreDataSource,
     private val groupKeyLocalDataSource: GroupKeyLocalDataSource,
-    private val groupWelcomeSecurityDataSource: GroupWelcomeSecurityDataSource,
+    private val groupWelcomeSecurity: GroupWelcomeSecurity,
     private val ownerSecurity: GroupOwnerSecurityDataSource
 ) : GroupSecurityRepository {
     override suspend fun initializeOwnedGroup(
@@ -66,7 +66,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
         localEncryptionKeyPair: LocalEncryptionKeyPair,
         localSigningPublicKey: ByteArray
     ): Result<OpenedGroupWelcomeDto> =
-        groupWelcomeSecurityDataSource.openWelcome(
+        groupWelcomeSecurity.openWelcome(
             packet = packet,
             senderContactId = senderContactId,
             expectedOwnerEncryptionPublicKey = expectedOwnerEncryptionPublicKey,
@@ -83,7 +83,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
         memberKeys: List<GroupWelcomeMemberKey>,
         receivedAtEpochMilliseconds: Long
     ): Result<Unit> =
-        groupWelcomeSecurityDataSource.persistJoinedGroup(
+        groupWelcomeSecurity.persistJoinedGroup(
             openedWelcome = openedWelcome,
             ownerContactId = ownerContactId,
             authoritySigningPublicKey = authoritySigningPublicKey,
@@ -129,7 +129,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
                     profilePicture = profilePicture
                 )
             val encrypted =
-                groupCryptoDataSource
+                groupCrypto
                     .encryptMessage(
                         plaintext = plaintext.encodeToByteArray(),
                         associatedData = associatedData,
@@ -142,7 +142,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
                     ciphertext = encrypted.ciphertext
                 )
             val signature =
-                groupCryptoDataSource
+                groupCrypto
                     .sign(
                         payload = signaturePayload,
                         signingPrivateKey = localSigningKeyPair.privateKey
@@ -192,7 +192,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
                     ciphertext = packet.ciphertext
                 )
 
-            groupCryptoDataSource
+            groupCrypto
                 .verify(
                     payload = signaturePayload,
                     signature = packet.senderSignature,
@@ -204,7 +204,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
                     .load(packet.groupId, packet.epoch)
                     ?: error("Group key was not found")
             val plaintext =
-                groupCryptoDataSource
+                groupCrypto
                     .decryptMessage(
                         ciphertext =
                             GroupCiphertextDto(

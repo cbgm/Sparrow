@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 class GroupMembershipPacketDataSourceTest {
     private val manager =
         GroupMembershipPacketDataSource(
-            groupCryptoDataSource = DeterministicGroupCrypto(),
+            groupCrypto = DeterministicGroupCrypto(),
             groupMembershipPayloadMapper = GroupMembershipPayloadMapper()
         )
 
@@ -317,7 +317,7 @@ class GroupMembershipPacketDataSourceTest {
             assertTrue(manager.verifyMemberPhoneNumberChanged(change, OWNER_SIGNING_KEY).isFailure)
         }
 
-    private class DeterministicGroupCrypto : GroupCryptoDataSource {
+    private class DeterministicGroupCrypto : GroupCrypto {
         override suspend fun generateGroupKey(): Result<ByteArray> = Result.success(ByteArray(32))
 
         override suspend fun generateInvitationChallenge(): Result<ByteArray> = Result.success(CHALLENGE.copyOf())

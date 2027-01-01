@@ -5,11 +5,11 @@ package com.cbgm.sparrow.feature.messaging.data.datasource
  * directory is fetched then, the same way the connection would fetch it.
  */
 internal class NodeDirectoryRelayDataSource(
-    private val relaySelectionDataSource: RelaySelectionDataSource,
+    private val relaySelector: RelaySelector,
     private val nodeEndpoints: NodeEndpointRemoteDataSource
 ) : RelayDirectoryDataSource {
     override suspend fun ensureRelays() {
-        if (relaySelectionDataSource.route().isNotEmpty()) return
+        if (relaySelector.route().isNotEmpty()) return
         nodeEndpoints.resolve(localRoutingId = ORDERING_ROUTING_ID).getOrThrow()
     }
 

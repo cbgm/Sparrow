@@ -3,8 +3,8 @@ package com.cbgm.sparrow.feature.messaging.data.repository
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.messaging.data.datasource.AliasClaimScheduleDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryRefreshDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.AliasClaimScheduler
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryRefresher
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.TransportDiagnosticsDataSource
@@ -41,16 +41,16 @@ import kotlin.time.Duration.Companion.milliseconds
 /**
  * Keeps the app reachable without a session at any node: it picks the home node (the preferred one when it is in the
  * signed node directory, otherwise the first available), which is the first hop of the circuits and answers link
- * previews and exchange rates, and counts as connected while a circuit is up. Around it [nodeDirectoryRefreshDataSource] keeps the
- * node directory and the Control Plane discovery fresh and [aliasClaimScheduleDataSource] claims the phone alias. Messages go through
+ * previews and exchange rates, and counts as connected while a circuit is up. Around it [nodeDirectoryRefresher] keeps the
+ * node directory and the Control Plane discovery fresh and [aliasClaimScheduler] claims the phone alias. Messages go through
  * mailboxes; nothing arrives here.
  */
 internal class HomeNodeConnection(
     private val circuits: CircuitRunner,
-    private val aliasClaimScheduleDataSource: AliasClaimScheduleDataSource,
+    private val aliasClaimScheduler: AliasClaimScheduler,
     private val routingIdDataSource: RoutingIdLocalDataSource,
     private val nodeEndpointDataSource: NodeEndpointRemoteDataSource,
-    private val nodeDirectoryRefreshDataSource: NodeDirectoryRefreshDataSource,
+    private val nodeDirectoryRefresher: NodeDirectoryRefresher,
     private val diagnostics: TransportDiagnosticsDataSource,
     private val applicationScope: ApplicationCoroutineScope,
     private val preferences: TransportPreferencesLocalDataSource? = null
@@ -80,14 +80,14 @@ internal class HomeNodeConnection(
         }
 
         connectionLoopJob = applicationScope.launch(ioDispatcher) { runConnectionLoop() }
-        aliasClaimJob = applicationScope.launch(ioDispatcher) { aliasClaimScheduleDataSource.run() }
+        aliasClaimJob = applicationScope.launch(ioDispatcher) { aliasClaimScheduler.run() }
     }
 
     override suspend fun stop() {
         val activeJob = connectionLoopJob
 
         connectionLoopJob = null
-        nodeDirectoryRefreshDataSource.cancel()
+        nodeDirectoryRefresher.cancel()
         aliasClaimJob?.cancelAndJoin()
         activeJob?.cancelAndJoin()
         connectedNodeId = null
@@ -206,7 +206,7 @@ internal class HomeNodeConnection(
             if (useCachedDirectory) nodeEndpointDataSource.resolveCached(routingId).getOrNull() else null
         val endpoints =
             if (cachedEndpoints != null) {
-                nodeDirectoryRefreshDataSource.refreshInBackground(applicationScope, routingId)
+                nodeDirectoryRefresher.refreshInBackground(applicationScope, routingId)
                 cachedEndpoints
             } else {
                 // resolveCached already rejected the cache, so skip checking it again and fetch.
@@ -252,7 +252,7 @@ internal class HomeNodeConnection(
         logger.info {
             "Transport connected through node ${endpoint.nodeId} as $routingId"
         }
-        nodeDirectoryRefreshDataSource
+        nodeDirectoryRefresher
             .discoverControlPlanes(endpoint.websocketUrl)
             .onSuccess { count ->
                 logger.info { "Control-plane discovery synchronized $count trusted addresses" }
@@ -299,7 +299,7 @@ internal class HomeNodeConnection(
         coroutineScope {
             val refreshJob =
                 launch {
-                    nodeDirectoryRefreshDataSource.whileConnected(routingId, endpoint) { endpoints ->
+                    nodeDirectoryRefresher.whileConnected(routingId, endpoint) { endpoints ->
                         returnToPreferredNode(connected = endpoint, endpoints = endpoints)
                     }
                 }

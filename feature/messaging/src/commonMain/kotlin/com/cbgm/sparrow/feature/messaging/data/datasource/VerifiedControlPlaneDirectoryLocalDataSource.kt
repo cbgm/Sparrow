@@ -18,12 +18,12 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Owns the pinned directory identity, anti-rollback state and authenticated offline snapshot, and the Control Planes
- * added by vouches of trusted Control Planes ([ControlPlaneVouchDataSource]).
+ * added by vouches of trusted Control Planes ([ControlPlaneVouchVerifier]).
  */
 internal class VerifiedControlPlaneDirectoryLocalDataSource(
     private val configuration: ControlPlaneLocalDataSource,
-    private val controlPlaneDirectoryVerificationDataSource: ControlPlaneDirectoryVerificationDataSource,
-    private val controlPlaneVouchDataSource: ControlPlaneVouchDataSource,
+    private val controlPlaneDirectoryVerifier: ControlPlaneDirectoryVerifier,
+    private val controlPlaneVouchVerifier: ControlPlaneVouchVerifier,
     private val dataStore: SparrowDataStore,
     private val json: Json,
     private val now: () -> Long = SystemClock::nowEpochMilliseconds
@@ -75,7 +75,7 @@ internal class VerifiedControlPlaneDirectoryLocalDataSource(
         val restoredKey = trustedPublicKey
         if (restoredKey == null || storedEnvelope == null) return
         try {
-            val payload = controlPlaneDirectoryVerificationDataSource.verify(storedEnvelope, restoredKey, allowExpired = true)
+            val payload = controlPlaneDirectoryVerifier.verify(storedEnvelope, restoredKey, allowExpired = true)
             applyRestored(payload)
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
@@ -87,7 +87,7 @@ internal class VerifiedControlPlaneDirectoryLocalDataSource(
         require(trustedPublicKey == null || trustedPublicKey == download.publicKey) {
             "Directory signing identity changed; refusing silent replacement"
         }
-        val payload = controlPlaneDirectoryVerificationDataSource.verify(download.envelope, download.publicKey)
+        val payload = controlPlaneDirectoryVerifier.verify(download.envelope, download.publicKey)
         val signedKeyId = json.parseToJsonElement(download.envelope).jsonObject
             .getValue("keyId").jsonPrimitive.content
         require(signedKeyId == download.keyId) {
@@ -176,7 +176,7 @@ internal class VerifiedControlPlaneDirectoryLocalDataSource(
     }
 
     private suspend fun vouchedPlanes(payload: DirectoryPayloadDto): List<VouchedControlPlaneDto> =
-        controlPlaneVouchDataSource.vouchedPlanes(
+        controlPlaneVouchVerifier.vouchedPlanes(
             directoryPlanes = payload.controlPlanes.map { plane ->
                 TrustedControlPlaneDto(plane.controlPlaneId, plane.baseUrl, plane.publicKey)
             },

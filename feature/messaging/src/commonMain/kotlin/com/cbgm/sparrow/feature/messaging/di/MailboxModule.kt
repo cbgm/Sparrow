@@ -6,7 +6,7 @@ import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.crypto.transport.TransportMessageCipher
 import com.cbgm.sparrow.core.crypto.transport.TransportPayloadCodec
 import com.cbgm.sparrow.feature.messaging.data.datasource.AliasClaimRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.CircuitFileTransferDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.CircuitFileTransfers
 import com.cbgm.sparrow.feature.messaging.data.datasource.CircuitMailboxRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.DataStoreInvitationMailboxDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.HttpBlobRemoteDataSource
@@ -16,7 +16,7 @@ import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationMailboxDataS
 import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationMailboxLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationRouteRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.LocalTransportIdentityDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxCreationWorkDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxCreationWorkSolver
 import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxRouteLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
@@ -105,7 +105,7 @@ internal val mailboxModule =
                         json = get(qualifier = named(GATEWAY_JSON_QUALIFIER))
                     ),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER)),
-                mailboxCreationWorkDataSource = MailboxCreationWorkDataSource(get<CryptoHash>()),
+                mailboxCreationWorkSolver = MailboxCreationWorkSolver(get<CryptoHash>()),
                 circuitSlot = get<CircuitRunner>()::slotOf
             )
         }
@@ -116,13 +116,13 @@ internal val mailboxModule =
             // Every file transfer gets a circuit of its own, so the blob node does not see the device's address.
             HttpBlobRemoteDataSource(
                 fileTransferDataSource =
-                    CircuitFileTransferDataSource(
+                    CircuitFileTransfers(
                         circuits = get<CircuitRunner>(),
                         preferences = get(),
                         directClient = get<HttpClient>()
                     ),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER)),
-                mailboxCreationWorkDataSource = MailboxCreationWorkDataSource(get<CryptoHash>()),
+                mailboxCreationWorkSolver = MailboxCreationWorkSolver(get<CryptoHash>()),
                 cryptoHash = get<CryptoHash>(),
                 nodeEndpointDataSource = get<NodeEndpointRemoteDataSource>(),
                 routingIdDataSource = get<RoutingIdLocalDataSource>(),

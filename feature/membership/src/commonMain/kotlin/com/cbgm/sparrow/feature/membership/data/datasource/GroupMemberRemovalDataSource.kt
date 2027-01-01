@@ -25,7 +25,7 @@ internal class GroupMemberRemovalDataSource(
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val groupMembershipLockDataSource: GroupMembershipLockDataSource,
+    private val groupMembershipLock: GroupMembershipLock,
     private val epochDataSource: GroupEpochDataSource
 ) {
     suspend fun removeMember(
@@ -49,7 +49,7 @@ internal class GroupMemberRemovalDataSource(
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> =
         safeSuspendCall(logFailure = false) {
-            groupMembershipLockDataSource.withLock {
+            groupMembershipLock.withLock {
                 val currentEpoch =
                     securityStore.findOwnedGroupEpoch(packet.groupId)
                         ?: error("Active group security state was not found")
@@ -86,7 +86,7 @@ internal class GroupMemberRemovalDataSource(
         safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             require(contactId.isNotBlank()) { "Contact ID must not be blank" }
-            groupMembershipLockDataSource.withLock {
+            groupMembershipLock.withLock {
                 removeMemberLocked(groupId, contactId, reason, context, localIdentity = localIdentity)
             }
         }

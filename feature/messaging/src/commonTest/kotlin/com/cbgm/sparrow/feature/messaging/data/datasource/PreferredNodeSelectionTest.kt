@@ -14,7 +14,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PreferredNodeSelectionTest {
-    private val selector = NodeEndpointSelectionDataSource(TransportConfigDto())
+    private val selector = NodeEndpointSelector(TransportConfigDto())
     private val directory =
         SignedNodeDirectoryDto(
             directory =

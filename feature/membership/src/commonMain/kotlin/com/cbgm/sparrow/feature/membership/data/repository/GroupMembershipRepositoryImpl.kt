@@ -10,7 +10,7 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingRemovalD
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingWelcomeDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMemberPhoneNumberDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLifecycleDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLockDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupReadyAcknowledgementDataSource
@@ -68,7 +68,7 @@ internal class GroupMembershipRepositoryImpl(
     private val operations: GroupMembershipLifecycleDataSource,
     private val membershipStore: GroupMembershipStoreDataSource,
     private val ownerSecurity: GroupOwnerSecurityDataSource,
-    private val groupMembershipLockDataSource: GroupMembershipLockDataSource,
+    private val groupMembershipLock: GroupMembershipLock,
     private val conversationMembership: GroupConversationMembershipDataSource,
     private val memberPhoneNumber: GroupMemberPhoneNumberDataSource
 ) : GroupMembershipRepository {
@@ -398,7 +398,7 @@ internal class GroupMembershipRepositoryImpl(
         localSigningPublicKey: ByteArray,
         localIdentity: LocalGroupIdentity
     ): GroupSecurityStateEntity =
-        groupMembershipLockDataSource.withLock {
+        groupMembershipLock.withLock {
             securityStore.findState(groupId)?.let { return@withLock it }
             val rows = membershipStore.findByGroupId(groupId)
             check(

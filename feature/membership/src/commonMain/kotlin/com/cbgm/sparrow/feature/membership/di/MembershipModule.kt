@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.membership.di
 
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupConversationMembershipDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupCryptoDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupEpochDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupEpochSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupIncomingActivationDataSource
@@ -16,16 +16,16 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipActiva
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipAdministrationDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipDeletionDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLifecycleDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLockDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipPacketDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerWelcomeDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupPacketBroadcastDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupPacketBroadcaster
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupReadyAcknowledgementDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurityDataSource
-import com.cbgm.sparrow.feature.membership.data.datasource.SodiumGroupCryptoDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupWelcomeSecurity
+import com.cbgm.sparrow.feature.membership.data.datasource.SodiumGroupCrypto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
 import com.cbgm.sparrow.feature.membership.data.repository.GroupMembershipRepositoryImpl
 import com.cbgm.sparrow.feature.membership.data.repository.GroupSecurityRepositoryImpl
@@ -100,12 +100,12 @@ import org.koin.dsl.module
 
 val membershipModule =
     module {
-        single<GroupCryptoDataSource> { SodiumGroupCryptoDataSource() }
-        singleOf(::GroupMembershipLockDataSource)
+        single<GroupCrypto> { SodiumGroupCrypto() }
+        singleOf(::GroupMembershipLock)
         singleOf(::GroupMembershipPayloadMapper)
         single {
             GroupMembershipPacketDataSource(
-                groupCryptoDataSource = get(),
+                groupCrypto = get(),
                 groupMembershipPayloadMapper = get()
             )
         }
@@ -115,12 +115,12 @@ val membershipModule =
         singleOf(::GroupReadyAcknowledgementDataSource)
         singleOf(::GroupIncomingDeletionDataSource)
         singleOf(::GroupIncomingRemovalDataSource)
-        singleOf(::GroupPacketBroadcastDataSource)
+        singleOf(::GroupPacketBroadcaster)
         singleOf(::GroupSecurityStoreDataSource)
         singleOf(::GroupEpochDataSource)
         singleOf(::GroupEpochSecurityDataSource)
         singleOf(::GroupOwnerSecurityDataSource)
-        singleOf(::GroupWelcomeSecurityDataSource)
+        singleOf(::GroupWelcomeSecurity)
         singleOf(::GroupSecurityRepositoryImpl) { bind<GroupSecurityRepository>() }
         singleOf(::GroupOwnerWelcomeDataSource)
         singleOf(::GroupMembershipActivationDataSource)

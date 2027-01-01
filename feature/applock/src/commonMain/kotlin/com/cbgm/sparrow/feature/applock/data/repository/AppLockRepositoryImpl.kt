@@ -7,7 +7,7 @@ import com.cbgm.sparrow.core.util.extensions.toHexString
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.security.DatabaseKeyProtection
-import com.cbgm.sparrow.feature.applock.data.datasource.AppLockPatternHashDataSource
+import com.cbgm.sparrow.feature.applock.data.datasource.AppLockPatternHasher
 import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsLocalDataSource
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockConfiguration
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockFailedAttemptLimit
@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.combine
 
 internal class AppLockRepositoryImpl(
     private val appLockSettingsLocalDataSource: AppLockSettingsLocalDataSource,
-    private val appLockPatternHashDataSource: AppLockPatternHashDataSource,
+    private val appLockPatternHasher: AppLockPatternHasher,
     private val secureRandomGenerator: SecureRandomGenerator,
     private val databaseKey: DatabaseKeyProtection
 ) : AppLockRepository {
@@ -126,7 +126,7 @@ internal class AppLockRepositoryImpl(
             when {
                 salt == null -> bindDatabaseKey(pattern)
                 databaseKey.isUnlocked() -> Unit
-                else -> check(databaseKey.unlock(appLockPatternHashDataSource.derive(pattern.encode(), salt))) {
+                else -> check(databaseKey.unlock(appLockPatternHasher.derive(pattern.encode(), salt))) {
                     "The database key does not open with the unlock pattern"
                 }
             }
@@ -134,18 +134,18 @@ internal class AppLockRepositoryImpl(
 
     private suspend fun bindDatabaseKey(pattern: List<Int>) {
         val salt = newSalt()
-        databaseKey.bindToPattern(appLockPatternHashDataSource.derive(pattern.encode(), salt), salt)
+        databaseKey.bindToPattern(appLockPatternHasher.derive(pattern.encode(), salt), salt)
     }
 
     private suspend fun newSalt(): ByteArray {
-        val salt = secureRandomGenerator.generateBytes(AppLockPatternHashDataSource.SALT_SIZE).getOrThrow()
-        require(salt.size == AppLockPatternHashDataSource.SALT_SIZE) { "Secure random generator returned an invalid salt length" }
+        val salt = secureRandomGenerator.generateBytes(AppLockPatternHasher.SALT_SIZE).getOrThrow()
+        require(salt.size == AppLockPatternHasher.SALT_SIZE) { "Secure random generator returned an invalid salt length" }
         return salt
     }
 
     private suspend fun hashPattern(pattern: List<Int>): String {
         val salt = newSalt()
-        val verifier = appLockPatternHashDataSource.derive(pattern.encode(), salt)
+        val verifier = appLockPatternHasher.derive(pattern.encode(), salt)
         return "$VERIFIER_PREFIX${salt.toHexString()}:${verifier.toHexString()}"
     }
 
@@ -154,10 +154,10 @@ internal class AppLockRepositoryImpl(
         require(storedVerifier.startsWith(VERIFIER_PREFIX) && parts.size == 2) { "Stored app-lock pattern has an invalid format" }
         val salt = parts[0].hexToByteArray()
         val expected = parts[1].hexToByteArray()
-        require(salt.size == AppLockPatternHashDataSource.SALT_SIZE && expected.size == AppLockPatternHashDataSource.VERIFIER_SIZE) {
+        require(salt.size == AppLockPatternHasher.SALT_SIZE && expected.size == AppLockPatternHasher.VERIFIER_SIZE) {
             "Stored app-lock pattern has an invalid length"
         }
-        return appLockPatternHashDataSource.derive(pattern.encode(), salt).constantTimeEquals(expected)
+        return appLockPatternHasher.derive(pattern.encode(), salt).constantTimeEquals(expected)
     }
 
     // Length first, then the dot indices: the same dots in another order or count never give the same input.
@@ -179,7 +179,7 @@ internal class AppLockRepositoryImpl(
         const val VERIFIER_PREFIX = "argon2id-v1:"
 
         // A well-formed verifier no pattern produces in practice; it only makes the wipe check take its usual time.
-        val PLACEHOLDER_VERIFIER = VERIFIER_PREFIX + "00".repeat(AppLockPatternHashDataSource.SALT_SIZE) + ":" +
-            "00".repeat(AppLockPatternHashDataSource.VERIFIER_SIZE)
+        val PLACEHOLDER_VERIFIER = VERIFIER_PREFIX + "00".repeat(AppLockPatternHasher.SALT_SIZE) + ":" +
+            "00".repeat(AppLockPatternHasher.VERIFIER_SIZE)
     }
 }

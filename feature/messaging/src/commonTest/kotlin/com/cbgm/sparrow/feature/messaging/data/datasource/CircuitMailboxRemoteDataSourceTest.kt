@@ -33,7 +33,7 @@ class CircuitMailboxRemoteDataSourceTest {
         CircuitRunner(
             httpClient = direct,
             cipher = ReadableCircuitCipher(),
-            selector = RelaySelectionDataSource(EmptyCache, json, preferences = null, connectedNodeId = { null }),
+            selector = RelaySelector(EmptyCache, json, preferences = null, connectedNodeId = { null }),
             preferences = FakeTransportPreferencesRepository(circuitCount = 1)
         )
 
@@ -61,9 +61,9 @@ class CircuitMailboxRemoteDataSourceTest {
     fun withoutACircuitAFileTransferGoesOutDirectlyOnlyWhenTheUserAllowsIt() =
         runTest {
             val directly =
-                CircuitFileTransferDataSource(runner, FakeTransportPreferencesRepository(sendsDirectly = true), direct, waitMilliseconds = 50)
+                CircuitFileTransfers(runner, FakeTransportPreferencesRepository(sendsDirectly = true), direct, waitMilliseconds = 50)
                     .transfer { route -> route.request(FileTransferRequestDto("GET", "https://node.test/v1/blobs/b/chunks/0", "read")) }
-            val held = CircuitFileTransferDataSource(runner, FakeTransportPreferencesRepository(sendsDirectly = false), direct, waitMilliseconds = 50)
+            val held = CircuitFileTransfers(runner, FakeTransportPreferencesRepository(sendsDirectly = false), direct, waitMilliseconds = 50)
 
             assertEquals(200, directly.status)
             assertFailsWith<ProtectedRouteMissingException> { held.transfer { route -> route.request(FileTransferRequestDto("GET", "https://node.test/x")) } }

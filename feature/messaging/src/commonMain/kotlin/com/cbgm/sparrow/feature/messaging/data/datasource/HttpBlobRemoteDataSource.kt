@@ -26,7 +26,7 @@ import kotlin.time.Duration.Companion.milliseconds
 internal class HttpBlobRemoteDataSource(
     private val fileTransferDataSource: FileTransferDataSource,
     private val json: Json,
-    private val mailboxCreationWorkDataSource: MailboxCreationWorkDataSource,
+    private val mailboxCreationWorkSolver: MailboxCreationWorkSolver,
     private val cryptoHash: CryptoHash,
     private val nodeEndpointDataSource: NodeEndpointRemoteDataSource,
     private val routingIdDataSource: RoutingIdLocalDataSource,
@@ -101,7 +101,7 @@ internal class HttpBlobRemoteDataSource(
                 deleteCapabilitySha256 = blob.deleteCapabilitySha256,
                 uploadCapabilitySha256 = blob.uploadCapabilitySha256,
                 expiresAtEpochMilliseconds = blob.expiresAtEpochMilliseconds,
-                mailboxCreationWorkDataSource = mailboxCreationWorkDataSource.solve()
+                mailboxCreationWorkSolver = mailboxCreationWorkSolver.solve()
             )
         val response =
             route.request(FileTransferRequestDto("POST", "$baseUrl/v1/blobs", contentType = JSON, body = json.encodeToString(request).encodeToByteArray()))
@@ -284,7 +284,7 @@ private data class OpenBlobRequestDto(
     val deleteCapabilitySha256: String,
     val uploadCapabilitySha256: String,
     val expiresAtEpochMilliseconds: Long,
-    val mailboxCreationWorkDataSource: MailboxCreationWorkDto
+    val mailboxCreationWorkSolver: MailboxCreationWorkDto
 )
 
 @Serializable

@@ -306,8 +306,8 @@ class DirectoryNodeEndpointRemoteDataSourceTest {
                     source = source,
                     json = json,
                     nodeDirectoryCacheDataSource = RecordingNodeDirectoryCache(),
-                    nodeDirectoryVerificationDataSource =
-                        NodeDirectoryVerificationDataSource(
+                    nodeDirectoryVerifier =
+                        NodeDirectoryVerifier(
                             signatureCrypto = AcceptingSignatureCrypto,
                             cryptoHash = cryptoHash,
                             json = json
@@ -317,7 +317,7 @@ class DirectoryNodeEndpointRemoteDataSourceTest {
                             trustedRegistryRootNodeId = trustedDirectory.authorityNodeId
                         ),
                     controlPlaneConfiguration = configuration,
-                    nodeEndpointSelectionDataSource = NodeEndpointSelectionDataSource(transportConfigDto = TransportConfigDto()),
+                    nodeEndpointSelector = NodeEndpointSelector(transportConfigDto = TransportConfigDto()),
                     now = { NOW }
                 )
 
@@ -516,15 +516,15 @@ class DirectoryNodeEndpointRemoteDataSourceTest {
             source = source,
             json = json,
             nodeDirectoryCacheDataSource = cache,
-            nodeDirectoryVerificationDataSource =
-                NodeDirectoryVerificationDataSource(
+            nodeDirectoryVerifier =
+                NodeDirectoryVerifier(
                     signatureCrypto = AcceptingSignatureCrypto,
                     cryptoHash = cryptoHash,
                     json = json
                 ),
             transportConfigDto = TransportConfigDto(trustedRegistryRootNodeId = null),
             controlPlaneConfiguration = configuration,
-            nodeEndpointSelectionDataSource = NodeEndpointSelectionDataSource(transportConfigDto = TransportConfigDto()),
+            nodeEndpointSelector = NodeEndpointSelector(transportConfigDto = TransportConfigDto()),
             now = now
         )
 
@@ -550,8 +550,8 @@ class DirectoryNodeEndpointRemoteDataSourceTest {
             source = source,
             json = json,
             nodeDirectoryCacheDataSource = cache,
-            nodeDirectoryVerificationDataSource =
-                NodeDirectoryVerificationDataSource(
+            nodeDirectoryVerifier =
+                NodeDirectoryVerifier(
                     signatureCrypto = AcceptingSignatureCrypto,
                     cryptoHash = cryptoHash,
                     json = json
@@ -563,7 +563,7 @@ class DirectoryNodeEndpointRemoteDataSourceTest {
                     cachedDirectoryGraceMilliseconds = CACHE_GRACE_MILLISECONDS
                 ),
             controlPlaneConfiguration = controlPlanes,
-            nodeEndpointSelectionDataSource = NodeEndpointSelectionDataSource(transportConfigDto = TransportConfigDto()),
+            nodeEndpointSelector = NodeEndpointSelector(transportConfigDto = TransportConfigDto()),
             now = now
         )
     }

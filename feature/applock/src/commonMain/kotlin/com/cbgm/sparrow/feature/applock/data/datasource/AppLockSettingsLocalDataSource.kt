@@ -14,12 +14,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * The App Lock settings, each encrypted with [appLockSettingsCipherDataSource] and bound to its key, plus an encrypted manifest naming the
+ * The App Lock settings, each encrypted with [appLockSettingsCipher] and bound to its key, plus an encrypted manifest naming the
  * settings that exist. A setting that was altered, added or removed fails with [AppLockSettingsTamperedException].
  */
 internal class AppLockSettingsLocalDataSource(
     private val dataStore: SparrowDataStore,
-    private val appLockSettingsCipherDataSource: AppLockSettingsCipherDataSource
+    private val appLockSettingsCipher: AppLockSettingsCipher
 ) : DeviceBoundPreferenceKeys {
     override val keyPrefixes: Set<String> = setOf(KEY_PREFIX)
 
@@ -150,7 +150,7 @@ internal class AppLockSettingsLocalDataSource(
 
         if (storedManifest == null) {
             // Settings are only ever written with their manifest; a key without one means the settings were deleted.
-            if (appLockSettingsCipherDataSource.hasKey()) throw AppLockSettingsTamperedException()
+            if (appLockSettingsCipher.hasKey()) throw AppLockSettingsTamperedException()
             // Versions before the pattern lock stored only the timeout, in plain text; it is taken over encrypted.
             val olderVersionTimeout = storedValues[KEY_APP_LOCK_TIMEOUT]
             return when {
@@ -200,7 +200,7 @@ internal class AppLockSettingsLocalDataSource(
     private suspend fun encryptValue(
         plaintext: String,
         key: String
-    ): String = ENCRYPTED_VALUE_PREFIX + appLockSettingsCipherDataSource.encrypt(plaintext, key)
+    ): String = ENCRYPTED_VALUE_PREFIX + appLockSettingsCipher.encrypt(plaintext, key)
 
     private suspend fun decryptValue(
         storedValue: String,
@@ -210,7 +210,7 @@ internal class AppLockSettingsLocalDataSource(
             throw AppLockSettingsTamperedException()
         }
         return try {
-            appLockSettingsCipherDataSource.decrypt(storedValue.removePrefix(ENCRYPTED_VALUE_PREFIX), key)
+            appLockSettingsCipher.decrypt(storedValue.removePrefix(ENCRYPTED_VALUE_PREFIX), key)
         } catch (error: CancellationException) {
             throw error
         } catch (error: AppLockSettingsTamperedException) {

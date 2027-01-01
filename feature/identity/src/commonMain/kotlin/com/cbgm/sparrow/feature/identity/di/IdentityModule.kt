@@ -3,10 +3,10 @@ package com.cbgm.sparrow.feature.identity.di
 import com.cbgm.sparrow.core.util.phone.PhoneNumberNormalizer
 import com.cbgm.sparrow.feature.identity.data.datasource.ApprovedIdentityReconnectionDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.DirectIdentitySetupModeLocalDataSource
-import com.cbgm.sparrow.feature.identity.data.datasource.IdentityAcknowledgementDataSource
+import com.cbgm.sparrow.feature.identity.data.datasource.IdentityAcknowledgementCrypto
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityExchangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityExchangeStoreDataSource
-import com.cbgm.sparrow.feature.identity.data.datasource.IdentityKeyDataSource
+import com.cbgm.sparrow.feature.identity.data.datasource.IdentityKeyGenerator
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityResetLocalDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityVerificationDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentityKeyDataSource
@@ -16,8 +16,8 @@ import com.cbgm.sparrow.feature.identity.data.datasource.ManualIdentityExchangeD
 import com.cbgm.sparrow.feature.identity.data.datasource.PendingRemoteIdentityChangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.PublicIdentityDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.RemoteIdentityDataSource
-import com.cbgm.sparrow.feature.identity.data.datasource.SodiumIdentityAcknowledgementDataSource
-import com.cbgm.sparrow.feature.identity.data.datasource.SodiumIdentityKeyDataSource
+import com.cbgm.sparrow.feature.identity.data.datasource.SodiumIdentityAcknowledgementCrypto
+import com.cbgm.sparrow.feature.identity.data.datasource.SodiumIdentityKeyGenerator
 import com.cbgm.sparrow.feature.identity.data.datasource.SparrowDataStorePublicIdentityDataSource
 import com.cbgm.sparrow.feature.identity.data.mapper.IdentityAcknowledgementPayloadMapper
 import com.cbgm.sparrow.feature.identity.data.mapper.IdentityVerificationReceiptMapper
@@ -143,10 +143,10 @@ import org.koin.dsl.module
 val identityModule =
     module {
         single { IdentityAcknowledgementPayloadMapper() }
-        single<IdentityAcknowledgementDataSource> {
-            SodiumIdentityAcknowledgementDataSource(identityAcknowledgementPayloadMapper = get())
+        single<IdentityAcknowledgementCrypto> {
+            SodiumIdentityAcknowledgementCrypto(identityAcknowledgementPayloadMapper = get())
         }
-        single<IdentityKeyDataSource> { SodiumIdentityKeyDataSource() }
+        single<IdentityKeyGenerator> { SodiumIdentityKeyGenerator() }
         single<LocalIdentityChangeHandler> {
             IdentityResetLocalDataSource(localIdentityDataResetter = get())
         }
@@ -272,7 +272,7 @@ val identityModule =
 
         single<IdentityRepository> {
             IdentityRepositoryImpl(
-                identityKeyDataSource = get(),
+                identityKeyGenerator = get(),
                 signatureCrypto = get(),
                 transportCipher = get(),
                 privateKeyStorage = get(),

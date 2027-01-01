@@ -16,7 +16,7 @@ val embeddingModule =
             LocalEmbeddingRepositoryImpl(
                 embeddingSettingsLocalDataSource = get(),
                 modelDataSource = get(),
-                textEmbeddingLocalDataSource = get(),
+                localTextEmbedder = get(),
                 applicationScope = get()
             )
         }

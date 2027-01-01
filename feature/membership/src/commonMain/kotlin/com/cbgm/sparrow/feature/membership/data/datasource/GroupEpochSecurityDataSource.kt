@@ -22,12 +22,12 @@ import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder
  * for them. The previous epoch's key stays, so messages sent just before the change can still be read.
  */
 internal class GroupEpochSecurityDataSource(
-    private val groupCryptoDataSource: GroupCryptoDataSource,
+    private val groupCrypto: GroupCrypto,
     private val cryptoHash: CryptoHash,
     private val payloadEncoder: GroupProtocolPayloadEncoder,
     private val securityStore: GroupSecurityStoreDataSource,
     private val groupKeyLocalDataSource: GroupKeyLocalDataSource,
-    private val groupPacketBroadcastDataSource: GroupPacketBroadcastDataSource,
+    private val groupPacketBroadcaster: GroupPacketBroadcaster,
     private val transactions: DatabaseTransactionRunner
 ) {
     suspend fun verifyKeyConfirmation(groupId: String, epoch: Int, confirmation: ByteArray) {
@@ -64,7 +64,7 @@ internal class GroupEpochSecurityDataSource(
             check(memberKeys.all { memberKey -> memberKey.epoch == nextEpoch }) {
                 "Every member key must belong to the next group epoch"
             }
-            val groupKey = groupCryptoDataSource.generateGroupKey().getOrThrow()
+            val groupKey = groupCrypto.generateGroupKey().getOrThrow()
             groupKeyLocalDataSource
                 .save(
                     groupId = groupId,
@@ -83,7 +83,7 @@ internal class GroupEpochSecurityDataSource(
             val packets =
                 recipients.associate { recipient ->
                     val wrappedGroupKey =
-                        groupCryptoDataSource
+                        groupCrypto
                             .wrapGroupKey(
                                 groupKey = groupKey,
                                 recipientEncryptionPublicKey = recipient.encryptionPublicKey
@@ -101,7 +101,7 @@ internal class GroupEpochSecurityDataSource(
                             membershipChange = membershipChange
                         )
                     val signature =
-                        groupCryptoDataSource
+                        groupCrypto
                             .sign(
                                 payload = payloadEncoder.encodeWelcome(unsignedPacket),
                                 signingPrivateKey = localSigningKeyPair.privateKey
@@ -115,7 +115,7 @@ internal class GroupEpochSecurityDataSource(
                     state = nextState,
                     memberKeys = memberKeys
                 )
-                groupPacketBroadcastDataSource.enqueueAll(packets).getOrThrow()
+                groupPacketBroadcaster.enqueueAll(packets).getOrThrow()
             }
 
             groupKeyLocalDataSource

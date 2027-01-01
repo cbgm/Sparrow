@@ -21,12 +21,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 
 /**
- * Sends a request through the relays from [RelaySelectionDataSource], one sealed layer per relay ([RelayLayerDto]). The first relay
+ * Sends a request through the relays from [RelaySelector], one sealed layer per relay ([RelayLayerDto]). The first relay
  * learns the app's address but not the destination, the last the destination but not the address; neither can read
  * the request or the answer.
  */
 internal class OnionRelayRemoteDataSource internal constructor(
-    private val relaySelectionDataSource: RelaySelectionDataSource,
+    private val relaySelector: RelaySelector,
     private val cipher: SealedMessageCipher,
     private val httpClient: HttpClient,
     private val json: Json
@@ -38,12 +38,12 @@ internal class OnionRelayRemoteDataSource internal constructor(
      * failed relay is left out and the request is sent once more through the remaining ones, if any.
      */
     suspend fun send(exit: RelayExitDto): RelayExitResponseDto? {
-        val route = relaySelectionDataSource.route().takeIf(List<RelayHopDto>::isNotEmpty) ?: return null
+        val route = relaySelector.route().takeIf(List<RelayHopDto>::isNotEmpty) ?: return null
         return try {
             sendRecordingFailures(route, exit)
         } catch (failure: RelayHopFailedException) {
             val retry =
-                relaySelectionDataSource.route().takeIf { candidate ->
+                relaySelector.route().takeIf { candidate ->
                     candidate.isNotEmpty() && candidate.map(RelayHopDto::nodeId) != route.map(RelayHopDto::nodeId)
                 } ?: throw failure
             sendRecordingFailures(retry, exit)
@@ -57,7 +57,7 @@ internal class OnionRelayRemoteDataSource internal constructor(
         try {
             sendThrough(route, exit)
         } catch (failure: RelayHopFailedException) {
-            relaySelectionDataSource.recordFailure(failure.nodeId)
+            relaySelector.recordFailure(failure.nodeId)
             logger.warn { "Relay ${failure.nodeId.take(8)} failed (${failure.message}); it is left out for a while" }
             throw failure
         }
@@ -89,7 +89,7 @@ internal class OnionRelayRemoteDataSource internal constructor(
             }
         failedHop(route, response.status)?.let { failed -> throw RelayHopFailedException(failed.nodeId, "${response.status}") }
         check(response.status == HttpStatusCode.OK) { "Relay route failed with ${response.status}" }
-        relaySelectionDataSource.recordSuccess(route)
+        relaySelector.recordSuccess(route)
         val reply =
             replyKeys.fold(response.readRawBytes()) { sealed, replyKey ->
                 checkNotNull(cipher.openReply(sealed, replyKey)) { "Relay reply could not be opened" }

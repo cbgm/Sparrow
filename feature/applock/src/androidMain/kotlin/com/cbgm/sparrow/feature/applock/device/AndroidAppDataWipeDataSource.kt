@@ -4,7 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import com.cbgm.sparrow.data.database.security.DatabaseKeyProtection
 import com.cbgm.sparrow.feature.applock.data.datasource.AppDataWipeDataSource
-import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsCipherDataSource
+import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsCipher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -15,13 +15,13 @@ import kotlinx.coroutines.withContext
  */
 internal class AndroidAppDataWipeDataSource(
     private val context: Context,
-    private val appLockSettingsCipherDataSource: AppLockSettingsCipherDataSource,
+    private val appLockSettingsCipher: AppLockSettingsCipher,
     private val databaseKey: DatabaseKeyProtection
 ) : AppDataWipeDataSource {
     override suspend fun wipe() {
         withContext(Dispatchers.IO) {
             databaseKey.erase()
-            appLockSettingsCipherDataSource.deleteKey()
+            appLockSettingsCipher.deleteKey()
             check(context.getSystemService(ActivityManager::class.java).clearApplicationUserData()) {
                 "Android refused to clear the app data"
             }

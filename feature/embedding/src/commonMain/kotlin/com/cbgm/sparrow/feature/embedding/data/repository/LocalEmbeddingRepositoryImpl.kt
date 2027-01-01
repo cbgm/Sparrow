@@ -5,7 +5,7 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.embedding.data.datasource.EmbeddingModelLocalDataSource
 import com.cbgm.sparrow.feature.embedding.data.datasource.EmbeddingSettingsLocalDataSource
-import com.cbgm.sparrow.feature.embedding.data.datasource.TextEmbeddingLocalDataSource
+import com.cbgm.sparrow.feature.embedding.data.datasource.LocalTextEmbedder
 import com.cbgm.sparrow.feature.embedding.domain.model.EmbeddingInputType
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingFeature
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModel
@@ -25,7 +25,7 @@ import kotlinx.coroutines.sync.withLock
 internal class LocalEmbeddingRepositoryImpl(
     private val embeddingSettingsLocalDataSource: EmbeddingSettingsLocalDataSource,
     private val modelDataSource: EmbeddingModelLocalDataSource,
-    private val textEmbeddingLocalDataSource: TextEmbeddingLocalDataSource,
+    private val localTextEmbedder: LocalTextEmbedder,
     private val applicationScope: ApplicationCoroutineScope
 ) : LocalEmbeddingRepository {
     private val mutableState = MutableStateFlow(LocalEmbeddingState())
@@ -60,7 +60,7 @@ internal class LocalEmbeddingRepositoryImpl(
                 if (!restored.isModelNeeded) {
                     preparationJob?.cancelAndJoin()
                     preparationJob = null
-                    textEmbeddingLocalDataSource.close()
+                    localTextEmbedder.close()
                     modelDataSource.deleteModel()
                     mutableState.value = restored.copy(modelState = LocalEmbeddingModelState.NotNeeded)
                     return@withLock
@@ -91,7 +91,7 @@ internal class LocalEmbeddingRepositoryImpl(
                 if (!updated.isModelNeeded) {
                     preparationJob?.cancelAndJoin()
                     preparationJob = null
-                    textEmbeddingLocalDataSource.close()
+                    localTextEmbedder.close()
                     modelDataSource.deleteModel()
                     mutableState.value = updated.copy(modelState = LocalEmbeddingModelState.NotNeeded)
                     return@withLock
@@ -137,12 +137,12 @@ internal class LocalEmbeddingRepositoryImpl(
         dimensions: Int
     ): Result<FloatArray> =
         safeSuspendCall(logFailure = false) {
-            textEmbeddingLocalDataSource.embed(text = text, inputType = inputType).normalizedPrefix(dimensions)
+            localTextEmbedder.embed(text = text, inputType = inputType).normalizedPrefix(dimensions)
         }
 
     private suspend fun validateEmbedder() {
         val embedding =
-            textEmbeddingLocalDataSource.embed(
+            localTextEmbedder.embed(
                 text = "local embedding readiness check",
                 inputType = EmbeddingInputType.QUERY
             )

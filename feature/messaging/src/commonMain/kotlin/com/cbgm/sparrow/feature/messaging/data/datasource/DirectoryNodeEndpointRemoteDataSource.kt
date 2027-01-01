@@ -22,11 +22,11 @@ internal class DirectoryNodeEndpointRemoteDataSource(
     private val source: NodeDirectoryRemoteDataSource,
     private val json: Json,
     private val nodeDirectoryCacheDataSource: NodeDirectoryCacheDataSource,
-    private val nodeDirectoryVerificationDataSource: NodeDirectoryVerificationDataSource,
+    private val nodeDirectoryVerifier: NodeDirectoryVerifier,
     private val transportConfigDto: TransportConfigDto,
     private val controlPlaneConfiguration: ControlPlaneLocalDataSource,
-    private val nodeEndpointSelectionDataSource: NodeEndpointSelectionDataSource,
-    private val controlPlaneDirectorySyncDataSource: ControlPlaneDirectorySyncDataSource? = null,
+    private val nodeEndpointSelector: NodeEndpointSelector,
+    private val controlPlaneDirectorySynchronizer: ControlPlaneDirectorySynchronizer? = null,
     private val now: () -> Long = SystemClock::nowEpochMilliseconds,
     private val preferences: TransportPreferencesLocalDataSource? = null
 ) : NodeEndpointRemoteDataSource {
@@ -67,7 +67,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
                 if (cachedDirectory == null || trustedRootNodeId == null || !isCachedSourceConfigured(cached)) {
                     return@withLock null
                 }
-                nodeDirectoryVerificationDataSource
+                nodeDirectoryVerifier
                     .verify(
                         signedDirectory = cachedDirectory,
                         trustedRootNodeId = trustedRootNodeId,
@@ -78,7 +78,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
                                 transportConfigDto.cachedDirectoryGraceMilliseconds,
                         descriptorExpiryGraceMilliseconds = transportConfigDto.cachedDirectoryGraceMilliseconds
                     ).getOrNull() ?: return@withLock null
-                nodeEndpointSelectionDataSource.select(cachedDirectory, localRoutingId, preferredNodeId())
+                nodeEndpointSelector.select(cachedDirectory, localRoutingId, preferredNodeId())
             }
         }
 
@@ -97,7 +97,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
             !forceRefresh && cachedSourceIsConfigured &&
             isReusable(cachedDirectory, trustedRootNodeId, currentTime)
         ) {
-            return nodeEndpointSelectionDataSource.select(checkNotNull(cachedDirectory), localRoutingId, preferredNodeId())
+            return nodeEndpointSelector.select(checkNotNull(cachedDirectory), localRoutingId, preferredNodeId())
         }
 
         val selectedDirectory =
@@ -113,7 +113,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
                     remoteError = remoteError
                 )
             }
-        return nodeEndpointSelectionDataSource.select(selectedDirectory, localRoutingId, preferredNodeId())
+        return nodeEndpointSelector.select(selectedDirectory, localRoutingId, preferredNodeId())
     }
 
     private suspend fun preferredNodeId(): String? = preferences?.observePreferredNode()?.first()
@@ -141,7 +141,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
         val initialResult = fetchFromCurrentControlPlanes(cached, currentTime)
         if (initialResult.isSuccess) return initialResult
 
-        val synchronizer = controlPlaneDirectorySyncDataSource ?: return initialResult
+        val synchronizer = controlPlaneDirectorySynchronizer ?: return initialResult
         if (controlPlaneConfiguration.directoryUrl.value == null) return initialResult
         if (currentTime - lastDirectoryRecoveryAttemptEpochMilliseconds < DIRECTORY_RECOVERY_RETRY_MILLISECONDS) {
             return initialResult
@@ -221,7 +221,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
         }
         val cacheAge = currentTime - cachedDirectory.directory.generatedAtEpochMilliseconds
         return cacheAge < transportConfigDto.directoryRefreshIntervalMilliseconds &&
-            nodeDirectoryVerificationDataSource
+            nodeDirectoryVerifier
                 .verify(
                     signedDirectory = cachedDirectory,
                     trustedRootNodeId = trustedRootNodeId,
@@ -238,7 +238,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
         source.fetch(endpoint.baseUrl).mapCatching { encodedDirectory ->
             val remoteDirectory = json.decodeFromString<SignedNodeDirectoryDto>(encodedDirectory)
             val rootNodeId = trustedRoot(endpoint, remoteDirectory, cached)
-            nodeDirectoryVerificationDataSource
+            nodeDirectoryVerifier
                 .verify(
                     signedDirectory = remoteDirectory,
                     trustedRootNodeId = rootNodeId,
@@ -269,7 +269,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
                 transportConfigDto.trustedRegistryRootNodeId == null ||
                     transportConfigDto.trustedRegistryRootNodeId == directoryRoot
             ) { "Control Plane identity conflicts with explicitly pinned root" }
-            val remoteRoot = nodeDirectoryVerificationDataSource.rootNodeId(remoteDirectory).getOrThrow()
+            val remoteRoot = nodeDirectoryVerifier.rootNodeId(remoteDirectory).getOrThrow()
             require(remoteRoot == directoryRoot) { "Discovered Control Plane signing root does not match directory" }
             val previousRoot = cached?.trustedRootFor(endpoint.baseUrl)
             require(previousRoot == null || previousRoot == directoryRoot) {
@@ -288,7 +288,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
             // may legitimately have a new registry signing root. The replacement is
             // only persisted AFTER the complete new directory passes verification.
             // A hard-pinned root is handled above and can never be replaced here.
-            val remoteRoot = nodeDirectoryVerificationDataSource.rootNodeId(remoteDirectory).getOrThrow()
+            val remoteRoot = nodeDirectoryVerifier.rootNodeId(remoteDirectory).getOrThrow()
             if (previousRoot == remoteRoot) return previousRoot
             if (
                 endpoint.baseUrl.startsWith("https://") &&
@@ -304,7 +304,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
             return previousRoot
         }
 
-        val remoteRoot = nodeDirectoryVerificationDataSource.rootNodeId(remoteDirectory).getOrThrow()
+        val remoteRoot = nodeDirectoryVerifier.rootNodeId(remoteDirectory).getOrThrow()
         // Legacy caches lack source provenance. Keep their root when it matches,
         // but do not incorrectly bind A's root to a different Control Plane B.
         if (cached?.sourceControlPlaneBaseUrl == null &&
@@ -364,7 +364,7 @@ internal class DirectoryNodeEndpointRemoteDataSource(
             fallbackDirectory.directory.validUntilEpochMilliseconds +
                 transportConfigDto.cachedDirectoryGraceMilliseconds
 
-        nodeDirectoryVerificationDataSource
+        nodeDirectoryVerifier
             .verify(
                 signedDirectory = fallbackDirectory,
                 trustedRootNodeId = fallbackRootNodeId,

@@ -3,7 +3,7 @@
 package com.cbgm.sparrow.feature.applock.device
 
 import com.cbgm.sparrow.feature.applock.data.datasource.AppDataWipeDataSource
-import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsCipherDataSource
+import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsCipher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import platform.CoreFoundation.CFDictionaryCreateMutable
@@ -41,11 +41,11 @@ import kotlin.system.exitProcess
  * ends it after clearing the data: nothing is left on screen that tells of the wipe, and the next start is a new one.
  */
 internal class IosAppDataWipeDataSource(
-    private val appLockSettingsCipherDataSource: AppLockSettingsCipherDataSource
+    private val appLockSettingsCipher: AppLockSettingsCipher
 ) : AppDataWipeDataSource {
     override suspend fun wipe() {
         withContext(Dispatchers.Default) {
-            appLockSettingsCipherDataSource.deleteKey()
+            appLockSettingsCipher.deleteKey()
             // The keys first: Sparrow's keys are all generic passwords, which must go; the other classes are best effort.
             val keychainStatus = KEYCHAIN_CLASSES.associateWith(::deleteKeychainItems)
             val keysStatus = keychainStatus.getValue(kSecClassGenericPassword)

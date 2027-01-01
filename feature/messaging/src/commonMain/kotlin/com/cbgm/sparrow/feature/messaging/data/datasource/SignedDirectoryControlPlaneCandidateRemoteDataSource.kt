@@ -11,7 +11,7 @@ import kotlin.time.Duration.Companion.milliseconds
 internal class SignedDirectoryControlPlaneCandidateRemoteDataSource(
     private val nodeDirectoryRemoteDataSource: NodeDirectoryRemoteDataSource,
     private val json: Json,
-    private val nodeDirectoryVerificationDataSource: NodeDirectoryVerificationDataSource,
+    private val nodeDirectoryVerifier: NodeDirectoryVerifier,
     private val transportConfigDto: TransportConfigDto
 ) : ControlPlaneCandidateRemoteDataSource {
     override suspend fun verify(baseUrl: String): Result<Unit> =
@@ -26,8 +26,8 @@ internal class SignedDirectoryControlPlaneCandidateRemoteDataSource(
         val signedDirectory = json.decodeFromString<SignedNodeDirectoryDto>(encodedDirectory)
         val trustedRootNodeId =
             transportConfigDto.trustedRegistryRootNodeId
-                ?: nodeDirectoryVerificationDataSource.rootNodeId(signedDirectory).getOrThrow()
-        nodeDirectoryVerificationDataSource
+                ?: nodeDirectoryVerifier.rootNodeId(signedDirectory).getOrThrow()
+        nodeDirectoryVerifier
             .verify(
                 signedDirectory = signedDirectory,
                 trustedRootNodeId = trustedRootNodeId,

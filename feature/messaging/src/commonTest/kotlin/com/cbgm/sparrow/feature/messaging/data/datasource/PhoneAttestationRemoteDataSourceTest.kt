@@ -120,7 +120,7 @@ class PhoneAttestationRemoteDataSourceTest {
             signatureCrypto = signatures,
             cipher = cipher,
             json = Json,
-            mailboxCreationWorkDataSource = MailboxCreationWorkDataSource(Sha256(), bits = 0),
+            mailboxCreationWorkSolver = MailboxCreationWorkSolver(Sha256(), bits = 0),
             relayDirectoryDataSource =
                 object : RelayDirectoryDataSource {
                     override suspend fun ensureRelays() {

@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class MessageSafetyClassifierTest {
-    private val classifier = MessageSafetyClassifierDataSource()
+    private val classifier = MessageSafetyClassifier()
 
     @Test
     fun zeroEmbeddingDoesNotEmitSemanticReasons() {

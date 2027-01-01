@@ -13,7 +13,7 @@ internal class ManualIdentityExchangeDataSource(
     private val remoteIdentityDataSource: RemoteIdentityDataSource,
     private val localSigningKeyPairSource: LocalIdentityKeyDataSource,
     private val localPublicIdentitySource: LocalIdentityKeyDataSource,
-    private val identityAcknowledgementDataSource: IdentityAcknowledgementDataSource,
+    private val identityAcknowledgementCrypto: IdentityAcknowledgementCrypto,
     private val protocolOutbox: ProtocolOutbox
 ) {
     suspend fun receiveIdentity(
@@ -40,7 +40,7 @@ internal class ManualIdentityExchangeDataSource(
 
             val localSigningKeyPair = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
             val signature =
-                identityAcknowledgementDataSource
+                identityAcknowledgementCrypto
                     .sign(
                         acknowledgedEncryptionPublicKey = packet.encryptionPublicKey,
                         acknowledgedSigningPublicKey = packet.signingPublicKey,
@@ -84,7 +84,7 @@ internal class ManualIdentityExchangeDataSource(
                 "Acknowledgement refers to a different local signing key"
             }
 
-            identityAcknowledgementDataSource
+            identityAcknowledgementCrypto
                 .verify(
                     acknowledgedEncryptionPublicKey = packet.acknowledgedEncryptionPublicKey,
                     acknowledgedSigningPublicKey = packet.acknowledgedSigningPublicKey,

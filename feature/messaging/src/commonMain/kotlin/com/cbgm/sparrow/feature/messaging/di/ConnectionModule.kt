@@ -2,10 +2,10 @@ package com.cbgm.sparrow.feature.messaging.di
 
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.feature.messaging.data.datasource.AliasClaimRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.AliasClaimScheduleDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.ControlPlaneDiscoverySyncDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.AliasClaimScheduler
+import com.cbgm.sparrow.feature.messaging.data.datasource.ControlPlaneDiscoverySynchronizer
 import com.cbgm.sparrow.feature.messaging.data.datasource.ControlPlaneLocalDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryRefreshDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryRefresher
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.TransportDiagnosticsDataSource
@@ -30,13 +30,13 @@ internal val connectionModule =
         single {
             HomeNodeConnection(
                 circuits = get<CircuitRunner>(),
-                aliasClaimScheduleDataSource = AliasClaimScheduleDataSource(aliasClaimRemoteDataSource = get<AliasClaimRemoteDataSource>(), routingIdDataSource = get<RoutingIdLocalDataSource>()),
+                aliasClaimScheduler = AliasClaimScheduler(aliasClaimRemoteDataSource = get<AliasClaimRemoteDataSource>(), routingIdDataSource = get<RoutingIdLocalDataSource>()),
                 routingIdDataSource = get<RoutingIdLocalDataSource>(),
                 nodeEndpointDataSource = get<NodeEndpointRemoteDataSource>(),
-                nodeDirectoryRefreshDataSource =
-                    NodeDirectoryRefreshDataSource(
+                nodeDirectoryRefresher =
+                    NodeDirectoryRefresher(
                         nodeEndpointDataSource = get<NodeEndpointRemoteDataSource>(),
-                        controlPlaneDiscoverySyncDataSource = get<ControlPlaneDiscoverySyncDataSource>(),
+                        controlPlaneDiscoverySynchronizer = get<ControlPlaneDiscoverySynchronizer>(),
                         transportConfigDto = get<TransportConfigDto>(),
                         diagnostics = get<TransportDiagnosticsDataSource>()
                     ),

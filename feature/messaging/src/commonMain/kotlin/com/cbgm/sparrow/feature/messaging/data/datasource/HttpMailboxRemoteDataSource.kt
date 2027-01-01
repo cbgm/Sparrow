@@ -40,7 +40,7 @@ import kotlinx.serialization.json.JsonObject
 internal class HttpMailboxRemoteDataSource internal constructor(
     private val httpClient: HttpClient,
     private val json: Json,
-    private val mailboxCreationWorkDataSource: MailboxCreationWorkDataSource,
+    private val mailboxCreationWorkSolver: MailboxCreationWorkSolver,
     private val circuitSlot: (String) -> Int = { 0 }
 ) : MailboxRemoteDataSource {
     private val logger = SparrowLog.withTag("HttpMailboxRemoteDataSource")
@@ -74,7 +74,7 @@ internal class HttpMailboxRemoteDataSource internal constructor(
         accessEndpoint: String,
         request: (MailboxCreationWorkDto) -> CreateMailboxRequestDto
     ): LocalMailboxCredential {
-        val work = mailboxCreationWorkDataSource.solve()
+        val work = mailboxCreationWorkSolver.solve()
         val response =
             httpClient.post("${accessEndpoint.trimEnd('/')}/v1/mailboxes") {
                 attributes.put(CircuitKey, contactId)
@@ -146,7 +146,7 @@ internal class HttpMailboxRemoteDataSource internal constructor(
         safeSuspendCall(logFailure = false) { put(MailboxEnvelopeRequestDto(envelope.toDto())) }.markingNodeUnavailable()
 
     override suspend fun depositInvitation(envelope: FederatedEnvelope): Result<Unit> =
-        safeSuspendCall(logFailure = false) { put(MailboxEnvelopeRequestDto(envelope.toDto(), depositWork = mailboxCreationWorkDataSource.solve())) }.markingNodeUnavailable()
+        safeSuspendCall(logFailure = false) { put(MailboxEnvelopeRequestDto(envelope.toDto(), depositWork = mailboxCreationWorkSolver.solve())) }.markingNodeUnavailable()
 
     private suspend fun put(request: MailboxEnvelopeRequestDto) {
         val route = requireNotNull(request.envelope.mailboxRoute) { "The envelope names no mailbox" }

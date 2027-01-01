@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.messaging.data.repository
 
 import com.cbgm.sparrow.feature.messaging.FakeTransportPreferencesRepository
-import com.cbgm.sparrow.feature.messaging.data.datasource.CircuitDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.Circuit
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryCacheDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.ReadableCircuitCipher
-import com.cbgm.sparrow.feature.messaging.data.datasource.RelaySelectionDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.RelaySelector
 import com.cbgm.sparrow.feature.messaging.data.datasource.SimulatedRelays
 import com.cbgm.sparrow.feature.messaging.data.dto.CachedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.NodeCapabilityDto
@@ -101,7 +101,7 @@ class CircuitRunnerTest {
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun TestScope.awaitBothCircuits(runner: CircuitRunner): Pair<CircuitDataSource, CircuitDataSource> {
+    private fun TestScope.awaitBothCircuits(runner: CircuitRunner): Pair<Circuit, Circuit> {
         val keys = keyFor(runner, slot = 0) to keyFor(runner, slot = 1)
         repeat(MAXIMUM_STEPS) {
             val first = runner.currentCircuit(keys.first)
@@ -139,7 +139,7 @@ class CircuitRunnerTest {
         return CircuitRunner(
             httpClient = HttpClient(MockEngine { respond("") }),
             cipher = cipher,
-            relaySelectionDataSource = RelaySelectionDataSource(cache, json, preferences = null, connectedNodeId = { "own" }, now = { 1L }),
+            relaySelector = RelaySelector(cache, json, preferences = null, connectedNodeId = { "own" }, now = { 1L }),
             preferences = FakeTransportPreferencesRepository(),
             openSession = { _ -> SimulatedRelays(scope, cipher).session }
         )

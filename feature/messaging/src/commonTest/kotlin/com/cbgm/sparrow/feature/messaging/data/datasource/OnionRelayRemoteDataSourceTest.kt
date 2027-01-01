@@ -90,8 +90,8 @@ class OnionRelayRemoteDataSourceTest {
         runTest {
             val onion = onionClient(nodes = emptyList(), preferred = null, network = { _, _ -> error("No request") })
             val direct = HttpClient(MockEngine { respond("direct", HttpStatusCode.OK) })
-            val routeOnly = createControlPlaneHttpClient(OnionRelayEngineDataSource(onion, direct) { RelayRequirementDto.ROUTE_ONLY }, json)
-            val preferred = createControlPlaneHttpClient(OnionRelayEngineDataSource(onion, direct) { RelayRequirementDto.ROUTE_PREFERRED }, json)
+            val routeOnly = createControlPlaneHttpClient(OnionRelayEngine(onion, direct) { RelayRequirementDto.ROUTE_ONLY }, json)
+            val preferred = createControlPlaneHttpClient(OnionRelayEngine(onion, direct) { RelayRequirementDto.ROUTE_PREFERRED }, json)
 
             assertFailsWith<IllegalStateException> { routeOnly.post("https://control.test/v1/alias-claims") }
             assertEquals(HttpStatusCode.OK, preferred.get("https://control.test/v1/nodes").status)
@@ -339,7 +339,7 @@ class OnionRelayRemoteDataSourceTest {
                 }
             ) { expectSuccess = true }
         val selector =
-            RelaySelectionDataSource(
+            RelaySelector(
                 cache = cache,
                 json = json,
                 preferences = store,
@@ -352,7 +352,7 @@ class OnionRelayRemoteDataSourceTest {
         return OnionRelayRemoteDataSource(selector, cipher, httpClient, json)
     }
 
-    private var lastSelector: RelaySelectionDataSource? = null
+    private var lastSelector: RelaySelector? = null
 
     private fun node(
         name: String,

@@ -5,7 +5,7 @@ import com.cbgm.sparrow.feature.messaging.data.datasource.DataStoreTransportPref
 import com.cbgm.sparrow.feature.messaging.data.datasource.KeyRoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.LocalTransportIdentityDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.RoutingIdLocalDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.Sha256RoutingIdDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.Sha256RoutingIdGenerator
 import com.cbgm.sparrow.feature.messaging.data.datasource.TransportPreferencesLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.createPlatformHttpClient
 import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
@@ -42,7 +42,7 @@ internal val transportDataModule =
         }
 
         single<RoutingIdGenerator> {
-            Sha256RoutingIdDataSource(phoneNumberNormalizer = get<PhoneNumberNormalizer>())
+            Sha256RoutingIdGenerator(phoneNumberNormalizer = get<PhoneNumberNormalizer>())
         }
 
         single { LocalTransportIdentityDataSource() }

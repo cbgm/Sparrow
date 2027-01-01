@@ -12,7 +12,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuth
 internal class GroupIncomingWelcomeDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val groupMembershipLockDataSource: GroupMembershipLockDataSource
+    private val groupMembershipLock: GroupMembershipLock
 ) {
     suspend fun authorize(
         groupId: String,
@@ -59,7 +59,7 @@ internal class GroupIncomingWelcomeDataSource(
         isFirstWelcome: Boolean,
         removedContactIds: Set<String>,
         persistedAt: Long
-    ): Unit = groupMembershipLockDataSource.withLock {
+    ): Unit = groupMembershipLock.withLock {
         // A stale/removed owner membership must not be resurrected by an updated welcome.
         removedContactIds.forEach { contactId ->
             val membership = membershipStore.findByGroupContactAndPerspective(

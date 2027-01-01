@@ -6,8 +6,8 @@ import com.cbgm.sparrow.core.util.extensions.toHexString
 import com.cbgm.sparrow.data.database.security.DatabaseKeyProtection
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.data.datastore.createSparrowDataStore
-import com.cbgm.sparrow.feature.applock.data.datasource.AppLockPatternHashDataSource
-import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsCipherDataSource
+import com.cbgm.sparrow.feature.applock.data.datasource.AppLockPatternHasher
+import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsCipher
 import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsLocalDataSource
 import com.cbgm.sparrow.feature.applock.data.datasource.ENCRYPTED_VALUE_PREFIX
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockPatternMatch
@@ -31,7 +31,7 @@ class AppLockRepositoryImplTest {
         runTest {
             val settingsStorage = AppLockSettingsLocalDataSource(
                 dataStore = newTestDataStore(),
-                appLockSettingsCipherDataSource = TestAppLockSettingsCipher(keyExists = true)
+                appLockSettingsCipher = TestAppLockSettingsCipher(keyExists = true)
             )
 
             assertTrue(settingsStorage.observeEnabled().first())
@@ -49,7 +49,7 @@ class AppLockRepositoryImplTest {
             val settingsStorage = AppLockSettingsLocalDataSource(store, cipher)
             val repository = AppLockRepositoryImpl(
                 appLockSettingsLocalDataSource = settingsStorage,
-                appLockPatternHashDataSource = TestPatternHasher(),
+                appLockPatternHasher = TestPatternHasher(),
                 secureRandomGenerator = TestSecureRandomGenerator(),
                 databaseKey = TestDatabaseKeyProtection()
             )
@@ -147,7 +147,7 @@ class AppLockRepositoryImplTest {
             store.edit { putBoolean("security.app_lock_enabled", true) }
             val repository = AppLockRepositoryImpl(
                 appLockSettingsLocalDataSource = AppLockSettingsLocalDataSource(store, TestAppLockSettingsCipher()),
-                appLockPatternHashDataSource = TestPatternHasher(),
+                appLockPatternHasher = TestPatternHasher(),
                 secureRandomGenerator = TestSecureRandomGenerator(),
                 databaseKey = TestDatabaseKeyProtection()
             )
@@ -162,7 +162,7 @@ class AppLockRepositoryImplTest {
             val hasher = TestPatternHasher()
             val repository = AppLockRepositoryImpl(
                 appLockSettingsLocalDataSource = AppLockSettingsLocalDataSource(newTestDataStore(), TestAppLockSettingsCipher()),
-                appLockPatternHashDataSource = hasher,
+                appLockPatternHasher = hasher,
                 secureRandomGenerator = TestSecureRandomGenerator(),
                 databaseKey = TestDatabaseKeyProtection()
             )
@@ -224,7 +224,7 @@ class AppLockRepositoryImplTest {
     private fun repositoryWith(databaseKey: TestDatabaseKeyProtection) =
         AppLockRepositoryImpl(
             appLockSettingsLocalDataSource = AppLockSettingsLocalDataSource(newTestDataStore(), TestAppLockSettingsCipher()),
-            appLockPatternHashDataSource = TestPatternHasher(),
+            appLockPatternHasher = TestPatternHasher(),
             secureRandomGenerator = TestSecureRandomGenerator(),
             databaseKey = databaseKey
         )
@@ -265,7 +265,7 @@ private class TestDatabaseKeyProtection : DatabaseKeyProtection {
     override suspend fun erase() = Unit
 }
 
-private class TestPatternHasher : AppLockPatternHashDataSource {
+private class TestPatternHasher : AppLockPatternHasher {
     var calls = 0
 
     override suspend fun derive(encodedPattern: ByteArray, salt: ByteArray): ByteArray {
@@ -276,7 +276,7 @@ private class TestPatternHasher : AppLockPatternHashDataSource {
 
 private class TestAppLockSettingsCipher(
     private var keyExists: Boolean = false
-) : AppLockSettingsCipherDataSource {
+) : AppLockSettingsCipher {
     override suspend fun encrypt(plaintext: String, associatedData: String): String {
         keyExists = true
         return plaintext.encodeToByteArray().toHexString()

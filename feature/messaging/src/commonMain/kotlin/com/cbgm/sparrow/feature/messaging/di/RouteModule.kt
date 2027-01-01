@@ -5,7 +5,7 @@ import com.cbgm.sparrow.core.crypto.sealing.SealedMessageCipher
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryCacheDataSource
 import com.cbgm.sparrow.feature.messaging.data.datasource.OnionRelayRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.datasource.RelaySelectionDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.RelaySelector
 import com.cbgm.sparrow.feature.messaging.data.datasource.RouteStateLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.repository.CircuitRunner
 import com.cbgm.sparrow.feature.messaging.data.repository.DirectSendingPolicy
@@ -24,7 +24,7 @@ internal val routeModule =
     module {
         // One selector for the HTTP relay and the circuits, so a relay that failed for one is left out by both.
         single {
-            RelaySelectionDataSource(
+            RelaySelector(
                 nodeDirectoryCacheDataSource = get<NodeDirectoryCacheDataSource>(),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER)),
                 preferences = get(),
@@ -37,7 +37,7 @@ internal val routeModule =
             CircuitRunner(
                 httpClient = get<HttpClient>(),
                 cipher = get<CircuitCipher>(),
-                relaySelectionDataSource = get<RelaySelectionDataSource>(),
+                relaySelector = get<RelaySelector>(),
                 preferences = get()
             )
         } bind CircuitPort::class
@@ -48,7 +48,7 @@ internal val routeModule =
 
         single {
             OnionRelayRemoteDataSource(
-                relaySelectionDataSource = get<RelaySelectionDataSource>(),
+                relaySelector = get<RelaySelector>(),
                 cipher = get<SealedMessageCipher>(),
                 httpClient = get<HttpClient>(),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER))

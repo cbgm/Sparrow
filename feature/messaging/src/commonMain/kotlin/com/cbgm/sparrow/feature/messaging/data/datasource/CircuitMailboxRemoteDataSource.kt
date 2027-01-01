@@ -123,7 +123,7 @@ internal class CircuitMailboxRemoteDataSource(
     private suspend fun waitUnlessDirect(
         key: String?,
         sendsDirectly: Boolean
-    ): CircuitDataSource? =
+    ): Circuit? =
         if (sendsDirectly) {
             circuits.takeIf { it.hasCircuit() }?.awaitCircuit(ownCircuitWaitMilliseconds, key = key)
         } else {

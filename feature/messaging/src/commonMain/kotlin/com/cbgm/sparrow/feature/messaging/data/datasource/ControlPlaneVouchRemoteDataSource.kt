@@ -14,7 +14,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Downloads the vouches a Control Plane publishes at `/v1/control-plane-vouches`, through the relays like every
- * Control Plane request. Network and wire format only; [ControlPlaneVouchDataSource] decides what they are worth.
+ * Control Plane request. Network and wire format only; [ControlPlaneVouchVerifier] decides what they are worth.
  */
 internal class ControlPlaneVouchRemoteDataSource(
     private val httpClient: HttpClient,
@@ -36,7 +36,7 @@ internal class ControlPlaneVouchRemoteDataSource(
             if (body.isEmpty()) return@safeSuspendCall emptyList()
             require(body.encodeToByteArray().size <= MAX_DOCUMENT_BYTES) { "Control Plane vouches are too large" }
             val document = json.decodeFromString<ControlPlaneVouchesDto>(body)
-            require(document.protocol == ControlPlaneVouchDataSource.VOUCHES_PROTOCOL) { "Unsupported vouches protocol" }
+            require(document.protocol == ControlPlaneVouchVerifier.VOUCHES_PROTOCOL) { "Unsupported vouches protocol" }
             require(document.vouches.size <= MAX_VOUCHES) { "Too many Control Plane vouches" }
             document.vouches
         }

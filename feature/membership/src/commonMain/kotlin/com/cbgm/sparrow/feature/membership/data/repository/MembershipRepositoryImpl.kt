@@ -4,7 +4,7 @@ import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLockDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipPacketDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerWelcomeDataSource
@@ -40,7 +40,7 @@ import kotlinx.coroutines.flow.map
 
 internal class MembershipRepositoryImpl(
     private val membershipStore: GroupMembershipStoreDataSource,
-    private val groupMembershipLockDataSource: GroupMembershipLockDataSource,
+    private val groupMembershipLock: GroupMembershipLock,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val protocolOutbox: ProtocolOutbox,
     private val groupOwnerWelcome: GroupOwnerWelcomeDataSource,
@@ -410,7 +410,7 @@ internal class MembershipRepositoryImpl(
         challenge: ByteArray,
         createdAtEpochMilliseconds: Long
     ) {
-        groupMembershipLockDataSource.withLock {
+        groupMembershipLock.withLock {
             val existing =
                 membershipStore.findByGroupContactAndPerspective(
                     groupId = groupId,
@@ -442,7 +442,7 @@ internal class MembershipRepositoryImpl(
         packet: GroupInvitePacket,
         receivedAtEpochMilliseconds: Long
     ) {
-        groupMembershipLockDataSource.withLock {
+        groupMembershipLock.withLock {
             // Original group flow: a *new, verified* invitation starts a new local
             // membership after the previous one was left. The retired security state
             // must not make its welcome look like an update of the old membership.
@@ -537,7 +537,7 @@ internal class MembershipRepositoryImpl(
         event: GroupMembershipEventDto,
         updatedAtEpochMilliseconds: Long
     ) {
-        groupMembershipLockDataSource.withLock {
+        groupMembershipLock.withLock {
             val current =
                 requireNotNull(membershipStore.findBySourceInvitationId(sourceId)) {
                     "Membership handshake was not found"

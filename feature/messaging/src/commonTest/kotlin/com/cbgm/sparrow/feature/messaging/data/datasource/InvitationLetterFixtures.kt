@@ -53,7 +53,7 @@ internal class InvitationTestWorld {
 
     fun letters(device: Device): InvitationLetterDataSource =
         InvitationLetterDataSource(
-            routes = InvitationRouteRemoteDataSource(presenceClient(), Configuration, MailboxCreationWorkDataSource(ZeroHash, bits = 0), json),
+            routes = InvitationRouteRemoteDataSource(presenceClient(), Configuration, MailboxCreationWorkSolver(ZeroHash, bits = 0), json),
             mailboxDataSource = mailboxes,
             localIdentity = identityOf(device),
             signatureCrypto = ReadableSignatures,

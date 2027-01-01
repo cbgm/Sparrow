@@ -93,7 +93,7 @@ class HttpBlobRemoteDataSourceTest {
         HttpBlobRemoteDataSource(
             fileTransferDataSource = transfers,
             json = Json,
-            mailboxCreationWorkDataSource = MailboxCreationWorkDataSource(hash, bits = 0),
+            mailboxCreationWorkSolver = MailboxCreationWorkSolver(hash, bits = 0),
             cryptoHash = hash,
             nodeEndpointDataSource =
                 object : NodeEndpointRemoteDataSource {

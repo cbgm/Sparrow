@@ -20,7 +20,7 @@ import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 internal class GroupMembershipPacketDataSource(
-    private val groupCryptoDataSource: GroupCryptoDataSource,
+    private val groupCrypto: GroupCrypto,
     private val groupMembershipPayloadMapper: GroupMembershipPayloadMapper
 ) {
     fun welcomePacketId(groupId: String, invitationId: String, epoch: Int): String =
@@ -30,7 +30,7 @@ internal class GroupMembershipPacketDataSource(
         packet: GroupConversationDeletedPacket,
         expectedOwnerSigningPublicKey: ByteArray
     ): Result<Unit> =
-        groupCryptoDataSource.verify(
+        groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeConversationDeleted(packet),
             signature = packet.ownerSignature,
             signingPublicKey = expectedOwnerSigningPublicKey
@@ -56,7 +56,7 @@ internal class GroupMembershipPacketDataSource(
                     ownerSignature = UNSIGNED_PACKET_MARKER
                 )
             val signature =
-                groupCryptoDataSource
+                groupCrypto
                     .sign(
                         payload = groupMembershipPayloadMapper.encodeConversationDeleted(unsignedPacket),
                         signingPrivateKey = ownerSigningKeyPair.privateKey
@@ -89,13 +89,13 @@ internal class GroupMembershipPacketDataSource(
                     createdAtEpochMilliseconds = createdAtEpochMilliseconds,
                     expiresAtEpochMilliseconds = expiresAtEpochMilliseconds,
                     profilePicture = profilePicture,
-                    challenge = groupCryptoDataSource.generateInvitationChallenge().getOrThrow(),
+                    challenge = groupCrypto.generateInvitationChallenge().getOrThrow(),
                     ownerEncryptionPublicKey = ownerIdentity.encryptionPublicKey.copyOf(),
                     ownerSigningPublicKey = ownerIdentity.signingPublicKey.copyOf(),
                     ownerSignature = UNSIGNED_PACKET_MARKER
                 )
             val signature =
-                groupCryptoDataSource
+                groupCrypto
                     .sign(
                         payload = groupMembershipPayloadMapper.encodeInvite(unsignedPacket),
                         signingPrivateKey = ownerSigningKeyPair.privateKey
@@ -105,7 +105,7 @@ internal class GroupMembershipPacketDataSource(
         }
 
     suspend fun verifyInvite(packet: GroupInvitePacket): Result<Unit> =
-        groupCryptoDataSource.verify(
+        groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeInvite(packet),
             signature = packet.ownerSignature,
             signingPublicKey = packet.ownerSigningPublicKey
@@ -128,7 +128,7 @@ internal class GroupMembershipPacketDataSource(
                     memberSignature = UNSIGNED_PACKET_MARKER
                 )
             val signature =
-                groupCryptoDataSource
+                groupCrypto
                     .sign(
                         payload = groupMembershipPayloadMapper.encodeInviteReceived(unsignedPacket),
                         signingPrivateKey = memberSigningKeyPair.privateKey
@@ -138,7 +138,7 @@ internal class GroupMembershipPacketDataSource(
         }
 
     suspend fun verifyInviteReceived(packet: GroupInviteReceivedPacket): Result<Unit> =
-        groupCryptoDataSource.verify(
+        groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeInviteReceived(packet),
             signature = packet.memberSignature,
             signingPublicKey = packet.memberSigningPublicKey
@@ -169,7 +169,7 @@ internal class GroupMembershipPacketDataSource(
                     memberSignature = UNSIGNED_PACKET_MARKER
                 )
             val signature =
-                groupCryptoDataSource
+                groupCrypto
                     .sign(
                         payload = groupMembershipPayloadMapper.encodeJoinRequest(unsignedPacket),
                         signingPrivateKey = memberSigningKeyPair.privateKey
@@ -179,7 +179,7 @@ internal class GroupMembershipPacketDataSource(
         }
 
     suspend fun verifyJoinRequest(packet: GroupJoinRequestPacket): Result<Unit> =
-        groupCryptoDataSource.verify(
+        groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeJoinRequest(packet),
             signature = packet.memberSignature,
             signingPublicKey = packet.memberSigningPublicKey
@@ -202,7 +202,7 @@ internal class GroupMembershipPacketDataSource(
                     memberSignature = UNSIGNED_PACKET_MARKER
                 )
             val signature =
-                groupCryptoDataSource
+                groupCrypto
                     .sign(
                         payload = groupMembershipPayloadMapper.encodeInviteDeclined(unsignedPacket),
                         signingPrivateKey = memberSigningKeyPair.privateKey
@@ -212,7 +212,7 @@ internal class GroupMembershipPacketDataSource(
         }
 
     suspend fun verifyDecline(packet: GroupInviteDeclinedPacket): Result<Unit> =
-        groupCryptoDataSource.verify(
+        groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeInviteDeclined(packet),
             signature = packet.memberSignature,
             signingPublicKey = packet.memberSigningPublicKey
@@ -239,7 +239,7 @@ internal class GroupMembershipPacketDataSource(
                     memberSignature = UNSIGNED_PACKET_MARKER
                 )
             val signature =
-                groupCryptoDataSource
+                groupCrypto
                     .sign(
                         payload = groupMembershipPayloadMapper.encodeLeaveRequest(unsignedPacket),
                         signingPrivateKey = memberSigningKeyPair.privateKey
@@ -252,7 +252,7 @@ internal class GroupMembershipPacketDataSource(
         packet: GroupLeaveRequestPacket,
         expectedMemberSigningPublicKey: ByteArray
     ): Result<Unit> =
-        groupCryptoDataSource.verify(
+        groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeLeaveRequest(packet),
             signature = packet.memberSignature,
             signingPublicKey = expectedMemberSigningPublicKey
@@ -279,7 +279,7 @@ internal class GroupMembershipPacketDataSource(
                     memberSignature = UNSIGNED_PACKET_MARKER
                 )
             val signature =
-                groupCryptoDataSource
+                groupCrypto
                     .sign(
                         payload = groupMembershipPayloadMapper.encodeMemberPhoneNumberChanged(unsignedPacket),
                         signingPrivateKey = memberSigningKeyPair.privateKey
@@ -292,7 +292,7 @@ internal class GroupMembershipPacketDataSource(
         packet: GroupMemberPhoneNumberChangedPacket,
         expectedMemberSigningPublicKey: ByteArray
     ): Result<Unit> =
-        groupCryptoDataSource.verify(
+        groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeMemberPhoneNumberChanged(packet),
             signature = packet.memberSignature,
             signingPublicKey = expectedMemberSigningPublicKey
@@ -316,7 +316,7 @@ internal class GroupMembershipPacketDataSource(
                     memberSignature = UNSIGNED_PACKET_MARKER
                 )
             val signature =
-                groupCryptoDataSource.sign(
+                groupCrypto.sign(
                     payload = groupMembershipPayloadMapper.encodeReadyAcknowledgement(unsignedPacket),
                     signingPrivateKey = memberSigningKeyPair.privateKey
                 ).getOrThrow()
@@ -327,7 +327,7 @@ internal class GroupMembershipPacketDataSource(
         packet: GroupReadyAcknowledgementPacket,
         expectedMemberSigningPublicKey: ByteArray
     ): Result<Unit> =
-        groupCryptoDataSource.verify(
+        groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeReadyAcknowledgement(packet),
             signature = packet.memberSignature,
             signingPublicKey = expectedMemberSigningPublicKey
@@ -365,7 +365,7 @@ internal class GroupMembershipPacketDataSource(
                     ownerSignature = UNSIGNED_PACKET_MARKER
                 )
             val signature =
-                groupCryptoDataSource
+                groupCrypto
                     .sign(
                         payload = groupMembershipPayloadMapper.encodeMemberActivated(unsignedPacket),
                         signingPrivateKey = ownerSigningKeyPair.privateKey
@@ -378,7 +378,7 @@ internal class GroupMembershipPacketDataSource(
         packet: GroupMemberActivatedPacket,
         expectedOwnerSigningPublicKey: ByteArray
     ): Result<Unit> =
-        groupCryptoDataSource.verify(
+        groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeMemberActivated(packet),
             signature = packet.ownerSignature,
             signingPublicKey = expectedOwnerSigningPublicKey
@@ -401,7 +401,7 @@ internal class GroupMembershipPacketDataSource(
             acknowledgedAtEpochMilliseconds = acknowledgedAtEpochMilliseconds,
             memberSignature = UNSIGNED_PACKET_MARKER
         )
-        val signature = groupCryptoDataSource.sign(
+        val signature = groupCrypto.sign(
             payload = groupMembershipPayloadMapper.encodeMemberActivationAcknowledgement(unsigned),
             signingPrivateKey = memberSigningKeyPair.privateKey
         ).getOrThrow()
@@ -412,7 +412,7 @@ internal class GroupMembershipPacketDataSource(
         packet: GroupMemberActivationAcknowledgementPacket,
         expectedMemberSigningPublicKey: ByteArray
     ): Result<Unit> =
-        groupCryptoDataSource.verify(
+        groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeMemberActivationAcknowledgement(packet),
             signature = packet.memberSignature,
             signingPublicKey = expectedMemberSigningPublicKey
@@ -422,7 +422,7 @@ internal class GroupMembershipPacketDataSource(
         packet: GroupMemberRemovedPacket,
         expectedOwnerSigningPublicKey: ByteArray
     ): Result<Unit> =
-        groupCryptoDataSource.verify(
+        groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeMemberRemoved(packet),
             signature = packet.ownerSignature,
             signingPublicKey = expectedOwnerSigningPublicKey
@@ -452,7 +452,7 @@ internal class GroupMembershipPacketDataSource(
                     ownerSignature = UNSIGNED_PACKET_MARKER
                 )
             val signature =
-                groupCryptoDataSource
+                groupCrypto
                     .sign(
                         payload = groupMembershipPayloadMapper.encodeMemberRemoved(unsignedPacket),
                         signingPrivateKey = ownerSigningKeyPair.privateKey

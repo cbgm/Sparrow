@@ -14,7 +14,7 @@ import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder
 
 /** The first epoch of a group this device owns: its key, its security state and the first welcomes. */
 internal class GroupOwnerSecurityDataSource(
-    private val groupCryptoDataSource: GroupCryptoDataSource,
+    private val groupCrypto: GroupCrypto,
     private val payloadEncoder: GroupProtocolPayloadEncoder,
     private val securityStore: GroupSecurityStoreDataSource,
     private val groupKeyLocalDataSource: GroupKeyLocalDataSource
@@ -86,7 +86,7 @@ internal class GroupOwnerSecurityDataSource(
                 }
             val groupKey =
                 if (existingState == null) {
-                    groupCryptoDataSource.generateGroupKey().getOrThrow().also { generatedKey ->
+                    groupCrypto.generateGroupKey().getOrThrow().also { generatedKey ->
                         groupKeyLocalDataSource
                             .save(
                                 groupId = groupId,
@@ -109,7 +109,7 @@ internal class GroupOwnerSecurityDataSource(
             val packets =
                 recipients.associate { recipient ->
                     val wrappedGroupKey =
-                        groupCryptoDataSource
+                        groupCrypto
                             .wrapGroupKey(
                                 groupKey = groupKey,
                                 recipientEncryptionPublicKey = recipient.encryptionPublicKey
@@ -126,7 +126,7 @@ internal class GroupOwnerSecurityDataSource(
                             ownerSignature = UNSIGNED_PACKET_MARKER
                         )
                     val signature =
-                        groupCryptoDataSource
+                        groupCrypto
                             .sign(
                                 payload = payloadEncoder.encodeWelcome(unsignedPacket),
                                 signingPrivateKey = localSigningKeyPair.privateKey

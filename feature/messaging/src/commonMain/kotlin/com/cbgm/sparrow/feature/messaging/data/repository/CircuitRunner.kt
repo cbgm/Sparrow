@@ -2,9 +2,9 @@ package com.cbgm.sparrow.feature.messaging.data.repository
 
 import com.cbgm.sparrow.core.crypto.circuit.CircuitCipher
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.messaging.data.datasource.CircuitDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.Circuit
 import com.cbgm.sparrow.feature.messaging.data.datasource.CircuitHopFailedException
-import com.cbgm.sparrow.feature.messaging.data.datasource.RelaySelectionDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.RelaySelector
 import com.cbgm.sparrow.feature.messaging.data.datasource.TransportPreferencesLocalDataSource
 import com.cbgm.sparrow.feature.messaging.data.dto.RelayHopDto
 import com.cbgm.sparrow.feature.messaging.data.repository.CircuitRunner.Companion.NO_SLOT
@@ -38,12 +38,12 @@ import kotlin.time.Duration.Companion.milliseconds
  * a different operator when there are enough operators; each is measured with a ping every
  * [pingIntervalMilliseconds], rebuilt when it fails or a setting changes. Requests are spread across them by a key
  * ([currentCircuit]) and never cross to a circuit of another operator, so no operator sees all of the device's
- * mailboxes. A hop that fails is left out for a while ([RelaySelectionDataSource.recordFailure]).
+ * mailboxes. A hop that fails is left out for a while ([RelaySelector.recordFailure]).
  */
 internal class CircuitRunner internal constructor(
     private val httpClient: HttpClient,
     private val cipher: CircuitCipher,
-    private val relaySelectionDataSource: RelaySelectionDataSource,
+    private val relaySelector: RelaySelector,
     private val preferences: TransportPreferencesLocalDataSource,
     private val pingIntervalMilliseconds: Long = DEFAULT_PING_INTERVAL_MILLISECONDS,
     private val openSession: suspend (String) -> WebSocketSession = { url -> httpClient.webSocketSession(url) }
@@ -51,7 +51,7 @@ internal class CircuitRunner internal constructor(
     private val logger = SparrowLog.withTag("CircuitRunner")
     private val mutableStatus = MutableStateFlow<CircuitStatus>(CircuitStatus.Building)
     override val status: StateFlow<CircuitStatus> = mutableStatus.asStateFlow()
-    private val circuits = List(CircuitCount.MAXIMUM) { MutableStateFlow<CircuitDataSource?>(null) }
+    private val circuits = List(CircuitCount.MAXIMUM) { MutableStateFlow<Circuit?>(null) }
     private val slotStatuses = List(CircuitCount.MAXIMUM) { MutableStateFlow<CircuitStatus>(CircuitStatus.Building) }
 
     /** The operator each circuit last ended at: its mailboxes are known there, so they may go there while it is rebuilt. */
@@ -77,7 +77,7 @@ internal class CircuitRunner internal constructor(
     internal fun currentCircuit(
         key: String? = null,
         minimumHopCount: Int = 1
-    ): CircuitDataSource? =
+    ): Circuit? =
         key
             ?.let { circuitFor(slotOf(it), minimumHopCount) }
             ?: usableCircuits(minimumHopCount).takeIf { key == null }?.maxByOrNull { circuit -> circuit.nodeIds.size }
@@ -89,7 +89,7 @@ internal class CircuitRunner internal constructor(
         timeoutMilliseconds: Long,
         minimumHopCount: Int = 1,
         key: String? = null
-    ): CircuitDataSource? =
+    ): Circuit? =
         withTimeoutOrNull(timeoutMilliseconds.milliseconds) {
             combine(circuits) { open -> open.toList() }.first { currentCircuit(key, minimumHopCount) != null }
             currentCircuit(key, minimumHopCount)
@@ -98,7 +98,7 @@ internal class CircuitRunner internal constructor(
     private fun circuitFor(
         slot: Int,
         minimumHopCount: Int
-    ): CircuitDataSource? =
+    ): Circuit? =
         circuits[slot].value?.takeIf { circuit -> circuit.isUsable(minimumHopCount) }
             ?: sessionOperators[slot].value?.let { operator ->
                 usableCircuits(minimumHopCount).firstOrNull { circuit -> circuit.sessionOperator == operator }
@@ -112,7 +112,7 @@ internal class CircuitRunner internal constructor(
      */
     internal suspend fun <T> withOwnCircuit(
         minimumHopCount: Int,
-        block: suspend (CircuitDataSource) -> T
+        block: suspend (Circuit) -> T
     ): T {
         val hopCount = preferences.observeHopCount().first()
         val circuit = build("for a transfer", hopCount, slot = NO_SLOT, TRANSFER_ANSWER_TIMEOUT_MILLISECONDS)
@@ -131,10 +131,10 @@ internal class CircuitRunner internal constructor(
         }
     }
 
-    private fun usableCircuits(minimumHopCount: Int): List<CircuitDataSource> =
+    private fun usableCircuits(minimumHopCount: Int): List<Circuit> =
         circuits.take(activeCount.value).mapNotNull { slot -> slot.value?.takeIf { circuit -> circuit.isUsable(minimumHopCount) } }
 
-    private fun CircuitDataSource.isUsable(minimumHopCount: Int): Boolean = !isClosed && nodeIds.size >= minimumHopCount
+    private fun Circuit.isUsable(minimumHopCount: Int): Boolean = !isClosed && nodeIds.size >= minimumHopCount
 
     override suspend fun run() {
         combine(preferences.observeHopCount(), preferences.observeCircuitCount()) { hopCount, circuitCount -> hopCount to circuitCount }
@@ -154,7 +154,7 @@ internal class CircuitRunner internal constructor(
     ) {
         var retryDelay = FIRST_RETRY_MILLISECONDS
         var hopFailuresInARow = 0
-        var next: CircuitDataSource? = null
+        var next: Circuit? = null
         while (currentCoroutineContext().isActive) {
             if (next == null) setStatus(slot, hopCount, CircuitStatus.Building)
             try {
@@ -183,7 +183,7 @@ internal class CircuitRunner internal constructor(
                 // A hop that failed is left out next time, so the next few attempts are not slowed down; when hops
                 // keep failing (no network at all) or nobody is to blame, each wait gets longer.
                 val hopFailure = failure as? CircuitHopFailedException
-                hopFailure?.let { relaySelectionDataSource.recordFailure(it.nodeId) }
+                hopFailure?.let { relaySelector.recordFailure(it.nodeId) }
                 hopFailuresInARow = if (hopFailure != null) hopFailuresInARow + 1 else 0
                 val quickRetry = hopFailure != null && hopFailuresInARow <= QUICK_HOP_RETRIES
                 val wait = if (quickRetry) FIRST_RETRY_MILLISECONDS else retryDelay
@@ -235,7 +235,7 @@ internal class CircuitRunner internal constructor(
         hopCount: Int,
         slot: Int,
         answerTimeoutMilliseconds: Long? = null
-    ): CircuitDataSource =
+    ): Circuit =
         try {
             buildRoute(name, hopCount, chooseRoute(hopCount, slot), answerTimeoutMilliseconds)
         } finally {
@@ -247,7 +247,7 @@ internal class CircuitRunner internal constructor(
         slot: Int
     ): List<RelayHopDto> =
         routeChoice.withLock {
-            relaySelectionDataSource.circuitRoute(hopCount, avoidLastOperators = otherSessionOperators(slot)).also { route ->
+            relaySelector.circuitRoute(hopCount, avoidLastOperators = otherSessionOperators(slot)).also { route ->
                 reservedOperators.getOrNull(slot)?.value = route.lastOrNull()?.operator
             }
         }
@@ -257,7 +257,7 @@ internal class CircuitRunner internal constructor(
         hopCount: Int,
         route: List<RelayHopDto>,
         answerTimeoutMilliseconds: Long?
-    ): CircuitDataSource {
+    ): Circuit {
         check(route.isNotEmpty()) { "no relaying node known yet" }
         val first = route.first()
         val session =
@@ -268,7 +268,7 @@ internal class CircuitRunner internal constructor(
             } catch (unreachable: Exception) {
                 throw CircuitHopFailedException(first.nodeId, "not reachable: ${unreachable::class.simpleName}")
             }
-        val circuit = answerTimeoutMilliseconds?.let { timeout -> CircuitDataSource(session, cipher, timeout) } ?: CircuitDataSource(session, cipher)
+        val circuit = answerTimeoutMilliseconds?.let { timeout -> Circuit(session, cipher, timeout) } ?: Circuit(session, cipher)
         try {
             circuit.create(first)
             route.drop(1).forEach { hop -> circuit.extend(hop) }
@@ -276,7 +276,7 @@ internal class CircuitRunner internal constructor(
             circuit.close()
             throw failure
         }
-        relaySelectionDataSource.recordSuccess(route)
+        relaySelector.recordSuccess(route)
         logger.info {
             "Circuit $name built through ${route.size} hop(s): ${circuit.nodeIds.joinToString(" -> ") { it.take(8) }}" +
                 if (route.size < hopCount) " (fewer than the chosen $hopCount: not enough relaying nodes)" else ""
@@ -287,9 +287,9 @@ internal class CircuitRunner internal constructor(
     /** Pings [circuit] until it fails, or until a fuller circuit was built, which it returns. */
     private suspend fun measure(
         slot: Int,
-        circuit: CircuitDataSource,
+        circuit: Circuit,
         hopCount: Int
-    ): CircuitDataSource {
+    ): Circuit {
         while (true) {
             val latency = circuit.ping()
             logger.debug { "Circuit ${slot + 1} round trip: $latency ms" }
@@ -305,11 +305,11 @@ internal class CircuitRunner internal constructor(
      */
     private suspend fun fuller(
         slot: Int,
-        circuit: CircuitDataSource,
+        circuit: Circuit,
         hopCount: Int
-    ): CircuitDataSource? {
+    ): Circuit? {
         val hops = circuit.nodeIds.size
-        if (hops >= hopCount || relaySelectionDataSource.circuitRoute(hopCount).size <= hops) return null
+        if (hops >= hopCount || relaySelector.circuitRoute(hopCount).size <= hops) return null
         return try {
             val built = build("${slot + 1}", hopCount, slot)
             if (built.nodeIds.size > hops) {
@@ -321,7 +321,7 @@ internal class CircuitRunner internal constructor(
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (failure: Exception) {
-            (failure as? CircuitHopFailedException)?.let { hopFailure -> relaySelectionDataSource.recordFailure(hopFailure.nodeId) }
+            (failure as? CircuitHopFailedException)?.let { hopFailure -> relaySelector.recordFailure(hopFailure.nodeId) }
             logger.info { "Circuit through more hops not built yet (${failure.message ?: failure::class.simpleName}); keeping $hops hop(s)" }
             null
         }
