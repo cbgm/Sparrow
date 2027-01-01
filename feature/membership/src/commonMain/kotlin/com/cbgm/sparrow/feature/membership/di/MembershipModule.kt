@@ -27,8 +27,8 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDat
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPayloadEncoder
 import com.cbgm.sparrow.feature.membership.data.repository.GroupMembershipRepositoryImpl
+import com.cbgm.sparrow.feature.membership.data.repository.GroupSecurityRepositoryImpl
 import com.cbgm.sparrow.feature.membership.data.repository.MembershipRepositoryImpl
-import com.cbgm.sparrow.feature.membership.data.security.GroupSecurityRepositoryImpl
 import com.cbgm.sparrow.feature.membership.data.security.GroupWelcomeSecurity
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository

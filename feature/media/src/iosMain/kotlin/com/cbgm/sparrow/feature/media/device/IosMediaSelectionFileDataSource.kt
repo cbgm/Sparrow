@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.media.device
 
 import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.feature.media.data.datasource.MediaSelectionFileDataSource
-import com.cbgm.sparrow.feature.media.data.model.StoredMediaSelectionPathsDto
+import com.cbgm.sparrow.feature.media.data.dto.StoredMediaSelectionPathsDto
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.withContext
 import okio.FileSystem

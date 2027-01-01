@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper
 
-import com.cbgm.sparrow.core.base.messagepart.data.model.ContactDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.FileDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.ImageDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.LocationDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.MessagePartDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.VideoDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.VoiceDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.ContactDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.FileDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.ImageDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.LocationDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.MessagePartDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.VideoDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.VoiceDto
 import com.cbgm.sparrow.protocol.message.GroupMessageContent
 
 /**

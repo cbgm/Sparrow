@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPeerDto
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPeerDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
@@ -30,15 +30,15 @@ internal class GroupOwnerWelcomeDataSource(
         val handshake = requireNotNull(store.findBySourceInvitationId(sourceId)) {
             "Group membership handshake was not found"
         }
-        check(handshake.perspective == GroupMembershipPerspective.OWNER.name) {
+        check(handshake.perspective == GroupMembershipPerspectiveDto.OWNER.name) {
             "Only the group owner can send a welcome"
         }
-        if (handshake.status == GroupMembershipStatus.ACTIVE.name ||
-            handshake.status == GroupMembershipStatus.WELCOME_SENT.name
+        if (handshake.status == GroupMembershipStatusDto.ACTIVE.name ||
+            handshake.status == GroupMembershipStatusDto.WELCOME_SENT.name
         ) {
             return@withLock
         }
-        check(handshake.status == GroupMembershipStatus.IDENTITY_READY.name) {
+        check(handshake.status == GroupMembershipStatusDto.IDENTITY_READY.name) {
             "Group join identity was not confirmed"
         }
 
@@ -108,7 +108,7 @@ internal class GroupOwnerWelcomeDataSource(
         check(
             store.updateStatus(
                 membershipId = handshake.membershipId,
-                expectedStatus = GroupMembershipStatus.IDENTITY_READY.name,
+                expectedStatus = GroupMembershipStatusDto.IDENTITY_READY.name,
                 newStatus = GroupMembershipStateMachine.transition(
                     handshake.status,
                     GroupMembershipEvent.WELCOME_SENT

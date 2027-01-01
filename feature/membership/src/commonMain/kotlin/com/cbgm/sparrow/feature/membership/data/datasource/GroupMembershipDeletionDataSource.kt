@@ -4,9 +4,9 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_LEFT_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
@@ -44,7 +44,7 @@ internal class GroupMembershipDeletionDataSource(
             val memberships = membershipStore.findByGroupId(groupId)
             val hasOwnerMembership =
                 memberships.any { membership ->
-                    membership.perspective == GroupMembershipPerspective.OWNER.name
+                    membership.perspective == GroupMembershipPerspectiveDto.OWNER.name
                 }
             if (hasOwnerMembership) {
                 deleteOwnedGroupConversation(groupId, memberships, localIdentity = localIdentity)
@@ -101,18 +101,18 @@ internal class GroupMembershipDeletionDataSource(
         val membership =
             memberships
                 .filter { candidate ->
-                    candidate.perspective == GroupMembershipPerspective.MEMBER.name &&
+                    candidate.perspective == GroupMembershipPerspectiveDto.MEMBER.name &&
                         (
                             candidate.status.isIncomingStatus() ||
-                                candidate.status == GroupMembershipStatus.ACTIVE.name
+                                candidate.status == GroupMembershipStatusDto.ACTIVE.name
                         )
                 }.maxByOrNull(GroupMembershipEntity::updatedAtEpochMilliseconds)
         if (membership != null) {
             when (membership.status) {
-                GroupMembershipStatus.ACTIVE.name -> administration.leaveGroup(groupId, context, localIdentity = localIdentity).getOrThrow()
-                GroupMembershipStatus.STAGED.name,
-                GroupMembershipStatus.JOIN_REQUEST_SENT.name,
-                GroupMembershipStatus.WAITING_FOR_ACTIVATION.name -> {
+                GroupMembershipStatusDto.ACTIVE.name -> administration.leaveGroup(groupId, context, localIdentity = localIdentity).getOrThrow()
+                GroupMembershipStatusDto.STAGED.name,
+                GroupMembershipStatusDto.JOIN_REQUEST_SENT.name,
+                GroupMembershipStatusDto.WAITING_FOR_ACTIVATION.name -> {
                     val decline =
                         membershipPacketProtocol
                             .createDecline(
@@ -138,12 +138,12 @@ internal class GroupMembershipDeletionDataSource(
     }
 
     private fun String.isIncomingStatus(): Boolean =
-        this == GroupMembershipStatus.STAGED.name ||
-            this == GroupMembershipStatus.JOIN_REQUEST_SENT.name ||
-            this == GroupMembershipStatus.WAITING_FOR_ACTIVATION.name
+        this == GroupMembershipStatusDto.STAGED.name ||
+            this == GroupMembershipStatusDto.JOIN_REQUEST_SENT.name ||
+            this == GroupMembershipStatusDto.WAITING_FOR_ACTIVATION.name
 
     private fun String.isTerminalStatus(): Boolean =
-        this == GroupMembershipStatus.REMOVED.name ||
-            this == GroupMembershipStatus.GROUP_DELETED.name ||
-            this == GroupMembershipStatus.FAILED.name
+        this == GroupMembershipStatusDto.REMOVED.name ||
+            this == GroupMembershipStatusDto.GROUP_DELETED.name ||
+            this == GroupMembershipStatusDto.FAILED.name
 }

@@ -3,8 +3,8 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 import com.cbgm.sparrow.data.database.dao.GroupSecurityDao
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_LEFT_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import kotlinx.coroutines.flow.Flow
 
 internal class GroupSecurityStoreDataSource(

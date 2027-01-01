@@ -7,7 +7,7 @@ import android.webkit.MimeTypeMap
 import androidx.core.net.toUri
 import com.cbgm.sparrow.core.util.format.toReadableByteSize
 import com.cbgm.sparrow.feature.media.data.datasource.PickedFileDataSource
-import com.cbgm.sparrow.feature.media.data.model.PickedFileDto
+import com.cbgm.sparrow.feature.media.data.dto.PickedFileDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream

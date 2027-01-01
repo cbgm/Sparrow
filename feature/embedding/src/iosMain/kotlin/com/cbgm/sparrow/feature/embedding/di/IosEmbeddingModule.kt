@@ -1,11 +1,11 @@
 package com.cbgm.sparrow.feature.embedding.di
 
-import com.cbgm.sparrow.feature.embedding.data.platform.EmbeddingModelLocalDataSource
-import com.cbgm.sparrow.feature.embedding.data.platform.IosEmbeddingModelLocalDataSource
-import com.cbgm.sparrow.feature.embedding.data.platform.IosLocalEmbeddingModelDownloader
-import com.cbgm.sparrow.feature.embedding.data.platform.IosLocalEmbeddingModelFiles
-import com.cbgm.sparrow.feature.embedding.data.platform.IosLocalTextEmbedder
-import com.cbgm.sparrow.feature.embedding.data.platform.LocalTextEmbedder
+import com.cbgm.sparrow.feature.embedding.data.datasource.EmbeddingModelLocalDataSource
+import com.cbgm.sparrow.feature.embedding.data.datasource.LocalTextEmbedder
+import com.cbgm.sparrow.feature.embedding.device.IosEmbeddingModelLocalDataSource
+import com.cbgm.sparrow.feature.embedding.device.IosLocalEmbeddingModelDownloader
+import com.cbgm.sparrow.feature.embedding.device.IosLocalEmbeddingModelFiles
+import com.cbgm.sparrow.feature.embedding.device.IosLocalTextEmbedder
 import com.cbgm.sparrow.feature.embedding.device.TextEmbeddingEngine
 import org.koin.dsl.module
 

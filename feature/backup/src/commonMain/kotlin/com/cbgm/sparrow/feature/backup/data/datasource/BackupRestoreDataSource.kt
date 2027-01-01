@@ -9,11 +9,11 @@ import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat
 import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.readEntryBytes
 import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.readEntryContent
 import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.readEntryName
-import com.cbgm.sparrow.feature.backup.data.model.BackupIdentityKeys
-import com.cbgm.sparrow.feature.backup.data.model.BackupManifestDto
-import com.cbgm.sparrow.feature.backup.data.model.GroupKeyDto
-import com.cbgm.sparrow.feature.backup.data.model.OpenedBackupDto
-import com.cbgm.sparrow.feature.backup.data.model.PreferenceEntryDto
+import com.cbgm.sparrow.feature.backup.data.dto.BackupIdentityKeysDto
+import com.cbgm.sparrow.feature.backup.data.dto.BackupManifestDto
+import com.cbgm.sparrow.feature.backup.data.dto.GroupKeyDto
+import com.cbgm.sparrow.feature.backup.data.dto.OpenedBackupDto
+import com.cbgm.sparrow.feature.backup.data.dto.PreferenceEntryDto
 import com.cbgm.sparrow.feature.backup.device.IdentityOnlyBackupCodec
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
@@ -66,7 +66,7 @@ internal class BackupRestoreDataSource(
             try {
                 check(keys.size == IDENTITY_KEYS_BYTES) { "The backup's identity is damaged" }
                 OpenedBackupDto(
-                    keys = BackupIdentityKeys(
+                    keys = BackupIdentityKeysDto(
                         encryptionPublicKey = keys.copyOfRange(0, 32),
                         signingPublicKey = keys.copyOfRange(32, 64),
                         encryptionPrivateKey = keys.copyOfRange(64, 96),

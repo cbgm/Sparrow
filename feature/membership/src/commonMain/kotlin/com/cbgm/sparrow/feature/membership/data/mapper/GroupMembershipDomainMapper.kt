@@ -1,15 +1,15 @@
 package com.cbgm.sparrow.feature.membership.data.mapper
 
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
-import com.cbgm.sparrow.feature.membership.data.model.GroupLeaveRequirementDto
-import com.cbgm.sparrow.feature.membership.data.model.GroupLocalMembershipEndDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupLeaveRequirementDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupLocalMembershipEndDto
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLocalMembershipEnd
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipPerspective
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipResult
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipStatus
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective as DataMembershipPerspective
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus as DataMembershipStatus
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto as DataMembershipPerspective
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto as DataMembershipStatus
 
 internal fun GroupLeaveRequirementDto.toDomain(): GroupLeaveRequirement =
     when (this) {

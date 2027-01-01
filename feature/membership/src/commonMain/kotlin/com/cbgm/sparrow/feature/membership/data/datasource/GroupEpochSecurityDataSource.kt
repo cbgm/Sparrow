@@ -8,9 +8,9 @@ import com.cbgm.sparrow.data.database.transaction.DatabaseTransactionRunner
 import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyConfirmation
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
-import com.cbgm.sparrow.feature.membership.data.model.CreatedGroupSecurityDto
-import com.cbgm.sparrow.feature.membership.data.model.GroupWelcomeRecipientDto
-import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.dto.CreatedGroupSecurityDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
+import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
 import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload

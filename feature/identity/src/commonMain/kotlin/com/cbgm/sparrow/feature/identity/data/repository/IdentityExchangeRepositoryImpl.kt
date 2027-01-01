@@ -4,7 +4,7 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityExchangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.ManualIdentityExchangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.RemoteIdentityDataSource
-import com.cbgm.sparrow.feature.identity.data.model.IdentityAcceptanceReviewRequiredDtoException
+import com.cbgm.sparrow.feature.identity.data.dto.IdentityAcceptanceReviewRequiredDtoException
 import com.cbgm.sparrow.feature.identity.domain.error.IdentityAcceptanceRequiresReviewException
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchange
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeAcceptance

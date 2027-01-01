@@ -13,9 +13,10 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupEpochSecurityDat
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupPacketBroadcaster
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_ADMIN_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_MEMBER_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GroupWelcomeRecipientDto
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_ADMIN_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_MEMBER_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
+import com.cbgm.sparrow.feature.membership.data.repository.GroupSecurityRepositoryImpl
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
 import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket

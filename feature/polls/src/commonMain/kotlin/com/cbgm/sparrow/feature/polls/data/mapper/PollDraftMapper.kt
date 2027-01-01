@@ -6,7 +6,7 @@ import com.cbgm.sparrow.data.database.entity.PollDraftOptionEntity
 import com.cbgm.sparrow.feature.media.domain.model.MediaContentType
 import com.cbgm.sparrow.feature.media.domain.model.MediaSource
 import com.cbgm.sparrow.feature.media.domain.model.VisualMediaSelection
-import com.cbgm.sparrow.feature.polls.data.model.StoredPollDraftDto
+import com.cbgm.sparrow.feature.polls.data.dto.StoredPollDraftDto
 import com.cbgm.sparrow.feature.polls.domain.model.PollDraft
 
 internal fun PollDraft.toStored(updatedAtEpochMilliseconds: Long): StoredPollDraftDto =

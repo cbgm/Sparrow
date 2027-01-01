@@ -4,7 +4,7 @@ import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
 import com.cbgm.sparrow.data.database.entity.MessageEntity
-import com.cbgm.sparrow.feature.conversationorchestration.membership.data.model.GroupSystemMessageDto
+import com.cbgm.sparrow.feature.conversationorchestration.membership.data.dto.GroupSystemMessageDto
 
 /** Builds the local system rows that record group membership changes in the conversation history. */
 internal object GroupSystemMessageFactory {

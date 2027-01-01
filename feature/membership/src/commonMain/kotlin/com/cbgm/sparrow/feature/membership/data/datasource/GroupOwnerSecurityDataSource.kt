@@ -6,10 +6,10 @@ import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
 import com.cbgm.sparrow.feature.membership.crypto.GroupCrypto
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
-import com.cbgm.sparrow.feature.membership.data.model.CreatedGroupSecurityDto
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_OWNER_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GroupWelcomeRecipientDto
-import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.dto.CreatedGroupSecurityDto
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_OWNER_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
+import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
 import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder

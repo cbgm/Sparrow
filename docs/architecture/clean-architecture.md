@@ -16,7 +16,7 @@ Target-named mappers are preferred: `toPoll()`, `toPollUi()`, `toMessagePartEnti
 The current shared hierarchy lives in `:core:base`:
 
 ```text
-core/base/messagepart/data/model/MessagePartDto.kt
+core/base/messagepart/data/dto/MessagePartDto.kt
 core/base/messagepart/domain/model/MessagePart.kt
 core/base/messagepart/ui/model/MessagePartUi.kt
 ```

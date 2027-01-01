@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.core.base.messagepart.data.mapper
 
-import com.cbgm.sparrow.core.base.messagepart.data.model.ExpenseAllocationDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.ExpenseBoardDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.ExpenseConversionDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.ExpenseDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.ImageDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.ExpenseAllocationDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.ExpenseBoardDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.ExpenseConversionDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.ExpenseDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.ImageDto
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoard
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseCategory

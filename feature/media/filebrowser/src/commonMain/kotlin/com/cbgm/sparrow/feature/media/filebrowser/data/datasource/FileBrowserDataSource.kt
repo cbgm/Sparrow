@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.media.filebrowser.data.datasource
 
 import com.cbgm.sparrow.feature.media.domain.model.PickedFile
-import com.cbgm.sparrow.feature.media.filebrowser.data.model.FileBrowserDirectoryDto
-import com.cbgm.sparrow.feature.media.filebrowser.data.model.FileBrowserEntryDto
+import com.cbgm.sparrow.feature.media.filebrowser.data.dto.FileBrowserDirectoryDto
+import com.cbgm.sparrow.feature.media.filebrowser.data.dto.FileBrowserEntryDto
 
 internal interface FileBrowserDataSource {
     fun hasFileAccess(): Boolean

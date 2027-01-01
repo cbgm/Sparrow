@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.linkpreview.data.mapper
 
 import com.cbgm.sparrow.data.database.entity.LinkPreviewEntity
-import com.cbgm.sparrow.feature.linkpreview.data.model.LinkPreviewDto
+import com.cbgm.sparrow.feature.linkpreview.data.dto.LinkPreviewDto
 import com.cbgm.sparrow.feature.linkpreview.domain.model.LinkPreview
 
 internal fun LinkPreviewDto.toDomain(): LinkPreview =

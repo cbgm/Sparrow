@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 import com.cbgm.sparrow.data.database.dao.GroupMembershipDao
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
@@ -30,7 +30,7 @@ internal class GroupIncomingDeletionDataSource(
         // The key and Membership security state are owned here, never by the Chats port.
         groupKeyStore.deleteGroup(packet.groupId)
         securityStore.deleteGroup(packet.groupId)
-        if (membership.status == GroupMembershipStatus.GROUP_DELETED.name) return
+        if (membership.status == GroupMembershipStatusDto.GROUP_DELETED.name) return
         val updated = groupMembershipDao.updateStatus(
             membershipId = membership.membershipId,
             expectedStatus = membership.status,

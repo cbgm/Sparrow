@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.media.device
 
 import com.cbgm.sparrow.core.util.format.toReadableByteSize
 import com.cbgm.sparrow.feature.media.data.datasource.PickedFileDataSource
-import com.cbgm.sparrow.feature.media.data.model.PickedFileDto
+import com.cbgm.sparrow.feature.media.data.dto.PickedFileDto
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSize

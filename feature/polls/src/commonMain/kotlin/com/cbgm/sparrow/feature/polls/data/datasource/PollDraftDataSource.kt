@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.polls.data.datasource
 
 import com.cbgm.sparrow.data.database.dao.PollDraftDao
-import com.cbgm.sparrow.feature.polls.data.model.StoredPollDraftDto
+import com.cbgm.sparrow.feature.polls.data.dto.StoredPollDraftDto
 
 internal class PollDraftDataSource(
     private val draftDao: PollDraftDao

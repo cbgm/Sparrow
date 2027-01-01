@@ -3,12 +3,12 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_ADMIN_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GroupLocalMembershipEndDto
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipParticipantDto
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPeerDto
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
-import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_ADMIN_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupLocalMembershipEndDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipParticipantDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPeerDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
+import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
@@ -188,7 +188,7 @@ internal class GroupLeaveDataSource(
 
         val membership =
             membershipStore.findByGroupId(groupId)
-                .firstOrNull { row -> row.perspective == GroupMembershipPerspective.MEMBER.name }
+                .firstOrNull { row -> row.perspective == GroupMembershipPerspectiveDto.MEMBER.name }
         val epoch =
             securityStore.findCurrentEpoch(groupId)
                 ?: error("Active group security state was not found")

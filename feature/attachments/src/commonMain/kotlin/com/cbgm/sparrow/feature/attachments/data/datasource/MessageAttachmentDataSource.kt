@@ -1,14 +1,14 @@
 package com.cbgm.sparrow.feature.attachments.data.datasource
 
-import com.cbgm.sparrow.core.base.blob.data.model.EncryptedBlobReferenceDto
+import com.cbgm.sparrow.core.base.blob.data.dto.EncryptedBlobReferenceDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.FileDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.ImageDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.MessagePartDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.VideoDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.VoiceDto
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toDto
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toEncryptedBlobReference
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toMessagePart
-import com.cbgm.sparrow.core.base.messagepart.data.model.FileDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.ImageDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.MessagePartDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.VideoDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.VoiceDto
 import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
@@ -16,6 +16,9 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.data.database.dao.MessageAttachmentDao
 import com.cbgm.sparrow.data.database.entity.MessageBlobEntity
 import com.cbgm.sparrow.data.database.entity.MessagePartEntity
+import com.cbgm.sparrow.feature.attachments.data.dto.AttachmentMessageContextDto
+import com.cbgm.sparrow.feature.attachments.data.dto.AttachmentStorageSummaryDto
+import com.cbgm.sparrow.feature.attachments.data.dto.LocalAttachmentDto
 import com.cbgm.sparrow.feature.attachments.data.mapper.flattenForPersistence
 import com.cbgm.sparrow.feature.attachments.data.mapper.toDto
 import com.cbgm.sparrow.feature.attachments.data.mapper.toDtos
@@ -24,9 +27,6 @@ import com.cbgm.sparrow.feature.attachments.data.mapper.toEntity
 import com.cbgm.sparrow.feature.attachments.data.mapper.toMessageBlobEntityOrNull
 import com.cbgm.sparrow.feature.attachments.data.mapper.toMessagePartEntity
 import com.cbgm.sparrow.feature.attachments.data.mapper.toSavedFileMetadata
-import com.cbgm.sparrow.feature.attachments.data.model.AttachmentMessageContextDto
-import com.cbgm.sparrow.feature.attachments.data.model.AttachmentStorageSummaryDto
-import com.cbgm.sparrow.feature.attachments.data.model.LocalAttachmentDto
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentBlobDeletion
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentDownload
 import com.cbgm.sparrow.feature.attachments.domain.model.MessageAttachmentType

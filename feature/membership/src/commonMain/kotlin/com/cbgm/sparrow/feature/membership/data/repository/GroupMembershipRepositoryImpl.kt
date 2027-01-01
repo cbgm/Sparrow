@@ -15,13 +15,13 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreD
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupReadyAcknowledgementDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_OWNER_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupLeaveRequirementDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
+import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.mapper.toDomain
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_LEFT_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_OWNER_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GroupLeaveRequirementDto
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
-import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
@@ -102,12 +102,12 @@ internal class GroupMembershipRepositoryImpl(
                         contactId = member.contactId,
                         sourceInvitationId = member.sourceInvitationId,
                         updatedAtEpochMilliseconds = member.updatedAtEpochMilliseconds,
-                        isOwner = member.perspective == GroupMembershipPerspective.OWNER.name,
-                        isActive = member.status == GroupMembershipStatus.ACTIVE.name,
+                        isOwner = member.perspective == GroupMembershipPerspectiveDto.OWNER.name,
+                        isActive = member.status == GroupMembershipStatusDto.ACTIVE.name,
                         isVisiblePending = member.status in setOf(
-                            GroupMembershipStatus.STAGED.name,
-                            GroupMembershipStatus.IDENTITY_READY.name,
-                            GroupMembershipStatus.WELCOME_SENT.name
+                            GroupMembershipStatusDto.STAGED.name,
+                            GroupMembershipStatusDto.IDENTITY_READY.name,
+                            GroupMembershipStatusDto.WELCOME_SENT.name
                         )
                     )
                 }
@@ -331,18 +331,18 @@ internal class GroupMembershipRepositoryImpl(
         val memberships = membershipStore.findByGroupId(groupId)
         GroupMessageMembershipAccess(
             isJoinPending = memberships.any { member ->
-                member.perspective == GroupMembershipPerspective.MEMBER.name &&
+                member.perspective == GroupMembershipPerspectiveDto.MEMBER.name &&
                     member.status in setOf(
-                        GroupMembershipStatus.STAGED.name,
-                        GroupMembershipStatus.JOIN_REQUEST_SENT.name,
-                        GroupMembershipStatus.WAITING_FOR_ACTIVATION.name
+                        GroupMembershipStatusDto.STAGED.name,
+                        GroupMembershipStatusDto.JOIN_REQUEST_SENT.name,
+                        GroupMembershipStatusDto.WAITING_FOR_ACTIVATION.name
                     )
             },
-            isLeavePending = memberships.any { it.status == GroupMembershipStatus.LEAVE_REQUESTED.name },
-            isDeleted = memberships.any { it.status == GroupMembershipStatus.GROUP_DELETED.name },
+            isLeavePending = memberships.any { it.status == GroupMembershipStatusDto.LEAVE_REQUESTED.name },
+            isDeleted = memberships.any { it.status == GroupMembershipStatusDto.GROUP_DELETED.name },
             hasCurrentMembership = memberships.any {
-                it.status != GroupMembershipStatus.REMOVED.name &&
-                    it.status != GroupMembershipStatus.GROUP_DELETED.name
+                it.status != GroupMembershipStatusDto.REMOVED.name &&
+                    it.status != GroupMembershipStatusDto.GROUP_DELETED.name
             }
         )
     }
@@ -352,7 +352,7 @@ internal class GroupMembershipRepositoryImpl(
         GroupInvitationTarget(
             pendingInviterContactIds = membershipStore.findByGroupId(groupId)
                 .filter { membership ->
-                    membership.perspective == GroupMembershipPerspective.MEMBER.name &&
+                    membership.perspective == GroupMembershipPerspectiveDto.MEMBER.name &&
                         membership.status in PENDING_JOIN_STATUSES
                 }
                 .mapTo(mutableSetOf()) { membership -> membership.contactId },
@@ -362,7 +362,7 @@ internal class GroupMembershipRepositoryImpl(
 
     override suspend fun wasGroupDeleted(groupId: String): Result<Boolean> = safeSuspendCall(logFailure = false) {
         membershipStore.findByGroupId(groupId).any {
-            it.status == GroupMembershipStatus.GROUP_DELETED.name
+            it.status == GroupMembershipStatusDto.GROUP_DELETED.name
         }
     }
 
@@ -403,10 +403,10 @@ internal class GroupMembershipRepositoryImpl(
             val rows = membershipStore.findByGroupId(groupId)
             check(
                 rows.isNotEmpty() && rows.all {
-                    it.perspective == GroupMembershipPerspective.OWNER.name &&
+                    it.perspective == GroupMembershipPerspectiveDto.OWNER.name &&
                         it.status in setOf(
-                            GroupMembershipStatus.STAGED.name,
-                            GroupMembershipStatus.IDENTITY_READY.name
+                            GroupMembershipStatusDto.STAGED.name,
+                            GroupMembershipStatusDto.IDENTITY_READY.name
                         )
                 }
             ) { "Cannot reconstruct a group epoch after membership activation" }
@@ -493,19 +493,19 @@ internal class GroupMembershipRepositoryImpl(
         ) { securityState, memberships ->
             val isSecurityAdmin = securityState?.localRole?.isGroupAdminRole() == true
             val member = memberships.singleOrNull { membership ->
-                membership.perspective == GroupMembershipPerspective.MEMBER.name
+                membership.perspective == GroupMembershipPerspectiveDto.MEMBER.name
             }
             MembershipVerificationSnapshot(
                 hasSecurityState = securityState != null,
                 isSecurityAdmin = isSecurityAdmin,
                 isSecurityMemberActive = securityState != null && securityState.localRole != GROUP_LEFT_ROLE,
                 hasOwnerMembership = memberships.any { membership ->
-                    membership.perspective == GroupMembershipPerspective.OWNER.name
+                    membership.perspective == GroupMembershipPerspectiveDto.OWNER.name
                 },
                 securityOwnerContactId = securityState?.ownerContactId,
                 memberContactId = member?.contactId,
                 memberInvitationId = member?.sourceInvitationId,
-                isMemberLeavePending = member?.status == GroupMembershipStatus.LEAVE_REQUESTED.name,
+                isMemberLeavePending = member?.status == GroupMembershipStatusDto.LEAVE_REQUESTED.name,
                 isSecurityOwner = securityState?.localRole == GROUP_OWNER_ROLE
             )
         }
@@ -527,9 +527,9 @@ internal class GroupMembershipRepositoryImpl(
             membershipStore.findByGroupContactAndPerspective(
                 groupId = groupId,
                 contactId = contactId,
-                perspective = GroupMembershipPerspective.OWNER.name
+                perspective = GroupMembershipPerspectiveDto.OWNER.name
             )
-        if (membership != null && membership.status != GroupMembershipStatus.REMOVED.name) return@safeSuspendCall null
+        if (membership != null && membership.status != GroupMembershipStatusDto.REMOVED.name) return@safeSuspendCall null
         GroupCommittedMemberRemoval(
             result = GroupMemberRemovalResult(
                 groupId = groupId,
@@ -615,7 +615,7 @@ internal class GroupMembershipRepositoryImpl(
 /** Member-side statuses of an invitation the local user has not completed yet. */
 private val PENDING_JOIN_STATUSES =
     setOf(
-        GroupMembershipStatus.STAGED.name,
-        GroupMembershipStatus.JOIN_REQUEST_SENT.name,
-        GroupMembershipStatus.WAITING_FOR_ACTIVATION.name
+        GroupMembershipStatusDto.STAGED.name,
+        GroupMembershipStatusDto.JOIN_REQUEST_SENT.name,
+        GroupMembershipStatusDto.WAITING_FOR_ACTIVATION.name
     )

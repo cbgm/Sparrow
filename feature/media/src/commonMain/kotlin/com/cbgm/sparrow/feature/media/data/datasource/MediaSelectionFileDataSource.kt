@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.media.data.datasource
 
-import com.cbgm.sparrow.feature.media.data.model.StoredMediaSelectionPathsDto
+import com.cbgm.sparrow.feature.media.data.dto.StoredMediaSelectionPathsDto
 
 internal interface MediaSelectionFileDataSource {
     suspend fun save(id: String, bytes: ByteArray, previewBytes: ByteArray?): StoredMediaSelectionPathsDto

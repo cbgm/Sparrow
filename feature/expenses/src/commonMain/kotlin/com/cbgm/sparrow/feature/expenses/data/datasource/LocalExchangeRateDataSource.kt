@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.expenses.data.datasource
 
 import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
-import com.cbgm.sparrow.feature.expenses.data.model.ExchangeRatesCacheDto
+import com.cbgm.sparrow.feature.expenses.data.dto.ExchangeRatesCacheDto
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json

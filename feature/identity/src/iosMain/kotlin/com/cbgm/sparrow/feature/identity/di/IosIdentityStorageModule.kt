@@ -2,8 +2,8 @@ package com.cbgm.sparrow.feature.identity.di
 
 import com.cbgm.sparrow.data.datastore.DeviceBoundPreferenceKeys
 import com.cbgm.sparrow.feature.identity.data.repository.FirebaseProject
-import com.cbgm.sparrow.feature.identity.data.repository.IosPhoneVerificationRepository
 import com.cbgm.sparrow.feature.identity.device.FirebasePhoneAuthBridge
+import com.cbgm.sparrow.feature.identity.device.IosPhoneVerificationRepository
 import com.cbgm.sparrow.feature.identity.device.IosPrivateKeyStorage
 import com.cbgm.sparrow.feature.identity.device.PrivateKeyStorage
 import com.cbgm.sparrow.feature.identity.domain.repository.PhoneVerificationRepository

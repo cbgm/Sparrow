@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.expenses.data.mapper
 
-import com.cbgm.sparrow.feature.expenses.data.model.ExchangeRateDto
+import com.cbgm.sparrow.feature.expenses.data.dto.ExchangeRateDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

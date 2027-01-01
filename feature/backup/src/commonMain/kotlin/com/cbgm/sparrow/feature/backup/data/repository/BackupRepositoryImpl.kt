@@ -17,9 +17,9 @@ import com.cbgm.sparrow.feature.backup.data.datasource.BackupDocumentDataSource
 import com.cbgm.sparrow.feature.backup.data.datasource.BackupPreferencesDataSource
 import com.cbgm.sparrow.feature.backup.data.datasource.BackupRestoreDataSource
 import com.cbgm.sparrow.feature.backup.data.datasource.BackupStatusDataSource
-import com.cbgm.sparrow.feature.backup.data.model.BackupIdentityKeys
-import com.cbgm.sparrow.feature.backup.data.model.BackupManifestDto
-import com.cbgm.sparrow.feature.backup.data.model.GroupKeyDto
+import com.cbgm.sparrow.feature.backup.data.dto.BackupIdentityKeysDto
+import com.cbgm.sparrow.feature.backup.data.dto.BackupManifestDto
+import com.cbgm.sparrow.feature.backup.data.dto.GroupKeyDto
 import com.cbgm.sparrow.feature.backup.device.AppRestarter
 import com.cbgm.sparrow.feature.backup.domain.model.BackupContent
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromOlderAppException
@@ -179,7 +179,7 @@ internal class BackupRepositoryImpl(
         }
     }
 
-    private fun BackupIdentityKeys.toIdentityKeyMaterial(): IdentityKeyMaterial =
+    private fun BackupIdentityKeysDto.toIdentityKeyMaterial(): IdentityKeyMaterial =
         IdentityKeyMaterial(
             publicIdentity = PublicIdentity(encryptionPublicKey, signingPublicKey),
             encryptionPrivateKey = encryptionPrivateKey,

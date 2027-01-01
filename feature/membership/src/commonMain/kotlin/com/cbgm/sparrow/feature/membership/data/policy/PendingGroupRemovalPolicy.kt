@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.membership.data.policy
 
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 
 /** Pending cancellation is bound to the signing key saved with the verified invitation. */
@@ -16,7 +16,7 @@ internal object PendingGroupRemovalPolicy {
         val pending = membership ?: return null
         check(pending.sourceInvitationId == packet.invitationId) { "Group removal references the wrong invitation" }
         check(pending.groupId == packet.groupId) { "Group removal references the wrong group" }
-        check(pending.perspective == GroupMembershipPerspective.MEMBER.name) {
+        check(pending.perspective == GroupMembershipPerspectiveDto.MEMBER.name) {
             "Pending group removal requires an incoming invitation"
         }
         check(pending.contactId == senderContactId) {
@@ -25,10 +25,10 @@ internal object PendingGroupRemovalPolicy {
         check(pending.challenge.contentEquals(packet.challenge)) {
             "Group removal membership challenge does not match"
         }
-        if (pending.status == GroupMembershipStatus.REMOVED.name) return null
+        if (pending.status == GroupMembershipStatusDto.REMOVED.name) return null
         check(
-            pending.status == GroupMembershipStatus.STAGED.name ||
-                pending.status == GroupMembershipStatus.JOIN_REQUEST_SENT.name
+            pending.status == GroupMembershipStatusDto.STAGED.name ||
+                pending.status == GroupMembershipStatusDto.JOIN_REQUEST_SENT.name
         ) {
             "An installed group key requires an epoch-advancing removal"
         }

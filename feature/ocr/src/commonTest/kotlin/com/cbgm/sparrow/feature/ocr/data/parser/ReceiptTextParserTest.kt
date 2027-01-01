@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.ocr.data.parser
 
-import com.cbgm.sparrow.feature.ocr.data.model.RecognizedTextLine
+import com.cbgm.sparrow.feature.ocr.data.dto.RecognizedTextLineDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -126,16 +126,16 @@ class ReceiptTextParserTest {
         assertNull(scan.merchant)
     }
 
-    private fun receipt(vararg rows: List<RecognizedTextLine>): List<RecognizedTextLine> =
+    private fun receipt(vararg rows: List<RecognizedTextLineDto>): List<RecognizedTextLineDto> =
         rows.flatMap { it }
 
-    private fun text(index: Int, value: String, height: Float = 20f): List<RecognizedTextLine> =
+    private fun text(index: Int, value: String, height: Float = 20f): List<RecognizedTextLineDto> =
         listOf(line(value, left = 0f, right = 300f, index = index, height = height))
 
-    private fun centered(index: Int, value: String): List<RecognizedTextLine> =
+    private fun centered(index: Int, value: String): List<RecognizedTextLineDto> =
         listOf(line(value, left = 200f, right = 400f, index = index))
 
-    private fun amount(index: Int, value: String, height: Float): List<RecognizedTextLine> =
+    private fun amount(index: Int, value: String, height: Float): List<RecognizedTextLineDto> =
         listOf(line(value, left = 480f, right = 600f, index = index, height = height))
 
     private fun item(
@@ -143,7 +143,7 @@ class ReceiptTextParserTest {
         label: String,
         middle: String?,
         value: String
-    ): List<RecognizedTextLine> =
+    ): List<RecognizedTextLineDto> =
         listOfNotNull(
             line(label, left = 0f, right = 280f, index = index),
             middle?.let { line(it, left = 380f, right = 440f, index = index) },
@@ -156,9 +156,9 @@ class ReceiptTextParserTest {
         right: Float,
         index: Int,
         height: Float = 20f
-    ): RecognizedTextLine {
+    ): RecognizedTextLineDto {
         val top = index * ROW_HEIGHT
-        return RecognizedTextLine(value, left, top, right, bottom = top + height)
+        return RecognizedTextLineDto(value, left, top, right, bottom = top + height)
     }
 
     private companion object {
@@ -214,9 +214,9 @@ class ReceiptTextParserTest {
                 ocr("3,02", 1032, 1538, 1108, 1598)
             )
 
-        fun ocr(text: String, vararg box: Int): RecognizedTextLine {
+        fun ocr(text: String, vararg box: Int): RecognizedTextLineDto {
             val (left, top, right, bottom) = box.map(Int::toFloat)
-            return RecognizedTextLine(text, left, top, right, bottom)
+            return RecognizedTextLineDto(text, left, top, right, bottom)
         }
     }
 }

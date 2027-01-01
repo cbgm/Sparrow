@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.core.base.messagepart.data.mapper
 
-import com.cbgm.sparrow.core.base.messagepart.data.model.ExpenseBoardClosedDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.ExpenseBoardClosedDto
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -9,8 +9,8 @@ import com.cbgm.sparrow.data.database.util.DatabaseConstants
 import com.cbgm.sparrow.data.datastore.createSparrowDataStore
 import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat
 import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.writeEntry
-import com.cbgm.sparrow.feature.backup.data.model.BackupIdentityKeys
-import com.cbgm.sparrow.feature.backup.data.model.BackupManifestDto
+import com.cbgm.sparrow.feature.backup.data.dto.BackupIdentityKeysDto
+import com.cbgm.sparrow.feature.backup.data.dto.BackupManifestDto
 import com.cbgm.sparrow.feature.backup.device.IdentityOnlyBackupCodec
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
 import kotlinx.coroutines.test.runTest
@@ -150,9 +150,9 @@ class BackupRestoreDataSourceTest {
 
     /** Stands in for the older format: the file holds just the password. */
     private class FakeIdentityOnlyCodec : IdentityOnlyBackupCodec {
-        override fun decrypt(document: ByteArray, password: CharArray): BackupIdentityKeys {
+        override fun decrypt(document: ByteArray, password: CharArray): BackupIdentityKeysDto {
             if (document.decodeToString() != password.concatToString()) throw IllegalArgumentException("Wrong password")
-            return BackupIdentityKeys(
+            return BackupIdentityKeysDto(
                 KEYS.copyOfRange(0, 32),
                 KEYS.copyOfRange(32, 64),
                 KEYS.copyOfRange(64, 96),

@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.backup.device
 
 import android.util.Base64
-import com.cbgm.sparrow.feature.backup.data.model.BackupIdentityKeys
+import com.cbgm.sparrow.feature.backup.data.dto.BackupIdentityKeysDto
 import org.json.JSONObject
 import java.nio.ByteBuffer
 import javax.crypto.Cipher
@@ -12,7 +12,7 @@ import javax.crypto.spec.SecretKeySpec
 
 /** The versioned identity-only backup of older versions; Android Keystore is NOT involved in its decryption. */
 internal class AndroidIdentityOnlyBackupCodec : IdentityOnlyBackupCodec {
-    override fun decrypt(document: ByteArray, password: CharArray): BackupIdentityKeys {
+    override fun decrypt(document: ByteArray, password: CharArray): BackupIdentityKeysDto {
         require(document.size in 100..MAX_JSON_BYTES) { "Identity backup file is invalid or too large" }
         require(password.isNotEmpty()) { "Enter the backup password" }
         val json = try {
@@ -53,7 +53,7 @@ internal class AndroidIdentityOnlyBackupCodec : IdentityOnlyBackupCodec {
                 val signingPublic = next(32)
                 val encryptionPrivate = next(32)
                 val signingPrivate = next(64)
-                return BackupIdentityKeys(encryptionPublic, signingPublic, encryptionPrivate, signingPrivate)
+                return BackupIdentityKeysDto(encryptionPublic, signingPublic, encryptionPrivate, signingPrivate)
             } finally {
                 plain.fill(0)
             }

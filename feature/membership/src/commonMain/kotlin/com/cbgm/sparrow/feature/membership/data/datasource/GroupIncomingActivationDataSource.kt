@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
-import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
+import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
@@ -62,13 +62,13 @@ internal class GroupIncomingActivationDataSource(
             }
             val membership = membershipStore.findByGroupAndContact(packet.groupId, ownerContactId)
                 ?: return@withLock true
-            if (membership.status == GroupMembershipStatus.ACTIVE.name) return@withLock true
-            check(membership.status == GroupMembershipStatus.WAITING_FOR_ACTIVATION.name) {
+            if (membership.status == GroupMembershipStatusDto.ACTIVE.name) return@withLock true
+            check(membership.status == GroupMembershipStatusDto.WAITING_FOR_ACTIVATION.name) {
                 "Group membership was activated from status ${membership.status}"
             }
             val updated = membershipStore.updateStatus(
                 membershipId = membership.membershipId,
-                expectedStatus = GroupMembershipStatus.WAITING_FOR_ACTIVATION.name,
+                expectedStatus = GroupMembershipStatusDto.WAITING_FOR_ACTIVATION.name,
                 newStatus = GroupMembershipStateMachine.transition(
                     membership.status,
                     GroupMembershipEvent.MEMBER_ACTIVATED

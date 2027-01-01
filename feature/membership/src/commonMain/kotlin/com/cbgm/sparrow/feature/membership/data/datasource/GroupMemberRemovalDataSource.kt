@@ -4,8 +4,8 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
@@ -128,7 +128,7 @@ internal class GroupMemberRemovalDataSource(
             membershipStore.findByGroupContactAndPerspective(
                 groupId = groupId,
                 contactId = contactId,
-                perspective = GroupMembershipPerspective.OWNER.name
+                perspective = GroupMembershipPerspectiveDto.OWNER.name
             )
         check(currentMemberKey != null || membership != null) { "Group member was not found" }
         check(membership?.status?.isTerminalStatus() != true) { "Group member is already inactive" }
@@ -255,9 +255,9 @@ internal class GroupMemberRemovalDataSource(
     }
 
     private fun String.isTerminalStatus(): Boolean =
-        this == GroupMembershipStatus.REMOVED.name ||
-            this == GroupMembershipStatus.GROUP_DELETED.name ||
-            this == GroupMembershipStatus.FAILED.name
+        this == GroupMembershipStatusDto.REMOVED.name ||
+            this == GroupMembershipStatusDto.GROUP_DELETED.name ||
+            this == GroupMembershipStatusDto.FAILED.name
 
     private suspend fun requireCurrentMemberKey(
         groupId: String,

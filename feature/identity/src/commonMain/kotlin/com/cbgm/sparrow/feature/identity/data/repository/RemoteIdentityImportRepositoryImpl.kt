@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.identity.data.repository
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.dao.RemoteIdentityDao
 import com.cbgm.sparrow.feature.identity.data.datasource.RemoteIdentityDataSource
-import com.cbgm.sparrow.feature.identity.data.model.RemoteIdentityImportOriginDto
+import com.cbgm.sparrow.feature.identity.data.dto.RemoteIdentityImportOriginDto
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.feature.identity.domain.model.RemoteIdentityOrigin

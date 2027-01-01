@@ -1,11 +1,11 @@
 package com.cbgm.sparrow.feature.ocr.data.parser
 
-import com.cbgm.sparrow.feature.ocr.data.model.RecognizedTextLine
+import com.cbgm.sparrow.feature.ocr.data.dto.RecognizedTextLineDto
 import com.cbgm.sparrow.feature.ocr.domain.model.ReceiptScan
 import kotlin.math.abs
 
 internal object ReceiptTextParser {
-    fun parse(lines: List<RecognizedTextLine>): ReceiptScan {
+    fun parse(lines: List<RecognizedTextLineDto>): ReceiptScan {
         val visible = lines.filter { it.text.isNotBlank() }
         val rows = visible.toRows()
         val width =
@@ -16,8 +16,8 @@ internal object ReceiptTextParser {
         )
     }
 
-    private fun List<RecognizedTextLine>.toRows(): List<List<RecognizedTextLine>> {
-        val rows = mutableListOf<MutableList<RecognizedTextLine>>()
+    private fun List<RecognizedTextLineDto>.toRows(): List<List<RecognizedTextLineDto>> {
+        val rows = mutableListOf<MutableList<RecognizedTextLineDto>>()
         sortedBy { it.centerY }.forEach { line ->
             val row = rows.lastOrNull()
             if (row != null && row.sharesRowWith(line)) row += line else rows += mutableListOf(line)
@@ -25,13 +25,13 @@ internal object ReceiptTextParser {
         return rows.map { row -> row.sortedBy { it.left } }
     }
 
-    private fun List<RecognizedTextLine>.sharesRowWith(line: RecognizedTextLine): Boolean {
+    private fun List<RecognizedTextLineDto>.sharesRowWith(line: RecognizedTextLineDto): Boolean {
         val rowCenter = sumOf { it.centerY.toDouble() } / size
         val tolerance = maxOf(line.height, maxOf { it.height }) * ROW_TOLERANCE
         return abs(line.centerY - rowCenter) <= tolerance
     }
 
-    private fun findTotal(rows: List<List<RecognizedTextLine>>, width: Float): Long? {
+    private fun findTotal(rows: List<List<RecognizedTextLineDto>>, width: Float): Long? {
         val cells = rows.mapNotNull { row -> row.amountCell() }
         val alignment = width * ALIGNMENT_TOLERANCE
         cells.forEachIndexed { index, total ->
@@ -59,7 +59,7 @@ internal object ReceiptTextParser {
         return false
     }
 
-    private fun List<RecognizedTextLine>.amountCell(): AmountCell? =
+    private fun List<RecognizedTextLineDto>.amountCell(): AmountCell? =
         asReversed().firstNotNullOfOrNull { line ->
             val exact = line.text.amounts().lastOrNull()
             (exact ?: line.text.amountWithoutSeparator())?.let { value ->
@@ -72,7 +72,7 @@ internal object ReceiptTextParser {
             .takeIf { digits -> digits.length in BARE_AMOUNT_DIGITS && digits.all(Char::isDigit) }
             ?.toLongOrNull()
 
-    private fun findMerchant(rows: List<List<RecognizedTextLine>>): String? =
+    private fun findMerchant(rows: List<List<RecognizedTextLineDto>>): String? =
         rows.takeWhile { row -> row.none { it.text.amounts().isNotEmpty() } }
             .map { row -> row.text() to row.maxOf { it.height } }
             .filter { (text, _) -> text.looksLikeName() }
@@ -80,7 +80,7 @@ internal object ReceiptTextParser {
             ?.first
             ?.take(MAX_MERCHANT_LENGTH)
 
-    private fun List<RecognizedTextLine>.text(): String =
+    private fun List<RecognizedTextLineDto>.text(): String =
         joinToString(" ") { it.text.trim() }
             .replace(WHITESPACE, " ")
             .trimEnd('.', ',', ':', ';', '-')
@@ -106,9 +106,9 @@ internal object ReceiptTextParser {
             }.filter { it in 1..MAX_TOTAL_MINOR }
             .toList()
 
-    private val RecognizedTextLine.centerY: Float get() = (top + bottom) / 2f
+    private val RecognizedTextLineDto.centerY: Float get() = (top + bottom) / 2f
 
-    private val RecognizedTextLine.height: Float get() = bottom - top
+    private val RecognizedTextLineDto.height: Float get() = bottom - top
 
     private class AmountCell(
         val value: Long,

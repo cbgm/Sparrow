@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.identity.domain.model
 
-import com.cbgm.sparrow.feature.identity.data.model.IdentityExchangeStage
+import com.cbgm.sparrow.feature.identity.data.dto.IdentityExchangeStageDto
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -29,6 +29,6 @@ class IdentityHandshakeInputTest {
 
     @Test
     fun invalidationKeepsLegacyRoomStageForExistingInstallations() {
-        assertEquals("AUTHORIZATION_REVOKED", IdentityExchangeStage.EXCHANGE_INVALIDATED.persistedValue)
+        assertEquals("AUTHORIZATION_REVOKED", IdentityExchangeStageDto.EXCHANGE_INVALIDATED.persistedValue)
     }
 }

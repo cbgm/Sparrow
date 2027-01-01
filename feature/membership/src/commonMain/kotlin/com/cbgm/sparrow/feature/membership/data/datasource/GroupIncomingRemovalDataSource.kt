@@ -4,8 +4,8 @@ import com.cbgm.sparrow.data.database.dao.GroupMembershipDao
 import com.cbgm.sparrow.data.database.dao.GroupSecurityDao
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
-import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
+import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.policy.PendingGroupRemovalPolicy
@@ -59,7 +59,7 @@ internal class GroupIncomingRemovalDataSource(
         securityStore.deleteGroup(packet.groupId)
         val membership: GroupMembershipEntity =
             groupMembershipDao.findBySourceInvitationId(packet.invitationId) ?: return
-        if (membership.status == GroupMembershipStatus.REMOVED.name) return
+        if (membership.status == GroupMembershipStatusDto.REMOVED.name) return
         groupMembershipDao.updateStatus(
             membershipId = membership.membershipId,
             expectedStatus = membership.status,

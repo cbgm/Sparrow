@@ -4,8 +4,8 @@ import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
-import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
+import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
@@ -107,8 +107,8 @@ internal class GroupMembershipActivationDataSource(
             }
             return false
         }
-        if (membership.status == GroupMembershipStatus.ACTIVE.name) return false
-        check(membership.status == GroupMembershipStatus.WELCOME_SENT.name) {
+        if (membership.status == GroupMembershipStatusDto.ACTIVE.name) return false
+        check(membership.status == GroupMembershipStatusDto.WELCOME_SENT.name) {
             "Group member is not waiting for a ready acknowledgement"
         }
         return true
@@ -146,7 +146,7 @@ internal class GroupMembershipActivationDataSource(
                     activeMember.contactId
                 )
                 if (existingMembership != null) {
-                    if (existingMembership.status != GroupMembershipStatus.ACTIVE.name) {
+                    if (existingMembership.status != GroupMembershipStatusDto.ACTIVE.name) {
                         return@forEach
                     }
                 } else {
@@ -193,7 +193,7 @@ internal class GroupMembershipActivationDataSource(
         val updated =
             membershipStore.updateStatus(
                 membershipId = membership.membershipId,
-                expectedStatus = GroupMembershipStatus.WELCOME_SENT.name,
+                expectedStatus = GroupMembershipStatusDto.WELCOME_SENT.name,
                 newStatus =
                     GroupMembershipStateMachine.transition(
                         membership.status,

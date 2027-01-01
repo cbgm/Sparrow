@@ -10,8 +10,8 @@ import androidx.core.content.ContextCompat
 import com.cbgm.sparrow.core.util.format.toReadableByteSize
 import com.cbgm.sparrow.feature.media.domain.model.PickedFile
 import com.cbgm.sparrow.feature.media.filebrowser.data.datasource.FileBrowserDataSource
-import com.cbgm.sparrow.feature.media.filebrowser.data.model.FileBrowserDirectoryDto
-import com.cbgm.sparrow.feature.media.filebrowser.data.model.FileBrowserEntryDto
+import com.cbgm.sparrow.feature.media.filebrowser.data.dto.FileBrowserDirectoryDto
+import com.cbgm.sparrow.feature.media.filebrowser.data.dto.FileBrowserEntryDto
 import java.io.File
 
 internal class AndroidFileBrowserDataSource(

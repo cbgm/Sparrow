@@ -8,10 +8,10 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerWelcomeDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.mapper.toMembershipResult
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_LEFT_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
 import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
 import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
@@ -159,7 +159,7 @@ internal class MembershipRepositoryImpl(
     override suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> =
         safeSuspendCall(logFailure = false) {
             val membership = requireMemberHandshake(sourceId)
-            check(membership.status == GroupMembershipStatus.STAGED.name) {
+            check(membership.status == GroupMembershipStatusDto.STAGED.name) {
                 "Membership cannot be accepted from status ${membership.status}"
             }
 
@@ -196,7 +196,7 @@ internal class MembershipRepositoryImpl(
     override suspend fun declineHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> =
         safeSuspendCall(logFailure = false) {
             val membership = requireMemberHandshake(sourceId)
-            check(membership.status == GroupMembershipStatus.STAGED.name) {
+            check(membership.status == GroupMembershipStatusDto.STAGED.name) {
                 "Membership cannot be declined from status ${membership.status}"
             }
 
@@ -220,7 +220,7 @@ internal class MembershipRepositoryImpl(
         safeSuspendCall(logFailure = false) {
             val membership = membershipStore.findBySourceInvitationId(packet.invitationId)
                 ?: return@safeSuspendCall null
-            check(membership.perspective == GroupMembershipPerspective.OWNER.name) {
+            check(membership.perspective == GroupMembershipPerspectiveDto.OWNER.name) {
                 "Membership receipt does not belong to an owner-side handshake"
             }
             validateMembershipPacket(
@@ -255,12 +255,12 @@ internal class MembershipRepositoryImpl(
 
             val disposition =
                 if (
-                    membership.status == GroupMembershipStatus.WELCOME_SENT.name ||
-                    membership.status == GroupMembershipStatus.ACTIVE.name
+                    membership.status == GroupMembershipStatusDto.WELCOME_SENT.name ||
+                    membership.status == GroupMembershipStatusDto.ACTIVE.name
                 ) {
                     MembershipDeclineDisposition.ACTIVE_MEMBER
                 } else {
-                    check(membership.status == GroupMembershipStatus.STAGED.name) {
+                    check(membership.status == GroupMembershipStatusDto.STAGED.name) {
                         "Membership cannot be declined from status ${membership.status}"
                     }
                     MembershipDeclineDisposition.PENDING_HANDSHAKE
@@ -291,12 +291,12 @@ internal class MembershipRepositoryImpl(
             membershipPacketProtocol.verifyJoinRequest(packet).getOrThrow()
 
             val alreadyAccepted =
-                membership.status == GroupMembershipStatus.WELCOME_SENT.name ||
-                    membership.status == GroupMembershipStatus.ACTIVE.name
+                membership.status == GroupMembershipStatusDto.WELCOME_SENT.name ||
+                    membership.status == GroupMembershipStatusDto.ACTIVE.name
             check(
                 alreadyAccepted ||
-                    membership.status == GroupMembershipStatus.STAGED.name ||
-                    membership.status == GroupMembershipStatus.IDENTITY_READY.name
+                    membership.status == GroupMembershipStatusDto.STAGED.name ||
+                    membership.status == GroupMembershipStatusDto.IDENTITY_READY.name
             ) {
                 "Unsupported membership status: ${membership.status}"
             }
@@ -324,17 +324,17 @@ internal class MembershipRepositoryImpl(
             val membership = requireNotNull(membershipStore.findBySourceInvitationId(sourceId)) {
                 "Membership handshake was not found"
             }
-            check(membership.perspective == GroupMembershipPerspective.OWNER.name) {
+            check(membership.perspective == GroupMembershipPerspectiveDto.OWNER.name) {
                 "Only the owner may send a group welcome"
             }
-            if (membership.status == GroupMembershipStatus.STAGED.name) {
+            if (membership.status == GroupMembershipStatusDto.STAGED.name) {
                 transition(sourceId, GroupMembershipEvent.IDENTITY_CONFIRMED, updatedAtEpochMilliseconds)
             } else {
                 check(
                     membership.status in setOf(
-                        GroupMembershipStatus.IDENTITY_READY.name,
-                        GroupMembershipStatus.WELCOME_SENT.name,
-                        GroupMembershipStatus.ACTIVE.name
+                        GroupMembershipStatusDto.IDENTITY_READY.name,
+                        GroupMembershipStatusDto.WELCOME_SENT.name,
+                        GroupMembershipStatusDto.ACTIVE.name
                     )
                 ) { "Unsupported membership status: ${membership.status}" }
             }
@@ -379,9 +379,9 @@ internal class MembershipRepositoryImpl(
             membershipStore.findByGroupContactAndPerspective(
                 groupId = groupId,
                 contactId = peerId,
-                perspective = GroupMembershipPerspective.OWNER.name
+                perspective = GroupMembershipPerspectiveDto.OWNER.name
             ) ?: return null
-        if (membership.status != GroupMembershipStatus.STAGED.name) return null
+        if (membership.status != GroupMembershipStatusDto.STAGED.name) return null
 
         val packetId = INVITE_PACKET_ID_PREFIX + membership.sourceInvitationId
         val queuedPacket = protocolOutbox.findByPacketId(packetId).getOrThrow()
@@ -415,7 +415,7 @@ internal class MembershipRepositoryImpl(
                 membershipStore.findByGroupContactAndPerspective(
                     groupId = groupId,
                     contactId = peerId,
-                    perspective = GroupMembershipPerspective.OWNER.name
+                    perspective = GroupMembershipPerspectiveDto.OWNER.name
                 )
             check(existing == null || existing.status.canBeReplacedForFreshHandshake()) {
                 "Peer already has an active membership handshake"
@@ -427,8 +427,8 @@ internal class MembershipRepositoryImpl(
                     sourceInvitationId = sourceId,
                     groupId = groupId,
                     contactId = peerId,
-                    perspective = GroupMembershipPerspective.OWNER.name,
-                    status = GroupMembershipStatus.STAGED.name,
+                    perspective = GroupMembershipPerspectiveDto.OWNER.name,
+                    status = GroupMembershipStatusDto.STAGED.name,
                     challenge = challenge.copyOf(),
                     createdAtEpochMilliseconds = createdAtEpochMilliseconds,
                     updatedAtEpochMilliseconds = createdAtEpochMilliseconds
@@ -459,8 +459,8 @@ internal class MembershipRepositoryImpl(
                     sourceInvitationId = packet.invitationId,
                     groupId = packet.groupId,
                     contactId = peerId,
-                    perspective = GroupMembershipPerspective.MEMBER.name,
-                    status = GroupMembershipStatus.STAGED.name,
+                    perspective = GroupMembershipPerspectiveDto.MEMBER.name,
+                    status = GroupMembershipStatusDto.STAGED.name,
                     challenge = packet.challenge.copyOf(),
                     ownerEncryptionPublicKey = packet.ownerEncryptionPublicKey.copyOf(),
                     ownerSigningPublicKey = packet.ownerSigningPublicKey.copyOf(),
@@ -497,7 +497,7 @@ internal class MembershipRepositoryImpl(
         peerId: String,
         packet: GroupInvitePacket
     ) {
-        check(membership.perspective == GroupMembershipPerspective.MEMBER.name) {
+        check(membership.perspective == GroupMembershipPerspectiveDto.MEMBER.name) {
             "Incoming membership offer conflicts with an owner-side handshake"
         }
         validateMembershipPacket(
@@ -526,7 +526,7 @@ internal class MembershipRepositoryImpl(
             requireNotNull(membershipStore.findBySourceInvitationId(sourceId)) {
                 "Membership handshake was not found"
             }
-        check(membership.perspective == GroupMembershipPerspective.MEMBER.name) {
+        check(membership.perspective == GroupMembershipPerspectiveDto.MEMBER.name) {
             "Only member-side handshakes can be accepted or declined"
         }
         return membership
@@ -568,10 +568,10 @@ internal class MembershipRepositoryImpl(
         )
 
     private fun String.canBeReplacedForFreshHandshake(): Boolean =
-        this == GroupMembershipStatus.STAGED.name ||
-            this == GroupMembershipStatus.FAILED.name ||
-            this == GroupMembershipStatus.REMOVED.name ||
-            this == GroupMembershipStatus.GROUP_DELETED.name
+        this == GroupMembershipStatusDto.STAGED.name ||
+            this == GroupMembershipStatusDto.FAILED.name ||
+            this == GroupMembershipStatusDto.REMOVED.name ||
+            this == GroupMembershipStatusDto.GROUP_DELETED.name
 
     private companion object {
         const val INVITE_PACKET_ID_PREFIX = "group-invite-"

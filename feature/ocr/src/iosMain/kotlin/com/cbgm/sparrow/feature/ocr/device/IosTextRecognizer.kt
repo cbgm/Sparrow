@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.ocr.device
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.ocr.data.model.RecognizedTextLine
+import com.cbgm.sparrow.feature.ocr.data.dto.RecognizedTextLineDto
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
@@ -23,7 +23,7 @@ import platform.Vision.VNRequestTextRecognitionLevelAccurate
 internal class IosTextRecognizer(
     private val fileSystem: FileSystem
 ) : TextRecognizer {
-    override suspend fun recognize(localFilePath: String): Result<List<RecognizedTextLine>> =
+    override suspend fun recognize(localFilePath: String): Result<List<RecognizedTextLineDto>> =
         safeSuspendCall {
             withContext(Dispatchers.Default) {
                 val request = VNRecognizeTextRequest()
@@ -42,10 +42,10 @@ internal class IosTextRecognizer(
             }
         }
 
-    private fun VNRecognizedTextObservation.toRecognizedTextLine(): RecognizedTextLine? {
+    private fun VNRecognizedTextObservation.toRecognizedTextLine(): RecognizedTextLineDto? {
         val text = (topCandidates(1u).firstOrNull() as? VNRecognizedText)?.string ?: return null
         return boundingBox.useContents {
-            RecognizedTextLine(
+            RecognizedTextLineDto(
                 text = text,
                 left = origin.x.toFloat(),
                 top = (1.0 - origin.y - size.height).toFloat(),

@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.identity.di
 
 import com.cbgm.sparrow.data.datastore.DeviceBoundPreferenceKeys
-import com.cbgm.sparrow.feature.identity.data.repository.FirebasePhoneVerificationRepository
 import com.cbgm.sparrow.feature.identity.data.repository.FirebaseProject
 import com.cbgm.sparrow.feature.identity.device.AndroidPrivateKeyStorage
 import com.cbgm.sparrow.feature.identity.device.DebugSmsNotifier
+import com.cbgm.sparrow.feature.identity.device.FirebasePhoneVerificationRepository
 import com.cbgm.sparrow.feature.identity.device.PrivateKeyStorage
 import com.cbgm.sparrow.feature.identity.domain.repository.PhoneVerificationRepository
 import org.koin.android.ext.koin.androidContext

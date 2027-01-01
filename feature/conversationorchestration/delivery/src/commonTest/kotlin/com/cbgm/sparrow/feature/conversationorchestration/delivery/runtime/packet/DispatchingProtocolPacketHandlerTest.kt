@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.packet
 
-import com.cbgm.sparrow.core.base.messagepart.data.model.TextDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.TextDto
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket

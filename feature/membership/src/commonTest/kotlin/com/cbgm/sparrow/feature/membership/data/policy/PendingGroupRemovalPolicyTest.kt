@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.membership.data.policy
 
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -17,8 +17,8 @@ class PendingGroupRemovalPolicyTest {
         sourceInvitationId = "invitation",
         groupId = "group",
         contactId = "inviter",
-        perspective = GroupMembershipPerspective.MEMBER.name,
-        status = GroupMembershipStatus.STAGED.name,
+        perspective = GroupMembershipPerspectiveDto.MEMBER.name,
+        status = GroupMembershipStatusDto.STAGED.name,
         challenge = challenge,
         ownerSigningPublicKey = ownerKey,
         createdAtEpochMilliseconds = 1L,
@@ -37,7 +37,7 @@ class PendingGroupRemovalPolicyTest {
 
     @Test
     fun pendingRemovalUsesInvitationKeyWithoutAContactIdentityRecord() {
-        for (status in listOf(GroupMembershipStatus.STAGED, GroupMembershipStatus.JOIN_REQUEST_SENT)) {
+        for (status in listOf(GroupMembershipStatusDto.STAGED, GroupMembershipStatusDto.JOIN_REQUEST_SENT)) {
             val key = PendingGroupRemovalPolicy.signingKey(packet, "inviter", membership.copy(status = status.name))
             assertContentEquals(ownerKey, key)
         }
@@ -50,7 +50,7 @@ class PendingGroupRemovalPolicyTest {
             membership.copy(groupId = "other-group"),
             membership.copy(contactId = "other-contact"),
             membership.copy(challenge = byteArrayOf(99)),
-            membership.copy(perspective = GroupMembershipPerspective.OWNER.name)
+            membership.copy(perspective = GroupMembershipPerspectiveDto.OWNER.name)
         )
         invalidRows.forEach { row ->
             assertFailsWith<IllegalStateException> { PendingGroupRemovalPolicy.signingKey(packet, "inviter", row) }
@@ -60,10 +60,10 @@ class PendingGroupRemovalPolicyTest {
     @Test
     fun epochZeroCannotRemoveAnInstalledMembership() {
         for (status in listOf(
-            GroupMembershipStatus.WAITING_FOR_ACTIVATION,
-            GroupMembershipStatus.ACTIVE,
-            GroupMembershipStatus.LEAVE_REQUESTED,
-            GroupMembershipStatus.WELCOME_SENT
+            GroupMembershipStatusDto.WAITING_FOR_ACTIVATION,
+            GroupMembershipStatusDto.ACTIVE,
+            GroupMembershipStatusDto.LEAVE_REQUESTED,
+            GroupMembershipStatusDto.WELCOME_SENT
         )) {
             assertFailsWith<IllegalStateException> {
                 PendingGroupRemovalPolicy.signingKey(packet, "inviter", membership.copy(status = status.name))
@@ -79,7 +79,7 @@ class PendingGroupRemovalPolicyTest {
             PendingGroupRemovalPolicy.signingKey(
                 packet,
                 "inviter",
-                membership.copy(status = GroupMembershipStatus.REMOVED.name, ownerSigningPublicKey = null)
+                membership.copy(status = GroupMembershipStatusDto.REMOVED.name, ownerSigningPublicKey = null)
             )
         )
     }

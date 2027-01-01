@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.applock.di
 
-import com.cbgm.sparrow.feature.applock.data.datasource.AndroidAppDataWipeDataSource
 import com.cbgm.sparrow.feature.applock.data.datasource.AppDataWipeDataSource
-import com.cbgm.sparrow.feature.applock.data.storage.AndroidAppLockSettingsCipher
-import com.cbgm.sparrow.feature.applock.data.storage.AppLockSettingsCipher
+import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsCipher
+import com.cbgm.sparrow.feature.applock.device.AndroidAppDataWipeDataSource
+import com.cbgm.sparrow.feature.applock.device.AndroidAppLockSettingsCipher
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 

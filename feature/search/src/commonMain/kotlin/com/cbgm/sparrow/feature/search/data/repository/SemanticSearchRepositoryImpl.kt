@@ -4,8 +4,8 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.search.data.datasource.MessageSearchIndexDataSource
 import com.cbgm.sparrow.feature.search.data.datasource.MessageSearchLocalDataSource
 import com.cbgm.sparrow.feature.search.data.datasource.SemanticSearchEmbeddingDataSource
+import com.cbgm.sparrow.feature.search.data.datasource.SemanticSearchIndexConfig
 import com.cbgm.sparrow.feature.search.data.mapper.toMessageSearchResult
-import com.cbgm.sparrow.feature.search.data.model.SemanticSearchIndexConfig
 import com.cbgm.sparrow.feature.search.domain.model.MessageSearchResult
 import com.cbgm.sparrow.feature.search.domain.model.MessageToIndex
 import com.cbgm.sparrow.feature.search.domain.model.SemanticSearchIndexProgress
