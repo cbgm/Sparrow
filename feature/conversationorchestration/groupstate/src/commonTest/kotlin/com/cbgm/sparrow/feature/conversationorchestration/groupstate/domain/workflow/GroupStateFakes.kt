@@ -3,10 +3,13 @@ package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.wor
 import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
+import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
+import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentStorageSummary
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
 import com.cbgm.sparrow.feature.attachments.domain.model.LocalAttachment
+import com.cbgm.sparrow.feature.attachments.domain.model.MessageAttachmentType
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentRepository
@@ -33,6 +36,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LoadPinnableMessagePartsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveGroupMemberSigningKeyUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SharePinnedPollVotersUseCase
+import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.identity.domain.model.PhoneNumberAnnouncement
 import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityKeyRepository
@@ -60,10 +64,6 @@ import com.cbgm.sparrow.feature.membership.domain.model.MembershipVerificationSn
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupPinSenderSigningKeyUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DownloadBlobUseCase
-import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
 import com.cbgm.sparrow.protocol.outbox.OutboxStatus
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent

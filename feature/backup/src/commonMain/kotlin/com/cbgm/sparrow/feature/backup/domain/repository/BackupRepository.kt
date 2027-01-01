@@ -1,5 +1,7 @@
 package com.cbgm.sparrow.feature.backup.domain.repository
 
+import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
+import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.feature.backup.domain.model.BackupContent
 import com.cbgm.sparrow.feature.backup.domain.model.BackupOverview
 import com.cbgm.sparrow.feature.backup.domain.model.BackupOwner
@@ -7,8 +9,6 @@ import com.cbgm.sparrow.feature.backup.domain.model.LastBackup
 import com.cbgm.sparrow.feature.backup.domain.model.OpenedBackup
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityKeyMaterial
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
 import kotlinx.coroutines.flow.Flow
 
 interface BackupRepository {

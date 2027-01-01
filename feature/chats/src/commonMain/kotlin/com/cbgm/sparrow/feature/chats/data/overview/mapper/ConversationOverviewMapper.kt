@@ -3,12 +3,12 @@ package com.cbgm.sparrow.feature.chats.data.overview.mapper
 import com.cbgm.sparrow.data.database.entity.ConversationDraftMediaKind
 import com.cbgm.sparrow.data.database.entity.ConversationType
 import com.cbgm.sparrow.data.database.model.ConversationSummaryDto
+import com.cbgm.sparrow.feature.attachments.domain.model.MessageAttachmentType
 import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverview
 import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverviewDraft
 import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverviewDraftAttachment
 import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverviewPreview
 import com.cbgm.sparrow.feature.chats.domain.model.overview.ConversationOverviewType
-import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 
 internal fun ConversationSummaryDto.toConversationOverview(): ConversationOverview {
     val type =
@@ -39,7 +39,7 @@ internal fun ConversationSummaryDto.toConversationOverview(): ConversationOvervi
         draft = toConversationOverviewDraft(),
         pollDraftQuestion = pollDraftQuestion,
         lastMessagePreview =
-            when (lastMessageAttachmentType) {
+            when (MessageAttachmentType.entries.firstOrNull { type -> type.name == lastMessageAttachmentType }) {
                 null -> null
                 MessageAttachmentType.IMAGE,
                 MessageAttachmentType.VIDEO,

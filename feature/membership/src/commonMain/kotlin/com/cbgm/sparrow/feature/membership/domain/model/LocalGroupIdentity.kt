@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.membership.domain.model
 
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
+import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
+import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 /**

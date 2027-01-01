@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5435**
+- Declarations detected: **5444**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -339,6 +339,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `FirebaseProject` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/FirebaseProject.kt` |
 | `LocalIdentityKeyRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/LocalIdentityKeyRepositoryImpl.kt` |
 | `LocalDeviceIdentity` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/LocalDeviceIdentity.kt` |
+| `LocalPublicIdentity` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/LocalPublicIdentity.kt` |
 | `PhoneNumberAnnouncement` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/PhoneNumberAnnouncement.kt` |
 | `LocalIdentityChangeHandler` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/LocalIdentityChangeHandler.kt` |
 | `LocalIdentityKeyRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/LocalIdentityKeyRepository.kt` |
@@ -1009,6 +1010,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DirectConversationDataSource` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/direct/datasource/DirectConversationDataSource.kt` |
 | `DirectConversationReadRepositoryImpl` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/direct/repository/DirectConversationReadRepositoryImpl.kt` |
 | `DirectConversationSnapshotDto` | data class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/direct/repository/DirectConversationReadRepositoryImpl.kt` |
+| `ConversationDraftRepositoryImpl` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/draft/repository/ConversationDraftRepositoryImpl.kt` |
 | `GroupConversationHistoryDataSource` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/group/datasource/GroupConversationHistoryDataSource.kt` |
 | `GroupDescriptionDataSource` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/group/datasource/GroupDescriptionDataSource.kt` |
 | `GroupPinDataSource` | class | `commonMain` | `feature/chats/src/commonMain/kotlin/com/cbgm/sparrow/feature/chats/data/group/datasource/GroupPinDataSource.kt` |
@@ -3787,6 +3789,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AttachmentBlobRepositoryImpl` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/data/repository/AttachmentBlobRepositoryImpl.kt` |
 | `AttachmentBlobDeletion` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/model/AttachmentBlobDeletion.kt` |
 | `AttachmentDownload` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/model/AttachmentDownload.kt` |
+| `MessageAttachmentType` | enum class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/model/MessageAttachmentType.kt` |
 | `PreparedAttachmentUpload` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/model/PreparedAttachmentUpload.kt` |
 | `AttachmentBlobRepository` | interface | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/repository/AttachmentBlobRepository.kt` |
 | `CacheIncomingAttachmentsUseCase` | class | `commonMain` | `feature/attachments/src/commonMain/kotlin/com/cbgm/sparrow/feature/attachments/domain/usecase/CacheIncomingAttachmentsUseCase.kt` |
@@ -3868,11 +3871,15 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DocumentScanLauncher` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/selection/DocumentScanLauncher.kt` |
 | `MediaSelectionLauncher` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/presentation/selection/MediaSelectionLauncher.kt` |
 | `AndroidMediaSelectionFileDataSource` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/AndroidMediaSelectionFileDataSource.kt` |
+| `AndroidPickedFileDataSource` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/AndroidPickedFileDataSource.kt` |
 | `UprightLuminance` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/CameraFrameLuminance.android.kt` |
 | `AndroidFileOpener` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/FileOpener.android.kt` |
 | `AndroidMediaExporter` | class | `androidMain` | `feature/media/src/androidMain/kotlin/com/cbgm/sparrow/feature/media/device/MediaExport.android.kt` |
 | `GalleryMediaDataSource` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/datasource/GalleryMediaDataSource.kt` |
+| `PickedFileDataSource` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/datasource/PickedFileDataSource.kt` |
+| `PickedFileDto` | data class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/model/PickedFileDto.kt` |
 | `GalleryMediaRepositoryImpl` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/repository/GalleryMediaRepositoryImpl.kt` |
+| `PickedFileRepositoryImpl` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/data/repository/PickedFileRepositoryImpl.kt` |
 | `GalleryMediaRepository` | interface | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/repository/GalleryMediaRepository.kt` |
 | `DeleteMediaSelectionFileUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/DeleteMediaSelectionFileUseCase.kt` |
 | `DeleteStaleMediaSelectionFilesUseCase` | class | `commonMain` | `feature/media/src/commonMain/kotlin/com/cbgm/sparrow/feature/media/domain/usecase/DeleteStaleMediaSelectionFilesUseCase.kt` |
@@ -3893,6 +3900,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `MediaModelsTest` | class | `commonTest` | `feature/media/src/commonTest/kotlin/com/cbgm/sparrow/feature/media/presentation/model/MediaModelsTest.kt` |
 | `DecryptedFileCopies` | object | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/DecryptedFileCopies.kt` |
 | `IosGalleryMediaDataSource` | class | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/IosGalleryMediaDataSource.kt` |
+| `IosPickedFileDataSource` | class | `iosMain` | `feature/media/src/iosMain/kotlin/com/cbgm/sparrow/feature/media/device/IosPickedFileDataSource.kt` |
 
 ### `:feature:ocr`
 
@@ -3980,6 +3988,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | Declaration | Kind | Source set | Path |
 |---|---|---|---|
 | `PollComposerRepositoryImpl` | class | `commonMain` | `feature/polls/src/commonMain/kotlin/com/cbgm/sparrow/feature/polls/data/repository/PollComposerRepositoryImpl.kt` |
+| `PollDraftRepositoryImpl` | class | `commonMain` | `feature/polls/src/commonMain/kotlin/com/cbgm/sparrow/feature/polls/data/repository/PollDraftRepositoryImpl.kt` |
 | `PollConstants` | object | `commonMain` | `feature/polls/src/commonMain/kotlin/com/cbgm/sparrow/feature/polls/domain/model/PollConstants.kt` |
 | `PollComposerRepository` | interface | `commonMain` | `feature/polls/src/commonMain/kotlin/com/cbgm/sparrow/feature/polls/domain/repository/PollComposerRepository.kt` |
 | `ClearFinishedPollUseCase` | class | `commonMain` | `feature/polls/src/commonMain/kotlin/com/cbgm/sparrow/feature/polls/domain/usecase/ClearFinishedPollUseCase.kt` |
@@ -4368,13 +4377,14 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `BackupCorruptedException` | class | `commonMain` | `core/crypto/src/commonMain/kotlin/com/cbgm/sparrow/core/crypto/backup/BackupArchiveCipher.kt` |
 | `BackupPasswordException` | class | `commonMain` | `core/crypto/src/commonMain/kotlin/com/cbgm/sparrow/core/crypto/backup/BackupArchiveCipher.kt` |
 | `SodiumBackupArchiveCipher` | class | `commonMain` | `core/crypto/src/commonMain/kotlin/com/cbgm/sparrow/core/crypto/backup/SodiumBackupArchiveCipher.kt` |
+| `LocalEncryptionKeyPair` | data class | `commonMain` | `core/crypto/src/commonMain/kotlin/com/cbgm/sparrow/core/crypto/key/LocalEncryptionKeyPair.kt` |
+| `LocalSigningKeyPair` | data class | `commonMain` | `core/crypto/src/commonMain/kotlin/com/cbgm/sparrow/core/crypto/key/LocalSigningKeyPair.kt` |
 | `KeychainKeyCipher` | class | `iosMain` | `core/crypto/src/iosMain/kotlin/com/cbgm/sparrow/core/crypto/keychain/KeychainKeyCipher.kt` |
 
 ### `:protocol`
 
 | Declaration | Kind | Source set | Path |
 |---|---|---|---|
-| `MessageAttachmentType` | enum class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/attachment/MessageAttachmentType.kt` |
 | `DirectChatAuthorizationRevocationProtocol` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationProtocol.kt` |
 | `DirectChatAuthorizationRevocationSender` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationSender.kt` |
 | `GroupAvatarMetadata` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/avatar/GroupAvatarMetadata.kt` |
@@ -4387,10 +4397,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `IncomingPacketContext` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/handler/IncomingPacketContext.kt` |
 | `ProtocolPacketHandler` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/handler/ProtocolPacketHandler.kt` |
 | `TypedProtocolPacketHandler` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/handler/TypeProtocolHandler.kt` |
-| `LocalEncryptionKeyPair` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/identity/LocalEncryptionKeyPair.kt` |
-| `LocalIdentityUnavailableException` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/identity/LocalIdentityUnavailableException.kt` |
-| `LocalPublicIdentity` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/identity/LocalPublicIdentity.kt` |
-| `LocalSigningKeyPair` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/identity/LocalSigningKeyPair.kt` |
 | `ContactInvitationDeclineProtocol` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationDeclineProtocol.kt` |
 | `ContactInvitationHandshakeProtocol` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationHandshakeProtocol.kt` |
 | `ContactInvitationPayloadEncoder` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationPayloadEncoder.kt` |
@@ -4840,6 +4846,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ControlPlaneConfigurationSummary` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ControlPlaneConfigurationSummary.kt` |
 | `ControlPlaneSources` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ControlPlaneSources.kt` |
 | `InvitationMailbox` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/InvitationMailbox.kt` |
+| `LocalIdentityUnavailableException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/LocalIdentityUnavailableException.kt` |
 | `LocalTransportIdentity` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/LocalTransportIdentity.kt` |
 | `OutgoingWireAcceptance` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/OutgoingWireAcceptance.kt` |
 | `PhoneNumberBindingStatus` | enum class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/PhoneNumberBindingStatus.kt` |
@@ -5179,6 +5186,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `LocalAppLocale` | object | `androidMain` | `core/ui/src/androidMain/kotlin/com/cbgm/sparrow/core/ui/locale/LocaleAppLocale.android.kt` |
 | `PhoneMakerTest` | class | `commonTest` | `core/ui/src/commonTest/kotlin/com/cbgm/sparrow/core/ui/device/background/PhoneMakerTest.kt` |
 | `AppNavigatorTest` | class | `commonTest` | `core/ui/src/commonTest/kotlin/com/cbgm/sparrow/core/ui/navigation/AppNavigatorTest.kt` |
+| `LocalAppLocale` | object | `iosMain` | `core/ui/src/iosMain/kotlin/com/cbgm/sparrow/core/ui/locale/LocalAppLocale.ios.kt` |
 
 ### `:feature:settings`
 

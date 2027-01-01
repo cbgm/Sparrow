@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.protocol.attachment
+package com.cbgm.sparrow.feature.attachments.domain.model
 
 enum class MessageAttachmentType {
     IMAGE,

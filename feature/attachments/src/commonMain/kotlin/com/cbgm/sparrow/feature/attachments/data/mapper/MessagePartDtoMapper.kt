@@ -15,7 +15,7 @@ import com.cbgm.sparrow.core.base.messagepart.data.model.VideoDto
 import com.cbgm.sparrow.core.base.messagepart.data.model.VoiceDto
 import com.cbgm.sparrow.data.database.entity.MessageBlobEntity
 import com.cbgm.sparrow.data.database.entity.MessagePartEntity
-import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
+import com.cbgm.sparrow.feature.attachments.domain.model.MessageAttachmentType
 import kotlinx.serialization.json.Json
 
 internal fun List<MessagePartEntity>.toDtos(

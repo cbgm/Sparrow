@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
 
+import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessageDto
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 class SecureGroupMessageUseCase(

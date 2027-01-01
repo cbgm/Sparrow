@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.identity
 
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalIdentityUnavailableException
 import com.cbgm.sparrow.feature.messaging.domain.model.LocalTransportIdentity
-import com.cbgm.sparrow.protocol.identity.LocalIdentityUnavailableException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 

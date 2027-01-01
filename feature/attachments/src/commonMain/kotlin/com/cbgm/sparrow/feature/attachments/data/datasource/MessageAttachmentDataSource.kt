@@ -29,7 +29,7 @@ import com.cbgm.sparrow.feature.attachments.data.model.AttachmentStorageSummaryD
 import com.cbgm.sparrow.feature.attachments.data.model.LocalAttachmentDto
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentBlobDeletion
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentDownload
-import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
+import com.cbgm.sparrow.feature.attachments.domain.model.MessageAttachmentType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex

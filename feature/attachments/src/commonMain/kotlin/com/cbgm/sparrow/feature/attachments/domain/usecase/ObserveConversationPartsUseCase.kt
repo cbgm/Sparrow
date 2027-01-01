@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.attachments.domain.usecase
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
+import com.cbgm.sparrow.feature.attachments.domain.model.MessageAttachmentType
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
-import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 import kotlinx.coroutines.flow.Flow
 
 /** The stored parts of [types] in a conversation, by message ID in the order the messages were stored. */

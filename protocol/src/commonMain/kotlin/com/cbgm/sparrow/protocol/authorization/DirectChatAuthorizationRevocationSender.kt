@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.protocol.authorization
 
+import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
 import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 
 /**

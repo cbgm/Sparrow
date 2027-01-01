@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.protocol.identity
+package com.cbgm.sparrow.feature.identity.domain.model
 
 data class LocalPublicIdentity(
     val encryptionPublicKey: ByteArray,

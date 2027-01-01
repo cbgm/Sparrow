@@ -12,7 +12,7 @@ import com.cbgm.sparrow.feature.identity.data.datasource.SparrowDataStorePublicI
 import com.cbgm.sparrow.feature.identity.device.AndroidPrivateKeyStorage
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityStatus
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
-import com.cbgm.sparrow.protocol.identity.LocalIdentityUnavailableException
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalIdentityUnavailableException
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

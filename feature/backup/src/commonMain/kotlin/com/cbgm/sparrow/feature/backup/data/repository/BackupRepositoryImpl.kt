@@ -1,6 +1,8 @@
 package com.cbgm.sparrow.feature.backup.data.repository
 
 import com.cbgm.sparrow.core.crypto.backup.BackupArchiveCipher
+import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
+import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowLog
@@ -28,8 +30,6 @@ import com.cbgm.sparrow.feature.backup.domain.repository.BackupRepository
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityKeyMaterial
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json

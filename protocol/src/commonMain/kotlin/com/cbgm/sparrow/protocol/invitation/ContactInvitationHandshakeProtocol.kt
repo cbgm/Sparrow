@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.protocol.invitation
 
+import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
 import com.cbgm.sparrow.protocol.packet.ContactInviteAcceptedPacket
 import com.cbgm.sparrow.protocol.packet.ContactReadyPacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata

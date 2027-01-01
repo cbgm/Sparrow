@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.protocol.identity
+package com.cbgm.sparrow.core.crypto.key
 
 data class LocalEncryptionKeyPair(
     val publicKey: ByteArray,
