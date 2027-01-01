@@ -3,7 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecas
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 
 /**
  * A released message whose packet the outbox did not persist goes back to waiting: a FAILED message pointing

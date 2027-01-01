@@ -28,6 +28,7 @@ kotlin {
 
         commonTest.dependencies {
             implementation(libs.bundles.kmp.testing)
+            implementation(libs.bundles.serialization)
             implementation(libs.kotlinx.coroutines.test)
         }
     }

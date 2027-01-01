@@ -1,12 +1,11 @@
 package com.cbgm.sparrow.feature.messaging.runtime.outbox
 
+import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
 import com.cbgm.sparrow.feature.messaging.domain.model.OutgoingWireAcceptance
-import com.cbgm.sparrow.protocol.outbox.OutboxDeliveryStateListener
-import com.cbgm.sparrow.protocol.outbox.OutboxStatus
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxItem
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
+import com.cbgm.sparrow.feature.messaging.domain.port.OutboxDeliveryStateListener
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -94,7 +93,7 @@ class PersistentOutboxProcessorTest {
             updatedAtEpochMilliseconds = 1
         )
 
-        override suspend fun enqueue(contactId: String, packet: SparrowPacket): Result<ProtocolOutboxItem> =
+        override suspend fun enqueue(contactId: String, packetId: String, encodedPacket: ByteArray): Result<ProtocolOutboxItem> =
             Result.failure(UnsupportedOperationException())
 
         override fun observePending(): Flow<List<ProtocolOutboxItem>> = flowOf(listOf(item))

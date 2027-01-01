@@ -4,8 +4,8 @@ import com.cbgm.sparrow.data.database.dao.MailboxRouteDao
 import com.cbgm.sparrow.data.database.entity.LocalMailboxCredentialEntity
 import com.cbgm.sparrow.data.database.entity.RemoteMailboxRouteEntity
 import com.cbgm.sparrow.data.database.entity.RetiringMailboxCredentialEntity
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
-import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
+import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 
 internal class RoomMailboxRouteLocalDataSource(
     private val dao: MailboxRouteDao

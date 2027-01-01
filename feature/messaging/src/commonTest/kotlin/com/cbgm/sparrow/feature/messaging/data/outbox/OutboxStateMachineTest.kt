@@ -1,5 +1,6 @@
-package com.cbgm.sparrow.protocol.outbox
+package com.cbgm.sparrow.feature.messaging.data.outbox
 
+import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

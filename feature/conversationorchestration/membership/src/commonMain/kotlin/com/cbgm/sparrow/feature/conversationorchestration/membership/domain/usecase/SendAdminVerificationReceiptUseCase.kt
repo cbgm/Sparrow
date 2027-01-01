@@ -4,7 +4,8 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupVerificationStatus
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.packet.GroupVerificationPacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationRepository
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
+import com.cbgm.sparrow.protocol.codec.enqueue
 
 /** A member tells the admin that it verified the admin's current keys. */
 class SendAdminVerificationReceiptUseCase(

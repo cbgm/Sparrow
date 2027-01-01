@@ -1,6 +1,8 @@
-package com.cbgm.sparrow.protocol.outbox
+package com.cbgm.sparrow.feature.messaging.data.outbox
 
-object OutboxStateMachine {
+import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
+
+internal object OutboxStateMachine {
     /** Returns null when an event is not valid for the current persisted state. */
     fun transition(
         current: OutboxStatus,

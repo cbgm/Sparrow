@@ -31,7 +31,7 @@ Direct incoming processing accepts Edit/Delete/Reaction and rejects poll operati
 
 `OperationMessagePacket` carries the encoded operation message. User-message packets and operation packets remain distinct because operations mutate existing persisted messages rather than adding content to history.
 
-`PacketCodec` is independent from transport encryption. The durable protocol outbox can therefore persist packets before final recipient routing/encryption/transmission.
+`PacketCodec` is independent from transport encryption. The durable outbox in `:feature:messaging` can therefore persist encoded packets before final recipient routing/encryption/transmission; `ProtocolOutbox.enqueue(contactId, packet)` in `:protocol` encodes a packet and queues its bytes.
 
 ## Other packet families
 

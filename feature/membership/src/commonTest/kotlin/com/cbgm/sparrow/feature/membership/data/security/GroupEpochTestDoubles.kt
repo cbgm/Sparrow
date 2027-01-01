@@ -1,11 +1,10 @@
 package com.cbgm.sparrow.feature.membership.data.security
 
 import com.cbgm.sparrow.data.database.transaction.DatabaseTransactionRunner
-import com.cbgm.sparrow.protocol.outbox.OutboxStatus
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxItem
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
+import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
@@ -30,13 +29,13 @@ internal class RecordingOutbox(
 ) : ProtocolOutbox {
     val queued = mutableListOf<Pair<String, Boolean>>()
 
-    override suspend fun enqueue(contactId: String, packet: SparrowPacket): Result<ProtocolOutboxItem> {
+    override suspend fun enqueue(contactId: String, packetId: String, encodedPacket: ByteArray): Result<ProtocolOutboxItem> {
         queued += contactId to transactions.active
         return Result.success(
             ProtocolOutboxItem(
-                id = "item-${packet.packetId}",
+                id = "item-$packetId",
                 contactId = contactId,
-                packetId = packet.packetId,
+                packetId = packetId,
                 encodedPacket = byteArrayOf(1),
                 status = OutboxStatus.PENDING,
                 attemptCount = 0,

@@ -3,10 +3,10 @@ package com.cbgm.sparrow.feature.messaging.data.mailbox
 import com.cbgm.sparrow.core.crypto.hash.Sha256CryptoHash
 import com.cbgm.sparrow.feature.messaging.data.route.circuit.CircuitMailboxUnreachableException
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
+import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import com.cbgm.sparrow.feature.messaging.domain.model.MailboxGoneException
 import com.cbgm.sparrow.feature.messaging.domain.model.MailboxNodeUnavailableException
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
-import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond

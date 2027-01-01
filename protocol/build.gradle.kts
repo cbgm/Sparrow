@@ -13,6 +13,7 @@ kotlin {
             api(projects.core.base)
             implementation(projects.core.util)
             implementation(projects.core.crypto)
+            api(projects.feature.messaging)
             implementation(libs.bundles.coroutines)
             implementation(libs.bundles.koin.core)
             implementation(libs.bundles.serialization)

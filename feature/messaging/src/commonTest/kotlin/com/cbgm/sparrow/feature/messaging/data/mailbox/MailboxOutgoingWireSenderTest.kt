@@ -7,9 +7,9 @@ import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.InvalidInvitationLetterException
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationRouteMissingException
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
+import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
-import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest

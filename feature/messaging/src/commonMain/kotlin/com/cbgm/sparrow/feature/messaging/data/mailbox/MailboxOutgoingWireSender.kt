@@ -8,13 +8,13 @@ import com.cbgm.sparrow.feature.messaging.data.controlplane.PhoneAliasBinding
 import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
+import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import com.cbgm.sparrow.feature.messaging.domain.model.OutgoingWireAcceptance
 import com.cbgm.sparrow.feature.messaging.domain.repository.OutgoingWireRepository
-import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import kotlinx.coroutines.TimeoutCancellationException
 
 /**
- * Puts every packet into a mailbox of the recipient, through the circuit ([MailboxRepository] uses it), so no node learns
+ * Puts every packet into a mailbox of the recipient, through the circuit (`MailboxRepository` uses it), so no node learns
  * who writes to whom: into the recipient's mailbox for this device when its route is known, otherwise into the
  * recipient's invitation mailbox ([InvitationLetterDataSource]). A route whose node is not in the current signed node
  * directory (the recipient's mailbox stayed on a network this device left, or the node is gone) is not used: the packet goes

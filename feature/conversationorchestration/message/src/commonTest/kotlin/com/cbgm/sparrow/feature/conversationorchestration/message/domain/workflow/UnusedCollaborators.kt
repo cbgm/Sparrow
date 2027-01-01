@@ -50,10 +50,10 @@ import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
 import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessageDto
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import com.cbgm.sparrow.protocol.message.OperationMessage
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxItem
 import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
@@ -63,7 +63,6 @@ import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPack
 import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 
@@ -378,10 +377,7 @@ internal object UnusedPlaintextCodec : GroupMessagePlaintextCodec {
 }
 
 internal object UnusedOutbox : ProtocolOutbox {
-    override suspend fun enqueue(
-        contactId: String,
-        packet: SparrowPacket
-    ): Result<ProtocolOutboxItem> = error(NOT_USED)
+    override suspend fun enqueue(contactId: String, packetId: String, encodedPacket: ByteArray): Result<ProtocolOutboxItem> = error(NOT_USED)
 
     override fun observePending(): Flow<List<ProtocolOutboxItem>> = error(NOT_USED)
 

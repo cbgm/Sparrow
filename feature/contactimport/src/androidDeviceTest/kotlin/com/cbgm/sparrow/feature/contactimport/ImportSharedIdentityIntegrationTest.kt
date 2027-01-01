@@ -44,11 +44,11 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.FindRemoteIdentityPeerId
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ImportRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.StartManualIdentityExchangeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
+import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRouteRepository
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeContactMailboxesUseCase
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
-import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata

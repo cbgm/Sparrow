@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.messaging.data.mailbox
 
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 
 internal class MailboxRepositoryImpl(
     private val remoteDataSource: MailboxRemoteDataSource

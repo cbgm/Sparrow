@@ -25,11 +25,13 @@ import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityProfileR
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.MarkPhoneNumberAnnouncedUseCase
+import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
+import com.cbgm.sparrow.protocol.codec.KotlinxPacketCodec
+import com.cbgm.sparrow.protocol.codec.createProtocolJson
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.outbox.OutboxStatus
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxItem
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
 import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
@@ -298,14 +300,15 @@ class AnnouncePhoneNumberWorkflowTest {
         val enqueued = mutableListOf<Pair<String, SparrowPacket>>()
         val failingContactIds = mutableSetOf<String>()
 
-        override suspend fun enqueue(contactId: String, packet: SparrowPacket): Result<ProtocolOutboxItem> {
+        override suspend fun enqueue(contactId: String, packetId: String, encodedPacket: ByteArray): Result<ProtocolOutboxItem> {
+            val packet = KotlinxPacketCodec(createProtocolJson()).decode(encodedPacket).getOrThrow()
             if (contactId in failingContactIds) return Result.failure(IllegalStateException("outbox is full"))
             enqueued += contactId to packet
             return Result.success(
                 ProtocolOutboxItem(
                     id = "item-${enqueued.size}",
                     contactId = contactId,
-                    packetId = packet.packetId,
+                    packetId = packetId,
                     encodedPacket = byteArrayOf(1),
                     status = OutboxStatus.PENDING,
                     attemptCount = 0,

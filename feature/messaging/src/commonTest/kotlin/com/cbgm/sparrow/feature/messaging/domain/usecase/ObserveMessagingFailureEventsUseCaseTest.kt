@@ -1,9 +1,8 @@
 package com.cbgm.sparrow.feature.messaging.domain.usecase
 
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxItem
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -57,7 +56,7 @@ class ObserveMessagingFailureEventsUseCaseTest {
 
         override fun observeTransportStates(): Flow<List<ProtocolOutboxItem>> = flowOf(emptyList())
 
-        override suspend fun enqueue(contactId: String, packet: SparrowPacket): Result<ProtocolOutboxItem> = error("unused")
+        override suspend fun enqueue(contactId: String, packetId: String, encodedPacket: ByteArray): Result<ProtocolOutboxItem> = error("unused")
 
         override suspend fun getPending(limit: Int): Result<List<ProtocolOutboxItem>> = error("unused")
 

@@ -5,7 +5,9 @@ import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetBlockedContactIdsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxContactStatesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxRouteProvisioner.Companion.RETIRING_GRACE_MILLISECONDS
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import com.cbgm.sparrow.feature.messaging.domain.rule.isRecoverableConnectivityFailure
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteRetiringMailboxCredentialUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialUseCase
@@ -20,8 +22,7 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeContactMailboxesU
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeMailboxUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveLocalMailboxCredentialUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveRetiringMailboxCredentialUseCase
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
+import com.cbgm.sparrow.protocol.codec.enqueue
 import com.cbgm.sparrow.protocol.packet.MailboxRoutePacket
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex

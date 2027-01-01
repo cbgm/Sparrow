@@ -2,11 +2,10 @@ package com.cbgm.sparrow.protocol.authorization
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
-import com.cbgm.sparrow.protocol.outbox.OutboxStatus
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxItem
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
+import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -67,15 +66,15 @@ class DirectChatAuthorizationRevocationSenderTest {
         var packetId: String? = null
         private var storedItem: ProtocolOutboxItem? = null
 
-        override suspend fun enqueue(contactId: String, packet: SparrowPacket): Result<ProtocolOutboxItem> {
+        override suspend fun enqueue(contactId: String, packetId: String, encodedPacket: ByteArray): Result<ProtocolOutboxItem> {
             enqueueCount++
             peer = contactId
-            packetId = packet.packetId
+            this.packetId = packetId
             if (failEnqueue) return Result.failure(IllegalStateException("outbox failed"))
             val item = ProtocolOutboxItem(
                 id = "item",
                 contactId = contactId,
-                packetId = packet.packetId,
+                packetId = packetId,
                 encodedPacket = byteArrayOf(1),
                 status = OutboxStatus.PENDING,
                 attemptCount = 0,

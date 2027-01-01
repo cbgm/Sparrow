@@ -5,8 +5,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.model.
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.model.MessageDeliveryEvent
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
-import com.cbgm.sparrow.protocol.outbox.OutboxStatus
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 
 /** Which failed direct message may be retried, and whether its packet can simply be sent again. */
 class FindRetryableDirectMessageUseCase(

@@ -1,6 +1,6 @@
-package com.cbgm.sparrow.protocol.outbox
+package com.cbgm.sparrow.feature.messaging.data.outbox
 
-enum class OutboxEvent {
+internal enum class OutboxEvent {
     PROCESSING_STARTED,
     SEND_SUCCEEDED,
     SEND_FAILED,

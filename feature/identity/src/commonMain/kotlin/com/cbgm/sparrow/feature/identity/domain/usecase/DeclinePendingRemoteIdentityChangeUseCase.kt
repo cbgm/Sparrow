@@ -2,8 +2,9 @@ package com.cbgm.sparrow.feature.identity.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
+import com.cbgm.sparrow.protocol.codec.enqueue
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationDeclineProtocol
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import kotlinx.coroutines.flow.first
 
 /** Decline the signed identity-change offer with the SAME signed reply as a normal

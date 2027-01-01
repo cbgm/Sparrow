@@ -821,7 +821,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `StoredMessageEmbeddingDto` | data class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/model/StoredMessageEmbeddingDto.kt` |
 | `StoredMessageSearchMatchDto` | data class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/model/StoredMessageSearchMatchDto.kt` |
 | `UnreadIncomingMessageDto` | data class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/model/UnreadIncomingMessageDto.kt` |
-| `RoomProtocolOutbox` | class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/outbox/RoomProtocolOutbox.kt` |
 | `DatabaseTransactionRunner` | interface | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/transaction/DatabaseTransactionRunner.kt` |
 | `RoomDatabaseTransactionRunner` | class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/transaction/DatabaseTransactionRunner.kt` |
 | `DatabaseConstants` | object | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/util/DatabaseConstants.kt` |
@@ -4401,8 +4400,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ContactInvitationHandshakeProtocol` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationHandshakeProtocol.kt` |
 | `ContactInvitationPayloadEncoder` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationPayloadEncoder.kt` |
 | `ContactInvitationRequestProtocol` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationRequestProtocol.kt` |
-| `LocalMailboxCredential` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/mailbox/MailboxModels.kt` |
-| `MailboxDeliveryRoute` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/mailbox/MailboxModels.kt` |
 | `GroupMessageContent` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/message/GroupMessageContent.kt` |
 | `GroupMessageContentCodec` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/message/GroupMessageContent.kt` |
 | `Delete` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/message/OperationMessage.kt` |
@@ -4413,16 +4410,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `PollClose` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/message/OperationMessage.kt` |
 | `PollVote` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/message/OperationMessage.kt` |
 | `Reaction` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/message/OperationMessage.kt` |
-| `OutboxDeliveryStateListener` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/outbox/OutboxDeliveryStateListener.kt` |
-| `OutboxEvent` | enum class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/outbox/OutboxEvent.kt` |
-| `OutboxProcessingResult` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/outbox/OutboxProcessor.kt` |
-| `OutboxProcessor` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/outbox/OutboxProcessor.kt` |
-| `OutboxRunner` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/outbox/OutboxRunner.kt` |
-| `OutboxStateMachine` | object | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/outbox/OutboxStateMachine.kt` |
-| `OutboxStatus` | enum class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/outbox/OutboxStatus.kt` |
-| `ProtocolOutbox` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/outbox/ProtocolOutbox.kt` |
-| `ProtocolOutboxFailureEvent` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/outbox/ProtocolOutboxFailureEvent.kt` |
-| `ProtocolOutboxItem` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/outbox/ProtocolOutboxItem.kt` |
 | `ChatMessagePacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/ChatMessagePacket.kt` |
 | `ContactInviteAcceptedPacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/ContactInvitationPackets.kt` |
 | `ContactInviteDeclinedPacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/ContactInvitationPackets.kt` |
@@ -4492,7 +4479,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GroupPollContentTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/message/GroupPollContentTest.kt` |
 | `ExpenseWireValidationTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/messagepart/ExpenseWireValidationTest.kt` |
 | `PaymentWireValidationTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/messagepart/PaymentWireValidationTest.kt` |
-| `OutboxStateMachineTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/outbox/OutboxStateMachineTest.kt` |
 | `ProfilePictureMetadataCodecTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/profile/ProfilePictureMetadataCodecTest.kt` |
 
 ### `:feature:messaging`
@@ -4833,6 +4819,9 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `InvitationMailboxDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationMailboxDataSource.kt` |
 | `MailboxRouteLocalDataSource` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/MailboxRouteLocalDataSource.kt` |
 | `RoomMailboxRouteLocalDataSource` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/RoomMailboxRouteLocalDataSource.kt` |
+| `OutboxEvent` | enum class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/outbox/OutboxEvent.kt` |
+| `OutboxStateMachine` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/outbox/OutboxStateMachine.kt` |
+| `RoomProtocolOutbox` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/outbox/RoomProtocolOutbox.kt` |
 | `LocalTransportIdentityRepositoryImpl` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/repository/LocalTransportIdentityRepositoryImpl.kt` |
 | `MailboxRouteRepositoryImpl` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/repository/MailboxRouteRepositoryImpl.kt` |
 | `PhoneAliasOwnerRepositoryImpl` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/data/repository/PhoneAliasOwnerRepositoryImpl.kt` |
@@ -4847,10 +4836,19 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ControlPlaneSources` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ControlPlaneSources.kt` |
 | `InvitationMailbox` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/InvitationMailbox.kt` |
 | `LocalIdentityUnavailableException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/LocalIdentityUnavailableException.kt` |
+| `LocalMailboxCredential` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/LocalMailboxCredential.kt` |
 | `LocalTransportIdentity` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/LocalTransportIdentity.kt` |
+| `MailboxDeliveryRoute` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/MailboxDeliveryRoute.kt` |
+| `OutboxProcessingResult` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/OutboxProcessingResult.kt` |
+| `OutboxStatus` | enum class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/OutboxStatus.kt` |
 | `OutgoingWireAcceptance` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/OutgoingWireAcceptance.kt` |
 | `PhoneNumberBindingStatus` | enum class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/PhoneNumberBindingStatus.kt` |
 | `PhoneVerificationSlotStatus` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/PhoneVerificationSlotStatus.kt` |
+| `ProtocolOutboxFailureEvent` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ProtocolOutboxFailureEvent.kt` |
+| `ProtocolOutboxItem` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ProtocolOutboxItem.kt` |
+| `OutboxDeliveryStateListener` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/OutboxDeliveryStateListener.kt` |
+| `OutboxProcessor` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/OutboxProcessor.kt` |
+| `OutboxRunner` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/port/OutboxRunner.kt` |
 | `BlobRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/BlobRepository.kt` |
 | `LocalTransportIdentityRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/LocalTransportIdentityRepository.kt` |
 | `MailboxRouteRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/MailboxRouteRepository.kt` |
@@ -4858,6 +4856,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `PhoneAliasOwnerRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/PhoneAliasOwnerRepository.kt` |
 | `PhoneAttestationRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/PhoneAttestationRepository.kt` |
 | `PhoneNumberBindingRepository` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/PhoneNumberBindingRepository.kt` |
+| `ProtocolOutbox` | interface | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/repository/ProtocolOutbox.kt` |
 | `AcknowledgeMailboxEnvelopeUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/AcknowledgeMailboxEnvelopeUseCase.kt` |
 | `ClaimPhoneNumberUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/ClaimPhoneNumberUseCase.kt` |
 | `CreateMailboxUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/CreateMailboxUseCase.kt` |
@@ -4898,6 +4897,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `WaitForMailboxEnvelopesUseCase` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/usecase/WaitForMailboxEnvelopesUseCase.kt` |
 | `TransportConfigTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/connection/TransportConfigTest.kt` |
 | `InvitationMailboxDataSourceTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/mailbox/InvitationMailboxDataSourceTest.kt` |
+| `OutboxStateMachineTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/outbox/OutboxStateMachineTest.kt` |
 | `MailboxRouteRepositoryImplTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/repository/MailboxRouteRepositoryImplTest.kt` |
 | `DirectSendingPolicyTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/route/DirectSendingPolicyTest.kt` |
 | `RouteProtectionRepositoryImplTest` | class | `commonTest` | `feature/messaging/src/commonTest/kotlin/com/cbgm/sparrow/feature/messaging/data/route/RouteProtectionRepositoryImplTest.kt` |

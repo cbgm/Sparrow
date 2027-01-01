@@ -2,8 +2,8 @@ package com.cbgm.sparrow.feature.messaging.data.mailbox
 
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationMailbox
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
-import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
+import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 

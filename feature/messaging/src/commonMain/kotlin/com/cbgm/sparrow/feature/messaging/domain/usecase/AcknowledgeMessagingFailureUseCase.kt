@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.domain.usecase
 
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 
 class AcknowledgeMessagingFailureUseCase(
     private val outbox: ProtocolOutbox

@@ -43,13 +43,13 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.messaging.domain.port.DirectSendingPort
 import com.cbgm.sparrow.feature.messaging.domain.port.MailboxPort
 import com.cbgm.sparrow.feature.messaging.domain.port.MessagingIndicatorPort
+import com.cbgm.sparrow.feature.messaging.domain.port.OutboxDeliveryStateListener
+import com.cbgm.sparrow.feature.messaging.domain.port.OutboxProcessor
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SendEncodedTransportUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.outbox.PersistentOutboxProcessor
 import com.cbgm.sparrow.protocol.handler.TypedProtocolPacketHandler
-import com.cbgm.sparrow.protocol.outbox.OutboxDeliveryStateListener
-import com.cbgm.sparrow.protocol.outbox.OutboxProcessor
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.factoryOf

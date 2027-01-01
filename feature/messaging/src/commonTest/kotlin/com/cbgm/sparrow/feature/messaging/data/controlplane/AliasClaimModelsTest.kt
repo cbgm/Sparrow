@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.controlplane
 
 import com.cbgm.sparrow.feature.messaging.data.mailbox.createGatewayJson
-import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
+import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

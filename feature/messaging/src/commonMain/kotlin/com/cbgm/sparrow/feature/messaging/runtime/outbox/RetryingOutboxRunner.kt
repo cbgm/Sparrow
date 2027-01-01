@@ -2,9 +2,9 @@ package com.cbgm.sparrow.feature.messaging.runtime.outbox
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.protocol.outbox.OutboxProcessor
-import com.cbgm.sparrow.protocol.outbox.OutboxRunner
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.port.OutboxProcessor
+import com.cbgm.sparrow.feature.messaging.domain.port.OutboxRunner
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope

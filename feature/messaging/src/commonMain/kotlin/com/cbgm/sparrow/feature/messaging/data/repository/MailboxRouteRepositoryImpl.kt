@@ -4,9 +4,9 @@ import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxRemoteDataSource
 import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxRouteLocalDataSource
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
+import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRouteRepository
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
-import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
 
 /**
  * Mailbox routes and the revocation of mailbox capabilities on their node. Once a revocation is marked pending it is

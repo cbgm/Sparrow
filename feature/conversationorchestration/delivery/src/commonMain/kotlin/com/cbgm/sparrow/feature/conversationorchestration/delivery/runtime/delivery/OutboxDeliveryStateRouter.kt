@@ -4,7 +4,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.comman
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.model.DeliveryEventTarget
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.model.MessageDeliveryEvent
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
-import com.cbgm.sparrow.protocol.outbox.OutboxDeliveryStateListener
+import com.cbgm.sparrow.feature.messaging.domain.port.OutboxDeliveryStateListener
 
 /** Translates Messaging's outbox progress into delivery workflows. */
 internal class OutboxDeliveryStateRouter(

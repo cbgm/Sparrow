@@ -2,7 +2,8 @@ package com.cbgm.sparrow.protocol.authorization
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
+import com.cbgm.sparrow.protocol.codec.enqueue
 
 /**
  * Owns delivery of the existing signed revocation packet. It does not decide whether

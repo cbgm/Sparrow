@@ -25,10 +25,16 @@ import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentity
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
+import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
+import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRouteRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.NodeEndpointRepository
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import com.cbgm.sparrow.feature.messaging.domain.repository.RoutingIdRepository
 import com.cbgm.sparrow.feature.messaging.domain.usecase.CreateMailboxUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteRetiringMailboxCredentialUseCase
@@ -45,13 +51,9 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeMailboxUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveLocalMailboxCredentialUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveRetiringMailboxCredentialUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.mailbox.MailboxRoutePayloadEncoder
+import com.cbgm.sparrow.protocol.codec.KotlinxPacketCodec
+import com.cbgm.sparrow.protocol.codec.createProtocolJson
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
-import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
-import com.cbgm.sparrow.protocol.outbox.OutboxStatus
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxItem
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
@@ -378,13 +380,14 @@ internal class FakeIdentityExchanges : IdentityExchangeRepository {
 internal class RecordingOutbox : ProtocolOutbox {
     val enqueued = mutableListOf<Pair<String, SparrowPacket>>()
 
-    override suspend fun enqueue(contactId: String, packet: SparrowPacket): Result<ProtocolOutboxItem> {
+    override suspend fun enqueue(contactId: String, packetId: String, encodedPacket: ByteArray): Result<ProtocolOutboxItem> {
+        val packet = KotlinxPacketCodec(createProtocolJson()).decode(encodedPacket).getOrThrow()
         enqueued += contactId to packet
         return Result.success(
             ProtocolOutboxItem(
                 id = "item-${enqueued.size}",
                 contactId = contactId,
-                packetId = packet.packetId,
+                packetId = packetId,
                 encodedPacket = byteArrayOf(1),
                 status = OutboxStatus.PENDING,
                 attemptCount = 0,

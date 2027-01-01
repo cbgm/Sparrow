@@ -1,17 +1,19 @@
-package com.cbgm.sparrow.protocol.outbox
+package com.cbgm.sparrow.feature.messaging.domain.repository
 
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
 import kotlinx.coroutines.flow.Flow
 
 interface ProtocolOutbox {
     /**
-     * Adds a protocol packet to the persistent outgoing queue.
+     * Adds an encoded packet to the persistent outgoing queue.
      *
      * Re-enqueuing the same packetId must not create a duplicate.
      */
     suspend fun enqueue(
         contactId: String,
-        packet: SparrowPacket
+        packetId: String,
+        encodedPacket: ByteArray
     ): Result<ProtocolOutboxItem>
 
     fun observePending(): Flow<List<ProtocolOutboxItem>>

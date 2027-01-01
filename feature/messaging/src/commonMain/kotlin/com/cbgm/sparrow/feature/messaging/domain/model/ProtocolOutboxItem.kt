@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.protocol.outbox
+package com.cbgm.sparrow.feature.messaging.domain.model
 
 data class ProtocolOutboxItem(
     val id: String,

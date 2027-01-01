@@ -3,10 +3,8 @@ package com.cbgm.sparrow.data.database.di
 import com.cbgm.sparrow.data.database.SparrowDatabase
 import com.cbgm.sparrow.data.database.identity.LocalIdentityDataResetter
 import com.cbgm.sparrow.data.database.identity.RoomLocalIdentityDataResetter
-import com.cbgm.sparrow.data.database.outbox.RoomProtocolOutbox
 import com.cbgm.sparrow.data.database.transaction.DatabaseTransactionRunner
 import com.cbgm.sparrow.data.database.transaction.RoomDatabaseTransactionRunner
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import org.koin.dsl.module
 
 /** What every platform builds on the [SparrowDatabase] its own module provides: the DAOs, transactions and the outbox. */
@@ -134,12 +132,5 @@ internal val databaseModule =
 
         single {
             get<SparrowDatabase>().linkPreviewDao()
-        }
-
-        single<ProtocolOutbox> {
-            RoomProtocolOutbox(
-                outboxDao = get(),
-                packetCodec = get()
-            )
         }
     }

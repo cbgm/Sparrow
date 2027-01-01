@@ -1,7 +1,5 @@
 package com.cbgm.sparrow.feature.messaging.domain.model
 
-import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
-
 data class FederatedEnvelope(
     val envelopeId: String,
     val senderRoutingId: String,

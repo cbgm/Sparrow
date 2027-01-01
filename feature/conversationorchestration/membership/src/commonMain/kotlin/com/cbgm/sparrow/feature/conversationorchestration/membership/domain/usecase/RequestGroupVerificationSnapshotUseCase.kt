@@ -2,7 +2,8 @@ package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.use
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.packet.GroupVerificationPacketCodec
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
+import com.cbgm.sparrow.protocol.codec.enqueue
 
 /** An active member asks the admin for the current verification rows. Inactive members stay silent. */
 class RequestGroupVerificationSnapshotUseCase(

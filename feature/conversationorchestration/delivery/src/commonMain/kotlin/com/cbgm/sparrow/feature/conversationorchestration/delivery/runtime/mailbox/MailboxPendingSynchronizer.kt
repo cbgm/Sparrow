@@ -7,6 +7,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.datasour
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.InvalidInvitationLetterException
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationMailbox
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
 import com.cbgm.sparrow.feature.messaging.domain.model.MailboxGoneException
 import com.cbgm.sparrow.feature.messaging.domain.model.MailboxNodeUnavailableException
 import com.cbgm.sparrow.feature.messaging.domain.rule.isWaitingForRoute
@@ -19,7 +20,6 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.GetRetiringMailboxCrede
 import com.cbgm.sparrow.feature.messaging.domain.usecase.OpenInvitationLetterUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessingResult
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessor
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 

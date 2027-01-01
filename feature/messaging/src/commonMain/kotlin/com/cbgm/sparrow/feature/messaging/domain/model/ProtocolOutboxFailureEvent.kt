@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.protocol.outbox
+package com.cbgm.sparrow.feature.messaging.domain.model
 
 /** Immutable failed transport attempt, persisted independently of the mutable outbox row. */
 data class ProtocolOutboxFailureEvent(

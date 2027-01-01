@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.data.mailbox
 
-import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
+import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import kotlinx.serialization.Serializable
 
 @Serializable

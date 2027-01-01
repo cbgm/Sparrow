@@ -33,6 +33,7 @@ kotlin {
         commonTest.dependencies {
             implementation(projects.feature.messaging)
             implementation(libs.bundles.kmp.testing)
+            implementation(libs.bundles.serialization)
             implementation(libs.kotlinx.coroutines.test)
         }
     }

@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.data.mailbox
 
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
 import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationMailboxRepository
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 
 internal class InvitationMailboxRepositoryImpl(
     private val dataSource: InvitationMailboxDataSource

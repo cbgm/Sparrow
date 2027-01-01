@@ -11,7 +11,6 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.util)
-            implementation(projects.protocol)
 
             implementation(libs.bundles.coroutines)
             implementation(libs.androidx.room.runtime)

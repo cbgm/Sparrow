@@ -6,10 +6,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.decoy
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.StaleMailboxRouteFilter
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePendingRemoteIdentityChangesUseCase
 import com.cbgm.sparrow.feature.messaging.domain.model.OutgoingWireAcceptance
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
+import com.cbgm.sparrow.feature.messaging.domain.port.OutboxDeliveryStateListener
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SendEncodedTransportUseCase
 import com.cbgm.sparrow.protocol.codec.PacketCodec
-import com.cbgm.sparrow.protocol.outbox.OutboxDeliveryStateListener
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxItem
 import kotlinx.coroutines.flow.first
 
 class OutgoingPacketSender(

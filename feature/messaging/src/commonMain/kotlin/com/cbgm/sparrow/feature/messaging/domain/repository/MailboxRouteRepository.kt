@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.domain.repository
 
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
-import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
+import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 
 /** This device's mailbox credentials for its contacts, and the contacts' mailbox routes. */
 interface MailboxRouteRepository {

@@ -1,38 +1,34 @@
-package com.cbgm.sparrow.data.database.outbox
+package com.cbgm.sparrow.feature.messaging.data.outbox
 
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.dao.ProtocolOutboxDao
 import com.cbgm.sparrow.data.database.entity.ProtocolOutboxEntity
-import com.cbgm.sparrow.protocol.codec.PacketCodec
-import com.cbgm.sparrow.protocol.outbox.OutboxEvent
-import com.cbgm.sparrow.protocol.outbox.OutboxStateMachine
-import com.cbgm.sparrow.protocol.outbox.OutboxStatus
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxItem
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
+import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class RoomProtocolOutbox(
-    private val outboxDao: ProtocolOutboxDao,
-    private val packetCodec: PacketCodec
+internal class RoomProtocolOutbox(
+    private val outboxDao: ProtocolOutboxDao
 ) : ProtocolOutbox {
     override suspend fun enqueue(
         contactId: String,
-        packet: SparrowPacket
+        packetId: String,
+        encodedPacket: ByteArray
     ): Result<ProtocolOutboxItem> {
         return runCatching {
             require(contactId.isNotBlank()) {
                 "Contact ID must not be blank"
             }
 
-            require(packet.packetId.isNotBlank()) {
+            require(packetId.isNotBlank()) {
                 "Packet ID must not be blank"
             }
 
-            val existing = outboxDao.findByPacketId(packetId = packet.packetId)
+            val existing = outboxDao.findByPacketId(packetId = packetId)
 
             if (existing != null) {
                 check(existing.status != OutboxStatus.QUARANTINED.name) {
@@ -41,15 +37,13 @@ class RoomProtocolOutbox(
                 return@runCatching existing.toProtocolOutboxItem()
             }
 
-            val encodedPacket = packetCodec.encode(packet = packet).getOrThrow()
-
             val now = SystemClock.nowEpochMilliseconds()
 
             val entity =
                 ProtocolOutboxEntity(
                     id = IdGenerator.generate(prefix = "outbox"),
                     contactId = contactId,
-                    packetId = packet.packetId,
+                    packetId = packetId,
                     encodedPacket = encodedPacket,
                     status = OutboxStatus.PENDING.name,
                     attemptCount = 0,
@@ -62,7 +56,7 @@ class RoomProtocolOutbox(
             outboxDao.upsert(entity = entity)
 
             outboxDao
-                .findByPacketId(packetId = packet.packetId)
+                .findByPacketId(packetId = packetId)
                 ?.toProtocolOutboxItem()
                 ?: error("Queued protocol packet could not be loaded")
         }
