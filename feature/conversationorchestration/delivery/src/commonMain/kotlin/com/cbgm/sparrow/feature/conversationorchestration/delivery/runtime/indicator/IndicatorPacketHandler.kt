@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.indicator
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.packet.TypedProtocolPacketHandler
 import com.cbgm.sparrow.feature.messaging.domain.model.MessagingIndicator
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.handler.TypedProtocolPacketHandler
 import com.cbgm.sparrow.protocol.packet.IndicatorPacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
 

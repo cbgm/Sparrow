@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.dispatch
 
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.packet.ProtocolPacketHandler
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.mapper.toControlCommand
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.ReceivedPacket
 import com.cbgm.sparrow.feature.identity.domain.usecase.HandleIdentityVerificationReceiptUseCase
-import com.cbgm.sparrow.protocol.handler.ProtocolPacketHandler
 import com.cbgm.sparrow.protocol.packet.ContactVerificationReceiptPacket
 
 /**

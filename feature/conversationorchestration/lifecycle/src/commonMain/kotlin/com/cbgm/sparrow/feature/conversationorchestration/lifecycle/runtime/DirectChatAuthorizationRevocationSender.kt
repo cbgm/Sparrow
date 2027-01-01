@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.protocol.authorization
+package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.util.time.SystemClock

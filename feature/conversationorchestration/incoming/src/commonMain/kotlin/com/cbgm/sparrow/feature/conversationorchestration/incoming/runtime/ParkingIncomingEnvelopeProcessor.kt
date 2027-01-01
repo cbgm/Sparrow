@@ -12,10 +12,9 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ParkEnvelopeUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ReplayParkedEnvelopesUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalEncryptionKeyPairUseCase
+import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessingResult
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessor
-import com.cbgm.sparrow.protocol.handler.IncomingMessageHandler
-import com.cbgm.sparrow.protocol.handler.IncomingMessageRejectedException
 
 /**
  * Processes envelopes of every transport (live, push store, mailboxes). An envelope whose packet arrived too

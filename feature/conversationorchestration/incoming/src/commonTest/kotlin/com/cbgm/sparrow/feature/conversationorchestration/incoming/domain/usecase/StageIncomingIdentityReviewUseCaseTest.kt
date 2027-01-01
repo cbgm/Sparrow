@@ -17,7 +17,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.MembershipStatus
 import com.cbgm.sparrow.feature.membership.domain.model.StartedMembershipHandshake
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetMembershipHandshakeUseCase
-import com.cbgm.sparrow.protocol.handler.IncomingMessageRejectedException
+import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
 import com.cbgm.sparrow.protocol.packet.GroupInviteDeclinedPacket
 import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
 import com.cbgm.sparrow.protocol.packet.GroupInviteReceivedPacket

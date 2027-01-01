@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.protocol.handler
+package com.cbgm.sparrow.feature.messaging.domain.model
 
 import com.cbgm.sparrow.core.util.result.ExpectedFailure
 

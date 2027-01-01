@@ -65,10 +65,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workfl
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.verification.ReceiveVerificationReceiptWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.verification.ReceiveVerificationSnapshotRequestWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.verification.ReceiveVerificationSnapshotWorkflow
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime.IncomingMessageHandler
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime.IncomingTransportMessageHandler
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime.ParkingIncomingEnvelopeProcessor
 import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessor
-import com.cbgm.sparrow.protocol.handler.IncomingMessageHandler
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf

@@ -1,13 +1,8 @@
 package com.cbgm.sparrow.protocol.di
 
-import com.cbgm.sparrow.protocol.authorization.DirectChatAuthorizationRevocationProtocol
-import com.cbgm.sparrow.protocol.authorization.DirectChatAuthorizationRevocationSender
 import com.cbgm.sparrow.protocol.codec.KotlinxPacketCodec
 import com.cbgm.sparrow.protocol.codec.PacketCodec
 import com.cbgm.sparrow.protocol.codec.createProtocolJson
-import com.cbgm.sparrow.protocol.handler.DispatchingProtocolPacketHandler
-import com.cbgm.sparrow.protocol.handler.ProtocolPacketHandler
-import com.cbgm.sparrow.protocol.handler.TypedProtocolPacketHandler
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationDeclineProtocol
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationHandshakeProtocol
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationPayloadEncoder
@@ -25,13 +20,6 @@ val protocolModule =
         single { ContactInvitationDeclineProtocol(signatureCrypto = get(), payloadEncoder = get()) }
         single { ContactInvitationRequestProtocol(signatureCrypto = get(), payloadEncoder = get()) }
         single { ContactInvitationHandshakeProtocol(signatureCrypto = get(), payloadEncoder = get()) }
-        single { DirectChatAuthorizationRevocationProtocol(signatureCrypto = get()) }
-        single {
-            DirectChatAuthorizationRevocationSender(
-                protocol = get(),
-                protocolOutbox = get()
-            )
-        }
 
         single<Json> {
             createProtocolJson()
@@ -46,9 +34,5 @@ val protocolModule =
 
         single<PacketCodec> {
             KotlinxPacketCodec(json = get())
-        }
-
-        single<ProtocolPacketHandler> {
-            DispatchingProtocolPacketHandler(handlers = getAll<TypedProtocolPacketHandler>())
         }
     }

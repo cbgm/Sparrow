@@ -9,9 +9,8 @@ import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.StoreUnreadableMessageUseCase
+import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
 import com.cbgm.sparrow.protocol.codec.PacketCodec
-import com.cbgm.sparrow.protocol.handler.IncomingMessageHandler
-import com.cbgm.sparrow.protocol.handler.IncomingMessageRejectedException
 
 /**
  * Transport boundary for incoming messages: decrypts and decodes, then hands every readable packet to the

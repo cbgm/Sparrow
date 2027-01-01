@@ -10,7 +10,7 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDat
 import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
 import com.cbgm.sparrow.feature.membership.domain.policy.ConcurrentGroupEpochPolicy
-import com.cbgm.sparrow.protocol.handler.IncomingMessageRejectedException
+import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
 import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder

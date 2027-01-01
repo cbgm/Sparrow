@@ -1,5 +1,6 @@
-package com.cbgm.sparrow.protocol.handler
+package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.packet
 
+import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 interface ProtocolPacketHandler {

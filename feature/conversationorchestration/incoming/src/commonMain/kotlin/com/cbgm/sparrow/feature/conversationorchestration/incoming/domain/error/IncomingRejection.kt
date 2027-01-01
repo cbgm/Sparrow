@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error
 
-import com.cbgm.sparrow.protocol.handler.IncomingMessageRejectedException
+import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
 
 /*
  * A packet that is not allowed or invalid can never succeed. It is rejected, so its envelope is acknowledged and

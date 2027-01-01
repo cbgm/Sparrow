@@ -24,6 +24,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workf
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.result.RecordIncomingDirectInvitationWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.ApprovedIdentityReconnectionObserver
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.ContactBlockObserver
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.DirectChatAuthorizationRevocationProtocol
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.DirectChatAuthorizationRevocationSender
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.IdentityResultObserver
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.InvitationResultObserver
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.InvitationTransportFailureHandler
@@ -44,6 +46,8 @@ val conversationLifecycleModule =
         registerInternalWorkflows()
         registerPublicWorkflows()
         singleOf(::WorkflowDirectReauthorization) { bind<DirectReauthorizationPort>() }
+        single { DirectChatAuthorizationRevocationProtocol(signatureCrypto = get()) }
+        single { DirectChatAuthorizationRevocationSender(protocol = get(), protocolOutbox = get()) }
         singleOf(::WorkflowPeerDeviceCheck) { bind<PeerDevicePort>() }
         singleOf(::ApprovedIdentityReconnectionObserver)
         singleOf(::ContactBlockObserver)

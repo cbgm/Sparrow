@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5444**
+- Declarations detected: **5441**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -1533,6 +1533,9 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `OutgoingTransportPayloadFactory` | class | `commonMain` | `feature/conversationorchestration/delivery/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/runtime/outbox/OutgoingTransportPayloadFactory.kt` |
 | `OutgoingTransportRequirement` | data class | `commonMain` | `feature/conversationorchestration/delivery/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/runtime/outbox/OutgoingTransportRequirement.kt` |
 | `RetryableWireDeliveryException` | class | `commonMain` | `feature/conversationorchestration/delivery/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/runtime/outbox/RetryableWireDeliveryException.kt` |
+| `DispatchingProtocolPacketHandler` | class | `commonMain` | `feature/conversationorchestration/delivery/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/runtime/packet/DispatchingProtocolPacketHandler.kt` |
+| `ProtocolPacketHandler` | interface | `commonMain` | `feature/conversationorchestration/delivery/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/runtime/packet/ProtocolPacketHandler.kt` |
+| `TypedProtocolPacketHandler` | interface | `commonMain` | `feature/conversationorchestration/delivery/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/runtime/packet/TypedProtocolPacketHandler.kt` |
 | `GroupRoutingResolver` | class | `commonMain` | `feature/conversationorchestration/delivery/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/runtime/routing/GroupRoutingResolver.kt` |
 | `GroupTransportKeyResolver` | class | `commonMain` | `feature/conversationorchestration/delivery/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/runtime/routing/GroupTransportKeyResolver.kt` |
 | `DirectMessageDeliveryStateMachineTest` | class | `commonTest` | `feature/conversationorchestration/delivery/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/domain/model/DirectMessageDeliveryStateMachineTest.kt` |
@@ -1561,6 +1564,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `SingleNodeResolver` | object | `commonTest` | `feature/conversationorchestration/delivery/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/runtime/mailbox/ProvisionerFakes.kt` |
 | `IdentityRecoveryOutboundGateTest` | class | `commonTest` | `feature/conversationorchestration/delivery/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/runtime/outbox/IdentityRecoveryOutboundGateTest.kt` |
 | `OutgoingPacketTransportPolicyTest` | class | `commonTest` | `feature/conversationorchestration/delivery/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/runtime/outbox/OutgoingPacketTransportPolicyTest.kt` |
+| `DispatchingProtocolPacketHandlerTest` | class | `commonTest` | `feature/conversationorchestration/delivery/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/delivery/runtime/packet/DispatchingProtocolPacketHandlerTest.kt` |
 
 ### `:feature:conversationorchestration:message`
 
@@ -2951,6 +2955,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ApprovedIdentityReconnectionObserver` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/ApprovedIdentityReconnectionObserver.kt` |
 | `ApprovedReconnectionRetryWorker` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/ApprovedReconnectionRetryWorker.kt` |
 | `ContactBlockObserver` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/ContactBlockObserver.kt` |
+| `DirectChatAuthorizationRevocationProtocol` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/DirectChatAuthorizationRevocationProtocol.kt` |
+| `DirectChatAuthorizationRevocationSender` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/DirectChatAuthorizationRevocationSender.kt` |
 | `IdentityResultObserver` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/IdentityResultObserver.kt` |
 | `StartAction` | enum class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/IdentityResultObserver.kt` |
 | `InvitationResultObserver` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/InvitationResultObserver.kt` |
@@ -2964,6 +2970,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `Blocklist` | class | `commonTest` | `feature/conversationorchestration/lifecycle/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/ContactBlockObserverTest.kt` |
 | `ContactBlockObserverTest` | class | `commonTest` | `feature/conversationorchestration/lifecycle/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/ContactBlockObserverTest.kt` |
 | `Handle` | data class | `commonTest` | `feature/conversationorchestration/lifecycle/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/ContactBlockObserverTest.kt` |
+| `DirectChatAuthorizationRevocationProtocolTest` | class | `commonTest` | `feature/conversationorchestration/lifecycle/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/DirectChatAuthorizationRevocationProtocolTest.kt` |
+| `DirectChatAuthorizationRevocationSenderTest` | class | `commonTest` | `feature/conversationorchestration/lifecycle/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/DirectChatAuthorizationRevocationSenderTest.kt` |
 
 ### `:feature:conversationorchestration:incoming`
 
@@ -3485,6 +3493,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ReceiveVerificationSnapshotWorkflow` | class | `commonMain` | `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/verification/ReceiveVerificationSnapshotWorkflow.kt` |
 | `SnapshotApplied` | object | `commonMain` | `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/verification/ReceiveVerificationSnapshotWorkflow.kt` |
 | `Step` | interface | `commonMain` | `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/verification/ReceiveVerificationSnapshotWorkflow.kt` |
+| `IncomingMessageHandler` | interface | `commonMain` | `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/runtime/IncomingMessageHandler.kt` |
 | `IncomingTransportMessageHandler` | class | `commonMain` | `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/runtime/IncomingTransportMessageHandler.kt` |
 | `Unreadable` | enum class | `commonMain` | `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/runtime/IncomingTransportMessageHandler.kt` |
 | `ParkingIncomingEnvelopeProcessor` | class | `commonMain` | `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/runtime/ParkingIncomingEnvelopeProcessor.kt` |
@@ -4384,18 +4393,11 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 | Declaration | Kind | Source set | Path |
 |---|---|---|---|
-| `DirectChatAuthorizationRevocationProtocol` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationProtocol.kt` |
-| `DirectChatAuthorizationRevocationSender` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationSender.kt` |
 | `GroupAvatarMetadata` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/avatar/GroupAvatarMetadata.kt` |
 | `GroupAvatarPayload` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/avatar/GroupAvatarMetadata.kt` |
 | `KotlinxPacketCodec` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/codec/KotlinxPacketCodec.kt` |
 | `PacketCodec` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/codec/PacketCodec.kt` |
-| `DispatchingProtocolPacketHandler` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/handler/DispatchingProtocolPacketHandler.kt` |
-| `IncomingMessageHandler` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/handler/IncomingMessageHandler.kt` |
-| `IncomingMessageRejectedException` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/handler/IncomingMessageRejectedException.kt` |
 | `IncomingPacketContext` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/handler/IncomingPacketContext.kt` |
-| `ProtocolPacketHandler` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/handler/ProtocolPacketHandler.kt` |
-| `TypedProtocolPacketHandler` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/handler/TypeProtocolHandler.kt` |
 | `ContactInvitationDeclineProtocol` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationDeclineProtocol.kt` |
 | `ContactInvitationHandshakeProtocol` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationHandshakeProtocol.kt` |
 | `ContactInvitationPayloadEncoder` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationPayloadEncoder.kt` |
@@ -4454,10 +4456,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ProfilePictureMetadata` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/profile/ProfilePictureMetadata.kt` |
 | `ProfilePicturePayload` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/profile/ProfilePictureMetadata.kt` |
 | `ProtocolVersion` | object | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/version/ProtocolVersion.kt` |
-| `DirectChatAuthorizationRevocationProtocolTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationProtocolTest.kt` |
-| `RecordingCrypto` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationProtocolTest.kt` |
-| `DirectChatAuthorizationRevocationSenderTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationSenderTest.kt` |
-| `RecordingOutbox` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/authorization/DirectChatAuthorizationRevocationSenderTest.kt` |
 | `GroupAvatarPacketCodecTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/avatar/GroupAvatarPacketCodecTest.kt` |
 | `ContactInvitationPacketCodecTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/codec/ContactInvitationPacketCodecTest.kt` |
 | `GroupChatMessagePacketCodecTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/codec/GroupChatMessagePacketCodecTest.kt` |
@@ -4466,8 +4464,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GroupVerificationPacketCodecTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/codec/GroupVerificationPacketCodecTest.kt` |
 | `KotlinxPacketCodecTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/codec/KotlinxPacketCodecTest.kt` |
 | `MailboxRoutePacketCodecTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/codec/MailboxRoutePacketCodecTest.kt` |
-| `DispatchingProtocolPacketHandlerTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/handler/DispatchingProtocolPacketHandlerTest.kt` |
-| `RecordingHandler` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/handler/DispatchingProtocolPacketHandlerTest.kt` |
 | `ContactInvitationDeclineProtocolTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationDeclineProtocolTest.kt` |
 | `RecordingCrypto` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationDeclineProtocolTest.kt` |
 | `ContactInvitationPacketCreationTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationPacketCreationTest.kt` |
@@ -4834,6 +4830,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `BlobUpload` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/BlobUpload.kt` |
 | `ControlPlaneConfigurationSummary` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ControlPlaneConfigurationSummary.kt` |
 | `ControlPlaneSources` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/ControlPlaneSources.kt` |
+| `IncomingMessageRejectedException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/IncomingMessageRejectedException.kt` |
 | `InvitationMailbox` | object | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/InvitationMailbox.kt` |
 | `LocalIdentityUnavailableException` | class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/LocalIdentityUnavailableException.kt` |
 | `LocalMailboxCredential` | data class | `commonMain` | `feature/messaging/src/commonMain/kotlin/com/cbgm/sparrow/feature/messaging/domain/model/LocalMailboxCredential.kt` |

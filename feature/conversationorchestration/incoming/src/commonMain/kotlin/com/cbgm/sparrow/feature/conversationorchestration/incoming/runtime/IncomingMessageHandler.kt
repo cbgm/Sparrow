@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.protocol.handler
+package com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime
 
 /**
  * Application boundary for a transport message that is ready to be decoded.

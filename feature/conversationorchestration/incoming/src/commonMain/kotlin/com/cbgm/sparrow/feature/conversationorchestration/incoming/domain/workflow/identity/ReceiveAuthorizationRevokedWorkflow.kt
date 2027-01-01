@@ -7,10 +7,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.IncomingAuthorizationRevocationDecision
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.decideIncomingAuthorizationRevocation
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.DirectChatAuthorizationRevocationProtocol
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeBinding
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeBindingUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.InvalidateIdentityExchangeUseCase
-import com.cbgm.sparrow.protocol.authorization.DirectChatAuthorizationRevocationProtocol
 import kotlin.reflect.KClass
 
 /**

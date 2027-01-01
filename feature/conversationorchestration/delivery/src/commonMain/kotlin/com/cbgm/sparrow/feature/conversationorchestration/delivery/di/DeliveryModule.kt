@@ -37,6 +37,9 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbo
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingPacketTransportPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingRecipientRoutingResolver
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingTransportPayloadFactory
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.packet.DispatchingProtocolPacketHandler
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.packet.ProtocolPacketHandler
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.packet.TypedProtocolPacketHandler
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.routing.GroupRoutingResolver
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.routing.GroupTransportKeyResolver
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
@@ -49,7 +52,6 @@ import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SendEncodedTransportUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.outbox.PersistentOutboxProcessor
-import com.cbgm.sparrow.protocol.handler.TypedProtocolPacketHandler
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.factoryOf
@@ -141,6 +143,7 @@ private fun Module.registerOutbox() {
     }
     singleOf(::CoverEnvelopeSealer) { bind<DecoySealer>() }
     singleOf(::CoverPacketHandler) { bind<TypedProtocolPacketHandler>() }
+    single<ProtocolPacketHandler> { DispatchingProtocolPacketHandler(handlers = getAll<TypedProtocolPacketHandler>()) }
     single<OutboxProcessor> {
         val sender = get<OutgoingPacketSender>()
         PersistentOutboxProcessor(
