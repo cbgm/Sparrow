@@ -64,8 +64,12 @@ Run `androidApp` from Android Studio. On startup:
 
 ## iOS note
 
-A shared iOS framework and Xcode host exist, but this is **not a usable first-build path**. Important platform
-implementations and runtime wiring are still incomplete. Do not use an iOS build as a feature-validation target.
+Nobody on the team has a Mac, so the iOS app is built by GitHub Actions (`.github/workflows/ios.yml`) on a Mac runner:
+a debug build on pushes to `feature/xcode_check`, release builds on `release/*` branches and `v*` tags. It produces an
+unsigned `.ipa`, which Sideloadly (Windows) signs with an Apple ID and installs over USB. A free Apple ID gives no App
+Group, so sharing into Sparrow then uses the clipboard (see [Sharing](../features/share.md)). Debug builds show
+diagnostics on screen and write crashes to `Documents/last-crash.txt`, which the app offers to copy at the next start.
+The app runs in portrait only, on iPhone and iPad.
 
 ## Build cache and generated architecture docs
 

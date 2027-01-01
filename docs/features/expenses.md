@@ -185,5 +185,4 @@ a closed board are deleted as well.
 
 ## Platform notes
 
-The feature is used on Android. The iOS source sets contain text recognition and secure storage
-implementations, but the iOS app as a whole is not runnable yet.
+The feature works on Android and iOS.

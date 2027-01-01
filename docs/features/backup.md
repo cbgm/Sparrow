@@ -63,10 +63,13 @@ sequenceDiagram
 ## Restoring
 
 Restoring belongs to this module as well. It only runs on a fresh install, so nothing has to be merged. On the welcome
-page the user enters phone number and name, taps **Restore** and picks the file with the system file picker
-(`OpenDocumentLauncher` in `:core:ui`, Android's "open document"). The file is read in place, never copied; backups
-saved in cloud storage work too. `OnboardingRoute` shows `BackupRestoreDialogs` (picker, password, progress) and the
-phone verification it shares with creating a new identity.
+page the user taps **Restore** and picks the file with the system file picker (`OpenDocumentLauncher` in `:core:ui`,
+Android's "open document", the document picker on iOS). The file is read in place, never copied; backups saved in cloud
+storage work too. A full backup carries the phone number and name of its owner (`BackupOwner` in the manifest), so
+nothing has to be typed; for an older backup without them the number and name typed on the page are used, and without
+a number the restore stops and asks for it. `OnboardingRoute` shows `BackupRestoreDialogs` (picker, password,
+progress) and the phone verification it shares with creating a new identity. A restored identity skips the key-feature
+tour (`OnboardingUiEvent.IdentityRestored`).
 
 ```mermaid
 sequenceDiagram
@@ -100,9 +103,12 @@ sequenceDiagram
   phone is verified.
 - **After it**, the file is read a second time (`BackupRestoreDataSource`): its group keys are handed back to
   `RestoreBackupDataUseCase`, which stores them with membership's `RestoreGroupKeysUseCase`; settings are added where this device has none yet (`SparrowDataStore.putMissing`), files are written encrypted
-  through `LocalDataSnapshot`, and the database is re-encrypted with this device's key into `sparrow.db.restored`. The
-  progress dialog follows the bytes read.
-- `restartApp()` (`AppRestarter`) starts the app again in a new process. On the way up, `EncryptedDatabaseDriver` moves
+  through `LocalDataSnapshot`, and the database is re-encrypted with this device's key into `sparrow.db.restored`.
+  Meanwhile `BackupRestoreProgressScreen` covers the whole screen: the Sparrow mark (`SparrowMarkProgress`) fills from
+  the bottom with the bytes read, with the number of chats and the percentage below.
+- `restartApp()` (`AppRestarter`) starts the app again: in a new process on Android; iOS lets no app start itself, so
+  `IosAppRestarter` reloads it in place (`AppReload.kt`: Koin stopped, the application scope cancelled, the database
+  closed, the screen built anew). On the way up, `EncryptedDatabaseDriver` moves
   `sparrow.db.restored` in place (`DatabaseFiles.swapInRestored`) before Room opens it.
 - If putting back the data fails, the identity stays restored and the user continues without the chats.
 - Older identity-only backups are recognized by their missing header and opened by `IdentityOnlyBackupCodec`; they
@@ -111,4 +117,5 @@ sequenceDiagram
   `RepairIdentityFromBackupUseCase` reads the keys of either kind with `BackupRepository.readIdentityKeys` and stores them
   with identity's `RepairIdentityKeysUseCase`; **Reset** uses identity's `RecoverIncompleteIdentityUseCase`.
 
-Backups are Android-only for now; iOS reports that they are not available.
+Backups work on Android and iOS. On iOS a backup saved into a folder picked in Files is written to a temporary file
+first and moved into place with `NSFileCoordinator` (`IosBackupDocumentDataSource`).

@@ -46,6 +46,14 @@ Settings exposes semantic-search/message-safety controls and their model/downloa
 
 Settings links to `AttachmentStorageRoute` and per-conversation `AttachmentManagementRoute`. Media/files are observed through the attachment repository and can be removed locally without changing the remote message protocol content.
 
+## Developer menu: clear local data
+
+**Clear local data** (`ClearLocalDataUseCase`) puts every setting back to how it was after installing, on screen at
+once: language (the phone's again) and colour style (like the phone), developer mode, the blocklist and blocking of
+unknown invitations, how new contacts get the identity, semantic search, message safety, voice transcription, the app
+lock timeout and its limit of wrong patterns. It keeps the app lock patterns (removing them would switch the lock off),
+the servers and the connection mode chosen during onboarding. A hint confirms it.
+
 ## Network/developer diagnostics
 
 Network/developer UI exposes Control Plane/node state, connection diagnostics and persisted developer error logs with timestamps/clear actions. The exact source inventory is available in the generated `:feature:settings` module page.

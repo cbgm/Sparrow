@@ -24,7 +24,7 @@ Install:
 2. Android Studio and the Android SDK.
 3. JDK 17.
 4. Docker Desktop.
-5. Xcode only if you want to inspect the unfinished iOS host.
+5. Xcode is not needed: the iOS app is built by GitHub Actions (see [First build](first-build.md#ios-note)).
 
 The Android app can be developed normally on macOS. The server installer (`server/installer`, Control Plane +
 Community Node) opens the same window on Windows, macOS and Linux; it needs Python 3.9+ with Tk (on Linux usually

@@ -37,7 +37,9 @@ Key types:
 - `SendPhoneVerificationCodeUseCase`, `ConfirmPhoneVerificationCodeUseCase`
 - `PhoneVerificationRepository` and `PhoneVerificationStep` (`CodeSent`, `CodeReceived`,
   `Verified(token)`)
-- `FirebasePhoneVerificationRepository` (Android)
+- `FirebasePhoneVerificationRepository` (Android), `IosPhoneVerificationRepository` (iOS, through the Firebase iOS SDK
+  in `iosApp/iosApp/FirebasePhoneSignIn.swift`; the first request is tried once more after 1.5 seconds, because
+  Firebase often fails it right after start)
 
 `PhoneVerificationRepository.sendCode(...)` returns a `Flow<Result<PhoneVerificationStep>>`; the
 Android implementation wraps Firebase phone authentication in a `callbackFlow`. After the code is
@@ -75,7 +77,6 @@ Debug builds: `DEBUG_SMS_CODE` in `local.properties` switches Firebase to test m
 number. There is no way to skip the verification, in debug builds neither; testers use Firebase test numbers. See
 [Local development](../development/local-development.md).
 
-iOS has no `PhoneVerificationRepository` implementation yet.
 
 ## Identity exchange
 
@@ -118,4 +119,4 @@ Important classes include:
 
 ## Platform status
 
-Android has the production-shaped private-key/backup platform implementations. iOS source-set adapters exist for several contracts, but the iOS application as a whole remains incomplete and should not be described as Android-parity.
+Keys, backups and phone verification work on Android and iOS: private keys in the Android Keystore or the iOS Keychain, phone verification through Firebase on both.

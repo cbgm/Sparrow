@@ -513,7 +513,7 @@ The exact GitHub workflow must remain the source of truth for automated release 
 sparrow-server.zip
 ```
 
-plus its checksum when produced by release automation. Android APK/AAB assets and checksums should correspond to the exact tagged commit. Do not document or publish the separately built `server/control-plane-directory` installer as part of the normal unified runtime bundle.
+plus its checksum when produced by release automation. Android APK/AAB assets and checksums should correspond to the exact tagged commit. The unsigned iPhone app (`sparrow-<version>-unsigned.ipa`) is built by `ios.yml`, next to `release.yml` so the Mac build never holds up the release, and added to the GitHub release with its line in `SHA256SUMS.txt` once `release.yml` has published it; on `release/*` branches it is a workflow artifact only. Do not document or publish the separately built `server/control-plane-directory` installer as part of the normal unified runtime bundle.
 
 ## Release verification checklist
 

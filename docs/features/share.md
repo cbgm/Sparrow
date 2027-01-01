@@ -1,7 +1,7 @@
 # Sharing into Sparrow
 
 `:feature:share` lets the user share photos, videos, files and text from other apps into a Sparrow
-chat (Android). Nothing is sent automatically: the shared content lands in the chat's composer and
+chat, on Android and iOS. Nothing is sent automatically: the shared content lands in the chat's composer and
 the user sends it like any other message.
 
 ## How the user uses it
@@ -28,7 +28,8 @@ the user sends it like any other message.
   files. Sparrow does not offer itself when the user shares out of Sparrow.
 - The waiting share lives in memory only: if the app is closed before a chat is picked, it is gone
   (its copies are removed with the other unused composer copies at the next start).
-- iOS has no share target yet.
+- iOS without an App Group (see below) hands items over through the clipboard, which holds them in memory: at most
+  50 MB in total, larger items are left out. iOS also asks once whether Sparrow may paste from the share extension.
 
 ## Model
 
@@ -48,6 +49,15 @@ the user sends it like any other message.
   locked app with a waiting share also goes straight to *Send to*.
 - `ShareTargetViewModel` resolves the picked target (a contact's chat is opened through
   orchestration), calls `AssignPendingShareUseCase(conversationId)` and opens the chat.
+- On iOS the share extension `SparrowShare` (`iosApp/ShareExtension/ShareViewController.swift`) copies the items into
+  the App Group folder `share/` (`group.com.cbgm.sparrow`; the name is read from the install's provisioning profile,
+  because Sideloadly may register its own) and opens Sparrow through `sparrow-share://receive`. A free Apple ID gets no
+  App Group: then the items go on the clipboard instead, behind a marker item, local to the device and expiring after
+  five minutes. `ShareHandoff.swift` picks them up from either place, checks the clipboard only for that marker, moves
+  the files to the app's temporary folder and calls `handleSharedContent`, which starts `ReceiveSharedContentUseCase`.
+  iOS lets the app read the clipboard only once it is in front, so an expected share is looked for again up to four
+  times, half a second apart, before it counts as missing. "Open in Sparrow" from Files goes through
+  `ShareHandoff.receiveOpened`.
 - `ConversationComposerController` takes the share for its chat (`TakePendingShareUseCase`, which
   waits until all attachments are copied) after restoring the draft and saves the draft at once.
 - `DiscardPendingShareUseCase` and `RemovePendingShareMediaUseCase` delete the copies that are
