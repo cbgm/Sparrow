@@ -47,6 +47,8 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.CompleteIncomingGroupD
 import com.cbgm.sparrow.feature.membership.domain.usecase.CompleteIncomingGroupRemovalUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.CompleteIncomingGroupWelcomeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ConfirmGroupMembershipIdentityUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.CreateGroupActivationAcknowledgementUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.CreateGroupReadyAcknowledgementUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeclineGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DecryptGroupMessageUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeleteGroupKeysUseCase
@@ -88,7 +90,6 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.ResolveGroupTransportE
 import com.cbgm.sparrow.feature.membership.domain.usecase.RestoreGroupKeysUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.RotateGroupKeyAfterAdminLeftUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.SecureGroupMessageUseCase
-import com.cbgm.sparrow.feature.membership.domain.usecase.SendGroupReadyAcknowledgementUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.StartGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.TransferGroupAdminAndLeaveUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.UpdateOwnGroupPhoneNumberUseCase
@@ -153,10 +154,11 @@ val membershipModule =
         singleOf(::RotateGroupKeyAfterAdminLeftUseCase)
         singleOf(::AuthorizeIncomingGroupWelcomeUseCase)
         singleOf(::CompleteIncomingGroupWelcomeUseCase)
-        singleOf(::SendGroupReadyAcknowledgementUseCase)
+        singleOf(::CreateGroupReadyAcknowledgementUseCase)
         singleOf(::AuthorizeIncomingGroupRemovalUseCase)
         singleOf(::AuthorizeIncomingGroupActivationUseCase)
         singleOf(::ApplyIncomingGroupActivationUseCase)
+        singleOf(::CreateGroupActivationAcknowledgementUseCase)
         singleOf(::CompleteIncomingGroupRemovalUseCase)
         singleOf(::AuthorizeIncomingGroupDeletionUseCase)
         singleOf(::CompleteIncomingGroupDeletionUseCase)

@@ -7,16 +7,14 @@ import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
+import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
 
 /** Validates and applies only Membership-owned state for an incoming activation. */
 internal class GroupIncomingActivationDataSource(
     private val securityStore: GroupSecurityStoreDataSource,
     private val membershipStore: GroupMembershipStoreDataSource,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
     private val groupMembershipLock: GroupMembershipLock
 ) {
     suspend fun authorize(
@@ -104,14 +102,17 @@ internal class GroupIncomingActivationDataSource(
                 phoneNumber = packet.member.phoneNumber ?: oldKey?.phoneNumber
             )
         )
-        if (packet.activationRound > GroupMemberActivatedPacket.FINAL_ROUND) {
-            val acknowledgement = groupMembershipPacketDataSource.createMemberActivationAcknowledgement(
-                activationPacket = packet,
-                acknowledgedAtEpochMilliseconds = receivedAtEpochMilliseconds,
-                memberSigningKeyPair = localIdentity.signingKeyPair
-            ).getOrThrow()
-            enqueueProtocolPacket(ownerContactId, acknowledgement).getOrThrow()
-        }
         false
     }
+
+    suspend fun createAcknowledgement(
+        packet: GroupMemberActivatedPacket,
+        acknowledgedAtEpochMilliseconds: Long,
+        localIdentity: LocalGroupIdentity
+    ): GroupMemberActivationAcknowledgementPacket =
+        groupMembershipPacketDataSource.createMemberActivationAcknowledgement(
+            activationPacket = packet,
+            acknowledgedAtEpochMilliseconds = acknowledgedAtEpochMilliseconds,
+            memberSigningKeyPair = localIdentity.signingKeyPair
+        ).getOrThrow()
 }

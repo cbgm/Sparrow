@@ -108,7 +108,8 @@ Welcome/activation:
 - `OpenIncomingGroupWelcomeUseCase`
 - `PersistIncomingGroupWelcomeUseCase`
 - `CompleteIncomingGroupWelcomeUseCase`
-- `SendGroupReadyAcknowledgementUseCase`
+- `CreateGroupReadyAcknowledgementUseCase`
+- `CreateGroupActivationAcknowledgementUseCase`
 - `ReceiveGroupReadyAcknowledgementUseCase`
 - `AuthorizeIncomingGroupActivationUseCase`
 - `ApplyIncomingGroupActivationUseCase`

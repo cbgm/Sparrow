@@ -295,13 +295,12 @@ internal class FakeGroupMembershipRepository(
         epoch: Int
     ): Result<GroupIncomingWelcomeAuthorization?> = error(NOT_USED)
 
-    override suspend fun sendGroupReadyAcknowledgement(
+    override suspend fun createGroupReadyAcknowledgement(
         groupId: String,
         epoch: Int,
         welcomePacketId: String,
-        recipientContactId: String,
         localIdentity: LocalGroupIdentity
-    ): Result<Unit> = error(NOT_USED)
+    ): Result<GroupReadyAcknowledgementPacket> = error(NOT_USED)
 
     override suspend fun completeIncomingWelcome(
         groupId: String,
@@ -328,6 +327,12 @@ internal class FakeGroupMembershipRepository(
         receivedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
     ): Result<Boolean> = error(NOT_USED)
+
+    override suspend fun createGroupActivationAcknowledgement(
+        packet: GroupMemberActivatedPacket,
+        acknowledgedAtEpochMilliseconds: Long,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupMemberActivationAcknowledgementPacket> = error(NOT_USED)
 
     override suspend fun authorizeIncomingGroupRemoval(
         packet: GroupMemberRemovedPacket,

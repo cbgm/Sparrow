@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5387**
+- Declarations detected: **5388**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -3642,7 +3642,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `RemoveGroupMemberUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/RemoveGroupMemberUseCase.kt` |
 | `ResolveGroupTransportEncryptionPublicKeyUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/ResolveGroupTransportEncryptionPublicKeyUseCase.kt` |
 | `RotateGroupKeyAfterAdminLeftUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/RotateGroupKeyAfterAdminLeftUseCase.kt` |
-| `SendGroupReadyAcknowledgementUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/SendGroupReadyAcknowledgementUseCase.kt` |
 | `StartGroupMembershipUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/StartGroupMembershipUseCase.kt` |
 | `TransferGroupAdminAndLeaveUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/TransferGroupAdminAndLeaveUseCase.kt` |
 | `WasGroupMembershipDeletedUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/WasGroupMembershipDeletedUseCase.kt` |
@@ -3681,6 +3680,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GroupMemberPhoneNumberUpdate` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/GroupMemberPhoneNumberUpdate.kt` |
 | `LocalGroupIdentity` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/LocalGroupIdentity.kt` |
 | `AnnounceGroupPhoneNumberUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/AnnounceGroupPhoneNumberUseCase.kt` |
+| `CreateGroupActivationAcknowledgementUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/CreateGroupActivationAcknowledgementUseCase.kt` |
+| `CreateGroupReadyAcknowledgementUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/CreateGroupReadyAcknowledgementUseCase.kt` |
 | `DecryptGroupMessageUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/DecryptGroupMessageUseCase.kt` |
 | `DeleteGroupKeysUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/DeleteGroupKeysUseCase.kt` |
 | `ExportGroupKeysUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/ExportGroupKeysUseCase.kt` |

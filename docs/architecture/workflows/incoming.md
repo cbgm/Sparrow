@@ -519,7 +519,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupMemberActivation`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupMemberActivationWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `GetTrustedGroupAuthorityUseCase`, `AuthorizeIncomingGroupActivationUseCase`, `ResolveSigningIdentityContactUseCase`, `ApplyIncomingGroupActivationUseCase`, `FindMemberDisplayNameUseCase`, `RecordRemoteGroupMemberAddedUseCase`, `ActivateRemoteGroupParticipantUseCase`
+- **Uses:** `WorkflowEngine`, `GetTrustedGroupAuthorityUseCase`, `AuthorizeIncomingGroupActivationUseCase`, `ResolveSigningIdentityContactUseCase`, `ApplyIncomingGroupActivationUseCase`, `CreateGroupActivationAcknowledgementUseCase`, `EnqueueProtocolPacketUseCase`, `FindMemberDisplayNameUseCase`, `RecordRemoteGroupMemberAddedUseCase`, `ActivateRemoteGroupParticipantUseCase`
 
 ```text
 LoadOwner -> AuthorizeActivation -> [ResolveMemberContact] -> ApplyActivation, then
@@ -628,7 +628,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `IncomingCommand.ReceiveGroupWelcome`
 - **Source:** `feature/conversationorchestration/incoming/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/incoming/domain/workflow/membership/ReceiveGroupWelcomeWorkflow.kt`
 - **Lock:** none
-- **Uses:** `AuthorizeIncomingGroupWelcomeUseCase`, `GetTrustedGroupAuthorityUseCase`, `OpenIncomingGroupWelcomeUseCase`, `RecordGroupConversationWelcomeRestartUseCase`, `InstallGroupConversationWelcomeUseCase`, `GetGroupParticipantIdsUseCase`, `ResolveIncomingPeerContactsUseCase`, `PersistIncomingGroupWelcomeUseCase`, `FindMemberDisplayNameUseCase`, `EstablishMutualIdentityUseCase`, `SendGroupReadyAcknowledgementUseCase`, `CompleteIncomingGroupWelcomeUseCase`, `RotateGroupKeyAfterAdminLeftUseCase`
+- **Uses:** `AuthorizeIncomingGroupWelcomeUseCase`, `GetTrustedGroupAuthorityUseCase`, `OpenIncomingGroupWelcomeUseCase`, `RecordGroupConversationWelcomeRestartUseCase`, `InstallGroupConversationWelcomeUseCase`, `GetGroupParticipantIdsUseCase`, `ResolveIncomingPeerContactsUseCase`, `PersistIncomingGroupWelcomeUseCase`, `FindMemberDisplayNameUseCase`, `EstablishMutualIdentityUseCase`, `CreateGroupReadyAcknowledgementUseCase`, `EnqueueProtocolPacketUseCase`, `CompleteIncomingGroupWelcomeUseCase`, `RotateGroupKeyAfterAdminLeftUseCase`
 
 ```text
 AuthorizeWelcome -> LoadAuthority -> OpenWelcome -> RecordRestart -> ResolveMemberContacts -> PersistWelcome

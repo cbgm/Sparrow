@@ -123,14 +123,13 @@ internal class GroupMembershipRepositoryImpl(
         incomingWelcome.authorize(groupId, senderContactId, packetId, epoch)
     }
 
-    override suspend fun sendGroupReadyAcknowledgement(
+    override suspend fun createGroupReadyAcknowledgement(
         groupId: String,
         epoch: Int,
         welcomePacketId: String,
-        recipientContactId: String,
         localIdentity: LocalGroupIdentity
-    ): Result<Unit> = safeSuspendCall(logFailure = false) {
-        readyAcknowledgement.send(groupId, epoch, welcomePacketId, recipientContactId, localIdentity = localIdentity)
+    ): Result<GroupReadyAcknowledgementPacket> = safeSuspendCall(logFailure = false) {
+        readyAcknowledgement.create(groupId, epoch, welcomePacketId, localIdentity = localIdentity)
     }
 
     override suspend fun completeIncomingWelcome(
@@ -171,6 +170,14 @@ internal class GroupMembershipRepositoryImpl(
             receivedAtEpochMilliseconds,
             localIdentity = localIdentity
         )
+    }
+
+    override suspend fun createGroupActivationAcknowledgement(
+        packet: GroupMemberActivatedPacket,
+        acknowledgedAtEpochMilliseconds: Long,
+        localIdentity: LocalGroupIdentity
+    ): Result<GroupMemberActivationAcknowledgementPacket> = safeSuspendCall(logFailure = false) {
+        incomingActivation.createAcknowledgement(packet, acknowledgedAtEpochMilliseconds, localIdentity = localIdentity)
     }
 
     override suspend fun authorizeIncomingGroupRemoval(

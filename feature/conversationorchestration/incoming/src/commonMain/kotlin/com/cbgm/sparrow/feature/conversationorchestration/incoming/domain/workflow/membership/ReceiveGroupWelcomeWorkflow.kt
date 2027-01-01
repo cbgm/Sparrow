@@ -18,10 +18,12 @@ import com.cbgm.sparrow.feature.membership.domain.model.OpenedIncomingGroupWelco
 import com.cbgm.sparrow.feature.membership.domain.model.welcomePersistedAt
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeIncomingGroupWelcomeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.CompleteIncomingGroupWelcomeUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.CreateGroupReadyAcknowledgementUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.OpenIncomingGroupWelcomeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.PersistIncomingGroupWelcomeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.RotateGroupKeyAfterAdminLeftUseCase
-import com.cbgm.sparrow.feature.membership.domain.usecase.SendGroupReadyAcknowledgementUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import kotlin.reflect.KClass
 
 /**
@@ -44,7 +46,8 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
     private val persistIncomingGroupWelcome: PersistIncomingGroupWelcomeUseCase,
     private val findMemberDisplayName: FindMemberDisplayNameUseCase,
     private val establishMutualIdentity: EstablishMutualIdentityUseCase,
-    private val sendGroupReadyAcknowledgement: SendGroupReadyAcknowledgementUseCase,
+    private val createGroupReadyAcknowledgement: CreateGroupReadyAcknowledgementUseCase,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
     private val completeIncomingGroupWelcome: CompleteIncomingGroupWelcomeUseCase,
     private val rotateGroupKeyAfterAdminLeft: RotateGroupKeyAfterAdminLeftUseCase
 ) : WorkflowStateMachine<
@@ -160,12 +163,9 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
                 Outcome.Advanced(step.welcome)
             }
             is Step.SendReadyAcknowledgement -> {
-                sendGroupReadyAcknowledgement(
-                    packet.groupId,
-                    packet.epoch,
-                    packet.packetId,
-                    context.contactId
-                ).getOrThrow()
+                val acknowledgement =
+                    createGroupReadyAcknowledgement(packet.groupId, packet.epoch, packet.packetId).getOrThrow()
+                enqueueProtocolPacket(context.contactId, acknowledgement).getOrThrow()
                 Outcome.Advanced(step.welcome)
             }
             is Step.CompleteWelcome -> {

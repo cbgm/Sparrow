@@ -17,6 +17,9 @@ import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetTrustedGroupAuthorityUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ApplyIncomingGroupActivationUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeIncomingGroupActivationUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.CreateGroupActivationAcknowledgementUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import kotlin.reflect.KClass
 
@@ -32,6 +35,8 @@ class ReceiveGroupMemberActivationWorkflow internal constructor(
     private val authorizeIncomingGroupActivation: AuthorizeIncomingGroupActivationUseCase,
     private val resolveSigningIdentityContact: ResolveSigningIdentityContactUseCase,
     private val applyIncomingGroupActivation: ApplyIncomingGroupActivationUseCase,
+    private val createGroupActivationAcknowledgement: CreateGroupActivationAcknowledgementUseCase,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
     private val findMemberDisplayName: FindMemberDisplayNameUseCase,
     private val recordRemoteGroupMemberAdded: RecordRemoteGroupMemberAddedUseCase,
     private val activateRemoteGroupParticipant: ActivateRemoteGroupParticipantUseCase
@@ -134,11 +139,19 @@ class ReceiveGroupMemberActivationWorkflow internal constructor(
                 memberContactId = step.memberContactId,
                 receivedAtEpochMilliseconds = context.receivedAtEpochMilliseconds
             ).getOrThrow()
-        return if (appliedLocal) {
-            Outcome.AppliedForLocalMember
-        } else {
-            Outcome.AppliedForMember(requireNotNull(step.memberContactId))
-        }
+        if (appliedLocal) return Outcome.AppliedForLocalMember
+        acknowledgeActivation(step.command)
+        return Outcome.AppliedForMember(requireNotNull(step.memberContactId))
+    }
+
+    private suspend fun acknowledgeActivation(command: IncomingCommand.ReceiveGroupMemberActivation) {
+        if (command.packet.activationRound == GroupMemberActivatedPacket.FINAL_ROUND) return
+        val acknowledgement =
+            createGroupActivationAcknowledgement(
+                packet = command.packet,
+                acknowledgedAtEpochMilliseconds = command.context.receivedAtEpochMilliseconds
+            ).getOrThrow()
+        enqueueProtocolPacket(command.context.contactId, acknowledgement).getOrThrow()
     }
 
     private fun afterAppliedForMember(
