@@ -10,12 +10,12 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/media` |
 | Build file | `feature/media/build.gradle.kts` |
-| Kotlin files | 99 |
-| Production Kotlin files | 95 |
+| Kotlin files | 110 |
+| Production Kotlin files | 106 |
 | Test Kotlin files | 4 |
 | Resource files | 2 |
 | Direct dependencies | 2 |
-| Direct dependents | 12 |
+| Direct dependents | 13 |
 
 ## Source sets
 
@@ -40,6 +40,7 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:media:filebrowser`](../modules/feature-media-filebrowser.md)
 - [`:feature:payment`](../modules/feature-payment.md)
 - [`:feature:polls`](../modules/feature-polls.md)
+- [`:feature:share`](../modules/feature-share.md)
 - [`:feature:voice`](../modules/feature-voice.md)
 - [`:navigation`](../modules/navigation.md)
 - [`:shared`](../modules/shared.md)

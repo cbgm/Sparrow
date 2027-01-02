@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
 
-import com.cbgm.sparrow.core.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomePacketIds
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipHandshake
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
@@ -15,11 +15,11 @@ class FindReadyAcknowledgedMembershipUseCase(
 ) {
     suspend operator fun invoke(
         memberContactId: String,
-        packet: GroupReadyAcknowledgementPacket
+        acknowledgement: GroupReadyAcknowledgement
     ): Result<MembershipHandshake?> =
         safeSuspendCall(logFailure = false) {
-            GroupWelcomePacketIds.sourceIdOf(packet.welcomePacketId, packet.groupId, packet.epoch)
+            GroupWelcomePacketIds.sourceIdOf(acknowledgement.welcomePacketId, acknowledgement.groupId, acknowledgement.epoch)
                 ?.let { sourceId -> repository.getHandshake(sourceId).getOrThrow() }
-                ?.takeIf { handshake -> handshake.isActiveMembershipOf(packet.groupId, memberContactId) }
+                ?.takeIf { handshake -> handshake.isActiveMembershipOf(acknowledgement.groupId, memberContactId) }
         }
 }

@@ -9,15 +9,11 @@ import com.cbgm.sparrow.core.packet.DirectChatAuthorizationRevokedPacket
 import com.cbgm.sparrow.core.packet.GroupAvatarUpdatedPacket
 import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
 import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
-import com.cbgm.sparrow.core.packet.GroupCreatedPacket
 import com.cbgm.sparrow.core.packet.GroupDescriptionUpdatedPacket
 import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
-import com.cbgm.sparrow.core.packet.GroupMemberActivationAcknowledgementPacket
 import com.cbgm.sparrow.core.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.core.packet.GroupPinUpdatedPacket
-import com.cbgm.sparrow.core.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.core.packet.GroupTitleUpdatedPacket
 import com.cbgm.sparrow.core.packet.GroupVerificationReceiptPacket
 import com.cbgm.sparrow.core.packet.GroupVerificationSnapshotPacket
@@ -34,6 +30,10 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteReceipt
 import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
+import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
+import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 
 /**
  * Every incoming packet job orchestration starts internally, from a runtime observer or another workflow.
@@ -110,10 +110,10 @@ sealed interface IncomingCommand : WorkflowCommand {
         val packet: ChatMessagePacket
     ) : IncomingCommand
 
-    /** Applies a received [GroupMemberActivationAcknowledgementPacket]; started by the packet dispatchers. */
+    /** Applies a received [GroupMemberActivationAcknowledgement]; started by the packet dispatchers. */
     data class ReceiveGroupActivationAcknowledgement(
         val context: IncomingPacketContext,
-        val packet: GroupMemberActivationAcknowledgementPacket
+        val acknowledgement: GroupMemberActivationAcknowledgement
     ) : IncomingCommand
 
     /** Applies a received [GroupAvatarUpdatedPacket]; started by the packet dispatchers. */
@@ -170,10 +170,10 @@ sealed interface IncomingCommand : WorkflowCommand {
         val packet: GroupMemberPhoneNumberChangedPacket
     ) : IncomingCommand
 
-    /** Applies a received [GroupMemberActivatedPacket]; started by the packet dispatchers. */
+    /** Applies a received [GroupMemberActivation]; started by the packet dispatchers. */
     data class ReceiveGroupMemberActivation(
         val context: IncomingPacketContext,
-        val packet: GroupMemberActivatedPacket
+        val activation: GroupMemberActivation
     ) : IncomingCommand
 
     /** Applies a received [GroupMemberRemovedPacket]; started by the packet dispatchers. */
@@ -194,10 +194,10 @@ sealed interface IncomingCommand : WorkflowCommand {
         val packet: GroupPinUpdatedPacket
     ) : IncomingCommand
 
-    /** Applies a received [GroupReadyAcknowledgementPacket]; started by the packet dispatchers. */
+    /** Applies a received [GroupReadyAcknowledgement]; started by the packet dispatchers. */
     data class ReceiveGroupReadyAcknowledgement(
         val context: IncomingPacketContext,
-        val packet: GroupReadyAcknowledgementPacket
+        val acknowledgement: GroupReadyAcknowledgement
     ) : IncomingCommand
 
     /** Applies a received [GroupTitleUpdatedPacket]; started by the packet dispatchers. */
@@ -206,10 +206,10 @@ sealed interface IncomingCommand : WorkflowCommand {
         val packet: GroupTitleUpdatedPacket
     ) : IncomingCommand
 
-    /** Applies a received [GroupCreatedPacket]; started by the packet dispatchers. */
+    /** Applies a received [GroupWelcome]; started by the packet dispatchers. */
     data class ReceiveGroupWelcome(
         val context: IncomingPacketContext,
-        val packet: GroupCreatedPacket
+        val groupWelcome: GroupWelcome
     ) : IncomingCommand
 
     /** Applies a received [IdentityAcknowledgementPacket]; started by the packet dispatchers. */

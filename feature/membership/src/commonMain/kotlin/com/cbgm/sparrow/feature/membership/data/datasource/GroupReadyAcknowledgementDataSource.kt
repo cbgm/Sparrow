@@ -27,6 +27,6 @@ internal class GroupReadyAcknowledgementDataSource(
             keyConfirmation = GroupKeyConfirmationMapper.create(cryptoHash, groupId, epoch, groupKey),
             memberSigningKeyPair = localIdentity.signingKeyPair
         ).getOrThrow()
-        pendingGroupPacketLocalDataSource.save(recipientContactId, acknowledgement).getOrThrow()
+        pendingGroupPacketLocalDataSource.saveMessage(recipientContactId, acknowledgement).getOrThrow()
     }
 }

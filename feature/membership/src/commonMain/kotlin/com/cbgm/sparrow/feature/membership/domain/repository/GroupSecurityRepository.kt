@@ -3,9 +3,9 @@ package com.cbgm.sparrow.feature.membership.domain.repository
 import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
-import com.cbgm.sparrow.core.packet.GroupCreatedPacket
 import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
+import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomeMemberKey
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
 import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessageDto
@@ -22,7 +22,7 @@ interface GroupSecurityRepository {
     fun createKeyConfirmation(groupId: String, epoch: Int, groupKey: ByteArray): Result<ByteArray>
 
     suspend fun openWelcome(
-        packet: GroupCreatedPacket,
+        welcome: GroupWelcome,
         senderContactId: String,
         expectedOwnerEncryptionPublicKey: ByteArray,
         expectedOwnerSigningPublicKey: ByteArray,

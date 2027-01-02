@@ -2,10 +2,6 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
-import com.cbgm.sparrow.core.packet.GroupCreatedPacket
-import com.cbgm.sparrow.core.packet.GroupMemberPayload
-import com.cbgm.sparrow.core.packet.GroupMembershipChangePayload
-import com.cbgm.sparrow.core.packet.GroupProtocolPayloadEncoder
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.transaction.DatabaseTransactionRunner
@@ -14,6 +10,10 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupKeyConfirmationMapper
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMember
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipChange
+import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 
 /**
  * Group epoch changes are Membership-owned. No Chats-implemented datasource or callback.
@@ -25,7 +25,7 @@ import com.cbgm.sparrow.feature.membership.data.mapper.GroupKeyConfirmationMappe
 internal class GroupEpochSecurityDataSource(
     private val groupCrypto: GroupCrypto,
     private val cryptoHash: CryptoHash,
-    private val payloadEncoder: GroupProtocolPayloadEncoder,
+    private val groupMembershipPayloadMapper: GroupMembershipPayloadMapper,
     private val securityStore: GroupSecurityStoreDataSource,
     private val groupKeyLocalDataSource: GroupKeyLocalDataSource,
     private val pendingGroupPacketLocalDataSource: PendingGroupPacketLocalDataSource,
@@ -44,11 +44,11 @@ internal class GroupEpochSecurityDataSource(
         title: String,
         createdAtEpochMilliseconds: Long,
         updatedAtEpochMilliseconds: Long,
-        memberPayloads: List<GroupMemberPayload>,
+        groupMembers: List<GroupMember>,
         memberKeys: List<GroupMemberKeyEntity>,
         recipients: List<GroupWelcomeRecipientDto>,
         localSigningKeyPair: LocalSigningKeyPair,
-        membershipChange: GroupMembershipChangePayload? = null
+        membershipChange: GroupMembershipChange? = null
     ): Result<CreatedGroupSecurityDto> =
         safeSuspendCall {
             val existingState =
@@ -81,7 +81,7 @@ internal class GroupEpochSecurityDataSource(
                     epochSignerSigningPublicKey = localSigningKeyPair.publicKey.copyOf()
                 )
 
-            val packets =
+            val welcomes =
                 recipients.associate { recipient ->
                     val wrappedGroupKey =
                         groupCrypto
@@ -89,14 +89,14 @@ internal class GroupEpochSecurityDataSource(
                                 groupKey = groupKey,
                                 recipientEncryptionPublicKey = recipient.encryptionPublicKey
                             ).getOrThrow()
-                    val unsignedPacket =
-                        GroupCreatedPacket(
+                    val unsignedWelcome =
+                        GroupWelcome(
                             packetId = "group-welcome-$groupId-${recipient.invitationId}-$nextEpoch",
                             groupId = groupId,
                             title = title,
                             createdAtEpochMilliseconds = createdAtEpochMilliseconds,
                             epoch = nextEpoch,
-                            members = memberPayloads,
+                            members = groupMembers,
                             wrappedGroupKey = wrappedGroupKey,
                             ownerSignature = UNSIGNED_PACKET_MARKER,
                             membershipChange = membershipChange
@@ -104,11 +104,11 @@ internal class GroupEpochSecurityDataSource(
                     val signature =
                         groupCrypto
                             .sign(
-                                payload = payloadEncoder.encodeWelcome(unsignedPacket),
+                                payload = groupMembershipPayloadMapper.encodeWelcome(unsignedWelcome),
                                 signingPrivateKey = localSigningKeyPair.privateKey
                             ).getOrThrow()
 
-                    recipient.contactId to unsignedPacket.copy(ownerSignature = signature)
+                    recipient.contactId to unsignedWelcome.copy(ownerSignature = signature)
                 }
 
             transactions.inTransaction {
@@ -116,7 +116,7 @@ internal class GroupEpochSecurityDataSource(
                     state = nextState,
                     memberKeys = memberKeys
                 )
-                pendingGroupPacketLocalDataSource.saveAll(packets).getOrThrow()
+                pendingGroupPacketLocalDataSource.saveMessages(welcomes).getOrThrow()
             }
 
             groupKeyLocalDataSource
@@ -125,7 +125,7 @@ internal class GroupEpochSecurityDataSource(
                     epoch = nextEpoch - 1
                 )
 
-            CreatedGroupSecurityDto(welcomePacketsByContactId = packets)
+            CreatedGroupSecurityDto(welcomesByContactId = welcomes)
         }
 
     private companion object {

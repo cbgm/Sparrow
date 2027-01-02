@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.membership.data.dto
 
-import com.cbgm.sparrow.core.packet.GroupCreatedPacket
+import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 
 internal data class GroupWelcomeRecipientDto(
     val contactId: String,
@@ -29,5 +29,5 @@ internal data class GroupWelcomeRecipientDto(
 }
 
 internal data class CreatedGroupSecurityDto(
-    val welcomePacketsByContactId: Map<String, GroupCreatedPacket>
+    val welcomesByContactId: Map<String, GroupWelcome>
 )

@@ -29,6 +29,10 @@ import com.cbgm.sparrow.core.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.core.packet.IdentityPacket
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.ReceivedPacket
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.toGroupMemberActivation
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.toGroupMemberActivationAcknowledgement
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.toGroupReadyAcknowledgement
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.toGroupWelcome
 
 /** The workflow command for a group conversation packet, or null when no group workflow handles it. */
 @Suppress("CyclomaticComplexMethod")
@@ -42,13 +46,18 @@ internal fun ReceivedPacket.toGroupCommand(): IncomingCommand? =
         is GroupVerificationReceiptPacket -> IncomingCommand.ReceiveVerificationReceipt(context, packet)
         is GroupVerificationSnapshotRequestPacket -> IncomingCommand.ReceiveVerificationSnapshotRequest(context, packet)
         is GroupVerificationSnapshotPacket -> IncomingCommand.ReceiveVerificationSnapshot(context, packet)
-        is GroupCreatedPacket -> IncomingCommand.ReceiveGroupWelcome(context, packet)
-        is GroupMemberActivatedPacket -> IncomingCommand.ReceiveGroupMemberActivation(context, packet)
+        is GroupCreatedPacket -> IncomingCommand.ReceiveGroupWelcome(context, packet.toGroupWelcome())
+        is GroupMemberActivatedPacket ->
+            IncomingCommand.ReceiveGroupMemberActivation(context, packet.toGroupMemberActivation())
         is GroupMemberRemovedPacket -> IncomingCommand.ReceiveGroupMemberRemoval(context, packet)
         is GroupConversationDeletedPacket -> IncomingCommand.ReceiveGroupDeletion(context, packet)
-        is GroupReadyAcknowledgementPacket -> IncomingCommand.ReceiveGroupReadyAcknowledgement(context, packet)
+        is GroupReadyAcknowledgementPacket ->
+            IncomingCommand.ReceiveGroupReadyAcknowledgement(context, packet.toGroupReadyAcknowledgement())
         is GroupMemberActivationAcknowledgementPacket ->
-            IncomingCommand.ReceiveGroupActivationAcknowledgement(context, packet)
+            IncomingCommand.ReceiveGroupActivationAcknowledgement(
+                context,
+                packet.toGroupMemberActivationAcknowledgement()
+            )
         is GroupLeaveRequestPacket -> IncomingCommand.ReceiveGroupLeaveRequest(context, packet)
         is GroupMemberPhoneNumberChangedPacket -> IncomingCommand.ReceiveGroupMemberPhoneNumber(context, packet)
         else -> null

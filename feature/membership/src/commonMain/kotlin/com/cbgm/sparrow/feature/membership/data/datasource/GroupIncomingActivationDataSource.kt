@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
-import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 
 /** Validates and applies only Membership-owned state for an incoming activation. */
@@ -18,7 +18,7 @@ internal class GroupIncomingActivationDataSource(
     private val groupMembershipLock: GroupMembershipLock
 ) {
     suspend fun authorize(
-        packet: GroupMemberActivatedPacket,
+        activation: GroupMemberActivation,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
@@ -27,25 +27,25 @@ internal class GroupIncomingActivationDataSource(
         check(transportMode == "SEALED_BOX") {
             "Group member activation requires encrypted transport"
         }
-        val state = securityStore.findState(packet.groupId)
+        val state = securityStore.findState(activation.groupId)
             ?: error("Group security state was not found")
-        check(state.currentEpoch == packet.epoch) {
+        check(state.currentEpoch == activation.epoch) {
             "Group member activation uses the wrong epoch"
         }
-        val admin = securityStore.findMemberKey(packet.groupId, state.currentEpoch, ownerContactId)
+        val admin = securityStore.findMemberKey(activation.groupId, state.currentEpoch, ownerContactId)
             ?: error("Group update sender is not part of the current epoch")
         check(admin.role.isGroupAdminRole()) { "Group update sender is not an admin" }
         check(admin.signingPublicKey.contentEquals(ownerSigningPublicKey)) {
             "Group admin signing identity changed"
         }
-        groupMembershipPacketDataSource.verifyMemberActivated(packet, ownerSigningPublicKey).getOrThrow()
+        groupMembershipPacketDataSource.verifyMemberActivated(activation, ownerSigningPublicKey).getOrThrow()
         val localPublicIdentity = localIdentity.publicIdentity
-        return packet.member.encryptionPublicKey.contentEquals(localPublicIdentity.encryptionPublicKey) &&
-            packet.member.signingPublicKey.contentEquals(localPublicIdentity.signingPublicKey)
+        return activation.member.encryptionPublicKey.contentEquals(localPublicIdentity.encryptionPublicKey) &&
+            activation.member.signingPublicKey.contentEquals(localPublicIdentity.signingPublicKey)
     }
 
     suspend fun apply(
-        packet: GroupMemberActivatedPacket,
+        activation: GroupMemberActivation,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
@@ -53,12 +53,12 @@ internal class GroupIncomingActivationDataSource(
         receivedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
     ): Boolean = groupMembershipLock.withLock {
-        val local = authorize(packet, ownerContactId, ownerSigningPublicKey, transportMode, localIdentity = localIdentity)
+        val local = authorize(activation, ownerContactId, ownerSigningPublicKey, transportMode, localIdentity = localIdentity)
         if (local) {
-            check(packet.activationRound == GroupMemberActivatedPacket.FINAL_ROUND) {
+            check(activation.activationRound == GroupMemberActivation.FINAL_ROUND) {
                 "Local group membership requires a final activation"
             }
-            val membership = membershipStore.findByGroupAndContact(packet.groupId, ownerContactId)
+            val membership = membershipStore.findByGroupAndContact(activation.groupId, ownerContactId)
                 ?: return@withLock true
             if (membership.status == GroupMembershipStatusDto.ACTIVE.name) return@withLock true
             check(membership.status == GroupMembershipStatusDto.WAITING_FOR_ACTIVATION.name) {
@@ -73,7 +73,7 @@ internal class GroupIncomingActivationDataSource(
                 ).name,
                 updatedAt = maxOf(
                     membership.createdAtEpochMilliseconds,
-                    packet.activatedAtEpochMilliseconds,
+                    activation.activatedAtEpochMilliseconds,
                     receivedAtEpochMilliseconds
                 )
             )
@@ -82,33 +82,33 @@ internal class GroupIncomingActivationDataSource(
         }
 
         val contactId = requireNotNull(memberContactId) { "Activated group member contact was not resolved" }
-        val oldKey = securityStore.findMemberKey(packet.groupId, packet.epoch, contactId)
+        val oldKey = securityStore.findMemberKey(activation.groupId, activation.epoch, contactId)
         if (oldKey != null) {
-            check(oldKey.encryptionPublicKey.contentEquals(packet.member.encryptionPublicKey)) {
+            check(oldKey.encryptionPublicKey.contentEquals(activation.member.encryptionPublicKey)) {
                 "Activated group member encryption key changed"
             }
-            check(oldKey.signingPublicKey.contentEquals(packet.member.signingPublicKey)) {
+            check(oldKey.signingPublicKey.contentEquals(activation.member.signingPublicKey)) {
                 "Activated group member signing key changed"
             }
         }
         securityStore.upsertMemberKey(
             GroupMemberKeyEntity(
-                groupId = packet.groupId,
-                epoch = packet.epoch,
+                groupId = activation.groupId,
+                epoch = activation.epoch,
                 contactId = contactId,
-                encryptionPublicKey = packet.member.encryptionPublicKey.copyOf(),
-                signingPublicKey = packet.member.signingPublicKey.copyOf(),
-                role = packet.member.role,
-                phoneNumber = packet.member.phoneNumber ?: oldKey?.phoneNumber
+                encryptionPublicKey = activation.member.encryptionPublicKey.copyOf(),
+                signingPublicKey = activation.member.signingPublicKey.copyOf(),
+                role = activation.member.role,
+                phoneNumber = activation.member.phoneNumber ?: oldKey?.phoneNumber
             )
         )
-        if (packet.activationRound > GroupMemberActivatedPacket.FINAL_ROUND) {
+        if (activation.activationRound > GroupMemberActivation.FINAL_ROUND) {
             val acknowledgement = groupMembershipPacketDataSource.createMemberActivationAcknowledgement(
-                activationPacket = packet,
+                activation = activation,
                 acknowledgedAtEpochMilliseconds = receivedAtEpochMilliseconds,
                 memberSigningKeyPair = localIdentity.signingKeyPair
             ).getOrThrow()
-            pendingGroupPacketLocalDataSource.save(ownerContactId, acknowledgement).getOrThrow()
+            pendingGroupPacketLocalDataSource.saveMessage(ownerContactId, acknowledgement).getOrThrow()
         }
         false
     }

@@ -10,11 +10,11 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `shared` |
 | Directory | `shared` |
 | Build file | `shared/build.gradle.kts` |
-| Kotlin files | 45 |
-| Production Kotlin files | 45 |
+| Kotlin files | 55 |
+| Production Kotlin files | 55 |
 | Test Kotlin files | 0 |
 | Resource files | 0 |
-| Direct dependencies | 41 |
+| Direct dependencies | 42 |
 | Direct dependents | 1 |
 
 ## Source sets
@@ -26,6 +26,7 @@ Generated automatically by `./gradlew architectureReport`.
 ## Dependencies
 
 - [`:core:crypto`](../modules/core-crypto.md)
+- [`:core:packet`](../modules/core-packet.md)
 - [`:core:ui`](../modules/core-ui.md)
 - [`:core:util`](../modules/core-util.md)
 - [`:data:database`](../modules/data-database.md)
@@ -62,9 +63,9 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:safety`](../modules/feature-safety.md)
 - [`:feature:search`](../modules/feature-search.md)
 - [`:feature:settings`](../modules/feature-settings.md)
+- [`:feature:share`](../modules/feature-share.md)
 - [`:feature:voice`](../modules/feature-voice.md)
 - [`:navigation`](../modules/navigation.md)
-- [`:protocol`](../modules/protocol.md)
 - [`:startup`](../modules/startup.md)
 
 ## Dependents

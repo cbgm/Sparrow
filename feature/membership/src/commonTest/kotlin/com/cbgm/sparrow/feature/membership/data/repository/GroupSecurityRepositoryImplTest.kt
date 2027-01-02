@@ -4,10 +4,7 @@ import com.cbgm.sparrow.core.crypto.hash.Sha256CryptoHash
 import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
-import com.cbgm.sparrow.core.packet.GroupCreatedPacket
-import com.cbgm.sparrow.core.packet.GroupMemberPayload
 import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.core.packet.GroupMembershipChangePayload
 import com.cbgm.sparrow.core.packet.GroupProtocolPayloadEncoder
 import com.cbgm.sparrow.data.database.dao.GroupSecurityDao
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
@@ -23,7 +20,11 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupCiphertextDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupWelcomeSecurity
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMember
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipChange
+import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,13 +39,14 @@ import kotlin.test.assertTrue
 
 class GroupSecurityRepositoryImplTest {
     private val encoder = GroupProtocolPayloadEncoder()
+    private val payloadMapper = GroupMembershipPayloadMapper()
     private val dao = InMemoryGroupSecurityDao()
     private val keyStorage = InMemoryGroupKeyStore()
     private val crypto = DeterministicGroupCrypto()
     private val groupWelcomeSecurity =
         GroupWelcomeSecurity(
             groupCrypto = crypto,
-            payloadEncoder = encoder,
+            groupMembershipPayloadMapper = payloadMapper,
             groupSecurityStore = GroupSecurityStoreDataSource(dao),
             groupKeyLocalDataSource = keyStorage
         )
@@ -53,7 +55,7 @@ class GroupSecurityRepositoryImplTest {
     private val epochSecurity = GroupEpochSecurityDataSource(
         groupCrypto = crypto,
         cryptoHash = Sha256CryptoHash(),
-        payloadEncoder = encoder,
+        groupMembershipPayloadMapper = payloadMapper,
         securityStore = GroupSecurityStoreDataSource(dao),
         groupKeyLocalDataSource = keyStorage,
         pendingGroupPacketLocalDataSource = PendingGroupPacketLocalDataSource(pendingGroupPacketDao, PlaceholderPacketCodec),
@@ -62,7 +64,7 @@ class GroupSecurityRepositoryImplTest {
     private val ownerSecurity =
         GroupOwnerSecurityDataSource(
             groupCrypto = crypto,
-            payloadEncoder = encoder,
+            groupMembershipPayloadMapper = payloadMapper,
             securityStore = GroupSecurityStoreDataSource(dao),
             groupKeyLocalDataSource = keyStorage
         )
@@ -104,15 +106,15 @@ class GroupSecurityRepositoryImplTest {
                 groupId = GROUP_ID,
                 title = "Edited before acceptance",
                 createdAtEpochMilliseconds = 100L,
-                memberPayloads = listOf(
-                    GroupMemberPayload(
+                groupMembers = listOf(
+                    GroupMember(
                         displayName = null,
                         encryptionPublicKey = byteArrayOf(8),
                         signingPublicKey = LOCAL_SIGNING_KEY,
                         role = "OWNER",
                         phoneNumber = "+491"
                     ),
-                    GroupMemberPayload(
+                    GroupMember(
                         displayName = null,
                         encryptionPublicKey = byteArrayOf(5),
                         signingPublicKey = REMOTE_SIGNING_KEY,
@@ -134,7 +136,7 @@ class GroupSecurityRepositoryImplTest {
             assertEquals(1, dao.findState(GROUP_ID)?.currentEpoch)
             assertEquals(1, crypto.generatedGroupKeyCount)
             assertContentEquals(originalKey, requireNotNull(keyStorage.load(GROUP_ID, EPOCH)))
-            assertTrue(REMOTE_CONTACT_ID in welcome.welcomePacketsByContactId)
+            assertTrue(REMOTE_CONTACT_ID in welcome.welcomesByContactId)
         }
 
     @Test
@@ -149,16 +151,16 @@ class GroupSecurityRepositoryImplTest {
                     signingPublicKey = REMOTE_SIGNING_KEY,
                     role = "MEMBER"
                 )
-            val memberPayloads =
+            val groupMembers =
                 listOf(
-                    GroupMemberPayload(
+                    GroupMember(
                         displayName = null,
                         encryptionPublicKey = byteArrayOf(8),
                         signingPublicKey = LOCAL_SIGNING_KEY,
                         role = "OWNER",
                         phoneNumber = "+491"
                     ),
-                    GroupMemberPayload(
+                    GroupMember(
                         displayName = null,
                         encryptionPublicKey = byteArrayOf(5),
                         signingPublicKey = REMOTE_SIGNING_KEY,
@@ -178,7 +180,7 @@ class GroupSecurityRepositoryImplTest {
                         groupId = GROUP_ID,
                         title = "Group",
                         createdAtEpochMilliseconds = 100L,
-                        memberPayloads = memberPayloads,
+                        groupMembers = groupMembers,
                         memberKeys = listOf(memberKey),
                         recipients =
                             listOf(
@@ -196,7 +198,7 @@ class GroupSecurityRepositoryImplTest {
                         groupId = GROUP_ID,
                         title = "Group",
                         createdAtEpochMilliseconds = 100L,
-                        memberPayloads = memberPayloads,
+                        groupMembers = groupMembers,
                         memberKeys = listOf(memberKey),
                         recipients =
                             listOf(
@@ -211,8 +213,8 @@ class GroupSecurityRepositoryImplTest {
 
             assertEquals(1, crypto.generatedGroupKeyCount)
             assertEquals(
-                first.welcomePacketsByContactId.getValue(REMOTE_CONTACT_ID).packetId,
-                second.welcomePacketsByContactId.getValue(REMOTE_CONTACT_ID).packetId
+                first.welcomesByContactId.getValue(REMOTE_CONTACT_ID).packetId,
+                second.welcomesByContactId.getValue(REMOTE_CONTACT_ID).packetId
             )
         }
 
@@ -224,16 +226,16 @@ class GroupSecurityRepositoryImplTest {
                     publicKey = LOCAL_SIGNING_KEY,
                     privateKey = LOCAL_SIGNING_KEY
                 )
-            val memberPayloads =
+            val groupMembers =
                 listOf(
-                    GroupMemberPayload(
+                    GroupMember(
                         displayName = null,
                         encryptionPublicKey = byteArrayOf(8),
                         signingPublicKey = LOCAL_SIGNING_KEY,
                         role = "OWNER",
                         phoneNumber = "+491"
                     ),
-                    GroupMemberPayload(
+                    GroupMember(
                         displayName = null,
                         encryptionPublicKey = byteArrayOf(5),
                         signingPublicKey = REMOTE_SIGNING_KEY,
@@ -253,7 +255,7 @@ class GroupSecurityRepositoryImplTest {
                     groupId = GROUP_ID,
                     title = "Group",
                     createdAtEpochMilliseconds = 100L,
-                    memberPayloads = memberPayloads,
+                    groupMembers = groupMembers,
                     memberKeys = listOf(memberKey(epoch = EPOCH)),
                     recipients = listOf(recipient),
                     localSigningKeyPair = signingKeyPair
@@ -265,12 +267,12 @@ class GroupSecurityRepositoryImplTest {
                         title = "Group",
                         createdAtEpochMilliseconds = 100L,
                         updatedAtEpochMilliseconds = 200L,
-                        memberPayloads = memberPayloads,
+                        groupMembers = groupMembers,
                         memberKeys = listOf(memberKey(epoch = EPOCH + 1)),
                         recipients = listOf(recipient),
                         localSigningKeyPair = signingKeyPair,
                         membershipChange =
-                            GroupMembershipChangePayload(
+                            GroupMembershipChange(
                                 reason = GroupMemberRemovedPacket.REASON_MEMBER_LEFT,
                                 memberSigningPublicKey = REMOTE_SIGNING_KEY
                             )
@@ -279,11 +281,11 @@ class GroupSecurityRepositoryImplTest {
             assertEquals(EPOCH + 1, dao.findState(GROUP_ID)?.currentEpoch)
             assertEquals(
                 EPOCH + 1,
-                rotated.welcomePacketsByContactId.getValue(REMOTE_CONTACT_ID).epoch
+                rotated.welcomesByContactId.getValue(REMOTE_CONTACT_ID).epoch
             )
             assertEquals(
                 GroupMemberRemovedPacket.REASON_MEMBER_LEFT,
-                rotated.welcomePacketsByContactId
+                rotated.welcomesByContactId
                     .getValue(REMOTE_CONTACT_ID)
                     .membershipChange
                     ?.reason
@@ -295,8 +297,8 @@ class GroupSecurityRepositoryImplTest {
     fun rejoiningMemberCanOpenCurrentEpochWithoutPreviousLocalState() =
         runTest {
             val localEncryptionKey = byteArrayOf(8)
-            val unsignedPacket =
-                GroupCreatedPacket(
+            val unsignedWelcome =
+                GroupWelcome(
                     packetId = "group-welcome-$GROUP_ID-$INVITATION_ID-3",
                     groupId = GROUP_ID,
                     title = "Group",
@@ -304,14 +306,14 @@ class GroupSecurityRepositoryImplTest {
                     epoch = 3,
                     members =
                         listOf(
-                            GroupMemberPayload(
+                            GroupMember(
                                 displayName = null,
                                 encryptionPublicKey = byteArrayOf(5),
                                 signingPublicKey = REMOTE_SIGNING_KEY,
                                 role = "OWNER",
                                 phoneNumber = "+491"
                             ),
-                            GroupMemberPayload(
+                            GroupMember(
                                 displayName = null,
                                 encryptionPublicKey = localEncryptionKey,
                                 signingPublicKey = LOCAL_SIGNING_KEY,
@@ -322,16 +324,16 @@ class GroupSecurityRepositoryImplTest {
                     wrappedGroupKey = GROUP_KEY + localEncryptionKey,
                     ownerSignature = byteArrayOf(0)
                 )
-            val packet =
-                unsignedPacket.copy(
+            val welcome =
+                unsignedWelcome.copy(
                     ownerSignature =
-                        encoder.encodeWelcome(unsignedPacket) + REMOTE_SIGNING_KEY
+                        payloadMapper.encodeWelcome(unsignedWelcome) + REMOTE_SIGNING_KEY
                 )
 
             val opened =
                 manager
                     .openWelcome(
-                        packet = packet,
+                        welcome = welcome,
                         senderContactId = REMOTE_CONTACT_ID,
                         expectedOwnerEncryptionPublicKey = byteArrayOf(5),
                         expectedOwnerSigningPublicKey = REMOTE_SIGNING_KEY,
@@ -343,7 +345,7 @@ class GroupSecurityRepositoryImplTest {
                         localSigningPublicKey = LOCAL_SIGNING_KEY
                     ).getOrThrow()
 
-            assertEquals(3, opened.packet.epoch)
+            assertEquals(3, opened.welcome.epoch)
             assertContentEquals(GROUP_KEY, opened.groupKey)
         }
 
@@ -354,7 +356,7 @@ class GroupSecurityRepositoryImplTest {
             val localEncryptionKey = byteArrayOf(8)
 
             val opened = manager.openWelcome(
-                packet = contestingWelcome(localEncryptionKey),
+                welcome = contestingWelcome(localEncryptionKey),
                 senderContactId = REMOTE_CONTACT_ID,
                 expectedOwnerEncryptionPublicKey = byteArrayOf(5),
                 expectedOwnerSigningPublicKey = REMOTE_SIGNING_KEY,
@@ -374,7 +376,7 @@ class GroupSecurityRepositoryImplTest {
             val localEncryptionKey = byteArrayOf(8)
 
             val result = manager.openWelcome(
-                packet = contestingWelcome(localEncryptionKey),
+                welcome = contestingWelcome(localEncryptionKey),
                 senderContactId = REMOTE_CONTACT_ID,
                 expectedOwnerEncryptionPublicKey = byteArrayOf(5),
                 expectedOwnerSigningPublicKey = REMOTE_SIGNING_KEY,
@@ -404,9 +406,9 @@ class GroupSecurityRepositoryImplTest {
         keyStorage.save(GROUP_ID, 2, byteArrayOf(42))
     }
 
-    private fun contestingWelcome(localEncryptionKey: ByteArray): GroupCreatedPacket {
+    private fun contestingWelcome(localEncryptionKey: ByteArray): GroupWelcome {
         val unsigned =
-            GroupCreatedPacket(
+            GroupWelcome(
                 packetId = "group-welcome-$GROUP_ID-$INVITATION_ID-2",
                 groupId = GROUP_ID,
                 title = "Group",
@@ -414,13 +416,13 @@ class GroupSecurityRepositoryImplTest {
                 epoch = 2,
                 members =
                     listOf(
-                        GroupMemberPayload(null, byteArrayOf(5), REMOTE_SIGNING_KEY, GROUP_ADMIN_ROLE, "+491"),
-                        GroupMemberPayload(null, localEncryptionKey, LOCAL_SIGNING_KEY, GROUP_ADMIN_ROLE, "+492")
+                        GroupMember(null, byteArrayOf(5), REMOTE_SIGNING_KEY, GROUP_ADMIN_ROLE, "+491"),
+                        GroupMember(null, localEncryptionKey, LOCAL_SIGNING_KEY, GROUP_ADMIN_ROLE, "+492")
                     ),
                 wrappedGroupKey = GROUP_KEY + localEncryptionKey,
                 ownerSignature = byteArrayOf(0)
             )
-        return unsigned.copy(ownerSignature = encoder.encodeWelcome(unsigned) + REMOTE_SIGNING_KEY)
+        return unsigned.copy(ownerSignature = payloadMapper.encodeWelcome(unsigned) + REMOTE_SIGNING_KEY)
     }
 
     @Test
@@ -513,16 +515,16 @@ class GroupSecurityRepositoryImplTest {
                     title = "Group",
                     createdAtEpochMilliseconds = 100L,
                     updatedAtEpochMilliseconds = 200L,
-                    memberPayloads =
+                    groupMembers =
                         listOf(
-                            GroupMemberPayload(
+                            GroupMember(
                                 displayName = null,
                                 encryptionPublicKey = byteArrayOf(8),
                                 signingPublicKey = LOCAL_SIGNING_KEY,
                                 role = GROUP_ADMIN_ROLE,
                                 phoneNumber = "+491"
                             ),
-                            GroupMemberPayload(
+                            GroupMember(
                                 displayName = null,
                                 encryptionPublicKey = byteArrayOf(5),
                                 signingPublicKey = REMOTE_SIGNING_KEY,
@@ -573,10 +575,10 @@ class GroupSecurityRepositoryImplTest {
                     title = "Group",
                     createdAtEpochMilliseconds = 100L,
                     updatedAtEpochMilliseconds = 200L,
-                    memberPayloads =
+                    groupMembers =
                         listOf(
-                            GroupMemberPayload(null, byteArrayOf(8), LOCAL_SIGNING_KEY, GROUP_ADMIN_ROLE, "+491"),
-                            GroupMemberPayload(null, byteArrayOf(5), REMOTE_SIGNING_KEY, GROUP_MEMBER_ROLE, "+492")
+                            GroupMember(null, byteArrayOf(8), LOCAL_SIGNING_KEY, GROUP_ADMIN_ROLE, "+491"),
+                            GroupMember(null, byteArrayOf(5), REMOTE_SIGNING_KEY, GROUP_MEMBER_ROLE, "+492")
                         ),
                     memberKeys = listOf(memberKey(epoch = EPOCH + 1)),
                     recipients = listOf(GroupWelcomeRecipientDto(REMOTE_CONTACT_ID, INVITATION_ID, byteArrayOf(5))),
@@ -612,15 +614,15 @@ class GroupSecurityRepositoryImplTest {
                     title = "Group",
                     createdAtEpochMilliseconds = 100L,
                     updatedAtEpochMilliseconds = 200L,
-                    memberPayloads = listOf(
-                        GroupMemberPayload(
+                    groupMembers = listOf(
+                        GroupMember(
                             displayName = null,
                             encryptionPublicKey = byteArrayOf(8),
                             signingPublicKey = LOCAL_SIGNING_KEY,
                             role = "OWNER",
                             phoneNumber = "+491"
                         ),
-                        GroupMemberPayload(
+                        GroupMember(
                             displayName = null,
                             encryptionPublicKey = byteArrayOf(5),
                             signingPublicKey = REMOTE_SIGNING_KEY,

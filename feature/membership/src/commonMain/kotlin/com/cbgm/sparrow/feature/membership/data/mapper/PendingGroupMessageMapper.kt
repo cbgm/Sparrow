@@ -5,6 +5,12 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteReceipt
 import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMember
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipChange
+import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
+import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.OutgoingGroupMessage
 import kotlinx.serialization.json.Json
 
@@ -70,6 +76,58 @@ private fun OutgoingGroupMessage.toPendingGroupMessageDto(): PendingGroupMessage
                 memberSigningPublicKey = memberSigningPublicKey,
                 memberSignature = memberSignature
             )
+        is GroupWelcome ->
+            PendingGroupMessageDto.Welcome(
+                packetId = packetId,
+                version = version,
+                groupId = groupId,
+                title = title,
+                createdAtEpochMilliseconds = createdAtEpochMilliseconds,
+                epoch = epoch,
+                members = members.map { member -> member.toMemberDto() },
+                wrappedGroupKey = wrappedGroupKey,
+                ownerSignature = ownerSignature,
+                membershipChange =
+                    membershipChange?.let { change ->
+                        PendingGroupMessageDto.MembershipChange(change.reason, change.memberSigningPublicKey)
+                    }
+            )
+        is GroupMemberActivation ->
+            PendingGroupMessageDto.MemberActivation(
+                packetId = packetId,
+                version = version,
+                groupId = groupId,
+                epoch = epoch,
+                activationId = activationId,
+                member = member.toMemberDto(),
+                activatedAtEpochMilliseconds = activatedAtEpochMilliseconds,
+                activationRound = activationRound,
+                ownerSignature = ownerSignature
+            )
+        is GroupMemberActivationAcknowledgement ->
+            PendingGroupMessageDto.MemberActivationAcknowledgement(
+                packetId = packetId,
+                version = version,
+                groupId = groupId,
+                epoch = epoch,
+                activationPacketId = activationPacketId,
+                activationId = activationId,
+                activationRound = activationRound,
+                activatedMemberSigningPublicKey = activatedMemberSigningPublicKey,
+                acknowledgingMemberSigningPublicKey = acknowledgingMemberSigningPublicKey,
+                acknowledgedAtEpochMilliseconds = acknowledgedAtEpochMilliseconds,
+                memberSignature = memberSignature
+            )
+        is GroupReadyAcknowledgement ->
+            PendingGroupMessageDto.ReadyAcknowledgement(
+                packetId = packetId,
+                version = version,
+                groupId = groupId,
+                epoch = epoch,
+                welcomePacketId = welcomePacketId,
+                keyConfirmation = keyConfirmation,
+                memberSignature = memberSignature
+            )
     }
 
 private fun PendingGroupMessageDto.toOutgoingGroupMessage(): OutgoingGroupMessage =
@@ -122,4 +180,60 @@ private fun PendingGroupMessageDto.toOutgoingGroupMessage(): OutgoingGroupMessag
                 memberSigningPublicKey = memberSigningPublicKey,
                 memberSignature = memberSignature
             )
+        is PendingGroupMessageDto.Welcome ->
+            GroupWelcome(
+                packetId = packetId,
+                version = version,
+                groupId = groupId,
+                title = title,
+                createdAtEpochMilliseconds = createdAtEpochMilliseconds,
+                epoch = epoch,
+                members = members.map { member -> member.toGroupMember() },
+                wrappedGroupKey = wrappedGroupKey,
+                ownerSignature = ownerSignature,
+                membershipChange =
+                    membershipChange?.let { change -> GroupMembershipChange(change.reason, change.memberSigningPublicKey) }
+            )
+        is PendingGroupMessageDto.MemberActivation ->
+            GroupMemberActivation(
+                packetId = packetId,
+                version = version,
+                groupId = groupId,
+                epoch = epoch,
+                activationId = activationId,
+                member = member.toGroupMember(),
+                activatedAtEpochMilliseconds = activatedAtEpochMilliseconds,
+                activationRound = activationRound,
+                ownerSignature = ownerSignature
+            )
+        is PendingGroupMessageDto.MemberActivationAcknowledgement ->
+            GroupMemberActivationAcknowledgement(
+                packetId = packetId,
+                version = version,
+                groupId = groupId,
+                epoch = epoch,
+                activationPacketId = activationPacketId,
+                activationId = activationId,
+                activationRound = activationRound,
+                activatedMemberSigningPublicKey = activatedMemberSigningPublicKey,
+                acknowledgingMemberSigningPublicKey = acknowledgingMemberSigningPublicKey,
+                acknowledgedAtEpochMilliseconds = acknowledgedAtEpochMilliseconds,
+                memberSignature = memberSignature
+            )
+        is PendingGroupMessageDto.ReadyAcknowledgement ->
+            GroupReadyAcknowledgement(
+                packetId = packetId,
+                version = version,
+                groupId = groupId,
+                epoch = epoch,
+                welcomePacketId = welcomePacketId,
+                keyConfirmation = keyConfirmation,
+                memberSignature = memberSignature
+            )
     }
+
+private fun GroupMember.toMemberDto(): PendingGroupMessageDto.Member =
+    PendingGroupMessageDto.Member(displayName, encryptionPublicKey, signingPublicKey, role, phoneNumber)
+
+private fun PendingGroupMessageDto.Member.toGroupMember(): GroupMember =
+    GroupMember(displayName, encryptionPublicKey, signingPublicKey, role, phoneNumber)

@@ -24,7 +24,7 @@ class ReceiveGroupActivationAcknowledgementWorkflow internal constructor(
     override suspend fun perform(step: Step): Outcome {
         val context = step.command.context
         receiveGroupActivationAcknowledgement(
-            step.command.packet,
+            step.command.acknowledgement,
             context.contactId,
             context.transportMode
         ).getOrThrow()

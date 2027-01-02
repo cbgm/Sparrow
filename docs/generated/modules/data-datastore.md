@@ -10,12 +10,12 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `data` |
 | Directory | `data/datastore` |
 | Build file | `data/datastore/build.gradle.kts` |
-| Kotlin files | 5 |
-| Production Kotlin files | 5 |
+| Kotlin files | 6 |
+| Production Kotlin files | 6 |
 | Test Kotlin files | 0 |
 | Resource files | 1 |
-| Direct dependencies | 1 |
-| Direct dependents | 14 |
+| Direct dependencies | 2 |
+| Direct dependents | 15 |
 
 ## Source sets
 
@@ -26,10 +26,12 @@ Generated automatically by `./gradlew architectureReport`.
 ## Dependencies
 
 - [`:core:crypto`](../modules/core-crypto.md)
+- [`:core:util`](../modules/core-util.md)
 
 ## Dependents
 
 - [`:feature:applock`](../modules/feature-applock.md)
+- [`:feature:avatar`](../modules/feature-avatar.md)
 - [`:feature:backup`](../modules/feature-backup.md)
 - [`:feature:chats`](../modules/feature-chats.md)
 - [`:feature:contacts`](../modules/feature-contacts.md)

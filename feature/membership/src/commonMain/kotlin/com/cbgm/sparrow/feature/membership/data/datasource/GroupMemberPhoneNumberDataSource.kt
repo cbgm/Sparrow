@@ -164,8 +164,8 @@ internal class GroupMemberPhoneNumberDataSource(
                 title = context.title,
                 createdAtEpochMilliseconds = context.createdAtEpochMilliseconds,
                 updatedAtEpochMilliseconds = updatedAt,
-                memberPayloads =
-                    epochDataSource.createMemberPayloads(
+                groupMembers =
+                    epochDataSource.createMembers(
                         groupId = groupId,
                         localIdentity = localIdentity.publicIdentity,
                         localPhoneNumber = localIdentity.phoneNumber,

@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.core.packet.GroupMemberActivationAcknowledgementPacket
-import com.cbgm.sparrow.core.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.feature.membership.data.dto.GroupLocalMembershipEndDto
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
+import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 
 /**
@@ -79,25 +79,25 @@ internal class GroupMembershipLifecycleDataSource(
 
     suspend fun receiveReadyAcknowledgement(
         memberContactId: String,
-        packet: GroupReadyAcknowledgementPacket,
+        acknowledgement: GroupReadyAcknowledgement,
         receivedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         activation.receiveReadyAcknowledgement(
             memberContactId = memberContactId,
-            packet = packet,
+            acknowledgement = acknowledgement,
             receivedAtEpochMilliseconds = receivedAtEpochMilliseconds,
             localIdentity = localIdentity
         )
 
     suspend fun receiveMemberActivationAcknowledgement(
-        packet: GroupMemberActivationAcknowledgementPacket,
+        acknowledgement: GroupMemberActivationAcknowledgement,
         acknowledgingContactId: String,
         transportMode: String,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         activation.receiveMemberActivationAcknowledgement(
-            packet = packet,
+            acknowledgement = acknowledgement,
             acknowledgingContactId = acknowledgingContactId,
             transportMode = transportMode,
             localIdentity = localIdentity

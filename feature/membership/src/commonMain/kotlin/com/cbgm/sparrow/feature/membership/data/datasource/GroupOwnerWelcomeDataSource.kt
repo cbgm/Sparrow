@@ -68,18 +68,18 @@ internal class GroupOwnerWelcomeDataSource(
         val identity = localIdentity.publicIdentity
         val localSigning = localIdentity.signingKeyPair
         val phone = localIdentity.phoneNumber
-        val payloads = epoch.createMemberPayloads(handshake.groupId, identity, phone, participants)
+        val payloads = epoch.createMembers(handshake.groupId, identity, phone, participants)
         val recipients = epoch.createRecipients(handshake.groupId, participants)
         if (currentState == null) {
             ownerSecurity.createOwnedGroup(
                 groupId = handshake.groupId,
                 title = title,
                 createdAtEpochMilliseconds = groupCreatedAtEpochMilliseconds,
-                memberPayloads = payloads,
+                groupMembers = payloads,
                 memberKeys = epoch.createMemberKeys(handshake.groupId, 1, participants),
                 recipients = recipients,
                 localSigningKeyPair = localSigning
-            ).getOrThrow().also { created -> pendingGroupPacketLocalDataSource.saveAll(created.welcomePacketsByContactId).getOrThrow() }
+            ).getOrThrow().also { created -> pendingGroupPacketLocalDataSource.saveMessages(created.welcomesByContactId).getOrThrow() }
         } else if (current.isEmpty() && currentState.currentEpoch == 1) {
             // Creation has already persisted the owner-only first epoch and key.
             // Admit the first member to that SAME epoch, including recovery if
@@ -88,11 +88,11 @@ internal class GroupOwnerWelcomeDataSource(
                 groupId = handshake.groupId,
                 title = title,
                 createdAtEpochMilliseconds = groupCreatedAtEpochMilliseconds,
-                memberPayloads = payloads,
+                groupMembers = payloads,
                 memberKeys = epoch.createMemberKeys(handshake.groupId, 1, participants),
                 recipients = recipients,
                 localSigningKeyPair = localSigning
-            ).getOrThrow().also { created -> pendingGroupPacketLocalDataSource.saveAll(created.welcomePacketsByContactId).getOrThrow() }
+            ).getOrThrow().also { created -> pendingGroupPacketLocalDataSource.saveMessages(created.welcomesByContactId).getOrThrow() }
         } else {
             // The rotation saves its welcomes in the same transaction as the new epoch.
             epochSecurity.rotateOwnedGroup(
@@ -100,7 +100,7 @@ internal class GroupOwnerWelcomeDataSource(
                 title = title,
                 createdAtEpochMilliseconds = groupCreatedAtEpochMilliseconds,
                 updatedAtEpochMilliseconds = updatedAtEpochMilliseconds,
-                memberPayloads = payloads,
+                groupMembers = payloads,
                 memberKeys = epoch.createMemberKeys(handshake.groupId, currentState.currentEpoch + 1, participants),
                 recipients = recipients,
                 localSigningKeyPair = localSigning

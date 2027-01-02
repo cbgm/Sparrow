@@ -49,20 +49,20 @@ class ReceiveGroupReadyAcknowledgementWorkflow internal constructor(
 
     override suspend fun perform(step: Step): Outcome {
         val context = step.command.context
-        val packet = step.command.packet
+        val acknowledgement = step.command.acknowledgement
         return when (step) {
             is Step.CheckEpochCurrent -> checkEpochCurrent(step.command)
             is Step.ReceiveAcknowledgement -> {
                 receiveGroupReadyAcknowledgement(
                     context.contactId,
-                    packet,
+                    acknowledgement,
                     context.receivedAtEpochMilliseconds
                 ).getOrThrow()
                 Outcome.AcknowledgementReceived
             }
             is Step.CheckEpochStillCurrent -> checkEpochStillCurrent(step.command)
             is Step.FindActivatedMembership ->
-                findReadyAcknowledgedMembership(context.contactId, packet).getOrThrow()
+                findReadyAcknowledgedMembership(context.contactId, acknowledgement).getOrThrow()
                     ?.let(Outcome::MembershipActivated)
                     ?: Outcome.NoActivatedMembership
             is Step.ResolveMemberName ->
@@ -70,10 +70,10 @@ class ReceiveGroupReadyAcknowledgementWorkflow internal constructor(
             is Step.AddParticipant -> {
                 addGroupParticipant(
                     GroupParticipantAddition(
-                        groupId = packet.groupId,
+                        groupId = acknowledgement.groupId,
                         contactId = context.contactId,
                         memberDisplayName = step.memberDisplayName,
-                        epoch = packet.epoch,
+                        epoch = acknowledgement.epoch,
                         // Membership activated the member then: the later of invitation and acknowledgement.
                         joinedAtEpochMilliseconds = step.membership.updatedAtEpochMilliseconds,
                         eventId = step.membership.sourceId
@@ -82,22 +82,22 @@ class ReceiveGroupReadyAcknowledgementWorkflow internal constructor(
                 Outcome.ParticipantAdded
             }
             is Step.FlushQueuedMessages -> {
-                engine.run(MessageCommand.FlushQueuedGroupMessages(packet.groupId))
+                engine.run(MessageCommand.FlushQueuedGroupMessages(acknowledgement.groupId))
                     .onFailure { error ->
                         logger.warn(error) {
-                            "Pending group messages remain queued for retry: groupId=${packet.groupId}"
+                            "Pending group messages remain queued for retry: groupId=${acknowledgement.groupId}"
                         }
                     }
                 Outcome.QueueFlushed
             }
             is Step.RefreshVerification -> {
-                engine.run(MembershipCommand.RefreshOwnedGroupVerification(packet.groupId)).getOrThrow()
+                engine.run(MembershipCommand.RefreshOwnedGroupVerification(acknowledgement.groupId)).getOrThrow()
                 Outcome.VerificationRefreshed(step.includeExpenseHistory)
             }
             is Step.SendCurrentMetadata -> {
                 engine.run(
                     GroupStateCommand.SendCurrentGroupMetadata(
-                        packet.groupId,
+                        acknowledgement.groupId,
                         context.contactId,
                         includeExpenseHistory = step.includeExpenseHistory
                     )
@@ -125,14 +125,14 @@ class ReceiveGroupReadyAcknowledgementWorkflow internal constructor(
         }
 
     private suspend fun checkEpochCurrent(command: IncomingCommand.ReceiveGroupReadyAcknowledgement): Outcome =
-        if (checkReadyAcknowledgementEpoch.isObsolete(command.packet).getOrThrow()) {
+        if (checkReadyAcknowledgementEpoch.isObsolete(command.acknowledgement).getOrThrow()) {
             Outcome.Obsolete
         } else {
             Outcome.EpochCurrent
         }
 
     private suspend fun checkEpochStillCurrent(command: IncomingCommand.ReceiveGroupReadyAcknowledgement): Outcome =
-        if (checkReadyAcknowledgementEpoch.isStillCurrent(command.packet).getOrThrow()) {
+        if (checkReadyAcknowledgementEpoch.isStillCurrent(command.acknowledgement).getOrThrow()) {
             Outcome.EpochStillCurrent
         } else {
             Outcome.Obsolete

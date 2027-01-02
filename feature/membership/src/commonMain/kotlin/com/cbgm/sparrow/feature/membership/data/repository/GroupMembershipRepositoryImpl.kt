@@ -2,11 +2,8 @@ package com.cbgm.sparrow.feature.membership.data.repository
 
 import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
-import com.cbgm.sparrow.core.packet.GroupMemberActivationAcknowledgementPacket
 import com.cbgm.sparrow.core.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.core.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
@@ -37,6 +34,8 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuth
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLocalMembershipEnd
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberUpdate
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalReason
@@ -45,6 +44,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMessageMembershipAccess
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMetadataMessageSender
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMetadataSendContext
+import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupTransportRoutingMember
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMemberKey
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMembership
@@ -144,17 +144,17 @@ internal class GroupMembershipRepositoryImpl(
     }
 
     override suspend fun authorizeIncomingActivation(
-        packet: GroupMemberActivatedPacket,
+        activation: GroupMemberActivation,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
         localIdentity: LocalGroupIdentity
     ): Result<Boolean> = safeSuspendCall(logFailure = false) {
-        incomingActivation.authorize(packet, ownerContactId, ownerSigningPublicKey, transportMode, localIdentity = localIdentity)
+        incomingActivation.authorize(activation, ownerContactId, ownerSigningPublicKey, transportMode, localIdentity = localIdentity)
     }
 
     override suspend fun applyIncomingActivation(
-        packet: GroupMemberActivatedPacket,
+        activation: GroupMemberActivation,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
@@ -163,7 +163,7 @@ internal class GroupMembershipRepositoryImpl(
         localIdentity: LocalGroupIdentity
     ): Result<Boolean> = safeSuspendCall(logFailure = false) {
         incomingActivation.apply(
-            packet,
+            activation,
             ownerContactId,
             ownerSigningPublicKey,
             transportMode,
@@ -201,17 +201,17 @@ internal class GroupMembershipRepositoryImpl(
 
     override suspend fun receiveReadyAcknowledgement(
         memberContactId: String,
-        packet: GroupReadyAcknowledgementPacket,
+        acknowledgement: GroupReadyAcknowledgement,
         receivedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
-    ): Result<Unit> = operations.receiveReadyAcknowledgement(memberContactId, packet, receivedAtEpochMilliseconds, localIdentity = localIdentity)
+    ): Result<Unit> = operations.receiveReadyAcknowledgement(memberContactId, acknowledgement, receivedAtEpochMilliseconds, localIdentity = localIdentity)
 
     override suspend fun receiveMemberActivationAcknowledgement(
-        packet: GroupMemberActivationAcknowledgementPacket,
+        acknowledgement: GroupMemberActivationAcknowledgement,
         acknowledgingContactId: String,
         transportMode: String,
         localIdentity: LocalGroupIdentity
-    ): Result<Unit> = operations.receiveMemberActivationAcknowledgement(packet, acknowledgingContactId, transportMode, localIdentity = localIdentity)
+    ): Result<Unit> = operations.receiveMemberActivationAcknowledgement(acknowledgement, acknowledgingContactId, transportMode, localIdentity = localIdentity)
 
     override suspend fun receiveLeaveRequest(
         memberContactId: String,

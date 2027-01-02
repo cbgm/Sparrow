@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
 
-import com.cbgm.sparrow.core.packet.GroupCreatedPacket
+import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomeMemberKey
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedIncomingGroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.isGroupAdminRole
@@ -16,36 +16,36 @@ class PersistIncomingGroupWelcomeUseCase(
 ) {
     suspend operator fun invoke(
         welcome: OpenedIncomingGroupWelcome,
-        packet: GroupCreatedPacket,
+        groupWelcome: GroupWelcome,
         senderContactId: String,
         contactIdsByMember: List<String?>,
         receivedAtEpochMilliseconds: Long
     ): Result<Unit> = security.persistJoinedGroup(
         openedWelcome = welcome.openedWelcome,
-        ownerContactId = continuingAdminId(welcome, packet, contactIdsByMember) ?: senderContactId,
+        ownerContactId = continuingAdminId(welcome, groupWelcome, contactIdsByMember) ?: senderContactId,
         authoritySigningPublicKey = welcome.authoritySigningPublicKey,
         localSigningPublicKey = welcome.localSigningPublicKey,
-        memberKeys = memberKeys(packet, contactIdsByMember),
+        memberKeys = memberKeys(groupWelcome, contactIdsByMember),
         receivedAtEpochMilliseconds = receivedAtEpochMilliseconds
     )
 
     private fun continuingAdminId(
         welcome: OpenedIncomingGroupWelcome,
-        packet: GroupCreatedPacket,
+        groupWelcome: GroupWelcome,
         contactIdsByMember: List<String?>
     ): String? {
         if (!welcome.authorityLeft) return null
-        return packet.members.indices.firstNotNullOfOrNull { index ->
-            contactIdsByMember[index]?.takeIf { packet.members[index].role.isGroupAdminRole() }
+        return groupWelcome.members.indices.firstNotNullOfOrNull { index ->
+            contactIdsByMember[index]?.takeIf { groupWelcome.members[index].role.isGroupAdminRole() }
         }
     }
 
-    private fun memberKeys(packet: GroupCreatedPacket, contactIdsByMember: List<String?>): List<GroupWelcomeMemberKey> =
-        packet.members.mapIndexedNotNull { index, member ->
+    private fun memberKeys(groupWelcome: GroupWelcome, contactIdsByMember: List<String?>): List<GroupWelcomeMemberKey> =
+        groupWelcome.members.mapIndexedNotNull { index, member ->
             val contactId = contactIdsByMember[index] ?: return@mapIndexedNotNull null
             GroupWelcomeMemberKey(
-                groupId = packet.groupId,
-                epoch = packet.epoch,
+                groupId = groupWelcome.groupId,
+                epoch = groupWelcome.epoch,
                 contactId = contactId,
                 encryptionPublicKey = member.encryptionPublicKey.copyOf(),
                 signingPublicKey = member.signingPublicKey.copyOf(),

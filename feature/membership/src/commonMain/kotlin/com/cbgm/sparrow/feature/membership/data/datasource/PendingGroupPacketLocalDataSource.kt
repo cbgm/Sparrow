@@ -37,17 +37,21 @@ internal class PendingGroupPacketLocalDataSource(
         }
 
     suspend fun saveMessage(contactId: String, message: OutgoingGroupMessage): Result<Unit> =
+        saveMessages(mapOf(contactId to message))
+
+    suspend fun saveMessages(messagesByContactId: Map<String, OutgoingGroupMessage>): Result<Unit> =
         safeSuspendCall(logFailure = false) {
+            val now = SystemClock.nowEpochMilliseconds()
             pendingGroupPacketDao.upsertAll(
-                listOf(
+                messagesByContactId.map { (contactId, message) ->
                     PendingGroupPacketEntity(
                         packetId = message.packetId,
                         contactId = contactId,
                         encodedPacket = null,
                         message = message.toPendingGroupMessageBytes(),
-                        createdAtEpochMilliseconds = SystemClock.nowEpochMilliseconds()
+                        createdAtEpochMilliseconds = now
                     )
-                )
+                }
             )
         }
 

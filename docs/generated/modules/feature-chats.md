@@ -10,11 +10,11 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/chats` |
 | Build file | `feature/chats/build.gradle.kts` |
-| Kotlin files | 247 |
-| Production Kotlin files | 229 |
+| Kotlin files | 255 |
+| Production Kotlin files | 237 |
 | Test Kotlin files | 18 |
 | Resource files | 1 |
-| Direct dependencies | 25 |
+| Direct dependencies | 26 |
 | Direct dependents | 3 |
 
 ## Source sets
@@ -27,6 +27,7 @@ Generated automatically by `./gradlew architectureReport`.
 
 - [`:core:base`](../modules/core-base.md)
 - [`:core:crypto`](../modules/core-crypto.md)
+- [`:core:packet`](../modules/core-packet.md)
 - [`:core:ui`](../modules/core-ui.md)
 - [`:core:util`](../modules/core-util.md)
 - [`:data:database`](../modules/data-database.md)
@@ -48,8 +49,8 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:polls`](../modules/feature-polls.md)
 - [`:feature:safety`](../modules/feature-safety.md)
 - [`:feature:search`](../modules/feature-search.md)
+- [`:feature:share`](../modules/feature-share.md)
 - [`:feature:voice`](../modules/feature-voice.md)
-- [`:protocol`](../modules/protocol.md)
 
 ## Dependents
 

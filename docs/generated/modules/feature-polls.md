@@ -24,13 +24,13 @@ Generated automatically by `./gradlew architectureReport`.
 
 ## Dependencies
 
+- [`:core:base`](../modules/core-base.md)
 - [`:core:ui`](../modules/core-ui.md)
 - [`:core:util`](../modules/core-util.md)
 - [`:data:database`](../modules/data-database.md)
 - [`:feature:attachments`](../modules/feature-attachments.md)
 - [`:feature:avatar`](../modules/feature-avatar.md)
 - [`:feature:media`](../modules/feature-media.md)
-- [`:protocol`](../modules/protocol.md)
 
 ## Dependents
 

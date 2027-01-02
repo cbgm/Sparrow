@@ -14,8 +14,8 @@ Generated automatically by `./gradlew architectureReport`.
 | Production Kotlin files | 77 |
 | Test Kotlin files | 4 |
 | Resource files | 1 |
-| Direct dependencies | 9 |
-| Direct dependents | 8 |
+| Direct dependencies | 8 |
+| Direct dependents | 10 |
 
 ## Source sets
 
@@ -35,7 +35,6 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:media`](../modules/feature-media.md)
 - [`:feature:messaging`](../modules/feature-messaging.md)
 - [`:feature:voice`](../modules/feature-voice.md)
-- [`:protocol`](../modules/protocol.md)
 
 ## Dependents
 
@@ -44,6 +43,8 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:conversationorchestration:incoming`](../modules/feature-conversationorchestration-incoming.md)
 - [`:feature:conversationorchestration:membership`](../modules/feature-conversationorchestration-membership.md)
 - [`:feature:conversationorchestration:message`](../modules/feature-conversationorchestration-message.md)
+- [`:feature:expenses`](../modules/feature-expenses.md)
+- [`:feature:payment`](../modules/feature-payment.md)
 - [`:feature:polls`](../modules/feature-polls.md)
 - [`:navigation`](../modules/navigation.md)
 - [`:shared`](../modules/shared.md)

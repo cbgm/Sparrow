@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.core.packet.GroupMembershipChangePayload
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
@@ -14,6 +13,7 @@ import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalReason
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipChange
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 
@@ -162,7 +162,7 @@ internal class GroupMemberRemovalDataSource(
             removedContactId = contactId,
             updatedAtEpochMilliseconds = removal.removedAt,
             membershipChange =
-                GroupMembershipChangePayload(
+                GroupMembershipChange(
                     reason = reason,
                     memberSigningPublicKey = removal.signingPublicKey.copyOf()
                 ),
@@ -215,7 +215,7 @@ internal class GroupMemberRemovalDataSource(
         groupId: String,
         removedContactId: String,
         updatedAtEpochMilliseconds: Long,
-        membershipChange: GroupMembershipChangePayload?,
+        membershipChange: GroupMembershipChange?,
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Int {
@@ -236,8 +236,8 @@ internal class GroupMemberRemovalDataSource(
                 title = context.title,
                 createdAtEpochMilliseconds = context.createdAtEpochMilliseconds,
                 updatedAtEpochMilliseconds = updatedAtEpochMilliseconds,
-                memberPayloads =
-                    epochDataSource.createMemberPayloads(
+                groupMembers =
+                    epochDataSource.createMembers(
                         groupId = groupId,
                         localIdentity = localPublicIdentity,
                         localPhoneNumber = localPhoneNumber,

@@ -6,29 +6,28 @@ Generated automatically by `./gradlew architectureReport`.
 
 | Metric | Count |
 |---|---:|
-| Modules | 64 |
-| Module groups | 11 |
-| Dependency edges | 349 |
-| Modules without project dependencies | 14 |
+| Modules | 65 |
+| Module groups | 10 |
+| Dependency edges | 390 |
+| Modules without project dependencies | 13 |
 | Modules without dependents | 13 |
-| Maximum direct dependencies | 41 |
-| Maximum direct dependents | 39 |
+| Maximum direct dependencies | 42 |
+| Maximum direct dependents | 42 |
 | Distinct source sets | 10 |
-| Kotlin files | 3127 |
-| Production Kotlin files | 2865 |
-| Test Kotlin files | 262 |
-| Resource files | 90 |
+| Kotlin files | 3378 |
+| Production Kotlin files | 3109 |
+| Test Kotlin files | 269 |
+| Resource files | 93 |
 
 ## Modules by group
 
 | Group | Modules |
 |---|---:|
 | androidApp | 1 |
-| core | 5 |
+| core | 6 |
 | data | 3 |
-| feature | 36 |
+| feature | 37 |
 | navigation | 1 |
-| protocol | 1 |
 | quality | 2 |
 | resources | 1 |
 | server | 12 |
@@ -42,9 +41,9 @@ Generated automatically by `./gradlew architectureReport`.
 | `androidDeviceTest` | 11 |
 | `androidHostTest` | 3 |
 | `androidMain` | 28 |
-| `commonMain` | 45 |
-| `commonTest` | 33 |
-| `iosMain` | 17 |
+| `commonMain` | 46 |
+| `commonTest` | 34 |
+| `iosMain` | 23 |
 | `main` | 13 |
 | `play` | 1 |
 | `test` | 10 |

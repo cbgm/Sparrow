@@ -77,4 +77,87 @@ internal sealed interface PendingGroupMessageDto {
         @Serializable(with = ByteArrayAsBase64Serializer::class)
         val memberSignature: ByteArray
     ) : PendingGroupMessageDto
+
+    @Serializable
+    class Member(
+        val displayName: String?,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val encryptionPublicKey: ByteArray,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val signingPublicKey: ByteArray,
+        val role: String,
+        val phoneNumber: String?
+    )
+
+    @Serializable
+    class MembershipChange(
+        val reason: String,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val memberSigningPublicKey: ByteArray
+    )
+
+    @Serializable
+    @SerialName("welcome")
+    class Welcome(
+        val packetId: String,
+        val version: Int,
+        val groupId: String,
+        val title: String,
+        val createdAtEpochMilliseconds: Long,
+        val epoch: Int,
+        val members: List<Member>,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val wrappedGroupKey: ByteArray,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val ownerSignature: ByteArray,
+        val membershipChange: MembershipChange?
+    ) : PendingGroupMessageDto
+
+    @Serializable
+    @SerialName("member_activation")
+    class MemberActivation(
+        val packetId: String,
+        val version: Int,
+        val groupId: String,
+        val epoch: Int,
+        val activationId: String,
+        val member: Member,
+        val activatedAtEpochMilliseconds: Long,
+        val activationRound: Int,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val ownerSignature: ByteArray
+    ) : PendingGroupMessageDto
+
+    @Serializable
+    @SerialName("member_activation_acknowledgement")
+    class MemberActivationAcknowledgement(
+        val packetId: String,
+        val version: Int,
+        val groupId: String,
+        val epoch: Int,
+        val activationPacketId: String,
+        val activationId: String,
+        val activationRound: Int,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val activatedMemberSigningPublicKey: ByteArray,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val acknowledgingMemberSigningPublicKey: ByteArray,
+        val acknowledgedAtEpochMilliseconds: Long,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val memberSignature: ByteArray
+    ) : PendingGroupMessageDto
+
+    @Serializable
+    @SerialName("ready_acknowledgement")
+    class ReadyAcknowledgement(
+        val packetId: String,
+        val version: Int,
+        val groupId: String,
+        val epoch: Int,
+        val welcomePacketId: String,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val keyConfirmation: ByteArray,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val memberSignature: ByteArray
+    ) : PendingGroupMessageDto
 }

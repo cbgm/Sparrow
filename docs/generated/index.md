@@ -18,9 +18,9 @@ Generated automatically by `./gradlew architectureReport`.
 
 ## Summary
 
-- Modules: **64**
-- Module groups: **11**
-- Project dependency edges: **349**
-- Kotlin files: **3127**
-- Test Kotlin files: **262**
-- Resource files: **90**
+- Modules: **65**
+- Module groups: **10**
+- Project dependency edges: **390**
+- Kotlin files: **3378**
+- Test Kotlin files: **269**
+- Resource files: **93**

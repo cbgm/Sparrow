@@ -44,8 +44,8 @@
     "group": "core",
     "directory": "core/base",
     "buildFile": "core/base/build.gradle.kts",
-    "kotlinSourceFileCount": 33,
-    "productionKotlinFileCount": 23,
+    "kotlinSourceFileCount": 34,
+    "productionKotlinFileCount": 24,
     "testKotlinFileCount": 10,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -55,6 +55,7 @@
     "dependencies": [
     ],
     "dependents": [
+      ":core:packet",
       ":feature:attachments",
       ":feature:chats",
       ":feature:conversationorchestration:api",
@@ -66,8 +67,9 @@
       ":feature:conversationorchestration:message",
       ":feature:expenses",
       ":feature:payment",
-      ":feature:voice",
-      ":protocol"
+      ":feature:polls",
+      ":feature:share",
+      ":feature:voice"
     ]
   },
   {
@@ -76,22 +78,27 @@
     "group": "core",
     "directory": "core/crypto",
     "buildFile": "core/crypto/build.gradle.kts",
-    "kotlinSourceFileCount": 38,
-    "productionKotlinFileCount": 30,
+    "kotlinSourceFileCount": 41,
+    "productionKotlinFileCount": 33,
     "testKotlinFileCount": 8,
     "resourceFileCount": 1,
     "sourceSets": [
       "androidDeviceTest",
       "androidMain",
       "commonMain",
-      "commonTest"
+      "commonTest",
+      "iosMain"
     ],
     "dependencies": [
+      ":core:util"
     ],
     "dependents": [
+      ":core:packet",
+      ":data:database",
       ":data:datastore",
       ":feature:applock",
       ":feature:attachments",
+      ":feature:avatar",
       ":feature:backup",
       ":feature:chats",
       ":feature:contacts",
@@ -105,7 +112,38 @@
       ":feature:membership",
       ":feature:messaging",
       ":feature:notification",
-      ":protocol",
+      ":shared"
+    ]
+  },
+  {
+    "name": "packet",
+    "path": ":core:packet",
+    "group": "core",
+    "directory": "core/packet",
+    "buildFile": "core/packet/build.gradle.kts",
+    "kotlinSourceFileCount": 66,
+    "productionKotlinFileCount": 48,
+    "testKotlinFileCount": 18,
+    "resourceFileCount": 0,
+    "sourceSets": [
+      "commonMain",
+      "commonTest"
+    ],
+    "dependencies": [
+      ":core:base",
+      ":core:crypto",
+      ":core:util"
+    ],
+    "dependents": [
+      ":feature:chats",
+      ":feature:conversationorchestration:delivery",
+      ":feature:conversationorchestration:groupstate",
+      ":feature:conversationorchestration:incoming",
+      ":feature:conversationorchestration:lifecycle",
+      ":feature:conversationorchestration:membership",
+      ":feature:conversationorchestration:message",
+      ":feature:identity",
+      ":feature:membership",
       ":shared"
     ]
   },
@@ -115,8 +153,8 @@
     "group": "core",
     "directory": "core/ui",
     "buildFile": "core/ui/build.gradle.kts",
-    "kotlinSourceFileCount": 76,
-    "productionKotlinFileCount": 73,
+    "kotlinSourceFileCount": 78,
+    "productionKotlinFileCount": 75,
     "testKotlinFileCount": 3,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -162,8 +200,8 @@
     "group": "core",
     "directory": "core/util",
     "buildFile": "core/util/build.gradle.kts",
-    "kotlinSourceFileCount": 39,
-    "productionKotlinFileCount": 35,
+    "kotlinSourceFileCount": 43,
+    "productionKotlinFileCount": 39,
     "testKotlinFileCount": 4,
     "resourceFileCount": 1,
     "sourceSets": [
@@ -175,8 +213,11 @@
     "dependencies": [
     ],
     "dependents": [
+      ":core:crypto",
+      ":core:packet",
       ":core:ui",
       ":data:database",
+      ":data:datastore",
       ":feature:applock",
       ":feature:attachments",
       ":feature:autoreply",
@@ -209,9 +250,9 @@
       ":feature:safety",
       ":feature:search",
       ":feature:settings",
+      ":feature:share",
       ":feature:voice",
       ":navigation",
-      ":protocol",
       ":shared",
       ":startup"
     ]
@@ -239,8 +280,8 @@
     "group": "data",
     "directory": "data/database",
     "buildFile": "data/database/build.gradle.kts",
-    "kotlinSourceFileCount": 120,
-    "productionKotlinFileCount": 116,
+    "kotlinSourceFileCount": 129,
+    "productionKotlinFileCount": 125,
     "testKotlinFileCount": 4,
     "resourceFileCount": 1,
     "sourceSets": [
@@ -251,13 +292,14 @@
       "iosMain"
     ],
     "dependencies": [
-      ":core:util",
-      ":protocol"
+      ":core:crypto",
+      ":core:util"
     ],
     "dependents": [
       ":feature:applock",
       ":feature:attachments",
       ":feature:autoreply",
+      ":feature:avatar",
       ":feature:backup",
       ":feature:chats",
       ":feature:contacts",
@@ -271,9 +313,11 @@
       ":feature:invite",
       ":feature:linkpreview",
       ":feature:membership",
+      ":feature:messaging",
       ":feature:polls",
       ":feature:safety",
       ":feature:search",
+      ":feature:voice",
       ":shared"
     ]
   },
@@ -283,8 +327,8 @@
     "group": "data",
     "directory": "data/datastore",
     "buildFile": "data/datastore/build.gradle.kts",
-    "kotlinSourceFileCount": 5,
-    "productionKotlinFileCount": 5,
+    "kotlinSourceFileCount": 6,
+    "productionKotlinFileCount": 6,
     "testKotlinFileCount": 0,
     "resourceFileCount": 1,
     "sourceSets": [
@@ -293,10 +337,12 @@
       "iosMain"
     ],
     "dependencies": [
-      ":core:crypto"
+      ":core:crypto",
+      ":core:util"
     ],
     "dependents": [
       ":feature:applock",
+      ":feature:avatar",
       ":feature:backup",
       ":feature:chats",
       ":feature:contacts",
@@ -335,8 +381,8 @@
     "group": "feature",
     "directory": "feature/applock",
     "buildFile": "feature/applock/build.gradle.kts",
-    "kotlinSourceFileCount": 57,
-    "productionKotlinFileCount": 53,
+    "kotlinSourceFileCount": 59,
+    "productionKotlinFileCount": 55,
     "testKotlinFileCount": 4,
     "resourceFileCount": 1,
     "sourceSets": [
@@ -351,8 +397,7 @@
       ":core:ui",
       ":core:util",
       ":data:database",
-      ":data:datastore",
-      ":protocol"
+      ":data:datastore"
     ],
     "dependents": [
       ":feature:settings",
@@ -386,8 +431,7 @@
       ":data:database",
       ":feature:media",
       ":feature:messaging",
-      ":feature:voice",
-      ":protocol"
+      ":feature:voice"
     ],
     "dependents": [
       ":feature:chats",
@@ -395,6 +439,8 @@
       ":feature:conversationorchestration:incoming",
       ":feature:conversationorchestration:membership",
       ":feature:conversationorchestration:message",
+      ":feature:expenses",
+      ":feature:payment",
       ":feature:polls",
       ":navigation",
       ":shared"
@@ -432,8 +478,8 @@
     "group": "feature",
     "directory": "feature/avatar",
     "buildFile": "feature/avatar/build.gradle.kts",
-    "kotlinSourceFileCount": 36,
-    "productionKotlinFileCount": 36,
+    "kotlinSourceFileCount": 62,
+    "productionKotlinFileCount": 62,
     "testKotlinFileCount": 0,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -442,14 +488,18 @@
       "iosMain"
     ],
     "dependencies": [
+      ":core:crypto",
       ":core:ui",
       ":core:util",
-      ":feature:media",
-      ":protocol"
+      ":data:database",
+      ":data:datastore",
+      ":feature:media"
     ],
     "dependents": [
       ":feature:chats",
       ":feature:contacts",
+      ":feature:conversationorchestration:groupstate",
+      ":feature:conversationorchestration:incoming",
       ":feature:expenses",
       ":feature:identity",
       ":feature:invite",
@@ -465,10 +515,10 @@
     "group": "feature",
     "directory": "feature/backup",
     "buildFile": "feature/backup/build.gradle.kts",
-    "kotlinSourceFileCount": 47,
-    "productionKotlinFileCount": 44,
+    "kotlinSourceFileCount": 61,
+    "productionKotlinFileCount": 58,
     "testKotlinFileCount": 3,
-    "resourceFileCount": 0,
+    "resourceFileCount": 2,
     "sourceSets": [
       "androidDeviceTest",
       "androidMain",
@@ -483,12 +533,15 @@
       ":data:database",
       ":data:datastore",
       ":feature:identity",
-      ":protocol"
+      ":feature:membership",
+      ":feature:messaging"
     ],
     "dependents": [
       ":feature:onboarding",
+      ":feature:settings",
       ":navigation",
-      ":shared"
+      ":shared",
+      ":startup"
     ]
   },
   {
@@ -497,8 +550,8 @@
     "group": "feature",
     "directory": "feature/chats",
     "buildFile": "feature/chats/build.gradle.kts",
-    "kotlinSourceFileCount": 247,
-    "productionKotlinFileCount": 229,
+    "kotlinSourceFileCount": 255,
+    "productionKotlinFileCount": 237,
     "testKotlinFileCount": 18,
     "resourceFileCount": 1,
     "sourceSets": [
@@ -509,6 +562,7 @@
     "dependencies": [
       ":core:base",
       ":core:crypto",
+      ":core:packet",
       ":core:ui",
       ":core:util",
       ":data:database",
@@ -530,8 +584,8 @@
       ":feature:polls",
       ":feature:safety",
       ":feature:search",
-      ":feature:voice",
-      ":protocol"
+      ":feature:share",
+      ":feature:voice"
     ],
     "dependents": [
       ":feature:notification",
@@ -574,9 +628,9 @@
     "group": "feature",
     "directory": "feature/contacts",
     "buildFile": "feature/contacts/build.gradle.kts",
-    "kotlinSourceFileCount": 143,
-    "productionKotlinFileCount": 140,
-    "testKotlinFileCount": 3,
+    "kotlinSourceFileCount": 156,
+    "productionKotlinFileCount": 151,
+    "testKotlinFileCount": 5,
     "resourceFileCount": 1,
     "sourceSets": [
       "androidDeviceTest",
@@ -593,8 +647,7 @@
       ":data:datastore",
       ":feature:avatar",
       ":feature:identity",
-      ":feature:messaging",
-      ":protocol"
+      ":feature:messaging"
     ],
     "dependents": [
       ":feature:chats",
@@ -634,8 +687,8 @@
     "group": "feature",
     "directory": "feature/conversationorchestration/api",
     "buildFile": "feature/conversationorchestration/api/build.gradle.kts",
-    "kotlinSourceFileCount": 12,
-    "productionKotlinFileCount": 12,
+    "kotlinSourceFileCount": 15,
+    "productionKotlinFileCount": 15,
     "testKotlinFileCount": 0,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -646,7 +699,13 @@
     ],
     "dependents": [
       ":feature:chats",
+      ":feature:conversationorchestration:delivery",
       ":feature:conversationorchestration:engine",
+      ":feature:conversationorchestration:groupstate",
+      ":feature:conversationorchestration:incoming",
+      ":feature:conversationorchestration:lifecycle",
+      ":feature:conversationorchestration:membership",
+      ":feature:conversationorchestration:message",
       ":shared"
     ]
   },
@@ -656,8 +715,8 @@
     "group": "feature",
     "directory": "feature/conversationorchestration/delivery",
     "buildFile": "feature/conversationorchestration/delivery/build.gradle.kts",
-    "kotlinSourceFileCount": 57,
-    "productionKotlinFileCount": 46,
+    "kotlinSourceFileCount": 62,
+    "productionKotlinFileCount": 51,
     "testKotlinFileCount": 11,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -667,16 +726,20 @@
     "dependencies": [
       ":core:base",
       ":core:crypto",
+      ":core:packet",
       ":core:util",
       ":data:database",
       ":feature:contacts",
+      ":feature:conversationorchestration:api",
       ":feature:conversationorchestration:engine",
       ":feature:identity",
       ":feature:membership",
-      ":feature:messaging",
-      ":protocol"
+      ":feature:messaging"
     ],
     "dependents": [
+      ":feature:conversationorchestration:incoming",
+      ":feature:conversationorchestration:lifecycle",
+      ":feature:conversationorchestration:membership",
       ":feature:conversationorchestration:message",
       ":shared"
     ]
@@ -701,6 +764,11 @@
     ],
     "dependents": [
       ":feature:conversationorchestration:delivery",
+      ":feature:conversationorchestration:groupstate",
+      ":feature:conversationorchestration:incoming",
+      ":feature:conversationorchestration:lifecycle",
+      ":feature:conversationorchestration:membership",
+      ":feature:conversationorchestration:message",
       ":shared"
     ]
   },
@@ -710,9 +778,9 @@
     "group": "feature",
     "directory": "feature/conversationorchestration/groupstate",
     "buildFile": "feature/conversationorchestration/groupstate/build.gradle.kts",
-    "kotlinSourceFileCount": 100,
-    "productionKotlinFileCount": 96,
-    "testKotlinFileCount": 4,
+    "kotlinSourceFileCount": 104,
+    "productionKotlinFileCount": 99,
+    "testKotlinFileCount": 5,
     "resourceFileCount": 0,
     "sourceSets": [
       "commonMain",
@@ -721,18 +789,24 @@
     "dependencies": [
       ":core:base",
       ":core:crypto",
+      ":core:packet",
       ":core:util",
       ":data:database",
       ":data:datastore",
       ":feature:attachments",
+      ":feature:avatar",
       ":feature:contacts",
+      ":feature:conversationorchestration:api",
+      ":feature:conversationorchestration:engine",
       ":feature:conversationorchestration:message",
+      ":feature:expenses",
       ":feature:identity",
       ":feature:invite",
       ":feature:membership",
-      ":protocol"
+      ":feature:payment"
     ],
     "dependents": [
+      ":feature:conversationorchestration:incoming",
       ":feature:conversationorchestration:membership",
       ":shared"
     ]
@@ -743,9 +817,9 @@
     "group": "feature",
     "directory": "feature/conversationorchestration/incoming",
     "buildFile": "feature/conversationorchestration/incoming/build.gradle.kts",
-    "kotlinSourceFileCount": 97,
-    "productionKotlinFileCount": 86,
-    "testKotlinFileCount": 11,
+    "kotlinSourceFileCount": 105,
+    "productionKotlinFileCount": 92,
+    "testKotlinFileCount": 13,
     "resourceFileCount": 0,
     "sourceSets": [
       "commonMain",
@@ -754,18 +828,27 @@
     "dependencies": [
       ":core:base",
       ":core:crypto",
+      ":core:packet",
       ":core:util",
       ":data:database",
       ":feature:attachments",
       ":feature:autoreply",
+      ":feature:avatar",
       ":feature:contacts",
+      ":feature:conversationorchestration:api",
+      ":feature:conversationorchestration:delivery",
+      ":feature:conversationorchestration:engine",
+      ":feature:conversationorchestration:groupstate",
       ":feature:conversationorchestration:lifecycle",
+      ":feature:conversationorchestration:membership",
+      ":feature:conversationorchestration:message",
+      ":feature:expenses",
       ":feature:identity",
       ":feature:invite",
       ":feature:linkpreview",
       ":feature:membership",
       ":feature:messaging",
-      ":protocol"
+      ":feature:payment"
     ],
     "dependents": [
       ":shared"
@@ -777,9 +860,9 @@
     "group": "feature",
     "directory": "feature/conversationorchestration/lifecycle",
     "buildFile": "feature/conversationorchestration/lifecycle/build.gradle.kts",
-    "kotlinSourceFileCount": 32,
-    "productionKotlinFileCount": 30,
-    "testKotlinFileCount": 2,
+    "kotlinSourceFileCount": 41,
+    "productionKotlinFileCount": 36,
+    "testKotlinFileCount": 5,
     "resourceFileCount": 0,
     "sourceSets": [
       "commonMain",
@@ -788,15 +871,19 @@
     "dependencies": [
       ":core:base",
       ":core:crypto",
+      ":core:packet",
       ":core:util",
       ":data:database",
       ":feature:contacts",
+      ":feature:conversationorchestration:api",
+      ":feature:conversationorchestration:delivery",
+      ":feature:conversationorchestration:engine",
       ":feature:conversationorchestration:membership",
+      ":feature:conversationorchestration:message",
       ":feature:identity",
       ":feature:invite",
       ":feature:membership",
-      ":feature:messaging",
-      ":protocol"
+      ":feature:messaging"
     ],
     "dependents": [
       ":feature:conversationorchestration:incoming",
@@ -809,8 +896,8 @@
     "group": "feature",
     "directory": "feature/conversationorchestration/membership",
     "buildFile": "feature/conversationorchestration/membership/build.gradle.kts",
-    "kotlinSourceFileCount": 84,
-    "productionKotlinFileCount": 78,
+    "kotlinSourceFileCount": 86,
+    "productionKotlinFileCount": 80,
     "testKotlinFileCount": 6,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -820,19 +907,25 @@
     "dependencies": [
       ":core:base",
       ":core:crypto",
+      ":core:packet",
       ":core:util",
       ":data:database",
       ":data:datastore",
       ":feature:attachments",
       ":feature:contacts",
+      ":feature:conversationorchestration:api",
+      ":feature:conversationorchestration:delivery",
+      ":feature:conversationorchestration:engine",
       ":feature:conversationorchestration:groupstate",
+      ":feature:conversationorchestration:message",
+      ":feature:expenses",
       ":feature:identity",
       ":feature:invite",
       ":feature:membership",
-      ":feature:messaging",
-      ":protocol"
+      ":feature:messaging"
     ],
     "dependents": [
+      ":feature:conversationorchestration:incoming",
       ":feature:conversationorchestration:lifecycle",
       ":shared"
     ]
@@ -843,9 +936,9 @@
     "group": "feature",
     "directory": "feature/conversationorchestration/message",
     "buildFile": "feature/conversationorchestration/message/build.gradle.kts",
-    "kotlinSourceFileCount": 141,
-    "productionKotlinFileCount": 132,
-    "testKotlinFileCount": 9,
+    "kotlinSourceFileCount": 155,
+    "productionKotlinFileCount": 145,
+    "testKotlinFileCount": 10,
     "resourceFileCount": 0,
     "sourceSets": [
       "commonMain",
@@ -854,19 +947,25 @@
     "dependencies": [
       ":core:base",
       ":core:crypto",
+      ":core:packet",
       ":core:util",
       ":data:database",
       ":feature:attachments",
       ":feature:contacts",
+      ":feature:conversationorchestration:api",
       ":feature:conversationorchestration:delivery",
+      ":feature:conversationorchestration:engine",
       ":feature:identity",
       ":feature:invite",
       ":feature:membership",
       ":feature:messaging",
-      ":protocol"
+      ":feature:payment"
     ],
     "dependents": [
       ":feature:conversationorchestration:groupstate",
+      ":feature:conversationorchestration:incoming",
+      ":feature:conversationorchestration:lifecycle",
+      ":feature:conversationorchestration:membership",
       ":shared"
     ]
   },
@@ -876,15 +975,16 @@
     "group": "feature",
     "directory": "feature/embedding",
     "buildFile": "feature/embedding/build.gradle.kts",
-    "kotlinSourceFileCount": 24,
-    "productionKotlinFileCount": 22,
+    "kotlinSourceFileCount": 30,
+    "productionKotlinFileCount": 28,
     "testKotlinFileCount": 2,
     "resourceFileCount": 1,
     "sourceSets": [
       "androidDeviceTest",
       "androidHostTest",
       "androidMain",
-      "commonMain"
+      "commonMain",
+      "iosMain"
     ],
     "dependencies": [
       ":core:util",
@@ -904,8 +1004,8 @@
     "group": "feature",
     "directory": "feature/expenses",
     "buildFile": "feature/expenses/build.gradle.kts",
-    "kotlinSourceFileCount": 79,
-    "productionKotlinFileCount": 66,
+    "kotlinSourceFileCount": 86,
+    "productionKotlinFileCount": 73,
     "testKotlinFileCount": 13,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -917,6 +1017,7 @@
       ":core:ui",
       ":core:util",
       ":data:datastore",
+      ":feature:attachments",
       ":feature:avatar",
       ":feature:media",
       ":feature:messaging",
@@ -924,6 +1025,9 @@
     ],
     "dependents": [
       ":feature:chats",
+      ":feature:conversationorchestration:groupstate",
+      ":feature:conversationorchestration:incoming",
+      ":feature:conversationorchestration:membership",
       ":navigation",
       ":shared"
     ]
@@ -934,9 +1038,9 @@
     "group": "feature",
     "directory": "feature/identity",
     "buildFile": "feature/identity/build.gradle.kts",
-    "kotlinSourceFileCount": 243,
+    "kotlinSourceFileCount": 244,
     "productionKotlinFileCount": 229,
-    "testKotlinFileCount": 14,
+    "testKotlinFileCount": 15,
     "resourceFileCount": 1,
     "sourceSets": [
       "androidDeviceTest",
@@ -947,13 +1051,14 @@
     ],
     "dependencies": [
       ":core:crypto",
+      ":core:packet",
       ":core:ui",
       ":core:util",
       ":data:database",
       ":data:datastore",
       ":feature:avatar",
       ":feature:media",
-      ":protocol"
+      ":feature:messaging"
     ],
     "dependents": [
       ":feature:backup",
@@ -980,8 +1085,8 @@
     "group": "feature",
     "directory": "feature/invite",
     "buildFile": "feature/invite/build.gradle.kts",
-    "kotlinSourceFileCount": 34,
-    "productionKotlinFileCount": 34,
+    "kotlinSourceFileCount": 33,
+    "productionKotlinFileCount": 33,
     "testKotlinFileCount": 0,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -1012,8 +1117,8 @@
     "group": "feature",
     "directory": "feature/linkpreview",
     "buildFile": "feature/linkpreview/build.gradle.kts",
-    "kotlinSourceFileCount": 18,
-    "productionKotlinFileCount": 17,
+    "kotlinSourceFileCount": 17,
+    "productionKotlinFileCount": 16,
     "testKotlinFileCount": 1,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -1038,8 +1143,8 @@
     "group": "feature",
     "directory": "feature/media",
     "buildFile": "feature/media/build.gradle.kts",
-    "kotlinSourceFileCount": 99,
-    "productionKotlinFileCount": 95,
+    "kotlinSourceFileCount": 110,
+    "productionKotlinFileCount": 106,
     "testKotlinFileCount": 4,
     "resourceFileCount": 2,
     "sourceSets": [
@@ -1062,6 +1167,7 @@
       ":feature:media:filebrowser",
       ":feature:payment",
       ":feature:polls",
+      ":feature:share",
       ":feature:voice",
       ":navigation",
       ":shared"
@@ -1097,25 +1203,28 @@
     "group": "feature",
     "directory": "feature/membership",
     "buildFile": "feature/membership/build.gradle.kts",
-    "kotlinSourceFileCount": 146,
-    "productionKotlinFileCount": 134,
-    "testKotlinFileCount": 12,
+    "kotlinSourceFileCount": 166,
+    "productionKotlinFileCount": 155,
+    "testKotlinFileCount": 11,
     "resourceFileCount": 0,
     "sourceSets": [
       "androidDeviceTest",
       "androidMain",
       "commonMain",
-      "commonTest"
+      "commonTest",
+      "iosMain"
     ],
     "dependencies": [
       ":core:crypto",
+      ":core:packet",
       ":core:util",
       ":data:database",
       ":data:datastore",
       ":feature:identity",
-      ":protocol"
+      ":feature:messaging"
     ],
     "dependents": [
+      ":feature:backup",
       ":feature:chats",
       ":feature:conversationorchestration:delivery",
       ":feature:conversationorchestration:groupstate",
@@ -1133,8 +1242,8 @@
     "group": "feature",
     "directory": "feature/messaging",
     "buildFile": "feature/messaging/build.gradle.kts",
-    "kotlinSourceFileCount": 234,
-    "productionKotlinFileCount": 195,
+    "kotlinSourceFileCount": 318,
+    "productionKotlinFileCount": 279,
     "testKotlinFileCount": 39,
     "resourceFileCount": 1,
     "sourceSets": [
@@ -1147,11 +1256,12 @@
     "dependencies": [
       ":core:crypto",
       ":core:util",
-      ":data:datastore",
-      ":protocol"
+      ":data:database",
+      ":data:datastore"
     ],
     "dependents": [
       ":feature:attachments",
+      ":feature:backup",
       ":feature:chats",
       ":feature:contacts",
       ":feature:conversationorchestration:delivery",
@@ -1160,10 +1270,13 @@
       ":feature:conversationorchestration:membership",
       ":feature:conversationorchestration:message",
       ":feature:expenses",
+      ":feature:identity",
       ":feature:linkpreview",
+      ":feature:membership",
       ":feature:notification",
       ":feature:onboarding",
       ":feature:settings",
+      ":navigation",
       ":shared",
       ":startup"
     ]
@@ -1174,14 +1287,15 @@
     "group": "feature",
     "directory": "feature/notification",
     "buildFile": "feature/notification/build.gradle.kts",
-    "kotlinSourceFileCount": 27,
-    "productionKotlinFileCount": 26,
+    "kotlinSourceFileCount": 34,
+    "productionKotlinFileCount": 33,
     "testKotlinFileCount": 1,
     "resourceFileCount": 1,
     "sourceSets": [
       "androidMain",
       "commonMain",
-      "commonTest"
+      "commonTest",
+      "iosMain"
     ],
     "dependencies": [
       ":core:crypto",
@@ -1189,7 +1303,6 @@
       ":feature:chats",
       ":feature:invite",
       ":feature:messaging",
-      ":protocol",
       ":resources"
     ],
     "dependents": [
@@ -1244,8 +1357,7 @@
       ":feature:backup",
       ":feature:identity",
       ":feature:messaging",
-      ":feature:settings",
-      ":protocol"
+      ":feature:settings"
     ],
     "dependents": [
       ":navigation",
@@ -1259,8 +1371,8 @@
     "group": "feature",
     "directory": "feature/payment",
     "buildFile": "feature/payment/build.gradle.kts",
-    "kotlinSourceFileCount": 58,
-    "productionKotlinFileCount": 53,
+    "kotlinSourceFileCount": 60,
+    "productionKotlinFileCount": 55,
     "testKotlinFileCount": 5,
     "resourceFileCount": 2,
     "sourceSets": [
@@ -1274,10 +1386,14 @@
       ":core:base",
       ":core:ui",
       ":core:util",
+      ":feature:attachments",
       ":feature:media"
     ],
     "dependents": [
       ":feature:chats",
+      ":feature:conversationorchestration:groupstate",
+      ":feature:conversationorchestration:incoming",
+      ":feature:conversationorchestration:message",
       ":navigation",
       ":shared"
     ]
@@ -1297,13 +1413,13 @@
       "commonTest"
     ],
     "dependencies": [
+      ":core:base",
       ":core:ui",
       ":core:util",
       ":data:database",
       ":feature:attachments",
       ":feature:avatar",
-      ":feature:media",
-      ":protocol"
+      ":feature:media"
     ],
     "dependents": [
       ":feature:chats",
@@ -1346,8 +1462,8 @@
     "group": "feature",
     "directory": "feature/search",
     "buildFile": "feature/search/build.gradle.kts",
-    "kotlinSourceFileCount": 39,
-    "productionKotlinFileCount": 36,
+    "kotlinSourceFileCount": 38,
+    "productionKotlinFileCount": 35,
     "testKotlinFileCount": 3,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -1374,14 +1490,15 @@
     "group": "feature",
     "directory": "feature/settings",
     "buildFile": "feature/settings/build.gradle.kts",
-    "kotlinSourceFileCount": 107,
-    "productionKotlinFileCount": 106,
+    "kotlinSourceFileCount": 109,
+    "productionKotlinFileCount": 108,
     "testKotlinFileCount": 1,
     "resourceFileCount": 2,
     "sourceSets": [
       "androidMain",
       "commonMain",
-      "commonTest"
+      "commonTest",
+      "iosMain"
     ],
     "dependencies": [
       ":core:ui",
@@ -1390,14 +1507,14 @@
       ":feature:applock",
       ":feature:autoreply",
       ":feature:avatar",
+      ":feature:backup",
       ":feature:contacts",
       ":feature:embedding",
       ":feature:identity",
       ":feature:messaging",
       ":feature:safety",
       ":feature:search",
-      ":feature:voice",
-      ":protocol"
+      ":feature:voice"
     ],
     "dependents": [
       ":feature:onboarding",
@@ -1406,13 +1523,42 @@
     ]
   },
   {
+    "name": "share",
+    "path": ":feature:share",
+    "group": "feature",
+    "directory": "feature/share",
+    "buildFile": "feature/share/build.gradle.kts",
+    "kotlinSourceFileCount": 18,
+    "productionKotlinFileCount": 17,
+    "testKotlinFileCount": 1,
+    "resourceFileCount": 0,
+    "sourceSets": [
+      "androidMain",
+      "commonMain",
+      "commonTest",
+      "iosMain"
+    ],
+    "dependencies": [
+      ":core:base",
+      ":core:util",
+      ":feature:media",
+      ":resources"
+    ],
+    "dependents": [
+      ":feature:chats",
+      ":navigation",
+      ":shared",
+      ":startup"
+    ]
+  },
+  {
     "name": "voice",
     "path": ":feature:voice",
     "group": "feature",
     "directory": "feature/voice",
     "buildFile": "feature/voice/build.gradle.kts",
-    "kotlinSourceFileCount": 56,
-    "productionKotlinFileCount": 55,
+    "kotlinSourceFileCount": 58,
+    "productionKotlinFileCount": 57,
     "testKotlinFileCount": 1,
     "resourceFileCount": 2,
     "sourceSets": [
@@ -1425,9 +1571,9 @@
       ":core:base",
       ":core:ui",
       ":core:util",
+      ":data:database",
       ":data:datastore",
-      ":feature:media",
-      ":protocol"
+      ":feature:media"
     ],
     "dependents": [
       ":feature:attachments",
@@ -1442,8 +1588,8 @@
     "group": "navigation",
     "directory": "navigation",
     "buildFile": "navigation/build.gradle.kts",
-    "kotlinSourceFileCount": 18,
-    "productionKotlinFileCount": 18,
+    "kotlinSourceFileCount": 19,
+    "productionKotlinFileCount": 19,
     "testKotlinFileCount": 0,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -1464,6 +1610,7 @@
       ":feature:invite",
       ":feature:media",
       ":feature:membership",
+      ":feature:messaging",
       ":feature:notification",
       ":feature:onboarding",
       ":feature:payment",
@@ -1471,54 +1618,10 @@
       ":feature:safety",
       ":feature:search",
       ":feature:settings",
+      ":feature:share",
       ":startup"
     ],
     "dependents": [
-      ":shared"
-    ]
-  },
-  {
-    "name": "protocol",
-    "path": ":protocol",
-    "group": "protocol",
-    "directory": "protocol",
-    "buildFile": "protocol/build.gradle.kts",
-    "kotlinSourceFileCount": 113,
-    "productionKotlinFileCount": 92,
-    "testKotlinFileCount": 21,
-    "resourceFileCount": 1,
-    "sourceSets": [
-      "androidMain",
-      "commonMain",
-      "commonTest"
-    ],
-    "dependencies": [
-      ":core:base",
-      ":core:crypto",
-      ":core:util"
-    ],
-    "dependents": [
-      ":data:database",
-      ":feature:applock",
-      ":feature:attachments",
-      ":feature:avatar",
-      ":feature:backup",
-      ":feature:chats",
-      ":feature:contacts",
-      ":feature:conversationorchestration:delivery",
-      ":feature:conversationorchestration:groupstate",
-      ":feature:conversationorchestration:incoming",
-      ":feature:conversationorchestration:lifecycle",
-      ":feature:conversationorchestration:membership",
-      ":feature:conversationorchestration:message",
-      ":feature:identity",
-      ":feature:membership",
-      ":feature:messaging",
-      ":feature:notification",
-      ":feature:onboarding",
-      ":feature:polls",
-      ":feature:settings",
-      ":feature:voice",
       ":shared"
     ]
   },
@@ -1545,8 +1648,8 @@
     "group": "quality",
     "directory": "quality/detekt-rules",
     "buildFile": "quality/detekt-rules/build.gradle.kts",
-    "kotlinSourceFileCount": 11,
-    "productionKotlinFileCount": 11,
+    "kotlinSourceFileCount": 13,
+    "productionKotlinFileCount": 13,
     "testKotlinFileCount": 0,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -1566,7 +1669,7 @@
     "kotlinSourceFileCount": 0,
     "productionKotlinFileCount": 0,
     "testKotlinFileCount": 0,
-    "resourceFileCount": 52,
+    "resourceFileCount": 54,
     "sourceSets": [
       "androidMain",
       "commonMain"
@@ -1575,7 +1678,8 @@
     ],
     "dependents": [
       ":core:ui",
-      ":feature:notification"
+      ":feature:notification",
+      ":feature:share"
     ]
   },
   {
@@ -1861,8 +1965,8 @@
     "group": "shared",
     "directory": "shared",
     "buildFile": "shared/build.gradle.kts",
-    "kotlinSourceFileCount": 45,
-    "productionKotlinFileCount": 45,
+    "kotlinSourceFileCount": 55,
+    "productionKotlinFileCount": 55,
     "testKotlinFileCount": 0,
     "resourceFileCount": 0,
     "sourceSets": [
@@ -1872,6 +1976,7 @@
     ],
     "dependencies": [
       ":core:crypto",
+      ":core:packet",
       ":core:ui",
       ":core:util",
       ":data:database",
@@ -1908,9 +2013,9 @@
       ":feature:safety",
       ":feature:search",
       ":feature:settings",
+      ":feature:share",
       ":feature:voice",
       ":navigation",
-      ":protocol",
       ":startup"
     ],
     "dependents": [
@@ -1935,12 +2040,14 @@
       ":core:ui",
       ":core:util",
       ":feature:applock",
+      ":feature:backup",
       ":feature:embedding",
       ":feature:identity",
       ":feature:messaging",
       ":feature:onboarding",
       ":feature:safety",
-      ":feature:search"
+      ":feature:search",
+      ":feature:share"
     ],
     "dependents": [
       ":navigation",

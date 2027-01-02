@@ -4,7 +4,6 @@ import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
-import com.cbgm.sparrow.core.packet.GroupCreatedPacket
 import com.cbgm.sparrow.core.packet.GroupProtocolPayloadEncoder
 import com.cbgm.sparrow.core.packet.ProtocolVersion
 import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
@@ -19,6 +18,7 @@ import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupWelcomeSecurity
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupKeyConfirmationMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
+import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomeMemberKey
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
 import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessageDto
@@ -59,7 +59,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
         safeCall { GroupKeyConfirmationMapper.create(cryptoHash, groupId, epoch, groupKey) }
 
     override suspend fun openWelcome(
-        packet: GroupCreatedPacket,
+        welcome: GroupWelcome,
         senderContactId: String,
         expectedOwnerEncryptionPublicKey: ByteArray,
         expectedOwnerSigningPublicKey: ByteArray,
@@ -67,7 +67,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
         localSigningPublicKey: ByteArray
     ): Result<OpenedGroupWelcomeDto> =
         groupWelcomeSecurity.openWelcome(
-            packet = packet,
+            welcome = welcome,
             senderContactId = senderContactId,
             expectedOwnerEncryptionPublicKey = expectedOwnerEncryptionPublicKey,
             expectedOwnerSigningPublicKey = expectedOwnerSigningPublicKey,

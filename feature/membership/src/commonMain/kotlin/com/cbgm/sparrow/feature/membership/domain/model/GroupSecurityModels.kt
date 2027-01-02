@@ -1,9 +1,7 @@
 package com.cbgm.sparrow.feature.membership.domain.model
 
-import com.cbgm.sparrow.core.packet.GroupCreatedPacket
-
 data class OpenedGroupWelcomeDto(
-    val packet: GroupCreatedPacket,
+    val welcome: GroupWelcome,
     val groupKey: ByteArray,
     /** The installed epoch is another admin's version of this epoch; this one wins and replaces it. */
     val replacesContestedEpoch: Boolean = false,
@@ -14,7 +12,7 @@ data class OpenedGroupWelcomeDto(
         if (this === other) return true
         if (other !is OpenedGroupWelcomeDto) return false
 
-        if (packet != other.packet) return false
+        if (welcome != other.welcome) return false
         if (!groupKey.contentEquals(other.groupKey)) return false
         if (replacesContestedEpoch != other.replacesContestedEpoch) return false
         if (dropsLocalChange != other.dropsLocalChange) return false
@@ -23,7 +21,7 @@ data class OpenedGroupWelcomeDto(
     }
 
     override fun hashCode(): Int {
-        var result = packet.hashCode()
+        var result = welcome.hashCode()
         result = 31 * result + groupKey.contentHashCode()
         result = 31 * result + replacesContestedEpoch.hashCode()
         result = 31 * result + dropsLocalChange.hashCode()

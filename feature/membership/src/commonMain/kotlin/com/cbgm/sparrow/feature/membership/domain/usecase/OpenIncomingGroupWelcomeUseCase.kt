@@ -1,11 +1,11 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
 
-import com.cbgm.sparrow.core.packet.GroupCreatedPacket
 import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalEncryptionKeyPairUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
+import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedIncomingGroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
@@ -20,7 +20,7 @@ class OpenIncomingGroupWelcomeUseCase(
     private val getLocalEncryptionKeyPair: GetLocalEncryptionKeyPairUseCase
 ) {
     suspend operator fun invoke(
-        packet: GroupCreatedPacket,
+        welcome: GroupWelcome,
         senderContactId: String,
         authorization: GroupIncomingWelcomeAuthorization,
         pinnedAuthorityEncryptionPublicKey: ByteArray?,
@@ -47,18 +47,18 @@ class OpenIncomingGroupWelcomeUseCase(
         val local = getLocalPublicIdentity().getOrThrow()
         val localKeyPair = getLocalEncryptionKeyPair().getOrThrow()
         val opened = security.openWelcome(
-            packet = packet,
+            welcome = welcome,
             senderContactId = senderContactId,
             expectedOwnerEncryptionPublicKey = expectedEncryption,
             expectedOwnerSigningPublicKey = expectedSigning,
             localEncryptionKeyPair = localKeyPair,
             localSigningPublicKey = local.signingPublicKey
         ).getOrThrow()
-        val authorityLeft = packet.membershipChange?.let { change ->
+        val authorityLeft = welcome.membershipChange?.let { change ->
             change.reason == GroupMemberRemovedPacket.REASON_MEMBER_LEFT &&
                 change.memberSigningPublicKey.contentEquals(expectedSigning)
         } == true
-        val senderIsAdmin = packet.members.any { member ->
+        val senderIsAdmin = welcome.members.any { member ->
             member.signingPublicKey.contentEquals(expectedSigning) && member.role.isGroupAdminRole()
         }
         check(authorityLeft || senderIsAdmin) { "Authenticated sender is not a group admin" }

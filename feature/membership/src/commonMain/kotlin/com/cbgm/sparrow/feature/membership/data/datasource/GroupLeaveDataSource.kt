@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.core.packet.GroupMembershipChangePayload
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_ADMIN_ROLE
@@ -13,6 +12,7 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDt
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipChange
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 
@@ -140,8 +140,8 @@ internal class GroupLeaveDataSource(
                 title = context.title,
                 createdAtEpochMilliseconds = context.createdAtEpochMilliseconds,
                 updatedAtEpochMilliseconds = now,
-                memberPayloads =
-                    epochDataSource.createMemberPayloads(
+                groupMembers =
+                    epochDataSource.createMembers(
                         groupId = groupId,
                         localIdentity = localPublicIdentity,
                         localPhoneNumber = localPhoneNumber,
@@ -154,7 +154,7 @@ internal class GroupLeaveDataSource(
                 recipients = epochDataSource.createRecipients(groupId, contacts),
                 localSigningKeyPair = localSigningKeyPair,
                 membershipChange =
-                    GroupMembershipChangePayload(
+                    GroupMembershipChange(
                         reason = GroupMemberRemovedPacket.REASON_MEMBER_LEFT,
                         memberSigningPublicKey = localSigningKeyPair.publicKey.copyOf()
                     )

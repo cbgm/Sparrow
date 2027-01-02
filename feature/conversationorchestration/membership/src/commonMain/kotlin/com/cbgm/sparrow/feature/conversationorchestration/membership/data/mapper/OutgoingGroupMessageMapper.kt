@@ -1,14 +1,25 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper
 
+import com.cbgm.sparrow.core.packet.GroupCreatedPacket
 import com.cbgm.sparrow.core.packet.GroupInviteDeclinedPacket
 import com.cbgm.sparrow.core.packet.GroupInvitePacket
 import com.cbgm.sparrow.core.packet.GroupInviteReceivedPacket
 import com.cbgm.sparrow.core.packet.GroupJoinRequestPacket
+import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
+import com.cbgm.sparrow.core.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.core.packet.GroupMemberPayload
+import com.cbgm.sparrow.core.packet.GroupMembershipChangePayload
+import com.cbgm.sparrow.core.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteReceipt
 import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMember
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
+import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
+import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.OutgoingGroupMessage
 
 internal fun OutgoingGroupMessage.toPacket(): SparrowPacket =
@@ -61,4 +72,59 @@ internal fun OutgoingGroupMessage.toPacket(): SparrowPacket =
                 memberSigningPublicKey = memberSigningPublicKey,
                 memberSignature = memberSignature
             )
+        is GroupWelcome ->
+            GroupCreatedPacket(
+                packetId = packetId,
+                version = version,
+                groupId = groupId,
+                title = title,
+                createdAtEpochMilliseconds = createdAtEpochMilliseconds,
+                epoch = epoch,
+                members = members.map { member -> member.toGroupMemberPayload() },
+                wrappedGroupKey = wrappedGroupKey,
+                ownerSignature = ownerSignature,
+                membershipChange =
+                    membershipChange?.let { change ->
+                        GroupMembershipChangePayload(change.reason, change.memberSigningPublicKey)
+                    }
+            )
+        is GroupMemberActivation ->
+            GroupMemberActivatedPacket(
+                packetId = packetId,
+                version = version,
+                groupId = groupId,
+                epoch = epoch,
+                activationId = activationId,
+                member = member.toGroupMemberPayload(),
+                activatedAtEpochMilliseconds = activatedAtEpochMilliseconds,
+                activationRound = activationRound,
+                ownerSignature = ownerSignature
+            )
+        is GroupMemberActivationAcknowledgement ->
+            GroupMemberActivationAcknowledgementPacket(
+                packetId = packetId,
+                version = version,
+                groupId = groupId,
+                epoch = epoch,
+                activationPacketId = activationPacketId,
+                activationId = activationId,
+                activationRound = activationRound,
+                activatedMemberSigningPublicKey = activatedMemberSigningPublicKey,
+                acknowledgingMemberSigningPublicKey = acknowledgingMemberSigningPublicKey,
+                acknowledgedAtEpochMilliseconds = acknowledgedAtEpochMilliseconds,
+                memberSignature = memberSignature
+            )
+        is GroupReadyAcknowledgement ->
+            GroupReadyAcknowledgementPacket(
+                packetId = packetId,
+                version = version,
+                groupId = groupId,
+                epoch = epoch,
+                welcomePacketId = welcomePacketId,
+                keyConfirmation = keyConfirmation,
+                memberSignature = memberSignature
+            )
     }
+
+private fun GroupMember.toGroupMemberPayload(): GroupMemberPayload =
+    GroupMemberPayload(displayName, encryptionPublicKey, signingPublicKey, role, phoneNumber)

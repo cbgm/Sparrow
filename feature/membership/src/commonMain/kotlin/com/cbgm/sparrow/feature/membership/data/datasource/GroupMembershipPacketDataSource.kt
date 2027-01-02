@@ -3,12 +3,8 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
-import com.cbgm.sparrow.core.packet.GroupMemberActivationAcknowledgementPacket
-import com.cbgm.sparrow.core.packet.GroupMemberPayload
 import com.cbgm.sparrow.core.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.core.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.core.packet.ProtocolVersion
 import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
@@ -19,6 +15,10 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteReceipt
 import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMember
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
+import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomePacketIds
 
 internal class GroupMembershipPacketDataSource(
@@ -310,10 +310,10 @@ internal class GroupMembershipPacketDataSource(
         welcomePacketId: String,
         keyConfirmation: ByteArray,
         memberSigningKeyPair: LocalSigningKeyPair
-    ): Result<GroupReadyAcknowledgementPacket> =
+    ): Result<GroupReadyAcknowledgement> =
         safeSuspendCall(logFailure = false) {
             val unsignedPacket =
-                GroupReadyAcknowledgementPacket(
+                GroupReadyAcknowledgement(
                     packetId = "group-ready-$groupId-$epoch-$welcomePacketId",
                     groupId = groupId,
                     epoch = epoch,
@@ -330,29 +330,29 @@ internal class GroupMembershipPacketDataSource(
         }
 
     suspend fun verifyReadyAcknowledgement(
-        packet: GroupReadyAcknowledgementPacket,
+        acknowledgement: GroupReadyAcknowledgement,
         expectedMemberSigningPublicKey: ByteArray
     ): Result<Unit> =
         groupCrypto.verify(
-            payload = groupMembershipPayloadMapper.encodeReadyAcknowledgement(packet),
-            signature = packet.memberSignature,
+            payload = groupMembershipPayloadMapper.encodeReadyAcknowledgement(acknowledgement),
+            signature = acknowledgement.memberSignature,
             signingPublicKey = expectedMemberSigningPublicKey
         )
 
     suspend fun createMemberActivated(
         groupId: String,
         epoch: Int,
-        member: GroupMemberPayload,
+        member: GroupMember,
         activatedAtEpochMilliseconds: Long,
         activationRound: Int,
         activationId: String,
         memberReferenceId: String,
         recipientContactId: String,
         ownerSigningKeyPair: LocalSigningKeyPair
-    ): Result<GroupMemberActivatedPacket> =
+    ): Result<GroupMemberActivation> =
         safeSuspendCall(logFailure = false) {
             val unsignedPacket =
-                GroupMemberActivatedPacket(
+                GroupMemberActivation(
                     packetId =
                         memberActivatedPacketId(
                             groupId = groupId,
@@ -381,28 +381,28 @@ internal class GroupMembershipPacketDataSource(
         }
 
     suspend fun verifyMemberActivated(
-        packet: GroupMemberActivatedPacket,
+        activation: GroupMemberActivation,
         expectedOwnerSigningPublicKey: ByteArray
     ): Result<Unit> =
         groupCrypto.verify(
-            payload = groupMembershipPayloadMapper.encodeMemberActivated(packet),
-            signature = packet.ownerSignature,
+            payload = groupMembershipPayloadMapper.encodeMemberActivated(activation),
+            signature = activation.ownerSignature,
             signingPublicKey = expectedOwnerSigningPublicKey
         )
 
     suspend fun createMemberActivationAcknowledgement(
-        activationPacket: GroupMemberActivatedPacket,
+        activation: GroupMemberActivation,
         acknowledgedAtEpochMilliseconds: Long,
         memberSigningKeyPair: LocalSigningKeyPair
-    ): Result<GroupMemberActivationAcknowledgementPacket> = safeSuspendCall(logFailure = false) {
-        val unsigned = GroupMemberActivationAcknowledgementPacket(
-            packetId = "group-member-activation-acknowledgement-${activationPacket.packetId}",
-            groupId = activationPacket.groupId,
-            epoch = activationPacket.epoch,
-            activationPacketId = activationPacket.packetId,
-            activationId = activationPacket.activationId,
-            activationRound = activationPacket.activationRound,
-            activatedMemberSigningPublicKey = activationPacket.member.signingPublicKey.copyOf(),
+    ): Result<GroupMemberActivationAcknowledgement> = safeSuspendCall(logFailure = false) {
+        val unsigned = GroupMemberActivationAcknowledgement(
+            packetId = "group-member-activation-acknowledgement-${activation.packetId}",
+            groupId = activation.groupId,
+            epoch = activation.epoch,
+            activationPacketId = activation.packetId,
+            activationId = activation.activationId,
+            activationRound = activation.activationRound,
+            activatedMemberSigningPublicKey = activation.member.signingPublicKey.copyOf(),
             acknowledgingMemberSigningPublicKey = memberSigningKeyPair.publicKey.copyOf(),
             acknowledgedAtEpochMilliseconds = acknowledgedAtEpochMilliseconds,
             memberSignature = UNSIGNED_PACKET_MARKER
@@ -415,12 +415,12 @@ internal class GroupMembershipPacketDataSource(
     }
 
     suspend fun verifyMemberActivationAcknowledgement(
-        packet: GroupMemberActivationAcknowledgementPacket,
+        acknowledgement: GroupMemberActivationAcknowledgement,
         expectedMemberSigningPublicKey: ByteArray
     ): Result<Unit> =
         groupCrypto.verify(
-            payload = groupMembershipPayloadMapper.encodeMemberActivationAcknowledgement(packet),
-            signature = packet.memberSignature,
+            payload = groupMembershipPayloadMapper.encodeMemberActivationAcknowledgement(acknowledgement),
+            signature = acknowledgement.memberSignature,
             signingPublicKey = expectedMemberSigningPublicKey
         )
 

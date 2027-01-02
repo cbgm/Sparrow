@@ -10,12 +10,12 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/membership` |
 | Build file | `feature/membership/build.gradle.kts` |
-| Kotlin files | 146 |
-| Production Kotlin files | 134 |
-| Test Kotlin files | 12 |
+| Kotlin files | 166 |
+| Production Kotlin files | 155 |
+| Test Kotlin files | 11 |
 | Resource files | 0 |
-| Direct dependencies | 6 |
-| Direct dependents | 9 |
+| Direct dependencies | 7 |
+| Direct dependents | 10 |
 
 ## Source sets
 
@@ -23,18 +23,21 @@ Generated automatically by `./gradlew architectureReport`.
 - `androidMain`
 - `commonMain`
 - `commonTest`
+- `iosMain`
 
 ## Dependencies
 
 - [`:core:crypto`](../modules/core-crypto.md)
+- [`:core:packet`](../modules/core-packet.md)
 - [`:core:util`](../modules/core-util.md)
 - [`:data:database`](../modules/data-database.md)
 - [`:data:datastore`](../modules/data-datastore.md)
 - [`:feature:identity`](../modules/feature-identity.md)
-- [`:protocol`](../modules/protocol.md)
+- [`:feature:messaging`](../modules/feature-messaging.md)
 
 ## Dependents
 
+- [`:feature:backup`](../modules/feature-backup.md)
 - [`:feature:chats`](../modules/feature-chats.md)
 - [`:feature:conversationorchestration:delivery`](../modules/feature-conversationorchestration-delivery.md)
 - [`:feature:conversationorchestration:groupstate`](../modules/feature-conversationorchestration-groupstate.md)

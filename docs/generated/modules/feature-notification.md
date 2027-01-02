@@ -10,11 +10,11 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/notification` |
 | Build file | `feature/notification/build.gradle.kts` |
-| Kotlin files | 27 |
-| Production Kotlin files | 26 |
+| Kotlin files | 34 |
+| Production Kotlin files | 33 |
 | Test Kotlin files | 1 |
 | Resource files | 1 |
-| Direct dependencies | 7 |
+| Direct dependencies | 6 |
 | Direct dependents | 2 |
 
 ## Source sets
@@ -22,6 +22,7 @@ Generated automatically by `./gradlew architectureReport`.
 - `androidMain`
 - `commonMain`
 - `commonTest`
+- `iosMain`
 
 ## Dependencies
 
@@ -30,7 +31,6 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:chats`](../modules/feature-chats.md)
 - [`:feature:invite`](../modules/feature-invite.md)
 - [`:feature:messaging`](../modules/feature-messaging.md)
-- [`:protocol`](../modules/protocol.md)
 - [`:resources`](../modules/resources.md)
 
 ## Dependents

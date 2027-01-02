@@ -1,10 +1,6 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
-import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
-import com.cbgm.sparrow.core.packet.GroupMemberActivationAcknowledgementPacket
-import com.cbgm.sparrow.core.packet.GroupMemberPayload
-import com.cbgm.sparrow.core.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
@@ -13,6 +9,10 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMember
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
+import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 
 @Suppress("LongParameterList")
@@ -26,7 +26,7 @@ internal class GroupMembershipActivationDataSource(
 ) {
     suspend fun receiveReadyAcknowledgement(
         memberContactId: String,
-        packet: GroupReadyAcknowledgementPacket,
+        acknowledgement: GroupReadyAcknowledgement,
         receivedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
@@ -36,27 +36,27 @@ internal class GroupMembershipActivationDataSource(
                 // newer epoch. The previous epoch key was intentionally pruned:
                 // its late ACK cannot activate anyone or be applied to the new epoch.
                 // The latest signed welcome will generate a ready ACK for that epoch.
-                val currentEpoch = securityStore.findCurrentEpoch(packet.groupId)
+                val currentEpoch = securityStore.findCurrentEpoch(acknowledgement.groupId)
                     ?: error("Group security state was not found")
-                if (packet.epoch < currentEpoch) return@withLock
-                check(packet.epoch == currentEpoch) {
+                if (acknowledgement.epoch < currentEpoch) return@withLock
+                check(acknowledgement.epoch == currentEpoch) {
                     "Ready acknowledgement uses a future group epoch"
                 }
 
-                val membership = membershipStore.findByGroupAndContact(packet.groupId, memberContactId)
-                validateReadyAcknowledgement(memberContactId, packet, membership)
-                if (!shouldActivateReadyMember(memberContactId, packet.groupId, membership)) {
+                val membership = membershipStore.findByGroupAndContact(acknowledgement.groupId, memberContactId)
+                validateReadyAcknowledgement(memberContactId, acknowledgement, membership)
+                if (!shouldActivateReadyMember(memberContactId, acknowledgement.groupId, membership)) {
                     return@withLock
                 }
                 // Verification and activation share the membership lock with owner
                 // epoch rotation. Never load a pruned key before checking the epoch.
-                epochSecurity.verifyKeyConfirmation(packet.groupId, packet.epoch, packet.keyConfirmation)
+                epochSecurity.verifyKeyConfirmation(acknowledgement.groupId, acknowledgement.epoch, acknowledgement.keyConfirmation)
 
                 val activationTimestamp =
                     maxOf(requireNotNull(membership).createdAtEpochMilliseconds, receivedAtEpochMilliseconds)
                 sendActivationPackets(
                     memberContactId = memberContactId,
-                    packet = packet,
+                    acknowledgement = acknowledgement,
                     activationTimestamp = activationTimestamp,
                     localIdentity = localIdentity
                 )
@@ -66,31 +66,31 @@ internal class GroupMembershipActivationDataSource(
 
     private suspend fun validateReadyAcknowledgement(
         memberContactId: String,
-        packet: GroupReadyAcknowledgementPacket,
+        acknowledgement: GroupReadyAcknowledgement,
         membership: GroupMembershipEntity?
     ) {
         val referenceId = membership?.sourceInvitationId ?: "member-$memberContactId"
         val memberKey =
             securityStore.findMemberKey(
-                groupId = packet.groupId,
-                epoch = packet.epoch,
+                groupId = acknowledgement.groupId,
+                epoch = acknowledgement.epoch,
                 contactId = memberContactId
             ) ?: error("Group member signing identity was not found")
         val expectedWelcomePacketId =
             groupMembershipPacketDataSource.welcomePacketId(
-                groupId = packet.groupId,
+                groupId = acknowledgement.groupId,
                 invitationId = referenceId,
-                epoch = packet.epoch
+                epoch = acknowledgement.epoch
             )
-        check(packet.welcomePacketId == expectedWelcomePacketId) {
+        check(acknowledgement.welcomePacketId == expectedWelcomePacketId) {
             "Ready acknowledgement references the wrong welcome"
         }
         groupMembershipPacketDataSource
-            .verifyReadyAcknowledgement(packet, memberKey.signingPublicKey)
+            .verifyReadyAcknowledgement(acknowledgement, memberKey.signingPublicKey)
             .getOrThrow()
-        val state = securityStore.findState(packet.groupId)
+        val state = securityStore.findState(acknowledgement.groupId)
             ?: error("Group security state was not found")
-        check(state.currentEpoch == packet.epoch) {
+        check(state.currentEpoch == acknowledgement.epoch) {
             "Ready acknowledgement uses a non-current group epoch"
         }
     }
@@ -116,18 +116,18 @@ internal class GroupMembershipActivationDataSource(
 
     private suspend fun sendActivationPackets(
         memberContactId: String,
-        packet: GroupReadyAcknowledgementPacket,
+        acknowledgement: GroupReadyAcknowledgement,
         activationTimestamp: Long,
         localIdentity: LocalGroupIdentity
     ) {
-        val memberKeys = securityStore.findMemberKeys(packet.groupId, packet.epoch)
+        val memberKeys = securityStore.findMemberKeys(acknowledgement.groupId, acknowledgement.epoch)
         val activatedMember =
             memberKeys.singleOrNull { memberKey -> memberKey.contactId == memberContactId }
                 ?: error("Activated group member is not part of the current group epoch")
         val adminSigningKeyPair = localIdentity.signingKeyPair
-        val packetsByContactId = linkedMapOf<String, GroupMemberActivatedPacket>()
-        val previousEpochKeys = if (packet.epoch > 1) {
-            securityStore.findMemberKeys(packet.groupId, packet.epoch - 1)
+        val packetsByContactId = linkedMapOf<String, GroupMemberActivation>()
+        val previousEpochKeys = if (acknowledgement.epoch > 1) {
+            securityStore.findMemberKeys(acknowledgement.groupId, acknowledgement.epoch - 1)
                 .associateBy { it.contactId }
         } else {
             emptyMap()
@@ -142,7 +142,7 @@ internal class GroupMembershipActivationDataSource(
                 // owner-side handshake on this device; their key must already
                 // have existed unchanged in the PREVIOUS epoch to be notified.
                 val existingMembership = membershipStore.findByGroupAndContact(
-                    packet.groupId,
+                    acknowledgement.groupId,
                     activeMember.contactId
                 )
                 if (existingMembership != null) {
@@ -160,11 +160,11 @@ internal class GroupMembershipActivationDataSource(
                 }
                 packetsByContactId[activeMember.contactId] =
                     createMemberActivation(
-                        groupId = packet.groupId,
-                        epoch = packet.epoch,
-                        activationId = packet.packetId,
+                        groupId = acknowledgement.groupId,
+                        epoch = acknowledgement.epoch,
+                        activationId = acknowledgement.packetId,
                         activatedAtEpochMilliseconds = activationTimestamp,
-                        activationRound = GroupMemberActivatedPacket.DISCOVERY_ROUND,
+                        activationRound = GroupMemberActivation.DISCOVERY_ROUND,
                         member = activatedMember,
                         recipientContactId = activeMember.contactId,
                         ownerSigningKeyPair = adminSigningKeyPair
@@ -173,17 +173,17 @@ internal class GroupMembershipActivationDataSource(
 
         packetsByContactId[memberContactId] =
             createMemberActivation(
-                groupId = packet.groupId,
-                epoch = packet.epoch,
-                activationId = packet.packetId,
+                groupId = acknowledgement.groupId,
+                epoch = acknowledgement.epoch,
+                activationId = acknowledgement.packetId,
                 activatedAtEpochMilliseconds = activationTimestamp,
-                activationRound = GroupMemberActivatedPacket.FINAL_ROUND,
+                activationRound = GroupMemberActivation.FINAL_ROUND,
                 member = activatedMember,
                 recipientContactId = memberContactId,
                 ownerSigningKeyPair = adminSigningKeyPair
             )
 
-        pendingGroupPacketLocalDataSource.saveAll(packetsByContactId).getOrThrow()
+        pendingGroupPacketLocalDataSource.saveMessages(packetsByContactId).getOrThrow()
     }
 
     private suspend fun markMemberActive(
@@ -205,7 +205,7 @@ internal class GroupMembershipActivationDataSource(
     }
 
     suspend fun receiveMemberActivationAcknowledgement(
-        packet: GroupMemberActivationAcknowledgementPacket,
+        acknowledgement: GroupMemberActivationAcknowledgement,
         acknowledgingContactId: String,
         transportMode: String,
         localIdentity: LocalGroupIdentity
@@ -216,42 +216,42 @@ internal class GroupMembershipActivationDataSource(
                     "Group member activation acknowledgement requires encrypted transport"
                 }
                 val securityState =
-                    securityStore.findState(packet.groupId)
+                    securityStore.findState(acknowledgement.groupId)
                         ?: error("Group security state was not found")
-                check(securityState.currentEpoch == packet.epoch) {
+                check(securityState.currentEpoch == acknowledgement.epoch) {
                     "Group member activation acknowledgement uses the wrong epoch"
                 }
                 check(securityState.localRole.isGroupAdminRole()) {
                     "Only a group admin may receive member activation acknowledgements"
                 }
 
-                val memberKeys = securityStore.findMemberKeys(packet.groupId, packet.epoch)
+                val memberKeys = securityStore.findMemberKeys(acknowledgement.groupId, acknowledgement.epoch)
                 val acknowledgingMember =
                     memberKeys.firstOrNull { memberKey -> memberKey.contactId == acknowledgingContactId }
                         ?: error("Acknowledging group member was not found")
                 check(
                     acknowledgingMember.signingPublicKey.contentEquals(
-                        packet.acknowledgingMemberSigningPublicKey
+                        acknowledgement.acknowledgingMemberSigningPublicKey
                     )
                 ) {
                     "Acknowledgement signing identity does not match the group member"
                 }
                 groupMembershipPacketDataSource
                     .verifyMemberActivationAcknowledgement(
-                        packet = packet,
+                        acknowledgement = acknowledgement,
                         expectedMemberSigningPublicKey = acknowledgingMember.signingPublicKey
                     ).getOrThrow()
 
                 val activatedMember =
                     memberKeys.singleOrNull { memberKey ->
-                        memberKey.signingPublicKey.contentEquals(packet.activatedMemberSigningPublicKey)
+                        memberKey.signingPublicKey.contentEquals(acknowledgement.activatedMemberSigningPublicKey)
                     } ?: error("Activated group member was not found")
                 check(activatedMember.contactId != acknowledgingContactId) {
                     "A group member cannot acknowledge its own activation"
                 }
 
                 sendActivationAcknowledgementFollowUp(
-                    packet = packet,
+                    acknowledgement = acknowledgement,
                     acknowledgingMember = acknowledgingMember,
                     activatedMember = activatedMember,
                     localIdentity = localIdentity
@@ -260,25 +260,25 @@ internal class GroupMembershipActivationDataSource(
         }
 
     private suspend fun sendActivationAcknowledgementFollowUp(
-        packet: GroupMemberActivationAcknowledgementPacket,
+        acknowledgement: GroupMemberActivationAcknowledgement,
         acknowledgingMember: GroupMemberKeyEntity,
         activatedMember: GroupMemberKeyEntity,
         localIdentity: LocalGroupIdentity
     ) {
         val adminSigningKeyPair = localIdentity.signingKeyPair
-        val acknowledgedAt = packet.acknowledgedAtEpochMilliseconds
+        val acknowledgedAt = acknowledgement.acknowledgedAtEpochMilliseconds
 
-        when (packet.activationRound) {
-            GroupMemberActivatedPacket.DISCOVERY_ROUND ->
-                pendingGroupPacketLocalDataSource.saveAll(
+        when (acknowledgement.activationRound) {
+            GroupMemberActivation.DISCOVERY_ROUND ->
+                pendingGroupPacketLocalDataSource.saveMessages(
                     mapOf(
                         activatedMember.contactId to
                             createMemberActivation(
-                                groupId = packet.groupId,
-                                epoch = packet.epoch,
-                                activationId = packet.activationId,
+                                groupId = acknowledgement.groupId,
+                                epoch = acknowledgement.epoch,
+                                activationId = acknowledgement.activationId,
                                 activatedAtEpochMilliseconds = acknowledgedAt,
-                                activationRound = GroupMemberActivatedPacket.RECIPROCAL_ROUND,
+                                activationRound = GroupMemberActivation.RECIPROCAL_ROUND,
                                 member = acknowledgingMember,
                                 recipientContactId = activatedMember.contactId,
                                 ownerSigningKeyPair = adminSigningKeyPair
@@ -286,27 +286,27 @@ internal class GroupMembershipActivationDataSource(
                     )
                 ).getOrThrow()
 
-            GroupMemberActivatedPacket.RECIPROCAL_ROUND ->
-                pendingGroupPacketLocalDataSource.saveAll(
+            GroupMemberActivation.RECIPROCAL_ROUND ->
+                pendingGroupPacketLocalDataSource.saveMessages(
                     linkedMapOf(
                         acknowledgingMember.contactId to
                             createMemberActivation(
-                                groupId = packet.groupId,
-                                epoch = packet.epoch,
-                                activationId = packet.activationId,
+                                groupId = acknowledgement.groupId,
+                                epoch = acknowledgement.epoch,
+                                activationId = acknowledgement.activationId,
                                 activatedAtEpochMilliseconds = acknowledgedAt,
-                                activationRound = GroupMemberActivatedPacket.FINAL_ROUND,
+                                activationRound = GroupMemberActivation.FINAL_ROUND,
                                 member = activatedMember,
                                 recipientContactId = acknowledgingMember.contactId,
                                 ownerSigningKeyPair = adminSigningKeyPair
                             ),
                         activatedMember.contactId to
                             createMemberActivation(
-                                groupId = packet.groupId,
-                                epoch = packet.epoch,
-                                activationId = packet.activationId,
+                                groupId = acknowledgement.groupId,
+                                epoch = acknowledgement.epoch,
+                                activationId = acknowledgement.activationId,
                                 activatedAtEpochMilliseconds = acknowledgedAt,
-                                activationRound = GroupMemberActivatedPacket.FINAL_ROUND,
+                                activationRound = GroupMemberActivation.FINAL_ROUND,
                                 member = acknowledgingMember,
                                 recipientContactId = activatedMember.contactId,
                                 ownerSigningKeyPair = adminSigningKeyPair
@@ -327,13 +327,13 @@ internal class GroupMembershipActivationDataSource(
         member: GroupMemberKeyEntity,
         recipientContactId: String,
         ownerSigningKeyPair: LocalSigningKeyPair
-    ): GroupMemberActivatedPacket =
+    ): GroupMemberActivation =
         groupMembershipPacketDataSource
             .createMemberActivated(
                 groupId = groupId,
                 epoch = epoch,
                 member =
-                    GroupMemberPayload(
+                    GroupMember(
                         displayName = null,
                         encryptionPublicKey = member.encryptionPublicKey.copyOf(),
                         signingPublicKey = member.signingPublicKey.copyOf(),

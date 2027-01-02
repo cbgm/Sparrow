@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
 
-import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
 
 class ApplyIncomingGroupActivationUseCase(
@@ -8,7 +8,7 @@ class ApplyIncomingGroupActivationUseCase(
     private val getLocalGroupIdentity: GetLocalGroupIdentityUseCase
 ) {
     suspend operator fun invoke(
-        packet: GroupMemberActivatedPacket,
+        activation: GroupMemberActivation,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
@@ -17,7 +17,7 @@ class ApplyIncomingGroupActivationUseCase(
     ): Result<Boolean> =
         getLocalGroupIdentity().mapCatching { localIdentity ->
             repository.applyIncomingActivation(
-                packet,
+                activation,
                 ownerContactId,
                 ownerSigningPublicKey,
                 transportMode,

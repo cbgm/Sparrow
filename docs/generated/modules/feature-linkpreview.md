@@ -10,8 +10,8 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/linkpreview` |
 | Build file | `feature/linkpreview/build.gradle.kts` |
-| Kotlin files | 18 |
-| Production Kotlin files | 17 |
+| Kotlin files | 17 |
+| Production Kotlin files | 16 |
 | Test Kotlin files | 1 |
 | Resource files | 0 |
 | Direct dependencies | 4 |

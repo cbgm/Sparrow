@@ -10,12 +10,12 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `core` |
 | Directory | `core/crypto` |
 | Build file | `core/crypto/build.gradle.kts` |
-| Kotlin files | 38 |
-| Production Kotlin files | 30 |
+| Kotlin files | 41 |
+| Production Kotlin files | 33 |
 | Test Kotlin files | 8 |
 | Resource files | 1 |
-| Direct dependencies | 0 |
-| Direct dependents | 18 |
+| Direct dependencies | 1 |
+| Direct dependents | 20 |
 
 ## Source sets
 
@@ -23,16 +23,20 @@ Generated automatically by `./gradlew architectureReport`.
 - `androidMain`
 - `commonMain`
 - `commonTest`
+- `iosMain`
 
 ## Dependencies
 
-None.
+- [`:core:util`](../modules/core-util.md)
 
 ## Dependents
 
+- [`:core:packet`](../modules/core-packet.md)
+- [`:data:database`](../modules/data-database.md)
 - [`:data:datastore`](../modules/data-datastore.md)
 - [`:feature:applock`](../modules/feature-applock.md)
 - [`:feature:attachments`](../modules/feature-attachments.md)
+- [`:feature:avatar`](../modules/feature-avatar.md)
 - [`:feature:backup`](../modules/feature-backup.md)
 - [`:feature:chats`](../modules/feature-chats.md)
 - [`:feature:contacts`](../modules/feature-contacts.md)
@@ -46,5 +50,4 @@ None.
 - [`:feature:membership`](../modules/feature-membership.md)
 - [`:feature:messaging`](../modules/feature-messaging.md)
 - [`:feature:notification`](../modules/feature-notification.md)
-- [`:protocol`](../modules/protocol.md)
 - [`:shared`](../modules/shared.md)
