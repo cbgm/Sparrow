@@ -1,5 +1,7 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
+import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
+import com.cbgm.sparrow.core.packet.GroupMembershipChangePayload
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_ADMIN_ROLE
@@ -13,8 +15,6 @@ import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
 
 @Suppress("LongParameterList")
 internal class GroupLeaveDataSource(

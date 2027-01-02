@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository
 
-import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
+import com.cbgm.sparrow.core.packet.GroupCreatedPacket
+import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 
 /** Conversation projection of group lifecycle packets that Membership already authenticated. */
 interface GroupIncomingConversationRepository {

@@ -51,7 +51,7 @@ val conversationLifecycleModule =
         single {
             DirectChatAuthorizationRevocationSender(
                 protocol = get(),
-                enqueueProtocolPacket = get(),
+                sendProtocolPacket = get(),
                 findProtocolOutboxItem = get(),
                 resendProtocolPacket = get()
             )

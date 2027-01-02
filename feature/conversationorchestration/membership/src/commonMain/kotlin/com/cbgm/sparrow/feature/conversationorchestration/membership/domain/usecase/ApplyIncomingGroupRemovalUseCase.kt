@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase
 
+import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupIncomingConversationRepository
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 
 /** Applies conversation changes only after the incoming workflow authorizes removal. */
 class ApplyIncomingGroupRemovalUseCase(

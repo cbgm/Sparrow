@@ -3,12 +3,12 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.data.reposito
 import com.cbgm.sparrow.core.base.messagepart.data.dto.TextDto
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toDto
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
+import com.cbgm.sparrow.core.packet.ChatMessagePacket
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessagePacketRepository
-import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 internal class DirectMessagePacketRepositoryImpl : DirectMessagePacketRepository {
     override suspend fun create(

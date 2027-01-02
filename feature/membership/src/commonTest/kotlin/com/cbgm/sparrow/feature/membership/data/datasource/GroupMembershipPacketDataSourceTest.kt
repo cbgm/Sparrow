@@ -1,13 +1,13 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
+import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupCiphertextDto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
 import com.cbgm.sparrow.feature.membership.data.mapper.PendingGroupRemovalMapper
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

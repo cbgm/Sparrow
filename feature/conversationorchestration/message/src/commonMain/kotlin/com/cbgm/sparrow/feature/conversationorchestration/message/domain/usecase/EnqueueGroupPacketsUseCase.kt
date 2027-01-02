@@ -3,15 +3,14 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecas
 import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 
 /**
  * Writes one packet per recipient to the outbox. A failed recipient does not stop the others;
  * its message recipient is marked failed and the combined failure is reported afterwards.
  */
 class EnqueueGroupPacketsUseCase(
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
+    private val sendProtocolPacket: SendProtocolPacketUseCase,
     private val recordPacketSendFailure: RecordPacketSendFailureUseCase
 ) {
     private val logger = SparrowLog.withTag("EnqueueGroupPacketsUseCase")
@@ -23,7 +22,7 @@ class EnqueueGroupPacketsUseCase(
         safeSuspendCall(logFailure = false) {
             val failures = mutableListOf<String>()
             packetsByContactId.forEach { (contactId, packet) ->
-                val error = enqueueProtocolPacket(contactId, packet).exceptionOrNull() ?: return@forEach
+                val error = sendProtocolPacket(contactId, packet).exceptionOrNull() ?: return@forEach
                 logger.error(error) { "Could not queue group packet for $contactId" }
                 if (recordFailedRecipients) {
                     recordPacketSendFailure(packet.packetId, error.message)

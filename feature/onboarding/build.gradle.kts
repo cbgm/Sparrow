@@ -20,7 +20,6 @@ kotlin {
             implementation(projects.feature.identity)
             implementation(projects.feature.settings)
             implementation(projects.feature.messaging)
-            implementation(projects.protocol)
 
             implementation(libs.bundles.compose)
             implementation(libs.bundles.coroutines)

@@ -2,9 +2,9 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.data.reposit
 
 import com.cbgm.sparrow.core.base.messagepart.data.dto.TextDto
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toMessagePart
+import com.cbgm.sparrow.core.packet.ChatMessagePacket
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.IncomingMessageContent
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.repository.IncomingDirectMessagePacketRepository
-import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 
 internal class IncomingDirectMessagePacketRepositoryImpl : IncomingDirectMessagePacketRepository {
     override fun read(packet: ChatMessagePacket): IncomingMessageContent =

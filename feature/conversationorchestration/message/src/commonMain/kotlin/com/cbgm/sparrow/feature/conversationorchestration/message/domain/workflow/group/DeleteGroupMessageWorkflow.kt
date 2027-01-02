@@ -1,5 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.group
 
+import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
+import com.cbgm.sparrow.core.packet.message.MessageOperation
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationFailure
@@ -17,8 +19,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EnqueueGroupPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDeletableGroupMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupRecipientsUseCase
-import com.cbgm.sparrow.protocol.message.MessageOperation
-import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 import kotlin.reflect.KClass
 
 /**

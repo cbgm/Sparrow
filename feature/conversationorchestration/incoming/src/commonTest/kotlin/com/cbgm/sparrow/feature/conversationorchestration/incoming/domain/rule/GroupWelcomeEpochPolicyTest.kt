@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule
 
-import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
+import com.cbgm.sparrow.core.packet.GroupCreatedPacket
+import com.cbgm.sparrow.core.packet.GroupMemberPayload
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

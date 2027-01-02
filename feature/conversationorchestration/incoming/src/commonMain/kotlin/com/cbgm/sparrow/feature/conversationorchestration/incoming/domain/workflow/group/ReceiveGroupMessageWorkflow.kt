@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workf
 import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
+import com.cbgm.sparrow.core.packet.message.OperationMessage
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
 import com.cbgm.sparrow.feature.attachments.domain.usecase.CacheIncomingAttachmentsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.PersistIncomingAttachmentsUseCase
@@ -26,7 +27,6 @@ import com.cbgm.sparrow.feature.expenses.domain.usecase.DeleteReplacedExpenseRec
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyPeerProfilePictureUseCase
 import com.cbgm.sparrow.feature.linkpreview.domain.usecase.PrefetchLinkPreviewsUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DecryptGroupMessageUseCase
-import com.cbgm.sparrow.protocol.message.OperationMessage
 import kotlin.reflect.KClass
 
 /**

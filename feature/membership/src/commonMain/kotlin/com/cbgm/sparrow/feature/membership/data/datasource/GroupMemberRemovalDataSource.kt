@@ -1,5 +1,8 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
+import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
+import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
+import com.cbgm.sparrow.core.packet.GroupMembershipChangePayload
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
@@ -13,9 +16,6 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalReason
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
 
 @Suppress("LongParameterList")
 internal class GroupMemberRemovalDataSource(

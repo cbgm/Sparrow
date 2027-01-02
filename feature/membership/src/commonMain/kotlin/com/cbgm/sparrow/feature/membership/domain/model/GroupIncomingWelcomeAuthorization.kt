@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.membership.domain.model
 
-import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
+import com.cbgm.sparrow.core.packet.GroupCreatedPacket
 
 /** Membership-owned authorization for one received group welcome; no database entities cross modules. */
 data class GroupIncomingWelcomeAuthorization(

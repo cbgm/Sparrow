@@ -19,7 +19,6 @@ kotlin {
             implementation(projects.core.crypto)
             implementation(libs.libsodium)
             implementation(projects.core.packet)
-            implementation(projects.protocol)
             implementation(projects.feature.messaging)
             implementation(projects.feature.media)
             implementation(projects.core.ui)

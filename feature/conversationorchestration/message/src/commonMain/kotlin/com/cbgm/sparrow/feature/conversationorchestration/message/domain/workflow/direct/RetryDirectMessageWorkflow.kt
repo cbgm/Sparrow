@@ -1,6 +1,8 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.direct
 
+import com.cbgm.sparrow.core.packet.ChatMessagePacket
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.DirectConversationCommand
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.ConversationWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -11,10 +13,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindRetryableDirectMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordRetryRequestedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireDirectChatAuthorizationUseCase
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ResendProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
-import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import kotlin.reflect.KClass
 
 /**
@@ -28,7 +27,7 @@ class RetryDirectMessageWorkflow internal constructor(
     private val conversationRepository: DirectConversationRepository,
     private val findRetryableDirectMessage: FindRetryableDirectMessageUseCase,
     private val createDirectMessagePacket: CreateDirectMessagePacketUseCase,
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
+    private val sendProtocolPacket: SendProtocolPacketUseCase,
     private val resendProtocolPacket: ResendProtocolPacketUseCase,
     private val requireDirectChatAuthorization: RequireDirectChatAuthorizationUseCase,
     private val recordRetryRequested: RecordRetryRequestedUseCase
@@ -65,7 +64,7 @@ class RetryDirectMessageWorkflow internal constructor(
             is Step.CreatePacket ->
                 Outcome.PacketCreated(step.target, createDirectMessagePacket.forRetry(step.message).getOrThrow())
             is Step.EnqueuePacket -> {
-                enqueueProtocolPacket(step.target.contactId, step.packet).getOrThrow()
+                sendProtocolPacket(step.target.contactId, step.packet).getOrThrow()
                 Outcome.PacketResent
             }
             is Step.RecordRetry -> {

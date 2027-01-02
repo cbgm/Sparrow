@@ -15,6 +15,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.reposi
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.repository.MessageConversationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.FindGroupIdForMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendConversationIndicatorUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.workflow.event.ApplyDeliveryEventWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.workflow.transport.RecordPreparedTransportWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.CoverEnvelopeSealer
@@ -74,6 +75,7 @@ private fun Module.registerDeliveryState() {
     singleOf(::GroupRecipientDeliveryRepositoryImpl) { bind<GroupRecipientDeliveryRepository>() }
     singleOf(::MessageConversationRepositoryImpl) { bind<MessageConversationRepository>() }
     factoryOf(::FindGroupIdForMessageUseCase)
+    factoryOf(::SendProtocolPacketUseCase)
     singleOf(::ApplyDeliveryEventWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::RecordPreparedTransportWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::OutboxDeliveryStateRouter) { bind<OutboxDeliveryStateListener>() }

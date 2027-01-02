@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.membership.data.dto
 
-import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
+import com.cbgm.sparrow.core.packet.GroupCreatedPacket
 
 internal data class GroupWelcomeRecipientDto(
     val contactId: String,

@@ -2,6 +2,16 @@ package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.wor
 
 import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
+import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
+import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
+import com.cbgm.sparrow.core.packet.GroupCreatedPacket
+import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
+import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
+import com.cbgm.sparrow.core.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.core.packet.GroupMemberPhoneNumberChangedPacket
+import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
+import com.cbgm.sparrow.core.packet.GroupReadyAcknowledgementPacket
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.feature.contacts.domain.model.Contact
 import com.cbgm.sparrow.feature.contacts.domain.model.DeviceContactLinkStatus
 import com.cbgm.sparrow.feature.contacts.domain.model.ImportContactRequest
@@ -33,16 +43,6 @@ import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
 import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessageDto
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
-import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
-import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
-import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 
 // Collaborators a workflow needs to be built but a test never reaches; every call fails loudly.

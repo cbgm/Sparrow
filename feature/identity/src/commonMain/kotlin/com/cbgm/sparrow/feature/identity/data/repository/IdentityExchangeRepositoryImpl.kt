@@ -1,6 +1,9 @@
 package com.cbgm.sparrow.feature.identity.data.repository
 
+import com.cbgm.sparrow.core.packet.IdentityAcknowledgementPacket
+import com.cbgm.sparrow.core.packet.IdentityPacket
 import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityExchangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.ManualIdentityExchangeDataSource
@@ -18,9 +21,6 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityPeerState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
 import com.cbgm.sparrow.feature.identity.domain.model.InviteOutboxState
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
-import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.IdentityPacket
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 
 internal class IdentityExchangeRepositoryImpl(

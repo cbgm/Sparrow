@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase
 
+import com.cbgm.sparrow.core.packet.GroupVerificationSnapshotPacket
 import com.cbgm.sparrow.core.packet.IncomingPacketContext
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupVerificationStatus
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.rule.GroupVerificationPacketPolicy
-import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotPacket
 
 /**
  * Stores the admin's newest snapshot. A device that is admin itself keeps its own authoritative rows and

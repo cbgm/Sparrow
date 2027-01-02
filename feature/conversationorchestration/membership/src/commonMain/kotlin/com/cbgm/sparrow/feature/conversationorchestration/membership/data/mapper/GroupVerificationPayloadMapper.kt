@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper
 
+import com.cbgm.sparrow.core.packet.GroupVerificationMemberPayload
+import com.cbgm.sparrow.core.packet.GroupVerificationReceiptPacket
+import com.cbgm.sparrow.core.packet.GroupVerificationSnapshotPacket
+import com.cbgm.sparrow.core.packet.GroupVerificationSnapshotRequestPacket
 import com.cbgm.sparrow.core.util.bytes.ByteArrays
-import com.cbgm.sparrow.protocol.packet.GroupVerificationMemberPayload
-import com.cbgm.sparrow.protocol.packet.GroupVerificationReceiptPacket
-import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotPacket
-import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotRequestPacket
 
 internal class GroupVerificationPayloadMapper {
     fun encodeReceipt(packet: GroupVerificationReceiptPacket): ByteArray =

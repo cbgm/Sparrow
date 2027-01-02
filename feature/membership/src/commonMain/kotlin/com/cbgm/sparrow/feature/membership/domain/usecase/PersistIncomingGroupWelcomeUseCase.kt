@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
 
+import com.cbgm.sparrow.core.packet.GroupCreatedPacket
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomeMemberKey
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedIncomingGroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
-import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
 
 /**
  * Membership alone persists group epoch, member keys and the secured welcome. Only members resolved to a contact

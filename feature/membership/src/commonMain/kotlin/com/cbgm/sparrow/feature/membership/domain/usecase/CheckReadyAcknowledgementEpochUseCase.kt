@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
 
+import com.cbgm.sparrow.core.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
-import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 
 /**
  * The owner discards old epoch keys on rotation, so a ready acknowledgement of an older epoch is obsolete and

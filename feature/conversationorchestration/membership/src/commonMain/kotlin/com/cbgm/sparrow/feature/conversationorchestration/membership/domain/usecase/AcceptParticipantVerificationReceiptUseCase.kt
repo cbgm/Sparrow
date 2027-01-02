@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase
 
+import com.cbgm.sparrow.core.packet.GroupVerificationReceiptPacket
 import com.cbgm.sparrow.core.packet.IncomingPacketContext
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.rule.GroupVerificationPacketPolicy
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
-import com.cbgm.sparrow.protocol.packet.GroupVerificationReceiptPacket
 
 /** The admin records that a current member verified the admin's current keys. */
 class AcceptParticipantVerificationReceiptUseCase(

@@ -1,24 +1,24 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
+import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
+import com.cbgm.sparrow.core.packet.GroupInviteDeclinedPacket
+import com.cbgm.sparrow.core.packet.GroupInvitePacket
+import com.cbgm.sparrow.core.packet.GroupInviteReceivedPacket
+import com.cbgm.sparrow.core.packet.GroupJoinRequestPacket
+import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
+import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
+import com.cbgm.sparrow.core.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.core.packet.GroupMemberPayload
+import com.cbgm.sparrow.core.packet.GroupMemberPhoneNumberChangedPacket
+import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
+import com.cbgm.sparrow.core.packet.GroupReadyAcknowledgementPacket
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomePacketIds
-import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
-import com.cbgm.sparrow.protocol.packet.GroupInviteDeclinedPacket
-import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
-import com.cbgm.sparrow.protocol.packet.GroupInviteReceivedPacket
-import com.cbgm.sparrow.protocol.packet.GroupJoinRequestPacket
-import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
-import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 internal class GroupMembershipPacketDataSource(
     private val groupCrypto: GroupCrypto,

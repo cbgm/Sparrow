@@ -39,7 +39,7 @@ flowchart TD
 - common domain code has no Android/iOS/Compose/Room/Ktor implementation types;
 - datasources do not call repositories;
 - repository implementations do not call other repositories, not even of their own feature;
-- data of another module comes through a `…Source` contract in `:protocol`, implemented by a datasource;
+- data of another module reaches a repository only through a use case that fetches it and hands it over;
 - repository implementations do not call use cases;
 - cross-feature workflows belong in an explicit orchestration/runtime boundary;
 - use cases should stay focused; do not hide broad orchestration in chains of unrelated use cases.

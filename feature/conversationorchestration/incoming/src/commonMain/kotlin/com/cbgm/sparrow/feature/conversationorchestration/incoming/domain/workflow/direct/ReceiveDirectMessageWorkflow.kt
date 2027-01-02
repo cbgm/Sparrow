@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workf
 import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Text
+import com.cbgm.sparrow.core.packet.ChatMessagePacket
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.attachments.domain.usecase.CacheIncomingAttachmentsUseCase
@@ -27,7 +28,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.S
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetDirectMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveIncomingDirectMessageUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyPeerProfilePictureUseCase
-import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import kotlin.reflect.KClass
 
 /**

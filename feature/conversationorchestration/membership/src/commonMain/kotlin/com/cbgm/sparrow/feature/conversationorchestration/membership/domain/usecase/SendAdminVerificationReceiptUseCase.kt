@@ -1,11 +1,10 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupVerificationStatus
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationRepository
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
 
 /** A member tells the admin that it verified the admin's current keys. */
 class SendAdminVerificationReceiptUseCase(
@@ -13,7 +12,7 @@ class SendAdminVerificationReceiptUseCase(
     private val verificationInputs: GroupVerificationInputsUseCase,
     private val loadSigner: LoadGroupVerificationSignerUseCase,
     private val groupVerificationPacketRepository: GroupVerificationPacketRepository,
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase
+    private val sendProtocolPacket: SendProtocolPacketUseCase
 ) {
     suspend operator fun invoke(groupId: String, adminContactId: String): Result<Unit> =
         safeSuspendCall(logFailure = false) {
@@ -30,6 +29,6 @@ class SendAdminVerificationReceiptUseCase(
             val signer = loadSigner().getOrThrow()
             val packet =
                 groupVerificationPacketRepository.createReceipt(groupId, membership.sourceInvitationId, adminKey, signer).getOrThrow()
-            enqueueProtocolPacket(contactId = adminContactId, packet = packet).getOrThrow()
+            sendProtocolPacket(contactId = adminContactId, packet = packet).getOrThrow()
         }
 }

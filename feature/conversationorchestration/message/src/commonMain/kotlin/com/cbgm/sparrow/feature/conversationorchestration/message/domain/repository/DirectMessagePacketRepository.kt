@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
-import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
+import com.cbgm.sparrow.core.packet.ChatMessagePacket
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 
 interface DirectMessagePacketRepository {
     /** A new packet with a fresh packet ID for an already persisted direct message. */

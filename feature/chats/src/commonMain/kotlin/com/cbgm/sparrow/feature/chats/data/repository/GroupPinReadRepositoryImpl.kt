@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.chats.data.repository
 
+import com.cbgm.sparrow.core.packet.message.GroupMessageContentCodec
 import com.cbgm.sparrow.feature.chats.data.datasource.GroupPinDataSource
 import com.cbgm.sparrow.feature.chats.data.mapper.toDomain
 import com.cbgm.sparrow.feature.chats.domain.model.group.GroupPin
 import com.cbgm.sparrow.feature.chats.domain.repository.group.GroupPinReadRepository
-import com.cbgm.sparrow.protocol.message.GroupMessageContentCodec
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

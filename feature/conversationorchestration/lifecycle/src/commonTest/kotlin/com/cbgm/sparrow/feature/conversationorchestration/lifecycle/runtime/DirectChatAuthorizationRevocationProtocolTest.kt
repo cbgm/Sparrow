@@ -2,8 +2,8 @@ package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.core.packet.DirectChatAuthorizationRevokedPacket
 import com.cbgm.sparrow.core.util.bytes.ByteArrays
-import com.cbgm.sparrow.protocol.packet.DirectChatAuthorizationRevokedPacket
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

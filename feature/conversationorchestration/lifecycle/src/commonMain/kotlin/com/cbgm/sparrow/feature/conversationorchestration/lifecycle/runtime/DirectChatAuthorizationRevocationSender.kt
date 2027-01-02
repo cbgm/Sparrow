@@ -3,10 +3,9 @@ package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.FindProtocolOutboxItemUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ResendProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
 
 /**
  * Owns delivery of the existing signed revocation packet. It does not decide whether
@@ -14,7 +13,7 @@ import com.cbgm.sparrow.protocol.codec.invoke
  */
 class DirectChatAuthorizationRevocationSender(
     private val protocol: DirectChatAuthorizationRevocationProtocol,
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
+    private val sendProtocolPacket: SendProtocolPacketUseCase,
     private val findProtocolOutboxItem: FindProtocolOutboxItemUseCase,
     private val resendProtocolPacket: ResendProtocolPacketUseCase
 ) {
@@ -36,7 +35,7 @@ class DirectChatAuthorizationRevocationSender(
             // Keep the same durable outbox/resend semantics as the original Identity path.
             // A previously sent/failed packet is requeued instead of generating a second row.
             if (findProtocolOutboxItem(packet.packetId).getOrThrow() == null) {
-                enqueueProtocolPacket(peerId, packet).getOrThrow()
+                sendProtocolPacket(peerId, packet).getOrThrow()
             } else {
                 resendProtocolPacket(packet.packetId).getOrThrow()
             }

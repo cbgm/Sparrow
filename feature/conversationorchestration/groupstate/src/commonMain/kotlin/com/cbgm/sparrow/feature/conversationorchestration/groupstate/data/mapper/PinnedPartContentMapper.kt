@@ -7,7 +7,7 @@ import com.cbgm.sparrow.core.base.messagepart.data.dto.LocationDto
 import com.cbgm.sparrow.core.base.messagepart.data.dto.MessagePartDto
 import com.cbgm.sparrow.core.base.messagepart.data.dto.VideoDto
 import com.cbgm.sparrow.core.base.messagepart.data.dto.VoiceDto
-import com.cbgm.sparrow.protocol.message.GroupMessageContent
+import com.cbgm.sparrow.core.packet.message.GroupMessageContent
 
 /**
  * A pinned message is a snapshot of its parts, read by members who never received the message itself. A contact card

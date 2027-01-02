@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.identity.domain.usecase
 
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
+import com.cbgm.sparrow.core.packet.profile.ProfilePicturePayload
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseCase
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
-import com.cbgm.sparrow.protocol.profile.ProfilePicturePayload
 
 /**
  * What a message says about this device's profile picture: its version always, the image only for a week after it

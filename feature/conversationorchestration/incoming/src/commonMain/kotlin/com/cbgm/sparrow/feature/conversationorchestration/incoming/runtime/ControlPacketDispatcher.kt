@@ -1,11 +1,11 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime
 
+import com.cbgm.sparrow.core.packet.ContactVerificationReceiptPacket
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.ProtocolPacketHandler
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.ReceivedPacket
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.toControlCommand
 import com.cbgm.sparrow.feature.identity.domain.usecase.HandleIdentityVerificationReceiptUseCase
-import com.cbgm.sparrow.protocol.packet.ContactVerificationReceiptPacket
 
 /**
  * Starts the workflow for an identity or invitation packet. Packets of other features (for example mailbox

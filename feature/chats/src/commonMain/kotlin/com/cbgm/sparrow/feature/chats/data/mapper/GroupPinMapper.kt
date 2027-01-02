@@ -3,12 +3,12 @@ package com.cbgm.sparrow.feature.chats.data.mapper
 import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toMessagePart
+import com.cbgm.sparrow.core.packet.message.GroupMessageContentCodec
 import com.cbgm.sparrow.data.database.entity.GroupPinEntity
 import com.cbgm.sparrow.feature.chats.domain.model.MessageSecurity
 import com.cbgm.sparrow.feature.chats.domain.model.group.ChatMessageType
 import com.cbgm.sparrow.feature.chats.domain.model.group.GroupMessage
 import com.cbgm.sparrow.feature.chats.domain.model.group.GroupPin
-import com.cbgm.sparrow.protocol.message.GroupMessageContentCodec
 
 internal fun GroupPinEntity.toDomain(
     groupMessageContentCodec: GroupMessageContentCodec

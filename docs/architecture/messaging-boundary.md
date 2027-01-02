@@ -4,7 +4,7 @@ Messaging crosses several modules, but the current code has a deliberate split b
 
 | Concern | Owner | Representative classes |
 |---|---|---|
-| Packet contracts/codecs | `:protocol` | `SparrowPacket`, `KotlinxPacketCodec`, packet data classes, `ProtocolOutbox.enqueue(contactId, packet)` (encodes, then queues the bytes) |
+| Packet contracts/codecs | `:core:packet` | `SparrowPacket`, `KotlinxPacketCodec`, packet data classes, `SendProtocolPacketUseCase` in delivery (encodes, then queues the bytes) |
 | Persistent outbox contracts/state | `:feature:messaging` | `ProtocolOutbox`, `OutboxStatus`, `ProtocolOutboxItem`, `RoomProtocolOutbox`; the outbox stores encoded packets only and never sees `SparrowPacket` |
 | Persistent outbox storage | `:data:database` | `ProtocolOutboxEntity`, `ProtocolOutboxDao`, `ProtocolOutboxFailureEventEntity` |
 | Generic outbox execution | `:feature:messaging` | `RetryingOutboxRunner`, `PersistentOutboxProcessor` |

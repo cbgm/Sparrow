@@ -4,12 +4,12 @@ import com.cbgm.sparrow.core.base.messagepart.data.dto.TextDto
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toDto
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toMessagePart
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
+import com.cbgm.sparrow.core.packet.message.GroupMessageContent
+import com.cbgm.sparrow.core.packet.message.GroupMessageContentCodec
+import com.cbgm.sparrow.core.packet.message.OperationMessage
+import com.cbgm.sparrow.core.packet.message.OperationMessageCodec
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.GroupMessagePlaintext
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessagePlaintextRepository
-import com.cbgm.sparrow.protocol.message.GroupMessageContent
-import com.cbgm.sparrow.protocol.message.GroupMessageContentCodec
-import com.cbgm.sparrow.protocol.message.OperationMessage
-import com.cbgm.sparrow.protocol.message.OperationMessageCodec
 
 internal class GroupMessagePlaintextRepositoryImpl(
     private val groupMessageContentCodec: GroupMessageContentCodec,

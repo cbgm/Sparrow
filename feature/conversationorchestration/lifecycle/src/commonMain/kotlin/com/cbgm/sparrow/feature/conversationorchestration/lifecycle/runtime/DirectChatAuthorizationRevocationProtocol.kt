@@ -2,10 +2,10 @@ package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.core.packet.DirectChatAuthorizationRevokedPacket
 import com.cbgm.sparrow.core.packet.ProtocolVersion
 import com.cbgm.sparrow.core.util.bytes.ByteArrays
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.protocol.packet.DirectChatAuthorizationRevokedPacket
 
 /** Owns the signed wire representation, not the identity or conversation lifecycle. */
 class DirectChatAuthorizationRevocationProtocol(

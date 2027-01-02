@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule
 
+import com.cbgm.sparrow.core.packet.DirectChatAuthorizationRevokedPacket
 import com.cbgm.sparrow.core.packet.IncomingPacketContext
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeBinding
-import com.cbgm.sparrow.protocol.packet.DirectChatAuthorizationRevokedPacket
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

@@ -2,6 +2,9 @@ package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
+import com.cbgm.sparrow.core.packet.createProtocolJson
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
@@ -31,7 +34,7 @@ class DirectChatAuthorizationRevocationSenderTest {
         val outbox = RecordingOutbox()
         val sender = DirectChatAuthorizationRevocationSender(
             DirectChatAuthorizationRevocationProtocol(crypto),
-            EnqueueProtocolPacketUseCase(outbox),
+            SendProtocolPacketUseCase(EnqueueProtocolPacketUseCase(outbox), KotlinxPacketCodec(createProtocolJson())),
             FindProtocolOutboxItemUseCase(outbox),
             ResendProtocolPacketUseCase(outbox)
         )
@@ -51,7 +54,7 @@ class DirectChatAuthorizationRevocationSenderTest {
         val outbox = RecordingOutbox(failEnqueue = true)
         val sender = DirectChatAuthorizationRevocationSender(
             DirectChatAuthorizationRevocationProtocol(crypto),
-            EnqueueProtocolPacketUseCase(outbox),
+            SendProtocolPacketUseCase(EnqueueProtocolPacketUseCase(outbox), KotlinxPacketCodec(createProtocolJson())),
             FindProtocolOutboxItemUseCase(outbox),
             ResendProtocolPacketUseCase(outbox)
         )

@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.membership
 
+import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.contacts.domain.usecase.FindMemberDisplayNameUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
@@ -17,7 +18,6 @@ import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetTrustedGroupAuthorityUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ApplyIncomingGroupActivationUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeIncomingGroupActivationUseCase
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import kotlin.reflect.KClass
 
 /**

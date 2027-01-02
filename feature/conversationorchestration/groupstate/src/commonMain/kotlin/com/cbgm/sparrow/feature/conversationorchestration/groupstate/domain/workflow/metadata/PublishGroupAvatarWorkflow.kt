@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.metadata
 
+import com.cbgm.sparrow.core.packet.GroupAvatarUpdatedPacket
 import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatarState
 import com.cbgm.sparrow.feature.avatar.domain.usecase.MarkGroupAvatarPublishedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
@@ -12,7 +13,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.RequireGroupAdminContextUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.groupAdministrationLockKey
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EnqueueGroupPacketsUseCase
-import com.cbgm.sparrow.protocol.packet.GroupAvatarUpdatedPacket
 import kotlin.reflect.KClass
 
 /**

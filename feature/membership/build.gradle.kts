@@ -10,11 +10,11 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.feature.messaging)
             implementation(projects.core.util)
             implementation(projects.core.crypto)
             implementation(libs.libsodium)
             implementation(projects.core.packet)
-            implementation(projects.protocol)
             implementation(projects.feature.identity)
             implementation(projects.data.database)
             implementation(projects.data.datastore)

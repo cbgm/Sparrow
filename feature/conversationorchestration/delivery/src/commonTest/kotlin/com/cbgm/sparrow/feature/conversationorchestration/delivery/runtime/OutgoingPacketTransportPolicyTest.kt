@@ -1,13 +1,13 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime
 
 import com.cbgm.sparrow.core.base.messagepart.data.dto.TextDto
+import com.cbgm.sparrow.core.packet.ChatMessagePacket
+import com.cbgm.sparrow.core.packet.ContactInviteDeclinedPacket
+import com.cbgm.sparrow.core.packet.OperationMessagePacket
+import com.cbgm.sparrow.core.packet.message.MessageOperation
+import com.cbgm.sparrow.core.packet.message.OperationMessage
 import com.cbgm.sparrow.feature.contacts.domain.model.Contact
 import com.cbgm.sparrow.feature.contacts.domain.model.DeviceContactLinkStatus
-import com.cbgm.sparrow.protocol.message.MessageOperation
-import com.cbgm.sparrow.protocol.message.OperationMessage
-import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
-import com.cbgm.sparrow.protocol.packet.ContactInviteDeclinedPacket
-import com.cbgm.sparrow.protocol.packet.OperationMessagePacket
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

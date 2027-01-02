@@ -2,11 +2,11 @@ package com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mappe
 
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toDto
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toMessagePart
+import com.cbgm.sparrow.core.packet.GroupPinUpdatedPacket
+import com.cbgm.sparrow.core.packet.message.GroupMessageContent
+import com.cbgm.sparrow.core.packet.message.GroupMessageContentCodec
 import com.cbgm.sparrow.data.database.entity.GroupPinEntity
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
-import com.cbgm.sparrow.protocol.message.GroupMessageContent
-import com.cbgm.sparrow.protocol.message.GroupMessageContentCodec
-import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 
 internal fun GroupPinEntity.toGroupPinState(groupMessageContentCodec: GroupMessageContentCodec): GroupPinState {
     val content = messageContent?.let(groupMessageContentCodec::decode)

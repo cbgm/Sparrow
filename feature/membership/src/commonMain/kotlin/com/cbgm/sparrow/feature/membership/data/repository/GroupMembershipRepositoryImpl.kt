@@ -1,5 +1,12 @@
 package com.cbgm.sparrow.feature.membership.data.repository
 
+import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
+import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
+import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
+import com.cbgm.sparrow.core.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.core.packet.GroupMemberPhoneNumberChangedPacket
+import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
+import com.cbgm.sparrow.core.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
@@ -46,13 +53,6 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationSecurit
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipVerificationSnapshot
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
-import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
-import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

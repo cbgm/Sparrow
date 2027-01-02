@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
+import com.cbgm.sparrow.core.packet.ContactInvitePacket
+import com.cbgm.sparrow.core.packet.invitation.ContactInvitationRequestProtocol
 import com.cbgm.sparrow.core.util.phone.PhoneNumberNormalizer
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.protocol.invitation.ContactInvitationRequestProtocol
-import com.cbgm.sparrow.protocol.packet.ContactInvitePacket
 
 /**
  * Verifies the signature and time bounds of a contact invitation before any contact is looked up, and returns

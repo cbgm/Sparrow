@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.membership.data.mapper
 
+import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 
 /** Pending cancellation is bound to the signing key saved with the verified invitation. */
 internal object PendingGroupRemovalMapper {

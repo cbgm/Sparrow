@@ -1,16 +1,18 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime
 
+import com.cbgm.sparrow.core.packet.MailboxRoutePacket
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetBlockedContactIdsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxContactStatesUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.mapper.toMailboxDeliveryRouteDto
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.MailboxRouteProvisioner.Companion.RETIRING_GRACE_MILLISECONDS
 import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.rule.isRecoverableConnectivityFailure
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteRetiringMailboxCredentialUseCase
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalMailboxCredentialsUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetLocalRoutingIdUseCase
@@ -23,9 +25,6 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeContactMailboxesU
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeMailboxUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveLocalMailboxCredentialUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveRetiringMailboxCredentialUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
-import com.cbgm.sparrow.protocol.packet.MailboxRoutePacket
-import com.cbgm.sparrow.protocol.packet.toMailboxDeliveryRouteDto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -47,7 +46,7 @@ class MailboxRouteProvisioner(
     private val revokeContactMailboxes: RevokeContactMailboxesUseCase,
     private val getBlockedContactIds: GetBlockedContactIdsUseCase,
     private val credentialFactory: MailboxCredentialFactory,
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase
+    private val sendProtocolPacket: SendProtocolPacketUseCase
 ) {
     private val provisioning = Mutex()
     private val log = SparrowLog.withTag("MailboxRouteProvisioner")
@@ -153,7 +152,7 @@ class MailboxRouteProvisioner(
                     }
 
                 val queued =
-                    enqueueProtocolPacket(
+                    sendProtocolPacket(
                         contactId = contactId,
                         packet =
                             MailboxRoutePacket(

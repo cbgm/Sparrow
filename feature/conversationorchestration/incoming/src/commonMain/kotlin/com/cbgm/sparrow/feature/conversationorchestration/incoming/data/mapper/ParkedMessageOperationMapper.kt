@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.data.mapper
 
+import com.cbgm.sparrow.core.packet.message.MessageOperation
 import com.cbgm.sparrow.data.database.entity.ParkedMessageOperationEntity
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.OperationConversation
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.ParkedMessageOperation
-import com.cbgm.sparrow.protocol.message.MessageOperation
 import kotlinx.serialization.json.Json
 
 private val operationJson = Json { ignoreUnknownKeys = true }

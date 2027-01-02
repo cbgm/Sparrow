@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.membership.domain.model
 
-import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
+import com.cbgm.sparrow.core.packet.GroupCreatedPacket
 
 data class OpenedGroupWelcomeDto(
     val packet: GroupCreatedPacket,

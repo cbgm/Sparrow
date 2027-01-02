@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime
 
-import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
-import com.cbgm.sparrow.protocol.packet.ContactInvitePacket
-import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
-import com.cbgm.sparrow.protocol.packet.OperationMessagePacket
-import com.cbgm.sparrow.protocol.packet.ReadReceiptPacket
+import com.cbgm.sparrow.core.packet.ChatMessagePacket
+import com.cbgm.sparrow.core.packet.ContactInvitePacket
+import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
+import com.cbgm.sparrow.core.packet.OperationMessagePacket
+import com.cbgm.sparrow.core.packet.ReadReceiptPacket
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

@@ -5,6 +5,7 @@ import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PollOption
+import com.cbgm.sparrow.core.packet.message.MessageOperation
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteMessageAttachmentsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.UpdateMessagePartUseCase
@@ -36,7 +37,6 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministra
 import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeleteBlobUseCase
 import com.cbgm.sparrow.feature.payment.domain.usecase.RequireMessageWithoutPaymentUseCase
-import com.cbgm.sparrow.protocol.message.MessageOperation
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
+import com.cbgm.sparrow.core.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAdminContext
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LoadPinnableMessagePartsUseCase
-import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 
 /** Signs, verifies and reads the admin-signed packet that synchronizes a group's pin slot. */
 interface GroupPinPacketRepository {

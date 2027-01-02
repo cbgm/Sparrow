@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.identity.domain.usecase
 
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 class AcceptIdentityExchangeUseCase(
     private val repository: IdentityExchangeRepository,

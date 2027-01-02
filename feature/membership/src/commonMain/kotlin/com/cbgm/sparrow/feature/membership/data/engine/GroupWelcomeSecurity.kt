@@ -1,6 +1,9 @@
 package com.cbgm.sparrow.feature.membership.data.engine
 
 import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
+import com.cbgm.sparrow.core.packet.GroupCreatedPacket
+import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
+import com.cbgm.sparrow.core.packet.GroupProtocolPayloadEncoder
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
@@ -10,9 +13,6 @@ import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
 import com.cbgm.sparrow.feature.membership.domain.policy.ConcurrentGroupEpochPolicy
 import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
-import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder
 
 internal class GroupWelcomeSecurity(
     private val groupCrypto: GroupCrypto,

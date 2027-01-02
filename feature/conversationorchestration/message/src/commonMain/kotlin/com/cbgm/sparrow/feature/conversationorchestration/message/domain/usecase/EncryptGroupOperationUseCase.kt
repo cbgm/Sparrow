@@ -1,11 +1,11 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 
+import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
+import com.cbgm.sparrow.core.packet.message.MessageOperation
+import com.cbgm.sparrow.core.packet.message.OperationMessage
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessagePlaintextRepository
-import com.cbgm.sparrow.protocol.message.MessageOperation
-import com.cbgm.sparrow.protocol.message.OperationMessage
-import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 
 /** Encrypts an edit, delete, reaction or poll operation as a new group event for the recipients. */
 class EncryptGroupOperationUseCase(

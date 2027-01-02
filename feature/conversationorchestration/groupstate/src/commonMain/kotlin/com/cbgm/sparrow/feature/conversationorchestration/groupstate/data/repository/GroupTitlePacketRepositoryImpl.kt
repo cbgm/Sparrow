@@ -1,13 +1,13 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository
 
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.core.packet.GroupProtocolPayloadEncoder
+import com.cbgm.sparrow.core.packet.GroupTitleUpdatedPacket
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAdminContext
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupTitleState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitlePacketRepository
-import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder
-import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
 
 internal class GroupTitlePacketRepositoryImpl(
     private val signatureCrypto: DetachedSignatureCrypto,

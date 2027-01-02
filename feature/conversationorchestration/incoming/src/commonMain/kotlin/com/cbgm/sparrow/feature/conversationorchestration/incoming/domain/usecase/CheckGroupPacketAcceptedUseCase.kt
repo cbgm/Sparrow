@@ -1,11 +1,11 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
+import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.HasGroupMessageWithTransportModeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.WasGroupMembershipDeletedUseCase
-import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 
 /**
  * Packets of a group the user deleted locally are dropped. A deletion by the owner is still accepted for a

@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime
 
 import com.cbgm.sparrow.core.crypto.transport.TransportPayloadCodec
+import com.cbgm.sparrow.core.packet.IndicatorPacket
 import com.cbgm.sparrow.core.packet.PacketCodec
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowLog
@@ -15,7 +16,6 @@ import com.cbgm.sparrow.feature.messaging.domain.port.MessagingIndicatorPort
 import com.cbgm.sparrow.feature.messaging.domain.usecase.CheckUnprotectedSendAllowedUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DeliverMailboxEnvelopeUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetContactMailboxRouteUseCase
-import com.cbgm.sparrow.protocol.packet.IndicatorPacket
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow

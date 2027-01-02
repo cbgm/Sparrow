@@ -1,18 +1,17 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 
+import com.cbgm.sparrow.core.packet.OperationMessagePacket
+import com.cbgm.sparrow.core.packet.message.MessageOperation
+import com.cbgm.sparrow.core.packet.message.OperationMessage
 import com.cbgm.sparrow.core.util.id.IdGenerator
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
-import com.cbgm.sparrow.protocol.message.MessageOperation
-import com.cbgm.sparrow.protocol.message.OperationMessage
-import com.cbgm.sparrow.protocol.packet.OperationMessagePacket
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 
 /** Queues an edit, delete or reaction for the contact of a direct conversation. */
 class SendDirectOperationUseCase(
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase
+    private val sendProtocolPacket: SendProtocolPacketUseCase
 ) {
     suspend operator fun invoke(contactId: String, operation: MessageOperation): Result<Unit> =
-        enqueueProtocolPacket(
+        sendProtocolPacket(
             contactId,
             OperationMessagePacket(
                 packetId = IdGenerator.generate(prefix = "operation-packet"),

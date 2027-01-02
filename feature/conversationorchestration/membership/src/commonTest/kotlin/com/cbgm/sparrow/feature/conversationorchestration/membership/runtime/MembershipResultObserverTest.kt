@@ -1,5 +1,9 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.runtime
 
+import com.cbgm.sparrow.core.packet.GroupInviteDeclinedPacket
+import com.cbgm.sparrow.core.packet.GroupInvitePacket
+import com.cbgm.sparrow.core.packet.GroupInviteReceivedPacket
+import com.cbgm.sparrow.core.packet.GroupJoinRequestPacket
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -21,10 +25,6 @@ import com.cbgm.sparrow.feature.membership.domain.model.PendingMembershipInvite
 import com.cbgm.sparrow.feature.membership.domain.model.StartedMembershipHandshake
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveMembershipResultsUseCase
-import com.cbgm.sparrow.protocol.packet.GroupInviteDeclinedPacket
-import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
-import com.cbgm.sparrow.protocol.packet.GroupInviteReceivedPacket
-import com.cbgm.sparrow.protocol.packet.GroupJoinRequestPacket
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest

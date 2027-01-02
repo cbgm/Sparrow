@@ -1,14 +1,9 @@
 package com.cbgm.sparrow.core.packet
 
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.modules.EmptySerializersModule
-import kotlinx.serialization.modules.SerializersModule
-import kotlinx.serialization.modules.polymorphic
 
-fun createProtocolJson(serializersModule: SerializersModule = EmptySerializersModule()): Json =
+fun createProtocolJson(): Json =
     Json {
-        this.serializersModule = serializersModule
-
         /**
          * Produces:
          *
@@ -30,13 +25,3 @@ fun createProtocolJson(serializersModule: SerializersModule = EmptySerializersMo
 
         prettyPrint = false
     }
-
-/** The JSON that encodes and decodes every packet the [packetSerializers] register. */
-fun createPacketJson(packetSerializers: List<PacketSerializers>): Json =
-    createProtocolJson(
-        SerializersModule {
-            polymorphic(SparrowPacket::class) {
-                packetSerializers.forEach { packetSerializer -> packetSerializer.register(this) }
-            }
-        }
-    )

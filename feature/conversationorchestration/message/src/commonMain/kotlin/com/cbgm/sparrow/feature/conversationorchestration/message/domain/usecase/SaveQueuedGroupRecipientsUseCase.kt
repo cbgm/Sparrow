@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
+import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.GroupRecipientState
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
-import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 
 /**
  * Records which packet each recipient of a group message gets, as queued. The mapping is persisted before

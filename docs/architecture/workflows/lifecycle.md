@@ -55,7 +55,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `LifecycleCommand.AnnouncePhoneNumber`
 - **Source:** `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/AnnouncePhoneNumberWorkflow.kt`
 - **Lock:** none
-- **Uses:** `WorkflowEngine`, `FindDirectChatContactIdsUseCase`, `GetIdentityPeerStateUseCase`, `EnqueueProtocolPacketUseCase`, `MarkPhoneNumberAnnouncedUseCase`
+- **Uses:** `WorkflowEngine`, `FindDirectChatContactIdsUseCase`, `GetIdentityPeerStateUseCase`, `SendProtocolPacketUseCase`, `MarkPhoneNumberAnnouncedUseCase`
 
 ```text
 FindContacts -> TellContacts -> TellGroups -> MarkAnnounced

@@ -1,6 +1,6 @@
 # Application protocol
 
-`:protocol` defines client application packets/codecs. Server infrastructure contracts remain in `:server:protocol`.
+`:core:packet` defines client application packets/codecs. Server infrastructure contracts remain in `:server:protocol`.
 
 ## User-message content
 
@@ -31,8 +31,8 @@ Direct incoming processing accepts Edit/Delete/Reaction and rejects poll operati
 
 `OperationMessagePacket` carries the encoded operation message. User-message packets and operation packets remain distinct because operations mutate existing persisted messages rather than adding content to history.
 
-`PacketCodec` (in `:core:packet`) is independent from transport encryption. The durable outbox in `:feature:messaging` can therefore persist encoded packets before final recipient routing/encryption/transmission; `EnqueueProtocolPacketUseCase(contactId, packet)` from `:protocol` encodes a packet and queues its bytes. The codec knows every packet that a module registered through `PacketSerializers`; the wire format (discriminator `packetType`, each packet's `@SerialName`) is unchanged.
+`PacketCodec` (in `:core:packet`) is independent from transport encryption. The durable outbox in `:feature:messaging` can therefore persist encoded packets before final recipient routing/encryption/transmission; `SendProtocolPacketUseCase(contactId, packet)` in `:feature:conversationorchestration:delivery` encodes a packet and queues its bytes. The wire format (discriminator `packetType`, each packet's `@SerialName`) is unchanged.
 
 ## Other packet families
 
-Identity/invitation/direct/group membership, delivery/read receipts, group pin updates, verification and mailbox-route packet families remain part of the same application protocol. See the generated [`:protocol` module reference](../generated/modules/protocol.md) for the current declaration inventory.
+Identity/invitation/direct/group membership, delivery/read receipts, group pin updates, verification and mailbox-route packet families remain part of the same application protocol. See the generated [`:core:packet` module reference](../generated/modules/core-packet.md) for the current declaration inventory.

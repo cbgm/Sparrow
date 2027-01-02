@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
 
+import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
-import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 
 class DecryptGroupMessageUseCase(
     private val repository: GroupSecurityRepository

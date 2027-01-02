@@ -1,5 +1,9 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
+import com.cbgm.sparrow.core.packet.GroupInviteDeclinedPacket
+import com.cbgm.sparrow.core.packet.GroupInvitePacket
+import com.cbgm.sparrow.core.packet.GroupInviteReceivedPacket
+import com.cbgm.sparrow.core.packet.GroupJoinRequestPacket
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.PendingRemoteIdentityChange
@@ -19,10 +23,6 @@ import com.cbgm.sparrow.feature.membership.domain.model.StartedMembershipHandsha
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetMembershipHandshakeUseCase
 import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
-import com.cbgm.sparrow.protocol.packet.GroupInviteDeclinedPacket
-import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
-import com.cbgm.sparrow.protocol.packet.GroupInviteReceivedPacket
-import com.cbgm.sparrow.protocol.packet.GroupJoinRequestPacket
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test

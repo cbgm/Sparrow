@@ -89,7 +89,7 @@ The application does not treat “invite accepted in the UI” as “message can
 
 ## Outgoing Direct invitation
 
-`StartDirectInvitationWorkflow` (run by `OpenDirectConversationWorkflow` for `DirectConversationCommand.OpenConversation`, by `ReconnectDirectConversationWorkflow` and by `RequestReauthorizationWorkflow`) decides whether an existing established exchange/conversation already satisfies the request or whether an explicit fresh invitation/identity flow is required. The actual pending invitation row belongs to `:feature:invite`; identity packets belong to `:feature:identity`/`:protocol`.
+`StartDirectInvitationWorkflow` (run by `OpenDirectConversationWorkflow` for `DirectConversationCommand.OpenConversation`, by `ReconnectDirectConversationWorkflow` and by `RequestReauthorizationWorkflow`) decides whether an existing established exchange/conversation already satisfies the request or whether an explicit fresh invitation/identity flow is required. The actual pending invitation row belongs to `:feature:invite`; identity packets belong to `:feature:identity`/`:core:packet`.
 
 ## Group invitation
 

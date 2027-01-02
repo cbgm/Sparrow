@@ -1,9 +1,11 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.direct
 
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
+import com.cbgm.sparrow.core.packet.ChatMessagePacket
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationFailure
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationFailureReason
 import com.cbgm.sparrow.feature.conversationorchestration.api.model.ConversationResult
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -20,9 +22,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RecordPacketSendFailureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.StoreOutgoingDirectMessageUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.FindDirectAuthorizationBlockUseCase
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
-import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import kotlin.reflect.KClass
 
 /**
@@ -39,7 +38,7 @@ class DeliverDirectMessageWorkflow internal constructor(
     private val storeOutgoingDirectMessage: StoreOutgoingDirectMessageUseCase,
     private val discardDirectMessages: DiscardDirectMessagesUseCase,
     private val createDirectMessagePacket: CreateDirectMessagePacketUseCase,
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
+    private val sendProtocolPacket: SendProtocolPacketUseCase,
     private val recordPacketSendFailure: RecordPacketSendFailureUseCase,
     private val keepUnsentDirectMessage: KeepUnsentDirectMessageUseCase
 ) : WorkflowStateMachine<
@@ -86,7 +85,7 @@ class DeliverDirectMessageWorkflow internal constructor(
                 Outcome.MessageKeptUnsent(step.cause)
             }
             is Step.EnqueuePacket ->
-                enqueueProtocolPacket(step.contactId, step.packet).fold(
+                sendProtocolPacket(step.contactId, step.packet).fold(
                     onSuccess = { Outcome.PacketEnqueued },
                     onFailure = { error -> Outcome.EnqueueFailed(step.packet, error) }
                 )

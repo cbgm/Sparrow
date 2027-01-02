@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase
 
+import com.cbgm.sparrow.core.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAdminContext
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinPacketRepository
-import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 
 /** Signs one pin packet per recipient; a pinned poll carries its current votes ([SharePinnedPollVotersUseCase]). */
 class CreateGroupPinPacketsUseCase(

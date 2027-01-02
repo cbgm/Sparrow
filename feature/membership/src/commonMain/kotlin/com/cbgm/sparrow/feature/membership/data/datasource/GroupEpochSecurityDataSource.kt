@@ -2,6 +2,10 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
+import com.cbgm.sparrow.core.packet.GroupCreatedPacket
+import com.cbgm.sparrow.core.packet.GroupMemberPayload
+import com.cbgm.sparrow.core.packet.GroupMembershipChangePayload
+import com.cbgm.sparrow.core.packet.GroupProtocolPayloadEncoder
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.transaction.DatabaseTransactionRunner
@@ -10,10 +14,6 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupKeyConfirmationMapper
-import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
-import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
-import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder
 
 /**
  * Group epoch changes are Membership-owned. No Chats-implemented datasource or callback.

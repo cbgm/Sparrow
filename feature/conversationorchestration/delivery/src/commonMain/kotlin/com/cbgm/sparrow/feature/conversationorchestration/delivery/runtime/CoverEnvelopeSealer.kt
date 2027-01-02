@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime
 
 import com.cbgm.sparrow.core.crypto.transport.TransportPayloadCodec
+import com.cbgm.sparrow.core.packet.CoverPacket
 import com.cbgm.sparrow.core.packet.PacketCodec
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactUseCase
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.usecase.GetContactMailboxRouteUseCase
-import com.cbgm.sparrow.protocol.packet.CoverPacket
 
 /** Seals a decoy for one contact; null when the contact has no route that lasts or cannot be found. */
 fun interface DecoySealer {

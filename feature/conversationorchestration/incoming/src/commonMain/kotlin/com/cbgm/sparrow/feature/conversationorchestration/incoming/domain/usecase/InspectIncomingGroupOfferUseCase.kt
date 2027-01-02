@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
+import com.cbgm.sparrow.core.packet.GroupInvitePacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
 import com.cbgm.sparrow.feature.membership.domain.usecase.InspectIncomingGroupMembershipUseCase
-import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
 
 /**
  * The verified group offer, or null when it is dropped: offers of blocked senders and offers that expired before

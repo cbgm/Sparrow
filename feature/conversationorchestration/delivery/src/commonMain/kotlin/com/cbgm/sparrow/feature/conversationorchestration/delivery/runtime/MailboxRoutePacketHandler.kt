@@ -2,16 +2,16 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime
 
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.MailboxRoutePacket
 import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxRouteSigningPublicKeyUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.data.mapper.toMailboxDeliveryRoute
 import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveContactMailboxRouteUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.MailboxRoutePayloadEncoder
-import com.cbgm.sparrow.protocol.packet.MailboxRoutePacket
-import com.cbgm.sparrow.protocol.packet.toMailboxDeliveryRoute
 
 class MailboxRoutePacketHandler(
     private val getRouteSigningPublicKey: GetMailboxRouteSigningPublicKeyUseCase,

@@ -1,6 +1,6 @@
 # Polls
 
-Polls are implemented as **Group message parts**, not as a separate conversation/message store. The feature module `:feature:polls` owns creation and poll-specific presentation; `:feature:chats` owns sending, voting, closing and group authorization; shared message-part models live in `:core:base`; protocol operations live in `:protocol`.
+Polls are implemented as **Group message parts**, not as a separate conversation/message store. The feature module `:feature:polls` owns creation and poll-specific presentation; `:feature:chats` owns sending, voting, closing and group authorization; shared message-part models live in `:core:base`; protocol operations live in `:core:packet`.
 
 ## Model
 

@@ -1,11 +1,11 @@
 package com.cbgm.sparrow.feature.identity.domain.usecase
 
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchange
 import com.cbgm.sparrow.feature.identity.domain.model.InviteOutboxState
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
 import com.cbgm.sparrow.feature.messaging.domain.usecase.FindProtocolOutboxItemUseCase
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 class StartIdentityExchangeUseCase(
     private val repository: IdentityExchangeRepository,

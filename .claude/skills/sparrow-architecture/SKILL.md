@@ -20,7 +20,7 @@ touch. Part of this is enforced by the custom detekt rules in `quality/detekt-ru
 - Never work around a dependency direction with a slot or callback parameter (e.g. a `@Composable (X) -> Unit` passed
   in from navigation because the feature cannot import the module that owns `X`). Reverse the dependency instead:
   give the lower module the data it needs as plain values (or let it own that data), and let the feature that needs
-  the UI depend on the other one directly; no `…Source` contract in `:protocol`. Example: `:feature:voice` plays the
+  the UI depend on the other one directly; no `…Source` contract in a shared module. Example: `:feature:voice` plays the
   file at `VoiceUi.localFilePath` and owns the transcripts; chats and attachments download the file through
   attachments and pass the path in, so `:feature:attachments` can use `VoiceMessageListItem` itself.
 - When what a feature does changes, move its code to the module that owns the new meaning and rename every class,
@@ -28,6 +28,9 @@ touch. Part of this is enforced by the custom detekt rules in `quality/detekt-ru
   restoring moved from `:feature:identity` to `:feature:backup` (`BackupRestoreViewModel`, `OpenBackupForRestoreUseCase`,
   `IdentityOnlyBackupCodec`), and `IdentityBackup` became `IdentityKeyMaterial`. Before delivering, search the whole
   repo for the old names and check that every one left is still accurate.
+- Wire packets, `PacketCodec` and the signed payload encoders live in `:core:packet` for now. Sending happens in
+  orchestration (`SendProtocolPacketUseCase` in delivery), so the packets move there once identity and membership
+  no longer build packets themselves; don't add new packet use to features.
 - Conversation writes go through `:feature:conversationorchestration:*` (commands and workflows); `:feature:chats`
   only presents and reads.
 - Only `:feature:chats` may call the orchestration, through `ConversationOrchestrator` in
@@ -74,8 +77,8 @@ di                   Koin modules
 - **Repositories** return `Result` (or `Flow`), own their datasources and mappers, and never call other repositories
   (not even of their own feature) or use cases. Two repositories that need the same data share a datasource.
 - **Datasources** only talk to storage, network or the platform; they never call repositories.
-- **Data of another module** comes through a datasource contract in `:protocol` (`…Source`), implemented by a datasource
-  of the owning module, never by a repository. Or a use case fetches the value and hands it to the repository.
+- **Data of another module** reaches a repository only through a use case that fetches the value and hands it
+  over; the data layer never calls another module.
 - **ViewModels** only use use cases: no repository, datasource, DAO or port directly.
 - **Another feature's data is used through that feature's use cases**, never its repository. Logic that only works on
   that feature's data (filtering, finding, deleting what belongs to it) is a use case *in that feature*, one job per use
@@ -92,7 +95,7 @@ di                   Koin modules
   handed to it from above. Features use messaging's use cases; no pass-through use cases in front of it.
 - **Device identity is identity's.** Keys, phone number and phone verification state come from identity's use cases. A
   data layer that needs them gets them passed in by its use case (e.g. `LocalGroupIdentity` in membership); no
-  interface for them in `:protocol` or `:core:util`.
+  interface for them in a core module.
 - **Only chats calls orchestration** (through its api module); `:shared` only wires it up. Every other feature reaches
   the network through messaging.
 - **No Gradle `api(...)` between orchestration modules.** Each one declares with `implementation` exactly the

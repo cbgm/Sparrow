@@ -1,11 +1,11 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository
 
+import com.cbgm.sparrow.core.packet.GroupVerificationReceiptPacket
+import com.cbgm.sparrow.core.packet.GroupVerificationSnapshotPacket
+import com.cbgm.sparrow.core.packet.GroupVerificationSnapshotRequestPacket
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupVerificationRow
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupVerificationSigner
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMemberKey
-import com.cbgm.sparrow.protocol.packet.GroupVerificationReceiptPacket
-import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotPacket
-import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotRequestPacket
 
 /** Creates, signs and verifies the packets that synchronize mutual group verification. */
 interface GroupVerificationPacketRepository {

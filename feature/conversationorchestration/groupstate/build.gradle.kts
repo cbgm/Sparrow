@@ -17,7 +17,6 @@ kotlin {
             implementation(projects.core.util)
             implementation(projects.core.crypto)
             implementation(projects.core.packet)
-            implementation(projects.protocol)
             implementation(projects.data.database)
             implementation(projects.data.datastore)
             implementation(projects.feature.avatar)
@@ -34,6 +33,7 @@ kotlin {
         }
 
         commonTest.dependencies {
+            implementation(projects.feature.conversationorchestration.delivery)
             implementation(projects.feature.messaging)
             implementation(libs.bundles.kmp.testing)
             implementation(libs.bundles.serialization)

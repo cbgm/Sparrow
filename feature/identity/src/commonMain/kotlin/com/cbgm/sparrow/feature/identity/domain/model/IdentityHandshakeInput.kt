@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.identity.domain.model
 
-/** Verified handshake facts. Protocol packet parsing and signature checks belong to core:protocol
+/** Verified handshake facts. Protocol packet parsing and signature checks belong to core:packet
  * and are performed by orchestration before these values enter Identity.
  * Invite owns the corresponding user-visible invitation lifecycle separately.
  */

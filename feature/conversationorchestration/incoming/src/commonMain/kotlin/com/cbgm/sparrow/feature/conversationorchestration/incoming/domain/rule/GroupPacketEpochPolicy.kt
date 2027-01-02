@@ -1,20 +1,20 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule
 
+import com.cbgm.sparrow.core.packet.GroupAvatarUpdatedPacket
+import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
+import com.cbgm.sparrow.core.packet.GroupCreatedPacket
+import com.cbgm.sparrow.core.packet.GroupDescriptionUpdatedPacket
+import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
+import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
+import com.cbgm.sparrow.core.packet.GroupMemberActivationAcknowledgementPacket
+import com.cbgm.sparrow.core.packet.GroupMemberPhoneNumberChangedPacket
+import com.cbgm.sparrow.core.packet.GroupPinUpdatedPacket
+import com.cbgm.sparrow.core.packet.GroupReadyAcknowledgementPacket
+import com.cbgm.sparrow.core.packet.GroupTitleUpdatedPacket
+import com.cbgm.sparrow.core.packet.GroupVerificationReceiptPacket
+import com.cbgm.sparrow.core.packet.GroupVerificationSnapshotPacket
+import com.cbgm.sparrow.core.packet.GroupVerificationSnapshotRequestPacket
 import com.cbgm.sparrow.core.packet.SparrowPacket
-import com.cbgm.sparrow.protocol.packet.GroupAvatarUpdatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
-import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupDescriptionUpdatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
-import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupVerificationReceiptPacket
-import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotPacket
-import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotRequestPacket
 
 /**
  * Which group epoch must be installed before a group packet can be handled. Live and mailbox copies overtake

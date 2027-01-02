@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.identity.domain.usecase
 
+import com.cbgm.sparrow.core.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.core.packet.IncomingPacketContext
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
-import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 
 class ReceiveIdentityAcknowledgementUseCase(
     private val repository: IdentityExchangeRepository

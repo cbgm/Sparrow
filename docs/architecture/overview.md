@@ -45,7 +45,7 @@ Chats submits every write as a `ConversationCommand` to `ConversationOrchestrato
 | Module | Owns |
 |---|---|
 | `:core:base` | shared message-part data/domain/UI models and common domain primitives |
-| `:protocol` | application packets/codecs and `OperationMessage` |
+| `:core:packet` | application packets/codecs and `OperationMessage` |
 | `:feature:chats` | Direct/Group conversation presentation and read-only data access; submits writes as commands |
 | `:feature:polls` | poll creation and poll-specific presentation |
 | `:feature:attachments` | encrypted blob transfer/cache/storage and attachment loading |

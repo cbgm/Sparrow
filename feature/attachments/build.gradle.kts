@@ -16,7 +16,6 @@ kotlin {
             implementation(projects.core.base)
             implementation(projects.core.util)
             implementation(projects.core.crypto)
-            implementation(projects.protocol)
             implementation(projects.core.ui)
             implementation(projects.data.database)
             implementation(projects.feature.media)

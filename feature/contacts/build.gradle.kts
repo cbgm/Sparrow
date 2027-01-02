@@ -15,7 +15,6 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.util)
             implementation(projects.core.crypto)
-            implementation(projects.protocol)
             implementation(projects.core.ui)
             implementation(projects.feature.avatar)
             implementation(projects.feature.identity)

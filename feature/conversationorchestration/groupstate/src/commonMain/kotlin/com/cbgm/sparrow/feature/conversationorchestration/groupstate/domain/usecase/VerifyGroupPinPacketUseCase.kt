@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase
 
+import com.cbgm.sparrow.core.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinPacketRepository
-import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 
 class VerifyGroupPinPacketUseCase(
     private val groupPinPacketRepository: GroupPinPacketRepository

@@ -51,7 +51,7 @@ Do not create generic interfaces/handlers simply to make the code look architect
 - Use cases call repository contracts and may call other use cases.
 - Repository implementations do not call other repositories or use cases, not even of their own feature.
 - Datasources do not call repositories.
-- Data another module needs goes through a datasource contract in `:protocol` (`…Source`), implemented by a datasource of the owning module, never by a repository.
+- Data another module needs reaches a repository only through a use case that fetches it and hands it over.
 - Platform code stays in platform source sets.
 
 ## Direct vs Group

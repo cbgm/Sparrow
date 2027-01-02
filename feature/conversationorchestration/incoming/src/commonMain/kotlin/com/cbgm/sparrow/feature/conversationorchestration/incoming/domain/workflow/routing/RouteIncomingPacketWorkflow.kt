@@ -1,6 +1,11 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.routing
 
+import com.cbgm.sparrow.core.packet.ChatMessagePacket
+import com.cbgm.sparrow.core.packet.DeliveryReceiptPacket
 import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.OperationMessagePacket
+import com.cbgm.sparrow.core.packet.PhoneNumberChangedPacket
+import com.cbgm.sparrow.core.packet.ReadReceiptPacket
 import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.command.DeliveryCommand
@@ -25,11 +30,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime.Contr
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime.GroupPacketDispatcher
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime.groupIdOrNull
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetOrCreateDirectConversationUseCase
-import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
-import com.cbgm.sparrow.protocol.packet.DeliveryReceiptPacket
-import com.cbgm.sparrow.protocol.packet.OperationMessagePacket
-import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
-import com.cbgm.sparrow.protocol.packet.ReadReceiptPacket
 import kotlin.reflect.KClass
 
 /**

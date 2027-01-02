@@ -2,6 +2,10 @@ package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.wor
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoard
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
+import com.cbgm.sparrow.core.packet.GroupPinUpdatedPacket
+import com.cbgm.sparrow.core.packet.GroupTitleUpdatedPacket
+import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
+import com.cbgm.sparrow.core.packet.createProtocolJson
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalAttachmentsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DownloadAttachmentUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
@@ -12,6 +16,7 @@ import com.cbgm.sparrow.feature.avatar.domain.usecase.GetGroupAvatarUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -53,8 +58,6 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadata
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetLocalGroupIdentityUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DownloadBlobUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -209,7 +212,11 @@ class GroupStateRetryTest {
     private fun pinPackets(): List<Pair<String, GroupPinUpdatedPacket>> =
         outbox.enqueued.mapNotNull { (contactId, packet) -> (packet as? GroupPinUpdatedPacket)?.let { contactId to it } }
 
-    private val enqueue = EnqueueGroupPacketsUseCase(EnqueueProtocolPacketUseCase(outbox), RecordPacketSendFailureUseCase(WorkflowEngineStub))
+    private val enqueue =
+        EnqueueGroupPacketsUseCase(
+            SendProtocolPacketUseCase(EnqueueProtocolPacketUseCase(outbox), KotlinxPacketCodec(createProtocolJson())),
+            RecordPacketSendFailureUseCase(WorkflowEngineStub)
+        )
     private val admin =
         RequireGroupAdminContextUseCase(
             AuthorizeGroupMetadataUseCase(

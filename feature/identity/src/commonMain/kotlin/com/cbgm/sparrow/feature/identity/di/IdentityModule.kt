@@ -182,6 +182,7 @@ val identityModule =
                 dismiss = get(),
                 getLocalSigningKeyPair = get(),
                 protocol = get(),
+                packetCodec = get(),
                 enqueueProtocolPacket = get(),
                 findProtocolOutboxItem = get(),
                 resendProtocolPacket = get()

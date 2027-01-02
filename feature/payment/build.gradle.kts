@@ -10,7 +10,6 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.base)
-            implementation(projects.protocol)
             implementation(projects.feature.attachments)
             implementation(projects.feature.media)
             implementation(projects.core.ui)

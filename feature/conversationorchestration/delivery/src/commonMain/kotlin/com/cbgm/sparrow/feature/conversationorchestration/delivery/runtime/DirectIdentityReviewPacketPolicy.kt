@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime
 
-import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
-import com.cbgm.sparrow.protocol.packet.OperationMessagePacket
-import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
-import com.cbgm.sparrow.protocol.packet.ReadReceiptPacket
+import com.cbgm.sparrow.core.packet.ChatMessagePacket
+import com.cbgm.sparrow.core.packet.OperationMessagePacket
+import com.cbgm.sparrow.core.packet.PhoneNumberChangedPacket
+import com.cbgm.sparrow.core.packet.ReadReceiptPacket
 import kotlin.reflect.KClass
 
 /** Restrict only ordinary direct-chat traffic; signed recovery invitations must still pass. */

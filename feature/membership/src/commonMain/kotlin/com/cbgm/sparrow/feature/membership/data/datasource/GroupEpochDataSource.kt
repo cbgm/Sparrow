@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
+import com.cbgm.sparrow.core.packet.GroupMemberPayload
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_MEMBER_ROLE
@@ -7,7 +8,6 @@ import com.cbgm.sparrow.feature.membership.data.dto.GROUP_OWNER_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipParticipantDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPeerDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
-import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
 
 internal class GroupEpochDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,

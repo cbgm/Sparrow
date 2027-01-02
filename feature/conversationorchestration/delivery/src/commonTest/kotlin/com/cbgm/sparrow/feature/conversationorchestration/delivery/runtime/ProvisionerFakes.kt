@@ -3,15 +3,19 @@ package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime
 import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.core.packet.IdentityAcknowledgementPacket
+import com.cbgm.sparrow.core.packet.IdentityPacket
 import com.cbgm.sparrow.core.packet.IncomingPacketContext
 import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
 import com.cbgm.sparrow.core.packet.SparrowPacket
-import com.cbgm.sparrow.core.packet.createPacketJson
+import com.cbgm.sparrow.core.packet.createProtocolJson
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.feature.contacts.domain.model.MailboxContactFacts
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactTransportRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetBlockedContactIdsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetMailboxContactStatesUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchange
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeAcceptance
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeBinding
@@ -57,10 +61,6 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeMailboxUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveLocalMailboxCredentialUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SaveRetiringMailboxCredentialUseCase
 import com.cbgm.sparrow.feature.messaging.runtime.MailboxRoutePayloadEncoder
-import com.cbgm.sparrow.protocol.codec.ProtocolPacketSerializers
-import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.IdentityPacket
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
@@ -139,7 +139,8 @@ internal class ProvisionerFakes {
                     FakeSignatures,
                     MailboxRoutePayloadEncoder()
                 ),
-            enqueueProtocolPacket = EnqueueProtocolPacketUseCase(outbox)
+            sendProtocolPacket =
+                SendProtocolPacketUseCase(EnqueueProtocolPacketUseCase(outbox), KotlinxPacketCodec(createProtocolJson()))
         )
 }
 
@@ -391,7 +392,7 @@ internal class RecordingOutbox : ProtocolOutbox {
     val enqueued = mutableListOf<Pair<String, SparrowPacket>>()
 
     override suspend fun enqueue(contactId: String, packetId: String, encodedPacket: ByteArray): Result<ProtocolOutboxItem> {
-        val packet = KotlinxPacketCodec(createPacketJson(listOf(ProtocolPacketSerializers))).decode(encodedPacket).getOrThrow()
+        val packet = KotlinxPacketCodec(createProtocolJson()).decode(encodedPacket).getOrThrow()
         enqueued += contactId to packet
         return Result.success(
             ProtocolOutboxItem(

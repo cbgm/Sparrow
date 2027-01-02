@@ -3,10 +3,13 @@ package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workfl
 import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
+import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
+import com.cbgm.sparrow.core.packet.createProtocolJson
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteMessageAttachmentsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowLocks
@@ -60,7 +63,11 @@ class GroupEditLockTest {
             UnusedGroupMessagePlaintextRepository,
             EncryptGroupPayloadUseCase(SecureGroupMessageUseCase(UnusedGroupSecurity), GetLocalSigningKeyPairUseCase(UnusedSigningKeys), GetMessageProfilePictureMetadataUseCase(GetLocalProfilePictureUseCase(NoProfilePicture)))
         )
-    private val enqueue = EnqueueGroupPacketsUseCase(EnqueueProtocolPacketUseCase(UnusedOutbox), RecordPacketSendFailureUseCase(engine))
+    private val enqueue =
+        EnqueueGroupPacketsUseCase(
+            SendProtocolPacketUseCase(EnqueueProtocolPacketUseCase(UnusedOutbox), KotlinxPacketCodec(createProtocolJson())),
+            RecordPacketSendFailureUseCase(engine)
+        )
     private val access =
         CheckGroupMessageAccessUseCase(
             UnusedGroupMessages,

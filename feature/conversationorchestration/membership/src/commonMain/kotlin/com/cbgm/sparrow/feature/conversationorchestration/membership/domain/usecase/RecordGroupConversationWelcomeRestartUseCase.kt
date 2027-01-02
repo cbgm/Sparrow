@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase
 
+import com.cbgm.sparrow.core.packet.GroupCreatedPacket
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupIncomingConversationRepository
-import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
 
 class RecordGroupConversationWelcomeRestartUseCase(
     private val repository: GroupIncomingConversationRepository
