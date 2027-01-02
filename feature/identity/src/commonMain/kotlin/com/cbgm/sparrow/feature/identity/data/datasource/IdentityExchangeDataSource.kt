@@ -24,19 +24,15 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityPeerState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResultStatus
 import com.cbgm.sparrow.feature.identity.domain.model.InvitationExpiredException
+import com.cbgm.sparrow.feature.identity.domain.model.InviteOutboxState
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
-import com.cbgm.sparrow.feature.messaging.domain.usecase.FindProtocolOutboxItemUseCase
-import com.cbgm.sparrow.feature.messaging.domain.usecase.ResendProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationDeclineProtocol
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationHandshakeProtocol
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationRequestProtocol
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -55,9 +51,7 @@ internal class IdentityExchangeDataSource(
     private val invitationRequestProtocol: ContactInvitationRequestProtocol,
     private val invitationHandshakeProtocol: ContactInvitationHandshakeProtocol,
     private val invitationDeclineProtocol: ContactInvitationDeclineProtocol,
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
-    private val findProtocolOutboxItem: FindProtocolOutboxItemUseCase,
-    private val resendProtocolPacket: ResendProtocolPacketUseCase,
+    private val pendingIdentityPacketLocalDataSource: PendingIdentityPacketLocalDataSource,
     private val identitySetupModeDataSource: DirectIdentitySetupModeLocalDataSource,
     private val approvedReconnections: ApprovedIdentityReconnectionDataSource
 ) {
@@ -74,7 +68,8 @@ internal class IdentityExchangeDataSource(
     suspend fun start(
         contactId: String,
         invitationSenderLabel: String,
-        profilePicture: ProfilePictureMetadata
+        profilePicture: ProfilePictureMetadata,
+        activeInviteOutboxState: InviteOutboxState?
     ): Result<IdentityExchange?> =
         safeSuspendCall {
             require(contactId.isNotBlank()) {
@@ -102,7 +97,7 @@ internal class IdentityExchangeDataSource(
                             )
                         )
                     } else if (activeInvitation.expiresAtEpochMilliseconds > now) {
-                        if (resumeActiveHandshake(activeInvitation, profilePicture)) {
+                        if (resumeActiveHandshake(activeInvitation, profilePicture, activeInviteOutboxState)) {
                             return@withLock activeInvitation
                                 .takeIf { invitation ->
                                     invitation.direction == IdentityExchangeDirection.OUTGOING.name &&
@@ -166,7 +161,7 @@ internal class IdentityExchangeDataSource(
                     )
                 store.upsert(storedInvitation)
 
-                enqueueOrResend(contactId, packet).getOrElse { error ->
+                pendingIdentityPacketLocalDataSource.saveOrResend(contactId, packet).getOrElse { error ->
                     store.upsert(
                         requireNotNull(store.findById(invitationId)).copy(
                             stage = IdentityExchangeStageDto.FAILED.name,
@@ -185,7 +180,7 @@ internal class IdentityExchangeDataSource(
         safeSuspendCall {
             require(peerId.isNotBlank()) { "Peer ID must not be blank" }
             val localIdentity = localPublicIdentitySource.getLocalPublicIdentity().getOrThrow()
-            enqueueProtocolPacket(
+            pendingIdentityPacketLocalDataSource.save(
                 contactId = peerId,
                 packet = IdentityPacket(
                     packetId = IdGenerator.generate(),
@@ -291,7 +286,7 @@ internal class IdentityExchangeDataSource(
                         localSigningPublicKey = localIdentity.signingPublicKey.copyOf()
                     )
                 )
-                enqueueOrResend(invitation.contactId, packet).getOrElse { error ->
+                pendingIdentityPacketLocalDataSource.saveOrResend(invitation.contactId, packet).getOrElse { error ->
                     store.upsert(
                         requireNotNull(store.findById(invitationId)).copy(
                             stage = IdentityExchangeStageDto.ACCEPTANCE_SENT.name,
@@ -317,7 +312,9 @@ internal class IdentityExchangeDataSource(
             mutex.withLock {
                 val invitation = requireInvitation(invitationId, IdentityExchangeDirection.INCOMING)
                 if (invitation.stage == IdentityExchangeStageDto.CLOSED.name) {
-                    resendPersistedPacket(declinedPacketId(invitation.exchangeId))
+                    pendingIdentityPacketLocalDataSource
+                        .resend(invitation.contactId, declinedPacketId(invitation.exchangeId))
+                        .getOrThrow()
                     return@withLock
                 }
                 // A previously displayed invitation can be declined after its exchange
@@ -337,7 +334,7 @@ internal class IdentityExchangeDataSource(
                     signingKeyPair = signingKeyPair
                 ).getOrThrow()
 
-                enqueueOrResend(invitation.contactId, packet).getOrElse { error ->
+                pendingIdentityPacketLocalDataSource.saveOrResend(invitation.contactId, packet).getOrElse { error ->
                     store.upsert(
                         invitation.copy(
                             stage = IdentityExchangeStageDto.FAILED.name,
@@ -749,7 +746,7 @@ internal class IdentityExchangeDataSource(
                 // Persist the response challenge before transport. A retry can only
                 // resend this same acceptance; it cannot mint another normal invite.
                 store.upsert(accepted)
-                enqueueOrResend(contactId, packet).getOrElse { error ->
+                pendingIdentityPacketLocalDataSource.saveOrResend(contactId, packet).getOrElse { error ->
                     store.upsert(
                         accepted.copy(
                             updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
@@ -1158,7 +1155,21 @@ internal class IdentityExchangeDataSource(
         return latestInvitation?.stage.toIdentityHandshakeStateOrNull()
     }
 
-    private suspend fun resumeActiveHandshake(invitation: IdentityExchangeEntity, profilePicture: ProfilePictureMetadata): Boolean {
+    /** The packet ID of the contact's outgoing invite that still waits for an answer, if there is one. */
+    suspend fun findActiveInvitePacketId(contactId: String): Result<String?> =
+        safeSuspendCall(logFailure = false) {
+            store.findActiveForContact(contactId, TERMINAL_STATES)
+                ?.takeIf { invitation ->
+                    invitation.direction == IdentityExchangeDirection.OUTGOING.name &&
+                        invitation.stage == IdentityExchangeStageDto.OUTGOING_CHALLENGE_SENT.name
+                }?.let { invitation -> invitePacketId(invitation.exchangeId) }
+        }
+
+    private suspend fun resumeActiveHandshake(
+        invitation: IdentityExchangeEntity,
+        profilePicture: ProfilePictureMetadata,
+        activeInviteOutboxState: InviteOutboxState?
+    ): Boolean {
         if (
             invitation.direction == IdentityExchangeDirection.INCOMING.name &&
             (
@@ -1175,8 +1186,9 @@ internal class IdentityExchangeDataSource(
             invitation.stage == IdentityExchangeStageDto.OUTGOING_CHALLENGE_SENT.name
         ) {
             val packetId = invitePacketId(invitation.exchangeId)
-            val outboxItem = findProtocolOutboxItem(packetId).getOrThrow()
-            return when (outboxItem?.status) {
+            if (pendingIdentityPacketLocalDataSource.contains(packetId)) return true
+            val status = activeInviteOutboxState?.takeIf { state -> state.packetId == packetId }?.status
+            return when (status) {
                 OutboxStatus.PENDING,
                 OutboxStatus.PROCESSING -> true
 
@@ -1234,7 +1246,7 @@ internal class IdentityExchangeDataSource(
             signingKeyPair = signingKeyPair,
             autoSharesIdentity = sharesIdentityAutomatically()
         ).getOrThrow()
-        enqueueOrResend(contactId = invitation.contactId, packet = packet).getOrThrow()
+        pendingIdentityPacketLocalDataSource.saveOrResend(contactId = invitation.contactId, packet = packet).getOrThrow()
         store.upsert(
             invitation.copy(
                 stage = IdentityExchangeStageDto.WAITING_FOR_READY.name,
@@ -1265,26 +1277,7 @@ internal class IdentityExchangeDataSource(
             senderEncryptionPublicKey = localIdentity.encryptionPublicKey,
             signingKeyPair = signingKeyPair
         ).getOrThrow()
-        enqueueOrResend(contactId = contactId, packet = readyPacket).getOrThrow()
-    }
-
-    private suspend fun enqueueOrResend(
-        contactId: String,
-        packet: SparrowPacket
-    ): Result<Unit> =
-        safeSuspendCall(logFailure = false) {
-            val existing = findProtocolOutboxItem(packet.packetId).getOrThrow()
-            if (existing == null) {
-                enqueueProtocolPacket(contactId, packet).getOrThrow()
-            } else {
-                resendProtocolPacket(packet.packetId).getOrThrow()
-            }
-        }
-
-    private suspend fun resendPersistedPacket(packetId: String): Boolean {
-        val existing = findProtocolOutboxItem(packetId).getOrThrow() ?: return false
-        resendProtocolPacket(existing.packetId).getOrThrow()
-        return true
+        pendingIdentityPacketLocalDataSource.saveOrResend(contactId = contactId, packet = readyPacket).getOrThrow()
     }
 
     private fun String?.toIdentityHandshakeStateOrNull(): IdentityHandshakeState? =
@@ -1361,7 +1354,7 @@ internal class IdentityExchangeDataSource(
             declinedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
             signingKeyPair = signingKeyPair
         ).getOrThrow()
-        enqueueOrResend(contactId = contactId, packet = packet).getOrThrow()
+        pendingIdentityPacketLocalDataSource.saveOrResend(contactId = contactId, packet = packet).getOrThrow()
     }
 
     private fun toResult(exchange: IdentityExchangeEntity): IdentityResult? {

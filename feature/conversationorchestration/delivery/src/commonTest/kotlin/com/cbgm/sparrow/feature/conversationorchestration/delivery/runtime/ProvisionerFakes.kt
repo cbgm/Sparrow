@@ -17,6 +17,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeReady
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityHandshakeState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityPeerState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
+import com.cbgm.sparrow.feature.identity.domain.model.InviteOutboxState
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.identity.domain.model.PendingRemoteIdentityChange
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
@@ -307,7 +308,14 @@ internal class FakeIdentityExchanges : IdentityExchangeRepository {
     override suspend fun ensureRemoteSigningIdentity(peerId: String, signingPublicKey: ByteArray): Result<Unit> =
         error(NOT_USED)
 
-    override suspend fun start(peerId: String, invitationSenderLabel: String, profilePicture: ProfilePictureMetadata): Result<IdentityExchange?> =
+    override suspend fun findActiveInvitePacketId(peerId: String): Result<String?> = error(NOT_USED)
+
+    override suspend fun start(
+        peerId: String,
+        invitationSenderLabel: String,
+        profilePicture: ProfilePictureMetadata,
+        activeInviteOutboxState: InviteOutboxState?
+    ): Result<IdentityExchange?> =
         error(NOT_USED)
 
     override suspend fun startManual(peerId: String): Result<Unit> = error(NOT_USED)

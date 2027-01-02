@@ -9,6 +9,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeReady
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityHandshakeState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityPeerState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
+import com.cbgm.sparrow.feature.identity.domain.model.InviteOutboxState
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
@@ -39,7 +40,14 @@ interface IdentityExchangeRepository {
         signingPublicKey: ByteArray
     ): Result<Unit>
 
-    suspend fun start(peerId: String, invitationSenderLabel: String, profilePicture: ProfilePictureMetadata): Result<IdentityExchange?>
+    suspend fun findActiveInvitePacketId(peerId: String): Result<String?>
+
+    suspend fun start(
+        peerId: String,
+        invitationSenderLabel: String,
+        profilePicture: ProfilePictureMetadata,
+        activeInviteOutboxState: InviteOutboxState?
+    ): Result<IdentityExchange?>
 
     suspend fun startManual(peerId: String): Result<Unit>
 

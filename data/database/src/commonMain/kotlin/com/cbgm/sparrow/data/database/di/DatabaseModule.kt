@@ -137,4 +137,8 @@ internal val databaseModule =
         single {
             get<SparrowDatabase>().pendingGroupPacketDao()
         }
+
+        single {
+            get<SparrowDatabase>().pendingIdentityPacketDao()
+        }
     }

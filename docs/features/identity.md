@@ -97,6 +97,16 @@ The persisted exchange state machine is implemented by `IdentityExchangeDataSour
 
 Cross-feature decisions around invitations/conversations are made by the workflows in `:feature:conversationorchestration:lifecycle` / `incoming` (for example `HandleIdentityResultWorkflow`, `ReceiveContactInviteWorkflow`, `CompleteManualIdentityWorkflow`), not inside the identity repository.
 
+### Pending identity packets
+
+Identity never queues into messaging's outbox itself. Every packet its data layer signs (invitation, acceptance, ready,
+decline, verification receipt, manual identity) is saved in `pending_identity_packets` by
+`PendingIdentityPacketLocalDataSource`, together with the exchange state it belongs to. Acceptance, ready and decline
+replays are saved with `resendIfQueued`, so a packet the outbox already has is sent again; a repeated decline of a
+closed exchange saves only that flag. `PendingIdentityPacketForwarder` in `:feature:conversationorchestration:lifecycle`
+queues or resends each one and deletes it afterwards. `StartIdentityExchangeUseCase` reads the outbox state of a
+still waiting invite and hands it to the repository, which decides whether to keep it or send a fresh one.
+
 ## Backup, restore and key replacement
 
 Backups are created and restored by `:feature:backup` ([Backup](backup.md)); identity only checks and stores restored keys and puts back repaired keys (`RepairIdentityKeysUseCase`); the repair screen is backup's. Remote-key replacement has its own review/reconnection path. These are documented in detail in [Identity recovery and reconnection](identity-recovery.md).

@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5398**
+- Declarations detected: **5409**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -61,6 +61,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `RelayLocalDeviceIdentityStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/RelayLocalDeviceIdentityStartupTask.kt` |
 | `RepairPhoneNumberDisplayNamesStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/RepairPhoneNumberDisplayNamesStartupTask.kt` |
 | `StartPendingGroupPacketForwarderStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartPendingGroupPacketForwarderStartupTask.kt` |
+| `StartPendingIdentityPacketForwarderStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartPendingIdentityPacketForwarderStartupTask.kt` |
 | `StartPhoneNumberAnnouncementObserverStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartPhoneNumberAnnouncementObserverStartupTask.kt` |
 | `FirebasePhoneSignInCallback` | interface | `iosMain` | `shared/src/iosMain/kotlin/com/cbgm/sparrow/device/FirebasePhoneSignIn.kt` |
 | `FirebasePhoneSignIn` | interface | `iosMain` | `shared/src/iosMain/kotlin/com/cbgm/sparrow/device/FirebasePhoneSignIn.kt` |
@@ -321,6 +322,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `IdentityCryptoTest` | class | `androidDeviceTest` | `feature/identity/src/androidDeviceTest/kotlin/com/cbgm/sparrow/feature/identity/device/IdentityCryptoTest.kt` |
 | `FirebasePhoneVerificationRepository` | class | `androidMain` | `feature/identity/src/androidMain/kotlin/com/cbgm/sparrow/feature/identity/device/FirebasePhoneVerificationRepository.kt` |
 | `IdentityResetLocalDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/IdentityResetLocalDataSource.kt` |
+| `PendingIdentityPacketLocalDataSource` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/datasource/PendingIdentityPacketLocalDataSource.kt` |
 | `IdentityAcceptanceReviewRequiredDtoException` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/dto/IdentityAcceptanceReviewRequiredDtoException.kt` |
 | `IdentityExchangeBindingDto` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/dto/IdentityExchangeBindingDto.kt` |
 | `IdentityExchangeStageDto` | enum class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/dto/IdentityExchangeStageDto.kt` |
@@ -336,16 +338,21 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `IdentityVerificationReceiptMapper` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/mapper/IdentityVerificationReceiptMapper.kt` |
 | `FirebaseProject` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/FirebaseProject.kt` |
 | `LocalIdentityKeyRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/LocalIdentityKeyRepositoryImpl.kt` |
+| `PendingIdentityPacketRepositoryImpl` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/data/repository/PendingIdentityPacketRepositoryImpl.kt` |
 | `IdentityAcceptanceRequiresReviewException` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/IdentityAcceptanceRequiresReviewException.kt` |
 | `InvitationExpiredException` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/InvitationExpiredException.kt` |
+| `InviteOutboxState` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/InviteOutboxState.kt` |
 | `LocalDeviceIdentity` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/LocalDeviceIdentity.kt` |
 | `LocalPublicIdentity` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/LocalPublicIdentity.kt` |
+| `PendingIdentityPacket` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/PendingIdentityPacket.kt` |
 | `PhoneNumberAnnouncement` | data class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/model/PhoneNumberAnnouncement.kt` |
 | `LocalIdentityChangeHandler` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/LocalIdentityChangeHandler.kt` |
 | `LocalIdentityKeyRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/LocalIdentityKeyRepository.kt` |
+| `PendingIdentityPacketRepository` | interface | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/repository/PendingIdentityPacketRepository.kt` |
 | `ApplyPeerProfilePictureUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ApplyPeerProfilePictureUseCase.kt` |
 | `ChangeLocalPhoneNumberUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ChangeLocalPhoneNumberUseCase.kt` |
 | `CheckDirectPeerAuthorizedUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/CheckDirectPeerAuthorizedUseCase.kt` |
+| `DeletePendingIdentityPacketUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/DeletePendingIdentityPacketUseCase.kt` |
 | `EncodeSharedIdentityUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/EncodeSharedIdentityUseCase.kt` |
 | `FindDirectAuthorizationBlockUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/FindDirectAuthorizationBlockUseCase.kt` |
 | `GetDirectIdentitySetupModeUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/GetDirectIdentitySetupModeUseCase.kt` |
@@ -360,6 +367,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `ObserveDirectIdentitySetupModeUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ObserveDirectIdentitySetupModeUseCase.kt` |
 | `ObserveLocalDeviceIdentityUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ObserveLocalDeviceIdentityUseCase.kt` |
 | `ObserveLocalPhoneNumberUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ObserveLocalPhoneNumberUseCase.kt` |
+| `ObservePendingIdentityPacketsUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ObservePendingIdentityPacketsUseCase.kt` |
 | `ObservePhoneNumberToAnnounceUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/ObservePhoneNumberToAnnounceUseCase.kt` |
 | `RequireApprovedIdentityPinnedUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/RequireApprovedIdentityPinnedUseCase.kt` |
 | `RequireLocalPhoneNumberUseCase` | class | `commonMain` | `feature/identity/src/commonMain/kotlin/com/cbgm/sparrow/feature/identity/domain/usecase/RequireLocalPhoneNumberUseCase.kt` |
@@ -842,7 +850,9 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `StoredFile` | data class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/backup/LocalDataSnapshot.kt` |
 | `AndroidLocalDataSnapshot` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/backup/AndroidLocalDataSnapshot.kt` |
 | `PendingGroupPacketDao` | interface | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/dao/PendingGroupPacketDao.kt` |
+| `PendingIdentityPacketDao` | interface | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/dao/PendingIdentityPacketDao.kt` |
 | `PendingGroupPacketEntity` | data class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/entity/PendingGroupPacketEntity.kt` |
+| `PendingIdentityPacketEntity` | data class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/entity/PendingIdentityPacketEntity.kt` |
 | `IosLocalDataSnapshot` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/backup/IosLocalDataSnapshot.kt` |
 | `IosDatabaseKeyStorage` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/security/IosDatabaseKeyStorage.kt` |
 | `IosEncryptedDatabaseDriver` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/security/IosEncryptedDatabaseDriver.kt` |
@@ -2957,6 +2967,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `InvitationResultObserver` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/InvitationResultObserver.kt` |
 | `InvitationTransportFailureHandler` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/InvitationTransportFailureHandler.kt` |
 | `MessagingTransportResultObserver` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/MessagingTransportResultObserver.kt` |
+| `PendingIdentityPacketForwarder` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/PendingIdentityPacketForwarder.kt` |
 | `PhoneNumberAnnouncementObserver` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/PhoneNumberAnnouncementObserver.kt` |
 | `WorkflowDirectReauthorization` | class | `commonMain` | `feature/conversationorchestration/lifecycle/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/runtime/WorkflowDirectReauthorization.kt` |
 | `AnnouncePhoneNumberWorkflowTest` | class | `commonTest` | `feature/conversationorchestration/lifecycle/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/lifecycle/domain/workflow/direct/AnnouncePhoneNumberWorkflowTest.kt` |

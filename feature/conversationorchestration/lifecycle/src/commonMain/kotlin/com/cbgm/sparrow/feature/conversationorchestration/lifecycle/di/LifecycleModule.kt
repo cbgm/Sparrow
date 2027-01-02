@@ -30,6 +30,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.Iden
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.InvitationResultObserver
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.InvitationTransportFailureHandler
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.MessagingTransportResultObserver
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.PendingIdentityPacketForwarder
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.PhoneNumberAnnouncementObserver
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.WorkflowDirectReauthorization
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.WorkflowPeerDeviceCheck
@@ -57,6 +58,7 @@ val conversationLifecycleModule =
         }
         singleOf(::WorkflowPeerDeviceCheck) { bind<PeerDevicePort>() }
         singleOf(::ApprovedIdentityReconnectionObserver)
+        singleOf(::PendingIdentityPacketForwarder)
         singleOf(::ContactBlockObserver)
         singleOf(::IdentityResultObserver)
         singleOf(::InvitationResultObserver)

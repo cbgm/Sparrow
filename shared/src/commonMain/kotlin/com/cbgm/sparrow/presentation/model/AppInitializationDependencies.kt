@@ -13,6 +13,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.Cont
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.IdentityResultObserver
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.InvitationResultObserver
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.MessagingTransportResultObserver
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.PendingIdentityPacketForwarder
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.PhoneNumberAnnouncementObserver
 import com.cbgm.sparrow.feature.conversationorchestration.membership.runtime.MembershipResultObserver
 import com.cbgm.sparrow.feature.conversationorchestration.membership.runtime.PendingGroupPacketForwarder
@@ -44,6 +45,7 @@ data class AppInitializationDependencies(
     val invitationResultObserver: InvitationResultObserver,
     val membershipResultObserver: MembershipResultObserver,
     val pendingGroupPacketForwarder: PendingGroupPacketForwarder,
+    val pendingIdentityPacketForwarder: PendingIdentityPacketForwarder,
     val messagingTransportResultObserver: MessagingTransportResultObserver,
     val directIdentityResultObserver: IdentityResultObserver,
     val approvedIdentityReconnectionObserver: ApprovedIdentityReconnectionObserver,

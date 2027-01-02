@@ -9,8 +9,6 @@ import com.cbgm.sparrow.feature.identity.data.mapper.IdentityVerificationReceipt
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.ContactVerificationReceiptPacket
 import com.cbgm.sparrow.protocol.version.ProtocolVersion
@@ -23,7 +21,7 @@ internal class IdentityVerificationDataSource(
     private val localSigningKeyPairSource: LocalIdentityKeyDataSource,
     private val detachedSignatureCrypto: DetachedSignatureCrypto,
     private val identityVerificationReceiptMapper: IdentityVerificationReceiptMapper,
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase
+    private val pendingIdentityPacketLocalDataSource: PendingIdentityPacketLocalDataSource
 ) {
     private val mutex = Mutex()
 
@@ -164,7 +162,7 @@ internal class IdentityVerificationDataSource(
             )
         val signature = detachedSignatureCrypto.sign(payload, signingKeyPair.privateKey).getOrThrow()
 
-        enqueueProtocolPacket(
+        pendingIdentityPacketLocalDataSource.save(
             contactId = contactId,
             packet =
                 ContactVerificationReceiptPacket(

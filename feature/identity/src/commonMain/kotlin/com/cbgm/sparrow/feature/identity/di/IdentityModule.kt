@@ -11,6 +11,7 @@ import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentityKeyDataSou
 import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentityProfileDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.LocalIdentitySharingDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.ManualIdentityExchangeDataSource
+import com.cbgm.sparrow.feature.identity.data.datasource.PendingIdentityPacketLocalDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.PendingRemoteIdentityChangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.PublicIdentityDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.RemoteIdentityDataSource
@@ -30,6 +31,7 @@ import com.cbgm.sparrow.feature.identity.data.repository.IdentityVerificationRep
 import com.cbgm.sparrow.feature.identity.data.repository.LocalIdentityKeyRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.LocalIdentityProfileRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.LocalIdentitySharingRepositoryImpl
+import com.cbgm.sparrow.feature.identity.data.repository.PendingIdentityPacketRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.PendingRemoteIdentityChangeRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteIdentityImportRepositoryImpl
 import com.cbgm.sparrow.feature.identity.data.repository.RemoteIdentityReadRepositoryImpl
@@ -43,6 +45,7 @@ import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityChangeHa
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityKeyRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityProfileRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentitySharingRepository
+import com.cbgm.sparrow.feature.identity.domain.repository.PendingIdentityPacketRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityImportRepository
 import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityReadRepository
@@ -61,6 +64,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.CreateSharedIdentityUseC
 import com.cbgm.sparrow.feature.identity.domain.usecase.DeclineIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.DeclinePendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.DecodeSharedIdentityUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.DeletePendingIdentityPacketUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.DiscardIdentityKeyStoreKeyUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.DismissPendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.EncodeSharedIdentityUseCase
@@ -99,6 +103,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalDeviceIdenti
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentityReadyUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalIdentitySharedUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveLocalPhoneNumberUseCase
+import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePendingIdentityPacketsUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePendingRemoteIdentityChangesUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObservePhoneNumberToAnnounceUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ObserveRemoteIdentitiesUseCase
@@ -193,12 +198,22 @@ val identityModule =
         factory { ImportRemoteIdentityUseCase(repository = get(), getRemoteIdentity = get(), revokeContactMailboxes = get()) }
         singleOf(::IdentityVerificationReceiptMapper)
         singleOf(::IdentityVerificationDataSource)
+        singleOf(::PendingIdentityPacketLocalDataSource)
+        singleOf(::PendingIdentityPacketRepositoryImpl) { bind<PendingIdentityPacketRepository>() }
+        factory { ObservePendingIdentityPacketsUseCase(pendingIdentityPacketRepository = get()) }
+        factory { DeletePendingIdentityPacketUseCase(pendingIdentityPacketRepository = get()) }
         singleOf(::IdentityVerificationRepositoryImpl) { bind<IdentityVerificationRepository>() }
         factory { VerifyRemoteIdentityUseCase(repository = get()) }
         factory { SendIdentityVerificationReceiptUseCase(repository = get()) }
         factory { HandleIdentityVerificationReceiptUseCase(contactVerificationRepository = get()) }
 
-        factory { StartIdentityExchangeUseCase(repository = get(), getInviteProfilePictureMetadata = get()) }
+        factory {
+            StartIdentityExchangeUseCase(
+                repository = get(),
+                getInviteProfilePictureMetadata = get(),
+                findProtocolOutboxItem = get()
+            )
+        }
         factory { StartManualIdentityExchangeUseCase(repository = get()) }
         factory {
             RecoverManualIdentityExchangeUseCase(

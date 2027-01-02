@@ -32,6 +32,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeReady
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityHandshakeState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityPeerState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
+import com.cbgm.sparrow.feature.identity.domain.model.InviteOutboxState
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
 import com.cbgm.sparrow.feature.identity.domain.model.SharedContactDetails
@@ -293,7 +294,14 @@ private object TestIdentityExchangeRepository : IdentityExchangeRepository {
         signingPublicKey: ByteArray
     ): Result<Unit> = error("Not used")
 
-    override suspend fun start(peerId: String, invitationSenderLabel: String, profilePicture: ProfilePictureMetadata) = error("Not used")
+    override suspend fun findActiveInvitePacketId(peerId: String): Result<String?> = error("Not used")
+
+    override suspend fun start(
+        peerId: String,
+        invitationSenderLabel: String,
+        profilePicture: ProfilePictureMetadata,
+        activeInviteOutboxState: InviteOutboxState?
+    ) = error("Not used")
 
     override suspend fun startManual(peerId: String): Result<Unit> = Result.success(Unit)
 

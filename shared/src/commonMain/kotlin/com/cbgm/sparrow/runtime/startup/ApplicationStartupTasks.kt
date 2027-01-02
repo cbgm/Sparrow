@@ -30,6 +30,7 @@ import com.cbgm.sparrow.runtime.startup.task.StartMessagingTransportResultObserv
 import com.cbgm.sparrow.runtime.startup.task.StartNotificationDispatcherStartupTask
 import com.cbgm.sparrow.runtime.startup.task.StartPendingAuthorizationCleanupStartupTask
 import com.cbgm.sparrow.runtime.startup.task.StartPendingGroupPacketForwarderStartupTask
+import com.cbgm.sparrow.runtime.startup.task.StartPendingIdentityPacketForwarderStartupTask
 import com.cbgm.sparrow.runtime.startup.task.StartPhoneNumberAnnouncementObserverStartupTask
 import com.cbgm.sparrow.runtime.startup.task.SynchronizeDeviceContactsStartupTask
 import com.cbgm.sparrow.runtime.startup.task.ValidateConversationWorkflowsStartupTask
@@ -56,6 +57,7 @@ fun createApplicationStartupTasks(
         StartInvitationResultObserverStartupTask(initialization),
         StartMembershipResultObserverStartupTask(initialization),
         StartPendingGroupPacketForwarderStartupTask(initialization),
+        StartPendingIdentityPacketForwarderStartupTask(initialization),
         StartMessagingTransportResultObserverStartupTask(initialization),
         StartDirectIdentityResultObserverStartupTask(initialization),
         StartContactBlockObserverStartupTask(initialization),

@@ -15,6 +15,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeReady
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityHandshakeState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityPeerState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
+import com.cbgm.sparrow.feature.identity.domain.model.InviteOutboxState
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
@@ -63,8 +64,16 @@ internal class IdentityExchangeRepositoryImpl(
             remoteIdentityDataSource.ensureSigningIdentityMatches(peerId, signingPublicKey)
         }
 
-    override suspend fun start(peerId: String, invitationSenderLabel: String, profilePicture: ProfilePictureMetadata): Result<IdentityExchange?> =
-        dataSource.start(peerId, invitationSenderLabel, profilePicture)
+    override suspend fun findActiveInvitePacketId(peerId: String): Result<String?> =
+        dataSource.findActiveInvitePacketId(peerId)
+
+    override suspend fun start(
+        peerId: String,
+        invitationSenderLabel: String,
+        profilePicture: ProfilePictureMetadata,
+        activeInviteOutboxState: InviteOutboxState?
+    ): Result<IdentityExchange?> =
+        dataSource.start(peerId, invitationSenderLabel, profilePicture, activeInviteOutboxState)
 
     override suspend fun startManual(peerId: String): Result<Unit> = dataSource.startManual(peerId)
 

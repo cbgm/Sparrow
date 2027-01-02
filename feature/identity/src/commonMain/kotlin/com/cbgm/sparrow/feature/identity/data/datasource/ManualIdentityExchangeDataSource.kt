@@ -4,8 +4,6 @@ import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.data.dto.StoredKeyExchangeStatusDto
 import com.cbgm.sparrow.feature.identity.data.engine.IdentityAcknowledgementCrypto
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
@@ -15,7 +13,7 @@ internal class ManualIdentityExchangeDataSource(
     private val localSigningKeyPairSource: LocalIdentityKeyDataSource,
     private val localPublicIdentitySource: LocalIdentityKeyDataSource,
     private val identityAcknowledgementCrypto: IdentityAcknowledgementCrypto,
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase
+    private val pendingIdentityPacketLocalDataSource: PendingIdentityPacketLocalDataSource
 ) {
     suspend fun receiveIdentity(
         context: IncomingPacketContext,
@@ -49,7 +47,7 @@ internal class ManualIdentityExchangeDataSource(
                         senderSigningPrivateKey = localSigningKeyPair.privateKey
                     ).getOrThrow()
 
-            enqueueProtocolPacket(
+            pendingIdentityPacketLocalDataSource.save(
                 contactId = context.contactId,
                 packet =
                     IdentityAcknowledgementPacket(
