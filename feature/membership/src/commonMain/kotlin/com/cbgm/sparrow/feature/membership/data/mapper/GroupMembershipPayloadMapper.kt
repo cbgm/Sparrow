@@ -1,33 +1,32 @@
 package com.cbgm.sparrow.feature.membership.data.mapper
-
-import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
-import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.core.packet.GroupMemberPhoneNumberChangedPacket
-import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.bytes.ByteArrays
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationDeletion
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteReceipt
 import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
+import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMember
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberChange
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipChange
 import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 
 internal class GroupMembershipPayloadMapper {
-    fun encodeConversationDeleted(packet: GroupConversationDeletedPacket): ByteArray =
+    fun encodeConversationDeleted(deletion: GroupConversationDeletion): ByteArray =
         ByteArrays.concatenate(
             CONVERSATION_DELETED_DOMAIN,
-            ByteArrays.encodeInt(packet.version),
-            encodeString(packet.packetId),
-            encodeString(packet.invitationId),
-            encodeString(packet.groupId),
-            ByteArrays.encodeInt(packet.epoch),
-            ByteArrays.withLengthPrefix(packet.challenge),
-            ByteArrays.encodeLong(packet.deletedAtEpochMilliseconds)
+            ByteArrays.encodeInt(deletion.version),
+            encodeString(deletion.packetId),
+            encodeString(deletion.invitationId),
+            encodeString(deletion.groupId),
+            ByteArrays.encodeInt(deletion.epoch),
+            ByteArrays.withLengthPrefix(deletion.challenge),
+            ByteArrays.encodeLong(deletion.deletedAtEpochMilliseconds)
         )
 
     fun encodeWelcome(welcome: GroupWelcome): ByteArray =
@@ -96,29 +95,29 @@ internal class GroupMembershipPayloadMapper {
             ByteArrays.withLengthPrefix(decline.memberSigningPublicKey)
         )
 
-    fun encodeLeaveRequest(packet: GroupLeaveRequestPacket): ByteArray =
+    fun encodeLeaveRequest(leaveRequest: GroupLeaveRequest): ByteArray =
         ByteArrays.concatenate(
             LEAVE_REQUEST_DOMAIN,
-            ByteArrays.encodeInt(packet.version),
-            encodeString(packet.packetId),
-            encodeString(packet.invitationId),
-            encodeString(packet.groupId),
-            ByteArrays.encodeInt(packet.epoch),
-            ByteArrays.withLengthPrefix(packet.challenge),
-            ByteArrays.withLengthPrefix(packet.memberSigningPublicKey),
-            ByteArrays.encodeLong(packet.requestedAtEpochMilliseconds)
+            ByteArrays.encodeInt(leaveRequest.version),
+            encodeString(leaveRequest.packetId),
+            encodeString(leaveRequest.invitationId),
+            encodeString(leaveRequest.groupId),
+            ByteArrays.encodeInt(leaveRequest.epoch),
+            ByteArrays.withLengthPrefix(leaveRequest.challenge),
+            ByteArrays.withLengthPrefix(leaveRequest.memberSigningPublicKey),
+            ByteArrays.encodeLong(leaveRequest.requestedAtEpochMilliseconds)
         )
 
-    fun encodeMemberPhoneNumberChanged(packet: GroupMemberPhoneNumberChangedPacket): ByteArray =
+    fun encodeMemberPhoneNumberChanged(phoneNumberChange: GroupMemberPhoneNumberChange): ByteArray =
         ByteArrays.concatenate(
             MEMBER_PHONE_NUMBER_CHANGED_DOMAIN,
-            ByteArrays.encodeInt(packet.version),
-            encodeString(packet.packetId),
-            encodeString(packet.groupId),
-            ByteArrays.encodeInt(packet.epoch),
-            encodeString(packet.phoneNumber),
-            ByteArrays.encodeLong(packet.changedAtEpochMilliseconds),
-            ByteArrays.withLengthPrefix(packet.memberSigningPublicKey)
+            ByteArrays.encodeInt(phoneNumberChange.version),
+            encodeString(phoneNumberChange.packetId),
+            encodeString(phoneNumberChange.groupId),
+            ByteArrays.encodeInt(phoneNumberChange.epoch),
+            encodeString(phoneNumberChange.phoneNumber),
+            ByteArrays.encodeLong(phoneNumberChange.changedAtEpochMilliseconds),
+            ByteArrays.withLengthPrefix(phoneNumberChange.memberSigningPublicKey)
         )
 
     fun encodeReadyAcknowledgement(acknowledgement: GroupReadyAcknowledgement): ByteArray =
@@ -160,18 +159,48 @@ internal class GroupMembershipPayloadMapper {
             ByteArrays.encodeLong(acknowledgement.acknowledgedAtEpochMilliseconds)
         )
 
-    fun encodeMemberRemoved(packet: GroupMemberRemovedPacket): ByteArray =
+    fun encodeMemberRemoved(removal: GroupMemberRemoval): ByteArray =
         ByteArrays.concatenate(
-            if (packet.reason == GroupMemberRemovedPacket.REASON_MEMBER_LEFT) MEMBER_LEFT_DOMAIN else MEMBER_REMOVED_DOMAIN,
-            ByteArrays.encodeInt(packet.version),
-            encodeString(packet.packetId),
-            encodeString(packet.invitationId),
-            encodeString(packet.groupId),
-            ByteArrays.encodeInt(packet.epoch),
-            if (packet.reason == GroupMemberRemovedPacket.REASON_MEMBER_LEFT) encodeString(packet.reason) else byteArrayOf(),
-            ByteArrays.withLengthPrefix(packet.challenge),
-            ByteArrays.withLengthPrefix(packet.removedMemberSigningPublicKey),
-            ByteArrays.encodeLong(packet.removedAtEpochMilliseconds)
+            if (removal.reason == GroupMemberRemoval.REASON_MEMBER_LEFT) MEMBER_LEFT_DOMAIN else MEMBER_REMOVED_DOMAIN,
+            ByteArrays.encodeInt(removal.version),
+            encodeString(removal.packetId),
+            encodeString(removal.invitationId),
+            encodeString(removal.groupId),
+            ByteArrays.encodeInt(removal.epoch),
+            if (removal.reason == GroupMemberRemoval.REASON_MEMBER_LEFT) encodeString(removal.reason) else byteArrayOf(),
+            ByteArrays.withLengthPrefix(removal.challenge),
+            ByteArrays.withLengthPrefix(removal.removedMemberSigningPublicKey),
+            ByteArrays.encodeLong(removal.removedAtEpochMilliseconds)
+        )
+
+    fun encodeMessageAssociatedData(
+        version: Int,
+        groupId: String,
+        epoch: Int,
+        messageId: String,
+        sentAtEpochMilliseconds: Long,
+        profilePicture: ProfilePictureMetadata = ProfilePictureMetadata()
+    ): ByteArray =
+        ByteArrays.concatenate(
+            MESSAGE_ASSOCIATED_DATA_DOMAIN,
+            ByteArrays.encodeInt(version),
+            encodeString(groupId),
+            ByteArrays.encodeInt(epoch),
+            encodeString(messageId),
+            ByteArrays.encodeLong(sentAtEpochMilliseconds),
+            encodeProfilePicture(profilePicture)
+        )
+
+    fun encodeMessageSignature(
+        associatedData: ByteArray,
+        nonce: ByteArray,
+        ciphertext: ByteArray
+    ): ByteArray =
+        ByteArrays.concatenate(
+            MESSAGE_SIGNATURE_DOMAIN,
+            ByteArrays.withLengthPrefix(associatedData),
+            ByteArrays.withLengthPrefix(nonce),
+            ByteArrays.withLengthPrefix(ciphertext)
         )
 
     private fun encodeProfilePicture(metadata: ProfilePictureMetadata): ByteArray =
@@ -226,6 +255,8 @@ internal class GroupMembershipPayloadMapper {
         val INVITE_DECLINED_DOMAIN = "sparrow.group-invite-declined.v1".encodeToByteArray()
         val READY_ACKNOWLEDGEMENT_DOMAIN = "sparrow.group-ready-acknowledgement.v1".encodeToByteArray()
         val WELCOME_DOMAIN = "sparrow.group-welcome.v1".encodeToByteArray()
+        val MESSAGE_ASSOCIATED_DATA_DOMAIN = "sparrow.group-message.aad.v1".encodeToByteArray()
+        val MESSAGE_SIGNATURE_DOMAIN = "sparrow.group-message.signature.v1".encodeToByteArray()
         const val NULL_VALUE: Byte = 0
         const val NON_NULL_VALUE: Byte = 1
     }

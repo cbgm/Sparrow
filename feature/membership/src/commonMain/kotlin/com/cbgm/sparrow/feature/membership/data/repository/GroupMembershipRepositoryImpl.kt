@@ -1,9 +1,4 @@
 package com.cbgm.sparrow.feature.membership.data.repository
-
-import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
-import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.core.packet.GroupMemberPhoneNumberChangedPacket
-import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
@@ -29,15 +24,19 @@ import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapp
 import com.cbgm.sparrow.feature.membership.data.mapper.toDomain
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationDeletion
 import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipSnapshot
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
+import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLocalMembershipEnd
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberChange
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberUpdate
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalReason
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
@@ -174,29 +173,29 @@ internal class GroupMembershipRepositoryImpl(
     }
 
     override suspend fun authorizeIncomingGroupRemoval(
-        packet: GroupMemberRemovedPacket,
+        removal: GroupMemberRemoval,
         senderContactId: String,
         localIdentity: LocalGroupIdentity
     ): Result<Boolean> = safeSuspendCall(logFailure = false) {
-        incomingRemoval.authorize(packet, senderContactId, localIdentity = localIdentity)
+        incomingRemoval.authorize(removal, senderContactId, localIdentity = localIdentity)
     }
 
-    override suspend fun completeIncomingGroupRemoval(packet: GroupMemberRemovedPacket): Result<Unit> =
-        safeSuspendCall(logFailure = false) { incomingRemoval.complete(packet) }
+    override suspend fun completeIncomingGroupRemoval(removal: GroupMemberRemoval): Result<Unit> =
+        safeSuspendCall(logFailure = false) { incomingRemoval.complete(removal) }
 
     override suspend fun authorizeIncomingGroupDeletion(
-        packet: GroupConversationDeletedPacket,
+        deletion: GroupConversationDeletion,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray
     ): Result<Unit> = safeSuspendCall(logFailure = false) {
-        incomingDeletion.authorize(packet, ownerContactId, ownerSigningPublicKey)
+        incomingDeletion.authorize(deletion, ownerContactId, ownerSigningPublicKey)
     }
 
     override suspend fun completeIncomingGroupDeletion(
-        packet: GroupConversationDeletedPacket,
+        deletion: GroupConversationDeletion,
         ownerContactId: String
     ): Result<Unit> = safeSuspendCall(logFailure = false) {
-        incomingDeletion.complete(packet, ownerContactId)
+        incomingDeletion.complete(deletion, ownerContactId)
     }
 
     override suspend fun receiveReadyAcknowledgement(
@@ -215,10 +214,10 @@ internal class GroupMembershipRepositoryImpl(
 
     override suspend fun receiveLeaveRequest(
         memberContactId: String,
-        packet: GroupLeaveRequestPacket,
+        leaveRequest: GroupLeaveRequest,
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
-    ): Result<GroupMemberRemovalResult> = operations.receiveLeaveRequest(memberContactId, packet, context, localIdentity = localIdentity)
+    ): Result<GroupMemberRemovalResult> = operations.receiveLeaveRequest(memberContactId, leaveRequest, context, localIdentity = localIdentity)
 
     override suspend fun announcePhoneNumber(
         phoneNumber: String,
@@ -234,11 +233,11 @@ internal class GroupMembershipRepositoryImpl(
 
     override suspend fun receiveMemberPhoneNumber(
         memberContactId: String,
-        packet: GroupMemberPhoneNumberChangedPacket,
+        phoneNumberChange: GroupMemberPhoneNumberChange,
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberPhoneNumberUpdate?> =
-        memberPhoneNumber.receiveMemberPhoneNumber(memberContactId, packet, context, localIdentity)
+        memberPhoneNumber.receiveMemberPhoneNumber(memberContactId, phoneNumberChange, context, localIdentity)
 
     override suspend fun resolveMetadataMessageSender(
         groupId: String,

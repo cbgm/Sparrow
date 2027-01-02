@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
-
-import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.feature.membership.data.dto.GroupLocalMembershipEndDto
+import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
@@ -72,10 +71,10 @@ internal class GroupMembershipLifecycleDataSource(
 
     suspend fun receiveLeaveRequest(
         memberContactId: String,
-        packet: GroupLeaveRequestPacket,
+        leaveRequest: GroupLeaveRequest,
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
-    ): Result<GroupMemberRemovalResult> = administration.receiveLeaveRequest(memberContactId, packet, context, localIdentity = localIdentity)
+    ): Result<GroupMemberRemovalResult> = administration.receiveLeaveRequest(memberContactId, leaveRequest, context, localIdentity = localIdentity)
 
     suspend fun receiveReadyAcknowledgement(
         memberContactId: String,

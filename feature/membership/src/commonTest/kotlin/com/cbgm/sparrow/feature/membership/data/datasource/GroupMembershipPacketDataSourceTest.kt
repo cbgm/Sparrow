@@ -1,13 +1,12 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
-
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
-import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupCiphertextDto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
 import com.cbgm.sparrow.feature.membership.data.mapper.PendingGroupRemovalMapper
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -181,8 +180,8 @@ class GroupMembershipPacketDataSourceTest {
         suspend fun signedRemoval(key: ByteArray) = manager.createMemberRemoved(
             invitationId = "pending-invite",
             groupId = "pending-group",
-            epoch = GroupMemberRemovedPacket.PENDING_INVITATION_EPOCH,
-            reason = GroupMemberRemovedPacket.REASON_REMOVED_BY_OWNER,
+            epoch = GroupMemberRemoval.PENDING_INVITATION_EPOCH,
+            reason = GroupMemberRemoval.REASON_REMOVED_BY_OWNER,
             challenge = CHALLENGE,
             removedMemberSigningPublicKey = byteArrayOf(),
             removedAtEpochMilliseconds = 300L,
@@ -200,11 +199,11 @@ class GroupMembershipPacketDataSourceTest {
             createdAtEpochMilliseconds = 100L,
             updatedAtEpochMilliseconds = 100L
         )
-        val packet = signedRemoval(OWNER_SIGNING_KEY)
-        val pinnedKey = requireNotNull(PendingGroupRemovalMapper.signingKey(packet, "inviter", pending))
-        assertTrue(manager.verifyMemberRemoved(packet, pinnedKey).isSuccess)
+        val removal = signedRemoval(OWNER_SIGNING_KEY)
+        val pinnedKey = requireNotNull(PendingGroupRemovalMapper.signingKey(removal, "inviter", pending))
+        assertTrue(manager.verifyMemberRemoved(removal, pinnedKey).isSuccess)
         assertTrue(manager.verifyMemberRemoved(signedRemoval(byteArrayOf(99)), pinnedKey).isFailure)
-        assertTrue(manager.verifyMemberRemoved(packet.copy(removedAtEpochMilliseconds = 301L), pinnedKey).isFailure)
+        assertTrue(manager.verifyMemberRemoved(removal.copy(removedAtEpochMilliseconds = 301L), pinnedKey).isFailure)
     }
 
     @Test
@@ -216,7 +215,7 @@ class GroupMembershipPacketDataSourceTest {
                         invitationId = "invite-4",
                         groupId = "group-4",
                         epoch = 2,
-                        reason = GroupMemberRemovedPacket.REASON_REMOVED_BY_OWNER,
+                        reason = GroupMemberRemoval.REASON_REMOVED_BY_OWNER,
                         challenge = CHALLENGE,
                         removedMemberSigningPublicKey = MEMBER_SIGNING_KEY,
                         removedAtEpochMilliseconds = 300L,
@@ -239,7 +238,7 @@ class GroupMembershipPacketDataSourceTest {
                         invitationId = "invite-4",
                         groupId = "group-4",
                         epoch = 2,
-                        reason = GroupMemberRemovedPacket.REASON_MEMBER_LEFT,
+                        reason = GroupMemberRemoval.REASON_MEMBER_LEFT,
                         challenge = CHALLENGE,
                         removedMemberSigningPublicKey = MEMBER_SIGNING_KEY,
                         removedAtEpochMilliseconds = 300L,
@@ -255,7 +254,7 @@ class GroupMembershipPacketDataSourceTest {
                 manager
                     .verifyMemberRemoved(
                         voluntaryLeave.copy(
-                            reason = GroupMemberRemovedPacket.REASON_REMOVED_BY_OWNER
+                            reason = GroupMemberRemoval.REASON_REMOVED_BY_OWNER
                         ),
                         OWNER_SIGNING_KEY
                     ).isFailure

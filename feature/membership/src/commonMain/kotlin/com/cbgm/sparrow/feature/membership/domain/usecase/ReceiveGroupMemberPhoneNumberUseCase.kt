@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
-
-import com.cbgm.sparrow.core.packet.GroupMemberPhoneNumberChangedPacket
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberChange
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberUpdate
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
@@ -12,10 +11,10 @@ class ReceiveGroupMemberPhoneNumberUseCase(
 ) {
     suspend operator fun invoke(
         memberContactId: String,
-        packet: GroupMemberPhoneNumberChangedPacket,
+        phoneNumberChange: GroupMemberPhoneNumberChange,
         context: GroupMembershipContext
     ): Result<GroupMemberPhoneNumberUpdate?> =
         getLocalGroupIdentity().mapCatching { localIdentity ->
-            repository.receiveMemberPhoneNumber(memberContactId, packet, context, localIdentity).getOrThrow()
+            repository.receiveMemberPhoneNumber(memberContactId, phoneNumberChange, context, localIdentity).getOrThrow()
         }
 }

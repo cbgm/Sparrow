@@ -2,13 +2,13 @@ package com.cbgm.sparrow.feature.membership.domain.repository
 
 import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
-import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
 import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
+import com.cbgm.sparrow.feature.membership.domain.model.EncryptedGroupMessage
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomeMemberKey
-import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
-import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessageDto
+import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcome
+import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessage
 
 /** Membership owns the secure group epoch/key lifecycle and message crypto. */
 interface GroupSecurityRepository {
@@ -28,10 +28,10 @@ interface GroupSecurityRepository {
         expectedOwnerSigningPublicKey: ByteArray,
         localEncryptionKeyPair: LocalEncryptionKeyPair,
         localSigningPublicKey: ByteArray
-    ): Result<OpenedGroupWelcomeDto>
+    ): Result<OpenedGroupWelcome>
 
     suspend fun persistJoinedGroup(
-        openedWelcome: OpenedGroupWelcomeDto,
+        openedWelcome: OpenedGroupWelcome,
         ownerContactId: String,
         authoritySigningPublicKey: ByteArray,
         localSigningPublicKey: ByteArray,
@@ -46,9 +46,9 @@ interface GroupSecurityRepository {
         plaintext: String,
         localSigningKeyPair: LocalSigningKeyPair,
         profilePicture: ProfilePictureMetadata = ProfilePictureMetadata()
-    ): Result<SecuredGroupMessageDto>
+    ): Result<SecuredGroupMessage>
 
-    suspend fun decryptMessage(packet: GroupChatMessagePacket, senderContactId: String): Result<String>
+    suspend fun decryptMessage(message: EncryptedGroupMessage, senderContactId: String): Result<String>
 
     /** Every group key in the device key store, for a backup. */
     suspend fun exportGroupKeys(): Result<List<GroupKeyMaterial>>

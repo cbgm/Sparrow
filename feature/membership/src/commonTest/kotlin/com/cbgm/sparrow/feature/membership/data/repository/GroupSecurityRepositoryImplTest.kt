@@ -1,11 +1,8 @@
 package com.cbgm.sparrow.feature.membership.data.repository
-
 import com.cbgm.sparrow.core.crypto.hash.Sha256CryptoHash
 import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
-import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
-import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.core.packet.GroupProtocolPayloadEncoder
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.data.database.dao.GroupSecurityDao
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
@@ -21,8 +18,10 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupWelcomeSecurity
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
+import com.cbgm.sparrow.feature.membership.domain.model.EncryptedGroupMessage
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMember
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipChange
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
@@ -38,7 +37,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 class GroupSecurityRepositoryImplTest {
-    private val encoder = GroupProtocolPayloadEncoder()
     private val payloadMapper = GroupMembershipPayloadMapper()
     private val dao = InMemoryGroupSecurityDao()
     private val keyStorage = InMemoryGroupKeyStore()
@@ -58,7 +56,7 @@ class GroupSecurityRepositoryImplTest {
         groupMembershipPayloadMapper = payloadMapper,
         securityStore = GroupSecurityStoreDataSource(dao),
         groupKeyLocalDataSource = keyStorage,
-        pendingGroupPacketLocalDataSource = PendingGroupPacketLocalDataSource(pendingGroupPacketDao, PlaceholderPacketCodec),
+        pendingGroupPacketLocalDataSource = PendingGroupPacketLocalDataSource(pendingGroupPacketDao),
         transactions = transactions
     )
     private val ownerSecurity =
@@ -72,7 +70,7 @@ class GroupSecurityRepositoryImplTest {
         GroupSecurityRepositoryImpl(
             groupCrypto = crypto,
             cryptoHash = Sha256CryptoHash(),
-            payloadEncoder = encoder,
+            groupMembershipPayloadMapper = payloadMapper,
             groupSecurityStore = GroupSecurityStoreDataSource(dao),
             groupKeyLocalDataSource = keyStorage,
             groupWelcomeSecurity = groupWelcomeSecurity,
@@ -273,7 +271,7 @@ class GroupSecurityRepositoryImplTest {
                         localSigningKeyPair = signingKeyPair,
                         membershipChange =
                             GroupMembershipChange(
-                                reason = GroupMemberRemovedPacket.REASON_MEMBER_LEFT,
+                                reason = GroupMemberRemoval.REASON_MEMBER_LEFT,
                                 memberSigningPublicKey = REMOTE_SIGNING_KEY
                             )
                     ).getOrThrow()
@@ -284,7 +282,7 @@ class GroupSecurityRepositoryImplTest {
                 rotated.welcomesByContactId.getValue(REMOTE_CONTACT_ID).epoch
             )
             assertEquals(
-                GroupMemberRemovedPacket.REASON_MEMBER_LEFT,
+                GroupMemberRemoval.REASON_MEMBER_LEFT,
                 rotated.welcomesByContactId
                     .getValue(REMOTE_CONTACT_ID)
                     .membershipChange
@@ -447,7 +445,7 @@ class GroupSecurityRepositoryImplTest {
             assertEquals(EPOCH, secured.epoch)
             assertContentEquals("local hello".encodeToByteArray().reversedArray(), secured.ciphertext)
 
-            val incoming = createRemotePacket(text = "remote hello")
+            val incoming = createRemoteMessage(text = "remote hello")
             assertEquals(
                 "remote hello",
                 manager.decryptMessage(incoming, REMOTE_CONTACT_ID).getOrThrow()
@@ -458,9 +456,9 @@ class GroupSecurityRepositoryImplTest {
     fun rejectsTamperedSenderSignature() =
         runTest {
             seedSecurityState()
-            val packet = createRemotePacket(text = "authenticated").copy(senderSignature = byteArrayOf(99))
+            val message = createRemoteMessage(text = "authenticated").copy(senderSignature = byteArrayOf(99))
 
-            assertTrue(manager.decryptMessage(packet, REMOTE_CONTACT_ID).isFailure)
+            assertTrue(manager.decryptMessage(message, REMOTE_CONTACT_ID).isFailure)
         }
 
     @Test
@@ -595,12 +593,12 @@ class GroupSecurityRepositoryImplTest {
         runTest {
             seedSecurityState()
             dao.upsertState(dao.findState(GROUP_ID)!!.copy(currentEpoch = EPOCH + 1))
-            val packet = createRemotePacket(text = "sent just before the change")
+            val message = createRemoteMessage(text = "sent just before the change")
 
-            assertTrue(manager.decryptMessage(packet, REMOTE_CONTACT_ID).isFailure)
+            assertTrue(manager.decryptMessage(message, REMOTE_CONTACT_ID).isFailure)
 
             dao.upsertMemberKeys(listOf(memberKey(epoch = EPOCH + 1)))
-            assertEquals("sent just before the change", manager.decryptMessage(packet, REMOTE_CONTACT_ID).getOrThrow())
+            assertEquals("sent just before the change", manager.decryptMessage(message, REMOTE_CONTACT_ID).getOrThrow())
         }
 
     @Test
@@ -682,9 +680,9 @@ class GroupSecurityRepositoryImplTest {
             role = "MEMBER"
         )
 
-    private fun createRemotePacket(text: String): GroupChatMessagePacket {
+    private fun createRemoteMessage(text: String): EncryptedGroupMessage {
         val associatedData =
-            encoder.encodeMessageAssociatedData(
+            payloadMapper.encodeMessageAssociatedData(
                 version = 1,
                 groupId = GROUP_ID,
                 epoch = EPOCH,
@@ -693,18 +691,19 @@ class GroupSecurityRepositoryImplTest {
             )
         val ciphertext = text.encodeToByteArray().reversedArray()
         val signaturePayload =
-            encoder.encodeMessageSignature(
+            payloadMapper.encodeMessageSignature(
                 associatedData = associatedData,
                 nonce = NONCE,
                 ciphertext = ciphertext
             )
 
-        return GroupChatMessagePacket(
-            packetId = "remote-packet",
+        return EncryptedGroupMessage(
+            version = 1,
             groupId = GROUP_ID,
             epoch = EPOCH,
             messageId = "remote-message",
             sentAtEpochMilliseconds = 456L,
+            profilePicture = ProfilePictureMetadata(),
             nonce = NONCE,
             ciphertext = ciphertext,
             senderSignature = signaturePayload + REMOTE_SIGNING_KEY

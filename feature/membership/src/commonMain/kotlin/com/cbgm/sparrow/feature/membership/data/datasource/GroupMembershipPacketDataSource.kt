@@ -1,23 +1,22 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
-
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
-import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
-import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.core.packet.GroupMemberPhoneNumberChangedPacket
-import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.core.packet.ProtocolVersion
 import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationDeletion
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteReceipt
 import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
+import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMember
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberChange
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomePacketIds
 
@@ -29,12 +28,12 @@ internal class GroupMembershipPacketDataSource(
         GroupWelcomePacketIds.of(groupId, invitationId, epoch)
 
     suspend fun verifyConversationDeleted(
-        packet: GroupConversationDeletedPacket,
+        deletion: GroupConversationDeletion,
         expectedOwnerSigningPublicKey: ByteArray
     ): Result<Unit> =
         groupCrypto.verify(
-            payload = groupMembershipPayloadMapper.encodeConversationDeleted(packet),
-            signature = packet.ownerSignature,
+            payload = groupMembershipPayloadMapper.encodeConversationDeleted(deletion),
+            signature = deletion.ownerSignature,
             signingPublicKey = expectedOwnerSigningPublicKey
         )
 
@@ -45,10 +44,10 @@ internal class GroupMembershipPacketDataSource(
         challenge: ByteArray,
         deletedAtEpochMilliseconds: Long,
         ownerSigningKeyPair: LocalSigningKeyPair
-    ): Result<GroupConversationDeletedPacket> =
+    ): Result<GroupConversationDeletion> =
         safeSuspendCall(logFailure = false) {
             val unsignedPacket =
-                GroupConversationDeletedPacket(
+                GroupConversationDeletion(
                     packetId = "group-conversation-deleted-$invitationId",
                     invitationId = invitationId,
                     groupId = groupId,
@@ -107,11 +106,11 @@ internal class GroupMembershipPacketDataSource(
             unsignedPacket.copy(ownerSignature = signature)
         }
 
-    suspend fun verifyInvite(packet: GroupInvite): Result<Unit> =
+    suspend fun verifyInvite(invite: GroupInvite): Result<Unit> =
         groupCrypto.verify(
-            payload = groupMembershipPayloadMapper.encodeInvite(packet),
-            signature = packet.ownerSignature,
-            signingPublicKey = packet.ownerSigningPublicKey
+            payload = groupMembershipPayloadMapper.encodeInvite(invite),
+            signature = invite.ownerSignature,
+            signingPublicKey = invite.ownerSigningPublicKey
         )
 
     suspend fun createInviteReceived(
@@ -141,11 +140,11 @@ internal class GroupMembershipPacketDataSource(
             unsignedPacket.copy(memberSignature = signature)
         }
 
-    suspend fun verifyInviteReceived(packet: GroupInviteReceipt): Result<Unit> =
+    suspend fun verifyInviteReceived(receipt: GroupInviteReceipt): Result<Unit> =
         groupCrypto.verify(
-            payload = groupMembershipPayloadMapper.encodeInviteReceived(packet),
-            signature = packet.memberSignature,
-            signingPublicKey = packet.memberSigningPublicKey
+            payload = groupMembershipPayloadMapper.encodeInviteReceived(receipt),
+            signature = receipt.memberSignature,
+            signingPublicKey = receipt.memberSigningPublicKey
         )
 
     suspend fun createJoinRequest(
@@ -183,11 +182,11 @@ internal class GroupMembershipPacketDataSource(
             unsignedPacket.copy(memberSignature = signature)
         }
 
-    suspend fun verifyJoinRequest(packet: GroupJoinRequest): Result<Unit> =
+    suspend fun verifyJoinRequest(joinRequest: GroupJoinRequest): Result<Unit> =
         groupCrypto.verify(
-            payload = groupMembershipPayloadMapper.encodeJoinRequest(packet),
-            signature = packet.memberSignature,
-            signingPublicKey = packet.memberSigningPublicKey
+            payload = groupMembershipPayloadMapper.encodeJoinRequest(joinRequest),
+            signature = joinRequest.memberSignature,
+            signingPublicKey = joinRequest.memberSigningPublicKey
         )
 
     suspend fun createDecline(
@@ -217,11 +216,11 @@ internal class GroupMembershipPacketDataSource(
             unsignedPacket.copy(memberSignature = signature)
         }
 
-    suspend fun verifyDecline(packet: GroupInviteDecline): Result<Unit> =
+    suspend fun verifyDecline(decline: GroupInviteDecline): Result<Unit> =
         groupCrypto.verify(
-            payload = groupMembershipPayloadMapper.encodeInviteDeclined(packet),
-            signature = packet.memberSignature,
-            signingPublicKey = packet.memberSigningPublicKey
+            payload = groupMembershipPayloadMapper.encodeInviteDeclined(decline),
+            signature = decline.memberSignature,
+            signingPublicKey = decline.memberSigningPublicKey
         )
 
     suspend fun createLeaveRequest(
@@ -231,10 +230,10 @@ internal class GroupMembershipPacketDataSource(
         challenge: ByteArray,
         requestedAtEpochMilliseconds: Long,
         memberSigningKeyPair: LocalSigningKeyPair
-    ): Result<GroupLeaveRequestPacket> =
+    ): Result<GroupLeaveRequest> =
         safeSuspendCall(logFailure = false) {
             val unsignedPacket =
-                GroupLeaveRequestPacket(
+                GroupLeaveRequest(
                     packetId = leaveRequestPacketId(invitationId, epoch),
                     invitationId = invitationId,
                     groupId = groupId,
@@ -255,12 +254,12 @@ internal class GroupMembershipPacketDataSource(
         }
 
     suspend fun verifyLeaveRequest(
-        packet: GroupLeaveRequestPacket,
+        leaveRequest: GroupLeaveRequest,
         expectedMemberSigningPublicKey: ByteArray
     ): Result<Unit> =
         groupCrypto.verify(
-            payload = groupMembershipPayloadMapper.encodeLeaveRequest(packet),
-            signature = packet.memberSignature,
+            payload = groupMembershipPayloadMapper.encodeLeaveRequest(leaveRequest),
+            signature = leaveRequest.memberSignature,
             signingPublicKey = expectedMemberSigningPublicKey
         )
 
@@ -271,10 +270,10 @@ internal class GroupMembershipPacketDataSource(
         changedAtEpochMilliseconds: Long,
         adminContactId: String,
         memberSigningKeyPair: LocalSigningKeyPair
-    ): Result<GroupMemberPhoneNumberChangedPacket> =
+    ): Result<GroupMemberPhoneNumberChange> =
         safeSuspendCall(logFailure = false) {
             val unsignedPacket =
-                GroupMemberPhoneNumberChangedPacket(
+                GroupMemberPhoneNumberChange(
                     // One packet per change, group and admin: a repeated announcement queues nothing twice.
                     packetId = "group-member-phone-number-$groupId-$changedAtEpochMilliseconds-$adminContactId",
                     groupId = groupId,
@@ -295,12 +294,12 @@ internal class GroupMembershipPacketDataSource(
         }
 
     suspend fun verifyMemberPhoneNumberChanged(
-        packet: GroupMemberPhoneNumberChangedPacket,
+        phoneNumberChange: GroupMemberPhoneNumberChange,
         expectedMemberSigningPublicKey: ByteArray
     ): Result<Unit> =
         groupCrypto.verify(
-            payload = groupMembershipPayloadMapper.encodeMemberPhoneNumberChanged(packet),
-            signature = packet.memberSignature,
+            payload = groupMembershipPayloadMapper.encodeMemberPhoneNumberChanged(phoneNumberChange),
+            signature = phoneNumberChange.memberSignature,
             signingPublicKey = expectedMemberSigningPublicKey
         )
 
@@ -425,12 +424,12 @@ internal class GroupMembershipPacketDataSource(
         )
 
     suspend fun verifyMemberRemoved(
-        packet: GroupMemberRemovedPacket,
+        removal: GroupMemberRemoval,
         expectedOwnerSigningPublicKey: ByteArray
     ): Result<Unit> =
         groupCrypto.verify(
-            payload = groupMembershipPayloadMapper.encodeMemberRemoved(packet),
-            signature = packet.ownerSignature,
+            payload = groupMembershipPayloadMapper.encodeMemberRemoved(removal),
+            signature = removal.ownerSignature,
             signingPublicKey = expectedOwnerSigningPublicKey
         )
 
@@ -443,10 +442,10 @@ internal class GroupMembershipPacketDataSource(
         removedMemberSigningPublicKey: ByteArray,
         removedAtEpochMilliseconds: Long,
         ownerSigningKeyPair: LocalSigningKeyPair
-    ): Result<GroupMemberRemovedPacket> =
+    ): Result<GroupMemberRemoval> =
         safeSuspendCall(logFailure = false) {
             val unsignedPacket =
-                GroupMemberRemovedPacket(
+                GroupMemberRemoval(
                     packetId = memberRemovedPacketId(invitationId, epoch),
                     invitationId = invitationId,
                     groupId = groupId,

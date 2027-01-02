@@ -1,10 +1,9 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
-
-import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalEncryptionKeyPairUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalPublicIdentityUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.OpenedIncomingGroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.isGroupAdminRole
@@ -55,7 +54,7 @@ class OpenIncomingGroupWelcomeUseCase(
             localSigningPublicKey = local.signingPublicKey
         ).getOrThrow()
         val authorityLeft = welcome.membershipChange?.let { change ->
-            change.reason == GroupMemberRemovedPacket.REASON_MEMBER_LEFT &&
+            change.reason == GroupMemberRemoval.REASON_MEMBER_LEFT &&
                 change.memberSigningPublicKey.contentEquals(expectedSigning)
         } == true
         val senderIsAdmin = welcome.members.any { member ->

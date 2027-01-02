@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
-
-import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
+import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
@@ -11,10 +10,10 @@ class ReceiveGroupLeaveRequestUseCase(
 ) {
     suspend operator fun invoke(
         memberContactId: String,
-        packet: GroupLeaveRequestPacket,
+        leaveRequest: GroupLeaveRequest,
         context: GroupMembershipContext
     ): Result<GroupMemberRemovalResult> =
         getLocalGroupIdentity().mapCatching { localIdentity ->
-            repository.receiveLeaveRequest(memberContactId, packet, context, localIdentity = localIdentity).getOrThrow()
+            repository.receiveLeaveRequest(memberContactId, leaveRequest, context, localIdentity = localIdentity).getOrThrow()
         }
 }

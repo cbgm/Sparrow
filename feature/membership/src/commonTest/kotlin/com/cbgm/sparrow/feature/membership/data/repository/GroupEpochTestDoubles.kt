@@ -1,7 +1,5 @@
 package com.cbgm.sparrow.feature.membership.data.repository
 
-import com.cbgm.sparrow.core.packet.PacketCodec
-import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.data.database.dao.PendingGroupPacketDao
 import com.cbgm.sparrow.data.database.entity.PendingGroupPacketEntity
 import com.cbgm.sparrow.data.database.transaction.DatabaseTransactionRunner
@@ -38,11 +36,4 @@ internal class RecordingPendingGroupPacketDao(
     }
 
     override suspend fun delete(packetId: String) = Unit
-}
-
-/** Encodes every packet to one placeholder byte; the tests only check where packets are saved. */
-internal object PlaceholderPacketCodec : PacketCodec {
-    override fun encode(packet: SparrowPacket): Result<ByteArray> = Result.success(byteArrayOf(1))
-
-    override fun decode(encodedPacket: ByteArray): Result<SparrowPacket> = error("Not used")
 }

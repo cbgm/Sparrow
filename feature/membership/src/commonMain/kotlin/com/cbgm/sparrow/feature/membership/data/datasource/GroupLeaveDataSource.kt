@@ -1,6 +1,4 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
-
-import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_ADMIN_ROLE
@@ -12,6 +10,7 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDt
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipChange
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
@@ -155,7 +154,7 @@ internal class GroupLeaveDataSource(
                 localSigningKeyPair = localSigningKeyPair,
                 membershipChange =
                     GroupMembershipChange(
-                        reason = GroupMemberRemovedPacket.REASON_MEMBER_LEFT,
+                        reason = GroupMemberRemoval.REASON_MEMBER_LEFT,
                         memberSigningPublicKey = localSigningKeyPair.publicKey.copyOf()
                     )
             ).getOrThrow()
@@ -201,7 +200,7 @@ internal class GroupLeaveDataSource(
                     requestedAtEpochMilliseconds = now,
                     memberSigningKeyPair = localSigningKeyPair
                 ).getOrThrow()
-        pendingGroupPacketLocalDataSource.save(adminParticipant.contactId, leaveRequest).getOrThrow()
+        pendingGroupPacketLocalDataSource.saveMessage(adminParticipant.contactId, leaveRequest).getOrThrow()
         membership?.let { row ->
             membershipStore.updateStatus(
                 membershipId = row.membershipId,

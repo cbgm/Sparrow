@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.membership.domain.usecase
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
-import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessageDto
+import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessage
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
 
 class SecureGroupMessageUseCase(
@@ -15,7 +15,7 @@ class SecureGroupMessageUseCase(
         plaintext: String,
         localSigningKeyPair: LocalSigningKeyPair,
         profilePicture: ProfilePictureMetadata = ProfilePictureMetadata()
-    ): Result<SecuredGroupMessageDto> =
+    ): Result<SecuredGroupMessage> =
         repository.encryptMessage(
             groupId = groupId,
             messageId = messageId,

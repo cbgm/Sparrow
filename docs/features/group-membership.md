@@ -144,14 +144,14 @@ state change it belongs to. `PendingGroupPacketForwarder` in `:feature:conversat
 moves each one into the outbox and deletes it afterwards; a stop in between only queues it again, which the outbox
 ignores because the packet ID is already there.
 
-Membership is moving away from packets: the handshake (invite, invite receipt, join request, decline), the
-welcome, the member activation and both acknowledgements are already kept as Membership's own
-`OutgoingGroupMessage` (`GroupInvite`, `GroupInviteReceipt`, `GroupJoinRequest`, `GroupInviteDecline`,
-`GroupWelcome`, `GroupMemberActivation`, `GroupMemberActivationAcknowledgement`, `GroupReadyAcknowledgement`) and
-saved in the row's `message` column. Membership signs them with `GroupMembershipPayloadMapper`. The forwarder turns
-each into its packet; incoming packets are turned into the same models in `:feature:conversationorchestration:incoming`
-before Membership sees them. The other group messages are still saved as finished packets (`encodedPacket`) until
-they move too.
+Membership does not know packets. Every group message it sends is its own `OutgoingGroupMessage`: the handshake
+(`GroupInvite`, `GroupInviteReceipt`, `GroupJoinRequest`, `GroupInviteDecline`), the epoch (`GroupWelcome`,
+`GroupMemberActivation`, `GroupMemberActivationAcknowledgement`, `GroupReadyAcknowledgement`) and the lifecycle
+(`GroupLeaveRequest`, `GroupMemberRemoval`, `GroupMemberPhoneNumberChange`, `GroupConversationDeletion`). It is saved
+in the row's `message` column and signed with `GroupMembershipPayloadMapper`, which also builds the associated data
+and signature payload of encrypted group messages (`EncryptedGroupMessage`). The forwarder turns each message into its
+packet; incoming packets are turned into the same models in `:feature:conversationorchestration:incoming` before
+Membership sees them. `encodedPacket` is only read for rows saved by an older version.
 
 ## Membership result stream
 

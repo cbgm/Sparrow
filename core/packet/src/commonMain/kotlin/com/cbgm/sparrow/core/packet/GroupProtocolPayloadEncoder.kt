@@ -1,7 +1,6 @@
 package com.cbgm.sparrow.core.packet
 
 import com.cbgm.sparrow.core.packet.avatar.GroupAvatarMetadata
-import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.bytes.ByteArrays
 
 class GroupProtocolPayloadEncoder {
@@ -63,47 +62,10 @@ class GroupProtocolPayloadEncoder {
                 ?: byteArrayOf()
         )
 
-    fun encodeMessageAssociatedData(
-        version: Int,
-        groupId: String,
-        epoch: Int,
-        messageId: String,
-        sentAtEpochMilliseconds: Long,
-        profilePicture: ProfilePictureMetadata = ProfilePictureMetadata()
-    ): ByteArray =
-        ByteArrays.concatenate(
-            MESSAGE_ASSOCIATED_DATA_DOMAIN,
-            ByteArrays.encodeInt(version),
-            encodeString(groupId),
-            ByteArrays.encodeInt(epoch),
-            encodeString(messageId),
-            ByteArrays.encodeLong(sentAtEpochMilliseconds),
-            encodeProfilePicture(profilePicture)
-        )
-
-    fun encodeMessageSignature(
-        associatedData: ByteArray,
-        nonce: ByteArray,
-        ciphertext: ByteArray
-    ): ByteArray =
-        ByteArrays.concatenate(
-            MESSAGE_SIGNATURE_DOMAIN,
-            ByteArrays.withLengthPrefix(associatedData),
-            ByteArrays.withLengthPrefix(nonce),
-            ByteArrays.withLengthPrefix(ciphertext)
-        )
-
     private fun encodeGroupAvatar(metadata: GroupAvatarMetadata): ByteArray =
         ByteArrays.concatenate(
             ByteArrays.encodeLong(metadata.changedAtEpochMilliseconds),
             byteArrayOf(if (metadata.hasAvatar) 1 else 0),
-            ByteArrays.withLengthPrefix(metadata.payload?.bytes ?: byteArrayOf())
-        )
-
-    private fun encodeProfilePicture(metadata: ProfilePictureMetadata): ByteArray =
-        ByteArrays.concatenate(
-            ByteArrays.encodeLong(metadata.changedAtEpochMilliseconds),
-            byteArrayOf(if (metadata.hasPicture) 1 else 0),
             ByteArrays.withLengthPrefix(metadata.payload?.bytes ?: byteArrayOf())
         )
 
@@ -124,8 +86,6 @@ class GroupProtocolPayloadEncoder {
         val DESCRIPTION_UPDATED_DOMAIN = "sparrow.group-description-updated.v1".encodeToByteArray()
         val TITLE_UPDATED_DOMAIN = "sparrow.group-title-updated.v1".encodeToByteArray()
         val PIN_UPDATED_DOMAIN = "sparrow.group-pin-updated.v1".encodeToByteArray()
-        val MESSAGE_ASSOCIATED_DATA_DOMAIN = "sparrow.group-message.aad.v1".encodeToByteArray()
-        val MESSAGE_SIGNATURE_DOMAIN = "sparrow.group-message.signature.v1".encodeToByteArray()
 
         const val NULL_VALUE: Byte = 0
         const val NON_NULL_VALUE: Byte = 1

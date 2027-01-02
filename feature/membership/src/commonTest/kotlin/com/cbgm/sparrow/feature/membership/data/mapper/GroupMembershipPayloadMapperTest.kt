@@ -1,14 +1,13 @@
 package com.cbgm.sparrow.feature.membership.data.mapper
-
-import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
-import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.core.packet.ProtocolVersion
 import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.packet.profile.ProfilePicturePayload
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationDeletion
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
 import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMember
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipChange
 import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
@@ -95,7 +94,7 @@ class GroupMembershipPayloadMapperTest {
     @Test
     fun deletionEncodingIgnoresSignatureAndBindsDeletionMetadata() {
         val deletion =
-            GroupConversationDeletedPacket(
+            GroupConversationDeletion(
                 packetId = "group-conversation-deleted-invite-1",
                 invitationId = "invite-1",
                 groupId = "group-1",
@@ -146,7 +145,7 @@ class GroupMembershipPayloadMapperTest {
                         welcome.copy(
                             membershipChange =
                                 GroupMembershipChange(
-                                    reason = GroupMemberRemovedPacket.REASON_MEMBER_LEFT,
+                                    reason = GroupMemberRemoval.REASON_MEMBER_LEFT,
                                     memberSigningPublicKey = byteArrayOf(4)
                                 )
                         )
@@ -198,6 +197,56 @@ class GroupMembershipPayloadMapperTest {
                 .encodeReadyAcknowledgement(ready)
                 .contentEquals(mapper.encodeReadyAcknowledgement(ready.copy(keyConfirmation = byteArrayOf(6))))
         )
+    }
+
+    @Test
+    fun messageEncodingBindsEpochTimestampNonceAndCiphertext() {
+        val associatedData =
+            mapper.encodeMessageAssociatedData(
+                version = 1,
+                groupId = "group-1",
+                epoch = 2,
+                messageId = "message-1",
+                sentAtEpochMilliseconds = 123L
+            )
+        val signature =
+            mapper.encodeMessageSignature(
+                associatedData = associatedData,
+                nonce = byteArrayOf(1, 2),
+                ciphertext = byteArrayOf(3, 4)
+            )
+        val changedEpoch =
+            mapper.encodeMessageAssociatedData(
+                version = 1,
+                groupId = "group-1",
+                epoch = 3,
+                messageId = "message-1",
+                sentAtEpochMilliseconds = 123L
+            )
+        val changedProfile =
+            mapper.encodeMessageAssociatedData(
+                version = 1,
+                groupId = "group-1",
+                epoch = 2,
+                messageId = "message-1",
+                sentAtEpochMilliseconds = 123L,
+                profilePicture =
+                    ProfilePictureMetadata(
+                        changedAtEpochMilliseconds = 10L,
+                        hasPicture = true,
+                        payload = ProfilePicturePayload(byteArrayOf(7))
+                    )
+            )
+        val changedCiphertext =
+            mapper.encodeMessageSignature(
+                associatedData = associatedData,
+                nonce = byteArrayOf(1, 2),
+                ciphertext = byteArrayOf(3, 5)
+            )
+
+        assertFalse(associatedData.contentEquals(changedEpoch))
+        assertFalse(associatedData.contentEquals(changedProfile))
+        assertFalse(signature.contentEquals(changedCiphertext))
     }
 
     private fun createWelcome(): GroupWelcome =

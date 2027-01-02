@@ -1,28 +1,27 @@
 package com.cbgm.sparrow.feature.membership.data.mapper
-
-import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 
 /** Pending cancellation is bound to the signing key saved with the verified invitation. */
 internal object PendingGroupRemovalMapper {
     fun signingKey(
-        packet: GroupMemberRemovedPacket,
+        removal: GroupMemberRemoval,
         senderContactId: String,
         membership: GroupMembershipEntity?
     ): ByteArray? {
-        require(packet.epoch == GroupMemberRemovedPacket.PENDING_INVITATION_EPOCH)
+        require(removal.epoch == GroupMemberRemoval.PENDING_INVITATION_EPOCH)
         val pending = membership ?: return null
-        check(pending.sourceInvitationId == packet.invitationId) { "Group removal references the wrong invitation" }
-        check(pending.groupId == packet.groupId) { "Group removal references the wrong group" }
+        check(pending.sourceInvitationId == removal.invitationId) { "Group removal references the wrong invitation" }
+        check(pending.groupId == removal.groupId) { "Group removal references the wrong group" }
         check(pending.perspective == GroupMembershipPerspectiveDto.MEMBER.name) {
             "Pending group removal requires an incoming invitation"
         }
         check(pending.contactId == senderContactId) {
             "Pending group removal came from a contact that is not the inviter"
         }
-        check(pending.challenge.contentEquals(packet.challenge)) {
+        check(pending.challenge.contentEquals(removal.challenge)) {
             "Group removal membership challenge does not match"
         }
         if (pending.status == GroupMembershipStatusDto.REMOVED.name) return null

@@ -1,6 +1,5 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository
-
-import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 
 /** Conversation projection of group lifecycle packets that Membership already authenticated. */
@@ -31,7 +30,7 @@ interface GroupIncomingConversationRepository {
         dropsLocalChange: Boolean
     ): Result<Set<String>>
 
-    suspend fun applyRemoval(packet: GroupMemberRemovedPacket): Result<Unit>
+    suspend fun applyRemoval(removal: GroupMemberRemoval): Result<Unit>
 
     suspend fun prepareDeletion(groupId: String): Result<Unit>
 

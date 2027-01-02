@@ -1,9 +1,8 @@
 package com.cbgm.sparrow.feature.membership.data.mapper
-
-import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -24,7 +23,7 @@ class PendingGroupRemovalMapperTest {
         createdAtEpochMilliseconds = 1L,
         updatedAtEpochMilliseconds = 1L
     )
-    private val packet = GroupMemberRemovedPacket(
+    private val removal = GroupMemberRemoval(
         packetId = "removal",
         invitationId = "invitation",
         groupId = "group",
@@ -38,7 +37,7 @@ class PendingGroupRemovalMapperTest {
     @Test
     fun pendingRemovalUsesInvitationKeyWithoutAContactIdentityRecord() {
         for (status in listOf(GroupMembershipStatusDto.STAGED, GroupMembershipStatusDto.JOIN_REQUEST_SENT)) {
-            val key = PendingGroupRemovalMapper.signingKey(packet, "inviter", membership.copy(status = status.name))
+            val key = PendingGroupRemovalMapper.signingKey(removal, "inviter", membership.copy(status = status.name))
             assertContentEquals(ownerKey, key)
         }
     }
@@ -53,7 +52,7 @@ class PendingGroupRemovalMapperTest {
             membership.copy(perspective = GroupMembershipPerspectiveDto.OWNER.name)
         )
         invalidRows.forEach { row ->
-            assertFailsWith<IllegalStateException> { PendingGroupRemovalMapper.signingKey(packet, "inviter", row) }
+            assertFailsWith<IllegalStateException> { PendingGroupRemovalMapper.signingKey(removal, "inviter", row) }
         }
     }
 
@@ -66,18 +65,18 @@ class PendingGroupRemovalMapperTest {
             GroupMembershipStatusDto.WELCOME_SENT
         )) {
             assertFailsWith<IllegalStateException> {
-                PendingGroupRemovalMapper.signingKey(packet, "inviter", membership.copy(status = status.name))
+                PendingGroupRemovalMapper.signingKey(removal, "inviter", membership.copy(status = status.name))
             }
         }
     }
 
     @Test
     fun unknownOrAlreadyRemovedInvitationIsNotApplicable() {
-        assertEquals(null, PendingGroupRemovalMapper.signingKey(packet, "inviter", null))
+        assertEquals(null, PendingGroupRemovalMapper.signingKey(removal, "inviter", null))
         assertEquals(
             null,
             PendingGroupRemovalMapper.signingKey(
-                packet,
+                removal,
                 "inviter",
                 membership.copy(status = GroupMembershipStatusDto.REMOVED.name, ownerSigningPublicKey = null)
             )
@@ -88,14 +87,14 @@ class PendingGroupRemovalMapperTest {
     fun pendingInvitationWithoutAPinnedKeyIsRejected() {
         for (key in listOf(null, byteArrayOf())) {
             assertFailsWith<IllegalStateException> {
-                PendingGroupRemovalMapper.signingKey(packet, "inviter", membership.copy(ownerSigningPublicKey = key))
+                PendingGroupRemovalMapper.signingKey(removal, "inviter", membership.copy(ownerSigningPublicKey = key))
             }
         }
     }
 
     @Test
     fun returnedKeyCannotMutateTheStoredInvitationIdentity() {
-        val resolved = PendingGroupRemovalMapper.signingKey(packet, "inviter", membership)!!
+        val resolved = PendingGroupRemovalMapper.signingKey(removal, "inviter", membership)!!
         resolved.fill(0)
         assertContentEquals(ByteArray(32) { 7 }, membership.ownerSigningPublicKey)
     }

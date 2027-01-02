@@ -1,6 +1,4 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
-
-import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
@@ -8,6 +6,7 @@ import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationDeletion
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 
@@ -62,10 +61,10 @@ internal class GroupMembershipDeletionDataSource(
                 )
             val epoch =
                 securityStore.findOwnedGroupEpoch(groupId)
-                    ?: GroupConversationDeletedPacket.PENDING_GROUP_EPOCH
+                    ?: GroupConversationDeletion.PENDING_GROUP_EPOCH
             val signingKeyPair = localIdentity.signingKeyPair
 
-            val packetsByContactId =
+            val deletionsByContactId =
                 memberships
                     .filterNot { membership -> membership.status.isTerminalStatus() }
                     .associate { membership ->
@@ -80,7 +79,7 @@ internal class GroupMembershipDeletionDataSource(
                                     ownerSigningKeyPair = signingKeyPair
                                 ).getOrThrow()
                     }
-            pendingGroupPacketLocalDataSource.saveAll(packetsByContactId).getOrThrow()
+            pendingGroupPacketLocalDataSource.saveMessages(deletionsByContactId).getOrThrow()
 
             securityStore.deleteGroup(groupId)
             groupKeyLocalDataSource.deleteGroup(groupId)

@@ -1,7 +1,5 @@
 package com.cbgm.sparrow.feature.membership.data.engine
-
 import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
-import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupSecurityStateEntity
@@ -9,8 +7,9 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupKeyLocalDataSour
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
-import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
+import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.policy.ConcurrentGroupEpochPolicy
 import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
 
@@ -27,7 +26,7 @@ internal class GroupWelcomeSecurity(
         expectedOwnerSigningPublicKey: ByteArray,
         localEncryptionKeyPair: LocalEncryptionKeyPair,
         localSigningPublicKey: ByteArray
-    ): Result<OpenedGroupWelcomeDto> =
+    ): Result<OpenedGroupWelcome> =
         safeSuspendCall {
             val existingState = groupSecurityStore.findState(welcome.groupId)
             if (existingState == null) {
@@ -119,7 +118,7 @@ internal class GroupWelcomeSecurity(
                         ?: error("Existing group key was not found")
                 }
 
-            OpenedGroupWelcomeDto(
+            OpenedGroupWelcome(
                 welcome = welcome,
                 groupKey = groupKey,
                 replacesContestedEpoch = contested,
@@ -141,7 +140,7 @@ internal class GroupWelcomeSecurity(
     }
 
     suspend fun persistJoinedGroup(
-        openedWelcome: OpenedGroupWelcomeDto,
+        openedWelcome: OpenedGroupWelcome,
         ownerContactId: String,
         authoritySigningPublicKey: ByteArray,
         localSigningPublicKey: ByteArray,
@@ -160,7 +159,7 @@ internal class GroupWelcomeSecurity(
                 }
             val authorityLeft =
                 authority == null &&
-                    welcome.membershipChange?.reason == GroupMemberRemovedPacket.REASON_MEMBER_LEFT &&
+                    welcome.membershipChange?.reason == GroupMemberRemoval.REASON_MEMBER_LEFT &&
                     welcome.membershipChange?.memberSigningPublicKey.contentEquals(authoritySigningPublicKey)
             check(authority?.role?.isGroupAdminRole() == true || authorityLeft) {
                 "Group welcome authority is not an admin"

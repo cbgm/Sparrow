@@ -3,8 +3,6 @@ package com.cbgm.sparrow.feature.membership.data.repository
 import com.cbgm.sparrow.core.crypto.hash.CryptoHash
 import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
-import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
-import com.cbgm.sparrow.core.packet.GroupProtocolPayloadEncoder
 import com.cbgm.sparrow.core.packet.ProtocolVersion
 import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.result.safeCall
@@ -17,17 +15,19 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupCiphertextDto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupWelcomeSecurity
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupKeyConfirmationMapper
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
+import com.cbgm.sparrow.feature.membership.domain.model.EncryptedGroupMessage
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomeMemberKey
-import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
-import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessageDto
+import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcome
+import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessage
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
 
 internal class GroupSecurityRepositoryImpl internal constructor(
     private val groupCrypto: GroupCrypto,
     private val cryptoHash: CryptoHash,
-    private val payloadEncoder: GroupProtocolPayloadEncoder,
+    private val groupMembershipPayloadMapper: GroupMembershipPayloadMapper,
     private val groupSecurityStore: GroupSecurityStoreDataSource,
     private val groupKeyLocalDataSource: GroupKeyLocalDataSource,
     private val groupWelcomeSecurity: GroupWelcomeSecurity,
@@ -44,12 +44,12 @@ internal class GroupSecurityRepositoryImpl internal constructor(
      * key, but only from a sender who is still a member, so a removed member cannot use the old key.
      */
     private suspend fun isPreviousEpochOfCurrentMember(
-        packet: GroupChatMessagePacket,
+        message: EncryptedGroupMessage,
         senderContactId: String,
         currentEpoch: Int
     ): Boolean =
-        packet.epoch == currentEpoch - 1 &&
-            groupSecurityStore.findMemberKey(packet.groupId, currentEpoch, senderContactId) != null
+        message.epoch == currentEpoch - 1 &&
+            groupSecurityStore.findMemberKey(message.groupId, currentEpoch, senderContactId) != null
 
     override fun createKeyConfirmation(
         groupId: String,
@@ -65,7 +65,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
         expectedOwnerSigningPublicKey: ByteArray,
         localEncryptionKeyPair: LocalEncryptionKeyPair,
         localSigningPublicKey: ByteArray
-    ): Result<OpenedGroupWelcomeDto> =
+    ): Result<OpenedGroupWelcome> =
         groupWelcomeSecurity.openWelcome(
             welcome = welcome,
             senderContactId = senderContactId,
@@ -76,7 +76,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
         )
 
     override suspend fun persistJoinedGroup(
-        openedWelcome: OpenedGroupWelcomeDto,
+        openedWelcome: OpenedGroupWelcome,
         ownerContactId: String,
         authoritySigningPublicKey: ByteArray,
         localSigningPublicKey: ByteArray,
@@ -109,7 +109,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
         plaintext: String,
         localSigningKeyPair: LocalSigningKeyPair,
         profilePicture: ProfilePictureMetadata
-    ): Result<SecuredGroupMessageDto> =
+    ): Result<SecuredGroupMessage> =
         safeSuspendCall {
             val state = groupSecurityStore.findState(groupId) ?: error("Group security state was not found")
             check(state.localSigningPublicKey.contentEquals(localSigningKeyPair.publicKey)) {
@@ -120,7 +120,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
                     .load(groupId, state.currentEpoch)
                     ?: error("Group key was not found")
             val associatedData =
-                payloadEncoder.encodeMessageAssociatedData(
+                groupMembershipPayloadMapper.encodeMessageAssociatedData(
                     version = ProtocolVersion.CURRENT,
                     groupId = groupId,
                     epoch = state.currentEpoch,
@@ -136,7 +136,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
                         groupKey = groupKey
                     ).getOrThrow()
             val signaturePayload =
-                payloadEncoder.encodeMessageSignature(
+                groupMembershipPayloadMapper.encodeMessageSignature(
                     associatedData = associatedData,
                     nonce = encrypted.nonce,
                     ciphertext = encrypted.ciphertext
@@ -148,7 +148,7 @@ internal class GroupSecurityRepositoryImpl internal constructor(
                         signingPrivateKey = localSigningKeyPair.privateKey
                     ).getOrThrow()
 
-            SecuredGroupMessageDto(
+            SecuredGroupMessage(
                 epoch = state.currentEpoch,
                 nonce = encrypted.nonce,
                 ciphertext = encrypted.ciphertext,
@@ -157,59 +157,59 @@ internal class GroupSecurityRepositoryImpl internal constructor(
         }
 
     override suspend fun decryptMessage(
-        packet: GroupChatMessagePacket,
+        message: EncryptedGroupMessage,
         senderContactId: String
     ): Result<String> =
         safeSuspendCall {
             val state =
-                groupSecurityStore.findState(packet.groupId)
+                groupSecurityStore.findState(message.groupId)
                     ?: error("Group security state was not found")
             check(
-                packet.epoch == state.currentEpoch ||
-                    isPreviousEpochOfCurrentMember(packet, senderContactId, state.currentEpoch)
+                message.epoch == state.currentEpoch ||
+                    isPreviousEpochOfCurrentMember(message, senderContactId, state.currentEpoch)
             ) {
-                "Group message uses epoch ${packet.epoch}, expected ${state.currentEpoch}"
+                "Group message uses epoch ${message.epoch}, expected ${state.currentEpoch}"
             }
             val memberKey =
                 groupSecurityStore.findMemberKey(
-                    groupId = packet.groupId,
-                    epoch = packet.epoch,
+                    groupId = message.groupId,
+                    epoch = message.epoch,
                     contactId = senderContactId
                 ) ?: error("Sender is not a member of the current group epoch")
             val associatedData =
-                payloadEncoder.encodeMessageAssociatedData(
-                    version = packet.version,
-                    groupId = packet.groupId,
-                    epoch = packet.epoch,
-                    messageId = packet.messageId,
-                    sentAtEpochMilliseconds = packet.sentAtEpochMilliseconds,
-                    profilePicture = packet.profilePicture
+                groupMembershipPayloadMapper.encodeMessageAssociatedData(
+                    version = message.version,
+                    groupId = message.groupId,
+                    epoch = message.epoch,
+                    messageId = message.messageId,
+                    sentAtEpochMilliseconds = message.sentAtEpochMilliseconds,
+                    profilePicture = message.profilePicture
                 )
             val signaturePayload =
-                payloadEncoder.encodeMessageSignature(
+                groupMembershipPayloadMapper.encodeMessageSignature(
                     associatedData = associatedData,
-                    nonce = packet.nonce,
-                    ciphertext = packet.ciphertext
+                    nonce = message.nonce,
+                    ciphertext = message.ciphertext
                 )
 
             groupCrypto
                 .verify(
                     payload = signaturePayload,
-                    signature = packet.senderSignature,
+                    signature = message.senderSignature,
                     signingPublicKey = memberKey.signingPublicKey
                 ).getOrThrow()
 
             val groupKey =
                 groupKeyLocalDataSource
-                    .load(packet.groupId, packet.epoch)
+                    .load(message.groupId, message.epoch)
                     ?: error("Group key was not found")
             val plaintext =
                 groupCrypto
                     .decryptMessage(
                         ciphertext =
                             GroupCiphertextDto(
-                                nonce = packet.nonce,
-                                ciphertext = packet.ciphertext
+                                nonce = message.nonce,
+                                ciphertext = message.ciphertext
                             ),
                         associatedData = associatedData,
                         groupKey = groupKey

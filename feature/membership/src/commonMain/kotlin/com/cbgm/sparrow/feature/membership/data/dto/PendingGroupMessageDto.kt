@@ -160,4 +160,69 @@ internal sealed interface PendingGroupMessageDto {
         @Serializable(with = ByteArrayAsBase64Serializer::class)
         val memberSignature: ByteArray
     ) : PendingGroupMessageDto
+
+    @Serializable
+    @SerialName("leave_request")
+    class LeaveRequest(
+        val packetId: String,
+        val version: Int,
+        val invitationId: String,
+        val groupId: String,
+        val epoch: Int,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val challenge: ByteArray,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val memberSigningPublicKey: ByteArray,
+        val requestedAtEpochMilliseconds: Long,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val memberSignature: ByteArray
+    ) : PendingGroupMessageDto
+
+    @Serializable
+    @SerialName("member_removal")
+    class MemberRemoval(
+        val packetId: String,
+        val version: Int,
+        val invitationId: String,
+        val groupId: String,
+        val epoch: Int,
+        val reason: String,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val challenge: ByteArray,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val removedMemberSigningPublicKey: ByteArray,
+        val removedAtEpochMilliseconds: Long,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val ownerSignature: ByteArray
+    ) : PendingGroupMessageDto
+
+    @Serializable
+    @SerialName("member_phone_number_change")
+    class MemberPhoneNumberChange(
+        val packetId: String,
+        val version: Int,
+        val groupId: String,
+        val epoch: Int,
+        val phoneNumber: String,
+        val changedAtEpochMilliseconds: Long,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val memberSigningPublicKey: ByteArray,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val memberSignature: ByteArray
+    ) : PendingGroupMessageDto
+
+    @Serializable
+    @SerialName("conversation_deletion")
+    class ConversationDeletion(
+        val packetId: String,
+        val version: Int,
+        val invitationId: String,
+        val groupId: String,
+        val epoch: Int,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val challenge: ByteArray,
+        val deletedAtEpochMilliseconds: Long,
+        @Serializable(with = ByteArrayAsBase64Serializer::class)
+        val ownerSignature: ByteArray
+    ) : PendingGroupMessageDto
 }

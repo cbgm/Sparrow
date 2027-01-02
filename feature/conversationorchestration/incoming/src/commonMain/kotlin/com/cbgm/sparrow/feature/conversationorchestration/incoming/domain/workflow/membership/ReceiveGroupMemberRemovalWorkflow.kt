@@ -27,11 +27,11 @@ class ReceiveGroupMemberRemovalWorkflow internal constructor(
     override suspend fun perform(step: Step): Outcome = when (step) {
         is Step.AuthorizeRemoval -> authorizeRemoval(step.command)
         is Step.ApplyRemoval -> {
-            applyIncomingGroupRemoval(step.command.packet).getOrThrow()
+            applyIncomingGroupRemoval(step.command.removal).getOrThrow()
             Outcome.RemovalApplied
         }
         is Step.CompleteRemoval -> {
-            completeIncomingGroupRemoval(step.command.packet).getOrThrow()
+            completeIncomingGroupRemoval(step.command.removal).getOrThrow()
             Outcome.Completed
         }
     }
@@ -43,7 +43,7 @@ class ReceiveGroupMemberRemovalWorkflow internal constructor(
     }
 
     private suspend fun authorizeRemoval(command: IncomingCommand.ReceiveGroupMemberRemoval): Outcome {
-        val authorized = authorizeIncomingGroupRemoval(command.packet, command.context.contactId).getOrThrow()
+        val authorized = authorizeIncomingGroupRemoval(command.removal, command.context.contactId).getOrThrow()
         return if (authorized) Outcome.RemovalAuthorized else Outcome.NotApplicable
     }
 

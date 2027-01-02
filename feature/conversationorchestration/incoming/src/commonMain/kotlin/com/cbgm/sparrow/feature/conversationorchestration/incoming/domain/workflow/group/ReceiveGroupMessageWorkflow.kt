@@ -14,6 +14,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.Workflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.OperationConversation
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.rejectUnless
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.toEncryptedGroupMessage
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.AuthorizeIncomingExpensesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.SendDeliveryReceiptUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.ConversationInfo
@@ -68,7 +69,7 @@ class ReceiveGroupMessageWorkflow internal constructor(
             is Step.FindConversation ->
                 Outcome.ConversationFound(requireGroupConversation(packet.groupId).getOrThrow())
             is Step.DecryptMessage -> {
-                val plaintext = decryptGroupMessage(packet, context.contactId).getOrThrow()
+                val plaintext = decryptGroupMessage(packet.toEncryptedGroupMessage(), context.contactId).getOrThrow()
                 when (val decoded = decodeGroupMessagePlaintext(plaintext)) {
                     is GroupMessagePlaintext.Operation -> Outcome.OperationDecrypted(decoded.message)
                     is GroupMessagePlaintext.Message ->

@@ -1,7 +1,4 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
-
-import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
@@ -11,6 +8,8 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDt
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
+import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequest
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalReason
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipChange
@@ -36,39 +35,39 @@ internal class GroupMemberRemovalDataSource(
         removeWithReason(
             groupId = groupId,
             contactId = contactId,
-            reason = GroupMemberRemovedPacket.REASON_REMOVED_BY_OWNER,
+            reason = GroupMemberRemoval.REASON_REMOVED_BY_OWNER,
             context = context,
             localIdentity = localIdentity
         )
 
     suspend fun receiveLeaveRequest(
         memberContactId: String,
-        packet: GroupLeaveRequestPacket,
+        leaveRequest: GroupLeaveRequest,
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> =
         safeSuspendCall(logFailure = false) {
             groupMembershipLock.withLock {
                 val currentEpoch =
-                    securityStore.findOwnedGroupEpoch(packet.groupId)
+                    securityStore.findOwnedGroupEpoch(leaveRequest.groupId)
                         ?: error("Active group security state was not found")
-                check(packet.epoch <= currentEpoch) {
+                check(leaveRequest.epoch <= currentEpoch) {
                     "Group leave request references a future group epoch"
                 }
-                val memberKey = requireCurrentMemberKey(packet.groupId, memberContactId)
-                check(memberKey.signingPublicKey.contentEquals(packet.memberSigningPublicKey)) {
+                val memberKey = requireCurrentMemberKey(leaveRequest.groupId, memberContactId)
+                check(memberKey.signingPublicKey.contentEquals(leaveRequest.memberSigningPublicKey)) {
                     "Group leave request signing identity does not match the member"
                 }
                 groupMembershipPacketDataSource
                     .verifyLeaveRequest(
-                        packet = packet,
+                        leaveRequest = leaveRequest,
                         expectedMemberSigningPublicKey = memberKey.signingPublicKey
                     ).getOrThrow()
 
                 removeMemberLocked(
-                    groupId = packet.groupId,
+                    groupId = leaveRequest.groupId,
                     contactId = memberContactId,
-                    reason = GroupMemberRemovedPacket.REASON_MEMBER_LEFT,
+                    reason = GroupMemberRemoval.REASON_MEMBER_LEFT,
                     context = context,
                     localIdentity = localIdentity
                 )
@@ -108,7 +107,7 @@ internal class GroupMemberRemovalDataSource(
             eventId = removal.referenceId,
             updatedAtEpochMilliseconds = removal.removedAt,
             reason =
-                if (reason == GroupMemberRemovedPacket.REASON_MEMBER_LEFT) {
+                if (reason == GroupMemberRemoval.REASON_MEMBER_LEFT) {
                     GroupMemberRemovalReason.LEFT
                 } else {
                     GroupMemberRemovalReason.REMOVED
@@ -155,7 +154,7 @@ internal class GroupMemberRemovalDataSource(
         localIdentity: LocalGroupIdentity
     ): Int {
         if (removal.currentMemberKey == null) {
-            return GroupMemberRemovedPacket.PENDING_INVITATION_EPOCH
+            return GroupMemberRemoval.PENDING_INVITATION_EPOCH
         }
         return rotateAfterRemoval(
             groupId = groupId,
@@ -179,7 +178,7 @@ internal class GroupMemberRemovalDataSource(
         removal: MemberRemovalDto,
         localIdentity: LocalGroupIdentity
     ) {
-        val packet =
+        val memberRemoval =
             groupMembershipPacketDataSource
                 .createMemberRemoved(
                     invitationId = removal.referenceId,
@@ -191,7 +190,7 @@ internal class GroupMemberRemovalDataSource(
                     removedAtEpochMilliseconds = removal.removedAt,
                     ownerSigningKeyPair = localIdentity.signingKeyPair
                 ).getOrThrow()
-        pendingGroupPacketLocalDataSource.save(contactId, packet).getOrThrow()
+        pendingGroupPacketLocalDataSource.saveMessage(contactId, memberRemoval).getOrThrow()
     }
 
     private suspend fun markMembershipRemoved(

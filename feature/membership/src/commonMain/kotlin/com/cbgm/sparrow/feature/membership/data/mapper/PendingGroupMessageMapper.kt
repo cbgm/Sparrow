@@ -1,13 +1,17 @@
 package com.cbgm.sparrow.feature.membership.data.mapper
 
 import com.cbgm.sparrow.feature.membership.data.dto.PendingGroupMessageDto
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationDeletion
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteReceipt
 import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
+import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMember
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberChange
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipChange
 import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
@@ -128,6 +132,53 @@ private fun OutgoingGroupMessage.toPendingGroupMessageDto(): PendingGroupMessage
                 keyConfirmation = keyConfirmation,
                 memberSignature = memberSignature
             )
+        is GroupLeaveRequest ->
+            PendingGroupMessageDto.LeaveRequest(
+                packetId = packetId,
+                version = version,
+                invitationId = invitationId,
+                groupId = groupId,
+                epoch = epoch,
+                challenge = challenge,
+                memberSigningPublicKey = memberSigningPublicKey,
+                requestedAtEpochMilliseconds = requestedAtEpochMilliseconds,
+                memberSignature = memberSignature
+            )
+        is GroupMemberRemoval ->
+            PendingGroupMessageDto.MemberRemoval(
+                packetId = packetId,
+                version = version,
+                invitationId = invitationId,
+                groupId = groupId,
+                epoch = epoch,
+                reason = reason,
+                challenge = challenge,
+                removedMemberSigningPublicKey = removedMemberSigningPublicKey,
+                removedAtEpochMilliseconds = removedAtEpochMilliseconds,
+                ownerSignature = ownerSignature
+            )
+        is GroupMemberPhoneNumberChange ->
+            PendingGroupMessageDto.MemberPhoneNumberChange(
+                packetId = packetId,
+                version = version,
+                groupId = groupId,
+                epoch = epoch,
+                phoneNumber = phoneNumber,
+                changedAtEpochMilliseconds = changedAtEpochMilliseconds,
+                memberSigningPublicKey = memberSigningPublicKey,
+                memberSignature = memberSignature
+            )
+        is GroupConversationDeletion ->
+            PendingGroupMessageDto.ConversationDeletion(
+                packetId = packetId,
+                version = version,
+                invitationId = invitationId,
+                groupId = groupId,
+                epoch = epoch,
+                challenge = challenge,
+                deletedAtEpochMilliseconds = deletedAtEpochMilliseconds,
+                ownerSignature = ownerSignature
+            )
     }
 
 private fun PendingGroupMessageDto.toOutgoingGroupMessage(): OutgoingGroupMessage =
@@ -229,6 +280,53 @@ private fun PendingGroupMessageDto.toOutgoingGroupMessage(): OutgoingGroupMessag
                 welcomePacketId = welcomePacketId,
                 keyConfirmation = keyConfirmation,
                 memberSignature = memberSignature
+            )
+        is PendingGroupMessageDto.LeaveRequest ->
+            GroupLeaveRequest(
+                packetId = packetId,
+                version = version,
+                invitationId = invitationId,
+                groupId = groupId,
+                epoch = epoch,
+                challenge = challenge,
+                memberSigningPublicKey = memberSigningPublicKey,
+                requestedAtEpochMilliseconds = requestedAtEpochMilliseconds,
+                memberSignature = memberSignature
+            )
+        is PendingGroupMessageDto.MemberRemoval ->
+            GroupMemberRemoval(
+                packetId = packetId,
+                version = version,
+                invitationId = invitationId,
+                groupId = groupId,
+                epoch = epoch,
+                reason = reason,
+                challenge = challenge,
+                removedMemberSigningPublicKey = removedMemberSigningPublicKey,
+                removedAtEpochMilliseconds = removedAtEpochMilliseconds,
+                ownerSignature = ownerSignature
+            )
+        is PendingGroupMessageDto.MemberPhoneNumberChange ->
+            GroupMemberPhoneNumberChange(
+                packetId = packetId,
+                version = version,
+                groupId = groupId,
+                epoch = epoch,
+                phoneNumber = phoneNumber,
+                changedAtEpochMilliseconds = changedAtEpochMilliseconds,
+                memberSigningPublicKey = memberSigningPublicKey,
+                memberSignature = memberSignature
+            )
+        is PendingGroupMessageDto.ConversationDeletion ->
+            GroupConversationDeletion(
+                packetId = packetId,
+                version = version,
+                invitationId = invitationId,
+                groupId = groupId,
+                epoch = epoch,
+                challenge = challenge,
+                deletedAtEpochMilliseconds = deletedAtEpochMilliseconds,
+                ownerSignature = ownerSignature
             )
     }
 

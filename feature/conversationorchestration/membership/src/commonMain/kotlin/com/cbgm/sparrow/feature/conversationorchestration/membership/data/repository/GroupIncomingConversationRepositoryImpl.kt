@@ -1,7 +1,5 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository
-
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
-import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.ConversationEntity
 import com.cbgm.sparrow.data.database.entity.ConversationParticipantEntity
@@ -9,6 +7,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.membership.data.dataso
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.dto.PreviousGroupMembershipDto
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.GroupSystemMessageMapper
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupIncomingConversationRepository
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 
 internal class GroupIncomingConversationRepositoryImpl(
@@ -104,30 +103,30 @@ internal class GroupIncomingConversationRepositoryImpl(
         removed
     }
 
-    override suspend fun applyRemoval(packet: GroupMemberRemovedPacket): Result<Unit> = safeSuspendCall(logFailure = false) {
+    override suspend fun applyRemoval(removal: GroupMemberRemoval): Result<Unit> = safeSuspendCall(logFailure = false) {
         val wasLocallyHidden = dataSource.hasMessageWithTransportMode(
-            conversationId = packet.groupId,
+            conversationId = removal.groupId,
             transportMode = MessageTransportMode.LOCAL_CONVERSATION_DELETED
         )
         if (!wasLocallyHidden) {
-            val message = if (packet.reason == GroupMemberRemovedPacket.REASON_MEMBER_LEFT) {
+            val message = if (removal.reason == GroupMemberRemoval.REASON_MEMBER_LEFT) {
                 GroupSystemMessageMapper.localMembershipLeft(
-                    conversationId = packet.groupId,
-                    invitationId = packet.invitationId,
-                    epoch = packet.epoch,
-                    createdAtEpochMilliseconds = packet.removedAtEpochMilliseconds
+                    conversationId = removal.groupId,
+                    invitationId = removal.invitationId,
+                    epoch = removal.epoch,
+                    createdAtEpochMilliseconds = removal.removedAtEpochMilliseconds
                 )
             } else {
                 GroupSystemMessageMapper.localMembershipRemoved(
-                    conversationId = packet.groupId,
-                    invitationId = packet.invitationId,
-                    epoch = packet.epoch,
-                    createdAtEpochMilliseconds = packet.removedAtEpochMilliseconds
+                    conversationId = removal.groupId,
+                    invitationId = removal.invitationId,
+                    epoch = removal.epoch,
+                    createdAtEpochMilliseconds = removal.removedAtEpochMilliseconds
                 )
             }
             dataSource.applyLocalGroupRemoval(message)
         }
-        dataSource.deleteVerificationRows(packet.groupId)
+        dataSource.deleteVerificationRows(removal.groupId)
     }
 
     override suspend fun prepareDeletion(groupId: String): Result<Unit> = safeSuspendCall(logFailure = false) {
@@ -240,7 +239,7 @@ internal class GroupIncomingConversationRepositoryImpl(
 
     private fun GroupWelcome.memberLeft(previousSigningPublicKey: ByteArray?): Boolean {
         val change = membershipChange ?: return false
-        return change.reason == GroupMemberRemovedPacket.REASON_MEMBER_LEFT &&
+        return change.reason == GroupMemberRemoval.REASON_MEMBER_LEFT &&
             previousSigningPublicKey?.contentEquals(change.memberSigningPublicKey) == true
     }
 
