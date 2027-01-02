@@ -7,6 +7,7 @@ import com.cbgm.sparrow.core.crypto.transport.TransportPayloadCodec
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.messaging.data.dto.InvitationLetterDto
 import com.cbgm.sparrow.feature.messaging.data.dto.UnsignedInvitationLetterDto
+import com.cbgm.sparrow.feature.messaging.data.dto.toMailboxDeliveryRoute
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
 import com.cbgm.sparrow.feature.messaging.domain.model.InvalidInvitationLetterException
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationLetterContent

@@ -83,6 +83,9 @@ di                   Koin modules
   no multi-purpose "facade" use case that only forwards several repository methods. Before handing over, check every
   changed consumer for this, not only the one example someone pointed out.
 - Cross-feature sequences belong in a workflow, not in a repository or datasource.
+- **Packets a data layer creates** are saved in that feature's own pending table in the same transaction as the
+  state change they belong to (membership: `pending_group_packets`); an orchestration runtime forwards them to
+  messaging's outbox and deletes them. A data layer never calls messaging itself.
 - **The network is `:feature:messaging`** (transport merged into it): it moves opaque envelopes, depends on no
   feature and never reads keys, the phone number or other identity data itself; what it needs about the local device is
   handed to it from above. Features use messaging's use cases; no pass-through use cases in front of it.

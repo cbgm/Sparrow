@@ -34,6 +34,7 @@ val sharedModule =
                 attachmentConversationNameObserver = get(),
                 invitationResultObserver = get(),
                 membershipResultObserver = get(),
+                pendingGroupPacketForwarder = get(),
                 messagingTransportResultObserver = get(),
                 directIdentityResultObserver = get(),
                 approvedIdentityReconnectionObserver = get(),

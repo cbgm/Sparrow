@@ -1,22 +1,23 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
 
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
-import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 
-class CreateGroupReadyAcknowledgementUseCase(
+class SendGroupReadyAcknowledgementUseCase(
     private val repository: GroupMembershipRepository,
     private val getLocalGroupIdentity: GetLocalGroupIdentityUseCase
 ) {
     suspend operator fun invoke(
         groupId: String,
         epoch: Int,
-        welcomePacketId: String
-    ): Result<GroupReadyAcknowledgementPacket> =
+        welcomePacketId: String,
+        recipientContactId: String
+    ): Result<Unit> =
         getLocalGroupIdentity().mapCatching { localIdentity ->
-            repository.createGroupReadyAcknowledgement(
+            repository.sendGroupReadyAcknowledgement(
                 groupId = groupId,
                 epoch = epoch,
                 welcomePacketId = welcomePacketId,
+                recipientContactId = recipientContactId,
                 localIdentity = localIdentity
             ).getOrThrow()
         }

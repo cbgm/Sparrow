@@ -95,8 +95,6 @@ The detailed steps depend on which side is owner/member and whether identity rev
 Invitation/handshake:
 
 - `StartGroupMembershipUseCase`
-- `FindPendingGroupMembershipUseCase`
-- `RecordGroupJoinSendFailureUseCase`
 - `ReceiveIncomingGroupMembershipUseCase`
 - `InspectIncomingGroupMembershipUseCase`
 - `GetMembershipHandshakeUseCase`
@@ -110,8 +108,7 @@ Welcome/activation:
 - `OpenIncomingGroupWelcomeUseCase`
 - `PersistIncomingGroupWelcomeUseCase`
 - `CompleteIncomingGroupWelcomeUseCase`
-- `CreateGroupReadyAcknowledgementUseCase`
-- `CreateGroupActivationAcknowledgementUseCase`
+- `SendGroupReadyAcknowledgementUseCase`
 - `ReceiveGroupReadyAcknowledgementUseCase`
 - `AuthorizeIncomingGroupActivationUseCase`
 - `ApplyIncomingGroupActivationUseCase`
@@ -137,6 +134,15 @@ Message/metadata authorization:
 - `AuthorizeGroupMetadataUseCase`
 - `GetGroupPinSenderSigningKeyUseCase`
 - `GetGroupCurrentEpochUseCase`
+
+## Pending group packets
+
+Membership never queues into messaging's outbox itself. Every packet it signs (handshakes, acknowledgements,
+welcomes, leave requests, removals, phone number changes, deletions) is saved in `pending_group_packets` by
+`PendingGroupPacketLocalDataSource`, in the same step (for a key rotation: the same database transaction) as the
+state change it belongs to. `PendingGroupPacketForwarder` in `:feature:conversationorchestration:membership`
+moves each one into the outbox and deletes it afterwards; a stop in between only queues it again, which the outbox
+ignores because the packet ID is already there.
 
 ## Membership result stream
 

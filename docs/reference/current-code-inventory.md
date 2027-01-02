@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5393**
+- Declarations detected: **5398**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -60,6 +60,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `AndroidPlatform` | class | `androidMain` | `shared/src/androidMain/kotlin/com/cbgm/sparrow/device/Platform.android.kt` |
 | `RelayLocalDeviceIdentityStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/RelayLocalDeviceIdentityStartupTask.kt` |
 | `RepairPhoneNumberDisplayNamesStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/RepairPhoneNumberDisplayNamesStartupTask.kt` |
+| `StartPendingGroupPacketForwarderStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartPendingGroupPacketForwarderStartupTask.kt` |
 | `StartPhoneNumberAnnouncementObserverStartupTask` | class | `commonMain` | `shared/src/commonMain/kotlin/com/cbgm/sparrow/runtime/startup/task/StartPhoneNumberAnnouncementObserverStartupTask.kt` |
 | `FirebasePhoneSignInCallback` | interface | `iosMain` | `shared/src/iosMain/kotlin/com/cbgm/sparrow/device/FirebasePhoneSignIn.kt` |
 | `FirebasePhoneSignIn` | interface | `iosMain` | `shared/src/iosMain/kotlin/com/cbgm/sparrow/device/FirebasePhoneSignIn.kt` |
@@ -840,6 +841,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `DatabaseExport` | class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/backup/LocalDataSnapshot.kt` |
 | `StoredFile` | data class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/backup/LocalDataSnapshot.kt` |
 | `AndroidLocalDataSnapshot` | class | `androidMain` | `data/database/src/androidMain/kotlin/com/cbgm/sparrow/data/database/backup/AndroidLocalDataSnapshot.kt` |
+| `PendingGroupPacketDao` | interface | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/dao/PendingGroupPacketDao.kt` |
+| `PendingGroupPacketEntity` | data class | `commonMain` | `data/database/src/commonMain/kotlin/com/cbgm/sparrow/data/database/entity/PendingGroupPacketEntity.kt` |
 | `IosLocalDataSnapshot` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/backup/IosLocalDataSnapshot.kt` |
 | `IosDatabaseKeyStorage` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/security/IosDatabaseKeyStorage.kt` |
 | `IosEncryptedDatabaseDriver` | class | `iosMain` | `data/database/src/iosMain/kotlin/com/cbgm/sparrow/data/database/security/IosEncryptedDatabaseDriver.kt` |
@@ -2721,6 +2724,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `TargetIsNotAdmin` | object | `commonMain` | `feature/conversationorchestration/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/domain/workflow/verification/VerifyGroupMemberWorkflow.kt` |
 | `VerifyGroupMemberWorkflow` | class | `commonMain` | `feature/conversationorchestration/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/domain/workflow/verification/VerifyGroupMemberWorkflow.kt` |
 | `MembershipResultObserver` | class | `commonMain` | `feature/conversationorchestration/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/runtime/MembershipResultObserver.kt` |
+| `PendingGroupPacketForwarder` | class | `commonMain` | `feature/conversationorchestration/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/runtime/PendingGroupPacketForwarder.kt` |
 | `FakeGroupMetadataDao` | class | `commonTest` | `feature/conversationorchestration/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/data/datasource/GroupMetadataVersionTest.kt` |
 | `GroupMetadataVersionTest` | class | `commonTest` | `feature/conversationorchestration/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/data/datasource/GroupMetadataVersionTest.kt` |
 | `GroupSystemMessageFactoryTest` | class | `commonTest` | `feature/conversationorchestration/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/data/mapper/GroupSystemMessageFactoryTest.kt` |
@@ -3651,6 +3655,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GroupMemberPhoneNumberDataSource` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupMemberPhoneNumberDataSource.kt` |
 | `GroupMembershipPacketDataSource` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupMembershipPacketDataSource.kt` |
 | `GroupOwnerSecurityDataSource` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupOwnerSecurityDataSource.kt` |
+| `PendingGroupPacketLocalDataSource` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/PendingGroupPacketLocalDataSource.kt` |
 | `GroupCiphertextDto` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/dto/GroupCiphertextDto.kt` |
 | `GroupLocalMembershipEndDto` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/dto/GroupLocalMembershipEndDto.kt` |
 | `GroupMembershipEventDto` | enum class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/dto/GroupMembershipEventDto.kt` |
@@ -3666,7 +3671,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GroupMembershipPerspectiveDto` | enum class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/dto/GroupMembershipStatusDto.kt` |
 | `GroupCrypto` | interface | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/engine/GroupCrypto.kt` |
 | `GroupMembershipLock` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/engine/GroupMembershipLock.kt` |
-| `GroupPacketBroadcaster` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/engine/GroupPacketBroadcaster.kt` |
 | `GroupWelcomeSecurity` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/engine/GroupWelcomeSecurity.kt` |
 | `SodiumGroupCrypto` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/engine/SodiumGroupCrypto.kt` |
 | `GroupKeyConfirmationMapper` | object | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/mapper/GroupKeyConfirmationMapper.kt` |
@@ -3674,18 +3678,19 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `GroupMembershipStatusMapper` | object | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/mapper/GroupMembershipStatusMapper.kt` |
 | `PendingGroupRemovalMapper` | object | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/mapper/PendingGroupRemovalMapper.kt` |
 | `GroupSecurityRepositoryImpl` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/repository/GroupSecurityRepositoryImpl.kt` |
+| `PendingGroupPacketRepositoryImpl` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/data/repository/PendingGroupPacketRepositoryImpl.kt` |
 | `GroupMemberLifecycleSnapshot` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/GroupConversationMembershipSnapshot.kt` |
 | `GroupConversationMembershipSnapshot` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/GroupConversationMembershipSnapshot.kt` |
 | `GroupKeyMaterial` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/GroupKeyMaterial.kt` |
 | `GroupMemberPhoneNumberUpdate` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/GroupMemberPhoneNumberUpdate.kt` |
 | `LocalGroupIdentity` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/LocalGroupIdentity.kt` |
-| `PendingMembershipInvite` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/MembershipInvite.kt` |
-| `MembershipInvite` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/MembershipInvite.kt` |
+| `PendingGroupPacket` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/PendingGroupPacket.kt` |
+| `PendingMembershipInvite` | data class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/model/PendingMembershipInvite.kt` |
+| `PendingGroupPacketRepository` | interface | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/repository/PendingGroupPacketRepository.kt` |
 | `AnnounceGroupPhoneNumberUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/AnnounceGroupPhoneNumberUseCase.kt` |
-| `CreateGroupActivationAcknowledgementUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/CreateGroupActivationAcknowledgementUseCase.kt` |
-| `CreateGroupReadyAcknowledgementUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/CreateGroupReadyAcknowledgementUseCase.kt` |
 | `DecryptGroupMessageUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/DecryptGroupMessageUseCase.kt` |
 | `DeleteGroupKeysUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/DeleteGroupKeysUseCase.kt` |
+| `DeletePendingGroupPacketUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/DeletePendingGroupPacketUseCase.kt` |
 | `ExportGroupKeysUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/ExportGroupKeysUseCase.kt` |
 | `FindPendingGroupMembershipUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/FindPendingGroupMembershipUseCase.kt` |
 | `GetGroupVerificationMembershipContextUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/GetGroupVerificationMembershipContextUseCase.kt` |
@@ -3693,17 +3698,18 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `InitializeOwnedGroupSecurityUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/InitializeOwnedGroupSecurityUseCase.kt` |
 | `ObserveGroupConversationMembershipUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/ObserveGroupConversationMembershipUseCase.kt` |
 | `ObserveMembershipVerificationSnapshotUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/ObserveMembershipVerificationSnapshotUseCase.kt` |
+| `ObservePendingGroupPacketsUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/ObservePendingGroupPacketsUseCase.kt` |
 | `ReceiveGroupMemberPhoneNumberUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/ReceiveGroupMemberPhoneNumberUseCase.kt` |
-| `RecordGroupJoinSendFailureUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/RecordGroupJoinSendFailureUseCase.kt` |
 | `RestoreGroupKeysUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/RestoreGroupKeysUseCase.kt` |
 | `SecureGroupMessageUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/SecureGroupMessageUseCase.kt` |
+| `SendGroupReadyAcknowledgementUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/SendGroupReadyAcknowledgementUseCase.kt` |
 | `UpdateOwnGroupPhoneNumberUseCase` | class | `commonMain` | `feature/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/membership/domain/usecase/UpdateOwnGroupPhoneNumberUseCase.kt` |
 | `GroupMembershipPacketDataSourceTest` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/datasource/GroupMembershipPacketDataSourceTest.kt` |
-| `GroupPacketBroadcasterTest` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/engine/GroupPacketBroadcasterTest.kt` |
 | `GroupMembershipStatusMapperTest` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/mapper/GroupMembershipStatusMapperTest.kt` |
 | `PendingGroupRemovalMapperTest` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/mapper/PendingGroupRemovalMapperTest.kt` |
-| `RecordingOutbox` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/repository/GroupEpochTestDoubles.kt` |
 | `RecordingTransactions` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/repository/GroupEpochTestDoubles.kt` |
+| `PlaceholderPacketCodec` | object | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/repository/GroupEpochTestDoubles.kt` |
+| `RecordingPendingGroupPacketDao` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/repository/GroupEpochTestDoubles.kt` |
 | `GroupSecurityRepositoryImplTest` | class | `commonTest` | `feature/membership/src/commonTest/kotlin/com/cbgm/sparrow/feature/membership/data/repository/GroupSecurityRepositoryImplTest.kt` |
 | `IosGroupKeyLocalDataSource` | class | `iosMain` | `feature/membership/src/iosMain/kotlin/com/cbgm/sparrow/feature/membership/device/IosGroupKeyLocalDataSource.kt` |
 
@@ -4442,7 +4448,6 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `MailboxDeliveryRouteDto` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/MailboxDeliveryRouteDto.kt` |
 | `MailboxRoutePacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/MailboxRoutePacket.kt` |
 | `OperationMessagePacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/OperationMessagePacket.kt` |
-| `OutgoingPacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/OutgoingPacket.kt` |
 | `PhoneNumberChangedPacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/PhoneNumberChangedPacket.kt` |
 | `ReadReceiptPacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/ReadReceiptPacket.kt` |
 | `SparrowPacket` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/SparrowPacket.kt` |

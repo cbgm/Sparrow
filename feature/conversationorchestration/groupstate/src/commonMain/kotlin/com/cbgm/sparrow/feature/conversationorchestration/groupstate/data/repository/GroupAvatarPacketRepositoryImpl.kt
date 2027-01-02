@@ -4,6 +4,7 @@ import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatarState
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper.toGroupAvatarMetadata
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAdminContext
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupAvatarPacketRepository
 import com.cbgm.sparrow.protocol.packet.GroupAvatarUpdatedPacket

@@ -3,6 +3,8 @@ package com.cbgm.sparrow.feature.messaging.data.datasource
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.messaging.data.dto.MailboxDeliveryRouteDto
+import com.cbgm.sparrow.feature.messaging.data.dto.toMailboxDeliveryRoute
+import com.cbgm.sparrow.feature.messaging.data.dto.toMailboxDeliveryRouteDto
 import com.cbgm.sparrow.feature.messaging.domain.model.InvitationMailbox
 import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
 import kotlinx.serialization.Serializable

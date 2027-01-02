@@ -5,6 +5,8 @@ import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.GroupVerificationPayloadMapper
+import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.toGroupVerificationMemberPayload
+import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.toGroupVerificationRow
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupVerificationRow
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupVerificationSigner
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationPacketRepository

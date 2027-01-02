@@ -60,6 +60,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.work
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.workflow.verification.SynchronizeGroupVerificationWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.workflow.verification.VerifyGroupMemberWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.membership.runtime.MembershipResultObserver
+import com.cbgm.sparrow.feature.conversationorchestration.membership.runtime.PendingGroupPacketForwarder
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
@@ -73,6 +74,7 @@ val conversationMembershipModule =
         registerPublicWorkflows()
         singleOf(::GroupVerificationPayloadMapper)
         singleOf(::MembershipResultObserver)
+        singleOf(::PendingGroupPacketForwarder)
     }
 
 private fun Module.registerData() {

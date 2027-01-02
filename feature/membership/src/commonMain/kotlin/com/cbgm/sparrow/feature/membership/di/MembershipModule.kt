@@ -21,18 +21,20 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDat
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerWelcomeDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupReadyAcknowledgementDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.PendingGroupPacketLocalDataSource
 import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
-import com.cbgm.sparrow.feature.membership.data.engine.GroupPacketBroadcaster
 import com.cbgm.sparrow.feature.membership.data.engine.GroupWelcomeSecurity
 import com.cbgm.sparrow.feature.membership.data.engine.SodiumGroupCrypto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
 import com.cbgm.sparrow.feature.membership.data.repository.GroupMembershipRepositoryImpl
 import com.cbgm.sparrow.feature.membership.data.repository.GroupSecurityRepositoryImpl
 import com.cbgm.sparrow.feature.membership.data.repository.MembershipRepositoryImpl
+import com.cbgm.sparrow.feature.membership.data.repository.PendingGroupPacketRepositoryImpl
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
+import com.cbgm.sparrow.feature.membership.domain.repository.PendingGroupPacketRepository
 import com.cbgm.sparrow.feature.membership.domain.usecase.AcceptGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AnnounceGroupPhoneNumberUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ApplyIncomingGroupActivationUseCase
@@ -47,12 +49,11 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.CompleteIncomingGroupD
 import com.cbgm.sparrow.feature.membership.domain.usecase.CompleteIncomingGroupRemovalUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.CompleteIncomingGroupWelcomeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ConfirmGroupMembershipIdentityUseCase
-import com.cbgm.sparrow.feature.membership.domain.usecase.CreateGroupActivationAcknowledgementUseCase
-import com.cbgm.sparrow.feature.membership.domain.usecase.CreateGroupReadyAcknowledgementUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeclineGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DecryptGroupMessageUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeleteGroupKeysUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeleteGroupMembershipUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.DeletePendingGroupPacketUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ExportGroupKeysUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindCommittedGroupMemberRemovalUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindGroupCurrentEpochUseCase
@@ -75,6 +76,7 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupAdministra
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveGroupConversationMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveMembershipResultsUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveMembershipVerificationSnapshotUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.ObservePendingGroupPacketsUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.OpenIncomingGroupWelcomeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.PersistIncomingGroupWelcomeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.PromoteGroupMemberUseCase
@@ -86,12 +88,12 @@ import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveGroupMembership
 import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveGroupMembershipReceiptUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveGroupReadyAcknowledgementUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ReceiveIncomingGroupMembershipUseCase
-import com.cbgm.sparrow.feature.membership.domain.usecase.RecordGroupJoinSendFailureUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.RemoveGroupMemberUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ResolveGroupTransportEncryptionPublicKeyUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.RestoreGroupKeysUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.RotateGroupKeyAfterAdminLeftUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.SecureGroupMessageUseCase
+import com.cbgm.sparrow.feature.membership.domain.usecase.SendGroupReadyAcknowledgementUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.StartGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.TransferGroupAdminAndLeaveUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.UpdateOwnGroupPhoneNumberUseCase
@@ -118,7 +120,8 @@ val membershipModule =
         singleOf(::GroupReadyAcknowledgementDataSource)
         singleOf(::GroupIncomingDeletionDataSource)
         singleOf(::GroupIncomingRemovalDataSource)
-        singleOf(::GroupPacketBroadcaster)
+        singleOf(::PendingGroupPacketLocalDataSource)
+        singleOf(::PendingGroupPacketRepositoryImpl) { bind<PendingGroupPacketRepository>() }
         singleOf(::GroupSecurityStoreDataSource)
         singleOf(::GroupEpochDataSource)
         singleOf(::GroupEpochSecurityDataSource)
@@ -156,11 +159,10 @@ val membershipModule =
         singleOf(::RotateGroupKeyAfterAdminLeftUseCase)
         singleOf(::AuthorizeIncomingGroupWelcomeUseCase)
         singleOf(::CompleteIncomingGroupWelcomeUseCase)
-        singleOf(::CreateGroupReadyAcknowledgementUseCase)
+        singleOf(::SendGroupReadyAcknowledgementUseCase)
         singleOf(::AuthorizeIncomingGroupRemovalUseCase)
         singleOf(::AuthorizeIncomingGroupActivationUseCase)
         singleOf(::ApplyIncomingGroupActivationUseCase)
-        singleOf(::CreateGroupActivationAcknowledgementUseCase)
         singleOf(::CompleteIncomingGroupRemovalUseCase)
         singleOf(::AuthorizeIncomingGroupDeletionUseCase)
         singleOf(::CompleteIncomingGroupDeletionUseCase)
@@ -172,6 +174,8 @@ val membershipModule =
         singleOf(::LeaveGroupUseCase)
         singleOf(::ObserveGroupAdministrationUseCase)
         singleOf(::ObserveMembershipResultsUseCase)
+        singleOf(::ObservePendingGroupPacketsUseCase)
+        singleOf(::DeletePendingGroupPacketUseCase)
         singleOf(::ReceiveGroupReadyAcknowledgementUseCase)
         singleOf(::ReceiveGroupActivationAcknowledgementUseCase)
         singleOf(::ReceiveGroupLeaveRequestUseCase)
@@ -180,7 +184,6 @@ val membershipModule =
         singleOf(::ReceiveGroupMemberPhoneNumberUseCase)
         singleOf(::StartGroupMembershipUseCase)
         singleOf(::FindPendingGroupMembershipUseCase)
-        singleOf(::RecordGroupJoinSendFailureUseCase)
         singleOf(::InspectIncomingGroupMembershipUseCase)
         singleOf(::InspectGroupInvitationTargetUseCase)
         singleOf(::ReceiveIncomingGroupMembershipUseCase)

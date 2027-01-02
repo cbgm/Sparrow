@@ -8,7 +8,6 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
-import com.cbgm.sparrow.feature.membership.data.engine.GroupPacketBroadcaster
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
@@ -23,7 +22,7 @@ internal class GroupMembershipActivationDataSource(
     private val groupMembershipLock: GroupMembershipLock,
     private val securityStore: GroupSecurityStoreDataSource,
     private val epochSecurity: GroupEpochSecurityDataSource,
-    private val groupPacketBroadcaster: GroupPacketBroadcaster
+    private val pendingGroupPacketLocalDataSource: PendingGroupPacketLocalDataSource
 ) {
     suspend fun receiveReadyAcknowledgement(
         memberContactId: String,
@@ -184,7 +183,7 @@ internal class GroupMembershipActivationDataSource(
                 ownerSigningKeyPair = adminSigningKeyPair
             )
 
-        groupPacketBroadcaster.enqueueAll(packetsByContactId).getOrThrow()
+        pendingGroupPacketLocalDataSource.saveAll(packetsByContactId).getOrThrow()
     }
 
     private suspend fun markMemberActive(
@@ -271,51 +270,49 @@ internal class GroupMembershipActivationDataSource(
 
         when (packet.activationRound) {
             GroupMemberActivatedPacket.DISCOVERY_ROUND ->
-                groupPacketBroadcaster
-                    .enqueueAll(
-                        mapOf(
-                            activatedMember.contactId to
-                                createMemberActivation(
-                                    groupId = packet.groupId,
-                                    epoch = packet.epoch,
-                                    activationId = packet.activationId,
-                                    activatedAtEpochMilliseconds = acknowledgedAt,
-                                    activationRound = GroupMemberActivatedPacket.RECIPROCAL_ROUND,
-                                    member = acknowledgingMember,
-                                    recipientContactId = activatedMember.contactId,
-                                    ownerSigningKeyPair = adminSigningKeyPair
-                                )
-                        )
-                    ).getOrThrow()
+                pendingGroupPacketLocalDataSource.saveAll(
+                    mapOf(
+                        activatedMember.contactId to
+                            createMemberActivation(
+                                groupId = packet.groupId,
+                                epoch = packet.epoch,
+                                activationId = packet.activationId,
+                                activatedAtEpochMilliseconds = acknowledgedAt,
+                                activationRound = GroupMemberActivatedPacket.RECIPROCAL_ROUND,
+                                member = acknowledgingMember,
+                                recipientContactId = activatedMember.contactId,
+                                ownerSigningKeyPair = adminSigningKeyPair
+                            )
+                    )
+                ).getOrThrow()
 
             GroupMemberActivatedPacket.RECIPROCAL_ROUND ->
-                groupPacketBroadcaster
-                    .enqueueAll(
-                        linkedMapOf(
-                            acknowledgingMember.contactId to
-                                createMemberActivation(
-                                    groupId = packet.groupId,
-                                    epoch = packet.epoch,
-                                    activationId = packet.activationId,
-                                    activatedAtEpochMilliseconds = acknowledgedAt,
-                                    activationRound = GroupMemberActivatedPacket.FINAL_ROUND,
-                                    member = activatedMember,
-                                    recipientContactId = acknowledgingMember.contactId,
-                                    ownerSigningKeyPair = adminSigningKeyPair
-                                ),
-                            activatedMember.contactId to
-                                createMemberActivation(
-                                    groupId = packet.groupId,
-                                    epoch = packet.epoch,
-                                    activationId = packet.activationId,
-                                    activatedAtEpochMilliseconds = acknowledgedAt,
-                                    activationRound = GroupMemberActivatedPacket.FINAL_ROUND,
-                                    member = acknowledgingMember,
-                                    recipientContactId = activatedMember.contactId,
-                                    ownerSigningKeyPair = adminSigningKeyPair
-                                )
-                        )
-                    ).getOrThrow()
+                pendingGroupPacketLocalDataSource.saveAll(
+                    linkedMapOf(
+                        acknowledgingMember.contactId to
+                            createMemberActivation(
+                                groupId = packet.groupId,
+                                epoch = packet.epoch,
+                                activationId = packet.activationId,
+                                activatedAtEpochMilliseconds = acknowledgedAt,
+                                activationRound = GroupMemberActivatedPacket.FINAL_ROUND,
+                                member = activatedMember,
+                                recipientContactId = acknowledgingMember.contactId,
+                                ownerSigningKeyPair = adminSigningKeyPair
+                            ),
+                        activatedMember.contactId to
+                            createMemberActivation(
+                                groupId = packet.groupId,
+                                epoch = packet.epoch,
+                                activationId = packet.activationId,
+                                activatedAtEpochMilliseconds = acknowledgedAt,
+                                activationRound = GroupMemberActivatedPacket.FINAL_ROUND,
+                                member = acknowledgingMember,
+                                recipientContactId = activatedMember.contactId,
+                                ownerSigningKeyPair = adminSigningKeyPair
+                            )
+                    )
+                ).getOrThrow()
 
             else -> error("Unsupported member activation acknowledgement round")
         }

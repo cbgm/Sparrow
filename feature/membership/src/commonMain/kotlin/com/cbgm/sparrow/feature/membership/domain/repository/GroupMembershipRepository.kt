@@ -39,12 +39,13 @@ interface GroupMembershipRepository {
     ): Result<GroupIncomingWelcomeAuthorization?>
 
     /** Sends an acknowledged welcome using Membership's installed epoch key and packet encoder. */
-    suspend fun createGroupReadyAcknowledgement(
+    suspend fun sendGroupReadyAcknowledgement(
         groupId: String,
         epoch: Int,
         welcomePacketId: String,
+        recipientContactId: String,
         localIdentity: LocalGroupIdentity
-    ): Result<GroupReadyAcknowledgementPacket>
+    ): Result<Unit>
 
     suspend fun completeIncomingWelcome(
         groupId: String,
@@ -71,12 +72,6 @@ interface GroupMembershipRepository {
         receivedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
     ): Result<Boolean>
-
-    suspend fun createGroupActivationAcknowledgement(
-        packet: GroupMemberActivatedPacket,
-        acknowledgedAtEpochMilliseconds: Long,
-        localIdentity: LocalGroupIdentity
-    ): Result<GroupMemberActivationAcknowledgementPacket>
 
     suspend fun authorizeIncomingGroupRemoval(
         packet: GroupMemberRemovedPacket,

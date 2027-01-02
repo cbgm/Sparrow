@@ -4,6 +4,8 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.messaging.data.mapper.combineEndpoints
 import com.cbgm.sparrow.feature.messaging.data.mapper.normalizeHttpUrl
+import com.cbgm.sparrow.feature.messaging.data.mapper.normalizeUrls
+import com.cbgm.sparrow.feature.messaging.data.mapper.toUrlSet
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpointStatus
 import kotlinx.coroutines.flow.MutableStateFlow

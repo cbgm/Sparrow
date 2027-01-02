@@ -1,6 +1,8 @@
 package com.cbgm.sparrow.feature.messaging.data.datasource
 
 import com.cbgm.sparrow.feature.messaging.data.mapper.diagnosticState
+import com.cbgm.sparrow.feature.messaging.data.mapper.disconnectReason
+import com.cbgm.sparrow.feature.messaging.data.mapper.toTransportDiagnosticConnectionState
 import com.cbgm.sparrow.feature.messaging.domain.model.NodeEndpoint
 import com.cbgm.sparrow.feature.messaging.domain.model.TransportConnectionState
 import com.cbgm.sparrow.feature.messaging.domain.model.TransportDiagnosticConnectionState

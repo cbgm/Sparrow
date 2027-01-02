@@ -3,7 +3,6 @@ package com.cbgm.sparrow.protocol.codec
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
 import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.packet.OutgoingPacket
 import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 private val packetCodec: PacketCodec = KotlinxPacketCodec(createProtocolJson())
@@ -16,6 +15,3 @@ suspend operator fun EnqueueProtocolPacketUseCase.invoke(
     safeSuspendCall(logFailure = false) {
         invoke(contactId, packet.packetId, packetCodec.encode(packet).getOrThrow()).getOrThrow()
     }
-
-suspend operator fun EnqueueProtocolPacketUseCase.invoke(outgoingPacket: OutgoingPacket): Result<ProtocolOutboxItem> =
-    invoke(outgoingPacket.contactId, outgoingPacket.packet)

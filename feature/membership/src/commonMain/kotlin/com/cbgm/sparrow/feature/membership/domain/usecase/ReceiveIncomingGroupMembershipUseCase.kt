@@ -2,7 +2,6 @@ package com.cbgm.sparrow.feature.membership.domain.usecase
 
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
 import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
-import com.cbgm.sparrow.protocol.packet.GroupInviteReceivedPacket
 
 class ReceiveIncomingGroupMembershipUseCase(
     private val repository: MembershipRepository,
@@ -13,7 +12,7 @@ class ReceiveIncomingGroupMembershipUseCase(
         packet: GroupInvitePacket,
         receivedAtEpochMilliseconds: Long,
         shouldStage: Boolean
-    ): Result<GroupInviteReceivedPacket> =
+    ): Result<Unit> =
         getLocalGroupIdentity().mapCatching { localIdentity ->
             repository.receiveIncomingOffer(
                 peerId = peerId,

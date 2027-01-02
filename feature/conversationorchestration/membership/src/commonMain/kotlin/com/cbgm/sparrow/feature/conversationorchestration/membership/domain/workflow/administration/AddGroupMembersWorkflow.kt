@@ -14,10 +14,8 @@ import com.cbgm.sparrow.feature.membership.domain.model.StartedMembershipHandsha
 import com.cbgm.sparrow.feature.membership.domain.usecase.ClearMembershipHandshakeUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindPendingGroupMembershipUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.StartGroupMembershipUseCase
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.FindProtocolOutboxItemUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ResendProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
 import kotlin.reflect.KClass
 
 /**
@@ -31,7 +29,6 @@ class AddGroupMembersWorkflow internal constructor(
     private val findPendingGroupMembership: FindPendingGroupMembershipUseCase,
     private val startGroupMembership: StartGroupMembershipUseCase,
     private val clearMembershipHandshake: ClearMembershipHandshakeUseCase,
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
     private val findProtocolOutboxItem: FindProtocolOutboxItemUseCase,
     private val resendProtocolPacket: ResendProtocolPacketUseCase,
     private val recordGroupInvitation: RecordGroupInvitationUseCase
@@ -84,19 +81,14 @@ class AddGroupMembersWorkflow internal constructor(
             is Outcome.VerificationRefreshed -> nextMember(outcome.remaining, outcome.title, step.command)
         }
 
-    private suspend fun startMembership(step: Step.StartMembership): StartedMembershipHandshake {
-        resendPendingInvite(step.command.groupId, step.contactId)?.let { return it }
-        val invite = startGroupMembership(step.command.groupId, step.title, step.contactId).getOrThrow()
-        enqueueProtocolPacket(step.contactId, invite.packet).getOrElse { error ->
-            clearMembershipHandshake(invite.handshake.sourceId).getOrThrow()
-            throw error
-        }
-        return invite.handshake
-    }
+    private suspend fun startMembership(step: Step.StartMembership): StartedMembershipHandshake =
+        resendPendingInvite(step.command.groupId, step.contactId)
+            ?: startGroupMembership(step.command.groupId, step.title, step.contactId).getOrThrow()
 
-    /** A still staged invite is sent again as long as it sits in the outbox and has not expired. */
+    /** A still staged invite is kept while it waits for the outbox, and sent again while it sits there unexpired. */
     private suspend fun resendPendingInvite(groupId: String, contactId: String): StartedMembershipHandshake? {
         val pending = findPendingGroupMembership(groupId, contactId).getOrThrow() ?: return null
+        if (pending.isWaitingForOutbox) return pending.handshake
         val queued = findProtocolOutboxItem(pending.packetId).getOrThrow()
         val expiresAt = queued?.expiresAtEpochMilliseconds ?: pending.handshake.expiresAtEpochMilliseconds
         if (queued == null || SystemClock.nowEpochMilliseconds() > expiresAt) {

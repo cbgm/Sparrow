@@ -10,8 +10,6 @@ import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberUpdate
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 
 /**
@@ -25,12 +23,12 @@ internal class GroupMemberPhoneNumberDataSource(
     private val epochDataSource: GroupEpochDataSource,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
+    private val pendingGroupPacketLocalDataSource: PendingGroupPacketLocalDataSource,
     private val groupMembershipLock: GroupMembershipLock
 ) {
     /**
      * Sends the new number to every admin of the groups the user is a member of. Returns the groups the user
-     * administers; their member list is signed by [updateOwnPhoneNumber]. An admin whose packet could not be queued
+     * administers; their member list is signed by [updateOwnPhoneNumber]. An admin whose packet could not be saved
      * is skipped; the others are still told.
      */
     suspend fun announcePhoneNumber(
@@ -145,7 +143,7 @@ internal class GroupMemberPhoneNumberDataSource(
                                 adminContactId = admin.contactId,
                                 memberSigningKeyPair = localIdentity.signingKeyPair
                             ).getOrThrow()
-                    enqueueProtocolPacket(admin.contactId, packet).getOrThrow()
+                    pendingGroupPacketLocalDataSource.save(admin.contactId, packet).getOrThrow()
                 }
             }
     }

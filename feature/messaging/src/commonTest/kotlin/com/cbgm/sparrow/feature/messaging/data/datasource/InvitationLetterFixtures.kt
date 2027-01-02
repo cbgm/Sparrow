@@ -11,6 +11,7 @@ import com.cbgm.sparrow.core.crypto.transport.TransportMessageCipher
 import com.cbgm.sparrow.feature.messaging.data.dto.InvitationRouteDto
 import com.cbgm.sparrow.feature.messaging.data.dto.InvitationRouteLookupDto
 import com.cbgm.sparrow.feature.messaging.data.dto.InvitationRouteResultDto
+import com.cbgm.sparrow.feature.messaging.data.dto.toMailboxDeliveryRouteDto
 import com.cbgm.sparrow.feature.messaging.data.engine.MailboxCreationWorkSolver
 import com.cbgm.sparrow.feature.messaging.data.mapper.createGatewayJson
 import com.cbgm.sparrow.feature.messaging.domain.model.ControlPlaneEndpoint

@@ -7,20 +7,16 @@ import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
-import com.cbgm.sparrow.feature.membership.data.engine.GroupPacketBroadcaster
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 
 @Suppress("LongParameterList")
 internal class GroupMembershipDeletionDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
+    private val pendingGroupPacketLocalDataSource: PendingGroupPacketLocalDataSource,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
-    private val groupPacketBroadcaster: GroupPacketBroadcaster,
     private val administration: GroupMembershipAdministrationDataSource,
     private val groupMembershipLock: GroupMembershipLock,
     private val groupKeyLocalDataSource: GroupKeyLocalDataSource
@@ -84,7 +80,7 @@ internal class GroupMembershipDeletionDataSource(
                                     ownerSigningKeyPair = signingKeyPair
                                 ).getOrThrow()
                     }
-            groupPacketBroadcaster.enqueueAll(packetsByContactId).getOrThrow()
+            pendingGroupPacketLocalDataSource.saveAll(packetsByContactId).getOrThrow()
 
             securityStore.deleteGroup(groupId)
             groupKeyLocalDataSource.deleteGroup(groupId)
@@ -122,7 +118,7 @@ internal class GroupMembershipDeletionDataSource(
                                 memberSigningKeyPair =
                                     localIdentity.signingKeyPair
                             ).getOrThrow()
-                    enqueueProtocolPacket(membership.contactId, decline).getOrThrow()
+                    pendingGroupPacketLocalDataSource.save(membership.contactId, decline).getOrThrow()
                 }
             }
         }

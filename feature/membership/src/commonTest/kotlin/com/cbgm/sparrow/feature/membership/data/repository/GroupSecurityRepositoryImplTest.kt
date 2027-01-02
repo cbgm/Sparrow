@@ -10,16 +10,15 @@ import com.cbgm.sparrow.feature.membership.data.datasource.GroupEpochSecurityDat
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupKeyLocalDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerSecurityDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.PendingGroupPacketLocalDataSource
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_ADMIN_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GROUP_MEMBER_ROLE
 import com.cbgm.sparrow.feature.membership.data.dto.GroupCiphertextDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
-import com.cbgm.sparrow.feature.membership.data.engine.GroupPacketBroadcaster
 import com.cbgm.sparrow.feature.membership.data.engine.GroupWelcomeSecurity
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
 import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
 import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
@@ -50,14 +49,14 @@ class GroupSecurityRepositoryImplTest {
             groupKeyLocalDataSource = keyStorage
         )
     private val transactions = RecordingTransactions()
-    private val outbox = RecordingOutbox(transactions)
+    private val pendingGroupPacketDao = RecordingPendingGroupPacketDao(transactions)
     private val epochSecurity = GroupEpochSecurityDataSource(
         groupCrypto = crypto,
         cryptoHash = Sha256CryptoHash(),
         payloadEncoder = encoder,
         securityStore = GroupSecurityStoreDataSource(dao),
         groupKeyLocalDataSource = keyStorage,
-        groupPacketBroadcaster = GroupPacketBroadcaster(EnqueueProtocolPacketUseCase(outbox)),
+        pendingGroupPacketLocalDataSource = PendingGroupPacketLocalDataSource(pendingGroupPacketDao, PlaceholderPacketCodec),
         transactions = transactions
     )
     private val ownerSecurity =
@@ -584,7 +583,7 @@ class GroupSecurityRepositoryImplTest {
                     localSigningKeyPair = LocalSigningKeyPair(LOCAL_SIGNING_KEY, LOCAL_SIGNING_KEY)
                 ).getOrThrow()
 
-            assertEquals(listOf(REMOTE_CONTACT_ID to true), outbox.queued)
+            assertEquals(listOf(REMOTE_CONTACT_ID to true), pendingGroupPacketDao.saved)
             assertEquals(EPOCH + 1, dao.findState(GROUP_ID)?.currentEpoch)
             assertContentEquals(GROUP_KEY, keyStorage.load(GROUP_ID, EPOCH))
         }

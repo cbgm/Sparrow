@@ -171,7 +171,17 @@ val identityModule =
         factory { StagePendingRemoteIdentityChangeUseCase(repository = get()) }
         factory { ObservePendingRemoteIdentityChangesUseCase(repository = get()) }
         factory { DismissPendingRemoteIdentityChangeUseCase(repository = get()) }
-        factory { DeclinePendingRemoteIdentityChangeUseCase(get(), get(), get(), get(), get()) }
+        factory {
+            DeclinePendingRemoteIdentityChangeUseCase(
+                observePending = get(),
+                dismiss = get(),
+                getLocalSigningKeyPair = get(),
+                protocol = get(),
+                enqueueProtocolPacket = get(),
+                findProtocolOutboxItem = get(),
+                resendProtocolPacket = get()
+            )
+        }
         factory { ApprovePendingRemoteIdentityChangeUseCase(repository = get(), revokeContactMailboxes = get()) }
         singleOf(::RemoteIdentityReadRepositoryImpl) { bind<RemoteIdentityReadRepository>() }
         factory { GetRemoteIdentityUseCase(repository = get()) }

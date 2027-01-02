@@ -13,8 +13,6 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalReason
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.invoke
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
@@ -22,7 +20,7 @@ import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
 @Suppress("LongParameterList")
 internal class GroupMemberRemovalDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
+    private val pendingGroupPacketLocalDataSource: PendingGroupPacketLocalDataSource,
     private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
@@ -193,7 +191,7 @@ internal class GroupMemberRemovalDataSource(
                     removedAtEpochMilliseconds = removal.removedAt,
                     ownerSigningKeyPair = localIdentity.signingKeyPair
                 ).getOrThrow()
-        enqueueProtocolPacket(contactId, packet).getOrThrow()
+        pendingGroupPacketLocalDataSource.save(contactId, packet).getOrThrow()
     }
 
     private suspend fun markMembershipRemoved(

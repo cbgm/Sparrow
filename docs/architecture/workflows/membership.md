@@ -30,7 +30,7 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 - **Kind:** public — Chats submits `GroupAdministrationCommand.AddMembers`
 - **Source:** `feature/conversationorchestration/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/domain/workflow/administration/AddGroupMembersWorkflow.kt`
 - **Lock:** `groupAdministrationLockKey(command.groupId)`
-- **Uses:** `WorkflowEngine`, `GroupConversationRepository`, `FindPendingGroupMembershipUseCase`, `StartGroupMembershipUseCase`, `ClearMembershipHandshakeUseCase`, `EnqueueProtocolPacketUseCase`, `FindProtocolOutboxItemUseCase`, `ResendProtocolPacketUseCase`, `RecordGroupInvitationUseCase`
+- **Uses:** `WorkflowEngine`, `GroupConversationRepository`, `FindPendingGroupMembershipUseCase`, `StartGroupMembershipUseCase`, `ClearMembershipHandshakeUseCase`, `FindProtocolOutboxItemUseCase`, `ResendProtocolPacketUseCase`, `RecordGroupInvitationUseCase`
 
 ```text
 LoadTitle -> (StartMembership -> RecordInvitation -> RefreshVerification) for every contact.
@@ -196,7 +196,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `MembershipCommand.HandleGroupInvitationResult`
 - **Source:** `feature/conversationorchestration/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/domain/workflow/join/HandleGroupInvitationResultWorkflow.kt`
 - **Lock:** none
-- **Uses:** `GetMembershipHandshakeUseCase`, `StageRemoteIdentityUseCase`, `AcceptRemoteIdentityHandshakeUseCase`, `AcceptGroupMembershipUseCase`, `RecordGroupJoinSendFailureUseCase`, `DeclineGroupMembershipUseCase`, `ClearMembershipHandshakeUseCase`, `EnqueueProtocolPacketUseCase`, `GroupConversationRepository`, `DiscardDeclinedGroupConversationUseCase`
+- **Uses:** `GetMembershipHandshakeUseCase`, `StageRemoteIdentityUseCase`, `AcceptRemoteIdentityHandshakeUseCase`, `AcceptGroupMembershipUseCase`, `DeclineGroupMembershipUseCase`, `GroupConversationRepository`, `DiscardDeclinedGroupConversationUseCase`
 
 ```text
 accepted, staged:  FindHandshake -> StageOwnerIdentity -> AcceptOwnerIdentity -> AcceptMembership -> ShowConversation

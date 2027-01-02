@@ -9,6 +9,7 @@ import com.cbgm.sparrow.feature.messaging.data.dto.RegistryAuthorityCertificateD
 import com.cbgm.sparrow.feature.messaging.data.dto.RegistrySigningCertificateDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SignedNodeDirectoryDto
 import com.cbgm.sparrow.feature.messaging.data.dto.SparrowNodeDescriptorDto
+import com.cbgm.sparrow.feature.messaging.data.dto.unsigned
 import kotlinx.serialization.json.Json
 
 internal class NodeDirectoryVerifier(

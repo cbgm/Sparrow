@@ -5,18 +5,17 @@ import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPeerDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
 import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
-import com.cbgm.sparrow.feature.membership.data.engine.GroupPacketBroadcaster
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 
-/** Persists owner epoch and queues signed welcomes after a verified join request. */
+/** Persists owner epoch and saves signed welcomes as pending group packets after a verified join request. */
 internal class GroupOwnerWelcomeDataSource(
     private val store: GroupMembershipStoreDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
     private val epoch: GroupEpochDataSource,
     private val ownerSecurity: GroupOwnerSecurityDataSource,
     private val epochSecurity: GroupEpochSecurityDataSource,
-    private val groupPacketBroadcaster: GroupPacketBroadcaster,
+    private val pendingGroupPacketLocalDataSource: PendingGroupPacketLocalDataSource,
     private val groupMembershipLock: GroupMembershipLock
 ) {
     suspend fun sendWelcome(
@@ -80,11 +79,11 @@ internal class GroupOwnerWelcomeDataSource(
                 memberKeys = epoch.createMemberKeys(handshake.groupId, 1, participants),
                 recipients = recipients,
                 localSigningKeyPair = localSigning
-            ).getOrThrow().also { created -> groupPacketBroadcaster.enqueueAll(created.welcomePacketsByContactId).getOrThrow() }
+            ).getOrThrow().also { created -> pendingGroupPacketLocalDataSource.saveAll(created.welcomePacketsByContactId).getOrThrow() }
         } else if (current.isEmpty() && currentState.currentEpoch == 1) {
             // Creation has already persisted the owner-only first epoch and key.
             // Admit the first member to that SAME epoch, including recovery if
-            // the initial welcome was committed before it was enqueued.
+            // the initial welcome was committed before it was saved.
             ownerSecurity.createOwnedGroup(
                 groupId = handshake.groupId,
                 title = title,
@@ -93,9 +92,9 @@ internal class GroupOwnerWelcomeDataSource(
                 memberKeys = epoch.createMemberKeys(handshake.groupId, 1, participants),
                 recipients = recipients,
                 localSigningKeyPair = localSigning
-            ).getOrThrow().also { created -> groupPacketBroadcaster.enqueueAll(created.welcomePacketsByContactId).getOrThrow() }
+            ).getOrThrow().also { created -> pendingGroupPacketLocalDataSource.saveAll(created.welcomePacketsByContactId).getOrThrow() }
         } else {
-            // The rotation queues its welcomes in the same transaction as the new epoch.
+            // The rotation saves its welcomes in the same transaction as the new epoch.
             epochSecurity.rotateOwnedGroup(
                 groupId = handshake.groupId,
                 title = title,
@@ -117,6 +116,6 @@ internal class GroupOwnerWelcomeDataSource(
                 ).name,
                 updatedAt = maxOf(handshake.createdAtEpochMilliseconds, updatedAtEpochMilliseconds)
             ) == 1
-        ) { "Group membership changed before welcome was queued" }
+        ) { "Group membership changed before welcome was saved" }
     }
 }

@@ -9,7 +9,6 @@ import com.cbgm.sparrow.feature.membership.data.dto.CreatedGroupSecurityDto
 import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
 import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
 import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
-import com.cbgm.sparrow.feature.membership.data.engine.GroupPacketBroadcaster
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupKeyConfirmationMapper
 import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
@@ -19,9 +18,9 @@ import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder
 /**
  * Group epoch changes are Membership-owned. No Chats-implemented datasource or callback.
  *
- * A rotation commits the new epoch and queues its welcomes in one database transaction: a crash or a failed
- * enqueue in between would otherwise leave members without the key, and the next rotation would skip an epoch
- * for them. The previous epoch's key stays, so messages sent just before the change can still be read.
+ * A rotation commits the new epoch and saves its welcomes as pending group packets in one database transaction:
+ * a crash or a failed save in between would otherwise leave members without the key, and the next rotation would
+ * skip an epoch for them. The previous epoch's key stays, so messages sent just before the change can still be read.
  */
 internal class GroupEpochSecurityDataSource(
     private val groupCrypto: GroupCrypto,
@@ -29,7 +28,7 @@ internal class GroupEpochSecurityDataSource(
     private val payloadEncoder: GroupProtocolPayloadEncoder,
     private val securityStore: GroupSecurityStoreDataSource,
     private val groupKeyLocalDataSource: GroupKeyLocalDataSource,
-    private val groupPacketBroadcaster: GroupPacketBroadcaster,
+    private val pendingGroupPacketLocalDataSource: PendingGroupPacketLocalDataSource,
     private val transactions: DatabaseTransactionRunner
 ) {
     suspend fun verifyKeyConfirmation(groupId: String, epoch: Int, confirmation: ByteArray) {
@@ -117,7 +116,7 @@ internal class GroupEpochSecurityDataSource(
                     state = nextState,
                     memberKeys = memberKeys
                 )
-                groupPacketBroadcaster.enqueueAll(packets).getOrThrow()
+                pendingGroupPacketLocalDataSource.saveAll(packets).getOrThrow()
             }
 
             groupKeyLocalDataSource
