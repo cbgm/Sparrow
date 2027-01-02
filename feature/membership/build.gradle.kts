@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.sparrow.kmp.library)
+    alias(libs.plugins.sparrow.kmp.serialization)
     alias(libs.plugins.sparrow.kmp.testing)
 }
 
@@ -10,6 +10,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.bundles.serialization)
             implementation(projects.feature.messaging)
             implementation(projects.core.util)
             implementation(projects.core.crypto)

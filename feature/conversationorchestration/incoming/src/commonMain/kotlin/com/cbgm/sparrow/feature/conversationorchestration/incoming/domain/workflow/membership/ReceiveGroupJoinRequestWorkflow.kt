@@ -47,7 +47,7 @@ class ReceiveGroupJoinRequestWorkflow internal constructor(
         val context = step.command.context
         return when (step) {
             is Step.ReceiveJoin ->
-                receiveGroupMembershipJoinRequest(context.contactId, step.command.packet).getOrThrow()
+                receiveGroupMembershipJoinRequest(context.contactId, step.command.joinRequest).getOrThrow()
                     ?.takeUnless(MembershipJoinRequest::alreadyAccepted)
                     ?.let(Outcome::JoinReceived)
                     ?: Outcome.Done
@@ -84,7 +84,7 @@ class ReceiveGroupJoinRequestWorkflow internal constructor(
                 Outcome.MemberIdentityConfirmed
             }
             is Step.ApplyProfilePicture -> {
-                applyPeerProfilePicture(context.contactId, step.command.packet.profilePicture)
+                applyPeerProfilePicture(context.contactId, step.command.joinRequest.profilePicture)
                 Outcome.Done
             }
         }

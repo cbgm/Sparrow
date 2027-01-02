@@ -4,6 +4,8 @@ import com.cbgm.sparrow.core.util.flow.collectUntilHandled
 import com.cbgm.sparrow.core.util.flow.retryWithBackoff
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.toPacket
 import com.cbgm.sparrow.feature.membership.domain.model.PendingGroupPacket
 import com.cbgm.sparrow.feature.membership.domain.usecase.DeletePendingGroupPacketUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObservePendingGroupPacketsUseCase
@@ -16,7 +18,8 @@ import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUs
 class PendingGroupPacketForwarder internal constructor(
     private val observePendingGroupPackets: ObservePendingGroupPacketsUseCase,
     private val deletePendingGroupPacket: DeletePendingGroupPacketUseCase,
-    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
+    private val sendProtocolPacket: SendProtocolPacketUseCase
 ) {
     private val logger = SparrowLog.withTag("PendingGroupPacketForwarder")
 
@@ -28,9 +31,22 @@ class PendingGroupPacketForwarder internal constructor(
 
     private suspend fun forward(packet: PendingGroupPacket): Boolean =
         safeSuspendCall(logFailure = false) {
-            enqueueProtocolPacket(packet.contactId, packet.packetId, packet.encodedPacket).getOrThrow()
+            queue(packet)
             deletePendingGroupPacket(packet.packetId).getOrThrow()
         }.onFailure { error ->
             logger.error(error) { "Group packet ${packet.packetId.take(8)} could not be queued" }
         }.isSuccess
+
+    /**
+     * A [PendingGroupPacket.message] becomes its packet here; a row Membership saved as a finished packet is queued
+     * as it is.
+     */
+    private suspend fun queue(packet: PendingGroupPacket) {
+        val message = packet.message
+        if (message != null) {
+            sendProtocolPacket(packet.contactId, message.toPacket()).getOrThrow()
+            return
+        }
+        enqueueProtocolPacket(packet.contactId, packet.packetId, requireNotNull(packet.encodedPacket)).getOrThrow()
+    }
 }

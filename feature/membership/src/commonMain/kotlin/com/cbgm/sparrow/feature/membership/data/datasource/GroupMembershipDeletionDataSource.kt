@@ -118,7 +118,7 @@ internal class GroupMembershipDeletionDataSource(
                                 memberSigningKeyPair =
                                     localIdentity.signingKeyPair
                             ).getOrThrow()
-                    pendingGroupPacketLocalDataSource.save(membership.contactId, decline).getOrThrow()
+                    pendingGroupPacketLocalDataSource.saveMessage(membership.contactId, decline).getOrThrow()
                 }
             }
         }

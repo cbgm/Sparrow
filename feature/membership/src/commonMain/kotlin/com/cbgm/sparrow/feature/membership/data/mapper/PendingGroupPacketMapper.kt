@@ -7,5 +7,6 @@ internal fun PendingGroupPacketEntity.toPendingGroupPacket(): PendingGroupPacket
     PendingGroupPacket(
         packetId = packetId,
         contactId = contactId,
-        encodedPacket = encodedPacket
+        encodedPacket = encodedPacket,
+        message = message?.toOutgoingGroupMessage()
     )

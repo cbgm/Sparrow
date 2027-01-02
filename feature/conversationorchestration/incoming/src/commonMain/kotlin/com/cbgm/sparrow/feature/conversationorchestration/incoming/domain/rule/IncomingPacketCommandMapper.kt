@@ -65,9 +65,9 @@ internal fun ReceivedPacket.toControlCommand(): IncomingCommand? =
         is DirectChatAuthorizationRevokedPacket -> IncomingCommand.ReceiveAuthorizationRevoked(context, packet)
         is IdentityPacket -> IncomingCommand.ReceiveManualIdentity(context, packet)
         is IdentityAcknowledgementPacket -> IncomingCommand.ReceiveIdentityAcknowledgement(context, packet)
-        is GroupInvitePacket -> IncomingCommand.ReceiveGroupInvite(context, packet)
-        is GroupInviteReceivedPacket -> IncomingCommand.ReceiveGroupInviteReceipt(context, packet)
-        is GroupInviteDeclinedPacket -> IncomingCommand.ReceiveGroupInviteDecline(context, packet)
-        is GroupJoinRequestPacket -> IncomingCommand.ReceiveGroupJoinRequest(context, packet)
+        is GroupInvitePacket -> IncomingCommand.ReceiveGroupInvite(context, packet.toGroupInvite())
+        is GroupInviteReceivedPacket -> IncomingCommand.ReceiveGroupInviteReceipt(context, packet.toGroupInviteReceipt())
+        is GroupInviteDeclinedPacket -> IncomingCommand.ReceiveGroupInviteDecline(context, packet.toGroupInviteDecline())
+        is GroupJoinRequestPacket -> IncomingCommand.ReceiveGroupJoinRequest(context, packet.toGroupJoinRequest())
         else -> null
     }

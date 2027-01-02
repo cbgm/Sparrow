@@ -144,6 +144,12 @@ state change it belongs to. `PendingGroupPacketForwarder` in `:feature:conversat
 moves each one into the outbox and deletes it afterwards; a stop in between only queues it again, which the outbox
 ignores because the packet ID is already there.
 
+Membership is moving away from packets: the handshake (invite, invite receipt, join request, decline) is
+already kept as Membership's own `OutgoingGroupMessage` (`GroupInvite`, `GroupInviteReceipt`, `GroupJoinRequest`,
+`GroupInviteDecline`) and saved in the row's `message` column. The forwarder turns it into its packet; incoming
+packets are turned into the same models in `:feature:conversationorchestration:incoming` before Membership sees
+them. The other group messages are still saved as finished packets (`encodedPacket`) until they move too.
+
 ## Membership result stream
 
 `ObserveMembershipResultsUseCase` exposes durable domain results. `MembershipResultObserver` in `:feature:conversationorchestration:membership` consumes them and runs `HandleMembershipResultWorkflow` (for `ACTIVE`: `ResolveMemberName -> LoadEpoch -> AddParticipant -> FlushQueuedMessages`). This replaces cross-feature repository calls/coordinators.

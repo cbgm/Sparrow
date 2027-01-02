@@ -41,7 +41,7 @@ class ReceiveGroupInviteDeclineWorkflow internal constructor(
     override suspend fun perform(step: Step): Outcome =
         when (step) {
             is Step.ReceiveDecline ->
-                receiveGroupMembershipDecline(step.command.context.contactId, step.command.packet).getOrThrow()
+                receiveGroupMembershipDecline(step.command.context.contactId, step.command.decline).getOrThrow()
                     ?.let(Outcome::DeclineReceived)
                     ?: Outcome.Done
             is Step.ClearHandshake -> {

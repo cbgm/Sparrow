@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
 
-import com.cbgm.sparrow.core.packet.GroupInvitePacket
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
 
 class ReceiveIncomingGroupMembershipUseCase(
@@ -9,14 +9,14 @@ class ReceiveIncomingGroupMembershipUseCase(
 ) {
     suspend operator fun invoke(
         peerId: String,
-        packet: GroupInvitePacket,
+        invite: GroupInvite,
         receivedAtEpochMilliseconds: Long,
         shouldStage: Boolean
     ): Result<Unit> =
         getLocalGroupIdentity().mapCatching { localIdentity ->
             repository.receiveIncomingOffer(
                 peerId = peerId,
-                packet = packet,
+                invite = invite,
                 receivedAtEpochMilliseconds = receivedAtEpochMilliseconds,
                 shouldStage = shouldStage,
                 localIdentity = localIdentity

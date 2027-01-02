@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.membership.domain.usecase
 
-import com.cbgm.sparrow.core.packet.GroupInviteDeclinedPacket
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipDeclineResult
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
 
@@ -9,7 +9,7 @@ class ReceiveGroupMembershipDeclineUseCase(
 ) {
     suspend operator fun invoke(
         peerId: String,
-        packet: GroupInviteDeclinedPacket
+        decline: GroupInviteDecline
     ): Result<MembershipDeclineResult?> =
-        repository.receiveDecline(peerId, packet)
+        repository.receiveDecline(peerId, decline)
 }

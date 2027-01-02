@@ -1,10 +1,6 @@
 package com.cbgm.sparrow.feature.membership.data.mapper
 
 import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
-import com.cbgm.sparrow.core.packet.GroupInviteDeclinedPacket
-import com.cbgm.sparrow.core.packet.GroupInvitePacket
-import com.cbgm.sparrow.core.packet.GroupInviteReceivedPacket
-import com.cbgm.sparrow.core.packet.GroupJoinRequestPacket
 import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.core.packet.GroupMemberActivationAcknowledgementPacket
@@ -14,6 +10,10 @@ import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.core.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.bytes.ByteArrays
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteReceipt
+import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
 
 internal class GroupMembershipPayloadMapper {
     fun encodeConversationDeleted(packet: GroupConversationDeletedPacket): ByteArray =
@@ -28,7 +28,7 @@ internal class GroupMembershipPayloadMapper {
             ByteArrays.encodeLong(packet.deletedAtEpochMilliseconds)
         )
 
-    fun encodeInvite(packet: GroupInvitePacket): ByteArray =
+    fun encodeInvite(packet: GroupInvite): ByteArray =
         ByteArrays.concatenate(
             INVITE_DOMAIN,
             ByteArrays.encodeInt(packet.version),
@@ -44,7 +44,7 @@ internal class GroupMembershipPayloadMapper {
             ByteArrays.withLengthPrefix(packet.ownerSigningPublicKey)
         )
 
-    fun encodeInviteReceived(packet: GroupInviteReceivedPacket): ByteArray =
+    fun encodeInviteReceived(packet: GroupInviteReceipt): ByteArray =
         ByteArrays.concatenate(
             INVITE_RECEIVED_DOMAIN,
             ByteArrays.encodeInt(packet.version),
@@ -56,7 +56,7 @@ internal class GroupMembershipPayloadMapper {
             ByteArrays.encodeLong(packet.receivedAtEpochMilliseconds)
         )
 
-    fun encodeJoinRequest(packet: GroupJoinRequestPacket): ByteArray =
+    fun encodeJoinRequest(packet: GroupJoinRequest): ByteArray =
         ByteArrays.concatenate(
             JOIN_REQUEST_DOMAIN,
             ByteArrays.encodeInt(packet.version),
@@ -69,7 +69,7 @@ internal class GroupMembershipPayloadMapper {
             ByteArrays.withLengthPrefix(packet.memberSigningPublicKey)
         )
 
-    fun encodeInviteDeclined(packet: GroupInviteDeclinedPacket): ByteArray =
+    fun encodeInviteDeclined(packet: GroupInviteDecline): ByteArray =
         ByteArrays.concatenate(
             INVITE_DECLINED_DOMAIN,
             ByteArrays.encodeInt(packet.version),

@@ -6,6 +6,8 @@ import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.dao.PendingGroupPacketDao
 import com.cbgm.sparrow.data.database.entity.PendingGroupPacketEntity
+import com.cbgm.sparrow.feature.membership.data.mapper.toPendingGroupMessageBytes
+import com.cbgm.sparrow.feature.membership.domain.model.OutgoingGroupMessage
 import kotlinx.coroutines.flow.Flow
 
 internal class PendingGroupPacketLocalDataSource(
@@ -27,9 +29,25 @@ internal class PendingGroupPacketLocalDataSource(
                         packetId = packet.packetId,
                         contactId = contactId,
                         encodedPacket = packetCodec.encode(packet).getOrThrow(),
+                        message = null,
                         createdAtEpochMilliseconds = now
                     )
                 }
+            )
+        }
+
+    suspend fun saveMessage(contactId: String, message: OutgoingGroupMessage): Result<Unit> =
+        safeSuspendCall(logFailure = false) {
+            pendingGroupPacketDao.upsertAll(
+                listOf(
+                    PendingGroupPacketEntity(
+                        packetId = message.packetId,
+                        contactId = contactId,
+                        encodedPacket = null,
+                        message = message.toPendingGroupMessageBytes(),
+                        createdAtEpochMilliseconds = SystemClock.nowEpochMilliseconds()
+                    )
+                )
             )
         }
 

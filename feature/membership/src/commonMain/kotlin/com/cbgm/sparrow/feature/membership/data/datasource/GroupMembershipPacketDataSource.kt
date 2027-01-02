@@ -2,10 +2,6 @@ package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
-import com.cbgm.sparrow.core.packet.GroupInviteDeclinedPacket
-import com.cbgm.sparrow.core.packet.GroupInvitePacket
-import com.cbgm.sparrow.core.packet.GroupInviteReceivedPacket
-import com.cbgm.sparrow.core.packet.GroupJoinRequestPacket
 import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.core.packet.GroupMemberActivationAcknowledgementPacket
@@ -13,11 +9,16 @@ import com.cbgm.sparrow.core.packet.GroupMemberPayload
 import com.cbgm.sparrow.core.packet.GroupMemberPhoneNumberChangedPacket
 import com.cbgm.sparrow.core.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.core.packet.GroupReadyAcknowledgementPacket
+import com.cbgm.sparrow.core.packet.ProtocolVersion
 import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.membership.data.engine.GroupCrypto
 import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipPayloadMapper
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteReceipt
+import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomePacketIds
 
 internal class GroupMembershipPacketDataSource(
@@ -75,15 +76,16 @@ internal class GroupMembershipPacketDataSource(
         ownerIdentity: LocalPublicIdentity,
         ownerSigningKeyPair: LocalSigningKeyPair,
         profilePicture: ProfilePictureMetadata = ProfilePictureMetadata()
-    ): Result<GroupInvitePacket> =
+    ): Result<GroupInvite> =
         safeSuspendCall(logFailure = false) {
             check(ownerIdentity.signingPublicKey.contentEquals(ownerSigningKeyPair.publicKey)) {
                 "Owner signing identity does not match the local signing key"
             }
 
             val unsignedPacket =
-                GroupInvitePacket(
+                GroupInvite(
                     packetId = invitePacketId(invitationId),
+                    version = ProtocolVersion.CURRENT,
                     invitationId = invitationId,
                     groupId = groupId,
                     title = title,
@@ -105,7 +107,7 @@ internal class GroupMembershipPacketDataSource(
             unsignedPacket.copy(ownerSignature = signature)
         }
 
-    suspend fun verifyInvite(packet: GroupInvitePacket): Result<Unit> =
+    suspend fun verifyInvite(packet: GroupInvite): Result<Unit> =
         groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeInvite(packet),
             signature = packet.ownerSignature,
@@ -113,14 +115,15 @@ internal class GroupMembershipPacketDataSource(
         )
 
     suspend fun createInviteReceived(
-        invite: GroupInvitePacket,
+        invite: GroupInvite,
         receivedAtEpochMilliseconds: Long,
         memberSigningKeyPair: LocalSigningKeyPair
-    ): Result<GroupInviteReceivedPacket> =
+    ): Result<GroupInviteReceipt> =
         safeSuspendCall(logFailure = false) {
             val unsignedPacket =
-                GroupInviteReceivedPacket(
+                GroupInviteReceipt(
                     packetId = inviteReceivedPacketId(invite.invitationId),
+                    version = ProtocolVersion.CURRENT,
                     invitationId = invite.invitationId,
                     groupId = invite.groupId,
                     challenge = invite.challenge.copyOf(),
@@ -138,7 +141,7 @@ internal class GroupMembershipPacketDataSource(
             unsignedPacket.copy(memberSignature = signature)
         }
 
-    suspend fun verifyInviteReceived(packet: GroupInviteReceivedPacket): Result<Unit> =
+    suspend fun verifyInviteReceived(packet: GroupInviteReceipt): Result<Unit> =
         groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeInviteReceived(packet),
             signature = packet.memberSignature,
@@ -152,15 +155,16 @@ internal class GroupMembershipPacketDataSource(
         memberIdentity: LocalPublicIdentity,
         memberSigningKeyPair: LocalSigningKeyPair,
         profilePicture: ProfilePictureMetadata = ProfilePictureMetadata()
-    ): Result<GroupJoinRequestPacket> =
+    ): Result<GroupJoinRequest> =
         safeSuspendCall(logFailure = false) {
             check(memberIdentity.signingPublicKey.contentEquals(memberSigningKeyPair.publicKey)) {
                 "Member signing identity does not match the local signing key"
             }
 
             val unsignedPacket =
-                GroupJoinRequestPacket(
+                GroupJoinRequest(
                     packetId = joinRequestPacketId(invitationId),
+                    version = ProtocolVersion.CURRENT,
                     invitationId = invitationId,
                     groupId = groupId,
                     profilePicture = profilePicture,
@@ -179,7 +183,7 @@ internal class GroupMembershipPacketDataSource(
             unsignedPacket.copy(memberSignature = signature)
         }
 
-    suspend fun verifyJoinRequest(packet: GroupJoinRequestPacket): Result<Unit> =
+    suspend fun verifyJoinRequest(packet: GroupJoinRequest): Result<Unit> =
         groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeJoinRequest(packet),
             signature = packet.memberSignature,
@@ -191,11 +195,12 @@ internal class GroupMembershipPacketDataSource(
         groupId: String,
         challenge: ByteArray,
         memberSigningKeyPair: LocalSigningKeyPair
-    ): Result<GroupInviteDeclinedPacket> =
+    ): Result<GroupInviteDecline> =
         safeSuspendCall(logFailure = false) {
             val unsignedPacket =
-                GroupInviteDeclinedPacket(
+                GroupInviteDecline(
                     packetId = declinePacketId(invitationId),
+                    version = ProtocolVersion.CURRENT,
                     invitationId = invitationId,
                     groupId = groupId,
                     challenge = challenge.copyOf(),
@@ -212,7 +217,7 @@ internal class GroupMembershipPacketDataSource(
             unsignedPacket.copy(memberSignature = signature)
         }
 
-    suspend fun verifyDecline(packet: GroupInviteDeclinedPacket): Result<Unit> =
+    suspend fun verifyDecline(packet: GroupInviteDecline): Result<Unit> =
         groupCrypto.verify(
             payload = groupMembershipPayloadMapper.encodeInviteDeclined(packet),
             signature = packet.memberSignature,

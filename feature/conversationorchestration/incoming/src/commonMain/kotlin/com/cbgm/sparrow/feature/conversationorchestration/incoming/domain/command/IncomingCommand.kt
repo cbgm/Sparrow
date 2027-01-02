@@ -11,10 +11,6 @@ import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
 import com.cbgm.sparrow.core.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.core.packet.GroupCreatedPacket
 import com.cbgm.sparrow.core.packet.GroupDescriptionUpdatedPacket
-import com.cbgm.sparrow.core.packet.GroupInviteDeclinedPacket
-import com.cbgm.sparrow.core.packet.GroupInvitePacket
-import com.cbgm.sparrow.core.packet.GroupInviteReceivedPacket
-import com.cbgm.sparrow.core.packet.GroupJoinRequestPacket
 import com.cbgm.sparrow.core.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.core.packet.GroupMemberActivatedPacket
 import com.cbgm.sparrow.core.packet.GroupMemberActivationAcknowledgementPacket
@@ -34,6 +30,10 @@ import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.core.packet.message.MessageOperation
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowCommand
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.OperationConversation
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteReceipt
+import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
 
 /**
  * Every incoming packet job orchestration starts internally, from a runtime observer or another workflow.
@@ -134,28 +134,28 @@ sealed interface IncomingCommand : WorkflowCommand {
         val packet: GroupDescriptionUpdatedPacket
     ) : IncomingCommand
 
-    /** Applies a received [GroupInvitePacket]; started by the packet dispatchers. */
+    /** Applies a received group invite; started by the packet dispatchers. */
     data class ReceiveGroupInvite(
         val context: IncomingPacketContext,
-        val packet: GroupInvitePacket
+        val invite: GroupInvite
     ) : IncomingCommand
 
-    /** Applies a received [GroupInviteDeclinedPacket]; started by the packet dispatchers. */
+    /** Applies a received decline of a group invite; started by the packet dispatchers. */
     data class ReceiveGroupInviteDecline(
         val context: IncomingPacketContext,
-        val packet: GroupInviteDeclinedPacket
+        val decline: GroupInviteDecline
     ) : IncomingCommand
 
-    /** Applies a received [GroupInviteReceivedPacket]; started by the packet dispatchers. */
+    /** Applies a received receipt of a group invite; started by the packet dispatchers. */
     data class ReceiveGroupInviteReceipt(
         val context: IncomingPacketContext,
-        val packet: GroupInviteReceivedPacket
+        val receipt: GroupInviteReceipt
     ) : IncomingCommand
 
-    /** Applies a received [GroupJoinRequestPacket]; started by the packet dispatchers. */
+    /** Applies a received group join request; started by the packet dispatchers. */
     data class ReceiveGroupJoinRequest(
         val context: IncomingPacketContext,
-        val packet: GroupJoinRequestPacket
+        val joinRequest: GroupJoinRequest
     ) : IncomingCommand
 
     /** Applies a received [GroupLeaveRequestPacket]; started by the packet dispatchers. */

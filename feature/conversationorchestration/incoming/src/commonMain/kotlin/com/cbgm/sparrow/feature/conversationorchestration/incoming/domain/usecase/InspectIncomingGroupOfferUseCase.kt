@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
-import com.cbgm.sparrow.core.packet.GroupInvitePacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
 import com.cbgm.sparrow.feature.membership.domain.usecase.InspectIncomingGroupMembershipUseCase
 
@@ -16,11 +16,11 @@ class InspectIncomingGroupOfferUseCase(
 ) {
     suspend operator fun invoke(
         ownerContactId: String,
-        packet: GroupInvitePacket,
+        invite: GroupInvite,
         receivedAtEpochMilliseconds: Long
     ): Result<IncomingMembershipOffer?> =
         safeSuspendCall(logFailure = false) {
-            val offer = inspectIncomingGroupMembership(ownerContactId, packet).getOrThrow()
+            val offer = inspectIncomingGroupMembership(ownerContactId, invite).getOrThrow()
             offer.takeUnless {
                 isContactBlocked(ownerContactId).getOrThrow() ||
                     offer.expiresAtEpochMilliseconds <= receivedAtEpochMilliseconds

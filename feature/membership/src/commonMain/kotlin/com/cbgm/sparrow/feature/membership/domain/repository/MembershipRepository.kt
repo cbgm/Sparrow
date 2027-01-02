@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.membership.domain.repository
 
-import com.cbgm.sparrow.core.packet.GroupInviteDeclinedPacket
-import com.cbgm.sparrow.core.packet.GroupInvitePacket
-import com.cbgm.sparrow.core.packet.GroupInviteReceivedPacket
-import com.cbgm.sparrow.core.packet.GroupJoinRequestPacket
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteReceipt
+import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
@@ -30,12 +30,12 @@ interface MembershipRepository {
 
     suspend fun inspectIncomingOffer(
         peerId: String,
-        packet: GroupInvitePacket
+        invite: GroupInvite
     ): Result<IncomingMembershipOffer>
 
     suspend fun receiveIncomingOffer(
         peerId: String,
-        packet: GroupInvitePacket,
+        invite: GroupInvite,
         receivedAtEpochMilliseconds: Long,
         shouldStage: Boolean,
         localIdentity: LocalGroupIdentity
@@ -49,17 +49,17 @@ interface MembershipRepository {
 
     suspend fun receiveOfferReceipt(
         peerId: String,
-        packet: GroupInviteReceivedPacket
+        receipt: GroupInviteReceipt
     ): Result<MembershipSigningProof?>
 
     suspend fun receiveDecline(
         peerId: String,
-        packet: GroupInviteDeclinedPacket
+        decline: GroupInviteDecline
     ): Result<MembershipDeclineResult?>
 
     suspend fun receiveJoinRequest(
         peerId: String,
-        packet: GroupJoinRequestPacket
+        joinRequest: GroupJoinRequest
     ): Result<MembershipJoinRequest?>
 
     suspend fun confirmJoinIdentity(

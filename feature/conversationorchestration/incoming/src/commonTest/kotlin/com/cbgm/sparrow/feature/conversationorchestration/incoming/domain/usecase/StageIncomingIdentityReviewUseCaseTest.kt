@@ -1,14 +1,14 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
-import com.cbgm.sparrow.core.packet.GroupInviteDeclinedPacket
-import com.cbgm.sparrow.core.packet.GroupInvitePacket
-import com.cbgm.sparrow.core.packet.GroupInviteReceivedPacket
-import com.cbgm.sparrow.core.packet.GroupJoinRequestPacket
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
 import com.cbgm.sparrow.feature.identity.domain.model.PendingRemoteIdentityChange
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
 import com.cbgm.sparrow.feature.identity.domain.usecase.StagePendingRemoteIdentityChangeUseCase
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteReceipt
+import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
@@ -143,12 +143,12 @@ class StageIncomingIdentityReviewUseCaseTest {
 
         override suspend fun inspectIncomingOffer(
             peerId: String,
-            packet: GroupInvitePacket
+            invite: GroupInvite
         ): Result<IncomingMembershipOffer> = error(NOT_USED)
 
         override suspend fun receiveIncomingOffer(
             peerId: String,
-            packet: GroupInvitePacket,
+            invite: GroupInvite,
             receivedAtEpochMilliseconds: Long,
             shouldStage: Boolean,
             localIdentity: LocalGroupIdentity
@@ -160,17 +160,17 @@ class StageIncomingIdentityReviewUseCaseTest {
 
         override suspend fun receiveOfferReceipt(
             peerId: String,
-            packet: GroupInviteReceivedPacket
+            receipt: GroupInviteReceipt
         ): Result<MembershipSigningProof?> = error(NOT_USED)
 
         override suspend fun receiveDecline(
             peerId: String,
-            packet: GroupInviteDeclinedPacket
+            decline: GroupInviteDecline
         ): Result<MembershipDeclineResult?> = error(NOT_USED)
 
         override suspend fun receiveJoinRequest(
             peerId: String,
-            packet: GroupJoinRequestPacket
+            joinRequest: GroupJoinRequest
         ): Result<MembershipJoinRequest?> = error(NOT_USED)
 
         override suspend fun confirmJoinIdentity(
