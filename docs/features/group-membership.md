@@ -13,12 +13,12 @@
 
 State/protocol/security:
 
-- `GroupMembershipStateMachine`
-- `GroupMembershipLock`
-- `GroupMembershipPacketProtocol`
-- `GroupMembershipPayloadEncoder`
+- `GroupMembershipStatusMapper`
+- `GroupMembershipLockDataSource`
+- `GroupMembershipPacketDataSource`
+- `GroupMembershipPayloadMapper`
 - `GroupSecurityRepositoryImpl`
-- `GroupWelcomeSecurity`
+- `GroupWelcomeSecurityDataSource`
 
 Repositories/datasources:
 
@@ -74,7 +74,7 @@ A member whose new keys (for example after installing Sparrow anew) wait for the
 
 Swiping an active member offers the same button for the group details (`GroupAdministrationCommand.ResendGroupDetails`, `ResendGroupDetailsWorkflow`): name, description, picture and pinned message go to that member again, as when it joined, without entering the chat history.
 
-A pinned message travels as a snapshot of its parts, because a member who joined later never received the message itself. When the pin packet is created (`EncryptedGroupPinPacketCodec`), the snapshot is completed from the stored message: `LoadPinnableMessagePartsUseCase` reads its parts and the content of its contact cards and locations through attachments' use cases and passes them to the codec (`completePinnedContent`): pictures, videos, files and voice messages carry their blob reference, contact cards and locations their content itself (`ContactDto.displayName`/`phoneNumber`, `LocationDto.latitude`/`longitude`), even when a blob reference exists, since the blob may be gone at its node by the time a member joins. A card or location that still cannot be loaded says so instead of loading forever. A member without the message downloads a pinned blob with that reference, which the pinned part's UI source carries (`MessagePartSourceUi.GroupPin.blob`, `MessageAttachmentDataSource`).
+A pinned message travels as a snapshot of its parts, because a member who joined later never received the message itself. When the pin packet is created (`GroupPinPacketRepositoryImpl`), the snapshot is completed from the stored message: `LoadPinnableMessagePartsUseCase` reads its parts and the content of its contact cards and locations through attachments' use cases and passes them to the codec (`completePinnedContent`): pictures, videos, files and voice messages carry their blob reference, contact cards and locations their content itself (`ContactDto.displayName`/`phoneNumber`, `LocationDto.latitude`/`longitude`), even when a blob reference exists, since the blob may be gone at its node by the time a member joins. A card or location that still cannot be loaded says so instead of loading forever. A member without the message downloads a pinned blob with that reference, which the pinned part's UI source carries (`MessagePartSourceUi.GroupPin.blob`, `MessageAttachmentDataSource`).
 
 Pins sent before this lacked that content. At every start an admin's device completes such pins (`CompletePinnedContentUseCase`, `GroupPinRepository.completeParts`) and sends them again under the same version; a member replaces its stored snapshot with the same version of the same message (`PinnedPartContentPolicy.refreshes`). Nobody has to do anything.
 
@@ -135,6 +135,24 @@ Message/metadata authorization:
 - `GetGroupPinSenderSigningKeyUseCase`
 - `GetGroupCurrentEpochUseCase`
 
+## Pending group packets
+
+Membership never queues into messaging's outbox itself. Every packet it signs (handshakes, acknowledgements,
+welcomes, leave requests, removals, phone number changes, deletions) is saved in `pending_group_packets` by
+`PendingGroupPacketLocalDataSource`, in the same step (for a key rotation: the same database transaction) as the
+state change it belongs to. `PendingGroupPacketForwarder` in `:feature:conversationorchestration:membership`
+moves each one into the outbox and deletes it afterwards; a stop in between only queues it again, which the outbox
+ignores because the packet ID is already there.
+
+Membership does not know packets. Every group message it sends is its own `OutgoingGroupMessage`: the handshake
+(`GroupInvite`, `GroupInviteReceipt`, `GroupJoinRequest`, `GroupInviteDecline`), the epoch (`GroupWelcome`,
+`GroupMemberActivation`, `GroupMemberActivationAcknowledgement`, `GroupReadyAcknowledgement`) and the lifecycle
+(`GroupLeaveRequest`, `GroupMemberRemoval`, `GroupMemberPhoneNumberChange`, `GroupConversationDeletion`). It is saved
+in the row's `message` column and signed with `GroupMembershipPayloadMapper`, which also builds the associated data
+and signature payload of encrypted group messages (`EncryptedGroupMessage`). The forwarder turns each message into its
+packet; incoming packets are turned into the same models in `:feature:conversationorchestration:incoming` before
+Membership sees them. `encodedPacket` is only read for rows saved by an older version.
+
 ## Membership result stream
 
 `ObserveMembershipResultsUseCase` exposes durable domain results. `MembershipResultObserver` in `:feature:conversationorchestration:membership` consumes them and runs `HandleMembershipResultWorkflow` (for `ACTIVE`: `ResolveMemberName -> LoadEpoch -> AddParticipant -> FlushQueuedMessages`). This replaces cross-feature repository calls/coordinators.
@@ -164,5 +182,5 @@ A title, description, avatar, pin or unpin is saved locally first, marked as not
 - **Rotation and welcomes commit together.** `GroupEpochSecurityDataSource.rotateOwnedGroup` stores the new epoch and queues its welcomes in one database transaction (`DatabaseTransactionRunner`), so no member is left without the new key after a crash or a failed enqueue.
 - **Welcomes install one epoch at a time.** A welcome that skips an epoch waits (`GroupPacketEpochPolicy`) until the welcome before it is installed, the same way early group messages wait for their epoch.
 - **The previous epoch stays readable.** The previous epoch's key is kept, and a message of that epoch is accepted from a sender who is still a member of the current epoch. A removed member cannot use the old key.
-- **No key outlives the membership.** Leaving or deleting a group deletes its keys from `GroupKeyStore`. An admin who leaves generates the epoch it leaves with, so the first admin named in that welcome rotates once more right away (`RotateGroupKeyAfterAdminLeftUseCase`).
+- **No key outlives the membership.** Leaving or deleting a group deletes its keys from `GroupKeyLocalDataSource`. An admin who leaves generates the epoch it leaves with, so the first admin named in that welcome rotates once more right away (`RotateGroupKeyAfterAdminLeftUseCase`).
 - **Two admins at the same moment.** If two admins change the group at once, both sign their own version of the next epoch. Every device keeps the version signed with the lower signing key (`ConcurrentGroupEpochPolicy`); `group_security_states.epochSignerSigningPublicKey` records who signed the installed epoch. The losing version is refused and dropped; a device on it switches to the winning one, which is checked against the epoch both started from. The losing change is not applied again: its admin sees "Your change could not be applied because another admin changed the group at the same time" in the chat (`LOCAL_GROUP_CHANGE_DROPPED`) and can repeat it. Messages encrypted with the losing key in that moment cannot be read by members on the winning key.

@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.domain.usecase
 
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRepository
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 
 class AcknowledgeMailboxEnvelopeUseCase(
     private val repository: MailboxRepository

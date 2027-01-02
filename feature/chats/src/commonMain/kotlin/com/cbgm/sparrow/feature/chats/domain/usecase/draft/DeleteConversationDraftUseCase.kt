@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.chats.domain.usecase.draft
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.chats.domain.repository.draft.ConversationDraftRepository
 import com.cbgm.sparrow.feature.media.domain.model.VisualMediaSelection
 import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFileUseCase
@@ -15,11 +16,11 @@ class DeleteConversationDraftUseCase(
     private val logger = SparrowLog.withTag("DeleteConversationDraftUseCase")
 
     suspend operator fun invoke(conversationId: String): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             deletePollDraft(conversationId).getOrThrow()
             val draft = drafts.find(conversationId).getOrThrow()
             drafts.discard(conversationId).getOrThrow()
-            if (draft == null) return@runCatching
+            if (draft == null) return@safeSuspendCall
             val paths =
                 draft.media.flatMap { item ->
                     listOfNotNull(item.localFilePath, (item as? VisualMediaSelection)?.thumbnailFilePath)

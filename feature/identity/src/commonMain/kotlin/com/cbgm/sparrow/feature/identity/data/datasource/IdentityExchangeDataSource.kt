@@ -1,15 +1,21 @@
 package com.cbgm.sparrow.feature.identity.data.datasource
 
+import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.crypto.random.SecureRandomGenerator
+import com.cbgm.sparrow.core.packet.IdentityPacket
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.invitation.ContactInvitationDeclineProtocol
+import com.cbgm.sparrow.core.packet.invitation.ContactInvitationHandshakeProtocol
+import com.cbgm.sparrow.core.packet.invitation.ContactInvitationRequestProtocol
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.IdentityExchangeEntity
-import com.cbgm.sparrow.feature.identity.data.model.IdentityAcceptanceReviewRequiredDtoException
-import com.cbgm.sparrow.feature.identity.data.model.IdentityExchangeBindingDto
-import com.cbgm.sparrow.feature.identity.data.model.IdentityExchangeStage
-import com.cbgm.sparrow.feature.identity.domain.error.InvitationExpiredException
+import com.cbgm.sparrow.feature.identity.data.dto.IdentityAcceptanceReviewRequiredDtoException
+import com.cbgm.sparrow.feature.identity.data.dto.IdentityExchangeBindingDto
+import com.cbgm.sparrow.feature.identity.data.dto.IdentityExchangeStageDto
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
 import com.cbgm.sparrow.feature.identity.domain.model.DirectIdentitySetupMode
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchange
@@ -23,18 +29,11 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityHandshakeState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityPeerState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResultStatus
+import com.cbgm.sparrow.feature.identity.domain.model.InvitationExpiredException
+import com.cbgm.sparrow.feature.identity.domain.model.InviteOutboxState
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.invitation.ContactInvitationDeclineProtocol
-import com.cbgm.sparrow.protocol.invitation.ContactInvitationHandshakeProtocol
-import com.cbgm.sparrow.protocol.invitation.ContactInvitationRequestProtocol
-import com.cbgm.sparrow.protocol.outbox.OutboxStatus
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.packet.IdentityPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
+import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
+import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -52,7 +51,7 @@ internal class IdentityExchangeDataSource(
     private val invitationRequestProtocol: ContactInvitationRequestProtocol,
     private val invitationHandshakeProtocol: ContactInvitationHandshakeProtocol,
     private val invitationDeclineProtocol: ContactInvitationDeclineProtocol,
-    private val protocolOutbox: ProtocolOutbox,
+    private val pendingIdentityPacketLocalDataSource: PendingIdentityPacketLocalDataSource,
     private val identitySetupModeDataSource: DirectIdentitySetupModeLocalDataSource,
     private val approvedReconnections: ApprovedIdentityReconnectionDataSource
 ) {
@@ -69,7 +68,8 @@ internal class IdentityExchangeDataSource(
     suspend fun start(
         contactId: String,
         invitationSenderLabel: String,
-        profilePicture: ProfilePictureMetadata
+        profilePicture: ProfilePictureMetadata,
+        activeInviteOutboxState: InviteOutboxState?
     ): Result<IdentityExchange?> =
         safeSuspendCall {
             require(contactId.isNotBlank()) {
@@ -91,23 +91,23 @@ internal class IdentityExchangeDataSource(
                     if (!isBoundToLocalIdentity(activeInvitation, localIdentity)) {
                         store.upsert(
                             activeInvitation.copy(
-                                stage = IdentityExchangeStage.FAILED.name,
+                                stage = IdentityExchangeStageDto.FAILED.name,
                                 updatedAtEpochMilliseconds = now,
                                 lastError = "Handshake belongs to a previous local identity"
                             )
                         )
                     } else if (activeInvitation.expiresAtEpochMilliseconds > now) {
-                        if (resumeActiveHandshake(activeInvitation, profilePicture)) {
+                        if (resumeActiveHandshake(activeInvitation, profilePicture, activeInviteOutboxState)) {
                             return@withLock activeInvitation
                                 .takeIf { invitation ->
                                     invitation.direction == IdentityExchangeDirection.OUTGOING.name &&
-                                        invitation.stage == IdentityExchangeStage.OUTGOING_CHALLENGE_SENT.name
+                                        invitation.stage == IdentityExchangeStageDto.OUTGOING_CHALLENGE_SENT.name
                                 }?.toLifecycleRecord()
                         }
 
                         store.upsert(
                             activeInvitation.copy(
-                                stage = IdentityExchangeStage.FAILED.name,
+                                stage = IdentityExchangeStageDto.FAILED.name,
                                 updatedAtEpochMilliseconds = now,
                                 lastError = "Handshake was superseded by a fresh invitation"
                             )
@@ -115,7 +115,7 @@ internal class IdentityExchangeDataSource(
                     } else {
                         store.upsert(
                             activeInvitation.copy(
-                                stage = IdentityExchangeStage.CLOSED.name,
+                                stage = IdentityExchangeStageDto.CLOSED.name,
                                 updatedAtEpochMilliseconds = now,
                                 lastError = "Invitation expired"
                             )
@@ -144,7 +144,7 @@ internal class IdentityExchangeDataSource(
                         exchangeId = invitationId,
                         contactId = contactId,
                         direction = IdentityExchangeDirection.OUTGOING.name,
-                        stage = IdentityExchangeStage.OUTGOING_CHALLENGE_SENT.name,
+                        stage = IdentityExchangeStageDto.OUTGOING_CHALLENGE_SENT.name,
                         // Local contact labels belong to Contacts/Invite, not Identity.
                         remoteDisplayName = null,
                         inviteChallenge = challenge.copyOf(),
@@ -161,10 +161,10 @@ internal class IdentityExchangeDataSource(
                     )
                 store.upsert(storedInvitation)
 
-                enqueueOrResend(contactId, packet).getOrElse { error ->
+                pendingIdentityPacketLocalDataSource.saveOrResend(contactId, packet).getOrElse { error ->
                     store.upsert(
                         requireNotNull(store.findById(invitationId)).copy(
-                            stage = IdentityExchangeStage.FAILED.name,
+                            stage = IdentityExchangeStageDto.FAILED.name,
                             updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
                             lastError = error.message
                         )
@@ -180,7 +180,7 @@ internal class IdentityExchangeDataSource(
         safeSuspendCall {
             require(peerId.isNotBlank()) { "Peer ID must not be blank" }
             val localIdentity = localPublicIdentitySource.getLocalPublicIdentity().getOrThrow()
-            protocolOutbox.enqueue(
+            pendingIdentityPacketLocalDataSource.save(
                 contactId = peerId,
                 packet = IdentityPacket(
                     packetId = IdGenerator.generate(),
@@ -243,18 +243,18 @@ internal class IdentityExchangeDataSource(
 
                 // An acceptance given in time stays valid: it is resent, even after the invitation's lifetime.
                 if (
-                    invitation.stage == IdentityExchangeStage.ACCEPTANCE_SENT.name ||
-                    invitation.stage == IdentityExchangeStage.WAITING_FOR_READY.name
+                    invitation.stage == IdentityExchangeStageDto.ACCEPTANCE_SENT.name ||
+                    invitation.stage == IdentityExchangeStageDto.WAITING_FOR_READY.name
                 ) {
                     queueAcceptanceReplay(invitation, profilePicture)
                     return@withLock
                 }
-                if (invitation.stage == IdentityExchangeStage.MUTUAL_UNVERIFIED.name) {
+                if (invitation.stage == IdentityExchangeStageDto.MUTUAL_UNVERIFIED.name) {
                     return@withLock
                 }
 
                 ensureNotExpired(invitation)
-                requireState(invitation, IdentityExchangeStage.INCOMING_CHALLENGE_RECEIVED)
+                requireState(invitation, IdentityExchangeStageDto.INCOMING_CHALLENGE_RECEIVED)
 
                 val localIdentity = localPublicIdentitySource.getLocalPublicIdentity().getOrThrow()
                 val signingKeyPair = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
@@ -277,7 +277,7 @@ internal class IdentityExchangeDataSource(
 
                 store.upsert(
                     invitation.copy(
-                        stage = IdentityExchangeStage.ACCEPTANCE_SENT.name,
+                        stage = IdentityExchangeStageDto.ACCEPTANCE_SENT.name,
                         responseChallenge = responseChallenge.copyOf(),
                         acceptedAtEpochMilliseconds = now,
                         updatedAtEpochMilliseconds = now,
@@ -286,10 +286,10 @@ internal class IdentityExchangeDataSource(
                         localSigningPublicKey = localIdentity.signingPublicKey.copyOf()
                     )
                 )
-                enqueueOrResend(invitation.contactId, packet).getOrElse { error ->
+                pendingIdentityPacketLocalDataSource.saveOrResend(invitation.contactId, packet).getOrElse { error ->
                     store.upsert(
                         requireNotNull(store.findById(invitationId)).copy(
-                            stage = IdentityExchangeStage.ACCEPTANCE_SENT.name,
+                            stage = IdentityExchangeStageDto.ACCEPTANCE_SENT.name,
                             updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
                             lastError = error.message
                         )
@@ -300,7 +300,7 @@ internal class IdentityExchangeDataSource(
                 // keys. Only a verified readiness/acknowledgement can mark mutual.
                 store.upsert(
                     requireNotNull(store.findById(invitationId)).copy(
-                        stage = IdentityExchangeStage.WAITING_FOR_READY.name,
+                        stage = IdentityExchangeStageDto.WAITING_FOR_READY.name,
                         updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds()
                     )
                 )
@@ -311,17 +311,19 @@ internal class IdentityExchangeDataSource(
         safeSuspendCall {
             mutex.withLock {
                 val invitation = requireInvitation(invitationId, IdentityExchangeDirection.INCOMING)
-                if (invitation.stage == IdentityExchangeStage.CLOSED.name) {
-                    resendPersistedPacket(declinedPacketId(invitation.exchangeId))
+                if (invitation.stage == IdentityExchangeStageDto.CLOSED.name) {
+                    pendingIdentityPacketLocalDataSource
+                        .resend(invitation.contactId, declinedPacketId(invitation.exchangeId))
+                        .getOrThrow()
                     return@withLock
                 }
                 // A previously displayed invitation can be declined after its exchange
                 // has already been revoked. Never send an obsolete decline or overwrite
                 // the revocation with CLOSED; the revoked exchange remains terminal.
-                if (invitation.stage == IdentityExchangeStage.EXCHANGE_INVALIDATED.persistedValue) {
+                if (invitation.stage == IdentityExchangeStageDto.EXCHANGE_INVALIDATED.persistedValue) {
                     return@withLock
                 }
-                requireState(invitation, IdentityExchangeStage.INCOMING_CHALLENGE_RECEIVED)
+                requireState(invitation, IdentityExchangeStageDto.INCOMING_CHALLENGE_RECEIVED)
 
                 val signingKeyPair = localSigningKeyPairSource.getSigningKeyPair().getOrThrow()
                 val now = SystemClock.nowEpochMilliseconds()
@@ -332,10 +334,10 @@ internal class IdentityExchangeDataSource(
                     signingKeyPair = signingKeyPair
                 ).getOrThrow()
 
-                enqueueOrResend(invitation.contactId, packet).getOrElse { error ->
+                pendingIdentityPacketLocalDataSource.saveOrResend(invitation.contactId, packet).getOrElse { error ->
                     store.upsert(
                         invitation.copy(
-                            stage = IdentityExchangeStage.FAILED.name,
+                            stage = IdentityExchangeStageDto.FAILED.name,
                             updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
                             lastError = error.message
                         )
@@ -344,7 +346,7 @@ internal class IdentityExchangeDataSource(
                 }
                 store.upsert(
                     invitation.copy(
-                        stage = IdentityExchangeStage.CLOSED.name,
+                        stage = IdentityExchangeStageDto.CLOSED.name,
                         updatedAtEpochMilliseconds = now,
                         lastError = null
                     )
@@ -366,13 +368,13 @@ internal class IdentityExchangeDataSource(
                     ) ?: return@withLock
 
                 val state =
-                    IdentityExchangeStage.entries.firstOrNull { candidate ->
+                    IdentityExchangeStageDto.entries.firstOrNull { candidate ->
                         candidate.persistedValue == invitation.stage
                     } ?: return@withLock
 
                 when {
                     invitation.direction == IdentityExchangeDirection.INCOMING.name &&
-                        state == IdentityExchangeStage.INCOMING_CHALLENGE_RECEIVED -> {
+                        state == IdentityExchangeStageDto.INCOMING_CHALLENGE_RECEIVED -> {
                         queueDecline(
                             contactId = invitation.contactId,
                             invitationId = invitation.exchangeId,
@@ -381,7 +383,7 @@ internal class IdentityExchangeDataSource(
 
                         store.upsert(
                             invitation.copy(
-                                stage = IdentityExchangeStage.CLOSED.name,
+                                stage = IdentityExchangeStageDto.CLOSED.name,
                                 updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
                                 lastError = "Manual identity exchange selected"
                             )
@@ -389,10 +391,10 @@ internal class IdentityExchangeDataSource(
                     }
 
                     invitation.direction == IdentityExchangeDirection.OUTGOING.name &&
-                        state == IdentityExchangeStage.OUTGOING_CHALLENGE_SENT -> {
+                        state == IdentityExchangeStageDto.OUTGOING_CHALLENGE_SENT -> {
                         store.upsert(
                             invitation.copy(
-                                stage = IdentityExchangeStage.CLOSED.name,
+                                stage = IdentityExchangeStageDto.CLOSED.name,
                                 updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
                                 lastError = "Manual identity exchange selected"
                             )
@@ -426,15 +428,15 @@ internal class IdentityExchangeDataSource(
             require(peerId.isNotBlank()) { "Peer ID must not be blank" }
             mutex.withLock {
                 store.findLatestForContact(peerId)?.let { exchange ->
-                    val stage = IdentityExchangeStage.entries.firstOrNull { it.persistedValue == exchange.stage }
+                    val stage = IdentityExchangeStageDto.entries.firstOrNull { it.persistedValue == exchange.stage }
                         ?: error("Unknown identity exchange state: ${exchange.stage}")
                     val phase = when {
-                        stage == IdentityExchangeStage.EXCHANGE_INVALIDATED ->
+                        stage == IdentityExchangeStageDto.EXCHANGE_INVALIDATED ->
                             IdentityExchangeClosurePhase.ALREADY_CLOSED
-                        stage == IdentityExchangeStage.CLOSED || stage == IdentityExchangeStage.FAILED ->
+                        stage == IdentityExchangeStageDto.CLOSED || stage == IdentityExchangeStageDto.FAILED ->
                             IdentityExchangeClosurePhase.TERMINAL
                         exchange.direction == IdentityExchangeDirection.INCOMING.name &&
-                            stage == IdentityExchangeStage.INCOMING_CHALLENGE_RECEIVED ->
+                            stage == IdentityExchangeStageDto.INCOMING_CHALLENGE_RECEIVED ->
                             IdentityExchangeClosurePhase.INCOMING_PENDING
                         else -> IdentityExchangeClosurePhase.ACTIVE
                     }
@@ -457,10 +459,10 @@ internal class IdentityExchangeDataSource(
                 val latest = store.findLatestForContact(peerId)
                     ?: error("Identity exchange was not found for peer: $peerId")
                 check(latest.exchangeId == exchangeId) { "A newer identity exchange superseded $exchangeId" }
-                if (latest.stage != IdentityExchangeStage.EXCHANGE_INVALIDATED.persistedValue) {
+                if (latest.stage != IdentityExchangeStageDto.EXCHANGE_INVALIDATED.persistedValue) {
                     store.upsert(
                         latest.copy(
-                            stage = IdentityExchangeStage.EXCHANGE_INVALIDATED.persistedValue,
+                            stage = IdentityExchangeStageDto.EXCHANGE_INVALIDATED.persistedValue,
                             updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
                             lastError = null
                         )
@@ -543,7 +545,7 @@ internal class IdentityExchangeDataSource(
                         if (activeInvitation.expiresAtEpochMilliseconds <= context.receivedAtEpochMilliseconds) {
                             store.upsert(
                                 activeInvitation.copy(
-                                    stage = IdentityExchangeStage.CLOSED.name,
+                                    stage = IdentityExchangeStageDto.CLOSED.name,
                                     updatedAtEpochMilliseconds = context.receivedAtEpochMilliseconds,
                                     lastError = "Invitation expired"
                                 )
@@ -588,7 +590,7 @@ internal class IdentityExchangeDataSource(
                         exchangeId = offer.exchangeId,
                         contactId = contactId,
                         direction = IdentityExchangeDirection.INCOMING.name,
-                        stage = IdentityExchangeStage.INCOMING_CHALLENGE_RECEIVED.name,
+                        stage = IdentityExchangeStageDto.INCOMING_CHALLENGE_RECEIVED.name,
                         remoteDisplayName = null,
                         inviteChallenge = offer.inviteChallenge.copyOf(),
                         responseChallenge = null,
@@ -672,9 +674,9 @@ internal class IdentityExchangeDataSource(
                     }
 
                     when (existing.stage) {
-                        IdentityExchangeStage.MUTUAL_UNVERIFIED.name -> return@withLock
-                        IdentityExchangeStage.ACCEPTANCE_SENT.name,
-                        IdentityExchangeStage.WAITING_FOR_READY.name -> {
+                        IdentityExchangeStageDto.MUTUAL_UNVERIFIED.name -> return@withLock
+                        IdentityExchangeStageDto.ACCEPTANCE_SENT.name,
+                        IdentityExchangeStageDto.WAITING_FOR_READY.name -> {
                             queueAcceptanceReplay(
                                 existing.copy(
                                     localEncryptionPublicKey = localIdentity.encryptionPublicKey.copyOf(),
@@ -684,8 +686,8 @@ internal class IdentityExchangeDataSource(
                             )
                             return@withLock
                         }
-                        IdentityExchangeStage.EXCHANGE_INVALIDATED.persistedValue,
-                        IdentityExchangeStage.INCOMING_CHALLENGE_RECEIVED.name -> Unit
+                        IdentityExchangeStageDto.EXCHANGE_INVALIDATED.persistedValue,
+                        IdentityExchangeStageDto.INCOMING_CHALLENGE_RECEIVED.name -> Unit
                         else -> error(
                             "Approved identity invitation cannot resume from state ${existing.stage}"
                         )
@@ -727,7 +729,7 @@ internal class IdentityExchangeDataSource(
                     exchangeId = offer.exchangeId,
                     contactId = contactId,
                     direction = IdentityExchangeDirection.INCOMING.name,
-                    stage = IdentityExchangeStage.ACCEPTANCE_SENT.name,
+                    stage = IdentityExchangeStageDto.ACCEPTANCE_SENT.name,
                     remoteDisplayName = existing?.remoteDisplayName,
                     inviteChallenge = offer.inviteChallenge.copyOf(),
                     responseChallenge = responseChallenge.copyOf(),
@@ -744,7 +746,7 @@ internal class IdentityExchangeDataSource(
                 // Persist the response challenge before transport. A retry can only
                 // resend this same acceptance; it cannot mint another normal invite.
                 store.upsert(accepted)
-                enqueueOrResend(contactId, packet).getOrElse { error ->
+                pendingIdentityPacketLocalDataSource.saveOrResend(contactId, packet).getOrElse { error ->
                     store.upsert(
                         accepted.copy(
                             updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
@@ -755,7 +757,7 @@ internal class IdentityExchangeDataSource(
                 }
                 store.upsert(
                     accepted.copy(
-                        stage = IdentityExchangeStage.WAITING_FOR_READY.name,
+                        stage = IdentityExchangeStageDto.WAITING_FOR_READY.name,
                         updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
                         lastError = null
                     )
@@ -814,7 +816,7 @@ internal class IdentityExchangeDataSource(
                     // The signed packet is checked by orchestration BEFORE this use case.
                     // Only a still-current outgoing challenge may be presented for manual
                     // review. Never stage a replay of a superseded or terminal exchange.
-                    requireState(invitation, IdentityExchangeStage.OUTGOING_CHALLENGE_SENT)
+                    requireState(invitation, IdentityExchangeStageDto.OUTGOING_CHALLENGE_SENT)
                     ensureNotExpired(invitation)
                     throw IdentityAcceptanceReviewRequiredDtoException(
                         peerId = invitation.contactId,
@@ -822,7 +824,7 @@ internal class IdentityExchangeDataSource(
                     )
                 }
 
-                if (invitation.stage == IdentityExchangeStage.MUTUAL_UNVERIFIED.name) {
+                if (invitation.stage == IdentityExchangeStageDto.MUTUAL_UNVERIFIED.name) {
                     check(invitation.responseChallenge?.contentEquals(acceptance.responseChallenge) == true) {
                         "Acceptance replay changed its response challenge"
                     }
@@ -842,7 +844,7 @@ internal class IdentityExchangeDataSource(
                     return@withLock
                 }
 
-                requireState(invitation, IdentityExchangeStage.OUTGOING_CHALLENGE_SENT)
+                requireState(invitation, IdentityExchangeStageDto.OUTGOING_CHALLENGE_SENT)
 
                 if (acceptance.autoSharesIdentity) {
                     remoteIdentityDataSource.stage(
@@ -874,7 +876,7 @@ internal class IdentityExchangeDataSource(
 
                 store.upsert(
                     invitation.copy(
-                        stage = IdentityExchangeStage.MUTUAL_UNVERIFIED.name,
+                        stage = IdentityExchangeStageDto.MUTUAL_UNVERIFIED.name,
                         responseChallenge = acceptance.responseChallenge.copyOf(),
                         remoteEncryptionPublicKey = acceptance.responderEncryptionPublicKey.copyOf(),
                         remoteSigningPublicKey = acceptance.responderSigningPublicKey.copyOf(),
@@ -919,13 +921,13 @@ internal class IdentityExchangeDataSource(
                     "Ready sender signing key does not match the invitation"
                 }
 
-                if (invitation.stage == IdentityExchangeStage.MUTUAL_UNVERIFIED.name) {
+                if (invitation.stage == IdentityExchangeStageDto.MUTUAL_UNVERIFIED.name) {
                     return@withLock
                 }
 
                 check(
-                    invitation.stage == IdentityExchangeStage.ACCEPTANCE_SENT.name ||
-                        invitation.stage == IdentityExchangeStage.WAITING_FOR_READY.name
+                    invitation.stage == IdentityExchangeStageDto.ACCEPTANCE_SENT.name ||
+                        invitation.stage == IdentityExchangeStageDto.WAITING_FOR_READY.name
                 ) {
                     "Ready confirmation cannot be applied from state ${invitation.stage}"
                 }
@@ -940,7 +942,7 @@ internal class IdentityExchangeDataSource(
 
                 store.upsert(
                     invitation.copy(
-                        stage = IdentityExchangeStage.MUTUAL_UNVERIFIED.name,
+                        stage = IdentityExchangeStageDto.MUTUAL_UNVERIFIED.name,
                         updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
                         lastError = null,
                         localEncryptionPublicKey = localIdentity.encryptionPublicKey.copyOf(),
@@ -991,10 +993,10 @@ internal class IdentityExchangeDataSource(
                     // proves it answers this invitation, so the invitation ends; the new keys are no proof of the
                     // contact's identity and are not stored. Retrying could never succeed.
                     logger.info { "Invitation $exchangeId declined by a new installation of the contact" }
-                    if (invitation.stage != IdentityExchangeStage.CLOSED.name) {
+                    if (invitation.stage != IdentityExchangeStageDto.CLOSED.name) {
                         store.upsert(
                             invitation.copy(
-                                stage = IdentityExchangeStage.CLOSED.name,
+                                stage = IdentityExchangeStageDto.CLOSED.name,
                                 updatedAtEpochMilliseconds = receivedAtEpochMilliseconds,
                                 lastError = REMOTE_DECLINED_RESULT_MARKER
                             )
@@ -1003,17 +1005,17 @@ internal class IdentityExchangeDataSource(
                     return@withLock
                 }
 
-                if (invitation.stage == IdentityExchangeStage.CLOSED.name) {
+                if (invitation.stage == IdentityExchangeStageDto.CLOSED.name) {
                     check(invitation.remoteSigningPublicKey.contentEquals(remoteSigningPublicKey)) {
                         "Decline replay changed its signing key"
                     }
                     return@withLock
                 }
 
-                requireState(invitation, IdentityExchangeStage.OUTGOING_CHALLENGE_SENT)
+                requireState(invitation, IdentityExchangeStageDto.OUTGOING_CHALLENGE_SENT)
                 store.upsert(
                     invitation.copy(
-                        stage = IdentityExchangeStage.CLOSED.name,
+                        stage = IdentityExchangeStageDto.CLOSED.name,
                         remoteSigningPublicKey = remoteSigningPublicKey.copyOf(),
                         updatedAtEpochMilliseconds = receivedAtEpochMilliseconds,
                         lastError = REMOTE_DECLINED_RESULT_MARKER
@@ -1057,10 +1059,10 @@ internal class IdentityExchangeDataSource(
                 check(exchange.remoteSigningPublicKey.contentEquals(expectedSigningPublicKey)) {
                     "Authorization revocation signing key does not match the contact identity"
                 }
-                if (exchange.stage != IdentityExchangeStage.EXCHANGE_INVALIDATED.persistedValue) {
+                if (exchange.stage != IdentityExchangeStageDto.EXCHANGE_INVALIDATED.persistedValue) {
                     store.upsert(
                         exchange.copy(
-                            stage = IdentityExchangeStage.EXCHANGE_INVALIDATED.persistedValue,
+                            stage = IdentityExchangeStageDto.EXCHANGE_INVALIDATED.persistedValue,
                             updatedAtEpochMilliseconds = atEpochMilliseconds,
                             lastError = null
                         )
@@ -1142,9 +1144,9 @@ internal class IdentityExchangeDataSource(
         // The newest exchange is selected by creation time in IdentityExchangeDao.
         val authorizationIsCurrent =
             latestInvitation != null &&
-                latestAuthorizationEvent?.stage == IdentityExchangeStage.MUTUAL_UNVERIFIED.name &&
+                latestAuthorizationEvent?.stage == IdentityExchangeStageDto.MUTUAL_UNVERIFIED.name &&
                 latestAuthorizationEvent.exchangeId == latestInvitation.exchangeId &&
-                latestInvitation.stage == IdentityExchangeStage.MUTUAL_UNVERIFIED.name
+                latestInvitation.stage == IdentityExchangeStageDto.MUTUAL_UNVERIFIED.name
 
         if (authorizationIsCurrent) {
             return IdentityHandshakeState.MUTUAL_UNVERIFIED
@@ -1153,12 +1155,26 @@ internal class IdentityExchangeDataSource(
         return latestInvitation?.stage.toIdentityHandshakeStateOrNull()
     }
 
-    private suspend fun resumeActiveHandshake(invitation: IdentityExchangeEntity, profilePicture: ProfilePictureMetadata): Boolean {
+    /** The packet ID of the contact's outgoing invite that still waits for an answer, if there is one. */
+    suspend fun findActiveInvitePacketId(contactId: String): Result<String?> =
+        safeSuspendCall(logFailure = false) {
+            store.findActiveForContact(contactId, TERMINAL_STATES)
+                ?.takeIf { invitation ->
+                    invitation.direction == IdentityExchangeDirection.OUTGOING.name &&
+                        invitation.stage == IdentityExchangeStageDto.OUTGOING_CHALLENGE_SENT.name
+                }?.let { invitation -> invitePacketId(invitation.exchangeId) }
+        }
+
+    private suspend fun resumeActiveHandshake(
+        invitation: IdentityExchangeEntity,
+        profilePicture: ProfilePictureMetadata,
+        activeInviteOutboxState: InviteOutboxState?
+    ): Boolean {
         if (
             invitation.direction == IdentityExchangeDirection.INCOMING.name &&
             (
-                invitation.stage == IdentityExchangeStage.ACCEPTANCE_SENT.name ||
-                    invitation.stage == IdentityExchangeStage.WAITING_FOR_READY.name
+                invitation.stage == IdentityExchangeStageDto.ACCEPTANCE_SENT.name ||
+                    invitation.stage == IdentityExchangeStageDto.WAITING_FOR_READY.name
             )
         ) {
             queueAcceptanceReplay(invitation, profilePicture)
@@ -1167,11 +1183,12 @@ internal class IdentityExchangeDataSource(
 
         if (
             invitation.direction == IdentityExchangeDirection.OUTGOING.name &&
-            invitation.stage == IdentityExchangeStage.OUTGOING_CHALLENGE_SENT.name
+            invitation.stage == IdentityExchangeStageDto.OUTGOING_CHALLENGE_SENT.name
         ) {
             val packetId = invitePacketId(invitation.exchangeId)
-            val outboxItem = protocolOutbox.findByPacketId(packetId).getOrThrow()
-            return when (outboxItem?.status) {
+            if (pendingIdentityPacketLocalDataSource.contains(packetId)) return true
+            val status = activeInviteOutboxState?.takeIf { state -> state.packetId == packetId }?.status
+            return when (status) {
                 OutboxStatus.PENDING,
                 OutboxStatus.PROCESSING -> true
 
@@ -1191,11 +1208,11 @@ internal class IdentityExchangeDataSource(
 
     private suspend fun recoverIncomingInviteReplay(invitation: IdentityExchangeEntity, profilePicture: ProfilePictureMetadata) {
         when (invitation.stage) {
-            IdentityExchangeStage.ACCEPTANCE_SENT.name,
-            IdentityExchangeStage.WAITING_FOR_READY.name ->
+            IdentityExchangeStageDto.ACCEPTANCE_SENT.name,
+            IdentityExchangeStageDto.WAITING_FOR_READY.name ->
                 queueAcceptanceReplay(invitation, profilePicture)
 
-            IdentityExchangeStage.CLOSED.name ->
+            IdentityExchangeStageDto.CLOSED.name ->
                 queueDecline(
                     contactId = invitation.contactId,
                     invitationId = invitation.exchangeId,
@@ -1229,10 +1246,10 @@ internal class IdentityExchangeDataSource(
             signingKeyPair = signingKeyPair,
             autoSharesIdentity = sharesIdentityAutomatically()
         ).getOrThrow()
-        enqueueOrResend(contactId = invitation.contactId, packet = packet).getOrThrow()
+        pendingIdentityPacketLocalDataSource.saveOrResend(contactId = invitation.contactId, packet = packet).getOrThrow()
         store.upsert(
             invitation.copy(
-                stage = IdentityExchangeStage.WAITING_FOR_READY.name,
+                stage = IdentityExchangeStageDto.WAITING_FOR_READY.name,
                 updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
                 lastError = null,
                 localEncryptionPublicKey = localIdentity.encryptionPublicKey.copyOf(),
@@ -1260,35 +1277,16 @@ internal class IdentityExchangeDataSource(
             senderEncryptionPublicKey = localIdentity.encryptionPublicKey,
             signingKeyPair = signingKeyPair
         ).getOrThrow()
-        enqueueOrResend(contactId = contactId, packet = readyPacket).getOrThrow()
-    }
-
-    private suspend fun enqueueOrResend(
-        contactId: String,
-        packet: SparrowPacket
-    ): Result<Unit> =
-        runCatching {
-            val existing = protocolOutbox.findByPacketId(packet.packetId).getOrThrow()
-            if (existing == null) {
-                protocolOutbox.enqueue(contactId, packet).getOrThrow()
-            } else {
-                protocolOutbox.resend(packet.packetId).getOrThrow()
-            }
-        }
-
-    private suspend fun resendPersistedPacket(packetId: String): Boolean {
-        val existing = protocolOutbox.findByPacketId(packetId).getOrThrow() ?: return false
-        protocolOutbox.resend(existing.packetId).getOrThrow()
-        return true
+        pendingIdentityPacketLocalDataSource.saveOrResend(contactId = contactId, packet = readyPacket).getOrThrow()
     }
 
     private fun String?.toIdentityHandshakeStateOrNull(): IdentityHandshakeState? =
         when (this) {
-            IdentityExchangeStage.ACCEPTANCE_SENT.name -> IdentityHandshakeState.ACCEPTANCE_SENT
-            IdentityExchangeStage.WAITING_FOR_READY.name -> IdentityHandshakeState.WAITING_FOR_READY
-            IdentityExchangeStage.MUTUAL_UNVERIFIED.name -> IdentityHandshakeState.MUTUAL_UNVERIFIED
-            IdentityExchangeStage.EXCHANGE_INVALIDATED.persistedValue -> IdentityHandshakeState.EXCHANGE_INVALIDATED
-            IdentityExchangeStage.FAILED.name -> IdentityHandshakeState.FAILED
+            IdentityExchangeStageDto.ACCEPTANCE_SENT.name -> IdentityHandshakeState.ACCEPTANCE_SENT
+            IdentityExchangeStageDto.WAITING_FOR_READY.name -> IdentityHandshakeState.WAITING_FOR_READY
+            IdentityExchangeStageDto.MUTUAL_UNVERIFIED.name -> IdentityHandshakeState.MUTUAL_UNVERIFIED
+            IdentityExchangeStageDto.EXCHANGE_INVALIDATED.persistedValue -> IdentityHandshakeState.EXCHANGE_INVALIDATED
+            IdentityExchangeStageDto.FAILED.name -> IdentityHandshakeState.FAILED
             else -> null
         }
 
@@ -1318,7 +1316,7 @@ internal class IdentityExchangeDataSource(
 
         store.upsert(
             invitation.copy(
-                stage = IdentityExchangeStage.CLOSED.name,
+                stage = IdentityExchangeStageDto.CLOSED.name,
                 updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
                 lastError = "Invitation expired"
             )
@@ -1328,7 +1326,7 @@ internal class IdentityExchangeDataSource(
 
     private fun requireState(
         invitation: IdentityExchangeEntity,
-        expectedState: IdentityExchangeStage
+        expectedState: IdentityExchangeStageDto
     ) {
         check(invitation.stage == expectedState.name) {
             "Expected invitation state ${expectedState.name}, but was ${invitation.stage}"
@@ -1356,7 +1354,7 @@ internal class IdentityExchangeDataSource(
             declinedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
             signingKeyPair = signingKeyPair
         ).getOrThrow()
-        enqueueOrResend(contactId = contactId, packet = packet).getOrThrow()
+        pendingIdentityPacketLocalDataSource.saveOrResend(contactId = contactId, packet = packet).getOrThrow()
     }
 
     private fun toResult(exchange: IdentityExchangeEntity): IdentityResult? {
@@ -1365,20 +1363,20 @@ internal class IdentityExchangeDataSource(
                 ?: return null
         val type =
             when {
-                exchange.stage == IdentityExchangeStage.INCOMING_CHALLENGE_RECEIVED.name &&
+                exchange.stage == IdentityExchangeStageDto.INCOMING_CHALLENGE_RECEIVED.name &&
                     direction == IdentityExchangeDirection.INCOMING ->
                     IdentityResultStatus.INCOMING_EXCHANGE
 
-                exchange.stage == IdentityExchangeStage.MUTUAL_UNVERIFIED.name ->
+                exchange.stage == IdentityExchangeStageDto.MUTUAL_UNVERIFIED.name ->
                     IdentityResultStatus.ESTABLISHED
 
-                exchange.stage == IdentityExchangeStage.EXCHANGE_INVALIDATED.persistedValue ->
+                exchange.stage == IdentityExchangeStageDto.EXCHANGE_INVALIDATED.persistedValue ->
                     IdentityResultStatus.EXCHANGE_INVALIDATED
 
-                exchange.stage == IdentityExchangeStage.FAILED.name ->
+                exchange.stage == IdentityExchangeStageDto.FAILED.name ->
                     IdentityResultStatus.FAILED
 
-                exchange.stage == IdentityExchangeStage.CLOSED.name &&
+                exchange.stage == IdentityExchangeStageDto.CLOSED.name &&
                     direction == IdentityExchangeDirection.OUTGOING &&
                     exchange.lastError == REMOTE_DECLINED_RESULT_MARKER ->
                     IdentityResultStatus.REMOTE_DECLINED
@@ -1426,22 +1424,22 @@ internal class IdentityExchangeDataSource(
         /** The invitation was sent, or accepted and the acceptance is on its way; the exchange is not closed. */
         val PENDING_EXCHANGE_STAGES =
             setOf(
-                IdentityExchangeStage.OUTGOING_CHALLENGE_SENT.persistedValue,
-                IdentityExchangeStage.ACCEPTANCE_SENT.persistedValue
+                IdentityExchangeStageDto.OUTGOING_CHALLENGE_SENT.persistedValue,
+                IdentityExchangeStageDto.ACCEPTANCE_SENT.persistedValue
             )
 
         val EXCHANGE_EVENT_STAGES =
             listOf(
-                IdentityExchangeStage.MUTUAL_UNVERIFIED.name,
-                IdentityExchangeStage.EXCHANGE_INVALIDATED.persistedValue
+                IdentityExchangeStageDto.MUTUAL_UNVERIFIED.name,
+                IdentityExchangeStageDto.EXCHANGE_INVALIDATED.persistedValue
             )
 
         val TERMINAL_STATES =
             listOf(
-                IdentityExchangeStage.MUTUAL_UNVERIFIED.name,
-                IdentityExchangeStage.CLOSED.name,
-                IdentityExchangeStage.EXCHANGE_INVALIDATED.persistedValue,
-                IdentityExchangeStage.FAILED.name
+                IdentityExchangeStageDto.MUTUAL_UNVERIFIED.name,
+                IdentityExchangeStageDto.CLOSED.name,
+                IdentityExchangeStageDto.EXCHANGE_INVALIDATED.persistedValue,
+                IdentityExchangeStageDto.FAILED.name
             )
     }
 }

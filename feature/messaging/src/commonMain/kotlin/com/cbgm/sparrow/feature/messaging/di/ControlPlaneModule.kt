@@ -5,43 +5,43 @@ import com.cbgm.sparrow.core.crypto.sealing.SealedMessageCipher
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.data.datastore.DeviceBoundPreferenceKeys
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
-import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
-import com.cbgm.sparrow.feature.messaging.data.controlplane.AliasClaimRegistrar
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneCandidateVerifier
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneConfigurationRepositoryImpl
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneDirectoryRepositoryImpl
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneDirectorySynchronizer
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneHealthRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneLocalDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneStatusRepositoryImpl
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneVouchRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneVouchVerifier
-import com.cbgm.sparrow.feature.messaging.data.controlplane.DataStoreControlPlaneLocalDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.HttpNodeControlPlaneDirectoryRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.InvitationRouteRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.KEY_TRUSTED_DIRECTORY_PUBLIC_KEY
-import com.cbgm.sparrow.feature.messaging.data.controlplane.NodeControlPlaneDirectoryRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.NodeControlPlaneDiscoverySynchronizer
-import com.cbgm.sparrow.feature.messaging.data.controlplane.PhoneAttestationRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.PhoneAttestationStateDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.SignedControlPlaneDirectoryVerifier
-import com.cbgm.sparrow.feature.messaging.data.controlplane.SignedDirectoryControlPlaneCandidateVerifier
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryCache
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryVerifier
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource
-import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationMailboxDataSource
-import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxCreationWorkSolver
+import com.cbgm.sparrow.feature.messaging.data.datasource.AliasClaimRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.ControlPlaneCandidateRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.ControlPlaneHealthRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.ControlPlaneLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.ControlPlaneVouchRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.DataStoreControlPlaneLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.HttpNodeControlPlaneDirectoryRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationMailboxDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationRouteRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.KEY_TRUSTED_DIRECTORY_PUBLIC_KEY
+import com.cbgm.sparrow.feature.messaging.data.datasource.LocalTransportIdentityDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeControlPlaneDirectoryRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryCacheDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryRelayDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.OnionRelayRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.PhoneAttestationRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.PhoneAttestationStateDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.RoutingIdLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.SignedDirectoryControlPlaneCandidateRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
+import com.cbgm.sparrow.feature.messaging.data.engine.ControlPlaneDirectorySynchronizer
+import com.cbgm.sparrow.feature.messaging.data.engine.ControlPlaneDirectoryVerifier
+import com.cbgm.sparrow.feature.messaging.data.engine.ControlPlaneDiscoverySynchronizer
+import com.cbgm.sparrow.feature.messaging.data.engine.ControlPlaneRelayPolicy
+import com.cbgm.sparrow.feature.messaging.data.engine.ControlPlaneVouchVerifier
+import com.cbgm.sparrow.feature.messaging.data.engine.MailboxCreationWorkSolver
+import com.cbgm.sparrow.feature.messaging.data.engine.NodeDirectoryVerifier
+import com.cbgm.sparrow.feature.messaging.data.engine.OnionRelayEngine
+import com.cbgm.sparrow.feature.messaging.data.engine.RelaySelector
+import com.cbgm.sparrow.feature.messaging.data.engine.createControlPlaneHttpClient
+import com.cbgm.sparrow.feature.messaging.data.repository.ControlPlaneConfigurationRepositoryImpl
+import com.cbgm.sparrow.feature.messaging.data.repository.ControlPlaneDirectoryRepositoryImpl
+import com.cbgm.sparrow.feature.messaging.data.repository.ControlPlaneStatusRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.repository.PhoneAttestationRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.repository.PhoneNumberBindingRepositoryImpl
-import com.cbgm.sparrow.feature.messaging.data.route.RelaySelector
-import com.cbgm.sparrow.feature.messaging.data.route.relay.ControlPlaneRelayPolicy
-import com.cbgm.sparrow.feature.messaging.data.route.relay.NodeDirectoryRelayLoader
-import com.cbgm.sparrow.feature.messaging.data.route.relay.OnionRelayClient
-import com.cbgm.sparrow.feature.messaging.data.route.relay.OnionRelayEngine
-import com.cbgm.sparrow.feature.messaging.data.route.relay.createControlPlaneHttpClient
-import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.repository.ControlPlaneConfigurationRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.ControlPlaneDirectoryRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.ControlPlaneStatusRepository
@@ -56,7 +56,7 @@ import org.koin.dsl.module
 internal val controlPlaneModule =
     module {
         single<ControlPlaneLocalDataSource> {
-            DataStoreControlPlaneLocalDataSource(dataStore = get(), nodeDirectoryCache = get())
+            DataStoreControlPlaneLocalDataSource(dataStore = get(), nodeDirectoryCacheDataSource = get())
         }
 
         single<ControlPlaneConfigurationRepository> {
@@ -65,9 +65,9 @@ internal val controlPlaneModule =
 
         single {
             ControlPlaneRelayPolicy(
-                transportConfig = get<TransportConfig>(),
+                transportConfigDto = get<TransportConfigDto>(),
                 controlPlaneConfiguration = get<ControlPlaneLocalDataSource>(),
-                cache = get<NodeDirectoryCache>()
+                nodeDirectoryCacheDataSource = get<NodeDirectoryCacheDataSource>()
             )
         }
 
@@ -77,7 +77,7 @@ internal val controlPlaneModule =
             createControlPlaneHttpClient(
                 engine =
                     OnionRelayEngine(
-                        onion = get<OnionRelayClient>(),
+                        onionRelayRemoteDataSource = get<OnionRelayRemoteDataSource>(),
                         directClient = get<HttpClient>().config { expectSuccess = false },
                         requirement = policy::requirement
                     ),
@@ -86,12 +86,12 @@ internal val controlPlaneModule =
         }
 
         single {
-            AliasClaimRegistrar(
+            AliasClaimRemoteDataSource(
                 controlPlaneHttpClient = get(qualifier = named(CONTROL_PLANE_HTTP_CLIENT_QUALIFIER)),
                 controlPlaneConfiguration = get<ControlPlaneLocalDataSource>(),
-                relayPolicy = get<ControlPlaneRelayPolicy>(),
-                directoryVerifier = get<NodeDirectoryVerifier>(),
-                transportConfig = get<TransportConfig>(),
+                controlPlaneRelayPolicy = get<ControlPlaneRelayPolicy>(),
+                nodeDirectoryVerifier = get<NodeDirectoryVerifier>(),
+                transportConfigDto = get<TransportConfigDto>(),
                 localIdentity = get<LocalTransportIdentityDataSource>(),
                 signatureCrypto = get<DetachedSignatureCrypto>(),
                 cipher = get<SealedMessageCipher>(),
@@ -103,7 +103,7 @@ internal val controlPlaneModule =
             )
         }
         single { PhoneAttestationStateDataSource(dataStore = get()) } bind DeviceBoundPreferenceKeys::class
-        single<PhoneNumberBindingRepository> { PhoneNumberBindingRepositoryImpl(aliasClaims = get(), localIdentity = get()) }
+        single<PhoneNumberBindingRepository> { PhoneNumberBindingRepositoryImpl(aliasClaimRemoteDataSource = get(), localIdentity = get()) }
         single<PhoneAttestationRepository> {
             PhoneAttestationRepositoryImpl(remoteDataSource = get(), stateDataSource = get())
         }
@@ -112,7 +112,7 @@ internal val controlPlaneModule =
             InvitationRouteRemoteDataSource(
                 controlPlaneHttpClient = get(qualifier = named(CONTROL_PLANE_HTTP_CLIENT_QUALIFIER)),
                 controlPlaneConfiguration = get<ControlPlaneLocalDataSource>(),
-                work = MailboxCreationWorkSolver(get<CryptoHash>()),
+                mailboxCreationWorkSolver = MailboxCreationWorkSolver(get<CryptoHash>()),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER))
             )
         }
@@ -125,8 +125,8 @@ internal val controlPlaneModule =
                 signatureCrypto = get<DetachedSignatureCrypto>(),
                 cipher = get<SealedMessageCipher>(),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER)),
-                work = MailboxCreationWorkSolver(get<CryptoHash>()),
-                relays = NodeDirectoryRelayLoader(get<RelaySelector>(), get<NodeEndpointRemoteDataSource>())
+                mailboxCreationWorkSolver = MailboxCreationWorkSolver(get<CryptoHash>()),
+                relayDirectoryDataSource = NodeDirectoryRelayDataSource(get<RelaySelector>(), get<NodeEndpointRemoteDataSource>())
             )
         }
 
@@ -141,7 +141,7 @@ internal val controlPlaneModule =
         }
 
         single {
-            SignedControlPlaneDirectoryVerifier(
+            ControlPlaneDirectoryVerifier(
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER)),
                 signatureCrypto = get<DetachedSignatureCrypto>(),
                 hash = get<CryptoHash>()
@@ -152,8 +152,8 @@ internal val controlPlaneModule =
             ControlPlaneDirectorySynchronizer(
                 httpClient = get<HttpClient>(),
                 configuration = get<ControlPlaneLocalDataSource>(),
-                verifier = get<SignedControlPlaneDirectoryVerifier>(),
-                vouchVerifier = ControlPlaneVouchVerifier(get<DetachedSignatureCrypto>(), get<CryptoHash>()),
+                controlPlaneDirectoryVerifier = get<ControlPlaneDirectoryVerifier>(),
+                controlPlaneVouchVerifier = ControlPlaneVouchVerifier(get<DetachedSignatureCrypto>(), get<CryptoHash>()),
                 vouchRemote =
                     ControlPlaneVouchRemoteDataSource(
                         httpClient = get(qualifier = named(CONTROL_PLANE_HTTP_CLIENT_QUALIFIER)),
@@ -165,7 +165,7 @@ internal val controlPlaneModule =
         }
 
         single<ControlPlaneDirectoryRepository> {
-            ControlPlaneDirectoryRepositoryImpl(synchronizer = get<ControlPlaneDirectorySynchronizer>())
+            ControlPlaneDirectoryRepositoryImpl(controlPlaneDirectorySynchronizer = get<ControlPlaneDirectorySynchronizer>())
         }
 
         single<NodeControlPlaneDirectoryRemoteDataSource> {
@@ -174,19 +174,19 @@ internal val controlPlaneModule =
             )
         }
 
-        single<ControlPlaneCandidateVerifier> {
-            SignedDirectoryControlPlaneCandidateVerifier(
+        single<ControlPlaneCandidateRemoteDataSource> {
+            SignedDirectoryControlPlaneCandidateRemoteDataSource(
                 nodeDirectoryRemoteDataSource = get<NodeDirectoryRemoteDataSource>(),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER)),
-                verifier = get<NodeDirectoryVerifier>(),
-                transportConfig = get<TransportConfig>()
+                nodeDirectoryVerifier = get<NodeDirectoryVerifier>(),
+                transportConfigDto = get<TransportConfigDto>()
             )
         }
 
         single {
-            NodeControlPlaneDiscoverySynchronizer(
+            ControlPlaneDiscoverySynchronizer(
                 source = get<NodeControlPlaneDirectoryRemoteDataSource>(),
-                candidateVerifier = get<ControlPlaneCandidateVerifier>(),
+                controlPlaneCandidateRemoteDataSource = get<ControlPlaneCandidateRemoteDataSource>(),
                 configuration = get<ControlPlaneLocalDataSource>()
             )
         }

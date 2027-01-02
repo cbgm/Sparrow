@@ -10,8 +10,8 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `core` |
 | Directory | `core/ui` |
 | Build file | `core/ui/build.gradle.kts` |
-| Kotlin files | 76 |
-| Production Kotlin files | 73 |
+| Kotlin files | 78 |
+| Production Kotlin files | 75 |
 | Test Kotlin files | 3 |
 | Resource files | 0 |
 | Direct dependencies | 2 |

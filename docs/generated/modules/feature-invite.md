@@ -10,8 +10,8 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/invite` |
 | Build file | `feature/invite/build.gradle.kts` |
-| Kotlin files | 34 |
-| Production Kotlin files | 34 |
+| Kotlin files | 33 |
+| Production Kotlin files | 33 |
 | Test Kotlin files | 0 |
 | Resource files | 0 |
 | Direct dependencies | 4 |

@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.media.device
 
 import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.feature.media.data.datasource.MediaSelectionFileDataSource
-import com.cbgm.sparrow.feature.media.data.model.StoredMediaSelectionPathsDto
+import com.cbgm.sparrow.feature.media.data.dto.StoredMediaSelectionPathsDto
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.withContext
 import okio.FileSystem
@@ -18,7 +18,7 @@ import platform.Foundation.timeIntervalSinceNow
 
 /** Selected media waiting to be sent, written and read through [fileSystem], which stores them encrypted. */
 @OptIn(ExperimentalForeignApi::class)
-class IosMediaSelectionFileDataSource(
+internal class IosMediaSelectionFileDataSource(
     private val fileSystem: FileSystem
 ) : MediaSelectionFileDataSource {
     private val manager get() = NSFileManager.defaultManager

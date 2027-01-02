@@ -1,6 +1,8 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.direct.authorization
 
+import com.cbgm.sparrow.core.packet.ChatMessagePacket
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -12,8 +14,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.ReleaseWaitingDirectMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RestoreWaitingDirectMessageUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.FindDirectAuthorizationBlockUseCase
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import kotlin.reflect.KClass
 
 /**
@@ -34,7 +34,7 @@ class ReleaseWaitingDirectMessagesWorkflow internal constructor(
     private val discardExpiredWaitingDirectMessages: DiscardExpiredWaitingDirectMessagesUseCase,
     private val releaseWaitingDirectMessage: ReleaseWaitingDirectMessageUseCase,
     private val restoreWaitingDirectMessage: RestoreWaitingDirectMessageUseCase,
-    private val protocolOutbox: ProtocolOutbox,
+    private val sendProtocolPacket: SendProtocolPacketUseCase,
     private val recordPacketSendFailure: RecordPacketSendFailureUseCase
 ) : WorkflowStateMachine<
         MessageCommand.ReleaseWaitingDirectMessages,
@@ -64,7 +64,7 @@ class ReleaseWaitingDirectMessagesWorkflow internal constructor(
             is Step.PrepareRelease ->
                 releasePrepared(releaseWaitingDirectMessage(step.remaining.first().id).getOrThrow(), step.remaining)
             is Step.EnqueuePacket ->
-                protocolOutbox.enqueue(step.command.contactId, step.packet).fold(
+                sendProtocolPacket(step.command.contactId, step.packet).fold(
                     onSuccess = { Outcome.PacketEnqueued(step.remaining.drop(1)) },
                     onFailure = { error -> Outcome.EnqueueFailed(step.packet, error, step.remaining) }
                 )

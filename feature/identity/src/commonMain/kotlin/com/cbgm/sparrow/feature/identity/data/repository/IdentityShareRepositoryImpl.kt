@@ -4,6 +4,7 @@ import com.cbgm.sparrow.core.util.extensions.escapeShareValue
 import com.cbgm.sparrow.core.util.extensions.hexToByteArray
 import com.cbgm.sparrow.core.util.extensions.toHexString
 import com.cbgm.sparrow.core.util.extensions.unescapeShareValue
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.identity.domain.model.SharedContactDetails
 import com.cbgm.sparrow.feature.identity.domain.model.SharedIdentityPayload
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityShareRepository
@@ -17,9 +18,10 @@ import com.cbgm.sparrow.feature.identity.domain.repository.IdentityShareReposito
  *
  * The phone field is mandatory. The name field is optional.
  */
+@Suppress("InternalDataLayerRule")
 class IdentityShareRepositoryImpl : IdentityShareRepository {
     override fun encode(payload: SharedIdentityPayload): Result<String> =
-        runCatching {
+        safeCall(logFailure = false) {
             require(payload.version == SUPPORTED_VERSION) {
                 "Unsupported identity payload version: ${payload.version}"
             }
@@ -53,7 +55,7 @@ class IdentityShareRepositoryImpl : IdentityShareRepository {
         }
 
     override fun decode(encodedValue: String): Result<SharedIdentityPayload> =
-        runCatching {
+        safeCall(logFailure = false) {
             require(encodedValue.isNotBlank()) {
                 "Shared identity payload is empty"
             }

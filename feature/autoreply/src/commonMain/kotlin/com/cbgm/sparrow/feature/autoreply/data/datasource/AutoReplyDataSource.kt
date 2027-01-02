@@ -4,7 +4,7 @@ import com.cbgm.sparrow.data.database.dao.AutoReplyDao
 import com.cbgm.sparrow.data.database.entity.AutoReplyEntity
 import kotlinx.coroutines.flow.Flow
 
-class AutoReplyDataSource(
+internal class AutoReplyDataSource(
     private val dao: AutoReplyDao
 ) {
     fun observeAll(): Flow<List<AutoReplyEntity>> = dao.observeAll()

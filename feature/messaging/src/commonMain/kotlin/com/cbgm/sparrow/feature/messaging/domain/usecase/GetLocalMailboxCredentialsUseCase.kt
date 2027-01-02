@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.domain.usecase
 
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRouteRepository
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 
 /** Every mailbox credential this device holds for its contacts. */
 class GetLocalMailboxCredentialsUseCase(

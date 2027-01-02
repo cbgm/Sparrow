@@ -1,14 +1,14 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.data.repository
 
+import com.cbgm.sparrow.core.base.messagepart.data.dto.PollDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.PollOptionDto
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toMessagePart
-import com.cbgm.sparrow.core.base.messagepart.data.model.PollDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.PollOptionDto
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Poll
+import com.cbgm.sparrow.core.packet.message.GroupMessageContentCodec
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasource.PinnedGroupPollDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.PollHolder
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.PinnedGroupPollRepository
-import com.cbgm.sparrow.protocol.message.GroupMessageContentCodec
 
 internal class PinnedGroupPollRepositoryImpl(
     private val dataSource: PinnedGroupPollDataSource,

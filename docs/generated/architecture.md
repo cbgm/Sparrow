@@ -6,12 +6,12 @@ Generated automatically by `./gradlew architectureReport`.
 
 | Metric | Count |
 |---|---:|
-| Modules | 64 |
-| Module groups | 11 |
-| Project dependencies | 349 |
-| Kotlin files | 3127 |
-| Test Kotlin files | 262 |
-| Resource files | 90 |
+| Modules | 65 |
+| Module groups | 10 |
+| Project dependencies | 390 |
+| Kotlin files | 3378 |
+| Test Kotlin files | 269 |
+| Resource files | 93 |
 
 ## Module groups
 
@@ -24,6 +24,7 @@ Generated automatically by `./gradlew architectureReport`.
 - [**core** (`:core`)](modules/core.md)
 - [**base** (`:core:base`)](modules/core-base.md)
 - [**crypto** (`:core:crypto`)](modules/core-crypto.md)
+- [**packet** (`:core:packet`)](modules/core-packet.md)
 - [**ui** (`:core:ui`)](modules/core-ui.md)
 - [**util** (`:core:util`)](modules/core-util.md)
 
@@ -70,15 +71,12 @@ Generated automatically by `./gradlew architectureReport`.
 - [**safety** (`:feature:safety`)](modules/feature-safety.md)
 - [**search** (`:feature:search`)](modules/feature-search.md)
 - [**settings** (`:feature:settings`)](modules/feature-settings.md)
+- [**share** (`:feature:share`)](modules/feature-share.md)
 - [**voice** (`:feature:voice`)](modules/feature-voice.md)
 
 ### navigation
 
 - [**navigation** (`:navigation`)](modules/navigation.md)
-
-### protocol
-
-- [**protocol** (`:protocol`)](modules/protocol.md)
 
 ### quality
 
@@ -125,6 +123,7 @@ graph TD
         module_core[":core"]
         module_core_base[":core:base"]
         module_core_crypto[":core:crypto"]
+        module_core_packet[":core:packet"]
         module_core_ui[":core:ui"]
         module_core_util[":core:util"]
     end
@@ -171,15 +170,12 @@ graph TD
         module_feature_safety[":feature:safety"]
         module_feature_search[":feature:search"]
         module_feature_settings[":feature:settings"]
+        module_feature_share[":feature:share"]
         module_feature_voice[":feature:voice"]
     end
 
     subgraph group_navigation["navigation"]
         module_navigation[":navigation"]
-    end
-
-    subgraph group_protocol["protocol"]
-        module_protocol[":protocol"]
     end
 
     subgraph group_quality["quality"]
@@ -216,17 +212,21 @@ graph TD
 
     module_androidApp --> module_feature_media_filebrowser
     module_androidApp --> module_shared
+    module_core_crypto --> module_core_util
+    module_core_packet --> module_core_base
+    module_core_packet --> module_core_crypto
+    module_core_packet --> module_core_util
     module_core_ui --> module_core_util
     module_core_ui --> module_resources
+    module_data_database --> module_core_crypto
     module_data_database --> module_core_util
-    module_data_database --> module_protocol
     module_data_datastore --> module_core_crypto
+    module_data_datastore --> module_core_util
     module_feature_applock --> module_core_crypto
     module_feature_applock --> module_core_ui
     module_feature_applock --> module_core_util
     module_feature_applock --> module_data_database
     module_feature_applock --> module_data_datastore
-    module_feature_applock --> module_protocol
     module_feature_attachments --> module_core_base
     module_feature_attachments --> module_core_crypto
     module_feature_attachments --> module_core_ui
@@ -235,23 +235,26 @@ graph TD
     module_feature_attachments --> module_feature_media
     module_feature_attachments --> module_feature_messaging
     module_feature_attachments --> module_feature_voice
-    module_feature_attachments --> module_protocol
     module_feature_autoreply --> module_core_ui
     module_feature_autoreply --> module_core_util
     module_feature_autoreply --> module_data_database
+    module_feature_avatar --> module_core_crypto
     module_feature_avatar --> module_core_ui
     module_feature_avatar --> module_core_util
+    module_feature_avatar --> module_data_database
+    module_feature_avatar --> module_data_datastore
     module_feature_avatar --> module_feature_media
-    module_feature_avatar --> module_protocol
     module_feature_backup --> module_core_crypto
     module_feature_backup --> module_core_ui
     module_feature_backup --> module_core_util
     module_feature_backup --> module_data_database
     module_feature_backup --> module_data_datastore
     module_feature_backup --> module_feature_identity
-    module_feature_backup --> module_protocol
+    module_feature_backup --> module_feature_membership
+    module_feature_backup --> module_feature_messaging
     module_feature_chats --> module_core_base
     module_feature_chats --> module_core_crypto
+    module_feature_chats --> module_core_packet
     module_feature_chats --> module_core_ui
     module_feature_chats --> module_core_util
     module_feature_chats --> module_data_database
@@ -273,8 +276,8 @@ graph TD
     module_feature_chats --> module_feature_polls
     module_feature_chats --> module_feature_safety
     module_feature_chats --> module_feature_search
+    module_feature_chats --> module_feature_share
     module_feature_chats --> module_feature_voice
-    module_feature_chats --> module_protocol
     module_feature_contactimport --> module_core_ui
     module_feature_contactimport --> module_core_util
     module_feature_contactimport --> module_feature_contacts
@@ -289,100 +292,128 @@ graph TD
     module_feature_contacts --> module_feature_avatar
     module_feature_contacts --> module_feature_identity
     module_feature_contacts --> module_feature_messaging
-    module_feature_contacts --> module_protocol
     module_feature_conversationorchestration_api --> module_core_base
     module_feature_conversationorchestration_delivery --> module_core_base
     module_feature_conversationorchestration_delivery --> module_core_crypto
+    module_feature_conversationorchestration_delivery --> module_core_packet
     module_feature_conversationorchestration_delivery --> module_core_util
     module_feature_conversationorchestration_delivery --> module_data_database
     module_feature_conversationorchestration_delivery --> module_feature_contacts
+    module_feature_conversationorchestration_delivery --> module_feature_conversationorchestration_api
     module_feature_conversationorchestration_delivery --> module_feature_conversationorchestration_engine
     module_feature_conversationorchestration_delivery --> module_feature_identity
     module_feature_conversationorchestration_delivery --> module_feature_membership
     module_feature_conversationorchestration_delivery --> module_feature_messaging
-    module_feature_conversationorchestration_delivery --> module_protocol
     module_feature_conversationorchestration_engine --> module_core_util
     module_feature_conversationorchestration_engine --> module_feature_conversationorchestration_api
     module_feature_conversationorchestration_groupstate --> module_core_base
     module_feature_conversationorchestration_groupstate --> module_core_crypto
+    module_feature_conversationorchestration_groupstate --> module_core_packet
     module_feature_conversationorchestration_groupstate --> module_core_util
     module_feature_conversationorchestration_groupstate --> module_data_database
     module_feature_conversationorchestration_groupstate --> module_data_datastore
     module_feature_conversationorchestration_groupstate --> module_feature_attachments
+    module_feature_conversationorchestration_groupstate --> module_feature_avatar
     module_feature_conversationorchestration_groupstate --> module_feature_contacts
+    module_feature_conversationorchestration_groupstate --> module_feature_conversationorchestration_api
+    module_feature_conversationorchestration_groupstate --> module_feature_conversationorchestration_engine
     module_feature_conversationorchestration_groupstate --> module_feature_conversationorchestration_message
+    module_feature_conversationorchestration_groupstate --> module_feature_expenses
     module_feature_conversationorchestration_groupstate --> module_feature_identity
     module_feature_conversationorchestration_groupstate --> module_feature_invite
     module_feature_conversationorchestration_groupstate --> module_feature_membership
-    module_feature_conversationorchestration_groupstate --> module_protocol
+    module_feature_conversationorchestration_groupstate --> module_feature_payment
     module_feature_conversationorchestration_incoming --> module_core_base
     module_feature_conversationorchestration_incoming --> module_core_crypto
+    module_feature_conversationorchestration_incoming --> module_core_packet
     module_feature_conversationorchestration_incoming --> module_core_util
     module_feature_conversationorchestration_incoming --> module_data_database
     module_feature_conversationorchestration_incoming --> module_feature_attachments
     module_feature_conversationorchestration_incoming --> module_feature_autoreply
+    module_feature_conversationorchestration_incoming --> module_feature_avatar
     module_feature_conversationorchestration_incoming --> module_feature_contacts
+    module_feature_conversationorchestration_incoming --> module_feature_conversationorchestration_api
+    module_feature_conversationorchestration_incoming --> module_feature_conversationorchestration_delivery
+    module_feature_conversationorchestration_incoming --> module_feature_conversationorchestration_engine
+    module_feature_conversationorchestration_incoming --> module_feature_conversationorchestration_groupstate
     module_feature_conversationorchestration_incoming --> module_feature_conversationorchestration_lifecycle
+    module_feature_conversationorchestration_incoming --> module_feature_conversationorchestration_membership
+    module_feature_conversationorchestration_incoming --> module_feature_conversationorchestration_message
+    module_feature_conversationorchestration_incoming --> module_feature_expenses
     module_feature_conversationorchestration_incoming --> module_feature_identity
     module_feature_conversationorchestration_incoming --> module_feature_invite
     module_feature_conversationorchestration_incoming --> module_feature_linkpreview
     module_feature_conversationorchestration_incoming --> module_feature_membership
     module_feature_conversationorchestration_incoming --> module_feature_messaging
-    module_feature_conversationorchestration_incoming --> module_protocol
+    module_feature_conversationorchestration_incoming --> module_feature_payment
     module_feature_conversationorchestration_lifecycle --> module_core_base
     module_feature_conversationorchestration_lifecycle --> module_core_crypto
+    module_feature_conversationorchestration_lifecycle --> module_core_packet
     module_feature_conversationorchestration_lifecycle --> module_core_util
     module_feature_conversationorchestration_lifecycle --> module_data_database
     module_feature_conversationorchestration_lifecycle --> module_feature_contacts
+    module_feature_conversationorchestration_lifecycle --> module_feature_conversationorchestration_api
+    module_feature_conversationorchestration_lifecycle --> module_feature_conversationorchestration_delivery
+    module_feature_conversationorchestration_lifecycle --> module_feature_conversationorchestration_engine
     module_feature_conversationorchestration_lifecycle --> module_feature_conversationorchestration_membership
+    module_feature_conversationorchestration_lifecycle --> module_feature_conversationorchestration_message
     module_feature_conversationorchestration_lifecycle --> module_feature_identity
     module_feature_conversationorchestration_lifecycle --> module_feature_invite
     module_feature_conversationorchestration_lifecycle --> module_feature_membership
     module_feature_conversationorchestration_lifecycle --> module_feature_messaging
-    module_feature_conversationorchestration_lifecycle --> module_protocol
     module_feature_conversationorchestration_membership --> module_core_base
     module_feature_conversationorchestration_membership --> module_core_crypto
+    module_feature_conversationorchestration_membership --> module_core_packet
     module_feature_conversationorchestration_membership --> module_core_util
     module_feature_conversationorchestration_membership --> module_data_database
     module_feature_conversationorchestration_membership --> module_data_datastore
     module_feature_conversationorchestration_membership --> module_feature_attachments
     module_feature_conversationorchestration_membership --> module_feature_contacts
+    module_feature_conversationorchestration_membership --> module_feature_conversationorchestration_api
+    module_feature_conversationorchestration_membership --> module_feature_conversationorchestration_delivery
+    module_feature_conversationorchestration_membership --> module_feature_conversationorchestration_engine
     module_feature_conversationorchestration_membership --> module_feature_conversationorchestration_groupstate
+    module_feature_conversationorchestration_membership --> module_feature_conversationorchestration_message
+    module_feature_conversationorchestration_membership --> module_feature_expenses
     module_feature_conversationorchestration_membership --> module_feature_identity
     module_feature_conversationorchestration_membership --> module_feature_invite
     module_feature_conversationorchestration_membership --> module_feature_membership
     module_feature_conversationorchestration_membership --> module_feature_messaging
-    module_feature_conversationorchestration_membership --> module_protocol
     module_feature_conversationorchestration_message --> module_core_base
     module_feature_conversationorchestration_message --> module_core_crypto
+    module_feature_conversationorchestration_message --> module_core_packet
     module_feature_conversationorchestration_message --> module_core_util
     module_feature_conversationorchestration_message --> module_data_database
     module_feature_conversationorchestration_message --> module_feature_attachments
     module_feature_conversationorchestration_message --> module_feature_contacts
+    module_feature_conversationorchestration_message --> module_feature_conversationorchestration_api
     module_feature_conversationorchestration_message --> module_feature_conversationorchestration_delivery
+    module_feature_conversationorchestration_message --> module_feature_conversationorchestration_engine
     module_feature_conversationorchestration_message --> module_feature_identity
     module_feature_conversationorchestration_message --> module_feature_invite
     module_feature_conversationorchestration_message --> module_feature_membership
     module_feature_conversationorchestration_message --> module_feature_messaging
-    module_feature_conversationorchestration_message --> module_protocol
+    module_feature_conversationorchestration_message --> module_feature_payment
     module_feature_embedding --> module_core_util
     module_feature_embedding --> module_data_datastore
     module_feature_expenses --> module_core_base
     module_feature_expenses --> module_core_ui
     module_feature_expenses --> module_core_util
     module_feature_expenses --> module_data_datastore
+    module_feature_expenses --> module_feature_attachments
     module_feature_expenses --> module_feature_avatar
     module_feature_expenses --> module_feature_media
     module_feature_expenses --> module_feature_messaging
     module_feature_expenses --> module_feature_ocr
     module_feature_identity --> module_core_crypto
+    module_feature_identity --> module_core_packet
     module_feature_identity --> module_core_ui
     module_feature_identity --> module_core_util
     module_feature_identity --> module_data_database
     module_feature_identity --> module_data_datastore
     module_feature_identity --> module_feature_avatar
     module_feature_identity --> module_feature_media
-    module_feature_identity --> module_protocol
+    module_feature_identity --> module_feature_messaging
     module_feature_invite --> module_core_ui
     module_feature_invite --> module_core_util
     module_feature_invite --> module_data_database
@@ -397,21 +428,21 @@ graph TD
     module_feature_media_filebrowser --> module_core_util
     module_feature_media_filebrowser --> module_feature_media
     module_feature_membership --> module_core_crypto
+    module_feature_membership --> module_core_packet
     module_feature_membership --> module_core_util
     module_feature_membership --> module_data_database
     module_feature_membership --> module_data_datastore
     module_feature_membership --> module_feature_identity
-    module_feature_membership --> module_protocol
+    module_feature_membership --> module_feature_messaging
     module_feature_messaging --> module_core_crypto
     module_feature_messaging --> module_core_util
+    module_feature_messaging --> module_data_database
     module_feature_messaging --> module_data_datastore
-    module_feature_messaging --> module_protocol
     module_feature_notification --> module_core_crypto
     module_feature_notification --> module_core_util
     module_feature_notification --> module_feature_chats
     module_feature_notification --> module_feature_invite
     module_feature_notification --> module_feature_messaging
-    module_feature_notification --> module_protocol
     module_feature_notification --> module_resources
     module_feature_ocr --> module_core_util
     module_feature_onboarding --> module_core_ui
@@ -421,18 +452,18 @@ graph TD
     module_feature_onboarding --> module_feature_identity
     module_feature_onboarding --> module_feature_messaging
     module_feature_onboarding --> module_feature_settings
-    module_feature_onboarding --> module_protocol
     module_feature_payment --> module_core_base
     module_feature_payment --> module_core_ui
     module_feature_payment --> module_core_util
+    module_feature_payment --> module_feature_attachments
     module_feature_payment --> module_feature_media
+    module_feature_polls --> module_core_base
     module_feature_polls --> module_core_ui
     module_feature_polls --> module_core_util
     module_feature_polls --> module_data_database
     module_feature_polls --> module_feature_attachments
     module_feature_polls --> module_feature_avatar
     module_feature_polls --> module_feature_media
-    module_feature_polls --> module_protocol
     module_feature_safety --> module_core_ui
     module_feature_safety --> module_core_util
     module_feature_safety --> module_data_database
@@ -448,6 +479,7 @@ graph TD
     module_feature_settings --> module_feature_applock
     module_feature_settings --> module_feature_autoreply
     module_feature_settings --> module_feature_avatar
+    module_feature_settings --> module_feature_backup
     module_feature_settings --> module_feature_contacts
     module_feature_settings --> module_feature_embedding
     module_feature_settings --> module_feature_identity
@@ -455,13 +487,16 @@ graph TD
     module_feature_settings --> module_feature_safety
     module_feature_settings --> module_feature_search
     module_feature_settings --> module_feature_voice
-    module_feature_settings --> module_protocol
+    module_feature_share --> module_core_base
+    module_feature_share --> module_core_util
+    module_feature_share --> module_feature_media
+    module_feature_share --> module_resources
     module_feature_voice --> module_core_base
     module_feature_voice --> module_core_ui
     module_feature_voice --> module_core_util
+    module_feature_voice --> module_data_database
     module_feature_voice --> module_data_datastore
     module_feature_voice --> module_feature_media
-    module_feature_voice --> module_protocol
     module_navigation --> module_core_ui
     module_navigation --> module_core_util
     module_navigation --> module_feature_applock
@@ -476,6 +511,7 @@ graph TD
     module_navigation --> module_feature_invite
     module_navigation --> module_feature_media
     module_navigation --> module_feature_membership
+    module_navigation --> module_feature_messaging
     module_navigation --> module_feature_notification
     module_navigation --> module_feature_onboarding
     module_navigation --> module_feature_payment
@@ -483,10 +519,8 @@ graph TD
     module_navigation --> module_feature_safety
     module_navigation --> module_feature_search
     module_navigation --> module_feature_settings
+    module_navigation --> module_feature_share
     module_navigation --> module_startup
-    module_protocol --> module_core_base
-    module_protocol --> module_core_crypto
-    module_protocol --> module_core_util
     module_server_federation --> module_server_observability
     module_server_federation --> module_server_persistence
     module_server_federation --> module_server_protocol
@@ -514,6 +548,7 @@ graph TD
     module_server_presence_directory --> module_server_security
     module_server_security --> module_server_protocol
     module_shared --> module_core_crypto
+    module_shared --> module_core_packet
     module_shared --> module_core_ui
     module_shared --> module_core_util
     module_shared --> module_data_database
@@ -550,17 +585,19 @@ graph TD
     module_shared --> module_feature_safety
     module_shared --> module_feature_search
     module_shared --> module_feature_settings
+    module_shared --> module_feature_share
     module_shared --> module_feature_voice
     module_shared --> module_navigation
-    module_shared --> module_protocol
     module_shared --> module_startup
     module_startup --> module_core_ui
     module_startup --> module_core_util
     module_startup --> module_feature_applock
+    module_startup --> module_feature_backup
     module_startup --> module_feature_embedding
     module_startup --> module_feature_identity
     module_startup --> module_feature_messaging
     module_startup --> module_feature_onboarding
     module_startup --> module_feature_safety
     module_startup --> module_feature_search
+    module_startup --> module_feature_share
 ```

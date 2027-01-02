@@ -4,6 +4,7 @@ import com.cbgm.sparrow.BuildKonfig
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.data.database.SparrowDatabase
 import com.cbgm.sparrow.data.database.di.iosDatabaseModule
 import com.cbgm.sparrow.data.datastore.di.iosDataStoreModule
@@ -102,9 +103,9 @@ fun initializeIosDependencyInjection(phoneAuth: FirebasePhoneAuthBridge, textEmb
  */
 internal fun stopIosDependencyInjection() {
     val koin = applicationKoin ?: return
-    runCatching { koin.get<ApplicationCoroutineScope>().cancel() }
+    safeCall(logFailure = false) { koin.get<ApplicationCoroutineScope>().cancel() }
         .onFailure { error -> SparrowLog.error("IosDependencyInjection", "Background work not stopped", error) }
-    runCatching { koin.get<SparrowDatabase>().close() }
+    safeCall(logFailure = false) { koin.get<SparrowDatabase>().close() }
         .onFailure { error -> SparrowLog.error("IosDependencyInjection", "Database not closed", error) }
     stopKoin()
     applicationKoin = null
@@ -126,7 +127,7 @@ fun handleSharedContent(text: String, urls: List<String>): Boolean {
         return true
     }
     // A Kotlin exception reaching Swift ends the app: a failed handoff is logged instead (Settings → Developer).
-    return runCatching { koin.get<IosShareHandler>().handle(text, urls) }
+    return safeCall(logFailure = false) { koin.get<IosShareHandler>().handle(text, urls) }
         .onFailure { error ->
             SparrowLog.error("IosShareHandoff", "What was shared to Sparrow could not be taken", error)
             if (Platform.isDebugBinary) SparrowLog.showError("Share handoff failed: ${error.message}")

@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource
 
 import com.cbgm.sparrow.data.database.dao.GroupMetadataDao
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.model.GroupTitleDto
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.dto.GroupTitleDto
 
 internal class GroupTitleDataSource(
     private val groupMetadataDao: GroupMetadataDao

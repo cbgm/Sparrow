@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.media.data.datasource
 
-import com.cbgm.sparrow.feature.media.data.model.PickedFileDto
+import com.cbgm.sparrow.feature.media.data.dto.PickedFileDto
 
 /** Reads a file the user chose in the system file picker. */
-interface PickedFileDataSource {
+internal interface PickedFileDataSource {
     suspend fun read(
         reference: String,
         maxByteSize: Long

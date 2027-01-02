@@ -4,13 +4,16 @@ import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Text
+import com.cbgm.sparrow.core.packet.ChatMessagePacket
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
+import com.cbgm.sparrow.feature.attachments.domain.model.MessageAttachmentType
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.attachments.domain.usecase.PrepareOutgoingAttachmentsUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.UnreadIncomingMessage
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.DirectMessagePacketFactory
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessagePacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoAttachmentBlobs
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.NoBlobTransfers
@@ -19,9 +22,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflo
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetMessageProfilePictureMetadataUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.UploadBlobUseCase
-import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
-import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
@@ -30,12 +30,12 @@ import kotlin.test.assertEquals
 /** A packet must never point at an attachment that is not uploaded yet. */
 class CreateDirectMessagePacketUseCaseTest {
     private val attachments = FakeAttachments()
-    private val packetFactory = RecordingPacketFactory()
+    private val directMessagePacketRepository = RecordingDirectMessagePacketRepository()
     private val useCase =
         CreateDirectMessagePacketUseCase(
             FakeMessages(),
             PrepareOutgoingAttachmentsUseCase(attachments, NoAttachmentBlobs, UploadBlobUseCase(NoBlobTransfers)),
-            packetFactory,
+            directMessagePacketRepository,
             RequireLocalPhoneNumberUseCase(TestLocalProfile),
             GetMessageProfilePictureMetadataUseCase(GetLocalProfilePictureUseCase(NoProfilePicture))
         )
@@ -44,14 +44,14 @@ class CreateDirectMessagePacketUseCaseTest {
     fun releasedMessageUploadsItsAttachmentsBeforeThePacketIsBuilt() = runBlocking {
         useCase.forRelease(message())
         assertEquals(listOf(MESSAGE_ID), attachments.prepared)
-        assertEquals(listOf(UPLOADED_PART), packetFactory.parts)
+        assertEquals(listOf(UPLOADED_PART), directMessagePacketRepository.parts)
     }
 
     @Test
     fun retriedMessageUploadsItsAttachmentsBeforeThePacketIsBuilt() = runBlocking {
         useCase.forRetry(message())
         assertEquals(listOf(MESSAGE_ID), attachments.prepared)
-        assertEquals(listOf(UPLOADED_PART), packetFactory.parts)
+        assertEquals(listOf(UPLOADED_PART), directMessagePacketRepository.parts)
     }
 
     private fun message() =
@@ -71,7 +71,7 @@ class CreateDirectMessagePacketUseCaseTest {
         )
 
     /** Stops after recording the parts; the packet itself does not matter here. */
-    private class RecordingPacketFactory : DirectMessagePacketFactory {
+    private class RecordingDirectMessagePacketRepository : DirectMessagePacketRepository {
         var parts: List<MessagePart>? = null
 
         override suspend fun create(

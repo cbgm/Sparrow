@@ -1,30 +1,29 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
-
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
-import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
+import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
+import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequest
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalReason
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipChange
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
 
 @Suppress("LongParameterList")
 internal class GroupMemberRemovalDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
-    private val protocolOutbox: ProtocolOutbox,
-    private val membershipPacketProtocol: GroupMembershipPacketProtocol,
+    private val pendingGroupPacketLocalDataSource: PendingGroupPacketLocalDataSource,
+    private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val membershipLock: GroupMembershipLock,
+    private val groupMembershipLock: GroupMembershipLock,
     private val epochDataSource: GroupEpochDataSource
 ) {
     suspend fun removeMember(
@@ -36,39 +35,39 @@ internal class GroupMemberRemovalDataSource(
         removeWithReason(
             groupId = groupId,
             contactId = contactId,
-            reason = GroupMemberRemovedPacket.REASON_REMOVED_BY_OWNER,
+            reason = GroupMemberRemoval.REASON_REMOVED_BY_OWNER,
             context = context,
             localIdentity = localIdentity
         )
 
     suspend fun receiveLeaveRequest(
         memberContactId: String,
-        packet: GroupLeaveRequestPacket,
+        leaveRequest: GroupLeaveRequest,
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> =
-        runCatching {
-            membershipLock.withLock {
+        safeSuspendCall(logFailure = false) {
+            groupMembershipLock.withLock {
                 val currentEpoch =
-                    securityStore.findOwnedGroupEpoch(packet.groupId)
+                    securityStore.findOwnedGroupEpoch(leaveRequest.groupId)
                         ?: error("Active group security state was not found")
-                check(packet.epoch <= currentEpoch) {
+                check(leaveRequest.epoch <= currentEpoch) {
                     "Group leave request references a future group epoch"
                 }
-                val memberKey = requireCurrentMemberKey(packet.groupId, memberContactId)
-                check(memberKey.signingPublicKey.contentEquals(packet.memberSigningPublicKey)) {
+                val memberKey = requireCurrentMemberKey(leaveRequest.groupId, memberContactId)
+                check(memberKey.signingPublicKey.contentEquals(leaveRequest.memberSigningPublicKey)) {
                     "Group leave request signing identity does not match the member"
                 }
-                membershipPacketProtocol
+                groupMembershipPacketDataSource
                     .verifyLeaveRequest(
-                        packet = packet,
+                        leaveRequest = leaveRequest,
                         expectedMemberSigningPublicKey = memberKey.signingPublicKey
                     ).getOrThrow()
 
                 removeMemberLocked(
-                    groupId = packet.groupId,
+                    groupId = leaveRequest.groupId,
                     contactId = memberContactId,
-                    reason = GroupMemberRemovedPacket.REASON_MEMBER_LEFT,
+                    reason = GroupMemberRemoval.REASON_MEMBER_LEFT,
                     context = context,
                     localIdentity = localIdentity
                 )
@@ -82,10 +81,10 @@ internal class GroupMemberRemovalDataSource(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             require(contactId.isNotBlank()) { "Contact ID must not be blank" }
-            membershipLock.withLock {
+            groupMembershipLock.withLock {
                 removeMemberLocked(groupId, contactId, reason, context, localIdentity = localIdentity)
             }
         }
@@ -108,7 +107,7 @@ internal class GroupMemberRemovalDataSource(
             eventId = removal.referenceId,
             updatedAtEpochMilliseconds = removal.removedAt,
             reason =
-                if (reason == GroupMemberRemovedPacket.REASON_MEMBER_LEFT) {
+                if (reason == GroupMemberRemoval.REASON_MEMBER_LEFT) {
                     GroupMemberRemovalReason.LEFT
                 } else {
                     GroupMemberRemovalReason.REMOVED
@@ -126,7 +125,7 @@ internal class GroupMemberRemovalDataSource(
             membershipStore.findByGroupContactAndPerspective(
                 groupId = groupId,
                 contactId = contactId,
-                perspective = GroupMembershipPerspective.OWNER.name
+                perspective = GroupMembershipPerspectiveDto.OWNER.name
             )
         check(currentMemberKey != null || membership != null) { "Group member was not found" }
         check(membership?.status?.isTerminalStatus() != true) { "Group member is already inactive" }
@@ -155,14 +154,14 @@ internal class GroupMemberRemovalDataSource(
         localIdentity: LocalGroupIdentity
     ): Int {
         if (removal.currentMemberKey == null) {
-            return GroupMemberRemovedPacket.PENDING_INVITATION_EPOCH
+            return GroupMemberRemoval.PENDING_INVITATION_EPOCH
         }
         return rotateAfterRemoval(
             groupId = groupId,
             removedContactId = contactId,
             updatedAtEpochMilliseconds = removal.removedAt,
             membershipChange =
-                GroupMembershipChangePayload(
+                GroupMembershipChange(
                     reason = reason,
                     memberSigningPublicKey = removal.signingPublicKey.copyOf()
                 ),
@@ -179,8 +178,8 @@ internal class GroupMemberRemovalDataSource(
         removal: MemberRemovalDto,
         localIdentity: LocalGroupIdentity
     ) {
-        val packet =
-            membershipPacketProtocol
+        val memberRemoval =
+            groupMembershipPacketDataSource
                 .createMemberRemoved(
                     invitationId = removal.referenceId,
                     groupId = groupId,
@@ -191,7 +190,7 @@ internal class GroupMemberRemovalDataSource(
                     removedAtEpochMilliseconds = removal.removedAt,
                     ownerSigningKeyPair = localIdentity.signingKeyPair
                 ).getOrThrow()
-        protocolOutbox.enqueue(contactId, packet).getOrThrow()
+        pendingGroupPacketLocalDataSource.saveMessage(contactId, memberRemoval).getOrThrow()
     }
 
     private suspend fun markMembershipRemoved(
@@ -203,9 +202,9 @@ internal class GroupMemberRemovalDataSource(
             membershipId = row.membershipId,
             expectedStatus = row.status,
             newStatus =
-                GroupMembershipStateMachine.transition(
+                GroupMembershipStatusMapper.transition(
                     row.status,
-                    GroupMembershipEvent.REMOVE
+                    GroupMembershipEventDto.REMOVE
                 ).name,
             updatedAt = updatedAt
         )
@@ -215,7 +214,7 @@ internal class GroupMemberRemovalDataSource(
         groupId: String,
         removedContactId: String,
         updatedAtEpochMilliseconds: Long,
-        membershipChange: GroupMembershipChangePayload?,
+        membershipChange: GroupMembershipChange?,
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Int {
@@ -236,8 +235,8 @@ internal class GroupMemberRemovalDataSource(
                 title = context.title,
                 createdAtEpochMilliseconds = context.createdAtEpochMilliseconds,
                 updatedAtEpochMilliseconds = updatedAtEpochMilliseconds,
-                memberPayloads =
-                    epochDataSource.createMemberPayloads(
+                groupMembers =
+                    epochDataSource.createMembers(
                         groupId = groupId,
                         localIdentity = localPublicIdentity,
                         localPhoneNumber = localPhoneNumber,
@@ -253,9 +252,9 @@ internal class GroupMemberRemovalDataSource(
     }
 
     private fun String.isTerminalStatus(): Boolean =
-        this == GroupMembershipStatus.REMOVED.name ||
-            this == GroupMembershipStatus.GROUP_DELETED.name ||
-            this == GroupMembershipStatus.FAILED.name
+        this == GroupMembershipStatusDto.REMOVED.name ||
+            this == GroupMembershipStatusDto.GROUP_DELETED.name ||
+            this == GroupMembershipStatusDto.FAILED.name
 
     private suspend fun requireCurrentMemberKey(
         groupId: String,

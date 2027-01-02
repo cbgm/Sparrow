@@ -10,7 +10,7 @@ import com.cbgm.sparrow.feature.settings.device.SystemLanguageLocalDataSource
 import com.cbgm.sparrow.feature.settings.domain.model.BuildInfo
 import com.cbgm.sparrow.feature.settings.domain.repository.SettingsRepository
 
-class SettingsRepositoryImpl(
+internal class SettingsRepositoryImpl(
     private val buildInfoDataSource: BuildInfoLocalDataSource,
     private val settingsDataSource: SettingsLocalDataSource,
     private val systemLanguageDataSource: SystemLanguageLocalDataSource

@@ -1,14 +1,14 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 
+import com.cbgm.sparrow.core.packet.ReadReceiptPacket
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.packet.ReadReceiptPacket
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 
 class SendReadReceiptUseCase(
-    private val protocolOutbox: ProtocolOutbox
+    private val sendProtocolPacket: SendProtocolPacketUseCase
 ) {
     suspend operator fun invoke(messageId: String, contactId: String): Result<Unit> =
-        protocolOutbox.enqueue(
+        sendProtocolPacket(
             contactId = contactId,
             packet =
                 ReadReceiptPacket(

@@ -104,7 +104,7 @@ internal class VoiceRepositoryImpl(
         }
 
         stopMessagePlayback()
-        val result = if (previewPrepared) runCatching { player.resume() } else player.play(current.bytes)
+        val result = if (previewPrepared) safeCall(logFailure = false) { player.resume() } else player.play(current.bytes)
         return result
             .onSuccess {
                 previewPrepared = true
@@ -166,13 +166,13 @@ internal class VoiceRepositoryImpl(
                     preparedMessageAttachmentId == attachmentId &&
                     current.positionMilliseconds >= durationMilliseconds &&
                     durationMilliseconds > 0L ->
-                    runCatching {
+                    safeCall(logFailure = false) {
                         player.seekTo(0L)
                         player.resume()
                     }
 
                 current.attachmentId == attachmentId && preparedMessageAttachmentId == attachmentId ->
-                    runCatching { player.resume() }
+                    safeCall(logFailure = false) { player.resume() }
 
                 else -> {
                     player.stop()
@@ -226,7 +226,7 @@ internal class VoiceRepositoryImpl(
         val targetPosition = positionMilliseconds.coerceIn(0L, durationMilliseconds.coerceAtLeast(0L))
         val shouldResume = resumeAfterScrub && targetPosition < durationMilliseconds
 
-        return runCatching {
+        return safeCall(logFailure = false) {
             if (preparedMessageAttachmentId != attachmentId) {
                 player.prepare(bytes).getOrThrow()
                 preparedMessageAttachmentId = attachmentId

@@ -10,12 +10,12 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/avatar` |
 | Build file | `feature/avatar/build.gradle.kts` |
-| Kotlin files | 36 |
-| Production Kotlin files | 36 |
+| Kotlin files | 62 |
+| Production Kotlin files | 62 |
 | Test Kotlin files | 0 |
 | Resource files | 0 |
-| Direct dependencies | 4 |
-| Direct dependents | 9 |
+| Direct dependencies | 6 |
+| Direct dependents | 11 |
 
 ## Source sets
 
@@ -25,15 +25,19 @@ Generated automatically by `./gradlew architectureReport`.
 
 ## Dependencies
 
+- [`:core:crypto`](../modules/core-crypto.md)
 - [`:core:ui`](../modules/core-ui.md)
 - [`:core:util`](../modules/core-util.md)
+- [`:data:database`](../modules/data-database.md)
+- [`:data:datastore`](../modules/data-datastore.md)
 - [`:feature:media`](../modules/feature-media.md)
-- [`:protocol`](../modules/protocol.md)
 
 ## Dependents
 
 - [`:feature:chats`](../modules/feature-chats.md)
 - [`:feature:contacts`](../modules/feature-contacts.md)
+- [`:feature:conversationorchestration:groupstate`](../modules/feature-conversationorchestration-groupstate.md)
+- [`:feature:conversationorchestration:incoming`](../modules/feature-conversationorchestration-incoming.md)
 - [`:feature:expenses`](../modules/feature-expenses.md)
 - [`:feature:identity`](../modules/feature-identity.md)
 - [`:feature:invite`](../modules/feature-invite.md)

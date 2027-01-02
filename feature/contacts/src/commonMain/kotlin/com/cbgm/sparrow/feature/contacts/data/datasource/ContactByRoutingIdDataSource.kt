@@ -11,7 +11,7 @@ import com.cbgm.sparrow.feature.contacts.domain.model.DeviceContactLinkStatus
 import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
 import kotlinx.coroutines.flow.first
 
-class ContactByRoutingIdDataSource(
+internal class ContactByRoutingIdDataSource(
     private val contactDao: ContactDao,
     private val contactRoutingIdDao: ContactRoutingIdDao,
     private val routingIdGenerator: RoutingIdGenerator

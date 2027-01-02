@@ -1,16 +1,16 @@
 package com.cbgm.sparrow.feature.messaging.domain.usecase
 
 import com.cbgm.sparrow.feature.messaging.domain.model.MessagingFailureEvent
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /** Unlike mutable outbox snapshots, each failure remains available until acknowledged. */
 class ObserveMessagingFailureEventsUseCase(
-    private val outbox: ProtocolOutbox
+    private val protocolOutbox: ProtocolOutbox
 ) {
     operator fun invoke(): Flow<List<MessagingFailureEvent>> =
-        outbox.observeUnacknowledgedFailures().map { events ->
+        protocolOutbox.observeUnacknowledgedFailures().map { events ->
             events.map { event ->
                 MessagingFailureEvent(
                     eventId = event.eventId,

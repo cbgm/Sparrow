@@ -6,10 +6,10 @@ import com.cbgm.sparrow.core.util.extensions.toHexString
 import com.cbgm.sparrow.data.database.security.DatabaseKeyProtection
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.data.datastore.createSparrowDataStore
-import com.cbgm.sparrow.feature.applock.data.security.AppLockPatternHasher
-import com.cbgm.sparrow.feature.applock.data.storage.AppLockSettingsCipher
-import com.cbgm.sparrow.feature.applock.data.storage.AppLockSettingsStorage
-import com.cbgm.sparrow.feature.applock.data.storage.ENCRYPTED_VALUE_PREFIX
+import com.cbgm.sparrow.feature.applock.data.datasource.AppLockSettingsLocalDataSource
+import com.cbgm.sparrow.feature.applock.data.datasource.ENCRYPTED_VALUE_PREFIX
+import com.cbgm.sparrow.feature.applock.data.engine.AppLockPatternHasher
+import com.cbgm.sparrow.feature.applock.data.engine.AppLockSettingsCipher
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockSettingsTamperedException
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockTimeout
@@ -29,9 +29,9 @@ class AppLockRepositoryImplTest {
     @Test
     fun missingSettingsManifestWithPlatformKeyIsTampering() =
         runTest {
-            val settingsStorage = AppLockSettingsStorage(
+            val settingsStorage = AppLockSettingsLocalDataSource(
                 dataStore = newTestDataStore(),
-                cipher = TestAppLockSettingsCipher(keyExists = true)
+                appLockSettingsCipher = TestAppLockSettingsCipher(keyExists = true)
             )
 
             assertTrue(settingsStorage.observeEnabled().first())
@@ -46,10 +46,10 @@ class AppLockRepositoryImplTest {
         runTest {
             val store = newTestDataStore()
             val cipher = TestAppLockSettingsCipher()
-            val settingsStorage = AppLockSettingsStorage(store, cipher)
+            val settingsStorage = AppLockSettingsLocalDataSource(store, cipher)
             val repository = AppLockRepositoryImpl(
-                settingsStorage = settingsStorage,
-                patternHasher = TestPatternHasher(),
+                appLockSettingsLocalDataSource = settingsStorage,
+                appLockPatternHasher = TestPatternHasher(),
                 secureRandomGenerator = TestSecureRandomGenerator(),
                 databaseKey = TestDatabaseKeyProtection()
             )
@@ -108,7 +108,7 @@ class AppLockRepositoryImplTest {
     fun deletedOrAlteredSettingIsDetectedAsTampering() =
         runTest {
             val store = newTestDataStore()
-            val settingsStorage = AppLockSettingsStorage(store, TestAppLockSettingsCipher())
+            val settingsStorage = AppLockSettingsLocalDataSource(store, TestAppLockSettingsCipher())
             settingsStorage.setUnlockPattern("argon2id-v1:0011:2233")
             settingsStorage.setTimeout(AppLockTimeout.ONE_MINUTE.name)
             store.edit { removeString("security.app_lock_timeout") }
@@ -123,7 +123,7 @@ class AppLockRepositoryImplTest {
         runTest {
             val store = newTestDataStore()
             store.edit { putString("security.app_lock_timeout", "ONE_MINUTE") }
-            val settingsStorage = AppLockSettingsStorage(store, TestAppLockSettingsCipher())
+            val settingsStorage = AppLockSettingsLocalDataSource(store, TestAppLockSettingsCipher())
 
             assertEquals("ONE_MINUTE", settingsStorage.getTimeout())
             assertTrue(store.getString("security.app_lock_timeout")!!.startsWith(ENCRYPTED_VALUE_PREFIX))
@@ -135,7 +135,7 @@ class AppLockRepositoryImplTest {
         runTest {
             val store = newTestDataStore()
             store.edit { putString("security.app_lock_unlock_pattern", "argon2id-v1:00:00") }
-            val settingsStorage = AppLockSettingsStorage(store, TestAppLockSettingsCipher())
+            val settingsStorage = AppLockSettingsLocalDataSource(store, TestAppLockSettingsCipher())
 
             assertFailsWith<AppLockSettingsTamperedException> { settingsStorage.observeIntegrity().first() }
         }
@@ -146,8 +146,8 @@ class AppLockRepositoryImplTest {
             val store = newTestDataStore()
             store.edit { putBoolean("security.app_lock_enabled", true) }
             val repository = AppLockRepositoryImpl(
-                settingsStorage = AppLockSettingsStorage(store, TestAppLockSettingsCipher()),
-                patternHasher = TestPatternHasher(),
+                appLockSettingsLocalDataSource = AppLockSettingsLocalDataSource(store, TestAppLockSettingsCipher()),
+                appLockPatternHasher = TestPatternHasher(),
                 secureRandomGenerator = TestSecureRandomGenerator(),
                 databaseKey = TestDatabaseKeyProtection()
             )
@@ -161,8 +161,8 @@ class AppLockRepositoryImplTest {
         runTest {
             val hasher = TestPatternHasher()
             val repository = AppLockRepositoryImpl(
-                settingsStorage = AppLockSettingsStorage(newTestDataStore(), TestAppLockSettingsCipher()),
-                patternHasher = hasher,
+                appLockSettingsLocalDataSource = AppLockSettingsLocalDataSource(newTestDataStore(), TestAppLockSettingsCipher()),
+                appLockPatternHasher = hasher,
                 secureRandomGenerator = TestSecureRandomGenerator(),
                 databaseKey = TestDatabaseKeyProtection()
             )
@@ -223,8 +223,8 @@ class AppLockRepositoryImplTest {
 
     private fun repositoryWith(databaseKey: TestDatabaseKeyProtection) =
         AppLockRepositoryImpl(
-            settingsStorage = AppLockSettingsStorage(newTestDataStore(), TestAppLockSettingsCipher()),
-            patternHasher = TestPatternHasher(),
+            appLockSettingsLocalDataSource = AppLockSettingsLocalDataSource(newTestDataStore(), TestAppLockSettingsCipher()),
+            appLockPatternHasher = TestPatternHasher(),
             secureRandomGenerator = TestSecureRandomGenerator(),
             databaseKey = databaseKey
         )

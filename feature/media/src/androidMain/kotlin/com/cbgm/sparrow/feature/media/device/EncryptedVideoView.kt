@@ -8,6 +8,7 @@ import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.widget.MediaController
+import com.cbgm.sparrow.core.util.result.safeCall
 import okio.FileHandle
 import okio.FileSystem
 import okio.Path.Companion.toPath
@@ -87,7 +88,7 @@ internal class EncryptedVideoView(
         val videoPath = path ?: return
         if (!holder.surface.isValid) return
         release()
-        val handle = runCatching { fileSystem.openReadOnly(videoPath.toPath()) }.getOrElse {
+        val handle = safeCall(logFailure = false) { fileSystem.openReadOnly(videoPath.toPath()) }.getOrElse {
             onError()
             return
         }
@@ -106,7 +107,7 @@ internal class EncryptedVideoView(
                     onError()
                     true
                 }
-                runCatching {
+                safeCall(logFailure = false) {
                     setDataSource(FileHandleMediaDataSource(handle))
                     setDisplay(holder)
                     prepareAsync()

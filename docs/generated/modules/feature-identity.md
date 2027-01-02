@@ -10,11 +10,11 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/identity` |
 | Build file | `feature/identity/build.gradle.kts` |
-| Kotlin files | 243 |
+| Kotlin files | 244 |
 | Production Kotlin files | 229 |
-| Test Kotlin files | 14 |
+| Test Kotlin files | 15 |
 | Resource files | 1 |
-| Direct dependencies | 8 |
+| Direct dependencies | 9 |
 | Direct dependents | 16 |
 
 ## Source sets
@@ -28,13 +28,14 @@ Generated automatically by `./gradlew architectureReport`.
 ## Dependencies
 
 - [`:core:crypto`](../modules/core-crypto.md)
+- [`:core:packet`](../modules/core-packet.md)
 - [`:core:ui`](../modules/core-ui.md)
 - [`:core:util`](../modules/core-util.md)
 - [`:data:database`](../modules/data-database.md)
 - [`:data:datastore`](../modules/data-datastore.md)
 - [`:feature:avatar`](../modules/feature-avatar.md)
 - [`:feature:media`](../modules/feature-media.md)
-- [`:protocol`](../modules/protocol.md)
+- [`:feature:messaging`](../modules/feature-messaging.md)
 
 ## Dependents
 

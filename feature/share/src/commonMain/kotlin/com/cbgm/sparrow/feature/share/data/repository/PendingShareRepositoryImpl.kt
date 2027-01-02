@@ -7,7 +7,7 @@ import com.cbgm.sparrow.feature.share.domain.model.SharedContent
 import com.cbgm.sparrow.feature.share.domain.repository.PendingShareRepository
 import kotlinx.coroutines.flow.StateFlow
 
-class PendingShareRepositoryImpl(
+internal class PendingShareRepositoryImpl(
     private val dataSource: PendingShareLocalDataSource
 ) : PendingShareRepository {
     override val pending: StateFlow<PendingShare?> = dataSource.pending

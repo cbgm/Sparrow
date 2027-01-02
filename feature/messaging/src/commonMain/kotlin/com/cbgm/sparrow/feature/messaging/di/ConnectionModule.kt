@@ -1,18 +1,18 @@
 package com.cbgm.sparrow.feature.messaging.di
 
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
-import com.cbgm.sparrow.feature.messaging.data.connection.AliasClaimSchedule
-import com.cbgm.sparrow.feature.messaging.data.connection.HomeNodeConnection
-import com.cbgm.sparrow.feature.messaging.data.connection.NodeDirectoryRefresh
-import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
-import com.cbgm.sparrow.feature.messaging.data.connection.TransportDiagnosticsDataSource
-import com.cbgm.sparrow.feature.messaging.data.connection.TransportDiagnosticsRepositoryImpl
-import com.cbgm.sparrow.feature.messaging.data.controlplane.AliasClaimRegistrar
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneLocalDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.NodeControlPlaneDiscoverySynchronizer
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.route.circuit.CircuitRunner
-import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.AliasClaimRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.ControlPlaneLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.RoutingIdLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.TransportDiagnosticsDataSource
+import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
+import com.cbgm.sparrow.feature.messaging.data.engine.AliasClaimScheduler
+import com.cbgm.sparrow.feature.messaging.data.engine.ControlPlaneDiscoverySynchronizer
+import com.cbgm.sparrow.feature.messaging.data.engine.NodeDirectoryRefresher
+import com.cbgm.sparrow.feature.messaging.data.repository.CircuitRunner
+import com.cbgm.sparrow.feature.messaging.data.repository.HomeNodeConnection
+import com.cbgm.sparrow.feature.messaging.data.repository.TransportDiagnosticsRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.domain.port.TransportConnectionPort
 import com.cbgm.sparrow.feature.messaging.domain.repository.TransportDiagnosticsRepository
 import org.koin.dsl.module
@@ -23,21 +23,21 @@ internal val connectionModule =
         single {
             TransportDiagnosticsDataSource(
                 controlPlaneConfiguration = get<ControlPlaneLocalDataSource>(),
-                transportConfig = get<TransportConfig>()
+                transportConfigDto = get<TransportConfigDto>()
             )
         }
 
         single {
             HomeNodeConnection(
                 circuits = get<CircuitRunner>(),
-                aliasClaims = AliasClaimSchedule(aliasClaims = get<AliasClaimRegistrar>(), routingIdDataSource = get<RoutingIdLocalDataSource>()),
+                aliasClaimScheduler = AliasClaimScheduler(aliasClaimRemoteDataSource = get<AliasClaimRemoteDataSource>(), routingIdDataSource = get<RoutingIdLocalDataSource>()),
                 routingIdDataSource = get<RoutingIdLocalDataSource>(),
                 nodeEndpointDataSource = get<NodeEndpointRemoteDataSource>(),
-                directoryRefresh =
-                    NodeDirectoryRefresh(
+                nodeDirectoryRefresher =
+                    NodeDirectoryRefresher(
                         nodeEndpointDataSource = get<NodeEndpointRemoteDataSource>(),
-                        controlPlaneDiscoverySynchronizer = get<NodeControlPlaneDiscoverySynchronizer>(),
-                        transportConfig = get<TransportConfig>(),
+                        controlPlaneDiscoverySynchronizer = get<ControlPlaneDiscoverySynchronizer>(),
+                        transportConfigDto = get<TransportConfigDto>(),
                         diagnostics = get<TransportDiagnosticsDataSource>()
                     ),
                 diagnostics = get<TransportDiagnosticsDataSource>(),

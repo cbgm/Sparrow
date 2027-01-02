@@ -1,8 +1,9 @@
 package com.cbgm.sparrow.feature.notification.device
 
 import com.cbgm.sparrow.core.util.logging.SparrowLog
-import com.cbgm.sparrow.feature.messaging.domain.port.ConnectionKeepAlivePort
-import com.cbgm.sparrow.feature.messaging.domain.port.HeadlessStartPort
+import com.cbgm.sparrow.feature.messaging.domain.usecase.HoldConnectionKeepAliveUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ReleaseConnectionKeepAliveUseCase
+import com.cbgm.sparrow.feature.notification.domain.port.HeadlessStartPort
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
@@ -13,23 +14,24 @@ import kotlin.time.Duration.Companion.milliseconds
  * what waits in the mailboxes (new messages show as notifications), then lets go before iOS's time is up.
  */
 class IosConnectionCheck(
-    private val keepAlive: ConnectionKeepAlivePort,
-    private val headlessStart: HeadlessStartPort,
+    private val holdConnectionKeepAlive: HoldConnectionKeepAliveUseCase,
+    private val releaseConnectionKeepAlive: ReleaseConnectionKeepAliveUseCase,
+    private val headlessStartPort: HeadlessStartPort,
     private val checkMilliseconds: Long = CHECK_MILLISECONDS
 ) {
     private val logger = SparrowLog.withTag("IosConnectionCheck")
 
     suspend fun run() {
-        keepAlive.hold()
+        holdConnectionKeepAlive()
         try {
             // The App Lock can keep the start waiting; the check ends on time anyway.
             withTimeoutOrNull(checkMilliseconds.milliseconds) {
-                headlessStart.start()
+                headlessStartPort.start()
                 delay(checkMilliseconds.milliseconds)
             }
             logger.info { "Checked for messages while Sparrow is closed" }
         } finally {
-            keepAlive.release()
+            releaseConnectionKeepAlive()
         }
     }
 

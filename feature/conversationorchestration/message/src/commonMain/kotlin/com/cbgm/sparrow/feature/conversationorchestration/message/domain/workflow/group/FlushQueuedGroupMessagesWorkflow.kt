@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.group
 
+import com.cbgm.sparrow.core.packet.GroupChatMessagePacket
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
@@ -13,7 +14,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindGroupMessagesToFlushUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindUndeliveredGroupRecipientsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveQueuedGroupRecipientsUseCase
-import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 import kotlinx.coroutines.CancellationException
 import kotlin.reflect.KClass
 

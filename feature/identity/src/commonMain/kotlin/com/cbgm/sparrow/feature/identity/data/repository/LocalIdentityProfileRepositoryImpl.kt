@@ -8,7 +8,7 @@ import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityProfileR
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class LocalIdentityProfileRepositoryImpl(
+internal class LocalIdentityProfileRepositoryImpl(
     private val dataSource: LocalIdentityProfileDataSource
 ) : LocalIdentityProfileRepository {
     override fun observePhoneNumber(): Flow<String?> = dataSource.observePhoneNumber()

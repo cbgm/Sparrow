@@ -3,8 +3,8 @@ package com.cbgm.sparrow.feature.expenses.domain.usecase
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransfer
+import com.cbgm.sparrow.feature.attachments.domain.model.MessageAttachmentType
 import com.cbgm.sparrow.feature.attachments.domain.usecase.ObserveConversationPartsUseCase
-import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

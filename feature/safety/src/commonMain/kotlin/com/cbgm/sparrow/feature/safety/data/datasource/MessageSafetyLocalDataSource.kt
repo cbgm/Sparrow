@@ -5,7 +5,7 @@ import com.cbgm.sparrow.data.database.entity.MessageSafetyAssessmentEntity
 import com.cbgm.sparrow.data.database.model.MessageSafetySourceDto
 import kotlinx.coroutines.flow.Flow
 
-class MessageSafetyLocalDataSource(
+internal class MessageSafetyLocalDataSource(
     private val dao: MessageSafetyDao
 ) {
     fun observeVisibleAssessments(analyzerVersion: Int): Flow<List<MessageSafetyAssessmentEntity>> =

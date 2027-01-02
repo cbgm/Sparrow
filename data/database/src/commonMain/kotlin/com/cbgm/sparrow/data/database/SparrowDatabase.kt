@@ -28,6 +28,8 @@ import com.cbgm.sparrow.data.database.dao.MessageSafetyDao
 import com.cbgm.sparrow.data.database.dao.MessageSearchDao
 import com.cbgm.sparrow.data.database.dao.ParkedEnvelopeDao
 import com.cbgm.sparrow.data.database.dao.ParkedMessageOperationDao
+import com.cbgm.sparrow.data.database.dao.PendingGroupPacketDao
+import com.cbgm.sparrow.data.database.dao.PendingIdentityPacketDao
 import com.cbgm.sparrow.data.database.dao.PendingRemoteIdentityChangeDao
 import com.cbgm.sparrow.data.database.dao.PollDraftDao
 import com.cbgm.sparrow.data.database.dao.ProtocolOutboxDao
@@ -66,6 +68,8 @@ import com.cbgm.sparrow.data.database.entity.MessageSearchEmbeddingEntity
 import com.cbgm.sparrow.data.database.entity.MessageTextEntity
 import com.cbgm.sparrow.data.database.entity.ParkedEnvelopeEntity
 import com.cbgm.sparrow.data.database.entity.ParkedMessageOperationEntity
+import com.cbgm.sparrow.data.database.entity.PendingGroupPacketEntity
+import com.cbgm.sparrow.data.database.entity.PendingIdentityPacketEntity
 import com.cbgm.sparrow.data.database.entity.PendingRemoteIdentityChangeEntity
 import com.cbgm.sparrow.data.database.entity.PollDraftEntity
 import com.cbgm.sparrow.data.database.entity.PollDraftMediaEntity
@@ -121,7 +125,9 @@ import com.cbgm.sparrow.data.database.util.DatabaseConstants
         ConversationDraftMediaEntity::class,
         PollDraftEntity::class,
         PollDraftOptionEntity::class,
-        PollDraftMediaEntity::class
+        PollDraftMediaEntity::class,
+        PendingGroupPacketEntity::class,
+        PendingIdentityPacketEntity::class
     ],
     version = DatabaseConstants.SCHEMA_VERSION,
     autoMigrations = [
@@ -151,7 +157,10 @@ import com.cbgm.sparrow.data.database.util.DatabaseConstants
         AutoMigration(from = 62, to = 63),
         AutoMigration(from = 63, to = 64),
         AutoMigration(from = 64, to = 65),
-        AutoMigration(from = 65, to = 66)
+        AutoMigration(from = 65, to = 66),
+        AutoMigration(from = 66, to = 67),
+        AutoMigration(from = 67, to = 68),
+        AutoMigration(from = 68, to = 69)
     ],
     exportSchema = true
 )
@@ -214,4 +223,8 @@ abstract class SparrowDatabase : RoomDatabase() {
     abstract fun conversationDraftDao(): ConversationDraftDao
 
     abstract fun pollDraftDao(): PollDraftDao
+
+    abstract fun pendingGroupPacketDao(): PendingGroupPacketDao
+
+    abstract fun pendingIdentityPacketDao(): PendingIdentityPacketDao
 }

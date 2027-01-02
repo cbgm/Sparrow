@@ -173,7 +173,7 @@ attached to the expense as an encrypted image attachment, and `ScanReceiptUseCas
 1. `TextRecognizer` recognizes the text lines with their positions on the device: Google ML Kit
    text recognition (`com.google.mlkit:text-recognition`, `AndroidTextRecognizer`) on Android and
    Apple Vision (`IosTextRecognizer`) on iOS. The image is not sent to an OCR service.
-2. `ReceiptTextParser` groups the lines into rows and looks for the total: an amount that equals
+2. `ReceiptTextMapper` groups the lines into rows and looks for the total: an amount that equals
    the sum of the aligned item amounts above it, otherwise the most frequent of the tallest
    amounts. The merchant is the most prominent name-like row above the first amount.
 3. The result (`ReceiptScan`: `totalMinor`, `merchant`) fills the amount and description, but

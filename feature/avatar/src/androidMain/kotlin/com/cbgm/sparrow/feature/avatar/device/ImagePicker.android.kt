@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import com.cbgm.sparrow.core.util.result.safeCall
 
 @Composable
 actual fun rememberImagePickerLauncher(
@@ -24,7 +25,7 @@ actual fun rememberImagePickerLauncher(
                 return@rememberLauncherForActivityResult
             }
 
-            runCatching {
+            safeCall(logFailure = false) {
                 requireNotNull(
                     decodeProfilePictureBitmap(
                         context = context,

@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.applock.data.datasource
 
 /** Erases everything the app stores on this device; fails when the platform refuses. */
-interface AppDataWipeDataSource {
+internal interface AppDataWipeDataSource {
     suspend fun wipe()
 }

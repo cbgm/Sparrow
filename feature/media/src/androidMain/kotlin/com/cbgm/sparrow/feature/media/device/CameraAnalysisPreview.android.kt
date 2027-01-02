@@ -19,6 +19,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import java.util.concurrent.Executors
 
 @Composable
@@ -53,7 +54,7 @@ internal fun CameraAnalysisPreview(
         val providerFuture = ProcessCameraProvider.getInstance(context)
         val listener =
             Runnable {
-                runCatching {
+                safeCall(logFailure = false) {
                     val provider = providerFuture.get()
                     val preview =
                         Preview.Builder().build().also { cameraPreview ->
@@ -87,7 +88,7 @@ internal fun CameraAnalysisPreview(
 
         onDispose {
             if (providerFuture.isDone) {
-                runCatching { providerFuture.get().unbindAll() }
+                safeCall(logFailure = false) { providerFuture.get().unbindAll() }
             }
             analysisExecutor.shutdown()
         }

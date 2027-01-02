@@ -13,11 +13,11 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.packet)
             implementation(projects.core.base)
             implementation(projects.core.util)
             implementation(projects.data.datastore)
             implementation(projects.core.crypto)
-            implementation(projects.protocol)
             implementation(projects.core.ui)
             implementation(projects.feature.avatar)
             implementation(projects.data.database)

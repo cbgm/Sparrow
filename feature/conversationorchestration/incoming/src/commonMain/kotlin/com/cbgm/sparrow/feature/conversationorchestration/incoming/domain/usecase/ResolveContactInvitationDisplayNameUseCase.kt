@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
+import com.cbgm.sparrow.core.packet.ContactInvitePacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.usecase.GetContactDisplayNameUseCase
-import com.cbgm.sparrow.protocol.packet.ContactInvitePacket
 
 /** The name an incoming contact invitation is shown with: the known peer's name, else the name it claims. */
 class ResolveContactInvitationDisplayNameUseCase(

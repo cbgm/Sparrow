@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper
 
+import com.cbgm.sparrow.core.packet.GroupVerificationMemberPayload
 import com.cbgm.sparrow.data.database.entity.GroupVerificationPairEntity
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupVerificationRow
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupVerificationStatus
-import com.cbgm.sparrow.protocol.packet.GroupVerificationMemberPayload
 
 internal fun GroupVerificationPairEntity.toGroupVerificationRow(): GroupVerificationRow =
     GroupVerificationRow(

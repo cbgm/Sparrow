@@ -24,7 +24,7 @@ flowchart LR
     DS --> IO[Room / Ktor / platform]
 ```
 
-Use cases may call other use cases. Repositories never call other repositories, and datasources never call repositories: when data of another module is needed, its datasource implements a `…Source` contract in `:protocol`, or a use case fetches the value and hands it to the repository.
+Use cases may call other use cases. Repositories never call other repositories, and datasources never call repositories: when data of another module is needed, a use case fetches it and hands it to the repository.
 
 ## Add a data/domain/presentation model
 
@@ -84,7 +84,7 @@ Keep common contracts/models in `commonMain`. Put Android/iOS implementations in
 
 ## Add a new application packet
 
-1. Define the packet in `:protocol` and update `PacketCodec` support as required.
+1. Define the packet in `:core:packet` and update `PacketCodec` support as required.
 2. Decide which feature owns its meaning.
 3. Add an explicit incoming handler/route in that feature. For conversation packets this is a `Receive*Workflow` in `:feature:conversationorchestration:incoming` plus a branch in `GroupPacketDispatcher` or `ControlPacketDispatcher`.
 4. Define outgoing creation in that feature, enqueue through `ProtocolOutbox` rather than calling the transport directly.

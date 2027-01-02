@@ -6,6 +6,7 @@ import com.cbgm.sparrow.core.crypto.error.InvalidPublicKeyException
 import com.cbgm.sparrow.core.crypto.error.MessageDecryptionException
 import com.cbgm.sparrow.core.crypto.error.MessageEncryptionException
 import com.cbgm.sparrow.core.crypto.error.UnsupportedCryptoVersionException
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.ionspin.kotlin.crypto.box.Box
 
 class SodiumTransportMessageCipher : TransportMessageCipher {
@@ -14,7 +15,7 @@ class SodiumTransportMessageCipher : TransportMessageCipher {
         plaintext: ByteArray,
         recipientPublicKey: ByteArray
     ): Result<EncryptedTransportPayload> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(plaintext.isNotEmpty()) {
                 "Plaintext must not be empty"
             }
@@ -54,7 +55,7 @@ class SodiumTransportMessageCipher : TransportMessageCipher {
         localPublicKey: ByteArray,
         localPrivateKey: ByteArray
     ): Result<ByteArray> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             if (encryptedPayload.version != CURRENT_VERSION) {
                 throw UnsupportedCryptoVersionException(
                     version =

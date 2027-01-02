@@ -21,7 +21,7 @@ kotlin {
             implementation(projects.data.datastore)
             implementation(projects.feature.identity)
             implementation(projects.feature.membership)
-            implementation(projects.protocol)
+            implementation(projects.feature.messaging)
 
             implementation(libs.bundles.compose)
             implementation(libs.bundles.coroutines)

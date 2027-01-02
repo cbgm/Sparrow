@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.messaging.di
 
 import com.cbgm.sparrow.feature.messaging.domain.usecase.AcknowledgeMailboxEnvelopeUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.AddManualControlPlaneUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.AwaitPhoneVerificationTokenUsedUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.CanConnectWhileClosedUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ClaimPhoneNumberUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.ClearControlPlaneListCacheUseCase
@@ -125,6 +126,7 @@ internal val transportUseCaseModule =
         singleOf(::SendEncodedTransportUseCase)
         singleOf(::FindPhoneAliasOwnerUseCase)
         singleOf(::KeepPhoneVerificationTokenUseCase)
+        singleOf(::AwaitPhoneVerificationTokenUsedUseCase)
         singleOf(::ReservePhoneVerificationSlotUseCase)
         singleOf(::ObservePhoneVerificationLimitReachedUseCase)
         singleOf(::ObservePhoneNumberBindingUseCase)

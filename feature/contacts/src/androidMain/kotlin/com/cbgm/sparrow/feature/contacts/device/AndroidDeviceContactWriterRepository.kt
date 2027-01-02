@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.ContactsContract
 import androidx.core.content.ContextCompat
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.model.device.AddDeviceContactRequest
 import com.cbgm.sparrow.feature.contacts.domain.model.device.AddDeviceContactResult
@@ -37,7 +38,7 @@ class AndroidDeviceContactWriterRepository(
             }
 
             withContext(Dispatchers.IO) {
-                runCatching {
+                safeCall(logFailure = false) {
                     if (phoneNumberExists(phoneNumber)) {
                         AddDeviceContactResult.AlreadyExists
                     } else {

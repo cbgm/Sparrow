@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workf
 import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
+import com.cbgm.sparrow.core.packet.message.OperationMessage
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
 import com.cbgm.sparrow.feature.attachments.domain.usecase.CacheIncomingAttachmentsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.PersistIncomingAttachmentsUseCase
@@ -11,14 +12,15 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectUnless
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.OperationConversation
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.rejectUnless
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.toEncryptedGroupMessage
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.AuthorizeIncomingExpensesUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.SendDeliveryReceiptUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.ConversationInfo
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.GroupMessagePlaintext
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.GroupMessagePlaintextCodec
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DecodeGroupMessagePlaintextUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetGroupMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.RequireGroupConversationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveIncomingGroupMessageUseCase
@@ -26,7 +28,6 @@ import com.cbgm.sparrow.feature.expenses.domain.usecase.DeleteReplacedExpenseRec
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyPeerProfilePictureUseCase
 import com.cbgm.sparrow.feature.linkpreview.domain.usecase.PrefetchLinkPreviewsUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.DecryptGroupMessageUseCase
-import com.cbgm.sparrow.protocol.message.OperationMessage
 import kotlin.reflect.KClass
 
 /**
@@ -44,7 +45,7 @@ class ReceiveGroupMessageWorkflow internal constructor(
     private val saveIncomingGroupMessage: SaveIncomingGroupMessageUseCase,
     private val requireGroupConversation: RequireGroupConversationUseCase,
     private val decryptGroupMessage: DecryptGroupMessageUseCase,
-    private val plaintextCodec: GroupMessagePlaintextCodec,
+    private val decodeGroupMessagePlaintext: DecodeGroupMessagePlaintextUseCase,
     private val applyPeerProfilePicture: ApplyPeerProfilePictureUseCase,
     private val prefetchLinkPreviews: PrefetchLinkPreviewsUseCase,
     private val cacheIncomingAttachments: CacheIncomingAttachmentsUseCase,
@@ -68,8 +69,8 @@ class ReceiveGroupMessageWorkflow internal constructor(
             is Step.FindConversation ->
                 Outcome.ConversationFound(requireGroupConversation(packet.groupId).getOrThrow())
             is Step.DecryptMessage -> {
-                val plaintext = decryptGroupMessage(packet, context.contactId).getOrThrow()
-                when (val decoded = plaintextCodec.decode(plaintext)) {
+                val plaintext = decryptGroupMessage(packet.toEncryptedGroupMessage(), context.contactId).getOrThrow()
+                when (val decoded = decodeGroupMessagePlaintext(plaintext)) {
                     is GroupMessagePlaintext.Operation -> Outcome.OperationDecrypted(decoded.message)
                     is GroupMessagePlaintext.Message ->
                         Outcome.MessageDecrypted(ReceivedGroupMessage(step.conversation, decoded))

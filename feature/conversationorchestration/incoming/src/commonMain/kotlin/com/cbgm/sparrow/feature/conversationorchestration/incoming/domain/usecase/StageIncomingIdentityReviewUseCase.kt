@@ -2,8 +2,8 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.useca
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectIfNull
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectUnless
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.rejectIfNull
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.rejectUnless
 import com.cbgm.sparrow.feature.identity.domain.model.PendingRemoteIdentityChange
 import com.cbgm.sparrow.feature.identity.domain.usecase.StagePendingRemoteIdentityChangeUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer

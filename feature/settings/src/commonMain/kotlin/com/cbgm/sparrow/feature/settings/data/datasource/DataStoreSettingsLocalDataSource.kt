@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.settings.data.datasource
 
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 
-class DataStoreSettingsLocalDataSource(
+internal class DataStoreSettingsLocalDataSource(
     private val dataStore: SparrowDataStore
 ) : SettingsLocalDataSource {
     override suspend fun getLanguageTag(): String? = dataStore.getString(KEY_LANGUAGE_TAG)

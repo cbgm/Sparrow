@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model
 
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.SparrowPacket
 
 /** A decoded packet together with the sender and transport it arrived with. */
 data class ReceivedPacket(

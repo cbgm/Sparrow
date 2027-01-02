@@ -1,21 +1,22 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPeerDto
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPeerDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
+import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 
-/** Persists owner epoch and queues signed welcomes after a verified join request. */
+/** Persists owner epoch and saves signed welcomes as pending group packets after a verified join request. */
 internal class GroupOwnerWelcomeDataSource(
     private val store: GroupMembershipStoreDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
     private val epoch: GroupEpochDataSource,
     private val ownerSecurity: GroupOwnerSecurityDataSource,
     private val epochSecurity: GroupEpochSecurityDataSource,
-    private val broadcaster: GroupPacketBroadcaster,
-    private val lock: GroupMembershipLock
+    private val pendingGroupPacketLocalDataSource: PendingGroupPacketLocalDataSource,
+    private val groupMembershipLock: GroupMembershipLock
 ) {
     suspend fun sendWelcome(
         sourceId: String,
@@ -26,19 +27,19 @@ internal class GroupOwnerWelcomeDataSource(
         memberPhoneNumber: String,
         updatedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
-    ) = lock.withLock {
+    ) = groupMembershipLock.withLock {
         val handshake = requireNotNull(store.findBySourceInvitationId(sourceId)) {
             "Group membership handshake was not found"
         }
-        check(handshake.perspective == GroupMembershipPerspective.OWNER.name) {
+        check(handshake.perspective == GroupMembershipPerspectiveDto.OWNER.name) {
             "Only the group owner can send a welcome"
         }
-        if (handshake.status == GroupMembershipStatus.ACTIVE.name ||
-            handshake.status == GroupMembershipStatus.WELCOME_SENT.name
+        if (handshake.status == GroupMembershipStatusDto.ACTIVE.name ||
+            handshake.status == GroupMembershipStatusDto.WELCOME_SENT.name
         ) {
             return@withLock
         }
-        check(handshake.status == GroupMembershipStatus.IDENTITY_READY.name) {
+        check(handshake.status == GroupMembershipStatusDto.IDENTITY_READY.name) {
             "Group join identity was not confirmed"
         }
 
@@ -67,39 +68,39 @@ internal class GroupOwnerWelcomeDataSource(
         val identity = localIdentity.publicIdentity
         val localSigning = localIdentity.signingKeyPair
         val phone = localIdentity.phoneNumber
-        val payloads = epoch.createMemberPayloads(handshake.groupId, identity, phone, participants)
+        val payloads = epoch.createMembers(handshake.groupId, identity, phone, participants)
         val recipients = epoch.createRecipients(handshake.groupId, participants)
         if (currentState == null) {
             ownerSecurity.createOwnedGroup(
                 groupId = handshake.groupId,
                 title = title,
                 createdAtEpochMilliseconds = groupCreatedAtEpochMilliseconds,
-                memberPayloads = payloads,
+                groupMembers = payloads,
                 memberKeys = epoch.createMemberKeys(handshake.groupId, 1, participants),
                 recipients = recipients,
                 localSigningKeyPair = localSigning
-            ).getOrThrow().also { created -> broadcaster.enqueueAll(created.welcomePacketsByContactId).getOrThrow() }
+            ).getOrThrow().also { created -> pendingGroupPacketLocalDataSource.saveMessages(created.welcomesByContactId).getOrThrow() }
         } else if (current.isEmpty() && currentState.currentEpoch == 1) {
             // Creation has already persisted the owner-only first epoch and key.
             // Admit the first member to that SAME epoch, including recovery if
-            // the initial welcome was committed before it was enqueued.
+            // the initial welcome was committed before it was saved.
             ownerSecurity.createOwnedGroup(
                 groupId = handshake.groupId,
                 title = title,
                 createdAtEpochMilliseconds = groupCreatedAtEpochMilliseconds,
-                memberPayloads = payloads,
+                groupMembers = payloads,
                 memberKeys = epoch.createMemberKeys(handshake.groupId, 1, participants),
                 recipients = recipients,
                 localSigningKeyPair = localSigning
-            ).getOrThrow().also { created -> broadcaster.enqueueAll(created.welcomePacketsByContactId).getOrThrow() }
+            ).getOrThrow().also { created -> pendingGroupPacketLocalDataSource.saveMessages(created.welcomesByContactId).getOrThrow() }
         } else {
-            // The rotation queues its welcomes in the same transaction as the new epoch.
+            // The rotation saves its welcomes in the same transaction as the new epoch.
             epochSecurity.rotateOwnedGroup(
                 groupId = handshake.groupId,
                 title = title,
                 createdAtEpochMilliseconds = groupCreatedAtEpochMilliseconds,
                 updatedAtEpochMilliseconds = updatedAtEpochMilliseconds,
-                memberPayloads = payloads,
+                groupMembers = payloads,
                 memberKeys = epoch.createMemberKeys(handshake.groupId, currentState.currentEpoch + 1, participants),
                 recipients = recipients,
                 localSigningKeyPair = localSigning
@@ -108,13 +109,13 @@ internal class GroupOwnerWelcomeDataSource(
         check(
             store.updateStatus(
                 membershipId = handshake.membershipId,
-                expectedStatus = GroupMembershipStatus.IDENTITY_READY.name,
-                newStatus = GroupMembershipStateMachine.transition(
+                expectedStatus = GroupMembershipStatusDto.IDENTITY_READY.name,
+                newStatus = GroupMembershipStatusMapper.transition(
                     handshake.status,
-                    GroupMembershipEvent.WELCOME_SENT
+                    GroupMembershipEventDto.WELCOME_SENT
                 ).name,
                 updatedAt = maxOf(handshake.createdAtEpochMilliseconds, updatedAtEpochMilliseconds)
             ) == 1
-        ) { "Group membership changed before welcome was queued" }
+        ) { "Group membership changed before welcome was saved" }
     }
 }

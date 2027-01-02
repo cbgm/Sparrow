@@ -5,7 +5,7 @@ import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowErrorSink
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
-import com.cbgm.sparrow.feature.settings.data.model.DeveloperErrorDto
+import com.cbgm.sparrow.feature.settings.data.dto.DeveloperErrorDto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
@@ -18,7 +18,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.milliseconds
 
-class DeveloperErrorLogStorageDataSource(
+internal class DeveloperErrorLogStorageDataSource(
     private val dataStore: SparrowDataStore,
     applicationScope: ApplicationCoroutineScope
 ) : SparrowErrorSink {

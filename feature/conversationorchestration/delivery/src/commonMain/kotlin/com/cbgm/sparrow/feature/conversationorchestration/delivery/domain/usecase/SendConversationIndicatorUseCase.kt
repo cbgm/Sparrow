@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.routing.GroupRoutingResolver
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.GroupRoutingResolver
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SendMessagingIndicatorUseCase
 
 /** Orchestration resolves conversation-specific recipients; Messaging sends to each contact's mailbox. */

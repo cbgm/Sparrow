@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.domain.model
 
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
+import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
+import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 
 /**
  * What the network needs about this device: the keys its routing ID derives from and that sign and open invitation

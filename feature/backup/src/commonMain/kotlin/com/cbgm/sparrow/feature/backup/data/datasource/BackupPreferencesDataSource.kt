@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.backup.data.datasource
 
 import com.cbgm.sparrow.data.datastore.DeviceBoundPreferenceKeys
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
-import com.cbgm.sparrow.feature.backup.data.model.PreferenceEntryDto
+import com.cbgm.sparrow.feature.backup.data.dto.PreferenceEntryDto
 
 /** The app's settings for a backup and back, without those locked to a device's key store. */
 internal class BackupPreferencesDataSource(

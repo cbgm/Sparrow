@@ -1,9 +1,7 @@
 package com.cbgm.sparrow.feature.membership.domain.model
 
-import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
-
-data class OpenedGroupWelcomeDto(
-    val packet: GroupCreatedPacket,
+data class OpenedGroupWelcome(
+    val welcome: GroupWelcome,
     val groupKey: ByteArray,
     /** The installed epoch is another admin's version of this epoch; this one wins and replaces it. */
     val replacesContestedEpoch: Boolean = false,
@@ -12,9 +10,9 @@ data class OpenedGroupWelcomeDto(
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (other !is OpenedGroupWelcomeDto) return false
+        if (other !is OpenedGroupWelcome) return false
 
-        if (packet != other.packet) return false
+        if (welcome != other.welcome) return false
         if (!groupKey.contentEquals(other.groupKey)) return false
         if (replacesContestedEpoch != other.replacesContestedEpoch) return false
         if (dropsLocalChange != other.dropsLocalChange) return false
@@ -23,7 +21,7 @@ data class OpenedGroupWelcomeDto(
     }
 
     override fun hashCode(): Int {
-        var result = packet.hashCode()
+        var result = welcome.hashCode()
         result = 31 * result + groupKey.contentHashCode()
         result = 31 * result + replacesContestedEpoch.hashCode()
         result = 31 * result + dropsLocalChange.hashCode()
@@ -31,7 +29,7 @@ data class OpenedGroupWelcomeDto(
     }
 }
 
-data class SecuredGroupMessageDto(
+data class SecuredGroupMessage(
     val epoch: Int,
     val nonce: ByteArray,
     val ciphertext: ByteArray,
@@ -39,7 +37,7 @@ data class SecuredGroupMessageDto(
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (other !is SecuredGroupMessageDto) return false
+        if (other !is SecuredGroupMessage) return false
 
         if (epoch != other.epoch) return false
         if (!nonce.contentEquals(other.nonce)) return false

@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.attachments.domain.repository
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
-import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
+import com.cbgm.sparrow.feature.attachments.domain.model.MessageAttachmentType
 import kotlinx.coroutines.flow.Flow
 
 /** Attachment persistence API; callers never access attachment DAOs or datasources. */

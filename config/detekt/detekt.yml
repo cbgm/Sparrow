@@ -983,3 +983,9 @@ Sparrow:
 
   DaoUsageRule:
     active: true
+
+  InternalDataLayerRule:
+    active: true
+
+  NoRunCatchingRule:
+    active: true

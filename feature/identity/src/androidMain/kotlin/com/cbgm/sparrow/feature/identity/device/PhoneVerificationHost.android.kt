@@ -6,7 +6,6 @@ import android.content.ContextWrapper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
-import com.cbgm.sparrow.feature.identity.data.repository.FirebasePhoneVerificationRepository
 import org.koin.compose.koinInject
 
 @Composable

@@ -99,7 +99,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `MessageCommand.DeliverDirectMessage`
 - **Source:** `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/direct/DeliverDirectMessageWorkflow.kt`
 - **Lock:** none
-- **Uses:** `DirectConversationRepository`, `FindDirectAuthorizationBlockUseCase`, `LoadDirectRecipientUseCase`, `StoreOutgoingDirectMessageUseCase`, `DiscardDirectMessagesUseCase`, `CreateDirectMessagePacketUseCase`, `ProtocolOutbox`, `RecordPacketSendFailureUseCase`, `KeepUnsentDirectMessageUseCase`
+- **Uses:** `DirectConversationRepository`, `FindDirectAuthorizationBlockUseCase`, `LoadDirectRecipientUseCase`, `StoreOutgoingDirectMessageUseCase`, `DiscardDirectMessagesUseCase`, `CreateDirectMessagePacketUseCase`, `SendProtocolPacketUseCase`, `RecordPacketSendFailureUseCase`, `KeepUnsentDirectMessageUseCase`
 
 ```text
 FindConversation -> CheckAuthorization -> LoadRecipient -> StoreMessage -> CreatePacket -> EnqueuePacket.
@@ -217,7 +217,7 @@ stateDiagram-v2
 - **Kind:** public — Chats submits `DirectConversationCommand.RetryMessage`
 - **Source:** `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/direct/RetryDirectMessageWorkflow.kt`
 - **Lock:** none
-- **Uses:** `DirectConversationRepository`, `FindRetryableDirectMessageUseCase`, `CreateDirectMessagePacketUseCase`, `ProtocolOutbox`, `RequireDirectChatAuthorizationUseCase`, `RecordRetryRequestedUseCase`
+- **Uses:** `DirectConversationRepository`, `FindRetryableDirectMessageUseCase`, `CreateDirectMessagePacketUseCase`, `SendProtocolPacketUseCase`, `ResendProtocolPacketUseCase`, `RequireDirectChatAuthorizationUseCase`, `RecordRetryRequestedUseCase`
 
 ```text
 FindRetryableMessage -> FindConversation -> CheckAuthorization -> FindPacket
@@ -371,7 +371,7 @@ stateDiagram-v2
 - **Kind:** internal — started by an observer, dispatcher or another workflow `MessageCommand.ReleaseWaitingDirectMessages`
 - **Source:** `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/direct/authorization/ReleaseWaitingDirectMessagesWorkflow.kt`
 - **Lock:** `directReleaseLockKey(command.contactId)`
-- **Uses:** `DirectMessageRepository`, `FindDirectAuthorizationBlockUseCase`, `DiscardExpiredWaitingDirectMessagesUseCase`, `ReleaseWaitingDirectMessageUseCase`, `RestoreWaitingDirectMessageUseCase`, `ProtocolOutbox`, `RecordPacketSendFailureUseCase`
+- **Uses:** `DirectMessageRepository`, `FindDirectAuthorizationBlockUseCase`, `DiscardExpiredWaitingDirectMessagesUseCase`, `ReleaseWaitingDirectMessageUseCase`, `RestoreWaitingDirectMessageUseCase`, `SendProtocolPacketUseCase`, `RecordPacketSendFailureUseCase`
 
 ```text
 FindWaitingMessages -> CheckAuthorization -> DiscardExpiredMessages
@@ -692,7 +692,7 @@ stateDiagram-v2
 - **Kind:** public — Chats submits `GroupMessageCommand.RetryMessage`
 - **Source:** `feature/conversationorchestration/message/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/message/domain/workflow/group/RetryGroupMessageWorkflow.kt`
 - **Lock:** none
-- **Uses:** `FindRetryableGroupRecipientsUseCase`, `ProtocolOutbox`, `RecordRetryRequestedUseCase`
+- **Uses:** `FindRetryableGroupRecipientsUseCase`, `ResendProtocolPacketUseCase`, `RecordRetryRequestedUseCase`
 
 ```text
 FindFailedRecipients -> (ResendToRecipient)* .

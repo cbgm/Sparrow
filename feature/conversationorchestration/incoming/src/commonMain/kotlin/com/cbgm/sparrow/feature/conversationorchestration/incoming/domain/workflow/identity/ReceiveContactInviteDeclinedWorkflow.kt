@@ -1,11 +1,11 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.identity
 
+import com.cbgm.sparrow.core.packet.invitation.ContactInvitationDeclineProtocol
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
 import com.cbgm.sparrow.feature.identity.domain.usecase.RecordRemoteIdentityDeclineUseCase
-import com.cbgm.sparrow.protocol.invitation.ContactInvitationDeclineProtocol
 import kotlin.reflect.KClass
 
 /** VerifyDecline -> RecordDecline. */

@@ -7,6 +7,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.Workflow
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowLocks
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowRegistry
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.command.MembershipCommand
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteReceipt
+import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
@@ -17,13 +21,10 @@ import com.cbgm.sparrow.feature.membership.domain.model.MembershipPerspective
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipResult
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipSigningProof
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipStatus
+import com.cbgm.sparrow.feature.membership.domain.model.PendingMembershipInvite
 import com.cbgm.sparrow.feature.membership.domain.model.StartedMembershipHandshake
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.usecase.ObserveMembershipResultsUseCase
-import com.cbgm.sparrow.protocol.packet.GroupInviteDeclinedPacket
-import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
-import com.cbgm.sparrow.protocol.packet.GroupInviteReceivedPacket
-import com.cbgm.sparrow.protocol.packet.GroupJoinRequestPacket
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
@@ -140,14 +141,17 @@ class MembershipResultObserverTest {
             localIdentity: LocalGroupIdentity
         ): Result<StartedMembershipHandshake> = error(NOT_USED)
 
+        override suspend fun findPendingHandshake(groupId: String, peerId: String): Result<PendingMembershipInvite?> =
+            error(NOT_USED)
+
         override suspend fun inspectIncomingOffer(
             peerId: String,
-            packet: GroupInvitePacket
+            invite: GroupInvite
         ): Result<IncomingMembershipOffer> = error(NOT_USED)
 
         override suspend fun receiveIncomingOffer(
             peerId: String,
-            packet: GroupInvitePacket,
+            invite: GroupInvite,
             receivedAtEpochMilliseconds: Long,
             shouldStage: Boolean,
             localIdentity: LocalGroupIdentity
@@ -161,17 +165,17 @@ class MembershipResultObserverTest {
 
         override suspend fun receiveOfferReceipt(
             peerId: String,
-            packet: GroupInviteReceivedPacket
+            receipt: GroupInviteReceipt
         ): Result<MembershipSigningProof?> = error(NOT_USED)
 
         override suspend fun receiveDecline(
             peerId: String,
-            packet: GroupInviteDeclinedPacket
+            decline: GroupInviteDecline
         ): Result<MembershipDeclineResult?> = error(NOT_USED)
 
         override suspend fun receiveJoinRequest(
             peerId: String,
-            packet: GroupJoinRequestPacket
+            joinRequest: GroupJoinRequest
         ): Result<MembershipJoinRequest?> = error(NOT_USED)
 
         override suspend fun confirmJoinIdentity(

@@ -15,7 +15,7 @@ The current `settings.gradle.kts` declares **58 Gradle modules**.
 | `:core:util` | cross-cutting utilities |
 | `:core:crypto` | crypto implementations/providers |
 | `:core:ui` | shared Compose/navigation primitives |
-| `:protocol` | client wire packets, codecs, operation messages and protocol contracts |
+| `:core:packet` | client wire packets, codecs, operation messages and protocol contracts |
 | `:data:database` | Room schema v55, DAOs/entities/migrations |
 | `:data:datastore` | key/value/settings persistence |
 | `:feature:embedding` | local embedding runtime/model lifecycle |

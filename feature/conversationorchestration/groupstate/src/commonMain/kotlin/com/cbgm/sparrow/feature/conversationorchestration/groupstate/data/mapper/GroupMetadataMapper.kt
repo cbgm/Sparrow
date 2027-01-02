@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper
 
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.model.GroupDescriptionDto
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.model.GroupTitleDto
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.dto.GroupDescriptionDto
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.dto.GroupTitleDto
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupDescriptionState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupTitleState
 

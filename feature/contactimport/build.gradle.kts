@@ -39,7 +39,7 @@ kotlin {
             implementation(libs.bundles.room.runtime)
             implementation(projects.data.database)
             implementation(projects.feature.messaging)
-            implementation(projects.protocol)
+            implementation(projects.core.packet)
         }
     }
 }

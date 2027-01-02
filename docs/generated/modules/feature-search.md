@@ -10,8 +10,8 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/search` |
 | Build file | `feature/search/build.gradle.kts` |
-| Kotlin files | 39 |
-| Production Kotlin files | 36 |
+| Kotlin files | 38 |
+| Production Kotlin files | 35 |
 | Test Kotlin files | 3 |
 | Resource files | 0 |
 | Direct dependencies | 4 |

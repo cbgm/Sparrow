@@ -46,6 +46,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.cbgm.sparrow.core.ui.theme.FunctionalColors
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.media.domain.model.CameraCaptureConfig
 import com.cbgm.sparrow.feature.media.domain.model.CameraCaptureType
 import com.cbgm.sparrow.feature.media.domain.model.CameraLens
@@ -156,7 +157,7 @@ private fun CameraCaptureDialog(
         val providerFuture = ProcessCameraProvider.getInstance(context)
         val listener =
             Runnable {
-                runCatching {
+                safeCall(logFailure = false) {
                     val provider = providerFuture.get()
                     val preview =
                         Preview.Builder().build().also {
@@ -211,7 +212,7 @@ private fun CameraCaptureDialog(
             videoCapture = null
             camera = null
             if (providerFuture.isDone) {
-                runCatching { providerFuture.get().unbindAll() }
+                safeCall(logFailure = false) { providerFuture.get().unbindAll() }
             }
         }
     }
@@ -351,7 +352,7 @@ internal fun capturePhoto(
         ContextCompat.getMainExecutor(previewView.context),
         object : ImageCapture.OnImageSavedCallback {
             override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
-                runCatching {
+                safeCall(logFailure = false) {
                     val bitmap = requireNotNull(
                         decodeCameraBitmap(
                             file = outputFile,
@@ -465,7 +466,7 @@ private fun startVideoRecording(
                         outputFile.delete()
                         onFinalized(null, "Video recording could not be completed")
                     } else {
-                        runCatching { outputFile.toCapturedMedia() }
+                        safeCall(logFailure = false) { outputFile.toCapturedMedia() }
                             .onSuccess { captured ->
                                 outputFile.delete()
                                 onFinalized(captured, null)
@@ -527,7 +528,7 @@ private fun decodeCameraBitmap(
     file: File,
     maxDimension: Int
 ): Bitmap? =
-    runCatching {
+    safeCall(logFailure = false) {
         ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             val largestDimension = maxOf(info.size.width, info.size.height)

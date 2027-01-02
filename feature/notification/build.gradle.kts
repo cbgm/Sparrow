@@ -21,7 +21,6 @@ kotlin {
         }
 
         androidMain.dependencies {
-            implementation(projects.protocol)
             implementation(projects.resources)
 
             implementation(libs.androidx.core.ktx)

@@ -7,21 +7,21 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasourc
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasource.MessageReactionDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasource.PhoneNumberChangeDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.datasource.PinnedGroupPollDataSource
-import com.cbgm.sparrow.feature.conversationorchestration.message.data.packet.ContentGroupMessagePlaintextCodec
-import com.cbgm.sparrow.feature.conversationorchestration.message.data.packet.ProfileDirectMessagePacketFactory
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.ConversationUnseenCountRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.DirectConversationRepositoryImpl
+import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.DirectMessagePacketRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.DirectMessageRepositoryImpl
+import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.GroupMessagePlaintextRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.GroupMessageRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.MessageReactionRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.NotesConversationRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.PhoneNumberChangeRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.message.data.repository.PinnedGroupPollRepositoryImpl
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.DirectMessagePacketFactory
-import com.cbgm.sparrow.feature.conversationorchestration.message.domain.packet.GroupMessagePlaintextCodec
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.ConversationUnseenCountRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessagePacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.DirectMessageRepository
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessagePlaintextRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.GroupMessageRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.MessageReactionRepository
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.repository.NotesConversationRepository
@@ -32,6 +32,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckMessageEditableUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CheckPollClosePermissionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.CreateDirectMessagePacketUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DecodeGroupMessagePlaintextUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DeleteDirectConversationUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DeleteMessageReactionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.DiscardDirectMessagesUseCase
@@ -150,8 +151,8 @@ private fun Module.registerData() {
     singleOf(::MessageReactionRepositoryImpl) { bind<MessageReactionRepository>() }
     singleOf(::PinnedGroupPollRepositoryImpl) { bind<PinnedGroupPollRepository>() }
     singleOf(::PhoneNumberChangeRepositoryImpl) { bind<PhoneNumberChangeRepository>() }
-    singleOf(::ProfileDirectMessagePacketFactory) { bind<DirectMessagePacketFactory>() }
-    singleOf(::ContentGroupMessagePlaintextCodec) { bind<GroupMessagePlaintextCodec>() }
+    singleOf(::DirectMessagePacketRepositoryImpl) { bind<DirectMessagePacketRepository>() }
+    singleOf(::GroupMessagePlaintextRepositoryImpl) { bind<GroupMessagePlaintextRepository>() }
 }
 
 private fun Module.registerUseCases() {
@@ -160,6 +161,7 @@ private fun Module.registerUseCases() {
     singleOf(::FindDirectChatContactIdsUseCase)
     singleOf(::RecordContactPhoneNumberChangeUseCase)
     singleOf(::DiscardGroupMessagesUseCase)
+    singleOf(::DecodeGroupMessagePlaintextUseCase)
     singleOf(::EncryptGroupMessageUseCase)
     singleOf(::EncryptGroupOperationUseCase)
     singleOf(::EncryptGroupPayloadUseCase)

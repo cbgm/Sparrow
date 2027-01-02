@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.messaging.domain.repository
 
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
 
 /** This device's invitation mailbox: where anyone without one of its mailbox routes puts packets. */
 interface InvitationMailboxRepository {

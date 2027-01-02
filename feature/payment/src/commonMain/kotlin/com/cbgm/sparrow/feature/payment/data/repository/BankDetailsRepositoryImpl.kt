@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.payment.data.repository
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.feature.payment.data.dto.BankDetailsDto
 import com.cbgm.sparrow.feature.payment.data.mapper.toBankDetails
 import com.cbgm.sparrow.feature.payment.data.mapper.toDto
-import com.cbgm.sparrow.feature.payment.data.model.BankDetailsDto
 import com.cbgm.sparrow.feature.payment.device.BankDetailsStorage
 import com.cbgm.sparrow.feature.payment.domain.model.BankDetails
 import com.cbgm.sparrow.feature.payment.domain.model.SepaPaymentPolicy

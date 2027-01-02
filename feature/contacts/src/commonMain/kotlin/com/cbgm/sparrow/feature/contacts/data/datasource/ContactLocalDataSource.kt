@@ -6,6 +6,7 @@ import com.cbgm.sparrow.data.database.entity.ContactPhoneNumberEntity
 import com.cbgm.sparrow.data.database.model.ContactWithPhoneNumbersDto
 import kotlinx.coroutines.flow.Flow
 
+@Suppress("InternalDataLayerRule")
 class ContactLocalDataSource(
     private val contactDao: ContactDao
 ) {

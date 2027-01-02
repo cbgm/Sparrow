@@ -3,6 +3,7 @@
 package com.cbgm.sparrow.feature.contacts.device
 
 import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.model.device.DeviceContact
 import com.cbgm.sparrow.feature.contacts.domain.model.device.DevicePhoneNumber
 import com.cbgm.sparrow.feature.contacts.domain.model.device.DevicePhoneNumberType
@@ -38,7 +39,7 @@ class IosDeviceContactsRepository(
     private val store: CNContactStore = CNContactStore()
 ) : DeviceContactsRepository {
     override suspend fun getContacts(): Result<List<DeviceContact>> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             withContext(ioDispatcher) {
                 check(hasContactsAccess()) { "Sparrow may not read the phone book" }
                 val request = CNContactFetchRequest(

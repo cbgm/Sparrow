@@ -1,32 +1,30 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
-
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.membership.crypto.GroupKeyStore
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_ADMIN_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GroupLocalMembershipEndDto
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipParticipantDto
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPeerDto
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
-import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
-import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_ADMIN_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupLocalMembershipEndDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipParticipantDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPeerDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
+import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipChange
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMembershipChangePayload
 
 @Suppress("LongParameterList")
 internal class GroupLeaveDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
-    private val protocolOutbox: ProtocolOutbox,
-    private val membershipPacketProtocol: GroupMembershipPacketProtocol,
+    private val pendingGroupPacketLocalDataSource: PendingGroupPacketLocalDataSource,
+    private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val membershipLock: GroupMembershipLock,
+    private val groupMembershipLock: GroupMembershipLock,
     private val epochDataSource: GroupEpochDataSource,
-    private val groupKeyStore: GroupKeyStore
+    private val groupKeyLocalDataSource: GroupKeyLocalDataSource
 ) {
     suspend fun transferAdminAndLeave(
         groupId: String,
@@ -34,10 +32,10 @@ internal class GroupLeaveDataSource(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupLocalMembershipEndDto> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             require(contactId.isNotBlank()) { "Contact ID must not be blank" }
-            membershipLock.withLock {
+            groupMembershipLock.withLock {
                 check(securityStore.findLocalRole(groupId)?.isGroupAdminRole() == true) {
                     "Only a group admin can transfer administration before leaving"
                 }
@@ -50,9 +48,9 @@ internal class GroupLeaveDataSource(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupLocalMembershipEndDto> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
-            membershipLock.withLock {
+            groupMembershipLock.withLock {
                 val localRole = securityStore.findLocalRole(groupId)
                 if (localRole?.isGroupAdminRole() == true) {
                     leaveAsAdmin(groupId, promoteContactId = null, context = context, localIdentity = localIdentity)
@@ -141,8 +139,8 @@ internal class GroupLeaveDataSource(
                 title = context.title,
                 createdAtEpochMilliseconds = context.createdAtEpochMilliseconds,
                 updatedAtEpochMilliseconds = now,
-                memberPayloads =
-                    epochDataSource.createMemberPayloads(
+                groupMembers =
+                    epochDataSource.createMembers(
                         groupId = groupId,
                         localIdentity = localPublicIdentity,
                         localPhoneNumber = localPhoneNumber,
@@ -155,8 +153,8 @@ internal class GroupLeaveDataSource(
                 recipients = epochDataSource.createRecipients(groupId, contacts),
                 localSigningKeyPair = localSigningKeyPair,
                 membershipChange =
-                    GroupMembershipChangePayload(
-                        reason = GroupMemberRemovedPacket.REASON_MEMBER_LEFT,
+                    GroupMembershipChange(
+                        reason = GroupMemberRemoval.REASON_MEMBER_LEFT,
                         memberSigningPublicKey = localSigningKeyPair.publicKey.copyOf()
                     )
             ).getOrThrow()
@@ -186,14 +184,14 @@ internal class GroupLeaveDataSource(
 
         val membership =
             membershipStore.findByGroupId(groupId)
-                .firstOrNull { row -> row.perspective == GroupMembershipPerspective.MEMBER.name }
+                .firstOrNull { row -> row.perspective == GroupMembershipPerspectiveDto.MEMBER.name }
         val epoch =
             securityStore.findCurrentEpoch(groupId)
                 ?: error("Active group security state was not found")
         val now = SystemClock.nowEpochMilliseconds()
         val localSigningKeyPair = localIdentity.signingKeyPair
         val leaveRequest =
-            membershipPacketProtocol
+            groupMembershipPacketDataSource
                 .createLeaveRequest(
                     invitationId = membership?.sourceInvitationId ?: "member-${localSigningKeyPair.publicKey.contentHashCode()}",
                     groupId = groupId,
@@ -202,15 +200,15 @@ internal class GroupLeaveDataSource(
                     requestedAtEpochMilliseconds = now,
                     memberSigningKeyPair = localSigningKeyPair
                 ).getOrThrow()
-        protocolOutbox.enqueue(adminParticipant.contactId, leaveRequest).getOrThrow()
+        pendingGroupPacketLocalDataSource.saveMessage(adminParticipant.contactId, leaveRequest).getOrThrow()
         membership?.let { row ->
             membershipStore.updateStatus(
                 membershipId = row.membershipId,
                 expectedStatus = row.status,
                 newStatus =
-                    GroupMembershipStateMachine.transition(
+                    GroupMembershipStatusMapper.transition(
                         row.status,
-                        GroupMembershipEvent.LEAVE_REQUESTED
+                        GroupMembershipEventDto.LEAVE_REQUESTED
                     ).name,
                 updatedAt = now
             )
@@ -231,7 +229,7 @@ internal class GroupLeaveDataSource(
     ): GroupLocalMembershipEndDto {
         securityStore.retireLocalMembership(groupId, endedAtEpochMilliseconds)
         // A group the user left keeps no key on the device.
-        groupKeyStore.deleteGroup(groupId)
+        groupKeyLocalDataSource.deleteGroup(groupId)
         membershipStore.deleteByGroupId(groupId)
         return GroupLocalMembershipEndDto(
             groupId = groupId,

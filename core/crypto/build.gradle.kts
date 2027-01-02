@@ -10,16 +10,13 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.util)
             implementation(libs.bundles.coroutines)
             implementation(libs.bundles.koin.core)
 
             implementation(libs.libsodium)
             implementation(libs.kotlincrypto.sha2)
             implementation(libs.okio)
-        }
-
-        iosMain.dependencies {
-            implementation(projects.core.util)
         }
 
         commonTest.dependencies {

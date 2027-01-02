@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import com.cbgm.sparrow.core.util.result.safeCall
 
 @Composable
 actual fun OnboardingPermissionRequester(
@@ -73,7 +74,7 @@ actual fun AutomaticPhoneNumberReader(
         }
 
         val number =
-            runCatching {
+            safeCall(logFailure = false) {
                 context.readPhoneNumber()
             }.getOrElse { error ->
                 onResult(

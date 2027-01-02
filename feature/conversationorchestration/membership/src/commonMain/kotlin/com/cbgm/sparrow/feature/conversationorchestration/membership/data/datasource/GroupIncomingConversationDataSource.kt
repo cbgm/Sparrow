@@ -5,7 +5,7 @@ import com.cbgm.sparrow.data.database.dao.GroupMetadataDao
 import com.cbgm.sparrow.data.database.dao.GroupVerificationDao
 import com.cbgm.sparrow.data.database.entity.ConversationEntity
 import com.cbgm.sparrow.data.database.entity.ConversationParticipantEntity
-import com.cbgm.sparrow.feature.conversationorchestration.membership.data.model.GroupSystemMessageDto
+import com.cbgm.sparrow.feature.conversationorchestration.membership.data.dto.GroupSystemMessageDto
 
 /** Persists the group conversation state changed by incoming group lifecycle packets. */
 internal class GroupIncomingConversationDataSource(

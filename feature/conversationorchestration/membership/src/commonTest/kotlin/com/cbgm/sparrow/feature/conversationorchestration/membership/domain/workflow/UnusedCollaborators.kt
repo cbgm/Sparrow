@@ -1,48 +1,47 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.workflow
-
+import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
+import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.feature.contacts.domain.model.Contact
 import com.cbgm.sparrow.feature.contacts.domain.model.DeviceContactLinkStatus
 import com.cbgm.sparrow.feature.contacts.domain.model.ImportContactRequest
 import com.cbgm.sparrow.feature.contacts.domain.model.ImportDeviceContactRequest
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactRepository
+import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityKeyRepository
+import com.cbgm.sparrow.feature.membership.domain.model.EncryptedGroupMessage
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationDeletion
 import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipSnapshot
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
+import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLocalMembershipEnd
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberChange
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberUpdate
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMessageMembershipAccess
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMetadataMessageSender
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMetadataSendContext
+import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupTransportRoutingMember
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMembershipContext
+import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcomeMemberKey
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipVerificationSnapshot
-import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcomeDto
-import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessageDto
+import com.cbgm.sparrow.feature.membership.domain.model.OpenedGroupWelcome
+import com.cbgm.sparrow.feature.membership.domain.model.SecuredGroupMessage
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupSecurityRepository
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
-import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
-import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 
 // Collaborators a workflow needs to be built but a test never reaches; every call fails loudly.
@@ -85,16 +84,16 @@ internal object UnusedGroupSecurity : GroupSecurityRepository {
         error(NOT_USED)
 
     override suspend fun openWelcome(
-        packet: GroupCreatedPacket,
+        welcome: GroupWelcome,
         senderContactId: String,
         expectedOwnerEncryptionPublicKey: ByteArray,
         expectedOwnerSigningPublicKey: ByteArray,
         localEncryptionKeyPair: LocalEncryptionKeyPair,
         localSigningPublicKey: ByteArray
-    ): Result<OpenedGroupWelcomeDto> = error(NOT_USED)
+    ): Result<OpenedGroupWelcome> = error(NOT_USED)
 
     override suspend fun persistJoinedGroup(
-        openedWelcome: OpenedGroupWelcomeDto,
+        openedWelcome: OpenedGroupWelcome,
         ownerContactId: String,
         authoritySigningPublicKey: ByteArray,
         localSigningPublicKey: ByteArray,
@@ -109,14 +108,16 @@ internal object UnusedGroupSecurity : GroupSecurityRepository {
         plaintext: String,
         localSigningKeyPair: LocalSigningKeyPair,
         profilePicture: ProfilePictureMetadata
-    ): Result<SecuredGroupMessageDto> = error(NOT_USED)
+    ): Result<SecuredGroupMessage> = error(NOT_USED)
 
-    override suspend fun decryptMessage(packet: GroupChatMessagePacket, senderContactId: String): Result<String> =
+    override suspend fun decryptMessage(message: EncryptedGroupMessage, senderContactId: String): Result<String> =
         error(NOT_USED)
 
     override suspend fun exportGroupKeys(): Result<List<GroupKeyMaterial>> = error(NOT_USED)
 
     override suspend fun restoreGroupKeys(keys: List<GroupKeyMaterial>): Result<Unit> = error(NOT_USED)
+
+    override suspend fun deleteGroupKeys(groupId: String): Result<Unit> = error(NOT_USED)
 }
 
 internal object UnusedSigningKeys : LocalIdentityKeyRepository {
@@ -161,7 +162,7 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun authorizeIncomingActivation(
-        packet: GroupMemberActivatedPacket,
+        activation: GroupMemberActivation,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
@@ -169,7 +170,7 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
     ): Result<Boolean> = error(NOT_USED)
 
     override suspend fun applyIncomingActivation(
-        packet: GroupMemberActivatedPacket,
+        activation: GroupMemberActivation,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
@@ -179,35 +180,35 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
     ): Result<Boolean> = error(NOT_USED)
 
     override suspend fun authorizeIncomingGroupRemoval(
-        packet: GroupMemberRemovedPacket,
+        removal: GroupMemberRemoval,
         senderContactId: String,
         localIdentity: LocalGroupIdentity
     ): Result<Boolean> = error(NOT_USED)
 
     override suspend fun completeIncomingGroupRemoval(
-        packet: GroupMemberRemovedPacket
+        removal: GroupMemberRemoval
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun authorizeIncomingGroupDeletion(
-        packet: GroupConversationDeletedPacket,
+        deletion: GroupConversationDeletion,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun completeIncomingGroupDeletion(
-        packet: GroupConversationDeletedPacket,
+        deletion: GroupConversationDeletion,
         ownerContactId: String
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun receiveReadyAcknowledgement(
         memberContactId: String,
-        packet: GroupReadyAcknowledgementPacket,
+        acknowledgement: GroupReadyAcknowledgement,
         receivedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun receiveMemberActivationAcknowledgement(
-        packet: GroupMemberActivationAcknowledgementPacket,
+        acknowledgement: GroupMemberActivationAcknowledgement,
         acknowledgingContactId: String,
         transportMode: String,
         localIdentity: LocalGroupIdentity
@@ -215,7 +216,7 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
 
     override suspend fun receiveLeaveRequest(
         memberContactId: String,
-        packet: GroupLeaveRequestPacket,
+        leaveRequest: GroupLeaveRequest,
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> = error(NOT_USED)
@@ -234,7 +235,7 @@ internal object UnusedGroupMembership : GroupMembershipRepository {
 
     override suspend fun receiveMemberPhoneNumber(
         memberContactId: String,
-        packet: GroupMemberPhoneNumberChangedPacket,
+        phoneNumberChange: GroupMemberPhoneNumberChange,
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberPhoneNumberUpdate?> = error(NOT_USED)

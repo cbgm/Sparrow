@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.attachments.device
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
@@ -12,7 +13,7 @@ actual fun rememberLocationOpener(): LocationOpener = remember { IosLocationOpen
 private class IosLocationOpener : LocationOpener {
     @Suppress("DEPRECATION")
     override fun open(location: CurrentLocation): Result<Unit> =
-        runCatching {
+        safeCall(logFailure = false) {
             val coordinates = "${location.latitude},${location.longitude}"
             val url = requireNotNull(NSURL(string = "http://maps.apple.com/?ll=$coordinates"))
             val application = UIApplication.sharedApplication

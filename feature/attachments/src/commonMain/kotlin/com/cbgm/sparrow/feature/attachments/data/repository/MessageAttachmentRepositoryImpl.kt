@@ -6,8 +6,8 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.attachments.data.datasource.MessageAttachmentDataSource
-import com.cbgm.sparrow.feature.attachments.data.mapper.ContactAttachmentPayload
-import com.cbgm.sparrow.feature.attachments.data.mapper.LocationAttachmentPayload
+import com.cbgm.sparrow.feature.attachments.data.mapper.ContactAttachmentPayloadMapper
+import com.cbgm.sparrow.feature.attachments.data.mapper.LocationAttachmentPayloadMapper
 import com.cbgm.sparrow.feature.attachments.data.mapper.toAttachmentStorageSummary
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentStorageSummary
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
@@ -35,7 +35,7 @@ internal class MessageAttachmentRepositoryImpl(
     override suspend fun loadLocation(partId: String, pinnedBlob: EncryptedBlobReference?): Result<CurrentLocation> =
         safeSuspendCall {
             val bytes = dataSource.loadBytes(partId, pinnedBlob)
-            requireNotNull(LocationAttachmentPayload.decode(bytes)) {
+            requireNotNull(LocationAttachmentPayloadMapper.decode(bytes)) {
                 "Location message-part payload is invalid"
             }
         }.onFailure { error ->
@@ -45,7 +45,7 @@ internal class MessageAttachmentRepositoryImpl(
     override suspend fun loadContact(partId: String, pinnedBlob: EncryptedBlobReference?): Result<SharedContact> =
         safeSuspendCall {
             val bytes = dataSource.loadBytes(partId, pinnedBlob)
-            requireNotNull(ContactAttachmentPayload.decode(bytes)) {
+            requireNotNull(ContactAttachmentPayloadMapper.decode(bytes)) {
                 "Contact message-part payload is invalid"
             }
         }.onFailure { error ->

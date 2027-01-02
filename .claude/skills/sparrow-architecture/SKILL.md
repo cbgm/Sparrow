@@ -20,7 +20,7 @@ touch. Part of this is enforced by the custom detekt rules in `quality/detekt-ru
 - Never work around a dependency direction with a slot or callback parameter (e.g. a `@Composable (X) -> Unit` passed
   in from navigation because the feature cannot import the module that owns `X`). Reverse the dependency instead:
   give the lower module the data it needs as plain values (or let it own that data), and let the feature that needs
-  the UI depend on the other one directly; no `…Source` contract in `:protocol`. Example: `:feature:voice` plays the
+  the UI depend on the other one directly; no `…Source` contract in a shared module. Example: `:feature:voice` plays the
   file at `VoiceUi.localFilePath` and owns the transcripts; chats and attachments download the file through
   attachments and pass the path in, so `:feature:attachments` can use `VoiceMessageListItem` itself.
 - When what a feature does changes, move its code to the module that owns the new meaning and rename every class,
@@ -28,6 +28,9 @@ touch. Part of this is enforced by the custom detekt rules in `quality/detekt-ru
   restoring moved from `:feature:identity` to `:feature:backup` (`BackupRestoreViewModel`, `OpenBackupForRestoreUseCase`,
   `IdentityOnlyBackupCodec`), and `IdentityBackup` became `IdentityKeyMaterial`. Before delivering, search the whole
   repo for the old names and check that every one left is still accurate.
+- Wire packets, `PacketCodec` and the signed payload encoders live in `:core:packet` for now. Sending happens in
+  orchestration (`SendProtocolPacketUseCase` in delivery), so the packets move there once identity and membership
+  no longer build packets themselves; don't add new packet use to features.
 - Conversation writes go through `:feature:conversationorchestration:*` (commands and workflows); `:feature:chats`
   only presents and reads.
 - Only `:feature:chats` may call the orchestration, through `ConversationOrchestrator` in
@@ -45,15 +48,25 @@ domain/port          interfaces for running processes (connections, background w
 domain/usecase       one job per use case
 domain/rule          pure logic without IO
 data/repository      …RepositoryImpl / port implementations
-data/datasource      storage, network and platform access
+data/datasource      where data lives: Room, DataStore, files, server APIs (…LocalDataSource / …RemoteDataSource)
+data/engine          what repositories and datasources use that is not storage: crypto, ML, schedulers, selectors
 data/dto, data/entity, data/mapper
 presentation         ViewModel, …UiState, …UiEvent, component/, mapper/, model/
 device               platform implementations (androidMain / iosMain)
 di                   Koin modules
 ```
 
+- Orchestration modules also have `domain/command` and `domain/workflow`; orchestration and messaging also have
+  `runtime` for the processes `shared` starts. Nothing else: no `domain/packet`, `domain/policy`, `domain/error`
+  (exceptions are domain models), `domain/mapper` or `domain/dispatch`.
+- These packages are flat: no topic folders (`data/group/repository`, `data/mailbox/…`) and no other packages next to
+  them. Inside `data`, whatever converts between representations (encoders, codecs, parsers, packet factories) is a
+  mapper in `data/mapper`; only storage is a datasource; everything else (crypto, ML, background loops, selection
+  logic) keeps a name that says what it does and sits in `data/engine`.
 - Only `domain` is public. Everything in `data`, `device` and `presentation` is `internal` unless another module
-  truly needs it.
+  truly needs it. `internal` is the boundary: don't add an api module per feature (`:feature:conversationorchestration:api`
+  is the only one, because orchestration is split into several modules). For `data` detekt checks it
+  (`InternalDataLayerRule`).
 
 ## Layers
 
@@ -64,8 +77,8 @@ di                   Koin modules
 - **Repositories** return `Result` (or `Flow`), own their datasources and mappers, and never call other repositories
   (not even of their own feature) or use cases. Two repositories that need the same data share a datasource.
 - **Datasources** only talk to storage, network or the platform; they never call repositories.
-- **Data of another module** comes through a datasource contract in `:protocol` (`…Source`), implemented by a datasource
-  of the owning module, never by a repository. Or a use case fetches the value and hands it to the repository.
+- **Data of another module** reaches a repository only through a use case that fetches the value and hands it
+  over; the data layer never calls another module.
 - **ViewModels** only use use cases: no repository, datasource, DAO or port directly.
 - **Another feature's data is used through that feature's use cases**, never its repository. Logic that only works on
   that feature's data (filtering, finding, deleting what belongs to it) is a use case *in that feature*, one job per use
@@ -73,14 +86,20 @@ di                   Koin modules
   no multi-purpose "facade" use case that only forwards several repository methods. Before handing over, check every
   changed consumer for this, not only the one example someone pointed out.
 - Cross-feature sequences belong in a workflow, not in a repository or datasource.
+- **Packets a data layer creates** are saved in that feature's own pending table in the same transaction as the
+  state change they belong to (membership: `pending_group_packets`, identity: `pending_identity_packets`); an
+  orchestration runtime forwards them to messaging's outbox and deletes them. A data layer never calls messaging
+  itself.
 - **The network is `:feature:messaging`** (transport merged into it): it moves opaque envelopes, depends on no
   feature and never reads keys, the phone number or other identity data itself; what it needs about the local device is
   handed to it from above. Features use messaging's use cases; no pass-through use cases in front of it.
 - **Device identity is identity's.** Keys, phone number and phone verification state come from identity's use cases. A
   data layer that needs them gets them passed in by its use case (e.g. `LocalGroupIdentity` in membership); no
-  interface for them in `:protocol` or `:core:util`.
+  interface for them in a core module.
 - **Only chats calls orchestration** (through its api module); `:shared` only wires it up. Every other feature reaches
   the network through messaging.
+- **No Gradle `api(...)` between orchestration modules.** Each one declares with `implementation` exactly the
+  orchestration modules it imports; nothing comes in transitively.
 - **Commit names** start with Add, Fix, Refactor or Remove.
 
 ## Naming
@@ -88,6 +107,8 @@ di                   Koin modules
 - Suffixes by layer: `…Entity` for database (Room) models, `…Dto` for every other model in the data layer (network,
   wire, DataStore, files), `…Ui` for presentation models; domain models carry just the name (`Contact`, `Message`).
 - Mappers name their target: `toX()`, `toXDto()`, `toXUi()`.
+- Every file in `data/mapper` is named `…Mapper.kt`, and a mapper class or object is named `…Mapper` (no `…Codec`,
+  `…Encoder`, `…Parser`, `…Factory`). Models never sit in `data/mapper`: they go to `data/dto`.
 - Interfaces: `…Repository` for data, `…Port` for running processes. Implementations: `…RepositoryImpl`;
   datasources say how they reach the data (`…RemoteDataSource`, `…LocalDataSource`, `DataStore…`).
 - Forbidden class names and suffixes: `Coordinator`, `Provider`, `Settings`, `Manager`, `Default…`, `…Impl` outside
@@ -105,6 +126,8 @@ di                   Koin modules
 
 - No `if` directly inside a `when` branch: the branch calls its own function, which does the check.
 - No `!!`.
+- No `runCatching` in app code: `safeCall` / `safeSuspendCall` (they rethrow cancellation; pass `logFailure = false`
+  where a failure is expected). detekt checks it (`NoRunCatchingRule`).
 - No comments that repeat the code. KDoc explains why something is the way it is.
 - Imports sorted alphabetically, no unused imports (ktlint does not remove them: check by hand, but keep
   `getValue` / `setValue` delegate imports).

@@ -30,7 +30,7 @@ Diagram legend: boxes are `Step`s, arrow labels are the `Outcome` a step reporte
 - **Kind:** public — Chats submits `GroupAdministrationCommand.AddMembers`
 - **Source:** `feature/conversationorchestration/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/domain/workflow/administration/AddGroupMembersWorkflow.kt`
 - **Lock:** `groupAdministrationLockKey(command.groupId)`
-- **Uses:** `WorkflowEngine`, `GroupConversationRepository`, `StartGroupMembershipUseCase`, `RecordGroupInvitationUseCase`
+- **Uses:** `WorkflowEngine`, `GroupConversationRepository`, `FindPendingGroupMembershipUseCase`, `StartGroupMembershipUseCase`, `ClearMembershipHandshakeUseCase`, `FindProtocolOutboxItemUseCase`, `ResendProtocolPacketUseCase`, `RecordGroupInvitationUseCase`
 
 ```text
 LoadTitle -> (StartMembership -> RecordInvitation -> RefreshVerification) for every contact.
@@ -80,7 +80,7 @@ stateDiagram-v2
 - **Kind:** public — Chats submits `GroupAdministrationCommand.DeleteGroup`
 - **Source:** `feature/conversationorchestration/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/domain/workflow/administration/DeleteGroupWorkflow.kt`
 - **Lock:** `groupAdministrationLockKey(command.groupId)`
-- **Uses:** `GroupConversationRepository`, `DeleteConversationAttachmentsUseCase`, `DeleteGroupMembershipUseCase`, `ClearGroupStateUseCase`
+- **Uses:** `GroupConversationRepository`, `DeleteConversationAttachmentsUseCase`, `DeleteGroupMembershipUseCase`, `ClearGroupStateUseCase`, `DeleteGroupKeysUseCase`
 
 ```text
 LoadContext -> DeleteMembership -> DeleteAttachments -> DeleteLocalConversation -> ClearGroupState.
@@ -104,7 +104,7 @@ stateDiagram-v2
 - **Kind:** public — Chats submits `GroupAdministrationCommand.LeaveGroup`
 - **Source:** `feature/conversationorchestration/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/domain/workflow/administration/LeaveGroupWorkflow.kt`
 - **Lock:** `groupAdministrationLockKey(command.groupId)`
-- **Uses:** `GroupConversationRepository`, `LeaveGroupUseCase`, `DeleteLocalExpenseReceiptsUseCase`
+- **Uses:** `GroupConversationRepository`, `LeaveGroupUseCase`, `DeleteLocalExpenseReceiptsUseCase`, `DeleteGroupKeysUseCase`
 
 ```text
 LoadContext -> LeaveGroup -> EndLocalMembership -> DeleteExpenseReceipts.
@@ -174,7 +174,7 @@ stateDiagram-v2
 - **Kind:** public — Chats submits `GroupAdministrationCommand.TransferAdminAndLeave`
 - **Source:** `feature/conversationorchestration/membership/src/commonMain/kotlin/com/cbgm/sparrow/feature/conversationorchestration/membership/domain/workflow/administration/TransferGroupAdminAndLeaveWorkflow.kt`
 - **Lock:** `groupAdministrationLockKey(command.groupId)`
-- **Uses:** `GroupConversationRepository`, `TransferGroupAdminAndLeaveUseCase`, `DeleteLocalExpenseReceiptsUseCase`
+- **Uses:** `GroupConversationRepository`, `TransferGroupAdminAndLeaveUseCase`, `DeleteLocalExpenseReceiptsUseCase`, `DeleteGroupKeysUseCase`
 
 ```text
 LoadContext -> TransferAdminAndLeave -> EndLocalMembership -> DeleteExpenseReceipts.

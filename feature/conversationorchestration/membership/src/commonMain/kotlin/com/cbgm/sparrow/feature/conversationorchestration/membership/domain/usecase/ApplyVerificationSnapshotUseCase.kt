@@ -1,12 +1,12 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase
 
+import com.cbgm.sparrow.core.packet.GroupVerificationSnapshotPacket
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupVerificationStatus
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.packet.GroupVerificationPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.policy.GroupVerificationPacketPolicy
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationRepository
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotPacket
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.rule.GroupVerificationPacketPolicy
 
 /**
  * Stores the admin's newest snapshot. A device that is admin itself keeps its own authoritative rows and
@@ -15,7 +15,7 @@ import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotPacket
 class ApplyVerificationSnapshotUseCase(
     private val verificationRepository: GroupVerificationRepository,
     private val verificationInputs: GroupVerificationInputsUseCase,
-    private val packetCodec: GroupVerificationPacketCodec
+    private val groupVerificationPacketRepository: GroupVerificationPacketRepository
 ) {
     suspend operator fun invoke(context: IncomingPacketContext, packet: GroupVerificationSnapshotPacket): Result<Unit> =
         safeSuspendCall(logFailure = false) {
@@ -37,14 +37,14 @@ class ApplyVerificationSnapshotUseCase(
             check(adminKey.signingPublicKey.contentEquals(packet.ownerSigningPublicKey)) {
                 "Group verification snapshot admin signing key changed"
             }
-            packetCodec.verifySnapshot(packet, adminKey.signingPublicKey).getOrThrow()
+            groupVerificationPacketRepository.verifySnapshot(packet, adminKey.signingPublicKey).getOrThrow()
 
             val latest = verificationRepository.findLatestUpdatedAt(packet.groupId).getOrThrow()
             if (latest != null && packet.generatedAtEpochMilliseconds < latest) {
                 return@safeSuspendCall
             }
 
-            val snapshotRows = packetCodec.readSnapshotRows(packet)
+            val snapshotRows = groupVerificationPacketRepository.readSnapshotRows(packet)
             val rows =
                 if (security.isLocalAdmin) {
                     val localRows =

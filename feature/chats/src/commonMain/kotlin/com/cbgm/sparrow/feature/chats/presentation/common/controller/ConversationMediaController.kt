@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.chats.presentation.common.controller
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessageAttachmentPolicy
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFileUseCase
 import com.cbgm.sparrow.feature.media.presentation.model.FileMediaSelectionUi
 import com.cbgm.sparrow.feature.media.presentation.model.MediaSelectionUi
@@ -23,7 +24,7 @@ class ConversationMediaController(
 
     private val logger = SparrowLog.withTag("ConversationMediaController")
 
-    fun select(media: List<MediaSelectionUi>): Result<Unit> = runCatching {
+    fun select(media: List<MediaSelectionUi>): Result<Unit> = safeCall(logFailure = false) {
         validate(media)
     }.onSuccess {
         val removed = selected.value.filterNot { old -> media.any { it.id == old.id } }

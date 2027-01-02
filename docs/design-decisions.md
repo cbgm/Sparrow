@@ -58,4 +58,4 @@ Packet-producing features enqueue to the durable protocol outbox; messaging/tran
 
 ## App lock uses patterns and a platform data-wipe contract
 
-`:feature:applock` keeps pattern setup, verification, timeout, and lock state in common code. It delegates encryption of its settings and erasing app data to platform implementations (`AppLockSettingsCipher`, `AppDataWipeDataSource`) provided by `platformAppLockModule`.
+`:feature:applock` keeps pattern setup, verification, timeout, and lock state in common code. It delegates encryption of its settings and erasing app data to platform implementations (`AppLockSettingsCipherDataSource`, `AppDataWipeDataSource`) provided by `platformAppLockModule`.

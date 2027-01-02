@@ -4,6 +4,10 @@ import android.content.Context
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
+import com.cbgm.sparrow.core.packet.IdentityAcknowledgementPacket
+import com.cbgm.sparrow.core.packet.IdentityPacket
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.phone.DigitPhoneNumberNormalizer
 import com.cbgm.sparrow.data.database.SparrowDatabase
 import com.cbgm.sparrow.feature.contactimport.domain.usecase.ImportSharedIdentityUseCase
@@ -32,6 +36,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeReady
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityHandshakeState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityPeerState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
+import com.cbgm.sparrow.feature.identity.domain.model.InviteOutboxState
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
 import com.cbgm.sparrow.feature.identity.domain.model.SharedContactDetails
@@ -44,14 +49,10 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.FindRemoteIdentityPeerId
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ImportRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.StartManualIdentityExchangeUseCase
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
+import com.cbgm.sparrow.feature.messaging.domain.model.MailboxDeliveryRoute
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRouteRepository
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeContactMailboxesUseCase
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
-import com.cbgm.sparrow.protocol.mailbox.MailboxDeliveryRoute
-import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.IdentityPacket
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -293,7 +294,14 @@ private object TestIdentityExchangeRepository : IdentityExchangeRepository {
         signingPublicKey: ByteArray
     ): Result<Unit> = error("Not used")
 
-    override suspend fun start(peerId: String, invitationSenderLabel: String, profilePicture: ProfilePictureMetadata) = error("Not used")
+    override suspend fun findActiveInvitePacketId(peerId: String): Result<String?> = error("Not used")
+
+    override suspend fun start(
+        peerId: String,
+        invitationSenderLabel: String,
+        profilePicture: ProfilePictureMetadata,
+        activeInviteOutboxState: InviteOutboxState?
+    ) = error("Not used")
 
     override suspend fun startManual(peerId: String): Result<Unit> = Result.success(Unit)
 

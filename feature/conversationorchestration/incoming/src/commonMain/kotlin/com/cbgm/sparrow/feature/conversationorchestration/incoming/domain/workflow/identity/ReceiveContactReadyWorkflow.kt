@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.identity
 
+import com.cbgm.sparrow.core.packet.invitation.ContactInvitationHandshakeProtocol
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -9,7 +10,6 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeReady
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyPeerProfilePictureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeBindingUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ReceiveIdentityReadyUseCase
-import com.cbgm.sparrow.protocol.invitation.ContactInvitationHandshakeProtocol
 import kotlin.reflect.KClass
 
 /**

@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.identity.domain.usecase
 
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeAcceptance
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeContactMailboxesUseCase
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 class ReceiveIdentityExchangeAcceptedUseCase(
     private val repository: IdentityExchangeRepository,

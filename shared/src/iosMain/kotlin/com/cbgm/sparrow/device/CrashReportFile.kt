@@ -2,6 +2,7 @@
 
 package com.cbgm.sparrow.device
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import platform.Foundation.NSDate
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
@@ -33,7 +34,7 @@ private var previousHook: ReportUnhandledExceptionHook? = null
 internal fun installCrashReportFile() {
     if (!Platform.isDebugBinary || !installed.compareAndSet(0, 1)) return
     previousHook = setUnhandledExceptionHook { throwable ->
-        runCatching { writeCrashReport(throwable.stackTraceToString()) }
+        safeCall(logFailure = false) { writeCrashReport(throwable.stackTraceToString()) }
         previousHook?.invoke(throwable)
     }
 }

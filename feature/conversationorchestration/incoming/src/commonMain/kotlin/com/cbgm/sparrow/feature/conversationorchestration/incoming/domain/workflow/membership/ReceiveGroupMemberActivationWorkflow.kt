@@ -15,9 +15,9 @@ import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.command.MessageCommand
 import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetTrustedGroupAuthorityUseCase
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
 import com.cbgm.sparrow.feature.membership.domain.usecase.ApplyIncomingGroupActivationUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeIncomingGroupActivationUseCase
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
 import kotlin.reflect.KClass
 
 /**
@@ -49,7 +49,7 @@ class ReceiveGroupMemberActivationWorkflow internal constructor(
 
     override suspend fun perform(step: Step): Outcome {
         val context = step.command.context
-        val packet = step.command.packet
+        val activation = step.command.activation
         return when (step) {
             is Step.LoadOwner ->
                 Outcome.OwnerLoaded(getTrustedGroupAuthority.forActivation(context.contactId).getOrThrow())
@@ -58,15 +58,15 @@ class ReceiveGroupMemberActivationWorkflow internal constructor(
                 Outcome.MemberContactResolved(
                     step.owner,
                     resolveSigningIdentityContact(
-                        signingPublicKey = packet.member.signingPublicKey,
-                        encryptionPublicKey = packet.member.encryptionPublicKey,
-                        phoneNumber = packet.member.phoneNumber
+                        signingPublicKey = activation.member.signingPublicKey,
+                        encryptionPublicKey = activation.member.encryptionPublicKey,
+                        phoneNumber = activation.member.phoneNumber
                     ).getOrThrow()
                 )
             is Step.ApplyActivation -> applyActivation(step)
             is Step.SynchronizeVerification -> {
                 engine.run(
-                    GroupAdministrationCommand.SynchronizeVerification(packet.groupId)
+                    GroupAdministrationCommand.SynchronizeVerification(activation.groupId)
                 ).getOrThrow()
                 Outcome.Done
             }
@@ -81,10 +81,10 @@ class ReceiveGroupMemberActivationWorkflow internal constructor(
                 Outcome.ParticipantActivated
             }
             is Step.FlushQueuedMessages -> {
-                engine.run(MessageCommand.FlushQueuedGroupMessages(packet.groupId))
+                engine.run(MessageCommand.FlushQueuedGroupMessages(activation.groupId))
                     .onFailure { error ->
                         logger.warn(error) {
-                            "Pending group messages remain queued for retry: groupId=${packet.groupId}"
+                            "Pending group messages remain queued for retry: groupId=${activation.groupId}"
                         }
                     }
                 Outcome.Done
@@ -111,7 +111,7 @@ class ReceiveGroupMemberActivationWorkflow internal constructor(
         val context = step.command.context
         return if (
             authorizeIncomingGroupActivation(
-                step.command.packet,
+                step.command.activation,
                 context.contactId,
                 step.owner.signingPublicKey,
                 context.transportMode
@@ -127,7 +127,7 @@ class ReceiveGroupMemberActivationWorkflow internal constructor(
         val context = step.command.context
         val appliedLocal =
             applyIncomingGroupActivation(
-                packet = step.command.packet,
+                activation = step.command.activation,
                 ownerContactId = context.contactId,
                 ownerSigningPublicKey = step.owner.signingPublicKey,
                 transportMode = context.transportMode,
@@ -145,9 +145,9 @@ class ReceiveGroupMemberActivationWorkflow internal constructor(
         memberContactId: String,
         command: IncomingCommand.ReceiveGroupMemberActivation
     ): Transition<Step> =
-        when (command.packet.activationRound) {
-            GroupMemberActivatedPacket.DISCOVERY_ROUND,
-            GroupMemberActivatedPacket.FINAL_ROUND -> Transition.Next(Step.ResolveMemberName(memberContactId, command))
+        when (command.activation.activationRound) {
+            GroupMemberActivation.DISCOVERY_ROUND,
+            GroupMemberActivation.FINAL_ROUND -> Transition.Next(Step.ResolveMemberName(memberContactId, command))
             else -> Transition.Complete()
         }
 
@@ -155,7 +155,7 @@ class ReceiveGroupMemberActivationWorkflow internal constructor(
         activation: GroupParticipantActivation,
         command: IncomingCommand.ReceiveGroupMemberActivation
     ): Transition<Step> =
-        if (command.packet.activationRound == GroupMemberActivatedPacket.DISCOVERY_ROUND) {
+        if (command.activation.activationRound == GroupMemberActivation.DISCOVERY_ROUND) {
             Transition.Next(Step.RecordMemberAdded(activation, command))
         } else {
             Transition.Next(Step.ActivateParticipant(activation, command))
@@ -195,13 +195,13 @@ class ReceiveGroupMemberActivationWorkflow internal constructor(
         ) : Step {
             fun activation(memberDisplayName: String): GroupParticipantActivation =
                 GroupParticipantActivation(
-                    groupId = command.packet.groupId,
+                    groupId = command.activation.groupId,
                     contactId = memberContactId,
-                    role = command.packet.member.role,
-                    epoch = command.packet.epoch,
-                    activationId = command.packet.activationId,
+                    role = command.activation.member.role,
+                    epoch = command.activation.epoch,
+                    activationId = command.activation.activationId,
                     memberDisplayName = memberDisplayName,
-                    joinedAtEpochMilliseconds = command.packet.activatedAtEpochMilliseconds
+                    joinedAtEpochMilliseconds = command.activation.activatedAtEpochMilliseconds
                 )
         }
 

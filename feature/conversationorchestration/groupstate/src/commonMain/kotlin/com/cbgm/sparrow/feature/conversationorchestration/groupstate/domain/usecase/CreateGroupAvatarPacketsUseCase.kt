@@ -1,14 +1,14 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase
 
+import com.cbgm.sparrow.core.packet.GroupAvatarUpdatedPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatarState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAdminContext
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupAvatarPacketCodec
-import com.cbgm.sparrow.protocol.packet.GroupAvatarUpdatedPacket
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupAvatarPacketRepository
 
 /** Signs one group avatar packet per recipient. */
 class CreateGroupAvatarPacketsUseCase(
-    private val packetCodec: GroupAvatarPacketCodec
+    private val groupAvatarPacketRepository: GroupAvatarPacketRepository
 ) {
     suspend operator fun invoke(
         state: GroupAvatarState,
@@ -16,6 +16,6 @@ class CreateGroupAvatarPacketsUseCase(
         recipients: Set<String> = context.recipientContactIds
     ): Result<Map<String, GroupAvatarUpdatedPacket>> =
         safeSuspendCall(logFailure = false) {
-            recipients.associateWith { packetCodec.create(state, context).getOrThrow() }
+            recipients.associateWith { groupAvatarPacketRepository.create(state, context).getOrThrow() }
         }
 }

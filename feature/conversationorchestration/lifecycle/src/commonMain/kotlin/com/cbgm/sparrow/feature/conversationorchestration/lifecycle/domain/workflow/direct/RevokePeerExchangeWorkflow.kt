@@ -4,13 +4,13 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transit
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.command.LifecycleCommand
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.DirectChatAuthorizationRevocationSender
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeClosure
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeClosurePhase
 import com.cbgm.sparrow.feature.identity.domain.usecase.CloseIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.DeclineIdentityExchangeUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityExchangeClosureUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetLocalSigningKeyPairUseCase
-import com.cbgm.sparrow.protocol.authorization.DirectChatAuthorizationRevocationSender
 import kotlin.reflect.KClass
 
 /**

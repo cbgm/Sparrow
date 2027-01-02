@@ -2,13 +2,14 @@ package com.cbgm.sparrow.feature.voice.device
 
 import android.media.MediaDataSource
 import android.media.MediaPlayer
+import com.cbgm.sparrow.core.util.result.safeCall
 
 class AndroidVoicePlayer : VoicePlayer {
     private var player: MediaPlayer? = null
     private var seekInProgress = false
     private var resumeAfterSeek = false
 
-    override fun prepare(bytes: ByteArray): Result<Unit> = runCatching {
+    override fun prepare(bytes: ByteArray): Result<Unit> = safeCall(logFailure = false) {
         require(bytes.isNotEmpty()) { "Voice message must not be empty" }
         stop()
         player =

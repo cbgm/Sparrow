@@ -3,13 +3,13 @@ package com.cbgm.sparrow.feature.messaging.di
 import com.cbgm.sparrow.core.crypto.circuit.CircuitCipher
 import com.cbgm.sparrow.core.crypto.sealing.SealedMessageCipher
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryCache
-import com.cbgm.sparrow.feature.messaging.data.route.DirectSendingPolicy
-import com.cbgm.sparrow.feature.messaging.data.route.RelaySelector
-import com.cbgm.sparrow.feature.messaging.data.route.RouteProtectionRepositoryImpl
-import com.cbgm.sparrow.feature.messaging.data.route.RouteStateSource
-import com.cbgm.sparrow.feature.messaging.data.route.circuit.CircuitRunner
-import com.cbgm.sparrow.feature.messaging.data.route.relay.OnionRelayClient
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryCacheDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.OnionRelayRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.RouteStateLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.engine.RelaySelector
+import com.cbgm.sparrow.feature.messaging.data.repository.CircuitRunner
+import com.cbgm.sparrow.feature.messaging.data.repository.DirectSendingPolicy
+import com.cbgm.sparrow.feature.messaging.data.repository.RouteProtectionRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.domain.port.CircuitPort
 import com.cbgm.sparrow.feature.messaging.domain.port.DirectSendingPort
 import com.cbgm.sparrow.feature.messaging.domain.port.TransportConnectionPort
@@ -25,7 +25,7 @@ internal val routeModule =
         // One selector for the HTTP relay and the circuits, so a relay that failed for one is left out by both.
         single {
             RelaySelector(
-                cache = get<NodeDirectoryCache>(),
+                nodeDirectoryCacheDataSource = get<NodeDirectoryCacheDataSource>(),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER)),
                 preferences = get(),
                 // Read when a route is built: the connection manager itself uses the relayed client.
@@ -37,23 +37,23 @@ internal val routeModule =
             CircuitRunner(
                 httpClient = get<HttpClient>(),
                 cipher = get<CircuitCipher>(),
-                selector = get<RelaySelector>(),
+                relaySelector = get<RelaySelector>(),
                 preferences = get()
             )
         } bind CircuitPort::class
 
-        single { RouteStateSource(circuits = get(), preferences = get(), scope = get<ApplicationCoroutineScope>()) }
+        single { RouteStateLocalDataSource(circuits = get(), preferences = get(), scope = get<ApplicationCoroutineScope>()) }
 
-        single<DirectSendingPort> { DirectSendingPolicy(circuits = get(), preferences = get(), routeState = get()) }
+        single<DirectSendingPort> { DirectSendingPolicy(circuits = get(), preferences = get(), routeStateLocalDataSource = get()) }
 
         single {
-            OnionRelayClient(
-                selector = get<RelaySelector>(),
+            OnionRelayRemoteDataSource(
+                relaySelector = get<RelaySelector>(),
                 cipher = get<SealedMessageCipher>(),
                 httpClient = get<HttpClient>(),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER))
             )
         }
 
-        single<RouteProtectionRepository> { RouteProtectionRepositoryImpl(routeState = get(), scope = get<ApplicationCoroutineScope>()) }
+        single<RouteProtectionRepository> { RouteProtectionRepositoryImpl(routeStateLocalDataSource = get(), scope = get<ApplicationCoroutineScope>()) }
     }

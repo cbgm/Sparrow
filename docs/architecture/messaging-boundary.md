@@ -4,8 +4,8 @@ Messaging crosses several modules, but the current code has a deliberate split b
 
 | Concern | Owner | Representative classes |
 |---|---|---|
-| Packet contracts/codecs | `:protocol` | `SparrowPacket`, `KotlinxPacketCodec`, packet data classes |
-| Persistent outbox contracts/state | `:protocol` | `ProtocolOutbox`, outbox state/event types |
+| Packet contracts/codecs | `:core:packet` | `SparrowPacket`, `KotlinxPacketCodec`, packet data classes, `SendProtocolPacketUseCase` in delivery (encodes, then queues the bytes) |
+| Persistent outbox contracts/state | `:feature:messaging` | `ProtocolOutbox`, `OutboxStatus`, `ProtocolOutboxItem`, `RoomProtocolOutbox`; the outbox stores encoded packets only and never sees `SparrowPacket` |
 | Persistent outbox storage | `:data:database` | `ProtocolOutboxEntity`, `ProtocolOutboxDao`, `ProtocolOutboxFailureEventEntity` |
 | Generic outbox execution | `:feature:messaging` | `RetryingOutboxRunner`, `PersistentOutboxProcessor` |
 | Send policy, delivery state, mailbox receiving | `:feature:conversationorchestration:delivery` | `MailboxPendingSynchronizer`, `MailboxArrivalListener`, `OutgoingPacketSender`, `OutgoingRecipientRoutingResolver`, `OutgoingTransportPayloadFactory`, `OutboxDeliveryStateRouter`, `ApplyDeliveryEventWorkflow` |
@@ -14,7 +14,7 @@ Messaging crosses several modules, but the current code has a deliberate split b
 | Conversation presentation/read side | `:feature:chats` | ViewModels/controllers, read repositories, observe use cases; writes via `ConversationOrchestrator` |
 | Invitation lifecycle | `:feature:invite` | `InvitationRepositoryImpl`, `InvitationLifecycleDataSource`, `InvitationResultObserver` (consumer in orchestration) |
 | Identity/trust/recovery | `:feature:identity` | `IdentityExchangeDataSource`, pending identity changes, approved reconnection repositories/use cases |
-| Group membership/security | `:feature:membership` | `GroupMembershipStateMachine`, `GroupSecurityRepositoryImpl`, membership use cases |
+| Group membership/security | `:feature:membership` | `GroupMembershipStatusMapper`, `GroupSecurityRepositoryImpl`, membership use cases |
 | Wire/discovery | `:feature:messaging` | `HomeNodeConnection`, `CircuitRunner`, `MailboxOutgoingWireSender`, mailbox/control-plane clients |
 
 ## Outgoing boundary

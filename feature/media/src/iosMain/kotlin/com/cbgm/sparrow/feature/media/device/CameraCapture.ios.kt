@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.uikit.LocalUIViewController
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.media.domain.model.CameraCaptureConfig
 import com.cbgm.sparrow.feature.media.domain.model.CameraCaptureType
 import com.cbgm.sparrow.feature.media.domain.model.CameraLens
@@ -113,10 +114,10 @@ private class CameraPickerDelegate(
         didFinishPickingMediaWithInfo: Map<Any?, *>
     ) {
         val captured =
-            runCatching {
+            safeCall(logFailure = false) {
                 val image = didFinishPickingMediaWithInfo[UIImagePickerControllerOriginalImage] as? UIImage
                 if (image != null) {
-                    return@runCatching image.toCapturedMedia(config)
+                    return@safeCall image.toCapturedMedia(config)
                 }
 
                 val videoUrl = didFinishPickingMediaWithInfo[UIImagePickerControllerMediaURL] as? NSURL

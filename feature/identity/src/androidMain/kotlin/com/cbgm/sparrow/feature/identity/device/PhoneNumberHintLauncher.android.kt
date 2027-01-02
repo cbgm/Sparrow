@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.google.android.gms.auth.api.identity.GetPhoneNumberHintIntentRequest
 import com.google.android.gms.auth.api.identity.Identity
 
@@ -41,7 +42,7 @@ actual fun PhoneNumberHintLauncher(
             }
 
             val selectedPhoneNumber =
-                runCatching {
+                safeCall(logFailure = false) {
                     signInClient?.getPhoneNumberFromIntent(result.data)
                 }.onFailure { failure -> SparrowLog.error("PhoneNumberHintLauncher", "Could not read selected phone number", failure) }
                     .getOrNull()?.trim()

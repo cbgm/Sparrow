@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.applock.domain.usecase
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockPatternMatch
 import com.cbgm.sparrow.feature.applock.domain.model.AppLockUnlockResult
 import com.cbgm.sparrow.feature.applock.domain.repository.AppLockRepository
@@ -14,7 +15,7 @@ class UnlockWithPatternUseCase(
     private val unlockApp: UnlockAppUseCase
 ) {
     suspend operator fun invoke(pattern: List<Int>): Result<AppLockUnlockResult> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val limitReached = repository.recordAttempt().getOrThrow()
             when (repository.verifyPattern(pattern).getOrThrow()) {
                 AppLockPatternMatch.UNLOCK -> {

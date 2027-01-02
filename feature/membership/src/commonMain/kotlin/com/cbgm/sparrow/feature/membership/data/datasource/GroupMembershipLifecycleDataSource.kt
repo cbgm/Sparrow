@@ -1,13 +1,12 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
-
-import com.cbgm.sparrow.feature.membership.data.model.GroupLocalMembershipEndDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupLocalMembershipEndDto
+import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequest
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
+import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 
 /**
  * Transitional facade for established group-membership lifecycle operations.
@@ -16,7 +15,7 @@ import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
  * routing graph from eagerly constructing unrelated administration/deletion dependencies while
  * those remaining cross-feature seams are being removed.
  */
-class GroupMembershipLifecycleDataSource internal constructor(
+internal class GroupMembershipLifecycleDataSource(
     private val activationSource: () -> GroupMembershipActivationDataSource,
     private val administrationSource: () -> GroupMembershipAdministrationDataSource,
     private val deletionSource: () -> GroupMembershipDeletionDataSource
@@ -72,32 +71,32 @@ class GroupMembershipLifecycleDataSource internal constructor(
 
     suspend fun receiveLeaveRequest(
         memberContactId: String,
-        packet: GroupLeaveRequestPacket,
+        leaveRequest: GroupLeaveRequest,
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
-    ): Result<GroupMemberRemovalResult> = administration.receiveLeaveRequest(memberContactId, packet, context, localIdentity = localIdentity)
+    ): Result<GroupMemberRemovalResult> = administration.receiveLeaveRequest(memberContactId, leaveRequest, context, localIdentity = localIdentity)
 
     suspend fun receiveReadyAcknowledgement(
         memberContactId: String,
-        packet: GroupReadyAcknowledgementPacket,
+        acknowledgement: GroupReadyAcknowledgement,
         receivedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         activation.receiveReadyAcknowledgement(
             memberContactId = memberContactId,
-            packet = packet,
+            acknowledgement = acknowledgement,
             receivedAtEpochMilliseconds = receivedAtEpochMilliseconds,
             localIdentity = localIdentity
         )
 
     suspend fun receiveMemberActivationAcknowledgement(
-        packet: GroupMemberActivationAcknowledgementPacket,
+        acknowledgement: GroupMemberActivationAcknowledgement,
         acknowledgingContactId: String,
         transportMode: String,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
         activation.receiveMemberActivationAcknowledgement(
-            packet = packet,
+            acknowledgement = acknowledgement,
             acknowledgingContactId = acknowledgingContactId,
             transportMode = transportMode,
             localIdentity = localIdentity

@@ -5,15 +5,14 @@ import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.data.database.backup.LocalDataSnapshot
 import com.cbgm.sparrow.data.database.util.DatabaseConstants
-import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat
-import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.readEntryBytes
-import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.readEntryContent
-import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.readEntryName
-import com.cbgm.sparrow.feature.backup.data.model.BackupIdentityKeys
-import com.cbgm.sparrow.feature.backup.data.model.BackupManifestDto
-import com.cbgm.sparrow.feature.backup.data.model.GroupKeyDto
-import com.cbgm.sparrow.feature.backup.data.model.OpenedBackupDto
-import com.cbgm.sparrow.feature.backup.data.model.PreferenceEntryDto
+import com.cbgm.sparrow.feature.backup.data.datasource.BackupArchiveDataSource.readEntryBytes
+import com.cbgm.sparrow.feature.backup.data.datasource.BackupArchiveDataSource.readEntryContent
+import com.cbgm.sparrow.feature.backup.data.datasource.BackupArchiveDataSource.readEntryName
+import com.cbgm.sparrow.feature.backup.data.dto.BackupIdentityKeysDto
+import com.cbgm.sparrow.feature.backup.data.dto.BackupManifestDto
+import com.cbgm.sparrow.feature.backup.data.dto.GroupKeyDto
+import com.cbgm.sparrow.feature.backup.data.dto.OpenedBackupDto
+import com.cbgm.sparrow.feature.backup.data.dto.PreferenceEntryDto
 import com.cbgm.sparrow.feature.backup.device.IdentityOnlyBackupCodec
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
 import com.cbgm.sparrow.feature.membership.domain.model.GroupKeyMaterial
@@ -54,19 +53,19 @@ internal class BackupRestoreDataSource(
 
     private suspend fun openFull(document: String, password: CharArray): OpenedBackupDto =
         open(documents.openSource(document), password).use { archive ->
-            check(archive.readEntryName() == BackupArchiveFormat.MANIFEST) { "The backup has no overview" }
+            check(archive.readEntryName() == BackupArchiveDataSource.MANIFEST) { "The backup has no overview" }
             val manifest = json.decodeFromString<BackupManifestDto>(archive.readEntryBytes(MAX_SMALL_ENTRY).decodeToString())
             if (manifest.formatVersion > BackupManifestDto.FORMAT_VERSION ||
                 manifest.databaseSchemaVersion > DatabaseConstants.SCHEMA_VERSION
             ) {
                 throw BackupFromNewerAppException()
             }
-            check(archive.readEntryName() == BackupArchiveFormat.IDENTITY_KEYS) { "The backup has no identity" }
+            check(archive.readEntryName() == BackupArchiveDataSource.IDENTITY_KEYS) { "The backup has no identity" }
             val keys = archive.readEntryBytes(IDENTITY_KEYS_BYTES.toLong())
             try {
                 check(keys.size == IDENTITY_KEYS_BYTES) { "The backup's identity is damaged" }
                 OpenedBackupDto(
-                    keys = BackupIdentityKeys(
+                    keys = BackupIdentityKeysDto(
                         encryptionPublicKey = keys.copyOfRange(0, 32),
                         signingPublicKey = keys.copyOfRange(32, 64),
                         encryptionPrivateKey = keys.copyOfRange(64, 96),
@@ -112,15 +111,15 @@ internal class BackupRestoreDataSource(
                     while (true) {
                         val name = archive.readEntryName() ?: break
                         when {
-                            name == BackupArchiveFormat.GROUP_KEYS -> groupKeys = readGroupKeys(archive)
-                            name == BackupArchiveFormat.PREFERENCES -> preferences.restore(
+                            name == BackupArchiveDataSource.GROUP_KEYS -> groupKeys = readGroupKeys(archive)
+                            name == BackupArchiveDataSource.PREFERENCES -> preferences.restore(
                                 json.decodeFromString<List<PreferenceEntryDto>>(archive.readEntryBytes(MAX_PREFERENCES).decodeToString())
                             )
-                            name == BackupArchiveFormat.DATABASE_KEY -> databaseKey = archive.readEntryBytes(MAX_SMALL_ENTRY)
-                            name == BackupArchiveFormat.DATABASE ->
+                            name == BackupArchiveDataSource.DATABASE_KEY -> databaseKey = archive.readEntryBytes(MAX_SMALL_ENTRY)
+                            name == BackupArchiveDataSource.DATABASE ->
                                 FileSystem.SYSTEM.sink(databaseCopy).buffer().use { sink -> archive.readEntryContent(sink) }
-                            name.startsWith(BackupArchiveFormat.FILE_PREFIX) ->
-                                snapshot.restoreStoredFile(name.removePrefix(BackupArchiveFormat.FILE_PREFIX)).buffer().use { sink ->
+                            name.startsWith(BackupArchiveDataSource.FILE_PREFIX) ->
+                                snapshot.restoreStoredFile(name.removePrefix(BackupArchiveDataSource.FILE_PREFIX)).buffer().use { sink ->
                                     archive.readEntryContent(sink)
                                 }
                             // The overview and the identity keys were handled before the phone was verified.

@@ -1,11 +1,12 @@
 package com.cbgm.sparrow.feature.identity.data.datasource
 
 import com.cbgm.sparrow.core.util.phone.PhoneNumberNormalizer
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class LocalIdentityProfileDataSource(
+internal class LocalIdentityProfileDataSource(
     private val dataStore: SparrowDataStore,
     private val phoneNumberNormalizer: PhoneNumberNormalizer
 ) {
@@ -69,7 +70,7 @@ class LocalIdentityProfileDataSource(
     }
 
     suspend fun getLocalPhoneNumber(): Result<String> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val storedPhoneNumber =
                 loadPhoneNumber()
                     ?.takeIf { it.isNotBlank() }

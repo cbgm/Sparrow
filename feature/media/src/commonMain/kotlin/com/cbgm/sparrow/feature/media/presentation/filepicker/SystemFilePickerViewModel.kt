@@ -7,6 +7,7 @@ import com.cbgm.sparrow.core.ui.navigation.AppRoute
 import com.cbgm.sparrow.core.ui.navigation.requireRouteArgument
 import com.cbgm.sparrow.core.ui.presentation.BaseViewModel
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.media.domain.usecase.DeleteMediaSelectionFilesUseCase
 import com.cbgm.sparrow.feature.media.domain.usecase.PrepareMediaSelectionUseCase
 import com.cbgm.sparrow.feature.media.domain.usecase.ReadPickedFileUseCase
@@ -78,7 +79,7 @@ class SystemFilePickerViewModel(
         _uiState.update { state -> state.copy(isReading = true, errorMessage = null) }
         viewModelScope.launch {
             val prepared = mutableListOf<MediaSelectionUi>()
-            runCatching {
+            safeCall(logFailure = false) {
                 chosen.forEach { reference ->
                     prepared +=
                         prepareMediaSelection

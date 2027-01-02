@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.core.crypto.blob
 
 import com.cbgm.sparrow.core.crypto.SodiumRuntime
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.ionspin.kotlin.crypto.aead.AuthenticatedEncryptionWithAssociatedData
 import com.ionspin.kotlin.crypto.util.LibsodiumRandom
 
@@ -10,7 +11,7 @@ class SodiumBlobCipher : BlobCipher {
         plaintext: ByteArray,
         associatedData: ByteArray
     ): Result<EncryptedBlob> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(plaintext.isNotEmpty()) { "Blob plaintext must not be empty" }
             SodiumRuntime.initialize().getOrThrow()
 
@@ -40,7 +41,7 @@ class SodiumBlobCipher : BlobCipher {
         nonce: ByteArray,
         associatedData: ByteArray
     ): Result<ByteArray> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(ciphertext.isNotEmpty()) { "Blob ciphertext must not be empty" }
             require(key.size == KEY_BYTES) { "Blob key must be $KEY_BYTES bytes" }
             require(nonce.size == NONCE_BYTES) { "Blob nonce must be $NONCE_BYTES bytes" }

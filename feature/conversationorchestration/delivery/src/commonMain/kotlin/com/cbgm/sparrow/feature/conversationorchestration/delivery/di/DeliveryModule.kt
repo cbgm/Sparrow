@@ -15,45 +15,47 @@ import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.reposi
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.repository.MessageConversationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.FindGroupIdForMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendConversationIndicatorUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.workflow.event.ApplyDeliveryEventWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.workflow.transport.RecordPreparedTransportWorkflow
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.decoy.CoverEnvelopeSealer
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.decoy.CoverPacketHandler
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.decoy.DecoyEnvelopes
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.decoy.DecoySealer
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.delivery.OutboxDeliveryStateRouter
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.identity.LocalDeviceIdentityRelay
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.indicator.IndicatorPacketHandler
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.indicator.MailboxMessagingIndicators
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.indicator.TransportConversationIndicatorObserver
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxArrivalListener
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxCredentialFactory
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxPendingSynchronizer
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxRoutePacketHandler
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxRouteProvisioner
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.MailboxRuntime
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.mailbox.StaleMailboxRouteFilter
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingPacketSender
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingPacketTransportPolicy
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingRecipientRoutingResolver
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.outbox.OutgoingTransportPayloadFactory
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.routing.GroupRoutingResolver
-import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.routing.GroupTransportKeyResolver
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.CoverEnvelopeSealer
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.CoverPacketHandler
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.DecoyEnvelopes
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.DecoySealer
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.DispatchingProtocolPacketHandler
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.GroupRoutingResolver
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.GroupTransportKeyResolver
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.IndicatorPacketHandler
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.LocalDeviceIdentityRelay
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.MailboxArrivalListener
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.MailboxCredentialFactory
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.MailboxMessagingIndicators
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.MailboxPendingSynchronizer
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.MailboxRoutePacketHandler
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.MailboxRouteProvisioner
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.MailboxRuntime
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.OutboxDeliveryStateRouter
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.OutgoingPacketSender
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.OutgoingPacketTransportPolicy
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.OutgoingRecipientRoutingResolver
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.OutgoingTransportPayloadFactory
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.ProtocolPacketHandler
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.StaleMailboxRouteFilter
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.TransportConversationIndicatorObserver
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime.TypedProtocolPacketHandler
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
-import com.cbgm.sparrow.feature.messaging.domain.port.DirectSendingPort
 import com.cbgm.sparrow.feature.messaging.domain.port.MailboxPort
 import com.cbgm.sparrow.feature.messaging.domain.port.MessagingIndicatorPort
+import com.cbgm.sparrow.feature.messaging.domain.port.OutboxDeliveryStateListener
+import com.cbgm.sparrow.feature.messaging.domain.port.OutboxItemSender
 import com.cbgm.sparrow.feature.messaging.domain.rule.RoutingIdGenerator
+import com.cbgm.sparrow.feature.messaging.domain.usecase.HasProtectingCircuitUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.SendEncodedTransportUseCase
-import com.cbgm.sparrow.feature.messaging.runtime.outbox.PersistentOutboxProcessor
-import com.cbgm.sparrow.protocol.handler.TypedProtocolPacketHandler
-import com.cbgm.sparrow.protocol.outbox.OutboxDeliveryStateListener
-import com.cbgm.sparrow.protocol.outbox.OutboxProcessor
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val conversationDeliveryModule =
@@ -73,6 +75,7 @@ private fun Module.registerDeliveryState() {
     singleOf(::GroupRecipientDeliveryRepositoryImpl) { bind<GroupRecipientDeliveryRepository>() }
     singleOf(::MessageConversationRepositoryImpl) { bind<MessageConversationRepository>() }
     factoryOf(::FindGroupIdForMessageUseCase)
+    factoryOf(::SendProtocolPacketUseCase)
     singleOf(::ApplyDeliveryEventWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::RecordPreparedTransportWorkflow) { bind<WorkflowStateMachine<*, *, *>>() }
     singleOf(::OutboxDeliveryStateRouter) { bind<OutboxDeliveryStateListener>() }
@@ -119,7 +122,7 @@ private fun Module.registerOutbox() {
             decoyEnvelopes = get(),
             staleMailboxRoutes = get()
         )
-    }
+    } bind OutboxItemSender::class
     single {
         StaleMailboxRouteFilter(
             getRouteSigningPublicKey = get(),
@@ -132,7 +135,7 @@ private fun Module.registerOutbox() {
     single {
         DecoyEnvelopes(
             observeDecoyCount = get(),
-            hasProtectingCircuit = get<DirectSendingPort>()::hasProtectingCircuit,
+            hasProtectingCircuit = get<HasProtectingCircuitUseCase>()::invoke,
             getLocalMailboxCredentials = get(),
             sealer = get(),
             deliverMailboxEnvelope = get(),
@@ -141,14 +144,7 @@ private fun Module.registerOutbox() {
     }
     singleOf(::CoverEnvelopeSealer) { bind<DecoySealer>() }
     singleOf(::CoverPacketHandler) { bind<TypedProtocolPacketHandler>() }
-    single<OutboxProcessor> {
-        val sender = get<OutgoingPacketSender>()
-        PersistentOutboxProcessor(
-            protocolOutbox = get<ProtocolOutbox>(),
-            send = { item -> sender.send(item) },
-            deliveryStateListener = get()
-        )
-    }
+    single<ProtocolPacketHandler> { DispatchingProtocolPacketHandler(handlers = getAll<TypedProtocolPacketHandler>()) }
 }
 
 private fun Module.registerMailbox() {

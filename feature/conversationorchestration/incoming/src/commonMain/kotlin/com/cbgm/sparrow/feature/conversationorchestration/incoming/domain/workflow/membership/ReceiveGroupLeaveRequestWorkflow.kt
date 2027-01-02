@@ -33,13 +33,13 @@ class ReceiveGroupLeaveRequestWorkflow internal constructor(
     override fun firstStep(command: IncomingCommand.ReceiveGroupLeaveRequest): Step = Step.LoadContext(command)
 
     override suspend fun perform(step: Step): Outcome {
-        val packet = step.command.packet
+        val leaveRequest = step.command.leaveRequest
         return when (step) {
             is Step.LoadContext ->
-                Outcome.ContextLoaded(getGroupMembershipContext(packet.groupId).getOrThrow())
+                Outcome.ContextLoaded(getGroupMembershipContext(leaveRequest.groupId).getOrThrow())
             is Step.ReceiveLeaveRequest ->
                 Outcome.MemberLeft(
-                    receiveGroupLeaveRequest(step.command.context.contactId, packet, step.context).getOrThrow()
+                    receiveGroupLeaveRequest(step.command.context.contactId, leaveRequest, step.context).getOrThrow()
                 )
             is Step.ResolveMemberName ->
                 Outcome.MemberNameResolved(

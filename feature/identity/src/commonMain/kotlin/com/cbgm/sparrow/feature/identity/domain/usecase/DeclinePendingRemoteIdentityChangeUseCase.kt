@@ -1,9 +1,12 @@
 package com.cbgm.sparrow.feature.identity.domain.usecase
 
+import com.cbgm.sparrow.core.packet.PacketCodec
+import com.cbgm.sparrow.core.packet.invitation.ContactInvitationDeclineProtocol
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.protocol.invitation.ContactInvitationDeclineProtocol
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.FindProtocolOutboxItemUseCase
+import com.cbgm.sparrow.feature.messaging.domain.usecase.ResendProtocolPacketUseCase
 import kotlinx.coroutines.flow.first
 
 /** Decline the signed identity-change offer with the SAME signed reply as a normal
@@ -14,7 +17,10 @@ class DeclinePendingRemoteIdentityChangeUseCase(
     private val dismiss: DismissPendingRemoteIdentityChangeUseCase,
     private val getLocalSigningKeyPair: GetLocalSigningKeyPairUseCase,
     private val protocol: ContactInvitationDeclineProtocol,
-    private val outbox: ProtocolOutbox
+    private val packetCodec: PacketCodec,
+    private val enqueueProtocolPacket: EnqueueProtocolPacketUseCase,
+    private val findProtocolOutboxItem: FindProtocolOutboxItemUseCase,
+    private val resendProtocolPacket: ResendProtocolPacketUseCase
 ) {
     suspend operator fun invoke(
         peerId: String,
@@ -31,10 +37,10 @@ class DeclinePendingRemoteIdentityChangeUseCase(
                 declinedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds(),
                 signingKeyPair = getLocalSigningKeyPair().getOrThrow()
             ).getOrThrow()
-            if (outbox.findByPacketId(packet.packetId).getOrThrow() == null) {
-                outbox.enqueue(peerId, packet).getOrThrow()
+            if (findProtocolOutboxItem(packet.packetId).getOrThrow() == null) {
+                enqueueProtocolPacket(peerId, packet.packetId, packetCodec.encode(packet).getOrThrow()).getOrThrow()
             } else {
-                outbox.resend(packet.packetId).getOrThrow()
+                resendProtocolPacket(packet.packetId).getOrThrow()
             }
         }
         dismiss(peerId, invitationId).getOrThrow()

@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.settings.data.mapper
 
-import com.cbgm.sparrow.feature.settings.data.model.DeveloperErrorDto
+import com.cbgm.sparrow.feature.settings.data.dto.DeveloperErrorDto
 import com.cbgm.sparrow.feature.settings.domain.model.DeveloperError
 
 internal fun DeveloperErrorDto.toDeveloperError(): DeveloperError =

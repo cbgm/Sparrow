@@ -10,8 +10,8 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/voice` |
 | Build file | `feature/voice/build.gradle.kts` |
-| Kotlin files | 56 |
-| Production Kotlin files | 55 |
+| Kotlin files | 58 |
+| Production Kotlin files | 57 |
 | Test Kotlin files | 1 |
 | Resource files | 2 |
 | Direct dependencies | 6 |
@@ -29,9 +29,9 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:core:base`](../modules/core-base.md)
 - [`:core:ui`](../modules/core-ui.md)
 - [`:core:util`](../modules/core-util.md)
+- [`:data:database`](../modules/data-database.md)
 - [`:data:datastore`](../modules/data-datastore.md)
 - [`:feature:media`](../modules/feature-media.md)
-- [`:protocol`](../modules/protocol.md)
 
 ## Dependents
 

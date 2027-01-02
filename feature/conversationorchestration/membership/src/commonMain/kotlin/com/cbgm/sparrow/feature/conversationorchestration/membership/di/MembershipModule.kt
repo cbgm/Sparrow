@@ -5,14 +5,14 @@ import com.cbgm.sparrow.feature.conversationorchestration.membership.data.dataso
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.datasource.GroupIncomingConversationDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.datasource.GroupLocalCleanupDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.datasource.GroupVerificationDataSource
-import com.cbgm.sparrow.feature.conversationorchestration.membership.data.packet.GroupVerificationPayloadEncoder
-import com.cbgm.sparrow.feature.conversationorchestration.membership.data.packet.SignedGroupVerificationPacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.GroupVerificationPayloadMapper
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository.GroupConversationRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository.GroupIncomingConversationRepositoryImpl
+import com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository.GroupVerificationPacketRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository.GroupVerificationRepositoryImpl
-import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.packet.GroupVerificationPacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupConversationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupIncomingConversationRepository
+import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository.GroupVerificationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.AcceptParticipantVerificationReceiptUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.AcceptVerificationSnapshotRequestUseCase
@@ -60,6 +60,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.work
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.workflow.verification.SynchronizeGroupVerificationWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.workflow.verification.VerifyGroupMemberWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.membership.runtime.MembershipResultObserver
+import com.cbgm.sparrow.feature.conversationorchestration.membership.runtime.PendingGroupPacketForwarder
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
@@ -71,8 +72,9 @@ val conversationMembershipModule =
         registerUseCases()
         registerInternalWorkflows()
         registerPublicWorkflows()
-        singleOf(::GroupVerificationPayloadEncoder)
+        singleOf(::GroupVerificationPayloadMapper)
         singleOf(::MembershipResultObserver)
+        singleOf(::PendingGroupPacketForwarder)
     }
 
 private fun Module.registerData() {
@@ -82,7 +84,7 @@ private fun Module.registerData() {
     singleOf(::GroupVerificationDataSource)
     singleOf(::GroupConversationRepositoryImpl) { bind<GroupConversationRepository>() }
     singleOf(::GroupIncomingConversationRepositoryImpl) { bind<GroupIncomingConversationRepository>() }
-    singleOf(::SignedGroupVerificationPacketCodec) { bind<GroupVerificationPacketCodec>() }
+    singleOf(::GroupVerificationPacketRepositoryImpl) { bind<GroupVerificationPacketRepository>() }
     singleOf(::GroupVerificationRepositoryImpl) { bind<GroupVerificationRepository>() }
 }
 

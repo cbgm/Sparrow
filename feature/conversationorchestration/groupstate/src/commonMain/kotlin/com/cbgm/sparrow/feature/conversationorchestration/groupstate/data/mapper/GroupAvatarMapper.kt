@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper
 
+import com.cbgm.sparrow.core.packet.avatar.GroupAvatarMetadata
+import com.cbgm.sparrow.core.packet.avatar.GroupAvatarPayload
 import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatarState
-import com.cbgm.sparrow.protocol.avatar.GroupAvatarMetadata
-import com.cbgm.sparrow.protocol.avatar.GroupAvatarPayload
 
 internal fun GroupAvatarState.toGroupAvatarMetadata(): GroupAvatarMetadata =
     GroupAvatarMetadata(

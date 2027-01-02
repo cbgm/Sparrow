@@ -10,11 +10,17 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(projects.feature.conversationorchestration.lifecycle)
+            implementation(projects.feature.conversationorchestration.api)
+            implementation(projects.feature.conversationorchestration.delivery)
+            implementation(projects.feature.conversationorchestration.engine)
+            implementation(projects.feature.conversationorchestration.groupstate)
+            implementation(projects.feature.conversationorchestration.lifecycle)
+            implementation(projects.feature.conversationorchestration.membership)
+            implementation(projects.feature.conversationorchestration.message)
             implementation(projects.core.base)
             implementation(projects.core.util)
             implementation(projects.core.crypto)
-            implementation(projects.protocol)
+            implementation(projects.core.packet)
             implementation(projects.data.database)
             implementation(projects.feature.avatar)
             implementation(projects.feature.attachments)

@@ -2,7 +2,7 @@ package com.cbgm.sparrow.feature.media.device
 
 import com.cbgm.sparrow.core.util.format.toReadableByteSize
 import com.cbgm.sparrow.feature.media.data.datasource.PickedFileDataSource
-import com.cbgm.sparrow.feature.media.data.model.PickedFileDto
+import com.cbgm.sparrow.feature.media.data.dto.PickedFileDto
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSize
@@ -11,7 +11,7 @@ import platform.Foundation.NSURL
 
 /** Reads a document the system document picker granted (a security-scoped file URL). */
 @OptIn(ExperimentalForeignApi::class)
-class IosPickedFileDataSource : PickedFileDataSource {
+internal class IosPickedFileDataSource : PickedFileDataSource {
     override suspend fun read(
         reference: String,
         maxByteSize: Long

@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import com.cbgm.sparrow.core.util.result.safeCall
 
 @Composable
 actual fun rememberDeviceContactEditLauncher(
@@ -40,7 +41,7 @@ actual fun rememberDeviceContactEditLauncher(
                         // Back to Sparrow after saving instead of the contact's page.
                         putExtra(FINISH_ON_SAVE, true)
                     }
-                runCatching { launcher.launch(intent) }
+                safeCall(logFailure = false) { launcher.launch(intent) }
             }
         }
     }

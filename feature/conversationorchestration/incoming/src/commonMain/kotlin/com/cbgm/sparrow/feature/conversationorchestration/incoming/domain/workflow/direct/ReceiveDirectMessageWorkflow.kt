@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workf
 import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
 import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Text
+import com.cbgm.sparrow.core.packet.ChatMessagePacket
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.attachments.domain.usecase.CacheIncomingAttachmentsUseCase
@@ -16,18 +17,17 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectInvalid
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectUnless
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.IncomingMessageContent
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.packet.DirectMessagePacketReader
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.IncomingDirectTransportPolicy
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.rejectInvalid
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.rejectUnless
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.repository.IncomingDirectMessagePacketRepository
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.IncomingDirectTransportPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.SendDeliveryReceiptUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.StoreIncomingDirectAttachmentsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.model.StoredMessage
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetDirectMessageUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.SaveIncomingDirectMessageUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.ApplyPeerProfilePictureUseCase
-import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import kotlin.reflect.KClass
 
 /**
@@ -40,7 +40,7 @@ import kotlin.reflect.KClass
  */
 class ReceiveDirectMessageWorkflow internal constructor(
     private val engine: WorkflowEngine,
-    private val packetReader: DirectMessagePacketReader,
+    private val incomingDirectMessagePacketRepository: IncomingDirectMessagePacketRepository,
     private val applyPeerProfilePicture: ApplyPeerProfilePictureUseCase,
     private val storeSenderPhoneNumber: StoreSenderPhoneNumberUseCase,
     private val getDirectMessage: GetDirectMessageUseCase,
@@ -142,7 +142,7 @@ class ReceiveDirectMessageWorkflow internal constructor(
 
     private fun readMessage(command: IncomingCommand.ReceiveDirectMessage): IncomingMessageContent {
         require(command.packet.parts.isNotEmpty()) { "Incoming chat message must contain message parts" }
-        val content = packetReader.read(command.packet)
+        val content = incomingDirectMessagePacketRepository.read(command.packet)
         IncomingDirectTransportPolicy.requireAttachmentsAllowed(
             command.context.transportMode,
             hasAttachments = content.attachments.isNotEmpty()

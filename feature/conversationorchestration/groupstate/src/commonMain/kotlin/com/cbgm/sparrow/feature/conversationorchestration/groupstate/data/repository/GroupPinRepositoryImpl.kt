@@ -2,6 +2,8 @@ package com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repos
 
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toDto
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
+import com.cbgm.sparrow.core.packet.message.GroupMessageContent
+import com.cbgm.sparrow.core.packet.message.GroupMessageContentCodec
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.data.database.entity.GroupPinEntity
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupPinDataSource
@@ -12,8 +14,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.mapper
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.IncompleteGroupPin
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinRepository
-import com.cbgm.sparrow.protocol.message.GroupMessageContent
-import com.cbgm.sparrow.protocol.message.GroupMessageContentCodec
 
 internal class GroupPinRepositoryImpl(
     private val dataSource: GroupPinDataSource,

@@ -2,6 +2,10 @@ package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.wor
 
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoard
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
+import com.cbgm.sparrow.core.packet.GroupPinUpdatedPacket
+import com.cbgm.sparrow.core.packet.GroupTitleUpdatedPacket
+import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
+import com.cbgm.sparrow.core.packet.createProtocolJson
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DeleteLocalAttachmentsUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DownloadAttachmentUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.GetMessagePartsUseCase
@@ -12,6 +16,7 @@ import com.cbgm.sparrow.feature.avatar.domain.usecase.GetGroupAvatarUseCase
 import com.cbgm.sparrow.feature.avatar.domain.usecase.GetLocalProfilePictureUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupAdministrationCommand
 import com.cbgm.sparrow.feature.conversationorchestration.api.command.GroupMessageCommand
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -22,7 +27,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.comm
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupAdminContext
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupTitleState
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupTitlePacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitlePacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CompletePinnedContentUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateExpenseBoardUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupTitlePacketsUseCase
@@ -52,8 +57,7 @@ import com.cbgm.sparrow.feature.identity.domain.usecase.RequireLocalPhoneNumberU
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadataUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetLocalGroupIdentityUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DownloadBlobUseCase
-import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -159,7 +163,7 @@ class GroupStateRetryTest {
     @Test
     fun titleReplacedByANewerRemoteOneWhilePublishingStaysTheRemoteOne() = runBlocking {
         val remote = GroupTitleState(GROUP_ID, "Remote title", changedAtEpochMilliseconds = Long.MAX_VALUE)
-        val engine = workflowEngine(titleCodec = ArrivingRemoteTitleCodec(remote))
+        val engine = workflowEngine(groupTitlePacketRepository = ArrivingRemoteTitleCodec(remote))
 
         engine.run(GroupAdministrationCommand.ChangeTitle(GROUP_ID, "New title")).getOrThrow()
 
@@ -208,7 +212,11 @@ class GroupStateRetryTest {
     private fun pinPackets(): List<Pair<String, GroupPinUpdatedPacket>> =
         outbox.enqueued.mapNotNull { (contactId, packet) -> (packet as? GroupPinUpdatedPacket)?.let { contactId to it } }
 
-    private val enqueue = EnqueueGroupPacketsUseCase(outbox, RecordPacketSendFailureUseCase(WorkflowEngineStub))
+    private val enqueue =
+        EnqueueGroupPacketsUseCase(
+            SendProtocolPacketUseCase(EnqueueProtocolPacketUseCase(outbox), KotlinxPacketCodec(createProtocolJson())),
+            RecordPacketSendFailureUseCase(WorkflowEngineStub)
+        )
     private val admin =
         RequireGroupAdminContextUseCase(
             AuthorizeGroupMetadataUseCase(
@@ -259,7 +267,7 @@ class GroupStateRetryTest {
         )
     )
 
-    private fun workflowEngine(titleCodec: GroupTitlePacketCodec = FakeTitleCodec): WorkflowEngine {
+    private fun workflowEngine(groupTitlePacketRepository: GroupTitlePacketRepository = FakeGroupTitlePacketRepository): WorkflowEngine {
         lateinit var engine: WorkflowEngine
         val registry =
             WorkflowRegistry {
@@ -269,7 +277,7 @@ class GroupStateRetryTest {
                         titleRepository = titles,
                         findUnpublishedGroupState = findUnpublished,
                         requireGroupAdminContext = admin,
-                        createGroupTitlePackets = CreateGroupTitlePacketsUseCase(titleCodec),
+                        createGroupTitlePackets = CreateGroupTitlePacketsUseCase(groupTitlePacketRepository),
                         enqueueGroupPackets = enqueue
                     ),
                     unpinWorkflow(engine),
@@ -305,10 +313,10 @@ class GroupStateRetryTest {
     /** Stores a newer title from another admin while the local one is being signed. */
     private inner class ArrivingRemoteTitleCodec(
         private val remote: GroupTitleState
-    ) : GroupTitlePacketCodec by FakeTitleCodec {
+    ) : GroupTitlePacketRepository by FakeGroupTitlePacketRepository {
         override suspend fun create(state: GroupTitleState, context: GroupAdminContext): Result<GroupTitleUpdatedPacket> {
             titles.stored = remote
-            return FakeTitleCodec.create(state, context)
+            return FakeGroupTitlePacketRepository.create(state, context)
         }
     }
 

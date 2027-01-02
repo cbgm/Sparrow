@@ -10,11 +10,11 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/applock` |
 | Build file | `feature/applock/build.gradle.kts` |
-| Kotlin files | 57 |
-| Production Kotlin files | 53 |
+| Kotlin files | 59 |
+| Production Kotlin files | 55 |
 | Test Kotlin files | 4 |
 | Resource files | 1 |
-| Direct dependencies | 6 |
+| Direct dependencies | 5 |
 | Direct dependents | 4 |
 
 ## Source sets
@@ -32,7 +32,6 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:core:util`](../modules/core-util.md)
 - [`:data:database`](../modules/data-database.md)
 - [`:data:datastore`](../modules/data-datastore.md)
-- [`:protocol`](../modules/protocol.md)
 
 ## Dependents
 

@@ -24,10 +24,13 @@ import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workf
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.result.RecordIncomingDirectInvitationWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.ApprovedIdentityReconnectionObserver
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.ContactBlockObserver
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.DirectChatAuthorizationRevocationProtocol
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.DirectChatAuthorizationRevocationSender
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.IdentityResultObserver
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.InvitationResultObserver
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.InvitationTransportFailureHandler
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.MessagingTransportResultObserver
+import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.PendingIdentityPacketForwarder
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.PhoneNumberAnnouncementObserver
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.WorkflowDirectReauthorization
 import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime.WorkflowPeerDeviceCheck
@@ -44,8 +47,18 @@ val conversationLifecycleModule =
         registerInternalWorkflows()
         registerPublicWorkflows()
         singleOf(::WorkflowDirectReauthorization) { bind<DirectReauthorizationPort>() }
+        single { DirectChatAuthorizationRevocationProtocol(signatureCrypto = get()) }
+        single {
+            DirectChatAuthorizationRevocationSender(
+                protocol = get(),
+                sendProtocolPacket = get(),
+                findProtocolOutboxItem = get(),
+                resendProtocolPacket = get()
+            )
+        }
         singleOf(::WorkflowPeerDeviceCheck) { bind<PeerDevicePort>() }
         singleOf(::ApprovedIdentityReconnectionObserver)
+        singleOf(::PendingIdentityPacketForwarder)
         singleOf(::ContactBlockObserver)
         singleOf(::IdentityResultObserver)
         singleOf(::InvitationResultObserver)

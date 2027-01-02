@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.expenses.data.datasource
 
-import com.cbgm.sparrow.feature.expenses.data.model.ExchangeRateDto
+import com.cbgm.sparrow.feature.expenses.data.dto.ExchangeRateDto
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
@@ -8,7 +8,7 @@ import io.ktor.http.isSuccess
 import kotlinx.serialization.json.Json
 
 /** The connected node fetches the rates, so the rate provider never sees the user's address. */
-class RemoteExchangeRateDataSource(
+internal class RemoteExchangeRateDataSource(
     private val httpClient: HttpClient
 ) {
     suspend fun fetchEuroRates(nodeBaseUrl: String): List<ExchangeRateDto> {

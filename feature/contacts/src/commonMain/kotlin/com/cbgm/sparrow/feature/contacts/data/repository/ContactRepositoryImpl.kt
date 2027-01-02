@@ -19,6 +19,7 @@ import com.cbgm.sparrow.feature.contacts.domain.repository.ContactRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+@Suppress("InternalDataLayerRule")
 class ContactRepositoryImpl(
     private val contactDataSource: ContactLocalDataSource,
     private val phoneNumberNormalizer: PhoneNumberNormalizer

@@ -1,9 +1,11 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_ADMIN_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPeerDto
-import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_ADMIN_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPeerDto
+import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
@@ -11,7 +13,7 @@ import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 internal class GroupMemberPromotionDataSource(
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val membershipLock: GroupMembershipLock,
+    private val groupMembershipLock: GroupMembershipLock,
     private val epochDataSource: GroupEpochDataSource
 ) {
     suspend fun promoteMember(
@@ -20,10 +22,10 @@ internal class GroupMemberPromotionDataSource(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberPromotionResult> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             require(contactId.isNotBlank()) { "Contact ID must not be blank" }
-            membershipLock.withLock {
+            groupMembershipLock.withLock {
                 promoteMemberLocked(groupId, contactId, context, localIdentity = localIdentity)
             }
         }
@@ -72,9 +74,9 @@ internal class GroupMemberPromotionDataSource(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
-            membershipLock.withLock {
+            groupMembershipLock.withLock {
                 val state = securityStore.findState(groupId) ?: return@withLock
                 if (!state.localRole.isGroupAdminRole() || state.currentEpoch != expectedEpoch) return@withLock
                 val updatedAt = maxOf(context.createdAtEpochMilliseconds, SystemClock.nowEpochMilliseconds())
@@ -103,8 +105,8 @@ internal class GroupMemberPromotionDataSource(
                 title = context.title,
                 createdAtEpochMilliseconds = context.createdAtEpochMilliseconds,
                 updatedAtEpochMilliseconds = updatedAt,
-                memberPayloads =
-                    epochDataSource.createMemberPayloads(
+                groupMembers =
+                    epochDataSource.createMembers(
                         groupId = groupId,
                         localIdentity = localPublicIdentity,
                         localPhoneNumber = localPhoneNumber,

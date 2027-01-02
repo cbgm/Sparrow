@@ -10,11 +10,11 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/contacts` |
 | Build file | `feature/contacts/build.gradle.kts` |
-| Kotlin files | 143 |
-| Production Kotlin files | 140 |
-| Test Kotlin files | 3 |
+| Kotlin files | 156 |
+| Production Kotlin files | 151 |
+| Test Kotlin files | 5 |
 | Resource files | 1 |
-| Direct dependencies | 9 |
+| Direct dependencies | 8 |
 | Direct dependents | 12 |
 
 ## Source sets
@@ -35,7 +35,6 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:avatar`](../modules/feature-avatar.md)
 - [`:feature:identity`](../modules/feature-identity.md)
 - [`:feature:messaging`](../modules/feature-messaging.md)
-- [`:protocol`](../modules/protocol.md)
 
 ## Dependents
 

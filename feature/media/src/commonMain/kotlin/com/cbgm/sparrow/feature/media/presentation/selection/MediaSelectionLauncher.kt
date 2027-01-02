@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.media.device.GalleryPickerStrings
 import com.cbgm.sparrow.feature.media.device.rememberCameraCaptureLauncher
 import com.cbgm.sparrow.feature.media.device.rememberGalleryPickerLauncher
@@ -167,7 +168,7 @@ private fun rememberSubGalleryLauncher(
     ),
     onMediaSelected = { picked ->
         scope.launch {
-            runCatching {
+            safeCall(logFailure = false) {
                 val latest = currentMedia
                 val nonGallery = latest.filter { it.source != MediaSourceUi.GALLERY }
                 val previousByReference = latest.filter { it.source == MediaSourceUi.GALLERY }

@@ -1,12 +1,19 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow
-
 import com.cbgm.sparrow.core.base.messagepart.domain.model.EncryptedBlobReference
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
+import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
+import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
+import com.cbgm.sparrow.core.packet.GroupPinUpdatedPacket
+import com.cbgm.sparrow.core.packet.GroupTitleUpdatedPacket
+import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
+import com.cbgm.sparrow.core.packet.SparrowPacket
+import com.cbgm.sparrow.core.packet.createProtocolJson
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentStorageSummary
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
 import com.cbgm.sparrow.feature.attachments.domain.model.LocalAttachment
+import com.cbgm.sparrow.feature.attachments.domain.model.MessageAttachmentType
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentRepository
@@ -24,15 +31,16 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.mode
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupPinState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.GroupTitleState
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.model.IncompleteGroupPin
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupPinPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupTitlePacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupDescriptionRepository
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinRepository
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitlePacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitleRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CreateGroupPinPacketsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.LoadPinnableMessagePartsUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveGroupMemberSigningKeyUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SharePinnedPollVotersUseCase
+import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import com.cbgm.sparrow.feature.identity.domain.model.PhoneNumberAnnouncement
 import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity
 import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityKeyRepository
@@ -41,43 +49,36 @@ import com.cbgm.sparrow.feature.identity.domain.repository.RemoteIdentityReadRep
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 import com.cbgm.sparrow.feature.membership.domain.model.GroupAdministrationState
 import com.cbgm.sparrow.feature.membership.domain.model.GroupCommittedMemberRemoval
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationDeletion
 import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipSnapshot
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
 import com.cbgm.sparrow.feature.membership.domain.model.GroupInvitationTarget
+import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequirement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupLocalMembershipEnd
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivation
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberActivationAcknowledgement
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberChange
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberUpdate
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMessageMembershipAccess
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMetadataMessageSender
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMetadataSendContext
+import com.cbgm.sparrow.feature.membership.domain.model.GroupReadyAcknowledgement
 import com.cbgm.sparrow.feature.membership.domain.model.GroupTransportRoutingMember
 import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipVerificationSnapshot
 import com.cbgm.sparrow.feature.membership.domain.repository.GroupMembershipRepository
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupPinSenderSigningKeyUseCase
+import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DownloadBlobUseCase
-import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
-import com.cbgm.sparrow.protocol.identity.LocalEncryptionKeyPair
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.outbox.OutboxStatus
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxItem
-import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
-import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberActivationAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
-import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -94,10 +95,8 @@ internal class FakeOutbox : ProtocolOutbox {
     var failures = 0
     val enqueued = mutableListOf<Pair<String, SparrowPacket>>()
 
-    override suspend fun enqueue(
-        contactId: String,
-        packet: SparrowPacket
-    ): Result<ProtocolOutboxItem> {
+    override suspend fun enqueue(contactId: String, packetId: String, encodedPacket: ByteArray): Result<ProtocolOutboxItem> {
+        val packet = KotlinxPacketCodec(createProtocolJson()).decode(encodedPacket).getOrThrow()
         if (failures > 0) {
             failures--
             return Result.failure(IllegalStateException("Outbox is not available"))
@@ -107,7 +106,7 @@ internal class FakeOutbox : ProtocolOutbox {
             ProtocolOutboxItem(
                 id = "item-${enqueued.size}",
                 contactId = contactId,
-                packetId = packet.packetId,
+                packetId = packetId,
                 encodedPacket = byteArrayOf(1),
                 status = OutboxStatus.PENDING,
                 attemptCount = 0,
@@ -302,7 +301,7 @@ internal object FakeAvatarRepository : GroupAvatarRepository {
 }
 
 /** Unsigned packets: the workflows only hand them to the outbox. */
-internal object FakeTitleCodec : GroupTitlePacketCodec {
+internal object FakeGroupTitlePacketRepository : GroupTitlePacketRepository {
     private var next = 0
 
     override suspend fun create(
@@ -324,7 +323,7 @@ internal object FakeTitleCodec : GroupTitlePacketCodec {
     override suspend fun verify(packet: GroupTitleUpdatedPacket): Result<Unit> = error(NOT_USED)
 }
 
-internal object FakePinCodec : GroupPinPacketCodec {
+internal object FakeGroupPinPacketRepository : GroupPinPacketRepository {
     private var next = 0
 
     override suspend fun create(
@@ -366,9 +365,9 @@ internal object NoRemoteIdentities : RemoteIdentityReadRepository {
 }
 
 /** Pin packets of the tests carry no polls, so sharing poll voters never resolves a key. */
-internal fun createGroupPinPackets(codec: GroupPinPacketCodec = FakePinCodec): CreateGroupPinPacketsUseCase =
+internal fun createGroupPinPackets(groupPinPacketRepository: GroupPinPacketRepository = FakeGroupPinPacketRepository): CreateGroupPinPacketsUseCase =
     CreateGroupPinPacketsUseCase(
-        codec,
+        groupPinPacketRepository,
         SharePinnedPollVotersUseCase(
             GetMessagePartsUseCase(FakeAttachmentOperations()),
             ResolveGroupMemberSigningKeyUseCase(
@@ -499,7 +498,7 @@ internal class FakeGroupMembershipRepository(
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun authorizeIncomingActivation(
-        packet: GroupMemberActivatedPacket,
+        activation: GroupMemberActivation,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
@@ -507,7 +506,7 @@ internal class FakeGroupMembershipRepository(
     ): Result<Boolean> = error(NOT_USED)
 
     override suspend fun applyIncomingActivation(
-        packet: GroupMemberActivatedPacket,
+        activation: GroupMemberActivation,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray,
         transportMode: String,
@@ -517,35 +516,35 @@ internal class FakeGroupMembershipRepository(
     ): Result<Boolean> = error(NOT_USED)
 
     override suspend fun authorizeIncomingGroupRemoval(
-        packet: GroupMemberRemovedPacket,
+        removal: GroupMemberRemoval,
         senderContactId: String,
         localIdentity: LocalGroupIdentity
     ): Result<Boolean> = error(NOT_USED)
 
     override suspend fun completeIncomingGroupRemoval(
-        packet: GroupMemberRemovedPacket
+        removal: GroupMemberRemoval
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun authorizeIncomingGroupDeletion(
-        packet: GroupConversationDeletedPacket,
+        deletion: GroupConversationDeletion,
         ownerContactId: String,
         ownerSigningPublicKey: ByteArray
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun completeIncomingGroupDeletion(
-        packet: GroupConversationDeletedPacket,
+        deletion: GroupConversationDeletion,
         ownerContactId: String
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun receiveReadyAcknowledgement(
         memberContactId: String,
-        packet: GroupReadyAcknowledgementPacket,
+        acknowledgement: GroupReadyAcknowledgement,
         receivedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> = error(NOT_USED)
 
     override suspend fun receiveMemberActivationAcknowledgement(
-        packet: GroupMemberActivationAcknowledgementPacket,
+        acknowledgement: GroupMemberActivationAcknowledgement,
         acknowledgingContactId: String,
         transportMode: String,
         localIdentity: LocalGroupIdentity
@@ -553,7 +552,7 @@ internal class FakeGroupMembershipRepository(
 
     override suspend fun receiveLeaveRequest(
         memberContactId: String,
-        packet: GroupLeaveRequestPacket,
+        leaveRequest: GroupLeaveRequest,
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> = error(NOT_USED)
@@ -572,7 +571,7 @@ internal class FakeGroupMembershipRepository(
 
     override suspend fun receiveMemberPhoneNumber(
         memberContactId: String,
-        packet: GroupMemberPhoneNumberChangedPacket,
+        phoneNumberChange: GroupMemberPhoneNumberChange,
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberPhoneNumberUpdate?> = error(NOT_USED)

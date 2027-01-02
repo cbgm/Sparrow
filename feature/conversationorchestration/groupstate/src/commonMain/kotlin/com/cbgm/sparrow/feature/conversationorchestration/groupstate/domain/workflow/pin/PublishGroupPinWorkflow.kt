@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.pin
 
+import com.cbgm.sparrow.core.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -12,7 +13,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.RequireGroupAdminContextUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.groupAdministrationLockKey
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.EnqueueGroupPacketsUseCase
-import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import kotlin.reflect.KClass
 
 /**

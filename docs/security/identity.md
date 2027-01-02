@@ -2,20 +2,20 @@
 
 ## Key generation
 
-`SodiumIdentityKeyGenerator` creates two separate key pairs:
+`SodiumIdentityKeyDataSource` creates two separate key pairs:
 
 ```mermaid
 classDiagram
-    class SodiumIdentityKeyGenerator {
-      +generate() Result~IdentityKeyPair~
+    class SodiumIdentityKeyDataSource {
+      +generate() Result~IdentityKeyPairDto~
     }
-    class IdentityKeyPair {
+    class IdentityKeyPairDto {
       +encryptionPublicKey
       +encryptionPrivateKey
       +signingPublicKey
       +signingPrivateKey
     }
-    SodiumIdentityKeyGenerator --> IdentityKeyPair
+    SodiumIdentityKeyDataSource --> IdentityKeyPairDto
 ```
 
 - encryption pair: libsodium `Box.keypair()`;

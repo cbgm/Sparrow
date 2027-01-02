@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.identity.domain.usecase
 
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.avatar.domain.usecase.ApplyContactProfilePictureUseCase
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 /** Profile pictures are best effort: a failure is logged and never fails the surrounding workflow. */
 class ApplyPeerProfilePictureUseCase(

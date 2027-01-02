@@ -1,6 +1,8 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct
 
+import com.cbgm.sparrow.core.packet.PhoneNumberChangedPacket
 import com.cbgm.sparrow.core.util.logging.SparrowLog
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -9,8 +11,6 @@ import com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.comma
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.FindDirectChatContactIdsUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.MarkPhoneNumberAnnouncedUseCase
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
 import kotlin.reflect.KClass
 
 /**
@@ -25,7 +25,7 @@ class AnnouncePhoneNumberWorkflow internal constructor(
     private val engine: WorkflowEngine,
     private val findDirectChatContactIds: FindDirectChatContactIdsUseCase,
     private val getIdentityPeerState: GetIdentityPeerStateUseCase,
-    private val protocolOutbox: ProtocolOutbox,
+    private val sendProtocolPacket: SendProtocolPacketUseCase,
     private val markPhoneNumberAnnounced: MarkPhoneNumberAnnouncedUseCase
 ) : WorkflowStateMachine<
         LifecycleCommand.AnnouncePhoneNumber,
@@ -71,7 +71,7 @@ class AnnouncePhoneNumberWorkflow internal constructor(
         val announcement = command.announcement
         val established = getIdentityPeerState(contactId).getOrNull()?.hasEstablishedExchange == true
         if (!established) return false
-        return protocolOutbox.enqueue(
+        return sendProtocolPacket(
             contactId = contactId,
             packet =
                 PhoneNumberChangedPacket(

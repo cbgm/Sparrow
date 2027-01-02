@@ -26,7 +26,7 @@ class ReceiveGroupInviteReceiptWorkflow internal constructor(
     override fun firstStep(command: IncomingCommand.ReceiveGroupInviteReceipt): Step = Step.ReceiveReceipt(command)
 
     override suspend fun perform(step: Step): Outcome {
-        receiveGroupMembershipReceipt(step.command.context.contactId, step.command.packet).getOrThrow()
+        receiveGroupMembershipReceipt(step.command.context.contactId, step.command.receipt).getOrThrow()
         return Outcome.ReceiptReceived
     }
 

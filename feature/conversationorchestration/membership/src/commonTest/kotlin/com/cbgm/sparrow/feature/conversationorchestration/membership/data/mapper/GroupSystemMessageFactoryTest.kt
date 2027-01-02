@@ -9,7 +9,7 @@ class GroupSystemMessageFactoryTest {
     @Test
     fun memberAddedMapsToTheReadOnlyMembershipEvent() {
         val message =
-            GroupSystemMessageFactory.memberAdded(
+            GroupSystemMessageMapper.memberAdded(
                 conversationId = "group-1",
                 epoch = 2,
                 contactId = "contact-1",
@@ -27,7 +27,7 @@ class GroupSystemMessageFactoryTest {
     @Test
     fun repeatedRemovalUsesTheInvitationAsItsEventIdentity() {
         val first =
-            GroupSystemMessageFactory.memberRemoved(
+            GroupSystemMessageMapper.memberRemoved(
                 conversationId = "group-1",
                 epoch = 0,
                 contactId = "contact-1",
@@ -36,7 +36,7 @@ class GroupSystemMessageFactoryTest {
                 eventId = "invitation-1"
             )
         val second =
-            GroupSystemMessageFactory.memberRemoved(
+            GroupSystemMessageMapper.memberRemoved(
                 conversationId = "group-1",
                 epoch = 0,
                 contactId = "contact-1",
@@ -55,7 +55,7 @@ class GroupSystemMessageFactoryTest {
     @Test
     fun localRemovalMapsToTheReadOnlyMembershipEvent() {
         val message =
-            GroupSystemMessageFactory.localMembershipRemoved(
+            GroupSystemMessageMapper.localMembershipRemoved(
                 conversationId = "group-1",
                 invitationId = "invitation-1",
                 epoch = 3,
@@ -71,7 +71,7 @@ class GroupSystemMessageFactoryTest {
     @Test
     fun voluntaryLeaveUsesDistinctTimelineEvents() {
         val ownerMessage =
-            GroupSystemMessageFactory.memberLeft(
+            GroupSystemMessageMapper.memberLeft(
                 conversationId = "group-1",
                 epoch = 4,
                 contactId = "contact-1",
@@ -79,7 +79,7 @@ class GroupSystemMessageFactoryTest {
                 createdAtEpochMilliseconds = 400L
             )
         val localMessage =
-            GroupSystemMessageFactory.localMembershipLeft(
+            GroupSystemMessageMapper.localMembershipLeft(
                 conversationId = "group-1",
                 invitationId = "invitation-1",
                 epoch = 4,
@@ -99,7 +99,7 @@ class GroupSystemMessageFactoryTest {
     @Test
     fun membershipRestartMarkerIsHiddenControlState() {
         val marker =
-            GroupSystemMessageFactory.localMembershipStarted(
+            GroupSystemMessageMapper.localMembershipStarted(
                 conversationId = "group-1",
                 referenceId = "invitation-2",
                 epoch = 5,
@@ -116,7 +116,7 @@ class GroupSystemMessageFactoryTest {
     @Test
     fun localConversationDeletionMarkerIsHiddenControlState() {
         val marker =
-            GroupSystemMessageFactory.localConversationDeletedMarker(
+            GroupSystemMessageMapper.localConversationDeletedMarker(
                 conversationId = "group-1",
                 createdAtEpochMilliseconds = 500L
             )

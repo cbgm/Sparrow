@@ -4,7 +4,7 @@ import com.cbgm.sparrow.data.datastore.SparrowDataStore
 import com.cbgm.sparrow.feature.identity.domain.model.PublicIdentity
 import kotlin.io.encoding.Base64
 
-class SparrowDataStorePublicIdentityDataSource(
+internal class SparrowDataStorePublicIdentityDataSource(
     private val dataStore: SparrowDataStore
 ) : PublicIdentityDataSource {
     override suspend fun save(identity: PublicIdentity) {

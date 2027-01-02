@@ -25,9 +25,9 @@ Back on the lock screen sends the app to the background instead of revealing the
 
 ## Pattern storage
 
-`AppLockSettingsStorage` stores verifiers, never the drawn dots. The repository encodes a pattern as its length followed by the dot indices, generates a 16-byte salt and derives a 32-byte verifier with libsodium Argon2id at the interactive limits (`Argon2idAppLockPatternHasher`); a check derives the candidate with the stored salt and compares in constant time. Argon2id makes guessing offline costly, but a short pattern still has few possibilities.
+`AppLockSettingsLocalDataSource` stores verifiers, never the drawn dots. The repository encodes a pattern as its length followed by the dot indices, generates a 16-byte salt and derives a 32-byte verifier with libsodium Argon2id at the interactive limits (`Argon2idAppLockPatternHashDataSource`); a check derives the candidate with the stored salt and compares in constant time. Argon2id makes guessing offline costly, but a short pattern still has few possibilities.
 
-Every setting is encrypted with authenticated encryption and bound to its key: Android uses AES-256-GCM with a non-exportable Android Keystore key (`AndroidAppLockSettingsCipher`), iOS XChaCha20-Poly1305 with a random key in the device-only, non-synchronizing Keychain (`IosAppLockSettingsCipher`). An encrypted manifest names the settings that exist, so a removed, added or altered setting is detected (`AppLockSettingsTamperedException`). The ciphers and the data wipe come from `platformAppLockModule`.
+Every setting is encrypted with authenticated encryption and bound to its key: Android uses AES-256-GCM with a non-exportable Android Keystore key (`AndroidAppLockSettingsCipherDataSource`), iOS XChaCha20-Poly1305 with a random key in the device-only, non-synchronizing Keychain (`IosAppLockSettingsCipherDataSource`). An encrypted manifest names the settings that exist, so a removed, added or altered setting is detected (`AppLockSettingsTamperedException`). The ciphers and the data wipe come from `platformAppLockModule`.
 
 Versions before the pattern lock stored only the timeout in plain text; it is taken over encrypted on the first read. Anything else without a manifest counts as tampering. Their lock used the device unlock and cannot become a pattern: after the update the lock is off, and the app says once that a pattern has to be set (`TakeReplacedDeviceLockNoticeUseCase`, shown by `AppViewModel`).
 
@@ -59,7 +59,7 @@ The wipe only happens when Sparrow itself runs. A forensic copy of the phone's f
 ## Main classes
 
 - `AppLockRepository` / `AppLockRepositoryImpl`: patterns, verification, attempt count, timeout and limit.
-- `AppLockSettingsStorage` / `AppLockSettingsCipher`: encrypted settings with the manifest.
+- `AppLockSettingsLocalDataSource` / `AppLockSettingsCipherDataSource`: encrypted settings with the manifest.
 - `UnlockWithPatternUseCase`, `VerifyAppLockPatternUseCase` (settings, without counting), `ObserveAppLockIntegrityUseCase`, `WipeAppDataUseCase`.
 - `AppLockViewModel` / `AppLockRoute` / `AppLockScreen` / `AppLockPatternGrid`: lock screen.
 - `AppLockSettingsViewModel` / `AppLockSettingsScreen` / `AppLockSettingsRoute`: settings in `:feature:settings`.

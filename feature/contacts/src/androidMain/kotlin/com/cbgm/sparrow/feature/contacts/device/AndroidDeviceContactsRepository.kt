@@ -2,6 +2,7 @@ package com.cbgm.sparrow.feature.contacts.device
 
 import android.content.ContentResolver
 import android.provider.ContactsContract
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.model.device.DeviceContact
 import com.cbgm.sparrow.feature.contacts.domain.model.device.DevicePhoneNumber
 import com.cbgm.sparrow.feature.contacts.domain.model.device.DevicePhoneNumberType
@@ -17,7 +18,7 @@ class AndroidDeviceContactsRepository(
     private val contentResolver: ContentResolver
 ) : DeviceContactsRepository {
     override suspend fun getContacts(): Result<List<DeviceContact>> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val contacts = mutableListOf<DeviceContact>()
 
             contentResolver

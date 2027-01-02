@@ -5,33 +5,33 @@ import com.cbgm.sparrow.core.crypto.random.SecureRandomGenerator
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
 import com.cbgm.sparrow.core.crypto.transport.TransportMessageCipher
 import com.cbgm.sparrow.core.crypto.transport.TransportPayloadCodec
-import com.cbgm.sparrow.feature.messaging.data.blob.BlobRepositoryImpl
-import com.cbgm.sparrow.feature.messaging.data.blob.HttpBlobRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
-import com.cbgm.sparrow.feature.messaging.data.controlplane.AliasClaimRegistrar
-import com.cbgm.sparrow.feature.messaging.data.controlplane.InvitationRouteRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.identity.LocalTransportIdentityDataSource
-import com.cbgm.sparrow.feature.messaging.data.mailbox.DataStoreInvitationMailboxStore
-import com.cbgm.sparrow.feature.messaging.data.mailbox.HttpMailboxRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationLetterDataSource
-import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationLetterRepositoryImpl
-import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationMailboxDataSource
-import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationMailboxRepositoryImpl
-import com.cbgm.sparrow.feature.messaging.data.mailbox.InvitationMailboxStore
-import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxCreationWorkSolver
-import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxOutgoingWireSender
-import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxRepositoryImpl
-import com.cbgm.sparrow.feature.messaging.data.mailbox.MailboxRouteLocalDataSource
-import com.cbgm.sparrow.feature.messaging.data.mailbox.RoomMailboxRouteLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.AliasClaimRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.CircuitMailboxRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.DataStoreInvitationMailboxDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.HttpBlobRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.HttpMailboxRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationLetterDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationMailboxDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationMailboxLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.InvitationRouteRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.LocalTransportIdentityDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.MailboxRouteLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.RoomMailboxRouteLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.RoutingIdLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.createMailboxHttpClient
+import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
+import com.cbgm.sparrow.feature.messaging.data.engine.CircuitFileTransfers
+import com.cbgm.sparrow.feature.messaging.data.engine.MailboxCreationWorkSolver
+import com.cbgm.sparrow.feature.messaging.data.repository.BlobRepositoryImpl
+import com.cbgm.sparrow.feature.messaging.data.repository.CircuitRunner
+import com.cbgm.sparrow.feature.messaging.data.repository.InvitationLetterRepositoryImpl
+import com.cbgm.sparrow.feature.messaging.data.repository.InvitationMailboxRepositoryImpl
+import com.cbgm.sparrow.feature.messaging.data.repository.MailboxOutgoingWireSender
+import com.cbgm.sparrow.feature.messaging.data.repository.MailboxRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.repository.MailboxRouteRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.data.repository.PhoneAliasOwnerRepositoryImpl
-import com.cbgm.sparrow.feature.messaging.data.route.circuit.CircuitMailboxEngine
-import com.cbgm.sparrow.feature.messaging.data.route.circuit.CircuitRunner
-import com.cbgm.sparrow.feature.messaging.data.route.circuit.FileTransferCircuits
-import com.cbgm.sparrow.feature.messaging.data.route.circuit.createMailboxHttpClient
-import com.cbgm.sparrow.feature.messaging.data.routing.RoutingIdLocalDataSource
 import com.cbgm.sparrow.feature.messaging.domain.repository.BlobRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationLetterRepository
 import com.cbgm.sparrow.feature.messaging.domain.repository.InvitationMailboxRepository
@@ -59,8 +59,8 @@ internal val mailboxModule =
             )
         }
 
-        single<InvitationMailboxStore> {
-            DataStoreInvitationMailboxStore(dataStore = get(), json = get(qualifier = named(GATEWAY_JSON_QUALIFIER)))
+        single<InvitationMailboxLocalDataSource> {
+            DataStoreInvitationMailboxDataSource(dataStore = get(), json = get(qualifier = named(GATEWAY_JSON_QUALIFIER)))
         }
 
         single {
@@ -68,7 +68,7 @@ internal val mailboxModule =
                 nodeEndpointDataSource = get<NodeEndpointRemoteDataSource>(),
                 routingIdDataSource = get<RoutingIdLocalDataSource>(),
                 mailboxDataSource = get<MailboxRemoteDataSource>(),
-                store = get<InvitationMailboxStore>()
+                invitationMailboxLocalDataSource = get<InvitationMailboxLocalDataSource>()
             )
         }
 
@@ -97,7 +97,7 @@ internal val mailboxModule =
                 httpClient =
                     createMailboxHttpClient(
                         engine =
-                            CircuitMailboxEngine(
+                            CircuitMailboxRemoteDataSource(
                                 circuits = get<CircuitRunner>(),
                                 preferences = get(),
                                 directClient = get<HttpClient>()
@@ -105,7 +105,7 @@ internal val mailboxModule =
                         json = get(qualifier = named(GATEWAY_JSON_QUALIFIER))
                     ),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER)),
-                creationWork = MailboxCreationWorkSolver(get<CryptoHash>()),
+                mailboxCreationWorkSolver = MailboxCreationWorkSolver(get<CryptoHash>()),
                 circuitSlot = get<CircuitRunner>()::slotOf
             )
         }
@@ -115,14 +115,14 @@ internal val mailboxModule =
         single {
             // Every file transfer gets a circuit of its own, so the blob node does not see the device's address.
             HttpBlobRemoteDataSource(
-                transfers =
-                    FileTransferCircuits(
+                fileTransferDataSource =
+                    CircuitFileTransfers(
                         circuits = get<CircuitRunner>(),
                         preferences = get(),
                         directClient = get<HttpClient>()
                     ),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER)),
-                creationWork = MailboxCreationWorkSolver(get<CryptoHash>()),
+                mailboxCreationWorkSolver = MailboxCreationWorkSolver(get<CryptoHash>()),
                 cryptoHash = get<CryptoHash>(),
                 nodeEndpointDataSource = get<NodeEndpointRemoteDataSource>(),
                 routingIdDataSource = get<RoutingIdLocalDataSource>(),
@@ -137,11 +137,11 @@ internal val mailboxModule =
         single<OutgoingWireRepository> {
             MailboxOutgoingWireSender(
                 routingIdDataSource = get<RoutingIdLocalDataSource>(),
-                transportConfig = get<TransportConfig>(),
+                transportConfigDto = get<TransportConfigDto>(),
                 mailboxRoutes = get<MailboxRouteLocalDataSource>(),
                 mailboxDataSource = get<MailboxRemoteDataSource>(),
                 invitationLetters = get<InvitationLetterDataSource>(),
-                aliasBinding = get<AliasClaimRegistrar>(),
+                phoneAliasBindingLocalDataSource = get<AliasClaimRemoteDataSource>(),
                 nodeEndpoints = get<NodeEndpointRemoteDataSource>()
             )
         }

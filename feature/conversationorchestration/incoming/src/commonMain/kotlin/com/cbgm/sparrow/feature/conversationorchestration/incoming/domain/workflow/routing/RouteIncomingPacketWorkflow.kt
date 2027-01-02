@@ -1,5 +1,12 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.routing
 
+import com.cbgm.sparrow.core.packet.ChatMessagePacket
+import com.cbgm.sparrow.core.packet.DeliveryReceiptPacket
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.OperationMessagePacket
+import com.cbgm.sparrow.core.packet.PhoneNumberChangedPacket
+import com.cbgm.sparrow.core.packet.ReadReceiptPacket
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.command.DeliveryCommand
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.model.DeliveryEventTarget
@@ -9,27 +16,20 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.dispatch.ControlPacketDispatcher
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.dispatch.GroupPacketDispatcher
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.dispatch.groupIdOrNull
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.IncomingPacketDeferredException
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DeferredPacketWait
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DirectPeerAccess
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.IncomingPacketDeferredException
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.OperationConversation
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.ReceivedPacket
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.IncomingDirectTransportPolicy
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.IncomingDirectTransportPolicy
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.CheckGroupPacketAcceptedUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.CheckGroupPacketReadyUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ResolveControlConversationIdUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.ResolveDirectPeerAccessUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime.ControlPacketDispatcher
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime.GroupPacketDispatcher
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime.groupIdOrNull
 import com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase.GetOrCreateDirectConversationUseCase
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
-import com.cbgm.sparrow.protocol.packet.DeliveryReceiptPacket
-import com.cbgm.sparrow.protocol.packet.OperationMessagePacket
-import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
-import com.cbgm.sparrow.protocol.packet.ReadReceiptPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 import kotlin.reflect.KClass
 
 /**

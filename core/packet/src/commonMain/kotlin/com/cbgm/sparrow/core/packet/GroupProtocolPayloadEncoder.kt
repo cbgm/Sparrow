@@ -1,0 +1,93 @@
+package com.cbgm.sparrow.core.packet
+
+import com.cbgm.sparrow.core.packet.avatar.GroupAvatarMetadata
+import com.cbgm.sparrow.core.util.bytes.ByteArrays
+
+class GroupProtocolPayloadEncoder {
+    fun encodeAvatarUpdated(packet: GroupAvatarUpdatedPacket): ByteArray =
+        ByteArrays.concatenate(
+            AVATAR_UPDATED_DOMAIN,
+            ByteArrays.encodeInt(packet.version),
+            encodeString(packet.packetId),
+            encodeString(packet.groupId),
+            ByteArrays.encodeInt(packet.epoch),
+            encodeGroupAvatar(packet.avatar),
+            ByteArrays.withLengthPrefix(packet.adminSigningPublicKey)
+        )
+
+    fun encodeTitleUpdated(packet: GroupTitleUpdatedPacket): ByteArray =
+        ByteArrays.concatenate(
+            TITLE_UPDATED_DOMAIN,
+            ByteArrays.encodeInt(packet.version),
+            encodeString(packet.packetId),
+            encodeString(packet.groupId),
+            ByteArrays.encodeInt(packet.epoch),
+            encodeString(packet.title),
+            ByteArrays.encodeLong(packet.changedAtEpochMilliseconds),
+            ByteArrays.withLengthPrefix(packet.adminSigningPublicKey)
+        )
+
+    fun encodeDescriptionUpdated(packet: GroupDescriptionUpdatedPacket): ByteArray =
+        ByteArrays.concatenate(
+            DESCRIPTION_UPDATED_DOMAIN,
+            ByteArrays.encodeInt(packet.version),
+            encodeString(packet.packetId),
+            encodeString(packet.groupId),
+            ByteArrays.encodeInt(packet.epoch),
+            encodeNullableString(packet.description),
+            ByteArrays.encodeLong(packet.changedAtEpochMilliseconds),
+            ByteArrays.withLengthPrefix(packet.adminSigningPublicKey)
+        )
+
+    fun encodePinUpdated(
+        packet: GroupPinUpdatedPacket,
+        encodedMessageContent: String?
+    ): ByteArray =
+        ByteArrays.concatenate(
+            PIN_UPDATED_DOMAIN,
+            ByteArrays.encodeInt(packet.version),
+            encodeString(packet.packetId),
+            encodeString(packet.groupId),
+            ByteArrays.encodeInt(packet.epoch),
+            encodeNullableString(packet.messageId),
+            ByteArrays.encodeLong(packet.messageSentAtEpochMilliseconds),
+            ByteArrays.withLengthPrefix(packet.messageSenderSigningPublicKey),
+            encodeNullableString(encodedMessageContent),
+            ByteArrays.encodeLong(packet.changedAtEpochMilliseconds),
+            ByteArrays.withLengthPrefix(packet.adminSigningPublicKey),
+            // Signed only when present, so packets of older versions keep their signed bytes.
+            packet.pinnedBySigningPublicKey
+                .takeIf(ByteArray::isNotEmpty)
+                ?.let(ByteArrays::withLengthPrefix)
+                ?: byteArrayOf()
+        )
+
+    private fun encodeGroupAvatar(metadata: GroupAvatarMetadata): ByteArray =
+        ByteArrays.concatenate(
+            ByteArrays.encodeLong(metadata.changedAtEpochMilliseconds),
+            byteArrayOf(if (metadata.hasAvatar) 1 else 0),
+            ByteArrays.withLengthPrefix(metadata.payload?.bytes ?: byteArrayOf())
+        )
+
+    private fun encodeString(value: String): ByteArray = ByteArrays.withLengthPrefix(value.encodeToByteArray())
+
+    private fun encodeNullableString(value: String?): ByteArray =
+        if (value == null) {
+            byteArrayOf(NULL_VALUE)
+        } else {
+            ByteArrays.concatenate(
+                byteArrayOf(NON_NULL_VALUE),
+                encodeString(value)
+            )
+        }
+
+    private companion object {
+        val AVATAR_UPDATED_DOMAIN = "sparrow.group-avatar-updated.v1".encodeToByteArray()
+        val DESCRIPTION_UPDATED_DOMAIN = "sparrow.group-description-updated.v1".encodeToByteArray()
+        val TITLE_UPDATED_DOMAIN = "sparrow.group-title-updated.v1".encodeToByteArray()
+        val PIN_UPDATED_DOMAIN = "sparrow.group-pin-updated.v1".encodeToByteArray()
+
+        const val NULL_VALUE: Byte = 0
+        const val NON_NULL_VALUE: Byte = 1
+    }
+}

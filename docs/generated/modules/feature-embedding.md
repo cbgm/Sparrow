@@ -10,8 +10,8 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/embedding` |
 | Build file | `feature/embedding/build.gradle.kts` |
-| Kotlin files | 24 |
-| Production Kotlin files | 22 |
+| Kotlin files | 30 |
+| Production Kotlin files | 28 |
 | Test Kotlin files | 2 |
 | Resource files | 1 |
 | Direct dependencies | 2 |
@@ -23,6 +23,7 @@ Generated automatically by `./gradlew architectureReport`.
 - `androidHostTest`
 - `androidMain`
 - `commonMain`
+- `iosMain`
 
 ## Dependencies
 

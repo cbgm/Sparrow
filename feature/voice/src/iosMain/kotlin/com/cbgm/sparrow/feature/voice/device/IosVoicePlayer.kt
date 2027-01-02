@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.voice.device
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
@@ -12,7 +13,7 @@ import platform.Foundation.create
 class IosVoicePlayer : VoicePlayer {
     private var player: AVAudioPlayer? = null
 
-    override fun prepare(bytes: ByteArray): Result<Unit> = runCatching {
+    override fun prepare(bytes: ByteArray): Result<Unit> = safeCall(logFailure = false) {
         require(bytes.isNotEmpty()) { "Voice message must not be empty" }
         stop()
 

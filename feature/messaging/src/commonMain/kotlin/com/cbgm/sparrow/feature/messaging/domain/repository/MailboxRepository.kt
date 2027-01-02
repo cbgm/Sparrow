@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.messaging.domain.repository
 
 import com.cbgm.sparrow.feature.messaging.domain.model.FederatedEnvelope
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
 
 interface MailboxRepository {
     suspend fun create(

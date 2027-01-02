@@ -3,6 +3,7 @@
 package com.cbgm.sparrow.feature.contacts.device
 
 import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.contacts.domain.model.device.AddDeviceContactRequest
 import com.cbgm.sparrow.feature.contacts.domain.model.device.AddDeviceContactResult
@@ -40,7 +41,7 @@ class IosDeviceContactWriterRepository(
             }
             if (!hasContactsAccess()) return@safeSuspendCall AddDeviceContactResult.PermissionDenied
             withContext(ioDispatcher) {
-                runCatching {
+                safeCall(logFailure = false) {
                     if (phoneNumberExists(phoneNumber)) {
                         AddDeviceContactResult.AlreadyExists
                     } else {

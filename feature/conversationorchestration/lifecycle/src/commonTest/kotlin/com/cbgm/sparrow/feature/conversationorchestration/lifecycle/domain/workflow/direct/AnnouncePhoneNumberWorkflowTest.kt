@@ -1,5 +1,14 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct
 
+import com.cbgm.sparrow.core.packet.IdentityAcknowledgementPacket
+import com.cbgm.sparrow.core.packet.IdentityPacket
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
+import com.cbgm.sparrow.core.packet.PhoneNumberChangedPacket
+import com.cbgm.sparrow.core.packet.SparrowPacket
+import com.cbgm.sparrow.core.packet.createProtocolJson
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
+import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.SendProtocolPacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -18,6 +27,7 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeReady
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityHandshakeState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityPeerState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
+import com.cbgm.sparrow.feature.identity.domain.model.InviteOutboxState
 import com.cbgm.sparrow.feature.identity.domain.model.PendingRemoteIdentityChange
 import com.cbgm.sparrow.feature.identity.domain.model.PhoneNumberAnnouncement
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
@@ -25,16 +35,11 @@ import com.cbgm.sparrow.feature.identity.domain.repository.LocalIdentityProfileR
 import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentityChangeRepository
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
 import com.cbgm.sparrow.feature.identity.domain.usecase.MarkPhoneNumberAnnouncedUseCase
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.outbox.OutboxStatus
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxFailureEvent
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutboxItem
-import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.IdentityPacket
-import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
+import com.cbgm.sparrow.feature.messaging.domain.model.OutboxStatus
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEvent
+import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
+import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
+import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -61,7 +66,11 @@ class AnnouncePhoneNumberWorkflowTest {
                             engine = engine,
                             findDirectChatContactIds = FindDirectChatContactIdsUseCase(chats),
                             getIdentityPeerState = GetIdentityPeerStateUseCase(identities, NoPendingChanges),
-                            protocolOutbox = outbox,
+                            sendProtocolPacket =
+                                SendProtocolPacketUseCase(
+                                    EnqueueProtocolPacketUseCase(outbox),
+                                    KotlinxPacketCodec(createProtocolJson())
+                                ),
                             markPhoneNumberAnnounced = MarkPhoneNumberAnnouncedUseCase(profile)
                         ),
                         groups
@@ -200,10 +209,13 @@ class AnnouncePhoneNumberWorkflowTest {
         override suspend fun ensureRemoteSigningIdentity(peerId: String, signingPublicKey: ByteArray): Result<Unit> =
             error(NOT_USED)
 
+        override suspend fun findActiveInvitePacketId(peerId: String): Result<String?> = error(NOT_USED)
+
         override suspend fun start(
             peerId: String,
             invitationSenderLabel: String,
-            profilePicture: ProfilePictureMetadata
+            profilePicture: ProfilePictureMetadata,
+            activeInviteOutboxState: InviteOutboxState?
         ): Result<IdentityExchange?> = error(NOT_USED)
 
         override suspend fun startManual(peerId: String): Result<Unit> = error(NOT_USED)
@@ -298,14 +310,15 @@ class AnnouncePhoneNumberWorkflowTest {
         val enqueued = mutableListOf<Pair<String, SparrowPacket>>()
         val failingContactIds = mutableSetOf<String>()
 
-        override suspend fun enqueue(contactId: String, packet: SparrowPacket): Result<ProtocolOutboxItem> {
+        override suspend fun enqueue(contactId: String, packetId: String, encodedPacket: ByteArray): Result<ProtocolOutboxItem> {
+            val packet = KotlinxPacketCodec(createProtocolJson()).decode(encodedPacket).getOrThrow()
             if (contactId in failingContactIds) return Result.failure(IllegalStateException("outbox is full"))
             enqueued += contactId to packet
             return Result.success(
                 ProtocolOutboxItem(
                     id = "item-${enqueued.size}",
                     contactId = contactId,
-                    packetId = packet.packetId,
+                    packetId = packetId,
                     encodedPacket = byteArrayOf(1),
                     status = OutboxStatus.PENDING,
                     attemptCount = 0,

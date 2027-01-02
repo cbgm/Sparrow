@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.attachments.data.mapper
 
 import com.cbgm.sparrow.data.database.entity.AttachmentMessageContextEntity
-import com.cbgm.sparrow.feature.attachments.data.model.AttachmentMessageContextDto
+import com.cbgm.sparrow.feature.attachments.data.dto.AttachmentMessageContextDto
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
 
 internal fun AttachmentMessageContext.toDto(): AttachmentMessageContextDto =

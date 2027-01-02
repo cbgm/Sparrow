@@ -26,7 +26,6 @@ kotlin {
             implementation(projects.data.database)
             implementation(projects.data.datastore)
             implementation(projects.core.crypto)
-            implementation(projects.protocol)
 
             implementation(libs.bundles.coroutines)
             implementation(libs.bundles.koin.core)

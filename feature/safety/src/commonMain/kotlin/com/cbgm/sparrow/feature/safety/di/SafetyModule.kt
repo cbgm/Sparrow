@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.safety.di
 
-import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyClassifier
 import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyLocalDataSource
-import com.cbgm.sparrow.feature.safety.data.datasource.MessageSafetyStructuralAnalyzer
+import com.cbgm.sparrow.feature.safety.data.engine.MessageSafetyClassifier
+import com.cbgm.sparrow.feature.safety.data.engine.MessageSafetyStructuralAnalyzer
 import com.cbgm.sparrow.feature.safety.data.repository.MessageSafetyAnalysisRepositoryImpl
 import com.cbgm.sparrow.feature.safety.data.repository.MessageSafetyRepositoryImpl
 import com.cbgm.sparrow.feature.safety.domain.repository.MessageSafetyAnalysisRepository
@@ -23,8 +23,8 @@ val safetyModule =
         single { MessageSafetyClassifier() }
         single<MessageSafetyAnalysisRepository> {
             MessageSafetyAnalysisRepositoryImpl(
-                structuralAnalyzer = get(),
-                classifier = get()
+                messageSafetyStructuralAnalyzer = get(),
+                messageSafetyClassifier = get()
             )
         }
         single<MessageSafetyRepository> {

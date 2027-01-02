@@ -7,10 +7,9 @@ import com.cbgm.sparrow.data.database.backup.LocalDataSnapshot
 import com.cbgm.sparrow.data.database.backup.StoredFile
 import com.cbgm.sparrow.data.database.util.DatabaseConstants
 import com.cbgm.sparrow.data.datastore.createSparrowDataStore
-import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat
-import com.cbgm.sparrow.feature.backup.data.archive.BackupArchiveFormat.writeEntry
-import com.cbgm.sparrow.feature.backup.data.model.BackupIdentityKeys
-import com.cbgm.sparrow.feature.backup.data.model.BackupManifestDto
+import com.cbgm.sparrow.feature.backup.data.datasource.BackupArchiveDataSource.writeEntry
+import com.cbgm.sparrow.feature.backup.data.dto.BackupIdentityKeysDto
+import com.cbgm.sparrow.feature.backup.data.dto.BackupManifestDto
 import com.cbgm.sparrow.feature.backup.device.IdentityOnlyBackupCodec
 import com.cbgm.sparrow.feature.backup.domain.model.BackupFromNewerAppException
 import kotlinx.coroutines.test.runTest
@@ -113,7 +112,7 @@ class BackupRestoreDataSourceTest {
     ): ByteArray {
         val archive = Buffer()
         archive.writeEntry(
-            BackupArchiveFormat.MANIFEST,
+            BackupArchiveDataSource.MANIFEST,
             Json.encodeToString(
                 BackupManifestDto(
                     formatVersion = BackupManifestDto.FORMAT_VERSION,
@@ -125,12 +124,12 @@ class BackupRestoreDataSourceTest {
                 )
             ).encodeToByteArray()
         )
-        archive.writeEntry(BackupArchiveFormat.IDENTITY_KEYS, KEYS)
-        archive.writeEntry(BackupArchiveFormat.GROUP_KEYS, "[{\"groupId\":\"group-1\",\"epoch\":1,\"key\":\"AAEC\"}]".encodeToByteArray())
-        archive.writeEntry(BackupArchiveFormat.PREFERENCES, "[]".encodeToByteArray())
-        archive.writeEntry(BackupArchiveFormat.DATABASE_KEY, byteArrayOf(9, 9))
-        archive.writeEntry(BackupArchiveFormat.DATABASE, "database".encodeToByteArray())
-        if (file != null) archive.writeEntry(BackupArchiveFormat.FILE_PREFIX + file.first, file.second)
+        archive.writeEntry(BackupArchiveDataSource.IDENTITY_KEYS, KEYS)
+        archive.writeEntry(BackupArchiveDataSource.GROUP_KEYS, "[{\"groupId\":\"group-1\",\"epoch\":1,\"key\":\"AAEC\"}]".encodeToByteArray())
+        archive.writeEntry(BackupArchiveDataSource.PREFERENCES, "[]".encodeToByteArray())
+        archive.writeEntry(BackupArchiveDataSource.DATABASE_KEY, byteArrayOf(9, 9))
+        archive.writeEntry(BackupArchiveDataSource.DATABASE, "database".encodeToByteArray())
+        if (file != null) archive.writeEntry(BackupArchiveDataSource.FILE_PREFIX + file.first, file.second)
         return MAGIC + PASSWORD.encodeToByteArray() + archive.readByteArray()
     }
 
@@ -150,9 +149,9 @@ class BackupRestoreDataSourceTest {
 
     /** Stands in for the older format: the file holds just the password. */
     private class FakeIdentityOnlyCodec : IdentityOnlyBackupCodec {
-        override fun decrypt(document: ByteArray, password: CharArray): BackupIdentityKeys {
+        override fun decrypt(document: ByteArray, password: CharArray): BackupIdentityKeysDto {
             if (document.decodeToString() != password.concatToString()) throw IllegalArgumentException("Wrong password")
-            return BackupIdentityKeys(
+            return BackupIdentityKeysDto(
                 KEYS.copyOfRange(0, 32),
                 KEYS.copyOfRange(32, 64),
                 KEYS.copyOfRange(64, 96),

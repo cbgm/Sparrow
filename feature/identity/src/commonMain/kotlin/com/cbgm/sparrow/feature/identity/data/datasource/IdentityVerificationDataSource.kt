@@ -1,18 +1,17 @@
 package com.cbgm.sparrow.feature.identity.data.datasource
 
+import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.core.packet.ContactVerificationReceiptPacket
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.ProtocolVersion
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.dao.RemoteIdentityDao
-import com.cbgm.sparrow.feature.identity.data.protocol.IdentityVerificationReceiptEncoder
+import com.cbgm.sparrow.feature.identity.data.mapper.IdentityVerificationReceiptMapper
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
-import com.cbgm.sparrow.protocol.identity.LocalSigningKeyPair
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.packet.ContactVerificationReceiptPacket
-import com.cbgm.sparrow.protocol.version.ProtocolVersion
+import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -21,8 +20,8 @@ internal class IdentityVerificationDataSource(
     private val localPublicIdentitySource: LocalIdentityKeyDataSource,
     private val localSigningKeyPairSource: LocalIdentityKeyDataSource,
     private val detachedSignatureCrypto: DetachedSignatureCrypto,
-    private val payloadEncoder: IdentityVerificationReceiptEncoder,
-    private val protocolOutbox: ProtocolOutbox
+    private val identityVerificationReceiptMapper: IdentityVerificationReceiptMapper,
+    private val pendingIdentityPacketLocalDataSource: PendingIdentityPacketLocalDataSource
 ) {
     private val mutex = Mutex()
 
@@ -102,7 +101,7 @@ internal class IdentityVerificationDataSource(
             }
 
             val payload =
-                payloadEncoder.encodeReceipt(
+                identityVerificationReceiptMapper.encodeReceipt(
                     packetId = packet.packetId,
                     version = packet.version,
                     receiptId = packet.receiptId,
@@ -151,7 +150,7 @@ internal class IdentityVerificationDataSource(
         val packetId = "contact-verification-receipt-$receiptId"
         val verifiedAt = SystemClock.nowEpochMilliseconds()
         val payload =
-            payloadEncoder.encodeReceipt(
+            identityVerificationReceiptMapper.encodeReceipt(
                 packetId = packetId,
                 version = ProtocolVersion.CURRENT,
                 receiptId = receiptId,
@@ -163,21 +162,20 @@ internal class IdentityVerificationDataSource(
             )
         val signature = detachedSignatureCrypto.sign(payload, signingKeyPair.privateKey).getOrThrow()
 
-        protocolOutbox
-            .enqueue(
-                contactId = contactId,
-                packet =
-                    ContactVerificationReceiptPacket(
-                        packetId = packetId,
-                        receiptId = receiptId,
-                        verifiedAtEpochMilliseconds = verifiedAt,
-                        senderEncryptionPublicKey = localIdentity.encryptionPublicKey.copyOf(),
-                        senderSigningPublicKey = localIdentity.signingPublicKey.copyOf(),
-                        verifiedEncryptionPublicKey = identity.encryptionPublicKey.copyOf(),
-                        verifiedSigningPublicKey = identity.signingPublicKey.copyOf(),
-                        signature = signature.copyOf()
-                    )
-            ).getOrThrow()
+        pendingIdentityPacketLocalDataSource.save(
+            contactId = contactId,
+            packet =
+                ContactVerificationReceiptPacket(
+                    packetId = packetId,
+                    receiptId = receiptId,
+                    verifiedAtEpochMilliseconds = verifiedAt,
+                    senderEncryptionPublicKey = localIdentity.encryptionPublicKey.copyOf(),
+                    senderSigningPublicKey = localIdentity.signingPublicKey.copyOf(),
+                    verifiedEncryptionPublicKey = identity.encryptionPublicKey.copyOf(),
+                    verifiedSigningPublicKey = identity.signingPublicKey.copyOf(),
+                    signature = signature.copyOf()
+                )
+        ).getOrThrow()
     }
 
     private fun requireLocalKeysMatch(

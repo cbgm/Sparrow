@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.search.data.datasource
 
 import com.cbgm.sparrow.feature.search.data.mapper.EmbeddingCodecMapper
-import com.cbgm.sparrow.feature.search.data.model.cosineSimilarity
+import com.cbgm.sparrow.feature.search.domain.rule.cosineSimilarity
 
-class SemanticSearchEmbeddingDataSource {
+internal class SemanticSearchEmbeddingDataSource {
     fun similarity(
         queryEmbedding: FloatArray,
         storedEmbedding: ByteArray

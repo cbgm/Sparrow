@@ -13,9 +13,9 @@ Generated automatically by `./gradlew architectureReport`.
 | Kotlin files | 0 |
 | Production Kotlin files | 0 |
 | Test Kotlin files | 0 |
-| Resource files | 52 |
+| Resource files | 54 |
 | Direct dependencies | 0 |
-| Direct dependents | 2 |
+| Direct dependents | 3 |
 
 ## Source sets
 
@@ -30,3 +30,4 @@ None.
 
 - [`:core:ui`](../modules/core-ui.md)
 - [`:feature:notification`](../modules/feature-notification.md)
+- [`:feature:share`](../modules/feature-share.md)

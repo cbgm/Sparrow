@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.GroupInvitationIdentityDisposition
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.GroupInvitationIdentityPolicy
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.GroupInvitationIdentityDisposition
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.GroupInvitationIdentityPolicy
 import com.cbgm.sparrow.feature.identity.domain.model.hasKeys
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetRemoteIdentityUseCase
 

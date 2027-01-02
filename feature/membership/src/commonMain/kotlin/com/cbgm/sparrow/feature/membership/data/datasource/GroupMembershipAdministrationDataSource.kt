@@ -1,11 +1,10 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
-
-import com.cbgm.sparrow.feature.membership.data.model.GroupLocalMembershipEndDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupLocalMembershipEndDto
+import com.cbgm.sparrow.feature.membership.domain.model.GroupLeaveRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPromotionResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemovalResult
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 
 internal class GroupMembershipAdministrationDataSource(
     private val promotionDataSource: GroupMemberPromotionDataSource,
@@ -48,9 +47,9 @@ internal class GroupMembershipAdministrationDataSource(
 
     suspend fun receiveLeaveRequest(
         memberContactId: String,
-        packet: GroupLeaveRequestPacket,
+        leaveRequest: GroupLeaveRequest,
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberRemovalResult> =
-        removalDataSource.receiveLeaveRequest(memberContactId, packet, context, localIdentity = localIdentity)
+        removalDataSource.receiveLeaveRequest(memberContactId, leaveRequest, context, localIdentity = localIdentity)
 }

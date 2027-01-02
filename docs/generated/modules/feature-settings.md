@@ -10,8 +10,8 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `feature` |
 | Directory | `feature/settings` |
 | Build file | `feature/settings/build.gradle.kts` |
-| Kotlin files | 107 |
-| Production Kotlin files | 106 |
+| Kotlin files | 109 |
+| Production Kotlin files | 108 |
 | Test Kotlin files | 1 |
 | Resource files | 2 |
 | Direct dependencies | 14 |
@@ -22,6 +22,7 @@ Generated automatically by `./gradlew architectureReport`.
 - `androidMain`
 - `commonMain`
 - `commonTest`
+- `iosMain`
 
 ## Dependencies
 
@@ -31,6 +32,7 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:applock`](../modules/feature-applock.md)
 - [`:feature:autoreply`](../modules/feature-autoreply.md)
 - [`:feature:avatar`](../modules/feature-avatar.md)
+- [`:feature:backup`](../modules/feature-backup.md)
 - [`:feature:contacts`](../modules/feature-contacts.md)
 - [`:feature:embedding`](../modules/feature-embedding.md)
 - [`:feature:identity`](../modules/feature-identity.md)
@@ -38,7 +40,6 @@ Generated automatically by `./gradlew architectureReport`.
 - [`:feature:safety`](../modules/feature-safety.md)
 - [`:feature:search`](../modules/feature-search.md)
 - [`:feature:voice`](../modules/feature-voice.md)
-- [`:protocol`](../modules/protocol.md)
 
 ## Dependents
 

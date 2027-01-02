@@ -1,13 +1,13 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
 import com.cbgm.sparrow.data.database.entity.GroupMemberKeyEntity
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_MEMBER_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_OWNER_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipParticipantDto
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPeerDto
-import com.cbgm.sparrow.feature.membership.data.model.GroupWelcomeRecipientDto
-import com.cbgm.sparrow.protocol.identity.LocalPublicIdentity
-import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
+import com.cbgm.sparrow.feature.identity.domain.model.LocalPublicIdentity
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_MEMBER_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_OWNER_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipParticipantDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPeerDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupWelcomeRecipientDto
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMember
 
 internal class GroupEpochDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
@@ -43,20 +43,20 @@ internal class GroupEpochDataSource(
             }
     }
 
-    suspend fun createMemberPayloads(
+    suspend fun createMembers(
         groupId: String,
         localIdentity: LocalPublicIdentity,
         localPhoneNumber: String,
         contacts: List<GroupMembershipPeerDto>,
         roleOverrides: Map<String, String> = emptyMap()
-    ): List<GroupMemberPayload> {
+    ): List<GroupMember> {
         val localRole =
             securityStore.findLocalRole(groupId)
                 ?: GROUP_OWNER_ROLE
 
         return buildList {
             add(
-                GroupMemberPayload(
+                GroupMember(
                     displayName = null,
                     encryptionPublicKey = localIdentity.encryptionPublicKey.copyOf(),
                     signingPublicKey = localIdentity.signingPublicKey.copyOf(),
@@ -67,7 +67,7 @@ internal class GroupEpochDataSource(
             contacts.forEach { contact ->
                 val member = resolveMemberIdentity(groupId, contact)
                 add(
-                    GroupMemberPayload(
+                    GroupMember(
                         displayName = contact.displayName,
                         encryptionPublicKey = member.encryptionPublicKey.copyOf(),
                         signingPublicKey = member.signingPublicKey.copyOf(),

@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.DeferredPacketWait
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.GroupPacketEpochPolicy
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.GroupPacketEpochPolicy
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindGroupCurrentEpochUseCase
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 /**
  * What a group packet still waits for: null when it can be handled now, otherwise the epoch whose welcome has

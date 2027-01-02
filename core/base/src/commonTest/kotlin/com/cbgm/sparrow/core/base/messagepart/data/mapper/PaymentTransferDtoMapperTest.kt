@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.core.base.messagepart.data.mapper
 
-import com.cbgm.sparrow.core.base.messagepart.data.model.MessagePartDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.MessagePartDto
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransfer
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransferStatus
 import kotlinx.serialization.json.Json

@@ -4,7 +4,7 @@ import com.cbgm.sparrow.data.database.dao.MessageSearchDao
 import com.cbgm.sparrow.data.database.model.StoredMessageEmbeddingDto
 import com.cbgm.sparrow.data.database.model.StoredMessageSearchMatchDto
 
-class MessageSearchLocalDataSource(
+internal class MessageSearchLocalDataSource(
     private val dao: MessageSearchDao
 ) {
     suspend fun searchExactMessages(

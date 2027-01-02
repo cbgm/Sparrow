@@ -5,7 +5,7 @@ import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepos
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactMergeRepository
 import com.cbgm.sparrow.feature.contacts.domain.usecase.InspectContactPeerUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.IsContactBlockedUseCase
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.RemoteIdentityReplacementRequiredException
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.RemoteIdentityReplacementRequiredException
 import com.cbgm.sparrow.feature.identity.domain.model.ContactVerificationStatus
 import com.cbgm.sparrow.feature.identity.domain.model.KeyExchangeStatus
 import com.cbgm.sparrow.feature.identity.domain.model.RemotePeerIdentity

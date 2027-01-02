@@ -4,19 +4,19 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Workflo
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupDescriptionDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupPinDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.datasource.GroupTitleDataSource
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.packet.EncryptedGroupAvatarPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.packet.EncryptedGroupDescriptionPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.packet.EncryptedGroupPinPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.packet.EncryptedGroupTitlePacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupAvatarPacketRepositoryImpl
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupDescriptionPacketRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupDescriptionRepositoryImpl
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupPinPacketRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupPinRepositoryImpl
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupTitlePacketRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.data.repository.GroupTitleRepositoryImpl
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupAvatarPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupDescriptionPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupPinPacketCodec
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupTitlePacketCodec
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupAvatarPacketRepository
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupDescriptionPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupDescriptionRepository
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinPacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupPinRepository
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitlePacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.repository.GroupTitleRepository
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.CheckIncomingGroupStateVersionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ClearGroupStateUseCase
@@ -44,6 +44,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.RequireGroupPaymentTransferUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveGroupMemberSigningKeyUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveGroupPinSenderKeyUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveGroupPinStateUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.ResolveIncomingPinSenderUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SaveGroupAvatarUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SaveGroupDescriptionUseCase
@@ -53,6 +54,10 @@ import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SendCurrentGroupDescriptionUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SendCurrentGroupTitleUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SharePinnedPollVotersUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.VerifyGroupAvatarPacketUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.VerifyGroupDescriptionPacketUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.VerifyGroupPinPacketUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.VerifyGroupTitlePacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.expense.ActivateGroupExpensesWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.expense.CreateGroupExpenseWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.workflow.expense.DeleteGroupExpenseWorkflow
@@ -92,12 +97,12 @@ private fun Module.registerData() {
     singleOf(::GroupDescriptionDataSource)
     singleOf(::GroupPinDataSource)
     singleOf(::GroupTitleDataSource)
-    singleOf(::EncryptedGroupAvatarPacketCodec) { bind<GroupAvatarPacketCodec>() }
-    singleOf(::EncryptedGroupDescriptionPacketCodec) { bind<GroupDescriptionPacketCodec>() }
+    singleOf(::GroupAvatarPacketRepositoryImpl) { bind<GroupAvatarPacketRepository>() }
+    singleOf(::GroupDescriptionPacketRepositoryImpl) { bind<GroupDescriptionPacketRepository>() }
     singleOf(::GroupDescriptionRepositoryImpl) { bind<GroupDescriptionRepository>() }
-    singleOf(::EncryptedGroupPinPacketCodec) { bind<GroupPinPacketCodec>() }
+    singleOf(::GroupPinPacketRepositoryImpl) { bind<GroupPinPacketRepository>() }
     singleOf(::GroupPinRepositoryImpl) { bind<GroupPinRepository>() }
-    singleOf(::EncryptedGroupTitlePacketCodec) { bind<GroupTitlePacketCodec>() }
+    singleOf(::GroupTitlePacketRepositoryImpl) { bind<GroupTitlePacketRepository>() }
     singleOf(::GroupTitleRepositoryImpl) { bind<GroupTitleRepository>() }
 }
 
@@ -108,6 +113,11 @@ private fun Module.registerUseCases() {
     singleOf(::CreateGroupDescriptionPacketsUseCase)
     singleOf(::CreateGroupPinPacketsUseCase)
     singleOf(::CreateGroupTitlePacketsUseCase)
+    singleOf(::ResolveGroupPinStateUseCase)
+    singleOf(::VerifyGroupAvatarPacketUseCase)
+    singleOf(::VerifyGroupDescriptionPacketUseCase)
+    singleOf(::VerifyGroupPinPacketUseCase)
+    singleOf(::VerifyGroupTitlePacketUseCase)
     singleOf(::RequireGroupPaymentTransferUseCase)
     singleOf(::FindGroupExpenseMembersUseCase)
     singleOf(::RequireGroupAdminContextUseCase)

@@ -1,18 +1,19 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
 
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_LEFT_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
-import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
+import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.domain.model.GroupIncomingWelcomeAuthorization
 
 /** Owns the membership/security state used by a received group welcome. Chats installs only chat state. */
 internal class GroupIncomingWelcomeDataSource(
     private val membershipStore: GroupMembershipStoreDataSource,
     private val securityStore: GroupSecurityStoreDataSource,
-    private val lock: GroupMembershipLock
+    private val groupMembershipLock: GroupMembershipLock
 ) {
     suspend fun authorize(
         groupId: String,
@@ -59,19 +60,19 @@ internal class GroupIncomingWelcomeDataSource(
         isFirstWelcome: Boolean,
         removedContactIds: Set<String>,
         persistedAt: Long
-    ): Unit = lock.withLock {
+    ): Unit = groupMembershipLock.withLock {
         // A stale/removed owner membership must not be resurrected by an updated welcome.
         removedContactIds.forEach { contactId ->
             val membership = membershipStore.findByGroupContactAndPerspective(
                 groupId,
                 contactId,
-                GroupMembershipPerspective.OWNER.name
+                GroupMembershipPerspectiveDto.OWNER.name
             ) ?: return@forEach
             if (membership.status.isTerminalMembershipStatus()) return@forEach
             membershipStore.updateStatus(
                 membershipId = membership.membershipId,
                 expectedStatus = membership.status,
-                newStatus = GroupMembershipStatus.REMOVED.name,
+                newStatus = GroupMembershipStatusDto.REMOVED.name,
                 updatedAt = persistedAt
             )
         }
@@ -79,21 +80,21 @@ internal class GroupIncomingWelcomeDataSource(
         val membership = membershipStore.findByGroupAndContact(groupId, senderContactId)
             ?: return@withLock
         when (membership.status) {
-            GroupMembershipStatus.JOIN_REQUEST_SENT.name -> {
+            GroupMembershipStatusDto.JOIN_REQUEST_SENT.name -> {
                 val updated = membershipStore.updateStatus(
                     membershipId = membership.membershipId,
-                    expectedStatus = GroupMembershipStatus.JOIN_REQUEST_SENT.name,
-                    newStatus = GroupMembershipStateMachine.transition(
+                    expectedStatus = GroupMembershipStatusDto.JOIN_REQUEST_SENT.name,
+                    newStatus = GroupMembershipStatusMapper.transition(
                         membership.status,
-                        GroupMembershipEvent.WELCOME_RECEIVED
+                        GroupMembershipEventDto.WELCOME_RECEIVED
                     ).name,
                     updatedAt = maxOf(membership.createdAtEpochMilliseconds, persistedAt)
                 )
                 check(updated == 1) { "Group membership changed while the welcome was applied" }
             }
-            GroupMembershipStatus.WAITING_FOR_ACTIVATION.name,
-            GroupMembershipStatus.ACTIVE.name,
-            GroupMembershipStatus.LEAVE_REQUESTED.name -> Unit
+            GroupMembershipStatusDto.WAITING_FOR_ACTIVATION.name,
+            GroupMembershipStatusDto.ACTIVE.name,
+            GroupMembershipStatusDto.LEAVE_REQUESTED.name -> Unit
             else -> rejectUnacceptedFirstWelcome(isFirstWelcome)
         }
     }
@@ -103,13 +104,13 @@ internal class GroupIncomingWelcomeDataSource(
     }
 
     private fun String.isAcceptedWelcomeStatus() =
-        this == GroupMembershipStatus.JOIN_REQUEST_SENT.name ||
-            this == GroupMembershipStatus.WAITING_FOR_ACTIVATION.name ||
-            this == GroupMembershipStatus.ACTIVE.name ||
-            this == GroupMembershipStatus.LEAVE_REQUESTED.name
+        this == GroupMembershipStatusDto.JOIN_REQUEST_SENT.name ||
+            this == GroupMembershipStatusDto.WAITING_FOR_ACTIVATION.name ||
+            this == GroupMembershipStatusDto.ACTIVE.name ||
+            this == GroupMembershipStatusDto.LEAVE_REQUESTED.name
 
     private fun String.isTerminalMembershipStatus() =
-        this == GroupMembershipStatus.FAILED.name ||
-            this == GroupMembershipStatus.REMOVED.name ||
-            this == GroupMembershipStatus.GROUP_DELETED.name
+        this == GroupMembershipStatusDto.FAILED.name ||
+            this == GroupMembershipStatusDto.REMOVED.name ||
+            this == GroupMembershipStatusDto.GROUP_DELETED.name
 }

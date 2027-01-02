@@ -1,15 +1,15 @@
 package com.cbgm.sparrow.feature.membership.data.datasource
-
+import com.cbgm.sparrow.core.util.result.safeCall
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_LEFT_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPeerDto
-import com.cbgm.sparrow.feature.membership.data.model.isGroupAdminRole
-import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPeerDto
+import com.cbgm.sparrow.feature.membership.data.dto.isGroupAdminRole
+import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberChange
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberPhoneNumberUpdate
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.packet.GroupMemberPhoneNumberChangedPacket
 
 /**
  * A changed phone number in the groups. The members' numbers are part of the admins' signed member list, so a member
@@ -21,13 +21,13 @@ internal class GroupMemberPhoneNumberDataSource(
     private val securityStore: GroupSecurityStoreDataSource,
     private val epochDataSource: GroupEpochDataSource,
     private val groupEpochSecurity: GroupEpochSecurityDataSource,
-    private val membershipPacketProtocol: GroupMembershipPacketProtocol,
-    private val protocolOutbox: ProtocolOutbox,
-    private val membershipLock: GroupMembershipLock
+    private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
+    private val pendingGroupPacketLocalDataSource: PendingGroupPacketLocalDataSource,
+    private val groupMembershipLock: GroupMembershipLock
 ) {
     /**
      * Sends the new number to every admin of the groups the user is a member of. Returns the groups the user
-     * administers; their member list is signed by [updateOwnPhoneNumber]. An admin whose packet could not be queued
+     * administers; their member list is signed by [updateOwnPhoneNumber]. An admin whose packet could not be saved
      * is skipped; the others are still told.
      */
     suspend fun announcePhoneNumber(
@@ -35,7 +35,7 @@ internal class GroupMemberPhoneNumberDataSource(
         changedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
     ): Result<List<String>> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val groupIds = securityStore.findAllCurrentMemberKeys().map { key -> key.groupId }.distinct()
             groupIds.filter { groupId ->
                 val state = securityStore.findState(groupId) ?: return@filter false
@@ -56,8 +56,8 @@ internal class GroupMemberPhoneNumberDataSource(
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
-        runCatching {
-            membershipLock.withLock {
+        safeSuspendCall(logFailure = false) {
+            groupMembershipLock.withLock {
                 val currentEpoch =
                     securityStore.findOwnedGroupEpoch(groupId)
                         ?: error("Active group security state was not found")
@@ -73,47 +73,47 @@ internal class GroupMemberPhoneNumberDataSource(
      */
     suspend fun receiveMemberPhoneNumber(
         memberContactId: String,
-        packet: GroupMemberPhoneNumberChangedPacket,
+        phoneNumberChange: GroupMemberPhoneNumberChange,
         context: GroupMembershipContext,
         localIdentity: LocalGroupIdentity
     ): Result<GroupMemberPhoneNumberUpdate?> =
-        runCatching {
-            membershipLock.withLock {
+        safeSuspendCall(logFailure = false) {
+            groupMembershipLock.withLock {
                 val currentEpoch =
-                    securityStore.findOwnedGroupEpoch(packet.groupId)
+                    securityStore.findOwnedGroupEpoch(phoneNumberChange.groupId)
                         ?: error("Active group security state was not found")
-                check(packet.epoch <= currentEpoch) {
+                check(phoneNumberChange.epoch <= currentEpoch) {
                     "Group phone number change references a future group epoch"
                 }
                 val memberKey =
-                    securityStore.findCurrentRemoteMemberKey(packet.groupId, memberContactId)
+                    securityStore.findCurrentRemoteMemberKey(phoneNumberChange.groupId, memberContactId)
                         ?: error("Group member is not part of the current group epoch")
-                check(memberKey.signingPublicKey.contentEquals(packet.memberSigningPublicKey)) {
+                check(memberKey.signingPublicKey.contentEquals(phoneNumberChange.memberSigningPublicKey)) {
                     "Group phone number change signing identity does not match the member"
                 }
-                membershipPacketProtocol
+                groupMembershipPacketDataSource
                     .verifyMemberPhoneNumberChanged(
-                        packet = packet,
+                        phoneNumberChange = phoneNumberChange,
                         expectedMemberSigningPublicKey = memberKey.signingPublicKey
                     ).getOrThrow()
-                if (memberKey.phoneNumber == packet.phoneNumber) return@withLock null
+                if (memberKey.phoneNumber == phoneNumberChange.phoneNumber) return@withLock null
 
                 val contacts =
-                    epochDataSource.loadCurrentParticipantContacts(packet.groupId).map { contact ->
+                    epochDataSource.loadCurrentParticipantContacts(phoneNumberChange.groupId).map { contact ->
                         if (contact.id == memberContactId) {
                             contact.copy(
-                                preferredPhoneNumber = packet.phoneNumber,
-                                phoneNumbers = listOf(packet.phoneNumber)
+                                preferredPhoneNumber = phoneNumberChange.phoneNumber,
+                                phoneNumbers = listOf(phoneNumberChange.phoneNumber)
                             )
                         } else {
                             contact
                         }
                     }
-                val updatedAt = rotate(packet.groupId, currentEpoch, contacts, context, localIdentity)
+                val updatedAt = rotate(phoneNumberChange.groupId, currentEpoch, contacts, context, localIdentity)
                 GroupMemberPhoneNumberUpdate(
-                    groupId = packet.groupId,
+                    groupId = phoneNumberChange.groupId,
                     contactId = memberContactId,
-                    phoneNumber = packet.phoneNumber,
+                    phoneNumber = phoneNumberChange.phoneNumber,
                     epoch = currentEpoch + 1,
                     updatedAtEpochMilliseconds = updatedAt
                 )
@@ -131,9 +131,9 @@ internal class GroupMemberPhoneNumberDataSource(
             .findCurrentParticipants(groupId)
             .filter { participant -> participant.role.isGroupAdminRole() }
             .forEach { admin ->
-                runCatching {
-                    val packet =
-                        membershipPacketProtocol
+                safeCall(logFailure = false) {
+                    val phoneNumberChange =
+                        groupMembershipPacketDataSource
                             .createMemberPhoneNumberChanged(
                                 groupId = groupId,
                                 epoch = epoch,
@@ -142,7 +142,7 @@ internal class GroupMemberPhoneNumberDataSource(
                                 adminContactId = admin.contactId,
                                 memberSigningKeyPair = localIdentity.signingKeyPair
                             ).getOrThrow()
-                    protocolOutbox.enqueue(admin.contactId, packet).getOrThrow()
+                    pendingGroupPacketLocalDataSource.saveMessage(admin.contactId, phoneNumberChange).getOrThrow()
                 }
             }
     }
@@ -163,8 +163,8 @@ internal class GroupMemberPhoneNumberDataSource(
                 title = context.title,
                 createdAtEpochMilliseconds = context.createdAtEpochMilliseconds,
                 updatedAtEpochMilliseconds = updatedAt,
-                memberPayloads =
-                    epochDataSource.createMemberPayloads(
+                groupMembers =
+                    epochDataSource.createMembers(
                         groupId = groupId,
                         localIdentity = localIdentity.publicIdentity,
                         localPhoneNumber = localIdentity.phoneNumber,

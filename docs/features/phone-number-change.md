@@ -38,7 +38,7 @@ any number. Renewing an already proven number needs no SMS.
   (`identity.profile.phone_number_to_announce` and `phone_number_changed_at` in the identity DataStore;
   `ObservePhoneNumberToAnnounceUseCase` -> `PhoneNumberAnnouncement`, `MarkPhoneNumberAnnouncedUseCase`). Reset removes both.
 - **Alias claim:** `LocalDeviceIdentityRelay` hands the changed number to the network. `ClaimPhoneNumberUseCase(phoneNumber)`
-  waits (at most 10 s) until the network uses that number before it asks `AliasClaimRegistrar` for a claim, so the
+  waits (at most 10 s) until the network uses that number before it asks `AliasClaimRemoteDataSource` for a claim, so the
   attestation is never spent on the old alias. The old alias is no longer claimed: its binding at the presence
   directories expires 30 days after the last claim (`ALIAS_BINDING_LIFETIME_MILLISECONDS`), or earlier when someone
   else proves that number. No server change.
@@ -61,7 +61,7 @@ any number. Renewing an already proven number needs no SMS.
   resolved like any other concurrent epoch.
 - **Members receiving the new epoch:** `GroupIncomingWelcomeAuthorization.previousPhoneNumbersByContactId` holds the
   numbers of the previous epoch; `GroupIncomingConversationRepositoryImpl` adds the line
-  (`GroupSystemMessageFactory.memberPhoneNumberChanged`, same transport mode) for every member that stays with another
+  (`GroupSystemMessageMapper.memberPhoneNumberChanged`, same transport mode) for every member that stays with another
   number.
 - **Receiving:** the router treats the packet like a direct message (authorized chat, encrypted transport, deferred
   while the invitation is in flight). `ReceivePhoneNumberChangeWorkflow` stores the number

@@ -4,15 +4,15 @@ import com.cbgm.sparrow.feature.avatar.domain.model.GroupAvatarState
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
-import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.packet.GroupAvatarPacketCodec
 import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.SaveGroupAvatarUseCase
+import com.cbgm.sparrow.feature.conversationorchestration.groupstate.domain.usecase.VerifyGroupAvatarPacketUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
 import com.cbgm.sparrow.feature.membership.domain.usecase.AuthorizeGroupMetadataUseCase
 import kotlin.reflect.KClass
 
 /** VerifySignature -> AuthorizeAdmin -> SaveAvatar. Older or unauthorized updates are dropped. */
 class ReceiveGroupAvatarWorkflow internal constructor(
-    private val packetCodec: GroupAvatarPacketCodec,
+    private val verifyGroupAvatarPacket: VerifyGroupAvatarPacketUseCase,
     private val authorizeGroupMetadata: AuthorizeGroupMetadataUseCase,
     private val saveGroupAvatar: SaveGroupAvatarUseCase
 ) : WorkflowStateMachine<
@@ -28,7 +28,7 @@ class ReceiveGroupAvatarWorkflow internal constructor(
         val packet = step.command.packet
         return when (step) {
             is Step.VerifySignature -> {
-                packetCodec.verify(packet).getOrThrow()
+                verifyGroupAvatarPacket(packet).getOrThrow()
                 Outcome.SignatureValid
             }
             is Step.AuthorizeAdmin -> authorizeAdmin(step.command)

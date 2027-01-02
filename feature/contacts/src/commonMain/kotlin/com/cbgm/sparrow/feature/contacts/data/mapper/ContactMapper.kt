@@ -7,7 +7,7 @@ import com.cbgm.sparrow.feature.contacts.domain.model.ContactPhoneNumber
 import com.cbgm.sparrow.feature.contacts.domain.model.ContactPhoneNumberType
 import com.cbgm.sparrow.feature.contacts.domain.model.DeviceContactLinkStatus
 
-fun ContactWithPhoneNumbersDto.toContact(): Contact =
+internal fun ContactWithPhoneNumbersDto.toContact(): Contact =
     Contact(
         id = contact.id,
         displayName = contact.displayName,

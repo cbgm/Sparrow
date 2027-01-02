@@ -4,7 +4,7 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transit
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.GroupInvitationIdentityDisposition
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.GroupInvitationIdentityDisposition
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.EvaluateGroupInvitationIdentityUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.StageIncomingIdentityReviewUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.usecase.ConfirmGroupMemberIdentityUseCase
@@ -47,7 +47,7 @@ class ReceiveGroupJoinRequestWorkflow internal constructor(
         val context = step.command.context
         return when (step) {
             is Step.ReceiveJoin ->
-                receiveGroupMembershipJoinRequest(context.contactId, step.command.packet).getOrThrow()
+                receiveGroupMembershipJoinRequest(context.contactId, step.command.joinRequest).getOrThrow()
                     ?.takeUnless(MembershipJoinRequest::alreadyAccepted)
                     ?.let(Outcome::JoinReceived)
                     ?: Outcome.Done
@@ -84,7 +84,7 @@ class ReceiveGroupJoinRequestWorkflow internal constructor(
                 Outcome.MemberIdentityConfirmed
             }
             is Step.ApplyProfilePicture -> {
-                applyPeerProfilePicture(context.contactId, step.command.packet.profilePicture)
+                applyPeerProfilePicture(context.contactId, step.command.joinRequest.profilePicture)
                 Outcome.Done
             }
         }

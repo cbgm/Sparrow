@@ -6,12 +6,12 @@ Sparrow separates client cryptography, identity verification and server infrastr
 
 | Purpose | Implementation |
 |---|---|
-| Identity encryption key pair | `SodiumIdentityKeyGenerator` using libsodium `Box.keypair()` |
-| Identity signing key pair | `SodiumIdentityKeyGenerator` using libsodium `Signature.keypair()` |
+| Identity encryption key pair | `SodiumIdentityKeyDataSource` using libsodium `Box.keypair()` |
+| Identity signing key pair | `SodiumIdentityKeyDataSource` using libsodium `Signature.keypair()` |
 | Direct transport payload encryption | `SodiumTransportMessageCipher` using libsodium sealed boxes |
 | Detached signatures | `SodiumDetachedSignatureCrypto` |
-| Group symmetric encryption | `SodiumGroupCrypto` using XChaCha20-Poly1305-IETF |
-| Group-key wrapping | `SodiumGroupCrypto` using sealed boxes |
+| Group symmetric encryption | `SodiumGroupCryptoDataSource` using XChaCha20-Poly1305-IETF |
+| Group-key wrapping | `SodiumGroupCryptoDataSource` using sealed boxes |
 | Safety number | `SafetyNumberGenerator` using SHA-256 |
 | Android private-key at-rest protection | `AndroidPrivateKeyStorage` using Android Keystore AES-256 + AES-GCM |
 | Android private files at rest | `EncryptedFileSystem`: AES-256-GCM in 64 KiB chunks, per-file key from the database key |
@@ -44,7 +44,7 @@ Each client identity has separate encryption and signing key material. The publi
 
 ## Groups
 
-`SodiumGroupCrypto` generates a 32-byte group key and encrypts group message content with XChaCha20-Poly1305-IETF and a 24-byte nonce. Associated data binds protocol context. Group keys are wrapped to members with sealed boxes, and signed group payloads use detached signatures.
+`SodiumGroupCryptoDataSource` generates a 32-byte group key and encrypts group message content with XChaCha20-Poly1305-IETF and a 24-byte nonce. Associated data binds protocol context. Group keys are wrapped to members with sealed boxes, and signed group payloads use detached signatures.
 
 Membership/security epochs are managed client-side by the Group security/membership components; server routing is not a source of group membership authority.
 

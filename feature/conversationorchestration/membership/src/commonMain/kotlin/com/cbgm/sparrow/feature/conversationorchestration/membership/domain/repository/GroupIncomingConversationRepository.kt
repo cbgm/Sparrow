@@ -1,12 +1,11 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.repository
-
-import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
-import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberRemoval
+import com.cbgm.sparrow.feature.membership.domain.model.GroupWelcome
 
 /** Conversation projection of group lifecycle packets that Membership already authenticated. */
 interface GroupIncomingConversationRepository {
     suspend fun recordWelcomeRestart(
-        packet: GroupCreatedPacket,
+        welcome: GroupWelcome,
         invitationId: String?,
         isFirstWelcome: Boolean,
         persistedAt: Long
@@ -21,7 +20,7 @@ interface GroupIncomingConversationRepository {
      * says so ([dropsLocalChange]).
      */
     suspend fun installWelcome(
-        packet: GroupCreatedPacket,
+        welcome: GroupWelcome,
         previousSigningKeysByContactId: Map<String, ByteArray>,
         previousPhoneNumbersByContactId: Map<String, String?>,
         contactIdsByMember: List<String?>,
@@ -31,7 +30,7 @@ interface GroupIncomingConversationRepository {
         dropsLocalChange: Boolean
     ): Result<Set<String>>
 
-    suspend fun applyRemoval(packet: GroupMemberRemovedPacket): Result<Unit>
+    suspend fun applyRemoval(removal: GroupMemberRemoval): Result<Unit>
 
     suspend fun prepareDeletion(groupId: String): Result<Unit>
 

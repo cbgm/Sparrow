@@ -3,9 +3,9 @@ package com.cbgm.sparrow.feature.identity.data.datasource
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.dao.RemoteIdentityDao
 import com.cbgm.sparrow.data.database.entity.ContactPublicIdentityEntity
-import com.cbgm.sparrow.feature.identity.data.model.RemoteIdentityImportOriginDto
-import com.cbgm.sparrow.feature.identity.data.model.StoredKeyExchangeStatusDto
-import com.cbgm.sparrow.feature.identity.data.model.StoredVerificationStatusDto
+import com.cbgm.sparrow.feature.identity.data.dto.RemoteIdentityImportOriginDto
+import com.cbgm.sparrow.feature.identity.data.dto.StoredKeyExchangeStatusDto
+import com.cbgm.sparrow.feature.identity.data.dto.StoredVerificationStatusDto
 import kotlinx.coroutines.flow.Flow
 
 internal class RemoteIdentityDataSource(

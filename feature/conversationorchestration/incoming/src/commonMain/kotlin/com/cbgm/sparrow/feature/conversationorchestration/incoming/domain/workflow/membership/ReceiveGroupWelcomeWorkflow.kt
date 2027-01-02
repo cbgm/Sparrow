@@ -59,20 +59,20 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
     @Suppress("LongMethod")
     override suspend fun perform(step: Step): Outcome {
         val context = step.command.context
-        val packet = step.command.packet
+        val groupWelcome = step.command.groupWelcome
         return when (step) {
             is Step.AuthorizeWelcome ->
                 authorizeIncomingGroupWelcome(
-                    packet.groupId,
+                    groupWelcome.groupId,
                     context.contactId,
-                    packet.packetId,
-                    packet.epoch
+                    groupWelcome.packetId,
+                    groupWelcome.epoch
                 ).getOrThrow()
                     ?.let { authorization ->
                         Outcome.Advanced(
                             Welcome(
                                 authorization = authorization,
-                                persistedAt = packet.welcomePersistedAt(context.receivedAtEpochMilliseconds)
+                                persistedAt = groupWelcome.welcomePersistedAt(context.receivedAtEpochMilliseconds)
                             )
                         )
                     }
@@ -89,7 +89,7 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
                 val welcome = step.welcome
                 val opened =
                     openIncomingGroupWelcome(
-                        packet = packet,
+                        welcome = groupWelcome,
                         senderContactId = context.contactId,
                         authorization = welcome.authorization,
                         pinnedAuthorityEncryptionPublicKey = welcome.firstWelcomeAuthority?.encryptionPublicKey,
@@ -99,7 +99,7 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
             }
             is Step.RecordRestart -> {
                 recordGroupConversationWelcomeRestart(
-                    packet = packet,
+                    welcome = groupWelcome,
                     invitationId = step.welcome.authorization.sourceInvitationId,
                     isFirstWelcome = step.welcome.authorization.isFirstWelcome,
                     persistedAt = step.welcome.persistedAt
@@ -111,7 +111,7 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
                 val contactIds =
                     resolveIncomingPeerContacts(
                         candidates =
-                            packet.members.map { member -> IncomingPeerContactCandidate(member.signingPublicKey, member.phoneNumber) },
+                            groupWelcome.members.map { member -> IncomingPeerContactCandidate(member.signingPublicKey, member.phoneNumber) },
                         senderContactId = context.contactId,
                         senderSigningPublicKey = opened.authoritySigningPublicKey,
                         localSigningPublicKey = opened.localSigningPublicKey
@@ -121,7 +121,7 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
             is Step.PersistWelcome -> {
                 persistIncomingGroupWelcome(
                     welcome = step.welcome.requireOpened(),
-                    packet = packet,
+                    groupWelcome = groupWelcome,
                     senderContactId = context.contactId,
                     contactIdsByMember = step.welcome.contactIdsByMember,
                     receivedAtEpochMilliseconds = step.welcome.persistedAt
@@ -129,7 +129,7 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
                 Outcome.Advanced(step.welcome)
             }
             is Step.ResolveMemberNames -> {
-                val previousIds = getGroupParticipantIds(packet.groupId).getOrThrow()
+                val previousIds = getGroupParticipantIds(groupWelcome.groupId).getOrThrow()
                 val names =
                     (previousIds + step.welcome.contactIdsByMember.filterNotNull())
                         .distinct()
@@ -139,7 +139,7 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
             is Step.InstallWelcome -> {
                 val removed =
                     installGroupConversationWelcome(
-                        packet = packet,
+                        welcome = groupWelcome,
                         previousSigningKeysByContactId = step.welcome.authorization.previousSigningKeysByContactId,
                         previousPhoneNumbersByContactId = step.welcome.authorization.previousPhoneNumbersByContactId,
                         contactIdsByMember = step.welcome.contactIdsByMember,
@@ -161,16 +161,16 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
             }
             is Step.SendReadyAcknowledgement -> {
                 sendGroupReadyAcknowledgement(
-                    packet.groupId,
-                    packet.epoch,
-                    packet.packetId,
+                    groupWelcome.groupId,
+                    groupWelcome.epoch,
+                    groupWelcome.packetId,
                     context.contactId
                 ).getOrThrow()
                 Outcome.Advanced(step.welcome)
             }
             is Step.CompleteWelcome -> {
                 completeIncomingGroupWelcome(
-                    groupId = packet.groupId,
+                    groupId = groupWelcome.groupId,
                     senderContactId = context.contactId,
                     isFirstWelcome = step.welcome.authorization.isFirstWelcome,
                     removedContactIds = step.welcome.removedContactIds,
@@ -179,7 +179,7 @@ class ReceiveGroupWelcomeWorkflow internal constructor(
                 Outcome.Advanced(step.welcome)
             }
             is Step.RotateAfterAdminLeft -> {
-                rotateGroupKeyAfterAdminLeft(step.welcome.requireOpened(), packet).getOrThrow()
+                rotateGroupKeyAfterAdminLeft(step.welcome.requireOpened(), groupWelcome).getOrThrow()
                 Outcome.Completed
             }
         }

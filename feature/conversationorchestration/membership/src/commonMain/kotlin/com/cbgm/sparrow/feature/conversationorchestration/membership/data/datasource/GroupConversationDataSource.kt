@@ -5,7 +5,7 @@ import com.cbgm.sparrow.data.database.dao.ChatDao
 import com.cbgm.sparrow.data.database.dao.GroupMetadataDao
 import com.cbgm.sparrow.data.database.entity.ConversationEntity
 import com.cbgm.sparrow.data.database.entity.ConversationParticipantEntity
-import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.GroupSystemMessageFactory
+import com.cbgm.sparrow.feature.conversationorchestration.membership.data.mapper.GroupSystemMessageMapper
 import com.cbgm.sparrow.feature.conversationorchestration.membership.domain.model.GroupConversationKind
 
 internal class GroupConversationDataSource(
@@ -101,7 +101,7 @@ internal class GroupConversationDataSource(
     ) {
         if (chatDao.hasMessages(groupId)) return
         val marker =
-            GroupSystemMessageFactory.localConversationDeletedMarker(
+            GroupSystemMessageMapper.localConversationDeletedMarker(
                 conversationId = groupId,
                 createdAtEpochMilliseconds = updatedAtEpochMilliseconds
             )
@@ -132,7 +132,7 @@ internal class GroupConversationDataSource(
             )
         )
         val message =
-            GroupSystemMessageFactory.memberAdded(
+            GroupSystemMessageMapper.memberAdded(
                 conversationId = groupId,
                 epoch = epoch,
                 contactId = peerId,
@@ -156,7 +156,7 @@ internal class GroupConversationDataSource(
         memberDisplayName: String,
         joinedAtEpochMilliseconds: Long
     ) {
-        val event = GroupSystemMessageFactory.memberAdded(
+        val event = GroupSystemMessageMapper.memberAdded(
             conversationId = groupId,
             epoch = epoch,
             contactId = peerId,
@@ -195,7 +195,7 @@ internal class GroupConversationDataSource(
             )
         )
         if (!alreadyPresent) {
-            val event = GroupSystemMessageFactory.memberAdded(
+            val event = GroupSystemMessageMapper.memberAdded(
                 conversationId = groupId,
                 epoch = epoch,
                 contactId = peerId,
@@ -249,7 +249,7 @@ internal class GroupConversationDataSource(
         val contactName = memberDisplayName
         val message =
             if (memberLeft) {
-                GroupSystemMessageFactory.memberLeft(
+                GroupSystemMessageMapper.memberLeft(
                     conversationId = groupId,
                     epoch = epoch,
                     contactId = peerId,
@@ -258,7 +258,7 @@ internal class GroupConversationDataSource(
                     eventId = eventId
                 )
             } else {
-                GroupSystemMessageFactory.memberRemoved(
+                GroupSystemMessageMapper.memberRemoved(
                     conversationId = groupId,
                     epoch = epoch,
                     contactId = peerId,

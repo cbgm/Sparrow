@@ -1,19 +1,25 @@
 package com.cbgm.sparrow.feature.membership.data.repository
 
 import com.cbgm.sparrow.core.util.id.IdGenerator
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.entity.GroupMembershipEntity
-import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipLock
+import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipPacketDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupMembershipStoreDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupOwnerWelcomeDataSource
 import com.cbgm.sparrow.feature.membership.data.datasource.GroupSecurityStoreDataSource
+import com.cbgm.sparrow.feature.membership.data.datasource.PendingGroupPacketLocalDataSource
+import com.cbgm.sparrow.feature.membership.data.dto.GROUP_LEFT_ROLE
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipEventDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipPerspectiveDto
+import com.cbgm.sparrow.feature.membership.data.dto.GroupMembershipStatusDto
+import com.cbgm.sparrow.feature.membership.data.engine.GroupMembershipLock
+import com.cbgm.sparrow.feature.membership.data.mapper.GroupMembershipStatusMapper
 import com.cbgm.sparrow.feature.membership.data.mapper.toMembershipResult
-import com.cbgm.sparrow.feature.membership.data.model.GROUP_LEFT_ROLE
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipPerspective
-import com.cbgm.sparrow.feature.membership.data.model.GroupMembershipStatus
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipEvent
-import com.cbgm.sparrow.feature.membership.data.policy.GroupMembershipStateMachine
-import com.cbgm.sparrow.feature.membership.data.protocol.GroupMembershipPacketProtocol
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInvite
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteDecline
+import com.cbgm.sparrow.feature.membership.domain.model.GroupInviteReceipt
+import com.cbgm.sparrow.feature.membership.domain.model.GroupJoinRequest
 import com.cbgm.sparrow.feature.membership.domain.model.GroupMembershipContext
 import com.cbgm.sparrow.feature.membership.domain.model.IncomingMembershipOffer
 import com.cbgm.sparrow.feature.membership.domain.model.LocalGroupIdentity
@@ -25,22 +31,18 @@ import com.cbgm.sparrow.feature.membership.domain.model.MembershipResult
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipSigningProof
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipSourceIds
 import com.cbgm.sparrow.feature.membership.domain.model.MembershipStatus
+import com.cbgm.sparrow.feature.membership.domain.model.PendingMembershipInvite
 import com.cbgm.sparrow.feature.membership.domain.model.StartedMembershipHandshake
 import com.cbgm.sparrow.feature.membership.domain.repository.MembershipRepository
-import com.cbgm.sparrow.protocol.outbox.ProtocolOutbox
-import com.cbgm.sparrow.protocol.packet.GroupInviteDeclinedPacket
-import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
-import com.cbgm.sparrow.protocol.packet.GroupInviteReceivedPacket
-import com.cbgm.sparrow.protocol.packet.GroupJoinRequestPacket
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 internal class MembershipRepositoryImpl(
     private val membershipStore: GroupMembershipStoreDataSource,
-    private val membershipLock: GroupMembershipLock,
-    private val membershipPacketProtocol: GroupMembershipPacketProtocol,
-    private val protocolOutbox: ProtocolOutbox,
+    private val groupMembershipLock: GroupMembershipLock,
+    private val groupMembershipPacketDataSource: GroupMembershipPacketDataSource,
+    private val pendingGroupPacketLocalDataSource: PendingGroupPacketLocalDataSource,
     private val groupOwnerWelcome: GroupOwnerWelcomeDataSource,
     private val securityStore: GroupSecurityStoreDataSource
 ) : MembershipRepository {
@@ -56,20 +58,19 @@ internal class MembershipRepositoryImpl(
         peerId: String,
         localIdentity: LocalGroupIdentity
     ): Result<StartedMembershipHandshake> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(groupId.isNotBlank()) { "Group ID must not be blank" }
             require(title.isNotBlank()) { "Group title must not be blank" }
             require(peerId.isNotBlank()) { "Peer ID must not be blank" }
 
             val now = SystemClock.nowEpochMilliseconds()
-            resendPendingHandshake(groupId, peerId, now)?.let { return@runCatching it }
 
             val sourceId = IdGenerator.generate(prefix = MembershipSourceIds.PREFIX)
             val expiresAt = now + MembershipHandshake.VALIDITY_MILLISECONDS
             val localPublicIdentity = localIdentity.publicIdentity
             val signingKeyPair = localIdentity.signingKeyPair
-            val packet =
-                membershipPacketProtocol
+            val invite =
+                groupMembershipPacketDataSource
                     .createInvite(
                         invitationId = sourceId,
                         groupId = groupId,
@@ -85,11 +86,11 @@ internal class MembershipRepositoryImpl(
                 groupId = groupId,
                 peerId = peerId,
                 sourceId = sourceId,
-                challenge = packet.challenge,
+                challenge = invite.challenge,
                 createdAtEpochMilliseconds = now
             )
 
-            protocolOutbox.enqueue(peerId, packet).getOrElse { error ->
+            pendingGroupPacketLocalDataSource.saveMessage(peerId, invite).getOrElse { error ->
                 membershipStore.deleteBySourceInvitationId(sourceId)
                 throw error
             }
@@ -103,68 +104,93 @@ internal class MembershipRepositoryImpl(
             )
         }
 
+    override suspend fun findPendingHandshake(groupId: String, peerId: String): Result<PendingMembershipInvite?> =
+        safeSuspendCall(logFailure = false) {
+            val membership =
+                membershipStore.findByGroupContactAndPerspective(
+                    groupId = groupId,
+                    contactId = peerId,
+                    perspective = GroupMembershipPerspectiveDto.OWNER.name
+                ) ?: return@safeSuspendCall null
+            if (membership.status != GroupMembershipStatusDto.STAGED.name) return@safeSuspendCall null
+            val packetId = INVITE_PACKET_ID_PREFIX + membership.sourceInvitationId
+            PendingMembershipInvite(
+                handshake =
+                    StartedMembershipHandshake(
+                        sourceId = membership.sourceInvitationId,
+                        groupId = membership.groupId,
+                        peerId = membership.contactId,
+                        createdAtEpochMilliseconds = membership.createdAtEpochMilliseconds,
+                        expiresAtEpochMilliseconds =
+                            membership.createdAtEpochMilliseconds + MembershipHandshake.VALIDITY_MILLISECONDS
+                    ),
+                packetId = packetId,
+                isWaitingForOutbox = pendingGroupPacketLocalDataSource.contains(packetId)
+            )
+        }
+
     override suspend fun inspectIncomingOffer(
         peerId: String,
-        packet: GroupInvitePacket
+        invite: GroupInvite
     ): Result<IncomingMembershipOffer> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             require(peerId.isNotBlank()) { "Peer ID must not be blank" }
-            membershipPacketProtocol.verifyInvite(packet).getOrThrow()
+            groupMembershipPacketDataSource.verifyInvite(invite).getOrThrow()
             IncomingMembershipOffer(
-                sourceId = packet.invitationId,
-                groupId = packet.groupId,
+                sourceId = invite.invitationId,
+                groupId = invite.groupId,
                 peerId = peerId,
-                title = packet.title,
-                createdAtEpochMilliseconds = packet.createdAtEpochMilliseconds,
-                expiresAtEpochMilliseconds = packet.expiresAtEpochMilliseconds,
-                ownerEncryptionPublicKey = packet.ownerEncryptionPublicKey.copyOf(),
-                ownerSigningPublicKey = packet.ownerSigningPublicKey.copyOf()
+                title = invite.title,
+                createdAtEpochMilliseconds = invite.createdAtEpochMilliseconds,
+                expiresAtEpochMilliseconds = invite.expiresAtEpochMilliseconds,
+                ownerEncryptionPublicKey = invite.ownerEncryptionPublicKey.copyOf(),
+                ownerSigningPublicKey = invite.ownerSigningPublicKey.copyOf()
             )
         }
 
     override suspend fun receiveIncomingOffer(
         peerId: String,
-        packet: GroupInvitePacket,
+        invite: GroupInvite,
         receivedAtEpochMilliseconds: Long,
         shouldStage: Boolean,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
-        runCatching {
-            membershipPacketProtocol.verifyInvite(packet).getOrThrow()
-            val existing = membershipStore.findBySourceInvitationId(packet.invitationId)
+        safeSuspendCall(logFailure = false) {
+            groupMembershipPacketDataSource.verifyInvite(invite).getOrThrow()
+            val existing = membershipStore.findBySourceInvitationId(invite.invitationId)
             if (existing != null) {
-                validateExistingIncoming(existing, peerId, packet)
-                acknowledgeIncomingOffer(peerId, packet, receivedAtEpochMilliseconds, localIdentity = localIdentity)
-                return@runCatching
+                validateExistingIncoming(existing, peerId, invite)
+                acknowledgeIncomingOffer(peerId, invite, receivedAtEpochMilliseconds, localIdentity = localIdentity)
+                return@safeSuspendCall
             }
 
             if (shouldStage) {
                 stageMemberHandshake(
                     peerId = peerId,
-                    packet = packet,
+                    invite = invite,
                     receivedAtEpochMilliseconds = receivedAtEpochMilliseconds
                 )
             }
 
-            acknowledgeIncomingOffer(peerId, packet, receivedAtEpochMilliseconds, localIdentity = localIdentity)
+            acknowledgeIncomingOffer(peerId, invite, receivedAtEpochMilliseconds, localIdentity = localIdentity)
         }
 
     override suspend fun getHandshake(sourceId: String): Result<MembershipHandshake?> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             membershipStore.findBySourceInvitationId(sourceId)?.toDomainHandshake()
         }
 
     override suspend fun acceptHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val membership = requireMemberHandshake(sourceId)
-            check(membership.status == GroupMembershipStatus.STAGED.name) {
+            check(membership.status == GroupMembershipStatusDto.STAGED.name) {
                 "Membership cannot be accepted from status ${membership.status}"
             }
 
             val localPublicIdentity = localIdentity.publicIdentity
             val signingKeyPair = localIdentity.signingKeyPair
-            val packet =
-                membershipPacketProtocol
+            val joinRequest =
+                groupMembershipPacketDataSource
                     .createJoinRequest(
                         invitationId = membership.sourceInvitationId,
                         groupId = membership.groupId,
@@ -177,14 +203,14 @@ internal class MembershipRepositoryImpl(
             val updatedAt = maxOf(membership.createdAtEpochMilliseconds, SystemClock.nowEpochMilliseconds())
             transition(
                 sourceId = membership.sourceInvitationId,
-                event = GroupMembershipEvent.JOIN_REQUESTED,
+                event = GroupMembershipEventDto.JOIN_REQUESTED,
                 updatedAtEpochMilliseconds = updatedAt
             )
 
-            protocolOutbox.enqueue(membership.contactId, packet).getOrElse { error ->
+            pendingGroupPacketLocalDataSource.saveMessage(membership.contactId, joinRequest).getOrElse { error ->
                 transition(
                     sourceId = membership.sourceInvitationId,
-                    event = GroupMembershipEvent.JOIN_SEND_FAILED,
+                    event = GroupMembershipEventDto.JOIN_SEND_FAILED,
                     updatedAtEpochMilliseconds = SystemClock.nowEpochMilliseconds()
                 )
                 throw error
@@ -192,73 +218,73 @@ internal class MembershipRepositoryImpl(
         }
 
     override suspend fun declineHandshake(sourceId: String, localIdentity: LocalGroupIdentity): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val membership = requireMemberHandshake(sourceId)
-            check(membership.status == GroupMembershipStatus.STAGED.name) {
+            check(membership.status == GroupMembershipStatusDto.STAGED.name) {
                 "Membership cannot be declined from status ${membership.status}"
             }
 
             val signingKeyPair = localIdentity.signingKeyPair
-            val packet =
-                membershipPacketProtocol
+            val decline =
+                groupMembershipPacketDataSource
                     .createDecline(
                         invitationId = membership.sourceInvitationId,
                         groupId = membership.groupId,
                         challenge = membership.challenge,
                         memberSigningKeyPair = signingKeyPair
                     ).getOrThrow()
-            protocolOutbox.enqueue(membership.contactId, packet).getOrThrow()
+            pendingGroupPacketLocalDataSource.saveMessage(membership.contactId, decline).getOrThrow()
             membershipStore.deleteBySourceInvitationId(sourceId)
         }
 
     override suspend fun receiveOfferReceipt(
         peerId: String,
-        packet: GroupInviteReceivedPacket
+        receipt: GroupInviteReceipt
     ): Result<MembershipSigningProof?> =
-        runCatching {
-            val membership = membershipStore.findBySourceInvitationId(packet.invitationId)
-                ?: return@runCatching null
-            check(membership.perspective == GroupMembershipPerspective.OWNER.name) {
+        safeSuspendCall(logFailure = false) {
+            val membership = membershipStore.findBySourceInvitationId(receipt.invitationId)
+                ?: return@safeSuspendCall null
+            check(membership.perspective == GroupMembershipPerspectiveDto.OWNER.name) {
                 "Membership receipt does not belong to an owner-side handshake"
             }
             validateMembershipPacket(
                 membership = membership,
                 peerId = peerId,
-                groupId = packet.groupId,
-                challenge = packet.challenge
+                groupId = receipt.groupId,
+                challenge = receipt.challenge
             )
-            membershipPacketProtocol.verifyInviteReceived(packet).getOrThrow()
+            groupMembershipPacketDataSource.verifyInviteReceived(receipt).getOrThrow()
             MembershipSigningProof(
                 sourceId = membership.sourceInvitationId,
                 groupId = membership.groupId,
                 peerId = peerId,
-                signingPublicKey = packet.memberSigningPublicKey.copyOf()
+                signingPublicKey = receipt.memberSigningPublicKey.copyOf()
             )
         }
 
     override suspend fun receiveDecline(
         peerId: String,
-        packet: GroupInviteDeclinedPacket
+        decline: GroupInviteDecline
     ): Result<MembershipDeclineResult?> =
-        runCatching {
-            val membership = membershipStore.findBySourceInvitationId(packet.invitationId)
-                ?: return@runCatching null
+        safeSuspendCall(logFailure = false) {
+            val membership = membershipStore.findBySourceInvitationId(decline.invitationId)
+                ?: return@safeSuspendCall null
             validateMembershipPacket(
                 membership = membership,
                 peerId = peerId,
-                groupId = packet.groupId,
-                challenge = packet.challenge
+                groupId = decline.groupId,
+                challenge = decline.challenge
             )
-            membershipPacketProtocol.verifyDecline(packet).getOrThrow()
+            groupMembershipPacketDataSource.verifyDecline(decline).getOrThrow()
 
             val disposition =
                 if (
-                    membership.status == GroupMembershipStatus.WELCOME_SENT.name ||
-                    membership.status == GroupMembershipStatus.ACTIVE.name
+                    membership.status == GroupMembershipStatusDto.WELCOME_SENT.name ||
+                    membership.status == GroupMembershipStatusDto.ACTIVE.name
                 ) {
                     MembershipDeclineDisposition.ACTIVE_MEMBER
                 } else {
-                    check(membership.status == GroupMembershipStatus.STAGED.name) {
+                    check(membership.status == GroupMembershipStatusDto.STAGED.name) {
                         "Membership cannot be declined from status ${membership.status}"
                     }
                     MembershipDeclineDisposition.PENDING_HANDSHAKE
@@ -268,33 +294,33 @@ internal class MembershipRepositoryImpl(
                 sourceId = membership.sourceInvitationId,
                 groupId = membership.groupId,
                 peerId = peerId,
-                signingPublicKey = packet.memberSigningPublicKey.copyOf(),
+                signingPublicKey = decline.memberSigningPublicKey.copyOf(),
                 disposition = disposition
             )
         }
 
     override suspend fun receiveJoinRequest(
         peerId: String,
-        packet: GroupJoinRequestPacket
+        joinRequest: GroupJoinRequest
     ): Result<MembershipJoinRequest?> =
-        runCatching {
-            val membership = membershipStore.findBySourceInvitationId(packet.invitationId)
-                ?: return@runCatching null
+        safeSuspendCall(logFailure = false) {
+            val membership = membershipStore.findBySourceInvitationId(joinRequest.invitationId)
+                ?: return@safeSuspendCall null
             validateMembershipPacket(
                 membership = membership,
                 peerId = peerId,
-                groupId = packet.groupId,
-                challenge = packet.challenge
+                groupId = joinRequest.groupId,
+                challenge = joinRequest.challenge
             )
-            membershipPacketProtocol.verifyJoinRequest(packet).getOrThrow()
+            groupMembershipPacketDataSource.verifyJoinRequest(joinRequest).getOrThrow()
 
             val alreadyAccepted =
-                membership.status == GroupMembershipStatus.WELCOME_SENT.name ||
-                    membership.status == GroupMembershipStatus.ACTIVE.name
+                membership.status == GroupMembershipStatusDto.WELCOME_SENT.name ||
+                    membership.status == GroupMembershipStatusDto.ACTIVE.name
             check(
                 alreadyAccepted ||
-                    membership.status == GroupMembershipStatus.STAGED.name ||
-                    membership.status == GroupMembershipStatus.IDENTITY_READY.name
+                    membership.status == GroupMembershipStatusDto.STAGED.name ||
+                    membership.status == GroupMembershipStatusDto.IDENTITY_READY.name
             ) {
                 "Unsupported membership status: ${membership.status}"
             }
@@ -303,8 +329,8 @@ internal class MembershipRepositoryImpl(
                 sourceId = membership.sourceInvitationId,
                 groupId = membership.groupId,
                 peerId = peerId,
-                memberEncryptionPublicKey = packet.memberEncryptionPublicKey.copyOf(),
-                memberSigningPublicKey = packet.memberSigningPublicKey.copyOf(),
+                memberEncryptionPublicKey = joinRequest.memberEncryptionPublicKey.copyOf(),
+                memberSigningPublicKey = joinRequest.memberSigningPublicKey.copyOf(),
                 alreadyAccepted = alreadyAccepted
             )
         }
@@ -318,26 +344,26 @@ internal class MembershipRepositoryImpl(
         memberPhoneNumber: String,
         localIdentity: LocalGroupIdentity
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             val membership = requireNotNull(membershipStore.findBySourceInvitationId(sourceId)) {
                 "Membership handshake was not found"
             }
-            check(membership.perspective == GroupMembershipPerspective.OWNER.name) {
+            check(membership.perspective == GroupMembershipPerspectiveDto.OWNER.name) {
                 "Only the owner may send a group welcome"
             }
-            if (membership.status == GroupMembershipStatus.STAGED.name) {
-                transition(sourceId, GroupMembershipEvent.IDENTITY_CONFIRMED, updatedAtEpochMilliseconds)
+            if (membership.status == GroupMembershipStatusDto.STAGED.name) {
+                transition(sourceId, GroupMembershipEventDto.IDENTITY_CONFIRMED, updatedAtEpochMilliseconds)
             } else {
                 check(
                     membership.status in setOf(
-                        GroupMembershipStatus.IDENTITY_READY.name,
-                        GroupMembershipStatus.WELCOME_SENT.name,
-                        GroupMembershipStatus.ACTIVE.name
+                        GroupMembershipStatusDto.IDENTITY_READY.name,
+                        GroupMembershipStatusDto.WELCOME_SENT.name,
+                        GroupMembershipStatusDto.ACTIVE.name
                     )
                 ) { "Unsupported membership status: ${membership.status}" }
             }
             // A join acknowledgement is not an installed group epoch. Persist an
-            // authenticated owner epoch and enqueue a signed welcome before the
+            // authenticated owner epoch and save a signed welcome before the
             // membership can progress to member-ready/active.
             groupOwnerWelcome.sendWelcome(
                 sourceId = sourceId,
@@ -355,51 +381,18 @@ internal class MembershipRepositoryImpl(
         sourceId: String,
         updatedAtEpochMilliseconds: Long
     ): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             transition(
                 sourceId = sourceId,
-                event = GroupMembershipEvent.REMOVE,
+                event = GroupMembershipEventDto.REMOVE,
                 updatedAtEpochMilliseconds = updatedAtEpochMilliseconds
             )
         }
 
     override suspend fun clearHandshake(sourceId: String): Result<Unit> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             membershipStore.deleteBySourceInvitationId(sourceId)
         }
-
-    private suspend fun resendPendingHandshake(
-        groupId: String,
-        peerId: String,
-        now: Long
-    ): StartedMembershipHandshake? {
-        val membership =
-            membershipStore.findByGroupContactAndPerspective(
-                groupId = groupId,
-                contactId = peerId,
-                perspective = GroupMembershipPerspective.OWNER.name
-            ) ?: return null
-        if (membership.status != GroupMembershipStatus.STAGED.name) return null
-
-        val packetId = INVITE_PACKET_ID_PREFIX + membership.sourceInvitationId
-        val queuedPacket = protocolOutbox.findByPacketId(packetId).getOrThrow()
-        val expiresAt =
-            queuedPacket?.expiresAtEpochMilliseconds
-                ?: (membership.createdAtEpochMilliseconds + MembershipHandshake.VALIDITY_MILLISECONDS)
-        if (queuedPacket == null || now > expiresAt) {
-            membershipStore.deleteBySourceInvitationId(membership.sourceInvitationId)
-            return null
-        }
-
-        protocolOutbox.resend(packetId).getOrThrow()
-        return StartedMembershipHandshake(
-            sourceId = membership.sourceInvitationId,
-            groupId = membership.groupId,
-            peerId = membership.contactId,
-            createdAtEpochMilliseconds = membership.createdAtEpochMilliseconds,
-            expiresAtEpochMilliseconds = expiresAt
-        )
-    }
 
     private suspend fun stageOwnerHandshake(
         groupId: String,
@@ -408,12 +401,12 @@ internal class MembershipRepositoryImpl(
         challenge: ByteArray,
         createdAtEpochMilliseconds: Long
     ) {
-        membershipLock.withLock {
+        groupMembershipLock.withLock {
             val existing =
                 membershipStore.findByGroupContactAndPerspective(
                     groupId = groupId,
                     contactId = peerId,
-                    perspective = GroupMembershipPerspective.OWNER.name
+                    perspective = GroupMembershipPerspectiveDto.OWNER.name
                 )
             check(existing == null || existing.status.canBeReplacedForFreshHandshake()) {
                 "Peer already has an active membership handshake"
@@ -425,8 +418,8 @@ internal class MembershipRepositoryImpl(
                     sourceInvitationId = sourceId,
                     groupId = groupId,
                     contactId = peerId,
-                    perspective = GroupMembershipPerspective.OWNER.name,
-                    status = GroupMembershipStatus.STAGED.name,
+                    perspective = GroupMembershipPerspectiveDto.OWNER.name,
+                    status = GroupMembershipStatusDto.STAGED.name,
                     challenge = challenge.copyOf(),
                     createdAtEpochMilliseconds = createdAtEpochMilliseconds,
                     updatedAtEpochMilliseconds = createdAtEpochMilliseconds
@@ -437,72 +430,72 @@ internal class MembershipRepositoryImpl(
 
     private suspend fun stageMemberHandshake(
         peerId: String,
-        packet: GroupInvitePacket,
+        invite: GroupInvite,
         receivedAtEpochMilliseconds: Long
     ) {
-        membershipLock.withLock {
+        groupMembershipLock.withLock {
             // Original group flow: a *new, verified* invitation starts a new local
             // membership after the previous one was left. The retired security state
             // must not make its welcome look like an update of the old membership.
             // Never clear a live group, or clear a retired group for a stale invite.
-            val retired = securityStore.findState(packet.groupId)
+            val retired = securityStore.findState(invite.groupId)
             if (retired?.localRole == GROUP_LEFT_ROLE) {
-                check(packet.createdAtEpochMilliseconds > retired.updatedAtEpochMilliseconds) {
+                check(invite.createdAtEpochMilliseconds > retired.updatedAtEpochMilliseconds) {
                     "Group re-invitation predates local membership retirement"
                 }
             }
             membershipStore.replaceForGroupAndContact(
                 GroupMembershipEntity(
                     membershipId = IdGenerator.generate(prefix = "group-membership"),
-                    sourceInvitationId = packet.invitationId,
-                    groupId = packet.groupId,
+                    sourceInvitationId = invite.invitationId,
+                    groupId = invite.groupId,
                     contactId = peerId,
-                    perspective = GroupMembershipPerspective.MEMBER.name,
-                    status = GroupMembershipStatus.STAGED.name,
-                    challenge = packet.challenge.copyOf(),
-                    ownerEncryptionPublicKey = packet.ownerEncryptionPublicKey.copyOf(),
-                    ownerSigningPublicKey = packet.ownerSigningPublicKey.copyOf(),
-                    createdAtEpochMilliseconds = packet.createdAtEpochMilliseconds,
+                    perspective = GroupMembershipPerspectiveDto.MEMBER.name,
+                    status = GroupMembershipStatusDto.STAGED.name,
+                    challenge = invite.challenge.copyOf(),
+                    ownerEncryptionPublicKey = invite.ownerEncryptionPublicKey.copyOf(),
+                    ownerSigningPublicKey = invite.ownerSigningPublicKey.copyOf(),
+                    createdAtEpochMilliseconds = invite.createdAtEpochMilliseconds,
                     updatedAtEpochMilliseconds =
-                        maxOf(packet.createdAtEpochMilliseconds, receivedAtEpochMilliseconds)
+                        maxOf(invite.createdAtEpochMilliseconds, receivedAtEpochMilliseconds)
                 )
             )
             if (retired?.localRole == GROUP_LEFT_ROLE) {
-                securityStore.deleteGroup(packet.groupId)
+                securityStore.deleteGroup(invite.groupId)
             }
         }
     }
 
     private suspend fun acknowledgeIncomingOffer(
         peerId: String,
-        packet: GroupInvitePacket,
+        invite: GroupInvite,
         receivedAtEpochMilliseconds: Long,
         localIdentity: LocalGroupIdentity
     ) {
         val signingKeyPair = localIdentity.signingKeyPair
         val acknowledgement =
-            membershipPacketProtocol
+            groupMembershipPacketDataSource
                 .createInviteReceived(
-                    invite = packet,
+                    invite = invite,
                     receivedAtEpochMilliseconds = receivedAtEpochMilliseconds,
                     memberSigningKeyPair = signingKeyPair
                 ).getOrThrow()
-        protocolOutbox.enqueue(peerId, acknowledgement).getOrThrow()
+        pendingGroupPacketLocalDataSource.saveMessage(peerId, acknowledgement).getOrThrow()
     }
 
     private fun validateExistingIncoming(
         membership: GroupMembershipEntity,
         peerId: String,
-        packet: GroupInvitePacket
+        invite: GroupInvite
     ) {
-        check(membership.perspective == GroupMembershipPerspective.MEMBER.name) {
+        check(membership.perspective == GroupMembershipPerspectiveDto.MEMBER.name) {
             "Incoming membership offer conflicts with an owner-side handshake"
         }
         validateMembershipPacket(
             membership = membership,
             peerId = peerId,
-            groupId = packet.groupId,
-            challenge = packet.challenge
+            groupId = invite.groupId,
+            challenge = invite.challenge
         )
     }
 
@@ -524,7 +517,7 @@ internal class MembershipRepositoryImpl(
             requireNotNull(membershipStore.findBySourceInvitationId(sourceId)) {
                 "Membership handshake was not found"
             }
-        check(membership.perspective == GroupMembershipPerspective.MEMBER.name) {
+        check(membership.perspective == GroupMembershipPerspectiveDto.MEMBER.name) {
             "Only member-side handshakes can be accepted or declined"
         }
         return membership
@@ -532,15 +525,15 @@ internal class MembershipRepositoryImpl(
 
     private suspend fun transition(
         sourceId: String,
-        event: GroupMembershipEvent,
+        event: GroupMembershipEventDto,
         updatedAtEpochMilliseconds: Long
     ) {
-        membershipLock.withLock {
+        groupMembershipLock.withLock {
             val current =
                 requireNotNull(membershipStore.findBySourceInvitationId(sourceId)) {
                     "Membership handshake was not found"
                 }
-            val nextStatus = GroupMembershipStateMachine.transition(current.status, event)
+            val nextStatus = GroupMembershipStatusMapper.transition(current.status, event)
             val updatedAt = maxOf(current.createdAtEpochMilliseconds, updatedAtEpochMilliseconds)
             val changed =
                 membershipStore.updateStatus(
@@ -566,10 +559,10 @@ internal class MembershipRepositoryImpl(
         )
 
     private fun String.canBeReplacedForFreshHandshake(): Boolean =
-        this == GroupMembershipStatus.STAGED.name ||
-            this == GroupMembershipStatus.FAILED.name ||
-            this == GroupMembershipStatus.REMOVED.name ||
-            this == GroupMembershipStatus.GROUP_DELETED.name
+        this == GroupMembershipStatusDto.STAGED.name ||
+            this == GroupMembershipStatusDto.FAILED.name ||
+            this == GroupMembershipStatusDto.REMOVED.name ||
+            this == GroupMembershipStatusDto.GROUP_DELETED.name
 
     private companion object {
         const val INVITE_PACKET_ID_PREFIX = "group-invite-"

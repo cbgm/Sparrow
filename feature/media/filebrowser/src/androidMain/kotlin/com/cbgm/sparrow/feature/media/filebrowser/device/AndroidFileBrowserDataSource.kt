@@ -8,13 +8,13 @@ import android.os.Environment
 import android.webkit.MimeTypeMap
 import androidx.core.content.ContextCompat
 import com.cbgm.sparrow.core.util.format.toReadableByteSize
-import com.cbgm.sparrow.feature.media.data.model.PickedFileDto
+import com.cbgm.sparrow.feature.media.domain.model.PickedFile
 import com.cbgm.sparrow.feature.media.filebrowser.data.datasource.FileBrowserDataSource
-import com.cbgm.sparrow.feature.media.filebrowser.data.model.FileBrowserDirectoryDto
-import com.cbgm.sparrow.feature.media.filebrowser.data.model.FileBrowserEntryDto
+import com.cbgm.sparrow.feature.media.filebrowser.data.dto.FileBrowserDirectoryDto
+import com.cbgm.sparrow.feature.media.filebrowser.data.dto.FileBrowserEntryDto
 import java.io.File
 
-class AndroidFileBrowserDataSource(
+internal class AndroidFileBrowserDataSource(
     private val context: Context
 ) : FileBrowserDataSource {
     override fun hasFileAccess(): Boolean =
@@ -63,7 +63,7 @@ class AndroidFileBrowserDataSource(
     override suspend fun readFile(
         reference: String,
         maxByteSize: Long
-    ): PickedFileDto {
+    ): PickedFile {
         requireAccess()
         require(maxByteSize > 0L) { "Invalid file size limit" }
         val file = resolveInsideStorage(reference)
@@ -72,7 +72,7 @@ class AndroidFileBrowserDataSource(
         require(size <= maxByteSize) {
             "${file.name} is too large (${size.toReadableByteSize()}, maximum ${maxByteSize.toReadableByteSize()})"
         }
-        return PickedFileDto(
+        return PickedFile(
             sourceReference = file.canonicalPath,
             displayName = file.name.ifBlank { "file" },
             mimeType = mimeType(file),

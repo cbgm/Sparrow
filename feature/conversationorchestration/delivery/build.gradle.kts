@@ -10,11 +10,12 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(projects.feature.conversationorchestration.engine)
+            implementation(projects.feature.conversationorchestration.api)
+            implementation(projects.feature.conversationorchestration.engine)
             implementation(projects.core.base)
             implementation(projects.core.util)
             implementation(projects.core.crypto)
-            implementation(projects.protocol)
+            implementation(projects.core.packet)
             implementation(projects.data.database)
             implementation(projects.feature.contacts)
             implementation(projects.feature.identity)
@@ -27,6 +28,7 @@ kotlin {
 
         commonTest.dependencies {
             implementation(libs.bundles.kmp.testing)
+            implementation(libs.bundles.serialization)
         }
     }
 }

@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-class ContactRoutingReconciliationDataSource(
+internal class ContactRoutingReconciliationDataSource(
     private val contactDao: ContactDao,
     private val contactRoutingIdDao: ContactRoutingIdDao,
     private val routingIdGenerator: RoutingIdGenerator

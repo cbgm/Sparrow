@@ -8,6 +8,7 @@ import android.provider.MediaStore
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.media.domain.model.MediaContentType
 import com.cbgm.sparrow.feature.media.domain.model.MediaExportItem
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +30,7 @@ private class AndroidMediaExporter(
     private val fileSystem: FileSystem
 ) : MediaExporter {
     override suspend fun saveToCameraRoll(media: List<MediaExportItem>): Result<Int> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             withContext(Dispatchers.IO) {
                 media.count { item -> saveIfMissing(item) }
             }

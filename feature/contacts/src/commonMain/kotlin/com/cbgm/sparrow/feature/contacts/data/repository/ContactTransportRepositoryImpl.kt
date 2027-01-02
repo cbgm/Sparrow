@@ -8,7 +8,7 @@ import com.cbgm.sparrow.feature.contacts.data.datasource.MailboxContactDataSourc
 import com.cbgm.sparrow.feature.contacts.domain.model.MailboxContactFacts
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactTransportRepository
 
-class ContactTransportRepositoryImpl(
+internal class ContactTransportRepositoryImpl(
     private val contactRouting: ContactRoutingDataSource,
     private val contactByRoutingId: ContactByRoutingIdDataSource,
     private val reconciliation: ContactRoutingReconciliationDataSource,

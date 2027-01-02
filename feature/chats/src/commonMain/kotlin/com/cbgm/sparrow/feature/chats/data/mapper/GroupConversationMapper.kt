@@ -1,0 +1,125 @@
+package com.cbgm.sparrow.feature.chats.data.mapper
+
+import com.cbgm.sparrow.core.base.message.domain.model.GroupDeliveryStatusAggregation
+import com.cbgm.sparrow.core.base.message.domain.model.MessageContentStatus
+import com.cbgm.sparrow.core.base.message.domain.model.MessageDeliveryStatus
+import com.cbgm.sparrow.core.base.message.domain.model.MessageTransportMode
+import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
+import com.cbgm.sparrow.core.crypto.transport.TransportEncryptionMode
+import com.cbgm.sparrow.data.database.entity.GroupVerificationPairEntity
+import com.cbgm.sparrow.data.database.entity.MessageEntity
+import com.cbgm.sparrow.data.database.entity.MessageRecipientStateEntity
+import com.cbgm.sparrow.data.database.model.ConversationWithMessagesDto
+import com.cbgm.sparrow.feature.chats.domain.model.MessageReaction
+import com.cbgm.sparrow.feature.chats.domain.model.MessageSecurity
+import com.cbgm.sparrow.feature.chats.domain.model.group.GroupConversation
+import com.cbgm.sparrow.feature.chats.domain.model.group.GroupMessage
+import com.cbgm.sparrow.feature.chats.domain.model.group.MessageDeliveryProgress
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationMembershipProjector
+import com.cbgm.sparrow.feature.membership.domain.model.GroupConversationState
+import com.cbgm.sparrow.feature.membership.domain.model.GroupMemberLifecycleSnapshot
+
+internal fun ConversationWithMessagesDto.toGroupConversation(
+    title: String,
+    participantContactIds: List<String>,
+    recipientStates: List<MessageRecipientStateEntity>,
+    memberships: List<GroupMemberLifecycleSnapshot>,
+    verificationRows: List<GroupVerificationPairEntity> = emptyList(),
+    partsByMessageId: Map<String, List<MessagePart>> = emptyMap(),
+    reactionsByMessageId: Map<String, List<MessageReaction>> = emptyMap(),
+    localMembershipHistory: List<MessageEntity> = messages
+): GroupConversation {
+    val timeline =
+        buildGroupLocalMembershipTimeline(
+            messages = messages,
+            memberships = memberships,
+            localMembershipHistory = localMembershipHistory
+        )
+    val visibleMessages = timeline.visibleMessages
+    val statesByMessageId = recipientStates.groupBy(MessageRecipientStateEntity::messageId)
+    val membershipProjection = GroupConversationMembershipProjector.project(
+        memberships = timeline.currentMemberships,
+        isLocallyInactive = timeline.isLocallyInactive
+    )
+
+    return GroupConversation(
+        id = conversation.id,
+        title = title,
+        messages =
+            visibleMessages
+                .map { message ->
+                    message.toGroupMessage(
+                        recipientStates = statesByMessageId[message.id].orEmpty(),
+                        messageParts = partsByMessageId[message.id].orEmpty(),
+                        reactions = reactionsByMessageId[message.id].orEmpty()
+                    )
+                },
+        unreadCount =
+            visibleMessages.count { message ->
+                !message.isMine &&
+                    !message.readReceiptSent &&
+                    message.contentStatus == MessageContentStatus.READABLE.name
+            },
+        participantContactIds = participantContactIds,
+        pendingParticipantCount =
+            if (verificationRows.isNotEmpty()) {
+                verificationRows.count { row ->
+                    row.membershipStatus == GroupVerificationPairEntity.PENDING_STATUS
+                }
+            } else {
+                membershipProjection.pendingMemberCount
+            },
+        isReady = membershipProjection.state == GroupConversationState.READY,
+        state = membershipProjection.state,
+        memberProgress = membershipProjection.memberProgress
+    )
+}
+
+private fun MessageEntity.toGroupMessage(
+    recipientStates: List<MessageRecipientStateEntity>,
+    messageParts: List<MessagePart>,
+    reactions: List<MessageReaction>
+): GroupMessage {
+    val deliveryStatus =
+        if (recipientStates.isEmpty()) {
+            deliveryStatus.toMessageDeliveryStatus()
+        } else {
+            GroupDeliveryStatusAggregation.aggregate(
+                recipientStates.map { it.deliveryStatus.toMessageDeliveryStatus() }
+            )
+        }
+
+    return GroupMessage(
+        id = id,
+        isMine = isMine,
+        timestamp = createdAtEpochMilliseconds,
+        security = transportMode.toMessageSecurity(),
+        contentStatus = contentStatus.toMessageContentStatus(),
+        deliveryStatus = if (isMine) deliveryStatus else MessageDeliveryStatus.NOT_APPLICABLE,
+        replyToMessageId = replyToMessageId,
+        reactions = reactions,
+        type = transportMode.toChatMessageType(),
+        senderContactId = senderContactId,
+        deliveryProgress = recipientStates.toMessageDeliveryProgress(),
+        parts = messageParts
+    )
+}
+
+private fun List<MessageRecipientStateEntity>.toMessageDeliveryProgress(): MessageDeliveryProgress =
+    MessageDeliveryProgress(
+        recipientCount = size,
+        deliveredCount =
+            count { it.deliveryStatus == MessageDeliveryStatus.DELIVERED.name || it.deliveryStatus == MessageDeliveryStatus.READ.name },
+        readCount = count { it.deliveryStatus == MessageDeliveryStatus.READ.name }
+    )
+
+private fun String.toMessageSecurity(): MessageSecurity =
+    if (this == TransportEncryptionMode.SEALED_BOX.name || this == MessageTransportMode.GROUP_END_TO_END_ENCRYPTED) {
+        MessageSecurity.END_TO_END_ENCRYPTED
+    } else {
+        MessageSecurity.INSECURE
+    }
+
+private fun String.toMessageContentStatus(): MessageContentStatus =
+    MessageContentStatus.entries.firstOrNull { it.name == this }
+        ?: MessageContentStatus.INVALID_PACKET

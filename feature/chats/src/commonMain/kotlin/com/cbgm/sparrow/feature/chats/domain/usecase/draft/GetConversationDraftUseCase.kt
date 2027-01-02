@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.chats.domain.usecase.draft
 
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.chats.domain.model.draft.RestoredConversationDraft
 import com.cbgm.sparrow.feature.chats.domain.repository.draft.ConversationDraftRepository
 import com.cbgm.sparrow.feature.media.domain.model.MediaSelection
@@ -15,8 +16,8 @@ class GetConversationDraftUseCase(
     private val mediaSelectionFileExists: MediaSelectionFileExistsUseCase
 ) {
     suspend operator fun invoke(conversationId: String): Result<RestoredConversationDraft?> =
-        runCatching {
-            val draft = drafts.find(conversationId).getOrThrow() ?: return@runCatching null
+        safeSuspendCall(logFailure = false) {
+            val draft = drafts.find(conversationId).getOrThrow() ?: return@safeSuspendCall null
             val available = draft.media.mapNotNull { item -> item.availableOrNull() }
             val restored = draft.copy(media = available)
             if (restored != draft) {

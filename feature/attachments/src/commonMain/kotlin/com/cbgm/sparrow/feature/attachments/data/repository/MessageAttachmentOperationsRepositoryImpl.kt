@@ -1,21 +1,21 @@
 package com.cbgm.sparrow.feature.attachments.data.repository
 
-import com.cbgm.sparrow.core.base.blob.data.model.EncryptedBlobReferenceDto
+import com.cbgm.sparrow.core.base.blob.data.dto.EncryptedBlobReferenceDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.CONTACT_MIME_TYPE
+import com.cbgm.sparrow.core.base.messagepart.data.dto.ContactDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.ExpenseBoardClosedDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.ExpenseBoardDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.ExpenseDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.FileDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.ImageDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.LOCATION_MIME_TYPE
+import com.cbgm.sparrow.core.base.messagepart.data.dto.LocationDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.MessagePartDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.PollDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.VideoDto
+import com.cbgm.sparrow.core.base.messagepart.data.dto.VoiceDto
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toDto
 import com.cbgm.sparrow.core.base.messagepart.data.mapper.toMessagePart
-import com.cbgm.sparrow.core.base.messagepart.data.model.CONTACT_MIME_TYPE
-import com.cbgm.sparrow.core.base.messagepart.data.model.ContactDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.ExpenseBoardClosedDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.ExpenseBoardDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.ExpenseDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.FileDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.ImageDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.LOCATION_MIME_TYPE
-import com.cbgm.sparrow.core.base.messagepart.data.model.LocationDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.MessagePartDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.PollDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.VideoDto
-import com.cbgm.sparrow.core.base.messagepart.data.model.VoiceDto
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Contact
 import com.cbgm.sparrow.core.base.messagepart.domain.model.Expense
 import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoard
@@ -33,16 +33,16 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.Voice
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.attachments.data.datasource.MessageAttachmentDataSource
 import com.cbgm.sparrow.feature.attachments.data.datasource.MessageAttachmentFileDataSource
-import com.cbgm.sparrow.feature.attachments.data.mapper.ContactAttachmentPayload
-import com.cbgm.sparrow.feature.attachments.data.mapper.LocationAttachmentPayload
+import com.cbgm.sparrow.feature.attachments.data.mapper.ContactAttachmentPayloadMapper
+import com.cbgm.sparrow.feature.attachments.data.mapper.LocationAttachmentPayloadMapper
 import com.cbgm.sparrow.feature.attachments.data.mapper.flattenForPersistence
 import com.cbgm.sparrow.feature.attachments.data.mapper.toDto
 import com.cbgm.sparrow.feature.attachments.data.mapper.withPersistedParts
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
+import com.cbgm.sparrow.feature.attachments.domain.model.MessageAttachmentType
 import com.cbgm.sparrow.feature.attachments.domain.model.SharedContact
 import com.cbgm.sparrow.feature.attachments.domain.repository.MessageAttachmentOperationsRepository
-import com.cbgm.sparrow.protocol.attachment.MessageAttachmentType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -202,7 +202,7 @@ internal class MessageAttachmentOperationsRepositoryImpl(
                 val longitude = part.longitude
                 val bytes =
                     if (latitude != null && longitude != null) {
-                        LocationAttachmentPayload.encode(CurrentLocation(latitude, longitude))
+                        LocationAttachmentPayloadMapper.encode(CurrentLocation(latitude, longitude))
                     } else {
                         dataSource.loadBytes(part.id)
                     }
@@ -219,7 +219,7 @@ internal class MessageAttachmentOperationsRepositoryImpl(
                 val phoneNumber = part.phoneNumber
                 val bytes =
                     if (phoneNumber != null) {
-                        ContactAttachmentPayload.encode(
+                        ContactAttachmentPayloadMapper.encode(
                             SharedContact(
                                 displayName = part.displayName,
                                 phoneNumber = phoneNumber

@@ -10,12 +10,12 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `core` |
 | Directory | `core/util` |
 | Build file | `core/util/build.gradle.kts` |
-| Kotlin files | 39 |
-| Production Kotlin files | 35 |
+| Kotlin files | 43 |
+| Production Kotlin files | 39 |
 | Test Kotlin files | 4 |
 | Resource files | 1 |
 | Direct dependencies | 0 |
-| Direct dependents | 39 |
+| Direct dependents | 42 |
 
 ## Source sets
 
@@ -30,8 +30,11 @@ None.
 
 ## Dependents
 
+- [`:core:crypto`](../modules/core-crypto.md)
+- [`:core:packet`](../modules/core-packet.md)
 - [`:core:ui`](../modules/core-ui.md)
 - [`:data:database`](../modules/data-database.md)
+- [`:data:datastore`](../modules/data-datastore.md)
 - [`:feature:applock`](../modules/feature-applock.md)
 - [`:feature:attachments`](../modules/feature-attachments.md)
 - [`:feature:autoreply`](../modules/feature-autoreply.md)
@@ -64,8 +67,8 @@ None.
 - [`:feature:safety`](../modules/feature-safety.md)
 - [`:feature:search`](../modules/feature-search.md)
 - [`:feature:settings`](../modules/feature-settings.md)
+- [`:feature:share`](../modules/feature-share.md)
 - [`:feature:voice`](../modules/feature-voice.md)
 - [`:navigation`](../modules/navigation.md)
-- [`:protocol`](../modules/protocol.md)
 - [`:shared`](../modules/shared.md)
 - [`:startup`](../modules/startup.md)

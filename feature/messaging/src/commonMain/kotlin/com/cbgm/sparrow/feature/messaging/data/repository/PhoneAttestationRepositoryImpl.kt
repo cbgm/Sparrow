@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.messaging.data.repository
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.messaging.data.controlplane.PhoneAttestationRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.PhoneAttestationStateDataSource
-import com.cbgm.sparrow.feature.messaging.data.controlplane.PhoneVerificationSlot
+import com.cbgm.sparrow.feature.messaging.data.datasource.PhoneAttestationRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.PhoneAttestationStateDataSource
+import com.cbgm.sparrow.feature.messaging.data.dto.PhoneVerificationSlot
 import com.cbgm.sparrow.feature.messaging.domain.model.PhoneVerificationSlotStatus
 import com.cbgm.sparrow.feature.messaging.domain.repository.PhoneAttestationRepository
 import kotlinx.coroutines.flow.Flow
@@ -13,6 +13,9 @@ internal class PhoneAttestationRepositoryImpl(
     private val stateDataSource: PhoneAttestationStateDataSource
 ) : PhoneAttestationRepository {
     override suspend fun keepToken(token: String) = stateDataSource.keepToken(token)
+
+    override suspend fun awaitTokenUsed(): Result<Unit> =
+        safeSuspendCall(logFailure = false) { stateDataSource.awaitTokenUsed() }
 
     override suspend fun reserveSlot(): Result<PhoneVerificationSlotStatus> =
         safeSuspendCall {

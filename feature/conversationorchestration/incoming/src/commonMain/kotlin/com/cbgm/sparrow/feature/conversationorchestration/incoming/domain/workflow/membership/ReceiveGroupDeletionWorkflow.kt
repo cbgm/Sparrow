@@ -31,32 +31,32 @@ class ReceiveGroupDeletionWorkflow internal constructor(
 
     override suspend fun perform(step: Step): Outcome {
         val context = step.command.context
-        val packet = step.command.packet
+        val deletion = step.command.deletion
         return when (step) {
             is Step.LoadOwnerKey ->
                 Outcome.OwnerKeyLoaded(
                     getTrustedGroupAuthority.forDeletion(context.contactId).getOrThrow().signingPublicKey
                 )
             is Step.AuthorizeDeletion -> {
-                authorizeIncomingGroupDeletion(packet, context.contactId, step.ownerSigningPublicKey).getOrThrow()
+                authorizeIncomingGroupDeletion(deletion, context.contactId, step.ownerSigningPublicKey).getOrThrow()
                 Outcome.DeletionAuthorized
             }
             is Step.DeleteAttachments -> {
-                deleteConversationAttachments(packet.groupId).getOrThrow()
+                deleteConversationAttachments(deletion.groupId).getOrThrow()
                 Outcome.AttachmentsDeleted
             }
             is Step.PrepareDeletion -> {
-                prepareGroupConversationDeletion(packet.groupId).getOrThrow()
+                prepareGroupConversationDeletion(deletion.groupId).getOrThrow()
                 Outcome.DeletionPrepared
             }
             is Step.CompleteDeletion -> {
-                completeIncomingGroupDeletion(packet, context.contactId).getOrThrow()
+                completeIncomingGroupDeletion(deletion, context.contactId).getOrThrow()
                 Outcome.MembershipDeleted
             }
             is Step.FinishDeletion -> {
                 finishGroupConversationDeletion(
-                    packet.groupId,
-                    packet.deletedAtEpochMilliseconds
+                    deletion.groupId,
+                    deletion.deletedAtEpochMilliseconds
                 ).getOrThrow()
                 Outcome.Finished
             }

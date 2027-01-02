@@ -35,12 +35,12 @@ class ReceiveGroupMemberPhoneNumberWorkflow internal constructor(
     override fun firstStep(command: IncomingCommand.ReceiveGroupMemberPhoneNumber): Step = Step.LoadContext(command)
 
     override suspend fun perform(step: Step): Outcome {
-        val packet = step.command.packet
+        val phoneNumberChange = step.command.phoneNumberChange
         return when (step) {
             is Step.LoadContext ->
-                Outcome.ContextLoaded(getGroupMembershipContext(packet.groupId).getOrThrow())
+                Outcome.ContextLoaded(getGroupMembershipContext(phoneNumberChange.groupId).getOrThrow())
             is Step.UpdateNumber ->
-                receiveGroupMemberPhoneNumber(step.command.context.contactId, packet, step.context).getOrThrow()
+                receiveGroupMemberPhoneNumber(step.command.context.contactId, phoneNumberChange, step.context).getOrThrow()
                     ?.let(Outcome::NumberUpdated)
                     ?: Outcome.AlreadyCurrent
             is Step.RecordInChat -> {

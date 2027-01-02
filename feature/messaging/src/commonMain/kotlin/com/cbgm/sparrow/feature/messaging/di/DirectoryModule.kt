@@ -1,18 +1,18 @@
 package com.cbgm.sparrow.feature.messaging.di
 
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
-import com.cbgm.sparrow.feature.messaging.data.connection.TransportConfig
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneDirectorySynchronizer
-import com.cbgm.sparrow.feature.messaging.data.controlplane.ControlPlaneLocalDataSource
-import com.cbgm.sparrow.feature.messaging.data.directory.DataStoreNodeDirectoryCache
-import com.cbgm.sparrow.feature.messaging.data.directory.DirectoryNodeEndpointRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.directory.HttpNodeDirectoryRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryCache
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeDirectoryVerifier
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRemoteDataSource
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointRepositoryImpl
-import com.cbgm.sparrow.feature.messaging.data.directory.NodeEndpointSelector
+import com.cbgm.sparrow.feature.messaging.data.datasource.ControlPlaneLocalDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.DataStoreNodeDirectoryCacheDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.DirectoryNodeEndpointRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.HttpNodeDirectoryRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryCacheDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeDirectoryRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.datasource.NodeEndpointRemoteDataSource
+import com.cbgm.sparrow.feature.messaging.data.dto.TransportConfigDto
+import com.cbgm.sparrow.feature.messaging.data.engine.ControlPlaneDirectorySynchronizer
+import com.cbgm.sparrow.feature.messaging.data.engine.NodeDirectoryVerifier
+import com.cbgm.sparrow.feature.messaging.data.engine.NodeEndpointSelector
+import com.cbgm.sparrow.feature.messaging.data.repository.NodeEndpointRepositoryImpl
 import com.cbgm.sparrow.feature.messaging.domain.repository.NodeEndpointRepository
 import io.ktor.client.HttpClient
 import org.koin.core.qualifier.named
@@ -21,8 +21,8 @@ import org.koin.dsl.module
 /** The signed node directory: fetching, verifying, caching and picking gateway nodes. */
 internal val directoryModule =
     module {
-        single<NodeDirectoryCache> {
-            DataStoreNodeDirectoryCache(
+        single<NodeDirectoryCacheDataSource> {
+            DataStoreNodeDirectoryCacheDataSource(
                 dataStore = get(),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER))
             )
@@ -37,18 +37,18 @@ internal val directoryModule =
         }
 
         single {
-            NodeEndpointSelector(config = get<TransportConfig>())
+            NodeEndpointSelector(transportConfigDto = get<TransportConfigDto>())
         }
 
         single<NodeEndpointRemoteDataSource> {
             DirectoryNodeEndpointRemoteDataSource(
                 source = HttpNodeDirectoryRemoteDataSource(httpClient = get(qualifier = named(CONTROL_PLANE_HTTP_CLIENT_QUALIFIER))),
                 json = get(qualifier = named(GATEWAY_JSON_QUALIFIER)),
-                cache = get(),
-                verifier = get(),
-                config = get<TransportConfig>(),
+                nodeDirectoryCacheDataSource = get(),
+                nodeDirectoryVerifier = get(),
+                transportConfigDto = get<TransportConfigDto>(),
                 controlPlaneConfiguration = get<ControlPlaneLocalDataSource>(),
-                endpointSelector = get<NodeEndpointSelector>(),
+                nodeEndpointSelector = get<NodeEndpointSelector>(),
                 controlPlaneDirectorySynchronizer = get<ControlPlaneDirectorySynchronizer>(),
                 preferences = get()
             )

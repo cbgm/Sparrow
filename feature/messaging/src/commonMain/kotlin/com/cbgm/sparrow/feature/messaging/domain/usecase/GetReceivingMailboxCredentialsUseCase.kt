@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.feature.messaging.domain.usecase
 
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
+import com.cbgm.sparrow.feature.messaging.domain.model.LocalMailboxCredential
 import com.cbgm.sparrow.feature.messaging.domain.repository.MailboxRouteRepository
-import com.cbgm.sparrow.protocol.mailbox.LocalMailboxCredential
 
 /** Every mailbox that still receives: the current ones and retiring ones a renewal replaced, unless being revoked. */
 class GetReceivingMailboxCredentialsUseCase(

@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.di
 
 import com.cbgm.sparrow.core.crypto.di.cryptoModule
+import com.cbgm.sparrow.core.packet.di.packetModule
 import com.cbgm.sparrow.core.ui.di.coreUiModule
 import com.cbgm.sparrow.feature.applock.di.appLockModule
 import com.cbgm.sparrow.feature.attachments.di.attachmentsModule
@@ -38,7 +39,6 @@ import com.cbgm.sparrow.feature.settings.di.settingsModule
 import com.cbgm.sparrow.feature.share.di.shareModule
 import com.cbgm.sparrow.feature.voice.di.voiceModule
 import com.cbgm.sparrow.navigation.di.navigationModule
-import com.cbgm.sparrow.protocol.di.protocolModule
 import com.cbgm.sparrow.startup.di.startupModule
 import org.koin.core.module.Module
 
@@ -46,7 +46,7 @@ internal val commonApplicationModules: List<Module> =
     listOf(
         cryptoModule,
         embeddingModule,
-        protocolModule,
+        packetModule,
         coreUiModule,
         appLockModule,
         identityModule,

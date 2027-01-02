@@ -1,8 +1,10 @@
 package com.cbgm.sparrow.core.util.phone
 
+import com.cbgm.sparrow.core.util.result.safeCall
+
 class DigitPhoneNumberNormalizer : PhoneNumberNormalizer {
     override fun normalize(phoneNumber: String): Result<String> =
-        runCatching {
+        safeCall(logFailure = false) {
             val trimmed = phoneNumber.trim()
 
             require(trimmed.isNotEmpty()) {

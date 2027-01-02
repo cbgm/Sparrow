@@ -3,12 +3,10 @@ package com.cbgm.sparrow.feature.conversationorchestration.incoming.di
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.datasource.ParkedEnvelopeDataSource
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.datasource.ParkedMessageOperationDataSource
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.packet.ChatDirectMessagePacketReader
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.repository.IncomingDirectMessagePacketRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.repository.ParkedEnvelopeRepositoryImpl
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.data.repository.ParkedMessageOperationRepositoryImpl
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.dispatch.ControlPacketDispatcher
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.dispatch.GroupPacketDispatcher
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.packet.DirectMessagePacketReader
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.repository.IncomingDirectMessagePacketRepository
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.repository.ParkedEnvelopeRepository
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.repository.ParkedMessageOperationRepository
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.AuthorizeIncomingExpensesUseCase
@@ -65,10 +63,12 @@ import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workfl
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.verification.ReceiveVerificationReceiptWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.verification.ReceiveVerificationSnapshotRequestWorkflow
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.workflow.verification.ReceiveVerificationSnapshotWorkflow
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime.ControlPacketDispatcher
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime.GroupPacketDispatcher
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime.IncomingMessageHandler
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime.IncomingTransportMessageHandler
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime.ParkingIncomingEnvelopeProcessor
-import com.cbgm.sparrow.feature.messaging.runtime.incoming.IncomingEnvelopeProcessor
-import com.cbgm.sparrow.protocol.handler.IncomingMessageHandler
+import com.cbgm.sparrow.feature.messaging.runtime.IncomingEnvelopeProcessor
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
@@ -86,7 +86,7 @@ val conversationIncomingModule =
     }
 
 private fun Module.registerData() {
-    singleOf(::ChatDirectMessagePacketReader) { bind<DirectMessagePacketReader>() }
+    singleOf(::IncomingDirectMessagePacketRepositoryImpl) { bind<IncomingDirectMessagePacketRepository>() }
     singleOf(::ParkedMessageOperationDataSource)
     singleOf(::ParkedMessageOperationRepositoryImpl) { bind<ParkedMessageOperationRepository>() }
     singleOf(::ParkedEnvelopeDataSource)

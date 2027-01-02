@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.expenses.presentation.create.model
 
+import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseMoney
 import com.cbgm.sparrow.feature.expenses.presentation.common.mapper.toExpenseAmountLabel
 import com.cbgm.sparrow.feature.media.presentation.model.VisualMediaSelectionUi
@@ -80,7 +81,7 @@ data class ExpenseDraftUi(
         if (participantIds.isEmpty()) return null
         return when (splitMode) {
             ExpenseSplitModeUi.EQUAL ->
-                runCatching { ExpenseMoney.splitEvenly(total, participantIds) }.getOrNull()
+                safeCall(logFailure = false) { ExpenseMoney.splitEvenly(total, participantIds) }.getOrNull()
             ExpenseSplitModeUi.CUSTOM -> {
                 val shares = participantIds.associateWith { id ->
                     customAmounts[id]?.let(::parseAmount) ?: return null
@@ -96,7 +97,7 @@ data class ExpenseDraftUi(
         val baseTotal = baseTotalMinor ?: return null
         return when (splitMode) {
             ExpenseSplitModeUi.EQUAL ->
-                runCatching { ExpenseMoney.splitEvenly(baseTotal, participantIds) }.getOrNull()
+                safeCall(logFailure = false) { ExpenseMoney.splitEvenly(baseTotal, participantIds) }.getOrNull()
             ExpenseSplitModeUi.CUSTOM -> {
                 val rate = rate ?: return null
                 ExpenseMoney.convertShares(shares, baseTotal, currencyCode, baseCurrencyCode, rate)

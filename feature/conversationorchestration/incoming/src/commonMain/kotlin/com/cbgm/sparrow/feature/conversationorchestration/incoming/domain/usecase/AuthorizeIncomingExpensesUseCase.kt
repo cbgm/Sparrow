@@ -6,8 +6,8 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransfer
 import com.cbgm.sparrow.core.base.messagepart.domain.model.PaymentTransferPolicy
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.error.rejectInvalid
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.IncomingExpensePolicy
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.rejectInvalid
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.IncomingExpensePolicy
 import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpenseBoardClosuresUseCase
 import com.cbgm.sparrow.feature.expenses.domain.usecase.ObserveExpensesUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.GetGroupTransportRoutingMembersUseCase

@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.expenses.data.mapper
 
-import com.cbgm.sparrow.feature.expenses.data.model.ExchangeRateDto
-import com.cbgm.sparrow.feature.expenses.data.model.ExchangeRatesCacheDto
+import com.cbgm.sparrow.feature.expenses.data.dto.ExchangeRateDto
+import com.cbgm.sparrow.feature.expenses.data.dto.ExchangeRatesCacheDto
 import com.cbgm.sparrow.feature.expenses.domain.model.ExchangeRates
 import com.cbgm.sparrow.feature.expenses.domain.model.ExpenseCurrencies
 

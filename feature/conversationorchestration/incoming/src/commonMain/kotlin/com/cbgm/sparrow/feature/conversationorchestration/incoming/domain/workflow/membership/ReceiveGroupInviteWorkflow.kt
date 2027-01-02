@@ -4,8 +4,8 @@ import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transit
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.mapper.toInvitationRecord
-import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.policy.GroupInvitationIdentityDisposition
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.GroupInvitationIdentityDisposition
+import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.toInvitationRecord
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.CheckGroupInvitationTargetUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.EvaluateGroupInvitationIdentityUseCase
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.InspectIncomingGroupOfferUseCase
@@ -53,17 +53,17 @@ class ReceiveGroupInviteWorkflow internal constructor(
     @Suppress("LongMethod")
     override suspend fun perform(step: Step): Outcome {
         val context = step.command.context
-        val packet = step.command.packet
+        val invite = step.command.invite
         return when (step) {
             is Step.InspectOffer ->
-                inspectIncomingGroupOffer(context.contactId, packet, context.receivedAtEpochMilliseconds).getOrThrow()
+                inspectIncomingGroupOffer(context.contactId, invite, context.receivedAtEpochMilliseconds).getOrThrow()
                     ?.let(Outcome::OfferValid)
                     ?: Outcome.Dropped
             is Step.CheckRecordable -> checkRecordable(step.offer, context.receivedAtEpochMilliseconds)
             is Step.ReceiveWithoutStaging -> {
                 receiveIncomingGroupMembership(
                     context.contactId,
-                    packet,
+                    invite,
                     context.receivedAtEpochMilliseconds,
                     shouldStage = false
                 ).getOrThrow()
@@ -95,7 +95,7 @@ class ReceiveGroupInviteWorkflow internal constructor(
             is Step.StageOffer -> {
                 receiveIncomingGroupMembership(
                     context.contactId,
-                    packet,
+                    invite,
                     context.receivedAtEpochMilliseconds,
                     shouldStage = true
                 ).getOrThrow()
@@ -114,7 +114,7 @@ class ReceiveGroupInviteWorkflow internal constructor(
                 invitationRecorded(step.ownerKeysChanged)
             }
             is Step.ApplyProfilePicture -> {
-                applyPeerProfilePicture(context.contactId, packet.profilePicture)
+                applyPeerProfilePicture(context.contactId, invite.profilePicture)
                 Outcome.Done
             }
         }

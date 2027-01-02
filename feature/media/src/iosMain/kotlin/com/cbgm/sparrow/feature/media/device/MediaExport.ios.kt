@@ -3,6 +3,7 @@ package com.cbgm.sparrow.feature.media.device
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.cbgm.sparrow.core.util.coroutines.ioDispatcher
+import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.media.domain.model.MediaContentType
 import com.cbgm.sparrow.feature.media.domain.model.MediaExportItem
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -35,7 +36,7 @@ private class IosMediaExporter(
     private val fileSystem: FileSystem
 ) : MediaExporter {
     override suspend fun saveToCameraRoll(media: List<MediaExportItem>): Result<Int> =
-        runCatching {
+        safeSuspendCall(logFailure = false) {
             check(requestAddAccess()) { "Photos access was not granted" }
             media.forEach { item -> save(item) }
             media.size

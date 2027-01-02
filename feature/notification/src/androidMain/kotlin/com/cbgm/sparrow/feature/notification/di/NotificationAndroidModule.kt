@@ -55,8 +55,9 @@ val notificationAndroidModule =
             ConnectionCheckWorker(
                 appContext = androidContext(),
                 workerParameters = parameters.get<WorkerParameters>(),
-                keepAlive = get(),
-                headlessStart = get()
+                holdConnectionKeepAlive = get(),
+                releaseConnectionKeepAlive = get(),
+                headlessStartPort = get()
             )
         }
     }

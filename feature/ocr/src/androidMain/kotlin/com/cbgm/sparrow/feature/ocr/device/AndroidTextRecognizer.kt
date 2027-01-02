@@ -5,7 +5,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import androidx.exifinterface.media.ExifInterface
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.ocr.data.model.RecognizedTextLine
+import com.cbgm.sparrow.feature.ocr.data.dto.RecognizedTextLineDto
 import com.google.android.gms.tasks.Task
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
@@ -28,7 +28,7 @@ internal class AndroidTextRecognizer(
         TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     }
 
-    override suspend fun recognize(localFilePath: String): Result<List<RecognizedTextLine>> =
+    override suspend fun recognize(localFilePath: String): Result<List<RecognizedTextLineDto>> =
         safeSuspendCall {
             val image =
                 withContext(Dispatchers.IO) {
@@ -47,10 +47,10 @@ internal class AndroidTextRecognizer(
         return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 
-    private fun Text.toRecognizedTextLines(): List<RecognizedTextLine> =
+    private fun Text.toRecognizedTextLines(): List<RecognizedTextLineDto> =
         textBlocks.flatMap { block -> block.lines }.mapNotNull { line ->
             val box = line.boundingBox ?: return@mapNotNull null
-            RecognizedTextLine(
+            RecognizedTextLineDto(
                 text = line.text,
                 left = box.left.toFloat(),
                 top = box.top.toFloat(),

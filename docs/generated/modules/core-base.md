@@ -10,12 +10,12 @@ Generated automatically by `./gradlew architectureReport`.
 | Group | `core` |
 | Directory | `core/base` |
 | Build file | `core/base/build.gradle.kts` |
-| Kotlin files | 33 |
-| Production Kotlin files | 23 |
+| Kotlin files | 34 |
+| Production Kotlin files | 24 |
 | Test Kotlin files | 10 |
 | Resource files | 0 |
 | Direct dependencies | 0 |
-| Direct dependents | 13 |
+| Direct dependents | 15 |
 
 ## Source sets
 
@@ -28,6 +28,7 @@ None.
 
 ## Dependents
 
+- [`:core:packet`](../modules/core-packet.md)
 - [`:feature:attachments`](../modules/feature-attachments.md)
 - [`:feature:chats`](../modules/feature-chats.md)
 - [`:feature:conversationorchestration:api`](../modules/feature-conversationorchestration-api.md)
@@ -39,5 +40,6 @@ None.
 - [`:feature:conversationorchestration:message`](../modules/feature-conversationorchestration-message.md)
 - [`:feature:expenses`](../modules/feature-expenses.md)
 - [`:feature:payment`](../modules/feature-payment.md)
+- [`:feature:polls`](../modules/feature-polls.md)
+- [`:feature:share`](../modules/feature-share.md)
 - [`:feature:voice`](../modules/feature-voice.md)
-- [`:protocol`](../modules/protocol.md)

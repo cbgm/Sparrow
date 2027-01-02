@@ -3,16 +3,16 @@ package com.cbgm.sparrow.feature.embedding.data.repository
 import com.cbgm.sparrow.core.util.coroutines.ApplicationCoroutineScope
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
-import com.cbgm.sparrow.feature.embedding.data.model.normalizedPrefix
-import com.cbgm.sparrow.feature.embedding.data.platform.EmbeddingModelLocalDataSource
-import com.cbgm.sparrow.feature.embedding.data.platform.LocalTextEmbedder
-import com.cbgm.sparrow.feature.embedding.data.storage.LocalEmbeddingSettingsStorage
+import com.cbgm.sparrow.feature.embedding.data.datasource.EmbeddingModelLocalDataSource
+import com.cbgm.sparrow.feature.embedding.data.datasource.EmbeddingSettingsLocalDataSource
+import com.cbgm.sparrow.feature.embedding.data.engine.LocalTextEmbedder
 import com.cbgm.sparrow.feature.embedding.domain.model.EmbeddingInputType
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingFeature
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModel
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingModelState
 import com.cbgm.sparrow.feature.embedding.domain.model.LocalEmbeddingState
 import com.cbgm.sparrow.feature.embedding.domain.repository.LocalEmbeddingRepository
+import com.cbgm.sparrow.feature.embedding.domain.rule.normalizedPrefix
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
@@ -22,10 +22,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-class LocalEmbeddingRepositoryImpl(
-    private val settingsDataSource: LocalEmbeddingSettingsStorage,
+internal class LocalEmbeddingRepositoryImpl(
+    private val embeddingSettingsLocalDataSource: EmbeddingSettingsLocalDataSource,
     private val modelDataSource: EmbeddingModelLocalDataSource,
-    private val embedder: LocalTextEmbedder,
+    private val localTextEmbedder: LocalTextEmbedder,
     private val applicationScope: ApplicationCoroutineScope
 ) : LocalEmbeddingRepository {
     private val mutableState = MutableStateFlow(LocalEmbeddingState())
@@ -39,8 +39,8 @@ class LocalEmbeddingRepositoryImpl(
                 val restored =
                     try {
                         LocalEmbeddingState(
-                            semanticSearchEnabled = settingsDataSource.isSemanticSearchEnabled(),
-                            messageSafetyEnabled = settingsDataSource.isMessageSafetyEnabled()
+                            semanticSearchEnabled = embeddingSettingsLocalDataSource.isSemanticSearchEnabled(),
+                            messageSafetyEnabled = embeddingSettingsLocalDataSource.isMessageSafetyEnabled()
                         )
                     } catch (cancellation: CancellationException) {
                         throw cancellation
@@ -60,7 +60,7 @@ class LocalEmbeddingRepositoryImpl(
                 if (!restored.isModelNeeded) {
                     preparationJob?.cancelAndJoin()
                     preparationJob = null
-                    embedder.close()
+                    localTextEmbedder.close()
                     modelDataSource.deleteModel()
                     mutableState.value = restored.copy(modelState = LocalEmbeddingModelState.NotNeeded)
                     return@withLock
@@ -76,8 +76,8 @@ class LocalEmbeddingRepositoryImpl(
         safeSuspendCall {
             lifecycleMutex.withLock {
                 when (feature) {
-                    LocalEmbeddingFeature.MESSAGE_SEARCH -> settingsDataSource.setSemanticSearchEnabled(enabled)
-                    LocalEmbeddingFeature.MESSAGE_SAFETY -> settingsDataSource.setMessageSafetyEnabled(enabled)
+                    LocalEmbeddingFeature.MESSAGE_SEARCH -> embeddingSettingsLocalDataSource.setSemanticSearchEnabled(enabled)
+                    LocalEmbeddingFeature.MESSAGE_SAFETY -> embeddingSettingsLocalDataSource.setMessageSafetyEnabled(enabled)
                 }
 
                 val current = mutableState.value
@@ -91,7 +91,7 @@ class LocalEmbeddingRepositoryImpl(
                 if (!updated.isModelNeeded) {
                     preparationJob?.cancelAndJoin()
                     preparationJob = null
-                    embedder.close()
+                    localTextEmbedder.close()
                     modelDataSource.deleteModel()
                     mutableState.value = updated.copy(modelState = LocalEmbeddingModelState.NotNeeded)
                     return@withLock
@@ -137,12 +137,12 @@ class LocalEmbeddingRepositoryImpl(
         dimensions: Int
     ): Result<FloatArray> =
         safeSuspendCall(logFailure = false) {
-            embedder.embed(text = text, inputType = inputType).normalizedPrefix(dimensions)
+            localTextEmbedder.embed(text = text, inputType = inputType).normalizedPrefix(dimensions)
         }
 
     private suspend fun validateEmbedder() {
         val embedding =
-            embedder.embed(
+            localTextEmbedder.embed(
                 text = "local embedding readiness check",
                 inputType = EmbeddingInputType.QUERY
             )

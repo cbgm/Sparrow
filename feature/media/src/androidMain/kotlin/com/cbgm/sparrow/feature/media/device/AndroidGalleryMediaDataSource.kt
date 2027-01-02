@@ -9,7 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Reads a granted `content://` image or video URI. */
-class AndroidGalleryMediaDataSource(
+internal class AndroidGalleryMediaDataSource(
     private val context: Context
 ) : GalleryMediaDataSource {
     override suspend fun read(

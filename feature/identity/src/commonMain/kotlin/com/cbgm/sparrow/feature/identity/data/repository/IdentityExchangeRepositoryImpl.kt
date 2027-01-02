@@ -1,11 +1,15 @@
 package com.cbgm.sparrow.feature.identity.data.repository
 
+import com.cbgm.sparrow.core.packet.IdentityAcknowledgementPacket
+import com.cbgm.sparrow.core.packet.IdentityPacket
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.profile.ProfilePictureMetadata
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.identity.data.datasource.IdentityExchangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.ManualIdentityExchangeDataSource
 import com.cbgm.sparrow.feature.identity.data.datasource.RemoteIdentityDataSource
-import com.cbgm.sparrow.feature.identity.data.model.IdentityAcceptanceReviewRequiredDtoException
-import com.cbgm.sparrow.feature.identity.domain.error.IdentityAcceptanceRequiresReviewException
+import com.cbgm.sparrow.feature.identity.data.dto.IdentityAcceptanceReviewRequiredDtoException
+import com.cbgm.sparrow.feature.identity.domain.model.IdentityAcceptanceRequiresReviewException
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchange
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeAcceptance
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeBinding
@@ -15,11 +19,8 @@ import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeReady
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityHandshakeState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityPeerState
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityResult
+import com.cbgm.sparrow.feature.identity.domain.model.InviteOutboxState
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
-import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
-import com.cbgm.sparrow.protocol.packet.IdentityPacket
-import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 
 internal class IdentityExchangeRepositoryImpl(
@@ -63,8 +64,16 @@ internal class IdentityExchangeRepositoryImpl(
             remoteIdentityDataSource.ensureSigningIdentityMatches(peerId, signingPublicKey)
         }
 
-    override suspend fun start(peerId: String, invitationSenderLabel: String, profilePicture: ProfilePictureMetadata): Result<IdentityExchange?> =
-        dataSource.start(peerId, invitationSenderLabel, profilePicture)
+    override suspend fun findActiveInvitePacketId(peerId: String): Result<String?> =
+        dataSource.findActiveInvitePacketId(peerId)
+
+    override suspend fun start(
+        peerId: String,
+        invitationSenderLabel: String,
+        profilePicture: ProfilePictureMetadata,
+        activeInviteOutboxState: InviteOutboxState?
+    ): Result<IdentityExchange?> =
+        dataSource.start(peerId, invitationSenderLabel, profilePicture, activeInviteOutboxState)
 
     override suspend fun startManual(peerId: String): Result<Unit> = dataSource.startManual(peerId)
 
