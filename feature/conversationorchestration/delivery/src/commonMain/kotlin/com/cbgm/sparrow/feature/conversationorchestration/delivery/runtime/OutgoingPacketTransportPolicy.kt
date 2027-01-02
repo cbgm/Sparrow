@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime
 
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.core.util.result.safeCall
 import com.cbgm.sparrow.feature.contacts.domain.model.Contact
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
@@ -29,7 +30,6 @@ import com.cbgm.sparrow.protocol.packet.IndicatorPacket
 import com.cbgm.sparrow.protocol.packet.MailboxRoutePacket
 import com.cbgm.sparrow.protocol.packet.OperationMessagePacket
 import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 class OutgoingPacketTransportPolicy {
     fun resolve(

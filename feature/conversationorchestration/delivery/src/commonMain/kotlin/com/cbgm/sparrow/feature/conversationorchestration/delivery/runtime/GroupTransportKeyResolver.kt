@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime
 
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.feature.conversationorchestration.delivery.domain.usecase.FindGroupIdForMessageUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.ResolveGroupTransportEncryptionPublicKeyUseCase
 import com.cbgm.sparrow.protocol.packet.DeliveryReceiptPacket
@@ -23,7 +24,6 @@ import com.cbgm.sparrow.protocol.packet.GroupVerificationReceiptPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotRequestPacket
 import com.cbgm.sparrow.protocol.packet.ReadReceiptPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 class GroupTransportKeyResolver(
     private val findGroupIdForMessage: FindGroupIdForMessageUseCase,

@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime
 
 import com.cbgm.sparrow.core.base.messagepart.data.dto.TextDto
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

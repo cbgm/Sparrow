@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase
 
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
 import com.cbgm.sparrow.feature.contacts.domain.model.MailboxContactFacts
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactTransportRepository
@@ -28,7 +29,6 @@ import com.cbgm.sparrow.feature.identity.domain.repository.PendingRemoteIdentity
 import com.cbgm.sparrow.feature.identity.domain.usecase.GetIdentityPeerStateUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.FindGroupCurrentEpochUseCase
 import com.cbgm.sparrow.feature.membership.domain.usecase.WasGroupMembershipDeletedUseCase
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket

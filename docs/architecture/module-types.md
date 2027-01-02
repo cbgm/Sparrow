@@ -16,7 +16,10 @@ The current `settings.gradle.kts` declares 58 modules.
 - `:core:util` — cross-cutting utilities.
 - `:core:crypto` — crypto implementations/providers.
 - `:core:ui` — reusable UI/theme/navigation primitives.
-- `:protocol` — application packets, codecs and operation-message contracts.
+- `:core:packet` — the wire base every packet module shares: `SparrowPacket`, `ProtocolVersion`,
+  `IncomingPacketContext`, `PacketCodec` and the packet JSON. Each module that owns packets registers them
+  through `PacketSerializers`.
+- `:protocol` — the packets and contracts not yet moved to their owning modules (being broken up).
 
 ## Data
 

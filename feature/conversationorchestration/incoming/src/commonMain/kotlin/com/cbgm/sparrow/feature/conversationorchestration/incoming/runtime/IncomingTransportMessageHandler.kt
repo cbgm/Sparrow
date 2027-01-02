@@ -5,12 +5,12 @@ import com.cbgm.sparrow.core.crypto.error.SignatureVerificationException
 import com.cbgm.sparrow.core.crypto.transport.DecodedTransportMessage
 import com.cbgm.sparrow.core.crypto.transport.IncomingTransportMessageDecoder
 import com.cbgm.sparrow.core.crypto.transport.TransportEncryptionMode
+import com.cbgm.sparrow.core.packet.PacketCodec
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command.IncomingCommand
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.usecase.StoreUnreadableMessageUseCase
 import com.cbgm.sparrow.feature.messaging.domain.model.IncomingMessageRejectedException
-import com.cbgm.sparrow.protocol.codec.PacketCodec
 
 /**
  * Transport boundary for incoming messages: decrypts and decodes, then hands every readable packet to the

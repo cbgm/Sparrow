@@ -2,10 +2,10 @@ package com.cbgm.sparrow.protocol.invitation
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.core.packet.ProtocolVersion
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.protocol.packet.ContactInvitePacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
-import com.cbgm.sparrow.protocol.version.ProtocolVersion
 
 /** Verifies signed invitation wire fields before any peer reconciliation or feature state change. */
 class ContactInvitationRequestProtocol(

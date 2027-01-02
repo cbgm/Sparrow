@@ -11,6 +11,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.core.base)
+            api(projects.core.packet)
             implementation(projects.core.util)
             implementation(projects.core.crypto)
             api(projects.feature.messaging)

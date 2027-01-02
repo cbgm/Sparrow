@@ -1,9 +1,9 @@
 package com.cbgm.sparrow.feature.identity.domain.usecase
 
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeOffer
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityExchangeRepository
 import com.cbgm.sparrow.feature.messaging.domain.usecase.RevokeContactMailboxesUseCase
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 
 class ReceiveIdentityExchangeUseCase(

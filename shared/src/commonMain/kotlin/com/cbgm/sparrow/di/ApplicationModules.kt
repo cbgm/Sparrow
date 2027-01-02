@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.di
 
 import com.cbgm.sparrow.core.crypto.di.cryptoModule
+import com.cbgm.sparrow.core.packet.di.packetModule
 import com.cbgm.sparrow.core.ui.di.coreUiModule
 import com.cbgm.sparrow.feature.applock.di.appLockModule
 import com.cbgm.sparrow.feature.attachments.di.attachmentsModule
@@ -46,6 +47,7 @@ internal val commonApplicationModules: List<Module> =
     listOf(
         cryptoModule,
         embeddingModule,
+        packetModule,
         protocolModule,
         coreUiModule,
         appLockModule,

@@ -1,11 +1,11 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime
 
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.messaging.domain.model.MessagingIndicator
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.IndicatorPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 /** Shows an indicator that arrived in a mailbox; one sent too long ago would show a state that is over. */
 class IndicatorPacketHandler(

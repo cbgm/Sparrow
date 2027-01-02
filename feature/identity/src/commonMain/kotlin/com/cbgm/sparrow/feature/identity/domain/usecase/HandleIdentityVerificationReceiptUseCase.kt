@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.identity.domain.usecase
 
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
 import com.cbgm.sparrow.feature.identity.domain.repository.IdentityVerificationRepository
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.ContactVerificationReceiptPacket
 
 class HandleIdentityVerificationReceiptUseCase(

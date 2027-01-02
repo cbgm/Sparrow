@@ -1,11 +1,11 @@
 package com.cbgm.sparrow.feature.identity.data.datasource
 
+import com.cbgm.sparrow.core.packet.PacketCodec
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
 import com.cbgm.sparrow.data.database.dao.PendingIdentityPacketDao
 import com.cbgm.sparrow.data.database.entity.PendingIdentityPacketEntity
-import com.cbgm.sparrow.protocol.codec.PacketCodec
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 import kotlinx.coroutines.flow.Flow
 
 internal class PendingIdentityPacketLocalDataSource(

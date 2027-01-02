@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.runtime
 
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.feature.conversationorchestration.engine.runner.WorkflowEngine
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.ReceivedPacket
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule.toGroupCommand
@@ -19,7 +20,6 @@ import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationReceiptPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotRequestPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 /** Starts the one workflow that handles a packet of a group conversation. */
 class GroupPacketDispatcher internal constructor(

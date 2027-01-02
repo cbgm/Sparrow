@@ -1,10 +1,9 @@
-package com.cbgm.sparrow.protocol.handler
+package com.cbgm.sparrow.core.packet
 
 /**
  * Metadata belonging to a received protocol packet.
  *
- * The protocol module deliberately stores transport mode as a String
- * so core:protocol does not depend on core:crypto.
+ * The transport mode is a String so core:packet does not depend on core:crypto.
  */
 data class IncomingPacketContext(
     val contactId: String,

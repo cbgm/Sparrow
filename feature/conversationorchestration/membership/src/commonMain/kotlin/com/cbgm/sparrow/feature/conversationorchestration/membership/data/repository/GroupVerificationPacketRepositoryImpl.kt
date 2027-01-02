@@ -1,6 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.data.repository
 
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.core.packet.ProtocolVersion
 import com.cbgm.sparrow.core.util.id.IdGenerator
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.core.util.time.SystemClock
@@ -14,7 +15,6 @@ import com.cbgm.sparrow.feature.membership.domain.model.GroupVerificationMemberK
 import com.cbgm.sparrow.protocol.packet.GroupVerificationReceiptPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotRequestPacket
-import com.cbgm.sparrow.protocol.version.ProtocolVersion
 
 internal class GroupVerificationPacketRepositoryImpl(
     private val detachedSignatureCrypto: DetachedSignatureCrypto,

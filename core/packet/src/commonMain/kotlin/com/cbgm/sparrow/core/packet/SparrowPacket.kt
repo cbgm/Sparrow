@@ -1,9 +1,7 @@
-package com.cbgm.sparrow.protocol.packet
+package com.cbgm.sparrow.core.packet
 
-import kotlinx.serialization.Serializable
-
-@Serializable
-sealed interface SparrowPacket {
+/** A packet on the wire; every module that owns packets registers them through [PacketSerializers]. */
+interface SparrowPacket {
     /**
      * Unique identifier for deduplication, acknowledgements,
      * tracing and replay protection.

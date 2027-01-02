@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule
 
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.protocol.packet.GroupAvatarUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupChatMessagePacket
 import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
@@ -14,7 +15,6 @@ import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationReceiptPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotRequestPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 /**
  * Which group epoch must be installed before a group packet can be handled. Live and mailbox copies overtake

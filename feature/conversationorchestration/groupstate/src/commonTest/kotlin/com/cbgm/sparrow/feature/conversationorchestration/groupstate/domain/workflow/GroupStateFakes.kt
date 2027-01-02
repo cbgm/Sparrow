@@ -5,6 +5,9 @@ import com.cbgm.sparrow.core.base.messagepart.domain.model.ExpenseBoardClosed
 import com.cbgm.sparrow.core.base.messagepart.domain.model.MessagePart
 import com.cbgm.sparrow.core.crypto.key.LocalEncryptionKeyPair
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
+import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
+import com.cbgm.sparrow.core.packet.SparrowPacket
+import com.cbgm.sparrow.core.packet.createPacketJson
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentMessageContext
 import com.cbgm.sparrow.feature.attachments.domain.model.AttachmentStorageSummary
 import com.cbgm.sparrow.feature.attachments.domain.model.CurrentLocation
@@ -68,8 +71,7 @@ import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEven
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DownloadBlobUseCase
-import com.cbgm.sparrow.protocol.codec.KotlinxPacketCodec
-import com.cbgm.sparrow.protocol.codec.createProtocolJson
+import com.cbgm.sparrow.protocol.codec.ProtocolPacketSerializers
 import com.cbgm.sparrow.protocol.packet.GroupConversationDeletedPacket
 import com.cbgm.sparrow.protocol.packet.GroupLeaveRequestPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberActivatedPacket
@@ -79,7 +81,6 @@ import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
 import com.cbgm.sparrow.protocol.packet.GroupPinUpdatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupReadyAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.GroupTitleUpdatedPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -97,7 +98,7 @@ internal class FakeOutbox : ProtocolOutbox {
     val enqueued = mutableListOf<Pair<String, SparrowPacket>>()
 
     override suspend fun enqueue(contactId: String, packetId: String, encodedPacket: ByteArray): Result<ProtocolOutboxItem> {
-        val packet = KotlinxPacketCodec(createProtocolJson()).decode(encodedPacket).getOrThrow()
+        val packet = KotlinxPacketCodec(createPacketJson(listOf(ProtocolPacketSerializers))).decode(encodedPacket).getOrThrow()
         if (failures > 0) {
             failures--
             return Result.failure(IllegalStateException("Outbox is not available"))

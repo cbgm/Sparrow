@@ -116,6 +116,7 @@ kotlin {
             implementation(projects.data.datastore)
             implementation(projects.feature.embedding)
             implementation(projects.core.crypto)
+            implementation(projects.core.packet)
             implementation(projects.protocol)
             implementation(projects.core.ui)
             implementation(projects.navigation)

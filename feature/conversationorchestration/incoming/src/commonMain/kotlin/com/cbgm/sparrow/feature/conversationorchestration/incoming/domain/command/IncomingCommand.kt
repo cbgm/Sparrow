@@ -1,8 +1,9 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.command
 
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowCommand
 import com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.model.OperationConversation
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.message.MessageOperation
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import com.cbgm.sparrow.protocol.packet.ContactInviteAcceptedPacket
@@ -33,7 +34,6 @@ import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotRequestPacket
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
 import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 /**
  * Every incoming packet job orchestration starts internally, from a runtime observer or another workflow.

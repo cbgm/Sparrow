@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.usecase
 
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
 import com.cbgm.sparrow.protocol.codec.invoke
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 /**
  * Writes one packet per recipient to the outbox. A failed recipient does not stop the others;

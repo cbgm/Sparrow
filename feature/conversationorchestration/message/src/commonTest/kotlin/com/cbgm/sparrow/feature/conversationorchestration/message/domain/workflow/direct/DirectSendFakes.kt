@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.message.domain.workflow.direct
 
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
 import com.cbgm.sparrow.feature.attachments.domain.usecase.DownloadAttachmentUseCase
 import com.cbgm.sparrow.feature.attachments.domain.usecase.PersistOutgoingAttachmentsUseCase
 import com.cbgm.sparrow.feature.contacts.domain.repository.ContactBlocklistRepository
@@ -54,7 +55,6 @@ import com.cbgm.sparrow.feature.invite.domain.model.InvitationResultAction
 import com.cbgm.sparrow.feature.invite.domain.repository.InvitationRepository
 import com.cbgm.sparrow.feature.invite.domain.usecase.ObserveInvitationLifecycleStatusUseCase
 import com.cbgm.sparrow.feature.messaging.domain.usecase.DownloadBlobUseCase
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata

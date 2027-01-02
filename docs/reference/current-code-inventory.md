@@ -3,7 +3,7 @@
 Source-derived declaration inventory of the source tree on **2026-11-25**.
 
 - Kotlin files scanned: **2821**
-- Declarations detected: **5409**
+- Declarations detected: **5405**
 - Included Gradle modules: **57**
 
 ## Declarations by module
@@ -4403,9 +4403,7 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 |---|---|---|---|
 | `GroupAvatarMetadata` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/avatar/GroupAvatarMetadata.kt` |
 | `GroupAvatarPayload` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/avatar/GroupAvatarMetadata.kt` |
-| `KotlinxPacketCodec` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/codec/KotlinxPacketCodec.kt` |
-| `PacketCodec` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/codec/PacketCodec.kt` |
-| `IncomingPacketContext` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/handler/IncomingPacketContext.kt` |
+| `ProtocolPacketSerializers` | object | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/codec/ProtocolPacketSerializers.kt` |
 | `ContactInvitationDeclineProtocol` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationDeclineProtocol.kt` |
 | `ContactInvitationHandshakeProtocol` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationHandshakeProtocol.kt` |
 | `ContactInvitationPayloadEncoder` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/invitation/ContactInvitationPayloadEncoder.kt` |
@@ -4461,10 +4459,8 @@ Source-derived declaration inventory of the source tree on **2026-11-25**.
 | `OperationMessagePacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/OperationMessagePacket.kt` |
 | `PhoneNumberChangedPacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/PhoneNumberChangedPacket.kt` |
 | `ReadReceiptPacket` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/ReadReceiptPacket.kt` |
-| `SparrowPacket` | interface | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/packet/SparrowPacket.kt` |
 | `ProfilePictureMetadata` | data class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/profile/ProfilePictureMetadata.kt` |
 | `ProfilePicturePayload` | class | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/profile/ProfilePictureMetadata.kt` |
-| `ProtocolVersion` | object | `commonMain` | `protocol/src/commonMain/kotlin/com/cbgm/sparrow/protocol/version/ProtocolVersion.kt` |
 | `GroupAvatarPacketCodecTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/avatar/GroupAvatarPacketCodecTest.kt` |
 | `ContactInvitationPacketCodecTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/codec/ContactInvitationPacketCodecTest.kt` |
 | `GroupChatMessagePacketCodecTest` | class | `commonTest` | `protocol/src/commonTest/kotlin/com/cbgm/sparrow/protocol/codec/GroupChatMessagePacketCodecTest.kt` |

@@ -1,4 +1,4 @@
-package com.cbgm.sparrow.protocol.version
+package com.cbgm.sparrow.core.packet
 
 object ProtocolVersion {
     const val CURRENT: Int = 1

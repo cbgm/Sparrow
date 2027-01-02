@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.protocol.message
 
 import com.cbgm.sparrow.core.base.messagepart.data.dto.TextDto
-import com.cbgm.sparrow.protocol.codec.createProtocolJson
+import com.cbgm.sparrow.core.packet.createProtocolJson
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

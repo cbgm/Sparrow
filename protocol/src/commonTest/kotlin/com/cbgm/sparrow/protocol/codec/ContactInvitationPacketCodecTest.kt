@@ -1,18 +1,21 @@
 package com.cbgm.sparrow.protocol.codec
 
+import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
+import com.cbgm.sparrow.core.packet.SparrowPacket
+import com.cbgm.sparrow.core.packet.createPacketJson
+import com.cbgm.sparrow.protocol.codec.ProtocolPacketSerializers
 import com.cbgm.sparrow.protocol.packet.ContactInviteAcceptedPacket
 import com.cbgm.sparrow.protocol.packet.ContactInviteDeclinedPacket
 import com.cbgm.sparrow.protocol.packet.ContactInvitePacket
 import com.cbgm.sparrow.protocol.packet.ContactReadyPacket
 import com.cbgm.sparrow.protocol.packet.ContactVerificationReceiptPacket
 import com.cbgm.sparrow.protocol.packet.DirectChatAuthorizationRevokedPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 class ContactInvitationPacketCodecTest {
-    private val codec = KotlinxPacketCodec(json = createProtocolJson())
+    private val codec = KotlinxPacketCodec(createPacketJson(listOf(ProtocolPacketSerializers)))
 
     @Test
     fun contactInviteRoundTrip() {

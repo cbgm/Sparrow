@@ -1,8 +1,8 @@
 package com.cbgm.sparrow.protocol.di
 
-import com.cbgm.sparrow.protocol.codec.KotlinxPacketCodec
-import com.cbgm.sparrow.protocol.codec.PacketCodec
-import com.cbgm.sparrow.protocol.codec.createProtocolJson
+import com.cbgm.sparrow.core.packet.PacketSerializers
+import com.cbgm.sparrow.core.packet.createProtocolJson
+import com.cbgm.sparrow.protocol.codec.ProtocolPacketSerializers
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationDeclineProtocol
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationHandshakeProtocol
 import com.cbgm.sparrow.protocol.invitation.ContactInvitationPayloadEncoder
@@ -11,6 +11,7 @@ import com.cbgm.sparrow.protocol.message.GroupMessageContentCodec
 import com.cbgm.sparrow.protocol.message.OperationMessageCodec
 import com.cbgm.sparrow.protocol.packet.GroupProtocolPayloadEncoder
 import kotlinx.serialization.json.Json
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 val protocolModule =
@@ -32,7 +33,5 @@ val protocolModule =
             OperationMessageCodec(json = get())
         }
 
-        single<PacketCodec> {
-            KotlinxPacketCodec(json = get())
-        }
+        single<PacketSerializers>(named("protocolPackets")) { ProtocolPacketSerializers }
     }

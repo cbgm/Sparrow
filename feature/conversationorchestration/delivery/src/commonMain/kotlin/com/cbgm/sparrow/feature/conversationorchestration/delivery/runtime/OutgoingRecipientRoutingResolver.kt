@@ -1,5 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.delivery.runtime
 
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactBootstrapRoutingIdUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactInvitationRoutingIdUseCase
 import com.cbgm.sparrow.feature.contacts.domain.usecase.ResolveContactTransportRoutingIdUseCase
@@ -28,7 +29,6 @@ import com.cbgm.sparrow.protocol.packet.GroupVerificationReceiptPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotPacket
 import com.cbgm.sparrow.protocol.packet.GroupVerificationSnapshotRequestPacket
 import com.cbgm.sparrow.protocol.packet.ReadReceiptPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 
 class OutgoingRecipientRoutingResolver(
     private val resolveContactRoutingId: ResolveContactTransportRoutingIdUseCase,

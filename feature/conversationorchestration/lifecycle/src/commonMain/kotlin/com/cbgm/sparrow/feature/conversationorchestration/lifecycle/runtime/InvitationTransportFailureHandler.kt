@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.runtime
 
+import com.cbgm.sparrow.core.packet.PacketCodec
 import com.cbgm.sparrow.core.util.logging.SparrowLog
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.feature.invite.domain.model.InvitationPayloadType
 import com.cbgm.sparrow.feature.invite.domain.usecase.MarkInvitationTransportFailedUseCase
-import com.cbgm.sparrow.protocol.codec.PacketCodec
 import com.cbgm.sparrow.protocol.packet.ContactInvitePacket
 import com.cbgm.sparrow.protocol.packet.GroupInvitePacket
 

@@ -1,8 +1,9 @@
 package com.cbgm.sparrow.protocol.packet
 
 import com.cbgm.sparrow.core.base.serialization.ByteArrayAsBase64Serializer
+import com.cbgm.sparrow.core.packet.ProtocolVersion
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
-import com.cbgm.sparrow.protocol.version.ProtocolVersion
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

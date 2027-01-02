@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.identity.domain.repository
 
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.ContactVerificationReceiptPacket
 
 interface IdentityVerificationRepository {

@@ -1,8 +1,7 @@
-package com.cbgm.sparrow.protocol.codec
+package com.cbgm.sparrow.core.packet
 
 import com.cbgm.sparrow.core.util.result.safeCall
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
-import com.cbgm.sparrow.protocol.version.ProtocolVersion
+import kotlinx.serialization.PolymorphicSerializer
 import kotlinx.serialization.json.Json
 
 class KotlinxPacketCodec(
@@ -16,7 +15,7 @@ class KotlinxPacketCodec(
 
             json
                 .encodeToString(
-                    serializer = SparrowPacket.serializer(),
+                    serializer = PolymorphicSerializer(SparrowPacket::class),
                     value = packet
                 ).encodeToByteArray()
         }
@@ -31,7 +30,7 @@ class KotlinxPacketCodec(
 
             val packet =
                 json.decodeFromString(
-                    deserializer = SparrowPacket.serializer(),
+                    deserializer = PolymorphicSerializer(SparrowPacket::class),
                     string = encodedText
                 )
 

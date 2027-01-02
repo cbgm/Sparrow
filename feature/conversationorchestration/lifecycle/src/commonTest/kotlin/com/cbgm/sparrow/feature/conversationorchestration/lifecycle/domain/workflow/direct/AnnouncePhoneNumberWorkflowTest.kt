@@ -1,5 +1,9 @@
 package com.cbgm.sparrow.feature.conversationorchestration.lifecycle.domain.workflow.direct
 
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
+import com.cbgm.sparrow.core.packet.SparrowPacket
+import com.cbgm.sparrow.core.packet.createPacketJson
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.Transition
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStateMachine
 import com.cbgm.sparrow.feature.conversationorchestration.engine.machine.WorkflowStep
@@ -31,13 +35,10 @@ import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxFailureEven
 import com.cbgm.sparrow.feature.messaging.domain.model.ProtocolOutboxItem
 import com.cbgm.sparrow.feature.messaging.domain.repository.ProtocolOutbox
 import com.cbgm.sparrow.feature.messaging.domain.usecase.EnqueueProtocolPacketUseCase
-import com.cbgm.sparrow.protocol.codec.KotlinxPacketCodec
-import com.cbgm.sparrow.protocol.codec.createProtocolJson
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
+import com.cbgm.sparrow.protocol.codec.ProtocolPacketSerializers
 import com.cbgm.sparrow.protocol.packet.IdentityAcknowledgementPacket
 import com.cbgm.sparrow.protocol.packet.IdentityPacket
 import com.cbgm.sparrow.protocol.packet.PhoneNumberChangedPacket
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -306,7 +307,7 @@ class AnnouncePhoneNumberWorkflowTest {
         val failingContactIds = mutableSetOf<String>()
 
         override suspend fun enqueue(contactId: String, packetId: String, encodedPacket: ByteArray): Result<ProtocolOutboxItem> {
-            val packet = KotlinxPacketCodec(createProtocolJson()).decode(encodedPacket).getOrThrow()
+            val packet = KotlinxPacketCodec(createPacketJson(listOf(ProtocolPacketSerializers))).decode(encodedPacket).getOrThrow()
             if (contactId in failingContactIds) return Result.failure(IllegalStateException("outbox is full"))
             enqueued += contactId to packet
             return Result.success(

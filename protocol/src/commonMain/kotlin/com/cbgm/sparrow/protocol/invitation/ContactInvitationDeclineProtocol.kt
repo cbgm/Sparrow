@@ -2,9 +2,9 @@ package com.cbgm.sparrow.protocol.invitation
 
 import com.cbgm.sparrow.core.crypto.key.LocalSigningKeyPair
 import com.cbgm.sparrow.core.crypto.signature.DetachedSignatureCrypto
+import com.cbgm.sparrow.core.packet.ProtocolVersion
 import com.cbgm.sparrow.core.util.result.safeSuspendCall
 import com.cbgm.sparrow.protocol.packet.ContactInviteDeclinedPacket
-import com.cbgm.sparrow.protocol.version.ProtocolVersion
 
 /** Only signed contact-invitation decline wire data; never modifies invitation or identity state. */
 class ContactInvitationDeclineProtocol(

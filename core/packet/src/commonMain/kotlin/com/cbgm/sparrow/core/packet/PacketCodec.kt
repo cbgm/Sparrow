@@ -1,6 +1,4 @@
-package com.cbgm.sparrow.protocol.codec
-
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
+package com.cbgm.sparrow.core.packet
 
 interface PacketCodec {
     fun encode(packet: SparrowPacket): Result<ByteArray>

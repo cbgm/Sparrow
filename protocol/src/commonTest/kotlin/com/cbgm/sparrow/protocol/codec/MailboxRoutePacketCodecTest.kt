@@ -1,5 +1,8 @@
 package com.cbgm.sparrow.protocol.codec
 
+import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
+import com.cbgm.sparrow.core.packet.createPacketJson
+import com.cbgm.sparrow.protocol.codec.ProtocolPacketSerializers
 import com.cbgm.sparrow.protocol.packet.MailboxDeliveryRouteDto
 import com.cbgm.sparrow.protocol.packet.MailboxRoutePacket
 import kotlin.test.Test
@@ -24,7 +27,7 @@ class MailboxRoutePacketCodecTest {
                         identitySignature = byteArrayOf(4, 5, 6)
                     )
             )
-        val codec = KotlinxPacketCodec(createProtocolJson())
+        val codec = KotlinxPacketCodec(createPacketJson(listOf(ProtocolPacketSerializers)))
 
         val decoded = codec.decode(codec.encode(packet).getOrThrow()).getOrThrow() as MailboxRoutePacket
 

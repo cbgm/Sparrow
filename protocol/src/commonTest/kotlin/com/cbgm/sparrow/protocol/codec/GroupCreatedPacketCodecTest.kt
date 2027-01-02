@@ -1,5 +1,8 @@
 package com.cbgm.sparrow.protocol.codec
 
+import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
+import com.cbgm.sparrow.core.packet.createPacketJson
+import com.cbgm.sparrow.protocol.codec.ProtocolPacketSerializers
 import com.cbgm.sparrow.protocol.packet.GroupCreatedPacket
 import com.cbgm.sparrow.protocol.packet.GroupMemberPayload
 import com.cbgm.sparrow.protocol.packet.GroupMemberRemovedPacket
@@ -10,7 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 class GroupCreatedPacketCodecTest {
-    private val codec = KotlinxPacketCodec(json = createProtocolJson())
+    private val codec = KotlinxPacketCodec(createPacketJson(listOf(ProtocolPacketSerializers)))
 
     @Test
     fun secureGroupCreatedPacketRoundTrip() {

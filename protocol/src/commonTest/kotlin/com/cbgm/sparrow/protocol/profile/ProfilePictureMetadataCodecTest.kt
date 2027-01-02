@@ -1,8 +1,9 @@
 package com.cbgm.sparrow.protocol.profile
 
 import com.cbgm.sparrow.core.base.messagepart.data.dto.TextDto
-import com.cbgm.sparrow.protocol.codec.KotlinxPacketCodec
-import com.cbgm.sparrow.protocol.codec.createProtocolJson
+import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
+import com.cbgm.sparrow.core.packet.createPacketJson
+import com.cbgm.sparrow.protocol.codec.ProtocolPacketSerializers
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -10,7 +11,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 class ProfilePictureMetadataCodecTest {
-    private val codec = KotlinxPacketCodec(createProtocolJson())
+    private val codec = KotlinxPacketCodec(createPacketJson(listOf(ProtocolPacketSerializers)))
 
     @Test
     fun chatMessageProfilePictureRoundTrips() {

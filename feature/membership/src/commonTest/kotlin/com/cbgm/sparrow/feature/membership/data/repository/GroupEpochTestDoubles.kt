@@ -1,10 +1,10 @@
 package com.cbgm.sparrow.feature.membership.data.repository
 
+import com.cbgm.sparrow.core.packet.PacketCodec
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.data.database.dao.PendingGroupPacketDao
 import com.cbgm.sparrow.data.database.entity.PendingGroupPacketEntity
 import com.cbgm.sparrow.data.database.transaction.DatabaseTransactionRunner
-import com.cbgm.sparrow.protocol.codec.PacketCodec
-import com.cbgm.sparrow.protocol.packet.SparrowPacket
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 

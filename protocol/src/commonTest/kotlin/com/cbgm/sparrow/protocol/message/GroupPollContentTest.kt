@@ -5,7 +5,7 @@ import com.cbgm.sparrow.core.base.messagepart.data.dto.ImageDto
 import com.cbgm.sparrow.core.base.messagepart.data.dto.PollDto
 import com.cbgm.sparrow.core.base.messagepart.data.dto.PollOptionDto
 import com.cbgm.sparrow.core.base.messagepart.data.dto.TextDto
-import com.cbgm.sparrow.protocol.codec.createProtocolJson
+import com.cbgm.sparrow.core.packet.createProtocolJson
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
 import kotlin.test.Test
 import kotlin.test.assertEquals

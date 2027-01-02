@@ -1,7 +1,8 @@
 package com.cbgm.sparrow.protocol.avatar
 
-import com.cbgm.sparrow.protocol.codec.KotlinxPacketCodec
-import com.cbgm.sparrow.protocol.codec.createProtocolJson
+import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
+import com.cbgm.sparrow.core.packet.createPacketJson
+import com.cbgm.sparrow.protocol.codec.ProtocolPacketSerializers
 import com.cbgm.sparrow.protocol.packet.GroupAvatarUpdatedPacket
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -9,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 class GroupAvatarPacketCodecTest {
-    private val codec = KotlinxPacketCodec(createProtocolJson())
+    private val codec = KotlinxPacketCodec(createPacketJson(listOf(ProtocolPacketSerializers)))
 
     @Test
     fun groupAvatarUpdateRoundTrips() {

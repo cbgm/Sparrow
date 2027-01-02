@@ -1,9 +1,10 @@
 package com.cbgm.sparrow.protocol.packet
 
 import com.cbgm.sparrow.core.base.messagepart.data.dto.MessagePartDto
+import com.cbgm.sparrow.core.packet.ProtocolVersion
+import com.cbgm.sparrow.core.packet.SparrowPacket
 import com.cbgm.sparrow.protocol.messagepart.requireValidWireMessageParts
 import com.cbgm.sparrow.protocol.profile.ProfilePictureMetadata
-import com.cbgm.sparrow.protocol.version.ProtocolVersion
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName

@@ -1,7 +1,7 @@
 package com.cbgm.sparrow.feature.conversationorchestration.incoming.domain.rule
 
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
 import com.cbgm.sparrow.feature.identity.domain.model.IdentityExchangeBinding
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
 import com.cbgm.sparrow.protocol.packet.DirectChatAuthorizationRevokedPacket
 
 /** A revocation signed by an unrecognized key cannot revoke the stored identity's exchange.

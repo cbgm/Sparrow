@@ -1,6 +1,6 @@
 package com.cbgm.sparrow.feature.conversationorchestration.membership.domain.rule
 
-import com.cbgm.sparrow.protocol.handler.IncomingPacketContext
+import com.cbgm.sparrow.core.packet.IncomingPacketContext
 
 /** Transport rules every incoming group verification packet must satisfy. */
 object GroupVerificationPacketPolicy {

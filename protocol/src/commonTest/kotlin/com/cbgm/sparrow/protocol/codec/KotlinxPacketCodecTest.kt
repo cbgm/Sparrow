@@ -3,6 +3,9 @@ package com.cbgm.sparrow.protocol.codec
 import com.cbgm.sparrow.core.base.blob.data.dto.EncryptedBlobReferenceDto
 import com.cbgm.sparrow.core.base.messagepart.data.dto.ImageDto
 import com.cbgm.sparrow.core.base.messagepart.data.dto.TextDto
+import com.cbgm.sparrow.core.packet.KotlinxPacketCodec
+import com.cbgm.sparrow.core.packet.createPacketJson
+import com.cbgm.sparrow.protocol.codec.ProtocolPacketSerializers
 import com.cbgm.sparrow.protocol.message.MessageOperation
 import com.cbgm.sparrow.protocol.message.OperationMessage
 import com.cbgm.sparrow.protocol.packet.ChatMessagePacket
@@ -20,10 +23,7 @@ import kotlin.test.assertTrue
 
 class KotlinxPacketCodecTest {
     private val codec =
-        KotlinxPacketCodec(
-            json =
-                createProtocolJson()
-        )
+        KotlinxPacketCodec(createPacketJson(listOf(ProtocolPacketSerializers)))
 
     @Test
     fun chatMessageRoundTrip() {
